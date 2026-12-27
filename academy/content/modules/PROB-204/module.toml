@@ -1,0 +1,174 @@
+# Fiche PROB-204 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Parcours « Avant le master de finance » (audit du programme du 2026-12-23, second cercle) : module optionnel, hors du budget
+# mensuel du cursus commun ; ses mois donnent un rang après ses prérequis, pas une date.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : pente et ordonnée à l'origine sur cinq points, valeur ajustée et résidu, part de variance expliquée, erreur type et
+#             intervalle, sens d'une p-valeur, coefficient toutes choses égales par ailleurs, sens d'un biais, indicatrice,
+#             élasticité, lecture d'un nuage de résidus.
+#   P1 (niveau 3) : régression complète sur un petit tableau fictif : droite, résidus, erreur type, intervalle, conclusion.
+#   P2 (niveau 3) : deux régressions du même phénomène, avec puis sans une variable : sens du biais et phrase à écrire.
+#   P3 (niveau 4) : tableau de résultats d'un article fictif ; une partie ouverte (8 points au plus) : trois phrases exactes et
+#                   deux objections sérieuses.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences listées ci-dessous.
+# Partage : PRO-203 C7 trace une droite de tendance au tableur et C3-C4 donnent la marge d'erreur d'une proportion et le hasard
+#   habituel : partir de là. PROB-202 (lois de Student, tests en général) et PROB-302 (écriture matricielle, Gauss-Markov,
+#   erreurs robustes calculées) viennent bien plus tard : ici, aucune matrice, aucune loi démontrée.
+# À respecter à la rédaction :
+# - Outils permis : somme, moyenne, variance, trinôme du second degré, logarithme. Ni dérivée (MATH-103 n'est pas un
+#   prérequis), ni matrice. La droite se trouve en centrant les points puis par le sommet d'une parabole.
+# - Vocabulaire fixé dès C1 : erreur (inconnue, dans le modèle) et résidu (calculé, dans l'échantillon) sont deux mots.
+# - p-valeur : probabilité, SI le vrai coefficient était nul et si les hypothèses du modèle tiennent, d'obtenir une estimation au
+#   moins aussi éloignée de zéro. Ce n'est pas la probabilité que l'hypothèse soit vraie, ni la taille de l'effet.
+# - « Plus ou moins deux erreurs types » vaut pour un grand échantillon ; avec cinq points, le multiplicateur est 3,18.
+# - Hétéroscédasticité et autocorrélation des erreurs, quand les variables restent sans lien avec elles, ne biaisent pas la pente :
+#   elles faussent l'erreur type usuelle. Une variable oubliée, elle, biaise la pente.
+# - Coefficient d'une indicatrice dans un modèle en logarithme : 0,20 veut dire environ 20 %, exactement 22,1 %.
+# - Une régression ne prouve pas une cause : redire à chaque chapitre ce qui permettrait de le croire.
+# - Calculs au tableur ; Python au niveau d'INFO-101 pour refaire les sommes ou tirer des échantillons (outil facultatif).
+# - Données réelles : seulement avec une source du registre ; sinon « exemple fictif ».
+# Énoncés fictifs possibles, avec leurs clés (recalculées) :
+#   Cinq points (1 ; 2), (2 ; 4), (3 ; 5), (4 ; 4), (5 ; 5) : moyennes 3 et 4, pente 0,6, ordonnée à l'origine 2,2, part expliquée 60 % ;
+#     somme des carrés des résidus 2,4, erreur type de la pente 0,283, rapport 2,12, intervalle à 95 % de -0,30 à 1,50 : zéro
+#     n'est pas exclu. Avec le multiplicateur 2, on conclurait à tort (0,03 à 1,17).
+#   Biais : vraie pente 2, effet de la variable oubliée -3, pente de cette variable sur la première 0,5 : la régression courte
+#     donne 0,5 au lieu de 2.
+# Références (ce que couvre chaque source) :
+#   openstax-business-statistics : corrélation et régression, niveau première année (manuel gratuit, en anglais) ;
+#   mit-15-060 : régression pour décider, au tableur (en anglais) ;
+#   mit-18-05 : estimation, intervalles, tests et moindres carrés, plus théorique (en anglais) ;
+#   hyndman-prevision : séries dans le temps, résidus et corrélations trompeuses (manuel libre, en anglais).
+id = 'PROB-204'
+titre = '''Économétrie de départ : lire et faire une régression'''
+departement = 'PROB'
+matiere = 'PROB.econometrie'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 13
+mois_fin = 13
+heures = 28
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = true
+prerequis = ['PROB-101', 'PRO-203']
+prerequis_critiques = ['PROB-101:variable_esperance', 'PROB-101:variance_discrete', 'PRO-203:echantillon', 'PRO-203:tendance', 'MATH-102:polynomes', 'MATH-102:logarithmes']
+objectifs = [
+  '''Trouver la droite des moindres carrés sur un petit tableau et lire sa pente avec son unité.''',
+  '''Lire une erreur type, un intervalle de confiance et une p-valeur, et dire ce que chacun ne permet pas de conclure.''',
+  '''Interpréter un coefficient « toutes choses égales par ailleurs » et trouver le sens du biais d'une variable oubliée.''',
+  '''Utiliser une variable indicatrice et lire un modèle en logarithmes.''',
+  '''Repérer sur des résidus ce qui rend une régression trompeuse.''',
+  '''Résumer un tableau de résultats en trois phrases exactes et lui opposer deux objections sérieuses.''',
+]
+theorie = [
+  '''Modèle $y = \beta_0 + \beta_1 x + \varepsilon$ ; droite des moindres carrés : $\hat{\beta}_1 = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2}$ et $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$ ; valeurs ajustées, résidus, part de variance expliquée $R^2$.''',
+  '''Incertitude : l'estimation change d'un échantillon à l'autre ; erreur type, rapport $t = \frac{\hat{\beta}_1}{\text{erreur type}}$, intervalle de confiance à 95 %, p-valeur ; un effet peut être significatif et minuscule, ou grand et incertain.''',
+  '''Régression à plusieurs variables : chaque coefficient compare deux cas où les autres variables du modèle sont égales ; biais de variable oubliée et son signe ; variables presque identiques.''',
+  '''Variable indicatrice : écart entre deux groupes ; avant et après avec un témoin ; logarithmes : élasticité, variation en pourcentage exacte $e^{\beta} - 1$ et approchée $\beta$.''',
+  '''Résidus : hétéroscédasticité, autocorrélation, point aberrant et point influent ; deux séries qui montent toutes les deux semblent liées ; comparer plutôt les variations.''',
+  '''Tableau d'un article : coefficient, erreur type entre parenthèses, étoiles, effectif, $R^2$, variables de contrôle ; portée du résultat : quelle population, quelle période, quelle comparaison.''',
+]
+demonstrations = [
+  '''Droite des moindres carrés sans dérivée : on centre les points, puis $\sum_i (y_i - b\,x_i)^2 = S_{yy} - 2b\,S_{xy} + b^2 S_{xx}$ est un trinôme en $b$, minimal pour $b = \frac{S_{xy}}{S_{xx}}$ (avec $S_{xx} > 0$).''',
+  '''La somme des résidus est nulle et la droite passe par le point moyen $(\bar{x}, \bar{y})$ ; en régression simple, $R^2$ est le carré du coefficient de corrélation.''',
+  '''Biais de variable oubliée : si $y = \beta_0 + \beta_1 x + \beta_2 z + \varepsilon$ et si $\delta$ est la pente de $z$ sur $x$, la régression de $y$ sur $x$ seul vise $\beta_1 + \beta_2\,\delta$.''',
+  '''La régression sur une seule indicatrice donne la moyenne d'un groupe et l'écart entre les deux moyennes.''',
+  '''Dans $\ln y = a + \beta \ln x$, multiplier $x$ par 1,01 multiplie $y$ par $1{,}01^{\beta}$, soit environ $\beta$ % de plus.''',
+]
+references = ['openstax-business-statistics', 'mit-15-060', 'mit-18-05', 'hyndman-prevision']
+
+[projet]
+titre = '''Une régression complète sur un petit jeu de données publiques : question, modèle, tableau, graphique des résidus, trois phrases exactes, deux objections, ce qu'on ne peut pas conclure.'''
+
+[master]
+recoupe = 'large'
+note = '''Un master de finance suppose souvent la régression simple connue, puis enseigne l'économétrie avec des matrices et un logiciel. Ce module donne le sens avant l'outil ; garde C3, C5 et C6 même si tu as déjà eu un cours de statistiques.'''
+
+[[competence]]
+id = 'PROB-204:moindres_carres'
+titre = '''Trouver une droite des moindres carrés et interpréter pente, résidus et part expliquée'''
+critique = true
+
+[[competence]]
+id = 'PROB-204:incertitude'
+titre = '''Lire une erreur type, un intervalle de confiance et une p-valeur sans contresens'''
+critique = true
+
+[[competence]]
+id = 'PROB-204:regression_multiple'
+titre = '''Interpréter un coefficient à variables égales et trouver le sens d'un biais de variable oubliée'''
+critique = true
+
+[[competence]]
+id = 'PROB-204:indicatrices_logs'
+titre = '''Utiliser une variable indicatrice et lire un modèle en logarithmes'''
+critique = false
+
+[[competence]]
+id = 'PROB-204:diagnostics'
+titre = '''Repérer sur des résidus ce qui fausse une régression'''
+critique = true
+
+[[competence]]
+id = 'PROB-204:lecture_tableau'
+titre = '''Résumer et critiquer un tableau de résultats'''
+critique = true
+
+[[chapitre]]
+id = 'PROB-204.C1'
+titre = '''La droite qui se trompe le moins'''
+duree_min = 150
+objectifs = [
+  '''Trouver la droite des moindres carrés sur cinq points à la main.''',
+  '''Lire la pente avec son unité.''',
+]
+competences = ['PROB-204:moindres_carres']
+
+[[chapitre]]
+id = 'PROB-204.C2'
+titre = '''Et si on avait tiré un autre échantillon ?'''
+duree_min = 150
+objectifs = [
+  '''Lire une erreur type et un intervalle de confiance.''',
+  '''Dire ce qu'une p-valeur permet et ne permet pas de dire.''',
+]
+competences = ['PROB-204:incertitude']
+
+[[chapitre]]
+id = 'PROB-204.C3'
+titre = '''Deux causes à la fois'''
+duree_min = 150
+objectifs = [
+  '''Interpréter un coefficient « toutes choses égales par ailleurs ».''',
+  '''Trouver le sens du biais d'une variable oubliée.''',
+]
+competences = ['PROB-204:regression_multiple']
+
+[[chapitre]]
+id = 'PROB-204.C4'
+titre = '''Oui ou non, avant ou après'''
+duree_min = 120
+objectifs = [
+  '''Utiliser une variable indicatrice.''',
+  '''Lire un modèle en logarithmes comme une élasticité.''',
+]
+competences = ['PROB-204:indicatrices_logs']
+
+[[chapitre]]
+id = 'PROB-204.C5'
+titre = '''Quand la régression ment'''
+duree_min = 150
+objectifs = [
+  '''Repérer hétéroscédasticité, autocorrélation et point aberrant sur des résidus.''',
+  '''Refuser une corrélation entre deux séries qui montent toutes les deux.''',
+]
+competences = ['PROB-204:diagnostics']
+
+[[chapitre]]
+id = 'PROB-204.C6'
+titre = '''Lire le tableau d'un article'''
+duree_min = 120
+objectifs = [
+  '''Résumer un tableau de résultats en trois phrases exactes.''',
+  '''Écrire deux objections sérieuses.''',
+]
+competences = ['PROB-204:lecture_tableau', 'PROB-204:incertitude']

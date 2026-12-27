@@ -1,0 +1,418 @@
+[[question]]
+id = 'INFO-101.C3.E01'
+type = 'qcm_multi'
+niveau = 1
+competences = ['INFO-101:conditions']
+enonce = '''Les variables valent `prix = 102.5` et `seuil = 100`. Coche **toutes** les expressions dont la valeur est `True`, et seulement celles-là.'''
+indices = [
+  '''Évalue d'abord chaque comparaison seule et note `True` ou `False` à côté. Quelles expressions contiennent en plus `and`, `or` ou `not` ?''',
+  '''Pour les expressions combinées, applique la table de vérité : combien de comparaisons vraies `and` exige-t-il, et combien `or` ? Que répond `==` quand on compare un nombre à un texte ?''',
+]
+solution = '''On évalue chaque expression avec `prix = 102.5` et `seuil = 100`.
+
+1. `prix > seuil` : $102{,}5 > 100$ est vraie. `True`.
+2. `prix <= seuil` : $102{,}5 \leq 100$ est fausse. `False`.
+3. `prix != seuil` : les deux valeurs sont différentes. `True`.
+4. `not prix > seuil` : `not` s'applique à toute la comparaison (les comparaisons passent avant `not`) ; `prix > seuil` vaut `True`, donc l'expression vaut `False`.
+5. `seuil < prix < 105` : se lit `seuil < prix and prix < 105`, soit `True and True`. `True`.
+6. `prix > seuil and prix > 105` : `True and False`, donc `False` ; `and` exige les deux.
+7. `prix > 105 or seuil == 100` : `False or True`, donc `True` ; `or` se contente d'une comparaison vraie.
+8. `prix == "102.5"` : un nombre n'est jamais égal à un texte, même s'il s'écrit pareil. `False`, sans message d'erreur.
+
+Les expressions qui valent `True` sont les numéros 1, 3, 5 et 7.'''
+
+[[question.choix]]
+texte = '''`prix > seuil`'''
+correct = true
+
+[[question.choix]]
+texte = '''`prix <= seuil`'''
+
+[[question.choix]]
+texte = '''`prix != seuil`'''
+correct = true
+
+[[question.choix]]
+texte = '''`not prix > seuil`'''
+
+[[question.choix]]
+texte = '''`seuil < prix < 105`'''
+correct = true
+
+[[question.choix]]
+texte = '''`prix > seuil and prix > 105`'''
+
+[[question.choix]]
+texte = '''`prix > 105 or seuil == 100`'''
+correct = true
+
+[[question.choix]]
+texte = '''`prix == "102.5"`'''
+
+[[question]]
+id = 'INFO-101.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-101:conditions']
+enonce = '''Un courtier (exemple fictif) facture des frais par tranches. La variable `montant`, en EUR, vaut $<<m>>$. On exécute :
+
+```python
+if montant < 2000:
+    taux = 0.005
+elif montant < 20000:
+    taux = 0.003
+else:
+    taux = 0.002
+frais = montant * taux
+print(f"Frais : {frais:.2f} EUR")
+```
+
+Quel nombre la dernière ligne affiche-t-elle ? Réponds par ce nombre, sans l'unité.'''
+reponse = '<<f>>'
+verif = { calcul = '<<m>> * <<t>>' }
+indices = [
+  '''Dans quel ordre Python teste-t-il les conditions, et à quel moment s'arrête-t-il ?''',
+  '''Compare le montant à chaque seuil en respectant le sens exact de `<` : que vaut une comparaison stricte comme `a < b` quand `a` et `b` sont égaux ?''',
+]
+solution = '''1. Python teste d'abord `montant < 2000`. Si elle est vraie, le taux est $0{,}005$ et les autres conditions ne sont pas testées.
+2. Sinon, il teste `montant < 20000` : si elle est vraie, le taux est $0{,}003$.
+3. Sinon, le bloc `else` fixe le taux à $0{,}002$.
+
+Ici $\text{montant} = <<m>>$. Attention aux frontières : un montant égal à 2 000 ou à 20 000 n'est pas strictement inférieur à ce seuil, il passe à la tranche suivante. La première condition vraie donne le taux $<<t>>$.
+
+Donc $\text{frais} = <<m>> \times <<t>> = <<f>>$, que le format `.2f` affiche avec deux décimales.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'logique:mauvaise_branche'
+retour = '''Quelle est la première condition vraie quand on les teste dans l'ordre ? Un montant égal au seuil vérifie-t-il une inégalité stricte ?'''
+
+[[question.jeu]]
+valeurs = { m = '1500', t = '0.005', f = '7.5', w = '4.5' }
+
+[[question.jeu]]
+valeurs = { m = '2000', t = '0.003', f = '6', w = '10' }
+
+[[question.jeu]]
+valeurs = { m = '20000', t = '0.002', f = '40', w = '60' }
+
+[[question]]
+id = 'INFO-101.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-101:erreurs', 'INFO-101:conditions']
+enonce = '''Dans un script d'alertes (exemple fictif), les lignes 1 à $<<a>>$ sont des instructions correctes ; parmi elles, $<<p>>$ sont des `print` qui affichent chacun une ligne. La ligne $<<n>>$ contient `if prix > seuil:`. La ligne suivante contient `print("Seuil dépassé")`, écrite au tout début de la ligne, sans aucun espace devant. Le fichier ne contient pas d'autre erreur. On lance le script.'''
+indices = [
+  '''Le bloc d'un `if` doit être décalé. À quelle famille d'erreurs appartient un bloc qui ne l'est pas ? Relis le début de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : à quel moment Python détecte-t-il les erreurs de cette famille ?''',
+  '''Relis le tableau des messages de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : pour un bloc manquant, quelle ligne Python signale-t-il dans `File ..., line ...`, et quel numéro rappelle-t-il à la fin du message ?''',
+]
+solution = '''Le bloc du `if` de la ligne $<<n>>$ est vide : la ligne suivante n'est pas décalée. C'est une erreur d'indentation, de la famille des erreurs de syntaxe, détectée avant toute exécution. Python lit le fichier, arrive à la ligne $<<b>>$ où il attendait un décalage, et affiche `IndentationError: expected an indented block after 'if' statement on line` suivi du numéro du `if`. Correction : ajouter 4 espaces au début de la ligne $<<b>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'texte'
+enonce = '''Quel type d'erreur apparaît au début de la dernière ligne du message ? Recopie le nom exact.'''
+acceptees = ['IndentationError']
+solution = '''Un bloc manquant après un en-tête terminé par `:` est une erreur d'indentation : la dernière ligne commence par `IndentationError`.'''
+
+[[question.partie.piege]]
+reponse = 'SyntaxError'
+erreur = 'syntaxe:type_erreur_imprecis'
+retour = '''Le message nomme-t-il une erreur plus précise, liée au décalage des lignes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel numéro de ligne la ligne `File ..., line ...` du message indique-t-elle ? Donne un entier.'''
+reponse = '<<b>>'
+verif = { calcul = '<<n>> + 1' }
+solution = '''Python signale la ligne où il attendait un décalage, celle qui suit le `if` : $<<n>> + 1 = <<b>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'syntaxe:ligne_signalee_mal_lue'
+retour = '''Relis le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : pour une ligne qui devait être décalée et ne l'est pas, quelle ligne la ligne `File ..., line ...` désigne-t-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le message se termine par `on line` suivi d'un numéro. Lequel ? Donne un entier.'''
+reponse = '<<n>>'
+verif = { calcul = '<<b>> - 1' }
+solution = '''La fin du message rappelle la ligne de l'en-tête dont le bloc manque : celle du `if`, la ligne $<<n>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<b>>'
+erreur = 'syntaxe:ligne_signalee_mal_lue'
+retour = '''Relis le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : pour une ligne qui devait être décalée et ne l'est pas, quel numéro le message rappelle-t-il à sa fin ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Combien de lignes le programme affiche-t-il avant le message d'erreur ? Donne un entier.'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''Une erreur d'indentation est une erreur de syntaxe : Python la détecte en lisant le fichier, avant d'exécuter la moindre ligne. Aucun des $<<p>>$ `print` n'est exécuté : 0 ligne affichée.'''
+
+[[question.partie.piege]]
+reponse = '<<p>>'
+erreur = 'notion:syntaxe_detectee_avant_execution'
+retour = '''À quel moment Python découvre-t-il une ligne qui devait être décalée et ne l'est pas ? Que fait-il de tout le fichier avant d'en exécuter la première ligne ?'''
+
+[[question.jeu]]
+valeurs = { n = '12', a = '11', b = '13', p = '4' }
+
+[[question.jeu]]
+valeurs = { n = '27', a = '26', b = '28', p = '9' }
+
+[[question.jeu]]
+valeurs = { n = '40', a = '39', b = '41', p = '15' }
+
+[[question]]
+id = 'INFO-101.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-101:erreurs', 'INFO-101:conditions']
+enonce = '''Un analyste veut des frais fixes de 5 EUR, remplacés par 0,2 % du montant pour les ordres de plus de 1 000 EUR (exemple fictif). Il écrit le script ci-dessous ; la variable `montant` vaut $<<m>>$ (un `int`, en EUR).
+
+```python
+frais = 5                            # ligne 1
+if montant > 1000:                   # ligne 2
+    frais == montant * 0.002         # ligne 3
+total = montant + frais              # ligne 4
+print(f"Total : {total:.2f} EUR")    # ligne 5
+```
+
+Le script s'exécute sans aucun message d'erreur.'''
+indices = [
+  '''Fais un tableau de trace avec les colonnes `frais` et `total`. Quelles lignes rangent une nouvelle valeur dans `frais` ?''',
+  '''Compare les lignes du script qui commencent par `frais` : combien de signes `=` contient chacune, et qu'est-ce que cela change pour la variable `frais` ?''',
+]
+solution = '''La ligne 3 contient `==` : c'est une comparaison, pas une affectation. Python calcule `frais == montant * 0.002`, obtient `False`, et jette ce résultat. La variable `frais` garde la valeur 5 de la ligne 1, quel que soit le montant. C'est une erreur de logique : aucun message ne la signale. Correction : écrire `frais = montant * 0.002` à la ligne 3.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel nombre la ligne 5 affiche-t-elle ? Réponds par ce nombre, sans l'unité.'''
+reponse = '<<t>>'
+verif = { calcul = '<<m>> + 5' }
+solution = '''Trace : ligne 1, `frais` vaut 5. Ligne 2 : $<<m>> > 1\,000$ est vraie, la ligne 3 s'exécute, mais elle ne modifie pas `frais`. Ligne 4 : $\text{total} = <<m>> + 5 = <<t>>$. La ligne 5 affiche ce nombre avec deux décimales.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'logique:comparaison_au_lieu_d_affectation'
+retour = '''Tu as calculé ce que l'analyste voulait. Exécute plutôt le script tel qu'il est écrit, ligne par ligne : que contient `frais` après chaque ligne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le numéro de la ligne à corriger pour que le script fasse ce que l'analyste voulait ? Donne un entier.'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''La condition de la ligne 2 est juste : les ordres de plus de 1 000 EUR doivent entrer dans le bloc. C'est la ligne 3 qui ne fait pas ce qui est voulu : `==` compare, il faut `=` pour ranger le nouveau montant de frais.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'logique:ligne_fautive_mal_localisee'
+retour = '''Avec ce montant, que vaut la condition de la ligne 2 ? Si elle se comporte comme l'analyste le voulait, quelle autre ligne faut-il examiner ?'''
+
+[[question.jeu]]
+valeurs = { m = '1500', t = '1505', w = '1503' }
+
+[[question.jeu]]
+valeurs = { m = '4000', t = '4005', w = '4008' }
+
+[[question.jeu]]
+valeurs = { m = '12000', t = '12005', w = '12024' }
+
+[[question]]
+id = 'INFO-101.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-101:conditions']
+enonce = '''Un filtre d'actions (exemple fictif) attribue un score à une entreprise à partir de trois ratios : le PER (cours divisé par le bénéfice par action), le rendement du dividende (dividende annuel divisé par le cours, en nombre décimal) et l'endettement (dette nette divisée par les capitaux propres). Pour une entreprise, `per` vaut $<<p>>$, `rendement_div` vaut $<<d>>$ et `endettement` vaut $<<e>>$. On exécute :
+
+```python
+score = 0
+if per < 15 and rendement_div >= 0.03:
+    score = score + 2
+if per > 25 or endettement > 2:
+    score = score - 1
+if not endettement > 1:
+    score = score + 1
+print(f"Score : {score}")
+```
+
+Que vaut `score` à la fin ? Donne un entier.'''
+reponse = '<<s>>'
+verif = { calcul = '<<a>> - <<b>> + <<c>>' }
+indices = [
+  '''Combien de conditions Python teste-t-il dans ce script ? Relis, dans la section *L'instruction if, elif, else* du chapitre C3, ce qui distingue une chaîne `if ... elif` de plusieurs `if` successifs.''',
+  '''Pour chaque condition, évalue d'abord chaque comparaison seule, en faisant attention aux inégalités strictes, puis applique `not`, puis `and` ou `or`.''',
+  '''Note la contribution de chaque `if` (ce qu'il ajoute ou retire, ou 0 s'il ne s'exécute pas), puis additionne.''',
+]
+solution = '''Les trois instructions `if` sont indépendantes : chacune est testée, quel que soit le résultat des précédentes. On note la contribution de chacune.
+
+1. `per < 15 and rendement_div >= 0.03` : il faut les deux comparaisons vraies, avec $\text{per} = <<p>>$ et $\text{rendement\_div} = <<d>>$. Ce premier `if` ajoute $<<a>>$ (2 si les deux comparaisons sont vraies, 0 sinon).
+2. `per > 25 or endettement > 2` : une seule comparaison vraie suffit, avec $\text{endettement} = <<e>>$. Ce deuxième `if` retire $<<b>>$ (1 si au moins une comparaison est vraie, 0 sinon).
+3. `not endettement > 1` se lit `not (endettement > 1)` : le bloc s'exécute quand l'endettement est inférieur ou égal à 1 ; une valeur égale à 1 n'est pas strictement supérieure à 1. Ce troisième `if` ajoute $<<c>>$.
+
+Score final : $<<a>> - <<b>> + <<c>> = <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'logique:condition_mal_evaluee'
+retour = '''Les trois `if` sont-ils tous testés, quel que soit le résultat du précédent ? Pour chaque condition, as-tu distingué `and` de `or` et vérifié les inégalités strictes ?'''
+
+[[question.jeu]]
+valeurs = { p = '12', d = '0.04', e = '0.8', a = '2', b = '0', c = '1', s = '3', w = '2' }
+
+[[question.jeu]]
+valeurs = { p = '30', d = '0.05', e = '1.5', a = '0', b = '1', c = '0', s = '-1', w = '0' }
+
+[[question.jeu]]
+valeurs = { p = '14', d = '0.02', e = '1', a = '0', b = '0', c = '1', s = '1', w = '0' }
+
+[[question]]
+id = 'INFO-101.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-101:erreurs', 'INFO-101:conditions']
+enonce = '''Ce script (exemple fictif) situe un prix par rapport à deux seuils. Il contient trois erreurs. Les numéros de ligne sont indiqués en commentaire.
+
+```python
+prix = 47.80                          # ligne 1
+seuil_bas = 45                        # ligne 2
+seuil_haut = 50                       # ligne 3
+if prix > seuil_haut                  # ligne 4
+    print("Au-dessus du seuil haut")  # ligne 5
+elif prix = seuil_haut:               # ligne 6
+    print("Au seuil haut")            # ligne 7
+elif prix < seuil_bas:                # ligne 8
+print("Sous le seuil bas")            # ligne 9
+else:                                 # ligne 10
+    print("Entre les deux seuils")    # ligne 11
+```
+
+À chaque lancement, on corrige la seule erreur signalée comme son auteur le voulait, de la façon la plus simple et sans changer la valeur d'aucune variable, puis on relance.'''
+indices = [
+  '''Python lit le fichier de haut en bas et s'arrête à la première ligne qui ne respecte pas la grammaire. Quelle est-elle ?''',
+  '''Pour chacune des trois erreurs, retrouve dans le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 le message qu'elle produit et la ligne que Python signale. Pour un bloc manquant, lis aussi les remarques sous le tableau : quelle ligne la ligne `File ..., line ...` indique-t-elle ?''',
+  '''Une fois le script corrigé, compare $47{,}80$ aux deux seuils et teste les conditions dans l'ordre.''',
+]
+solution = '''Un fichier qui contient des erreurs de syntaxe n'est jamais exécuté ; Python signale la première qu'il rencontre en lisant de haut en bas, et chaque correction fait apparaître la suivante.
+
+1. Premier lancement : ligne 4, `SyntaxError: expected ':'` (deux-points manquant).
+2. Deuxième lancement : ligne 6, `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` ; il faut `==`. L'opérateur `:=`, que Python propose aussi, affecterait $50$ à `prix` : l'énoncé l'exclut, car aucune correction ne doit changer la valeur d'une variable.
+3. Troisième lancement : ligne 9, `IndentationError: expected an indented block after 'elif' statement on line 8` ; il faut décaler la ligne 9 de 4 espaces.
+4. Le script corrigé s'exécute : $47{,}80 > 50$ est fausse, $47{,}80 = 50$ est fausse, $47{,}80 < 45$ est fausse, donc le bloc `else` affiche `Entre les deux seuils`.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Premier lancement : quel numéro de ligne le message indique-t-il ? Donne un entier.'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''En lisant de haut en bas, Python rencontre d'abord la ligne 4 : un en-tête `if` sans deux-points. Il affiche `SyntaxError: expected ':'` et indique la ligne 4. Les erreurs des lignes 6 et 9 ne sont pas encore signalées.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'syntaxe:premiere_erreur_mal_reperee'
+retour = '''Dans quel ordre Python lit-il le fichier ? En partant de la ligne 1, quelle est la première ligne qui ne respecte pas la grammaire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Deuxième lancement, après la correction de la première erreur : quel numéro de ligne le message indique-t-il ? Donne un entier.'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''La ligne 6 utilise `=` dans une condition. Python affiche `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` et indique la ligne 6.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'syntaxe:premiere_erreur_mal_reperee'
+retour = '''Python lit le fichier dans l'ordre : une fois la première erreur corrigée, quelle est la première ligne qui ne respecte pas la grammaire ? As-tu relu chaque en-tête `if` et `elif` en entier ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'texte'
+enonce = '''Troisième lancement : quel type d'erreur apparaît au début de la dernière ligne du message ? Recopie le nom exact.'''
+acceptees = ['IndentationError']
+solution = '''La ligne 9 suit l'en-tête `elif` de la ligne 8 sans être décalée : le bloc manque. Le message est `IndentationError: expected an indented block after 'elif' statement on line 8`.'''
+
+[[question.partie.piege]]
+reponse = 'SyntaxError'
+erreur = 'syntaxe:type_erreur_imprecis'
+retour = '''Quelle erreur reste-t-il à corriger au troisième lancement ? Relis le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : quel nom Python donne-t-il exactement à ce genre d'erreur ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Au troisième lancement, quel numéro de ligne la ligne `File ..., line ...` du message indique-t-elle ? Donne un entier.'''
+reponse = '9'
+verif = { calcul = '9' }
+solution = '''Pour un bloc manquant, Python signale la ligne où il attendait un décalage : la ligne 9. Le numéro 8, celui de l'en-tête `elif`, n'apparaît qu'à la fin du message.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'syntaxe:ligne_signalee_mal_lue'
+retour = '''Relis le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 : pour ce type d'erreur, quelle ligne la ligne `File ..., line ...` désigne-t-elle ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'texte'
+enonce = '''Une fois les trois erreurs corrigées, le script affiche une seule ligne. Recopie-la exactement.'''
+acceptees = ['Entre les deux seuils']
+strict = true
+solution = '''La ligne 6 corrigée s'écrit `elif prix == seuil_haut:`. Avec `prix = 47.80` : `47.80 > 50` est fausse, `47.80 == 50` est fausse, `47.80 < 45` est fausse. Aucune condition n'est vraie, donc le bloc `else` s'exécute : `Entre les deux seuils`. Avec `elif prix := seuil_haut:`, que Python propose aussi mais que l'énoncé exclut, `prix` recevrait la valeur $50$, la condition serait vraie et le script afficherait `Au seuil haut`.'''
+
+[[question.partie.piege]]
+reponse = 'Sous le seuil bas'
+erreur = 'logique:mauvaise_branche'
+retour = '''Le prix $47{,}80$ est-il vraiment inférieur à $45$ ? Quelle condition est vraie, en les testant dans l'ordre ?'''
+
+[[question.partie.piege]]
+reponse = 'Au seuil haut'
+erreur = 'logique:affectation_au_lieu_de_comparaison'
+retour = '''Dans ta version corrigée, que vaut `prix` au moment où chaque condition est testée, et quelle condition est vraie la première ? Ta correction respecte-t-elle la consigne de l'énoncé ?'''
+
+[[question]]
+id = 'INFO-101.C3.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-101:erreurs', 'INFO-101:conditions']
+enonce = '''Lab : répare un script d'alerte de prix qui contient trois erreurs de syntaxe et une erreur de logique. L'énoncé complet est dans l'écran Lab.'''
+lab = 'INFO-101.C3.L01'
+indices = [
+  '''Lis la dernière ligne de chaque message : quel est le type d'erreur, et quelle ligne la ligne `File` indique-t-elle ? Pour une `IndentationError`, retrouve le message dans le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 et lis les remarques qui le suivent : quelle ligne faut-il décaler ?''',
+  '''Quand le script s'exécute sans message, essaie une valeur de `prix_jour` pour chaque catégorie du tableau de l'énoncé. Laquelle ne s'affiche jamais ? Pour atteindre son bloc, quelles conditions doivent être fausses avant lui ?''',
+]
+solution = '''Le fichier `corrige.py` s'affiche dans l'écran Lab après un essai réussi. Les quatre erreurs et leur correction :
+
+1. Ligne 12, `if rendement > 0` : `SyntaxError: expected ':'`. On ajoute `:` à la fin.
+2. Ligne 16, `elif rendement = 0:` : `SyntaxError: invalid syntax. Maybe you meant '==' ...`. On écrit `==`.
+3. Ligne 21 : `IndentationError: expected an indented block after 'else' statement on line 20`. On décale `categorie = "forte baisse"` de 4 espaces.
+4. Erreur de logique, sans message : `rendement > 0` est testée avant `rendement > seuil`. Pour atteindre le bloc `forte hausse`, il faudrait que `rendement > 0` soit fausse, ce qui rend `rendement > seuil` impossible : ce bloc ne s'exécute jamais. On teste d'abord `rendement > seuil`, puis `rendement > 0`.
+
+Avec les valeurs du fichier, le rendement vaut environ $-2{,}77\,\%$ : le script affiche la catégorie `forte baisse` et la ligne d'alerte.'''
+
+[[question]]
+id = 'INFO-101.C3.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Lab : écris la décision d'exécution d'un ordre à cours limité, à l'achat comme à la vente, à partir d'une règle donnée en français. L'énoncé complet est dans l'écran Lab.'''
+lab = 'INFO-101.C3.L02'
+indices = [
+  '''Commence par dessiner la règle sous forme d'arbre : quelle question poses-tu en premier, et quelles questions ne se posent que pour un achat, ou que pour une vente ?''',
+  '''Le cas « ordre invalide » combine deux critères. Comment écris-tu « `sens` ne vaut ni `"achat"` ni `"vente"` » avec `==` ou `!=` ? Relis les lois de De Morgan.''',
+  '''As-tu essayé un prix exactement égal à la limite, et un coût exactement égal aux liquidités ? Relis les mots de la règle qui décrivent chaque refus : quel opérateur de comparaison les traduit exactement ?''',
+]
+solution = '''Le fichier `corrige.py` s'affiche dans l'écran Lab après un essai réussi. Sa structure :
+
+1. Un premier `if` traite l'ordre invalide : `quantite <= 0 or (sens != "achat" and sens != "vente")`. « Ni achat ni vente » signifie « différent de achat **et** différent de vente » : c'est la deuxième loi de De Morgan appliquée à `not (sens == "achat" or sens == "vente")`. Écrire `or` entre les deux `!=` donnerait une condition toujours vraie.
+2. Un `elif sens == "achat":` contient une chaîne imbriquée : d'abord `prix_marche > prix_limite`, puis `quantite * prix_marche > liquidites`, sinon `"exécuté"`. Les comparaisons sont strictes, car un prix égal à la limite et un coût égal aux liquidités permettent l'exécution.
+3. Le `else` final traite la vente, seul cas restant : d'abord `prix_marche < prix_limite`, puis `quantite > titres_detenus`, sinon `"exécuté"`.
+4. Enfin `montant` vaut `quantite * prix_marche` si `decision == "exécuté"`, et `0.0` sinon.
+
+L'ordre des tests reproduit celui de l'énoncé : quand le prix et les moyens font tous deux défaut, c'est le prix qui est cité.'''

@@ -1,0 +1,150 @@
+# Fiche QUANT-602 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : date de disponibilité d'une donnée, score normalisé, écrêtage, coefficient d'information de rang,
+#             t-statistique d'une série d'IC, résidu d'une neutralisation, IC combiné, rotation, coût par rotation.
+#   P1 (niveau 3) : IC de rang sur dix titres fictifs ; moyenne, écart-type et t-statistique de douze IC mensuels.
+#   P2 (niveau 3) : neutralisation sectorielle d'un score ; combinaison de deux signaux (IC et corrélation fournis) et
+#                   IC du signal combiné.
+#   P3 (niveau 4) : décroissance de l'IC selon l'horizon et coût par rotation : horizon de détention qui maximise le
+#                   rendement net ; une partie ouverte (8 points au plus) : justification économique du signal.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-403:momentum_transversal,
+#                         QUANT-407:tests_multiples et QUANT-407:validation_croisee_temporelle.
+# Python : chaîne complète signal, normalisation, IC, neutralisation, combinaison, rotation, sur l'univers figé.
+# Références (ce que couvre chaque source) :
+#   mit-18-05 : corrélation, régression et tests de signification, pour mesurer un coefficient d'information et sa
+#     significativité (cours en anglais) ;
+#   bkm-investments : gestion active et ratio d'information (cité par auteurs et titre seulement).
+id = 'QUANT-602'
+titre = '''Recherche de signaux'''
+departement = 'QUANT'
+matiere = 'QUANT.recherche'
+niveau = 'avance'
+semestre = 6
+mois_debut = 66
+mois_fin = 67
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['QUANT-407', 'QUANT-403']
+prerequis_critiques = ['QUANT-403:momentum_transversal', 'QUANT-407:tests_multiples', 'QUANT-407:validation_croisee_temporelle']
+objectifs = [
+  '''Définir un signal (univers, horizon, date de disponibilité de l'information) et le normaliser (rangs, scores centrés réduits, écrêtage des valeurs extrêmes).''',
+  '''Mesurer la qualité d'un signal par le coefficient d'information de rang, sa stabilité et sa décroissance selon l'horizon.''',
+  '''Classer les familles de signaux (fondamentaux, prix, événements, données alternatives) et exiger pour chacun un mécanisme économique.''',
+  '''Neutraliser un signal par rapport au marché, aux secteurs et aux facteurs connus, et mesurer ce qui reste.''',
+  '''Combiner plusieurs signaux (pondération égale, orthogonalisation, pondération par des coefficients d'information rétrécis) et valider la combinaison selon QUANT-407.''',
+  '''Arbitrer entre décroissance du signal, rotation, coûts et capacité pour choisir l'horizon de détention.''',
+]
+theorie = [
+  '''Définition : univers, date de disponibilité de l'information, horizon, normalisation transversale, valeurs extrêmes et données manquantes.''',
+  '''Coefficient d'information : corrélation de rang entre signal et rendement futur, moyenne, écart-type, t-statistique, décroissance selon l'horizon.''',
+  '''Familles de signaux : valeur, qualité, révisions des prévisions d'analystes, momentum et retournement, événements d'entreprise, données alternatives ; mécanismes économiques (rémunération d'un risque, biais de comportement, frictions).''',
+  '''Neutralisation : régression transversale sur les expositions, signal résiduel, contrôle du double comptage avec les facteurs connus.''',
+  '''Combinaison : corrélations entre signaux, orthogonalisation, pondérations, rétrécissement, validation croisée temporelle (QUANT-407).''',
+  '''Rotation et capacité : rotation induite par un signal, coût par unité de rotation, horizon optimal, capacité.''',
+]
+demonstrations = [
+  '''Rendement espéré d'un portefeuille long-short construit sur un score normalisé : proportionnel au coefficient d'information et à la dispersion transversale des rendements.''',
+  '''IC d'une combinaison à poids égaux de deux signaux standardisés de corrélation $\rho$ : $IC_c = \frac{IC_1 + IC_2}{\sqrt{2(1+\rho)}}$.''',
+  '''Le résidu d'une régression transversale est orthogonal aux expositions utilisées : propriété des moindres carrés.''',
+]
+references = ['mit-18-05', 'bkm-investments']
+
+[projet]
+titre = '''Dossier de recherche d'un signal : hypothèse, données disponibles à la date de décision, coefficient d'information, neutralisation, combinaison et coûts, présenté comme une note de recherche interne (nourrit PRJ-10)'''
+
+[master]
+recoupe = 'aucun'
+note = '''La recherche de signaux relève du métier de chercheur quantitatif ; elle n'est pas enseignée dans un master généraliste.'''
+
+[[competence]]
+id = 'QUANT-602:definition_signal'
+titre = '''Définir et normaliser un signal sans information future'''
+critique = true
+
+[[competence]]
+id = 'QUANT-602:coefficient_information'
+titre = '''Mesurer un signal par son coefficient d'information, sa stabilité et sa décroissance'''
+critique = true
+
+[[competence]]
+id = 'QUANT-602:familles_signaux'
+titre = '''Classer les familles de signaux et exiger un mécanisme économique'''
+critique = false
+
+[[competence]]
+id = 'QUANT-602:neutralisation'
+titre = '''Neutraliser un signal par rapport au marché, aux secteurs et aux facteurs connus'''
+critique = false
+
+[[competence]]
+id = 'QUANT-602:combinaison_signaux'
+titre = '''Combiner des signaux et valider la combinaison'''
+critique = true
+
+[[competence]]
+id = 'QUANT-602:rotation_capacite'
+titre = '''Choisir l'horizon de détention en arbitrant décroissance, rotation, coûts et capacité'''
+critique = true
+
+[[chapitre]]
+id = 'QUANT-602.C1'
+titre = '''Définir et normaliser un signal'''
+duree_min = 120
+objectifs = [
+  '''Fixer univers, horizon et date de disponibilité de chaque donnée d'un signal.''',
+  '''Normaliser un signal par rangs ou par scores et traiter valeurs extrêmes et données manquantes.''',
+]
+competences = ['QUANT-602:definition_signal']
+
+[[chapitre]]
+id = 'QUANT-602.C2'
+titre = '''Coefficient d'information et décroissance'''
+duree_min = 150
+objectifs = [
+  '''Calculer la série des coefficients d'information de rang et sa t-statistique.''',
+  '''Mesurer la décroissance du coefficient d'information selon l'horizon.''',
+]
+competences = ['QUANT-602:coefficient_information']
+
+[[chapitre]]
+id = 'QUANT-602.C3'
+titre = '''Familles de signaux et justification économique'''
+duree_min = 90
+objectifs = [
+  '''Classer un signal dans sa famille et écrire son mécanisme économique supposé.''',
+  '''Dire quelle observation contredirait ce mécanisme.''',
+]
+competences = ['QUANT-602:familles_signaux']
+sans_propriete = '''Chapitre de typologie et d'argumentation économique ; les relations chiffrées sont aux autres chapitres.'''
+
+[[chapitre]]
+id = 'QUANT-602.C4'
+titre = '''Neutraliser un signal'''
+duree_min = 120
+objectifs = [
+  '''Neutraliser un signal par régression transversale sur le marché, les secteurs et des facteurs connus.''',
+  '''Comparer le coefficient d'information avant et après neutralisation.''',
+]
+competences = ['QUANT-602:neutralisation']
+
+[[chapitre]]
+id = 'QUANT-602.C5'
+titre = '''Combiner des signaux'''
+duree_min = 120
+objectifs = [
+  '''Combiner deux à cinq signaux par pondération égale, orthogonalisation ou pondération rétrécie.''',
+  '''Valider la combinaison par validation croisée temporelle et la comparer au meilleur signal seul.''',
+]
+competences = ['QUANT-602:combinaison_signaux']
+
+[[chapitre]]
+id = 'QUANT-602.C6'
+titre = '''Rotation, coûts et capacité'''
+duree_min = 120
+objectifs = [
+  '''Calculer la rotation induite par un signal et son coût annuel.''',
+  '''Choisir l'horizon de détention qui maximise le rendement net et estimer la capacité.''',
+]
+competences = ['QUANT-602:rotation_capacite']

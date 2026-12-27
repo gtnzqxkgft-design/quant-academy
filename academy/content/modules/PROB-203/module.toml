@@ -1,0 +1,156 @@
+# Fiche PROB-203 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : test de comparaison de deux moyennes, test apparié, puissance d'un test z, taille d'échantillon,
+#             statistique du khi-deux d'indépendance, pente et ordonnée des moindres carrés, test de nullité de la
+#             pente, coefficient R2, correction de Bonferroni, loi a posteriori bêta-binomiale.
+#   P1 (niveau 3) : régression simple sur données résumées fournies : estimation, écart-type de la pente, test, R2.
+#   P2 (niveau 3) : puissance d'un test et nombre d'observations nécessaires pour détecter un alpha donné (fictif).
+#   P3 (niveau 4) : 100 stratégies sans pouvoir prédictif testées au seuil de 5 % (simulation décrite) : nombre
+#                   attendu de faux positifs, correction de Bonferroni, procédure de Benjamini-Hochberg ; partie
+#                   ouverte (8 points au plus) : conséquence pour la lecture d'un backtest.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-202 listées ci-dessous.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : scipy.stats (tests), rééchantillonnage bootstrap écrit avec NumPy, simulation de tests multiples.
+# Références (ce que couvre chaque source) :
+#   mit-18-05 : tests de signification, comparaison de moyennes, khi-deux, bootstrap, inférence bayésienne,
+#     régression linéaire (en anglais) ;
+#   bertsekas-tsitsiklis : inférence bayésienne et inférence classique ;
+#   cfa-programme : thème Quantitative Methods (tests et régression appliqués à l'investissement).
+id = 'PROB-203'
+titre = '''Inférence statistique'''
+departement = 'PROB'
+matiere = 'PROB.statistiques'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 43
+mois_fin = 47
+heures = 60
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-202']
+prerequis_critiques = ['PROB-202:intervalles_confiance', 'PROB-202:tests_introduction', 'PROB-202:estimateurs', 'PROB-202:maximum_vraisemblance']
+objectifs = [
+  '''Choisir et conduire un test paramétrique sur une ou deux moyennes, une proportion ou des données appariées, et rédiger la conclusion.''',
+  '''Calculer la puissance d'un test et la taille d'échantillon nécessaire pour détecter un effet donné.''',
+  '''Conduire un test du khi-deux d'adéquation ou d'indépendance.''',
+  '''Estimer une régression linéaire simple par les moindres carrés et tester la pente.''',
+  '''Utiliser le bootstrap et les tests de permutation, corriger pour les tests multiples et mettre à jour une croyance par la règle de Bayes.''',
+]
+theorie = [
+  '''Tests paramétriques : test t à un échantillon, test de comparaison de deux moyennes (variances égales ou non), test apparié, test sur une proportion ; hypothèses de validité.''',
+  '''Puissance : erreurs de type I et II, fonction puissance, taille d'effet, taille d'échantillon ; lien entre test et intervalle de confiance.''',
+  '''Tests du khi-deux : adéquation à une loi, indépendance dans un tableau de contingence, degrés de liberté.''',
+  '''Régression linéaire simple $y_i = a + b x_i + \varepsilon_i$ : moindres carrés, résidus, $R^2$, loi de l'estimateur de la pente sous hypothèse normale, test et intervalle de confiance de la pente ; régression sur le marché comme exemple (alpha et bêta).''',
+  '''Méthodes par rééchantillonnage : bootstrap des intervalles de confiance, tests de permutation ; tests multiples : taux d'erreur par famille, Bonferroni, taux de fausses découvertes et procédure de Benjamini-Hochberg ; fouille de données (data snooping).''',
+  '''Inférence bayésienne élémentaire : loi a priori, vraisemblance, loi a posteriori, cas conjugué bêta-binomial, intervalle de crédibilité.''',
+]
+demonstrations = [
+  '''Estimateurs des moindres carrés $\hat{b} = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2}$ et $\hat{a} = \bar{y} - \hat{b}\bar{x}$ par annulation des dérivées partielles.''',
+  '''Correction de Bonferroni : la probabilité d'au moins un faux positif parmi $m$ tests est au plus la somme des $m$ seuils.''',
+  '''Nombre attendu de faux positifs parmi $m$ hypothèses nulles vraies testées au seuil $\alpha$ : $m\alpha$, par linéarité de l'espérance.''',
+  '''Loi a posteriori d'une proportion avec loi a priori bêta et observations binomiales : encore une loi bêta.''',
+]
+references = ['mit-18-05', 'bertsekas-tsitsiklis', 'cfa-programme']
+
+[projet]
+titre = '''Tester l'alpha d'un fonds par régression sur le marché, puis corriger pour les tests multiples sur un ensemble de stratégies simulées'''
+
+[master]
+recoupe = 'partiel'
+note = '''Les tests usuels et la régression simple figurent souvent dans le cours de statistiques ou d'économétrie du master ; les tests multiples, le bootstrap et l'inférence bayésienne y sont plus rares. Garde au moins les chapitres C5 et C6.'''
+
+[[competence]]
+id = 'PROB-203:tests_parametriques'
+titre = '''Conduire un test paramétrique sur une ou deux moyennes, une proportion ou des données appariées'''
+critique = true
+
+[[competence]]
+id = 'PROB-203:puissance_erreurs'
+titre = '''Calculer la puissance d'un test et la taille d'échantillon nécessaire'''
+critique = true
+
+[[competence]]
+id = 'PROB-203:tests_khi_deux'
+titre = '''Conduire un test du khi-deux d'adéquation ou d'indépendance'''
+critique = false
+
+[[competence]]
+id = 'PROB-203:regression_simple'
+titre = '''Estimer une régression linéaire simple et tester la pente'''
+critique = true
+
+[[competence]]
+id = 'PROB-203:bootstrap_permutation'
+titre = '''Utiliser le bootstrap et les tests de permutation'''
+critique = false
+
+[[competence]]
+id = 'PROB-203:tests_multiples'
+titre = '''Corriger pour les tests multiples et reconnaître la fouille de données'''
+critique = true
+
+[[competence]]
+id = 'PROB-203:inference_bayesienne'
+titre = '''Calculer une loi a posteriori dans un cas conjugué simple'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-203.C1'
+titre = '''Tests paramétriques sur une et deux moyennes'''
+duree_min = 150
+objectifs = [
+  '''Choisir le test adapté à la question posée et vérifier ses hypothèses.''',
+  '''Conduire un test de comparaison de moyennes ou un test apparié et rédiger la conclusion.''',
+]
+competences = ['PROB-203:tests_parametriques']
+
+[[chapitre]]
+id = 'PROB-203.C2'
+titre = '''Puissance, taille d'échantillon et erreurs'''
+duree_min = 120
+objectifs = [
+  '''Calculer la puissance d'un test z pour une alternative donnée.''',
+  '''Calculer la taille d'échantillon nécessaire pour détecter un effet donné.''',
+]
+competences = ['PROB-203:puissance_erreurs']
+
+[[chapitre]]
+id = 'PROB-203.C3'
+titre = '''Tests du khi-deux'''
+duree_min = 90
+objectifs = [
+  '''Conduire un test d'adéquation à une loi donnée.''',
+  '''Conduire un test d'indépendance dans un tableau de contingence.''',
+]
+competences = ['PROB-203:tests_khi_deux']
+
+[[chapitre]]
+id = 'PROB-203.C4'
+titre = '''Régression linéaire simple et inférence sur la pente'''
+duree_min = 180
+objectifs = [
+  '''Estimer la droite des moindres carrés et calculer le $R^2$.''',
+  '''Tester la nullité de la pente et construire son intervalle de confiance.''',
+]
+competences = ['PROB-203:regression_simple']
+
+[[chapitre]]
+id = 'PROB-203.C5'
+titre = '''Bootstrap et tests de permutation'''
+duree_min = 150
+objectifs = [
+  '''Construire un intervalle de confiance bootstrap pour une statistique sans formule simple (par exemple un ratio de Sharpe).''',
+  '''Conduire un test de permutation pour comparer deux échantillons.''',
+]
+competences = ['PROB-203:bootstrap_permutation']
+
+[[chapitre]]
+id = 'PROB-203.C6'
+titre = '''Tests multiples et inférence bayésienne élémentaire'''
+duree_min = 150
+objectifs = [
+  '''Appliquer les corrections de Bonferroni et de Benjamini-Hochberg à une famille de tests.''',
+  '''Mettre à jour une loi a priori bêta après des observations binomiales.''',
+]
+competences = ['PROB-203:tests_multiples', 'PROB-203:inference_bayesienne']

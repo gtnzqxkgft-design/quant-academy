@@ -1,0 +1,664 @@
+# Exercices de PHYS-102.C3 : vecteurs du plan et composantes.
+# Sources : voir l'en-tête de cartes.toml. E06 : vitesse d'un satellite à l'altitude de la Station spatiale, environ
+# 7,6 km/s (esa-fiche-iss). Les robots, antennes, bateaux, avions, capsules, drones et satellites sont fictifs.
+# Toutes les valeurs, les jeux et les pièges ont été recalculés avec Python.
+
+[[question]]
+id = 'PHYS-102.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Dans un entrepôt quadrillé en mètres, un robot part du point $(<<x1>> \, ; <<y1>>)$, prend une caisse au point $(<<x2>> \, ; <<y2>>)$, puis effectue le déplacement $(<<ex>> \, ; <<ey>>)$ pour la déposer.'''
+indices = [
+  '''Premier déplacement : arrivée moins départ, d'abord pour $x$, puis pour $y$.''',
+  '''Le déplacement total additionne les deux déplacements, composante par composante.''',
+]
+solution = '''Premier déplacement : $(<<x2>> - <<x1>> \, ; <<y2>> - <<y1>>) = (<<dx>> \, ; <<dy>>)$. Total : $<<dx>> + (<<ex>>) = <<sx>>$ et $<<dy>> + <<ey>> = <<sy>>$, soit $(<<sx>> \, ; <<sy>>)$ en mètres.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Première composante du premier déplacement, avec son signe, en mètres :'''
+reponse = '<<dx>>'
+unite = 'm'
+verif = { calcul = '<<x2>>-<<x1>>' }
+solution = '''$<<x2>> - <<x1>> = <<dx>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '-<<dx>>'
+erreur = 'signe:difference_inversee'
+retour = '''La taille est bonne, le sens est inversé. Le robot va-t-il vers la droite ou vers la gauche ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Seconde composante du premier déplacement, avec son signe, en mètres :'''
+reponse = '<<dy>>'
+unite = 'm'
+verif = { calcul = '<<y2>>-<<y1>>' }
+solution = '''$<<y2>> - <<y1>> = <<dy>>$ m : le robot va vers le bas du plan.'''
+
+[[question.partie.piege]]
+reponse = '<<fy>>'
+erreur = 'signe:difference_inversee'
+retour = '''La taille est bonne, le sens est inversé. La coordonnée $y$ du robot augmente-t-elle ou diminue-t-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Première composante du déplacement total, du départ à la dépose, en mètres :'''
+reponse = '<<sx>>'
+unite = 'm'
+verif = { calcul = '(<<x2>>-<<x1>>)+(<<ex>>)' }
+solution = '''$<<dx>> + (<<ex>>) = <<sx>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<wx>>'
+erreur = 'signe:signe_ignore'
+retour = '''Tu as compté le second déplacement vers la droite. Que dit son signe moins ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Seconde composante du déplacement total, en mètres :'''
+reponse = '<<sy>>'
+unite = 'm'
+verif = { calcul = '(<<y2>>-<<y1>>)+<<ey>>' }
+solution = '''$<<dy>> + <<ey>> = <<sy>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<wy>>'
+erreur = 'signe:deplacement_soustrait'
+retour = '''Tu as soustrait le second déplacement. Le robot remonte un peu après être descendu : finit-il plus haut ou plus bas qu'à la caisse ?'''
+
+[[question.jeu]]
+valeurs = { x1 = '3', y1 = '12', x2 = '9', y2 = '4', ex = '-7', ey = '2', dx = '6', dy = '-8', fy = '8', sx = '-1', sy = '-6', wx = '13', wy = '-10' }
+
+[[question.jeu]]
+valeurs = { x1 = '10', y1 = '14', x2 = '15', y2 = '5', ex = '-8', ey = '3', dx = '5', dy = '-9', fy = '9', sx = '-3', sy = '-6', wx = '13', wy = '-12' }
+
+[[question.jeu]]
+valeurs = { x1 = '2', y1 = '11', x2 = '14', y2 = '7', ex = '-5', ey = '1', dx = '12', dy = '-4', fy = '4', sx = '7', sy = '-3', wx = '17', wy = '-5' }
+
+[[question]]
+id = 'PHYS-102.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Sur une carte en kilomètres, une antenne est au point $(<<x1>> \, ; <<y1>>)$, une autre au point $(<<x2>> \, ; <<y2>>)$. Leur liaison radio fonctionne jusqu'à $30$ km, à vol d'oiseau.'''
+indices = [
+  '''Commence par le vecteur qui va de la première antenne à la seconde : arrivée moins départ, avec des parenthèses.''',
+  '''La distance à vol d'oiseau est la norme de ce vecteur.''',
+]
+solution = '''Vecteur : $(<<x2>> - (<<x1>>) \, ; <<y2>> - (<<y1>>)) = (<<dx>> \, ; <<dy>>)$. Distance : $\sqrt{<<dx>>^{2} + <<dy>>^{2}} = \sqrt{<<n2>>} = <<n>>$ km. Marge : $30 - <<n>> = <<m>>$ km.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Première composante du vecteur qui va de la première antenne à la seconde, en kilomètres :'''
+reponse = '<<dx>>'
+unite = 'km'
+verif = { calcul = '<<x2>>-(<<x1>>)' }
+solution = '''$<<x2>> - (<<x1>>) = <<dx>>$ km.'''
+
+[[question.partie.piege]]
+reponse = '<<wx>>'
+erreur = 'signe:moins_moins'
+retour = '''Tu as additionné les coordonnées. La première antenne est à gauche de l'origine, la seconde à droite : quel est l'écart entre les deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Seconde composante de ce vecteur, en kilomètres :'''
+reponse = '<<dy>>'
+unite = 'km'
+verif = { calcul = '<<y2>>-(<<y1>>)' }
+solution = '''$<<y2>> - (<<y1>>) = <<dy>>$ km.'''
+
+[[question.partie.piege]]
+reponse = '<<wy>>'
+erreur = 'signe:moins_moins'
+retour = '''Tu as additionné les coordonnées. Que devient une soustraction quand le nombre retiré est négatif ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Distance à vol d'oiseau entre les antennes, en kilomètres :'''
+reponse = '<<n>>'
+unite = 'km'
+verif = { calcul = 'sqrt(<<dx>>^2+<<dy>>^2)' }
+solution = '''$\sqrt{<<dx>>^{2} + <<dy>>^{2}} = \sqrt{<<n2>>} = <<n>>$ km.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les deux composantes : c'est le chemin par les axes. L'onde radio va tout droit : quelle longueur parcourt-elle ?'''
+
+[[question.partie.piege]]
+reponse = '<<n2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le carré de la distance. Quelle opération reste à faire ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Combien de kilomètres de marge reste-t-il avant la limite de $30$ km ?'''
+reponse = '<<m>>'
+unite = 'km'
+verif = { calcul = '30-sqrt(<<dx>>^2+<<dy>>^2)' }
+solution = '''$30 - <<n>> = <<m>>$ km : la liaison fonctionne.'''
+
+[[question.jeu]]
+valeurs = { x1 = '-4', y1 = '-2', x2 = '8', y2 = '3', dx = '12', dy = '5', n = '13', n2 = '169', s = '17', wx = '4', wy = '1', m = '17' }
+
+[[question.jeu]]
+valeurs = { x1 = '-6', y1 = '-5', x2 = '9', y2 = '3', dx = '15', dy = '8', n = '17', n2 = '289', s = '23', wx = '3', wy = '-2', m = '13' }
+
+[[question.jeu]]
+valeurs = { x1 = '-3', y1 = '-10', x2 = '4', y2 = '14', dx = '7', dy = '24', n = '25', n2 = '625', s = '31', wx = '1', wy = '4', m = '5' }
+
+[[question]]
+id = 'PHYS-102.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Un hydroglisseur navigue pendant $<<m>>$ min à la vitesse constante $(<<vx>> \, ; <<vy>>)$ m/s, avec $x$ vers l'est et $y$ vers le nord. Il revient ensuite à son point de départ en ligne droite, deux fois plus lentement.'''
+indices = [
+  '''Le déplacement est le vecteur vitesse multiplié par la durée. En quelle unité faut-il mettre la durée ?''',
+  '''Pour revenir, il faut le sens contraire. Deux fois plus lentement : par quel nombre multiplier la vitesse ?''',
+]
+solution = '''Durée : $<<m>> \times 60 = <<t>>$ s. Déplacement : $(<<vx>> \times <<t>> \, ; <<vy>> \times <<t>>) = (<<dx>> \, ; <<dy>>)$ m. Valeur de la vitesse : $<<n>>$ m/s, donc distance $<<n>> \times <<t>> = <<L>>$ m. Retour : la vitesse est multipliée par $-\dfrac{1}{2}$, soit $(<<rx>> \, ; <<ry>>)$ m/s.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Première composante du déplacement à l'aller, avec son signe, en mètres :'''
+reponse = '<<dx>>'
+unite = 'm'
+verif = { calcul = '<<vx>>*<<m>>*60' }
+solution = '''$<<vx>> \times <<t>> = <<dx>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as multiplié des mètres par seconde par des minutes. Combien de secondes dure le trajet ?'''
+
+[[question.partie.piege]]
+reponse = '<<ex>>'
+erreur = 'signe:sens_oublie'
+retour = '''La taille est bonne. L'hydroglisseur va-t-il vers l'est ou vers l'ouest ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Distance parcourue à l'aller, en mètres :'''
+reponse = '<<L>>'
+unite = 'm'
+verif = { calcul = 'sqrt((<<vx>>)^2+<<vy>>^2)*<<m>>*60' }
+solution = '''Valeur de la vitesse : $\sqrt{(<<vx>>)^{2} + <<vy>>^{2}} = <<n>>$ m/s. Distance : $<<n>> \times <<t>> = <<L>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les tailles des deux composantes. L'hydroglisseur va tout droit : quelle est la norme de sa vitesse ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as multiplié la bonne vitesse par une durée en minutes. Combien de secondes dure le trajet ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Première composante de la vitesse au retour, avec son signe, en m/s :'''
+reponse = '<<rx>>'
+unite = 'm/s'
+verif = { calcul = '-(<<vx>>)/2' }
+solution = '''$<<vx>> \times \left(-\dfrac{1}{2}\right) = <<rx>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '-<<rx>>'
+erreur = 'signe:oppose_oublie'
+retour = '''Avec ce signe, l'hydroglisseur continuerait à s'éloigner. Dans quel sens doit-il repartir ?'''
+
+[[question.partie.piege]]
+reponse = '<<wx>>'
+erreur = 'calcul:facteur_inverse'
+retour = '''Le sens est bon, mais il reviendrait deux fois plus vite. L'énoncé dit-il plus vite ou plus lentement ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Seconde composante de la vitesse au retour, avec son signe, en m/s :'''
+reponse = '<<ry>>'
+unite = 'm/s'
+verif = { calcul = '-<<vy>>/2' }
+solution = '''$<<vy>> \times \left(-\dfrac{1}{2}\right) = <<ry>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '<<vy>>'
+erreur = 'calcul:une_seule_composante'
+retour = '''Tu as gardé la seconde composante de l'aller. L'hydroglisseur doit-il encore monter vers le nord pour rentrer ?'''
+
+[[question.partie.piege]]
+reponse = '<<sy>>'
+erreur = 'signe:oppose_oublie'
+retour = '''La taille est bonne. À l'aller, il montait vers le nord : et au retour ?'''
+
+[[question.jeu]]
+valeurs = { m = '2', vx = '-8', vy = '15', t = '120', dx = '-960', dy = '1800', n = '17', L = '2040', rx = '4', ry = '-7.5', w1 = '-16', ex = '960', w2 = '2760', w3 = '34', wx = '16', sy = '7.5' }
+
+[[question.jeu]]
+valeurs = { m = '3', vx = '-12', vy = '5', t = '180', dx = '-2160', dy = '900', n = '13', L = '2340', rx = '6', ry = '-2.5', w1 = '-36', ex = '2160', w2 = '3060', w3 = '39', wx = '24', sy = '2.5' }
+
+[[question.jeu]]
+valeurs = { m = '5', vx = '-9', vy = '12', t = '300', dx = '-2700', dy = '3600', n = '15', L = '4500', rx = '4.5', ry = '-6', w1 = '-45', ex = '2700', w2 = '6300', w3 = '75', wx = '18', sy = '6' }
+
+[[question]]
+id = 'PHYS-102.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Un kayakiste pagaie plein nord à $<<v>>$ m/s par rapport à l'eau. Un courant de marée l'emporte vers l'est à $<<c>>$ m/s par rapport au fond.'''
+indices = [
+  '''Écris le vecteur vitesse par rapport au fond : une composante vers l'est, une vers le nord.''',
+  '''La dérive ne dépend que de l'axe ouest-est. N'oublie pas de convertir les minutes.''',
+]
+solution = '''Par rapport au fond : $(<<c>> \, ; <<v>>)$ m/s, de norme $\sqrt{<<c>>^{2} + <<v>>^{2}} = \sqrt{<<n2>>} = <<n>>$ m/s. En $<<m>>$ min, soit $<<t>>$ s, il dérive de $<<c>> \times <<t>> = <<d>>$ m vers l'est.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la valeur de sa vitesse par rapport au fond, en m/s ?'''
+reponse = '<<n>>'
+unite = 'm/s'
+verif = { calcul = 'sqrt(<<v>>^2+<<c>>^2)' }
+solution = '''$\sqrt{<<c>>^{2} + <<v>>^{2}} = \sqrt{<<n2>>} = <<n>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les deux valeurs. Le courant vient de côté : quel triangle forment les deux flèches ?'''
+
+[[question.partie.piege]]
+reponse = '<<e>>'
+erreur = 'signe:vent_soustrait'
+retour = '''Tu as soustrait le courant, comme s'il arrivait de face. Dans quelle direction pousse-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<n2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le carré de la vitesse. Quelle opération reste à faire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien de mètres le courant l'a-t-il déporté vers l'est au bout de $<<m>>$ min ?'''
+reponse = '<<d>>'
+unite = 'm'
+verif = { calcul = '<<c>>*<<m>>*60' }
+solution = '''$<<m>>$ min $= <<t>>$ s, et $<<c>> \times <<t>> = <<d>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as multiplié des m/s par des minutes. Combien de secondes le kayakiste pagaie-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:mauvais_axe'
+retour = '''C'est la distance totale, parcourue de biais. La question ne porte que sur l'axe ouest-est : quelle vitesse agit sur cet axe ?'''
+
+[[question.jeu]]
+valeurs = { v = '1.6', c = '1.2', n = '2', n2 = '4', m = '10', t = '600', d = '720', s = '2.8', e = '0.4', w1 = '12', w2 = '1200' }
+
+[[question.jeu]]
+valeurs = { v = '1.5', c = '0.8', n = '1.7', n2 = '2.89', m = '20', t = '1200', d = '960', s = '2.3', e = '0.7', w1 = '16', w2 = '2040' }
+
+[[question.jeu]]
+valeurs = { v = '1.2', c = '0.9', n = '1.5', n2 = '2.25', m = '30', t = '1800', d = '1620', s = '2.1', e = '0.3', w1 = '27', w2 = '2700' }
+
+[[question]]
+id = 'PHYS-102.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Un avion de ligne vole à $<<v>>$ m/s par rapport à l'air. Un vent d'altitude souffle vers l'est à $<<w>>$ m/s. D'abord, le pilote garde le nez pointé plein nord. Ensuite, il corrige son cap pour avancer plein nord par rapport au sol.'''
+indices = [
+  '''Nez plein nord : quelles sont les deux composantes de la vitesse par rapport au sol ?''',
+  '''Pour la dérive, un seul axe compte. Convertis les minutes en secondes, puis les mètres en kilomètres.''',
+  '''Avec la correction, la norme de la vitesse par rapport à l'air ne change pas, mais une composante sert à annuler le vent.''',
+]
+solution = '''Nez plein nord, par rapport au sol : $(<<w>> \, ; <<v>>)$ m/s, de norme $\sqrt{<<w>>^{2} + <<v>>^{2}} = <<n>>$ m/s. Dérive en $<<m>>$ min : $<<w>> \times <<s>> = <<dm>>$ m, soit $<<d>>$ km. Cap corrigé : une composante de $-<<w>>$ m/s annule le vent, et il reste $\sqrt{<<v>>^{2} - <<w>>^{2}} \approx <<r>>$ m/s vers le nord.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Nez pointé plein nord : quelle est la valeur de sa vitesse par rapport au sol, en m/s ?'''
+reponse = '<<n>>'
+unite = 'm/s'
+verif = { calcul = 'sqrt(<<v>>^2+<<w>>^2)' }
+solution = '''$\sqrt{<<w>>^{2} + <<v>>^{2}} = <<n>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '<<a1>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné l'avion et le vent, comme si le vent soufflait dans son dos. D'où vient-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<a2>>'
+erreur = 'signe:vent_soustrait'
+retour = '''Tu as soustrait le vent, comme s'il soufflait de face. Il souffle de côté : quelle figure forment les deux flèches ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Nez pointé plein nord : de combien de kilomètres dérive-t-il vers l'est en $<<m>>$ min ?'''
+reponse = '<<d>>'
+unite = 'km'
+verif = { calcul = '<<w>>*<<m>>*60/1000' }
+solution = '''$<<w>> \times <<s>> = <<dm>>$ m $= <<d>>$ km.'''
+
+[[question.partie.piege]]
+reponse = '<<dm>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''C'est la dérive en mètres. En quelle unité la question la demande-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '<<b1>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as multiplié des m/s par des minutes. Combien de secondes comptent ces minutes ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Cap corrigé : à quelle vitesse avance-t-il plein nord par rapport au sol, en m/s ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'm/s'
+verif = { calcul = 'sqrt(<<v>>^2-<<w>>^2)' }
+solution = '''$\sqrt{<<v>>^{2} - <<w>>^{2}} \approx <<r>>$ m/s. Corriger le cap coûte une dizaine de m/s au plus, et l'avion ne dérive plus.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'notion:hypotenuse_mal_reperee'
+retour = '''C'est la vitesse sans correction. Maintenant, $<<v>>$ m/s est la norme totale par rapport à l'air : quel côté du triangle est-ce ?'''
+
+[[question.partie.piege]]
+reponse = '<<a2>>'
+erreur = 'methode:normes_soustraites'
+retour = '''Tu as soustrait les deux vitesses. Elles sont sur des axes différents : quelle relation lie leurs carrés ?'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'notion:courant_ignore'
+retour = '''C'est toute la vitesse par rapport à l'air. Une partie sert à lutter contre le vent : que reste-t-il pour avancer ?'''
+
+[[question.jeu]]
+valeurs = { v = '240', w = '70', n = '250', m = '10', s = '600', dm = '42000', d = '42', r = '229.6', a1 = '310', a2 = '170', b1 = '700' }
+
+[[question.jeu]]
+valeurs = { v = '240', w = '44', n = '244', m = '15', s = '900', dm = '39600', d = '39.6', r = '235.9', a1 = '284', a2 = '196', b1 = '660' }
+
+[[question]]
+id = 'PHYS-102.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Près de l'altitude de la Station spatiale, un satellite file à environ $7{,}6$ km/s. Exemple fictif : deux satellites, à la même altitude, croisent la même zone. Le premier va vers l'est, le second vers le nord, tous deux à $7{,}6$ km/s par rapport au centre de la Terre. On cherche à quelle vitesse le second arrive, vu du premier.'''
+indices = [
+  '''Vu du premier satellite, c'est la Terre qui recule. Écris la chaîne : second par rapport à la Terre = second par rapport au premier + premier par rapport à la Terre.''',
+  '''La vitesse relative est donc la différence des deux vecteurs. Calcule ses deux composantes, puis sa norme.''',
+]
+solution = '''Premier : $(7{,}6 \, ; 0)$ km/s ; second : $(0 \, ; 7{,}6)$ km/s. Vitesse du second par rapport au premier : $(0 - 7{,}6 \, ; 7{,}6 - 0) = (-7{,}6 \, ; 7{,}6)$, de norme $\sqrt{2 \times 7{,}6^{2}} \approx 10{,}7$ km/s. De face, les vitesses s'ajoutent : $15{,}2$ km/s. Voilà pourquoi une collision en orbite est si destructrice, même entre deux satellites qui vont à la même vitesse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Première composante, ouest-est, de la vitesse du second satellite par rapport au premier, avec son signe, en km/s :'''
+reponse = '-7.6'
+unite = 'km/s'
+verif = { calcul = '0-7.6' }
+solution = '''$0 - 7{,}6 = -7{,}6$ km/s : vu du premier, le second recule vers l'ouest.'''
+
+[[question.partie.piege]]
+reponse = '7.6'
+erreur = 'signe:difference_inversee'
+retour = '''La taille est bonne. Le premier satellite file vers l'est : vu de lui, le second semble-t-il partir vers l'est ou vers l'ouest ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:referentiels_melanges'
+retour = '''C'est sa composante par rapport à la Terre. Pour un passager du premier satellite, qui file vers l'est, tout le reste recule : à quelle vitesse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Valeur de la vitesse du second par rapport au premier, en km/s. Arrondis au dixième.'''
+reponse = '10.7'
+tolerance = '0.05'
+unite = 'km/s'
+verif = { calcul = 'sqrt(7.6^2+7.6^2)' }
+solution = '''$\sqrt{(-7{,}6)^{2} + 7{,}6^{2}} = \sqrt{115{,}52} \approx 10{,}7$ km/s.'''
+
+[[question.partie.piege]]
+reponse = '15.2'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les deux valeurs : ce serait juste si les satellites arrivaient de face. Quel angle font leurs routes ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:normes_soustraites'
+retour = '''Tu as soustrait deux valeurs égales. Deux satellites aussi rapides mais de directions différentes sont-ils immobiles l'un pour l'autre ?'''
+
+[[question.partie.piege]]
+reponse = '115.5'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le carré de la vitesse. Quelle opération reste à faire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et si le second arrivait de face, vers l'ouest ? Valeur de sa vitesse par rapport au premier, en km/s :'''
+reponse = '15.2'
+unite = 'km/s'
+verif = { calcul = '7.6+7.6' }
+solution = '''Une seule composante : $-7{,}6 - 7{,}6 = -15{,}2$ km/s, de valeur $15{,}2$ km/s.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'signe:sens_oublie'
+retour = '''Tu as soustrait les deux valeurs, comme si les satellites allaient dans le même sens. Ils arrivent face à face : que deviennent leurs vitesses ?'''
+
+[[question.partie.piege]]
+reponse = '10.7'
+tolerance = '0.05'
+erreur = 'notion:angle_droit_suppose'
+retour = '''C'était le cas des routes à angle droit. Ici, les deux satellites sont sur la même ligne : combien de composantes faut-il ?'''
+
+[[question]]
+id = 'PHYS-102.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Une capsule revient sur Terre sous ses parachutes. À $<<h>>$ m d'altitude, elle descend à la vitesse constante de $<<v>>$ m/s ; le vent l'emporte à l'horizontale à $<<w>>$ m/s jusqu'au sol.'''
+indices = [
+  '''Deux axes : l'altitude et l'horizontale. Lequel dit quand la capsule touche le sol ?''',
+  '''Une fois la durée connue, calcule de combien l'autre axe avance pendant ce temps.''',
+]
+solution = '''Durée de la descente : $\dfrac{<<h>>}{<<v>>} = <<t>>$ s. Dérive : $<<w>> \times <<t>> = <<d>>$ m. Valeur de la vitesse à l'arrivée : $\sqrt{<<v>>^{2} + <<w>>^{2}} = <<n>>$ m/s. Un vent deux fois plus fort doublerait la dérive, sans changer la durée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de secondes dure la descente ?'''
+reponse = '<<t>>'
+unite = 's'
+verif = { calcul = '<<h>>/<<v>>' }
+solution = '''$\dfrac{<<h>>}{<<v>>} = <<t>>$ s.'''
+
+[[question.partie.piege]]
+reponse = '<<a1>>'
+erreur = 'methode:vitesse_totale_sur_largeur'
+retour = '''Tu as divisé l'altitude par la vitesse totale, $<<n>>$ m/s, qui est de biais. Quelle vitesse fait perdre de l'altitude ?'''
+
+[[question.partie.piege]]
+reponse = '<<a2>>'
+erreur = 'methode:mauvais_axe'
+retour = '''Tu as divisé l'altitude par la vitesse du vent. Le vent fait-il descendre la capsule ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À combien de mètres, à l'horizontale, touche-t-elle le sol ?'''
+reponse = '<<d>>'
+unite = 'm'
+verif = { calcul = '<<w>>*<<h>>/<<v>>' }
+solution = '''$<<w>> \times <<t>> = <<d>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<h>>'
+erreur = 'methode:mauvais_axe'
+retour = '''C'est la distance parcourue à la verticale. Quelle vitesse agit à l'horizontale pendant la descente ?'''
+
+[[question.partie.piege]]
+reponse = '<<b1>>'
+erreur = 'methode:duree_oubliee'
+retour = '''Tu as multiplié la vitesse du vent par une altitude. Une dérive est une vitesse multipliée par une durée : laquelle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la valeur de sa vitesse par rapport au sol à l'arrivée, en m/s ?'''
+reponse = '<<n>>'
+unite = 'm/s'
+verif = { calcul = 'sqrt(<<v>>^2+<<w>>^2)' }
+solution = '''$\sqrt{<<v>>^{2} + <<w>>^{2}} = <<n>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '<<c1>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les deux valeurs. L'une est verticale, l'autre horizontale : quelle longueur a la flèche ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Si le vent soufflait deux fois plus fort, que deviendrait la durée de la descente ?'''
+solution = '''Le vent n'agit que sur l'axe horizontal : la durée ne change pas, la dérive double.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne changerait pas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle serait plus longue, car le chemin serait plus long'''
+erreur = 'notion:chemin_plus_long'
+retour = '''Le chemin serait plus long, c'est vrai. Mais la capsule irait-elle à la même vitesse le long de ce chemin ?'''
+
+[[question.partie.choix]]
+texte = '''Elle serait plus courte, car la capsule irait plus vite'''
+erreur = 'notion:vitesse_totale_plus_grande'
+retour = '''La capsule irait plus vite, c'est vrai. Mais descendrait-elle plus vite ?'''
+
+[[question.jeu]]
+valeurs = { h = '2400', v = '8', w = '6', t = '300', d = '1800', n = '10', a1 = '240', a2 = '400', b1 = '14400', c1 = '14' }
+
+[[question.jeu]]
+valeurs = { h = '1500', v = '6', w = '8', t = '250', d = '2000', n = '10', a1 = '150', a2 = '187.5', b1 = '12000', c1 = '14' }
+
+[[question.jeu]]
+valeurs = { h = '1950', v = '7.5', w = '4', t = '260', d = '1040', n = '8.5', a1 = '229.4', a2 = '487.5', b1 = '7800', c1 = '11.5' }
+
+[[question]]
+id = 'PHYS-102.C3.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PHYS-102:vecteurs_composantes']
+enonce = '''Exemple fictif. Un drone de cartographie quitte sa base et enchaîne trois étapes, en mètres : $(<<ax>> \, ; <<ay>>)$, puis $(<<bx>> \, ; <<by>>)$, puis $(<<cx>> \, ; <<cy>>)$. Une quatrième étape, en ligne droite, le ramène exactement à sa base.'''
+indices = [
+  '''Additionne les trois premières étapes : où est le drone à la fin de la troisième, par rapport à sa base ?''',
+  '''La quatrième étape est l'opposé de ce total : ajoutée aux trois autres, elle doit donner $(0 \, ; 0)$.''',
+  '''La distance parcourue additionne les quatre normes. Le déplacement total, lui, est un vecteur : lequel ?''',
+]
+solution = '''Total des trois étapes : $(<<sx>> \, ; <<sy>>)$. Quatrième étape : l'opposé, $(<<rx>> \, ; <<ry>>)$, de longueur $\sqrt{<<sx>>^{2} + <<sy>>^{2}} = <<L4>>$ m. Longueurs des quatre étapes : $<<L1>>$, $<<L2>>$, $<<L3>>$ et $<<L4>>$ m, soit $<<D>>$ m parcourus en tout. Déplacement total : $(0 \, ; 0)$, de norme $0$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Première composante de la quatrième étape, avec son signe, en mètres :'''
+reponse = '<<rx>>'
+unite = 'm'
+verif = { calcul = '-((<<ax>>)+(<<bx>>)+(<<cx>>))' }
+solution = '''Total des trois étapes : $<<ax>> + <<bx>> + (<<cx>>) = <<sx>>$ m. L'opposé : $<<rx>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<sx>>'
+erreur = 'signe:oppose_oublie'
+retour = '''C'est la position du drone après trois étapes. Quel déplacement, ajouté à celui-ci, le ramène à zéro ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Seconde composante de la quatrième étape, avec son signe, en mètres :'''
+reponse = '<<ry>>'
+unite = 'm'
+verif = { calcul = '-((<<ay>>)+(<<by>>)+(<<cy>>))' }
+solution = '''Total des trois étapes : $<<ay>> + (<<by>>) + <<cy>> = <<sy>>$ m. L'opposé : $<<ry>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<sy>>'
+erreur = 'signe:oppose_oublie'
+retour = '''C'est la position du drone après trois étapes. Dans quel sens doit-il repartir sur cet axe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Longueur de la quatrième étape, en mètres :'''
+reponse = '<<L4>>'
+unite = 'm'
+verif = { calcul = 'sqrt((<<rx>>)^2+(<<ry>>)^2)' }
+solution = '''$\sqrt{(<<rx>>)^{2} + (<<ry>>)^{2}} = <<L4>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:normes_additionnees'
+retour = '''Tu as additionné les tailles des deux composantes. Le drone rentre en ligne droite : quelle est la norme de ce vecteur ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Distance parcourue en tout, avec les quatre étapes, en mètres :'''
+reponse = '<<D>>'
+unite = 'm'
+verif = { calcul = 'sqrt((<<ax>>)^2+(<<ay>>)^2)+sqrt((<<bx>>)^2+(<<by>>)^2)+sqrt((<<cx>>)^2+(<<cy>>)^2)+sqrt((<<rx>>)^2+(<<ry>>)^2)' }
+solution = '''$<<L1>> + <<L2>> + <<L3>> + <<L4>> = <<D>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<D3>>'
+erreur = 'enonce:etape_oubliee'
+retour = '''Tu as compté trois étapes. Le drone rentre-t-il à sa base sans parcourir de distance ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:distance_deplacement'
+retour = '''C'est la norme du déplacement total : le drone est revenu à sa base. A-t-il pour autant parcouru une distance nulle ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'nombre'
+enonce = '''Norme du déplacement total, avec les quatre étapes, en mètres :'''
+reponse = '0'
+unite = 'm'
+verif = { calcul = '0' }
+solution = '''Le drone est revenu à son point de départ : le déplacement total est le vecteur nul, de norme $0$.'''
+
+[[question.partie.piege]]
+reponse = '<<D>>'
+erreur = 'notion:distance_deplacement'
+retour = '''C'est la distance parcourue. Le déplacement total va du premier point au dernier : où est le drone à la fin ?'''
+
+[[question.jeu]]
+valeurs = { ax = '80', ay = '150', bx = '210', by = '-200', cx = '-50', cy = '120', sx = '240', sy = '70', rx = '-240', ry = '-70', L1 = '170', L2 = '290', L3 = '130', L4 = '250', D = '840', D3 = '590', w1 = '310' }
+
+[[question.jeu]]
+valeurs = { ax = '120', ay = '50', bx = '150', by = '-80', cx = '-70', cy = '240', sx = '200', sy = '210', rx = '-200', ry = '-210', L1 = '130', L2 = '170', L3 = '250', L4 = '290', D = '840', D3 = '550', w1 = '410' }

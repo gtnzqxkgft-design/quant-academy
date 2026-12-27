@@ -1,0 +1,155 @@
+# Fiche PORT-601 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : rendement excédentaire d'un contrat à terme, rendement en euros d'un actif étranger, prix à terme d'une
+#             devise par la parité des taux couverte, rendement couvert, positivité d'une matrice de covariance,
+#             convexité d'une contrainte, rotation en norme 1, CVaR de scénarios, rendement de diversification.
+#   P1 (niveau 3) : covariance de quatre classes d'actifs fictives : matrice non semi-définie positive issue de données
+#                   asynchrones, correction par les valeurs propres, volatilité d'un portefeuille avant et après.
+#   P2 (niveau 3) : couverture de change d'un portefeuille d'obligations et d'actions étrangères : rendements couverts
+#                   et non couverts, effet sur la volatilité, choix du ratio de couverture.
+#   P3 (niveau 4) : écrire un problème d'allocation multi-actifs sous forme convexe (budget, levier brut, rotation,
+#                   écart de suivi, CVaR de scénarios) et interpréter la solution numérique fournie ; une partie
+#                   ouverte (8 points au plus) : quelles contraintes garder pour un fonds multi-actifs et pourquoi.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-301:optimisation_contraintes,
+#                         PORT-301:erreur_estimation, PORT-301:couts_rebalancement et MATH-203:convexite.
+# Python : scipy.optimize (déjà dans requirements.txt) pour les problèmes du cours ; formulation linéaire de la CVaR
+#   avec scipy.optimize.linprog ; données multi-actifs figées de content/data.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : théorie du portefeuille et optimisation (cours avancé, en anglais) ;
+#   bkm-investments : diversification internationale, risque de change et allocation d'actifs (cité par auteurs et
+#     titre seulement).
+id = 'PORT-601'
+titre = '''Optimisation multi-actifs'''
+departement = 'PORT'
+matiere = 'PORT.allocation'
+niveau = 'avance'
+semestre = 6
+mois_debut = 67
+mois_fin = 68
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-301', 'MATH-301']
+prerequis_critiques = ['PORT-301:optimisation_contraintes', 'PORT-301:erreur_estimation', 'PORT-301:couts_rebalancement', 'MATH-203:convexite']
+objectifs = [
+  '''Décrire un univers multi-actifs (actions, obligations, crédit, matières premières, devises) et ses instruments, en particulier les contrats à terme.''',
+  '''Estimer une matrice de covariance multi-actifs fiable malgré des données asynchrones, des fenêtres courtes et des corrélations instables.''',
+  '''Mesurer le risque de change et choisir une politique de couverture.''',
+  '''Formuler une allocation sous forme de problème d'optimisation convexe (levier, rotation, écart de suivi) et la résoudre numériquement.''',
+  '''Optimiser sur des scénarios : minimiser la CVaR et rendre l'allocation robuste à l'incertitude des rendements attendus.''',
+  '''Tenir compte de plusieurs périodes : rééquilibrage, coûts et rendement de diversification.''',
+]
+theorie = [
+  '''Univers multi-actifs : classes d'actifs, ETF et contrats à terme, rendement excédentaire d'un contrat à terme et coût de roulement, collatéral, synchronisation des séries.''',
+  '''Covariance multi-actifs : fenêtres et pondération exponentielle, données asynchrones, rétrécissement et modèle factoriel, matrice semi-définie positive et correction par les valeurs propres, corrélations en crise.''',
+  '''Change : rendement converti, parité des taux d'intérêt couverte, couverture par contrats à terme de change, coût ou gain de couverture, ratio de couverture selon la classe d'actifs.''',
+  '''Optimisation convexe (MATH-301) : ensembles et fonctions convexes, minimum local égal au minimum global, programmes quadratiques, contraintes de levier et de rotation en norme 1, contrainte d'écart de suivi comme contrainte conique, conditions de Karush-Kuhn-Tucker présentées.''',
+  '''Optimisation par scénarios : CVaR de scénarios et sa formulation linéaire due à Rockafellar et Uryasev, ensembles d'incertitude sur les rendements attendus, rééchantillonnage.''',
+  '''Plusieurs périodes : rééquilibrage à poids constants, zone sans transaction quand les coûts sont proportionnels, rendement de diversification.''',
+]
+demonstrations = [
+  '''Toute matrice de covariance est semi-définie positive : $w^\top \Sigma w = \text{Var}(w^\top R) \geq 0$ ; remplacer les valeurs propres négatives par zéro rend une estimation à nouveau semi-définie positive.''',
+  '''Rendement en euros d'un actif étranger : $1 + R_{\text{EUR}} = (1 + R_{\text{loc}})(1 + R_{\text{FX}})$ ; prix à terme de change par absence d'arbitrage $F = S\,\frac{1 + r_d}{1 + r_f}$.''',
+  '''Pour une fonction convexe sur un ensemble convexe, tout minimum local est global ; l'ensemble $\{w : w^\top \Sigma w \leq \sigma_{\max}^2\}$ et la contrainte $\sum_i \lvert w_i - w_i^0 \rvert \leq \tau$ sont convexes.''',
+  '''CVaR de $N$ scénarios de pertes $L_s$ : $\text{CVaR}_\alpha = \min_c \left( c + \frac{1}{(1 - \alpha) N} \sum_s \max(L_s - c, 0) \right)$, minimum atteint en la VaR, ce qui donne un programme linéaire.''',
+  '''Rendement de diversification d'un portefeuille rééquilibré : $g_p \approx \sum_i w_i g_i + \frac{1}{2}\left(\sum_i w_i \sigma_i^2 - \sigma_p^2\right)$, à partir de l'approximation $g \approx \mu - \frac{1}{2}\sigma^2$.''',
+]
+references = ['mit-18-s096', 'bkm-investments']
+
+[projet]
+titre = '''Optimiseur multi-actifs du fonds fictif, utilisé en HF-601 et dans le projet final'''
+
+[master]
+recoupe = 'aucun'
+note = '''Un master généraliste ne traite ni l'optimisation convexe sous contraintes de levier et de rotation, ni la CVaR de scénarios, ni la covariance multi-actifs sur données asynchrones.'''
+
+[[competence]]
+id = 'PORT-601:univers_multi_actifs'
+titre = '''Décrire un univers multi-actifs et calculer les rendements de contrats à terme'''
+critique = false
+
+[[competence]]
+id = 'PORT-601:covariance_multi_actifs'
+titre = '''Estimer et corriger une matrice de covariance multi-actifs'''
+critique = true
+
+[[competence]]
+id = 'PORT-601:couverture_change'
+titre = '''Mesurer le risque de change et choisir une couverture'''
+critique = false
+
+[[competence]]
+id = 'PORT-601:optimisation_convexe'
+titre = '''Formuler et résoudre une allocation comme problème d'optimisation convexe'''
+critique = true
+
+[[competence]]
+id = 'PORT-601:optimisation_scenarios'
+titre = '''Optimiser sur des scénarios : CVaR et robustesse'''
+critique = true
+
+[[competence]]
+id = 'PORT-601:multi_periodes'
+titre = '''Tenir compte du rééquilibrage, des coûts et du rendement de diversification sur plusieurs périodes'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-601.C1'
+titre = '''L'univers multi-actifs'''
+duree_min = 90
+objectifs = [
+  '''Décrire les classes d'actifs et les instruments qui permettent de s'y exposer.''',
+  '''Calculer le rendement excédentaire d'un contrat à terme et le coût de son roulement.''',
+]
+competences = ['PORT-601:univers_multi_actifs']
+
+[[chapitre]]
+id = 'PORT-601.C2'
+titre = '''Covariance multi-actifs'''
+duree_min = 120
+objectifs = [
+  '''Estimer une covariance sur des séries asynchrones et choisir la fenêtre.''',
+  '''Corriger une matrice non semi-définie positive et mesurer l'effet des corrélations de crise.''',
+]
+competences = ['PORT-601:covariance_multi_actifs']
+
+[[chapitre]]
+id = 'PORT-601.C3'
+titre = '''Risque de change et couverture'''
+duree_min = 90
+objectifs = [
+  '''Décomposer le rendement d'un actif étranger en rendement local et rendement de change.''',
+  '''Calculer un rendement couvert et choisir un ratio de couverture par classe d'actifs.''',
+]
+competences = ['PORT-601:couverture_change']
+
+[[chapitre]]
+id = 'PORT-601.C4'
+titre = '''Optimisation convexe d'un portefeuille'''
+duree_min = 120
+objectifs = [
+  '''Écrire contraintes de levier, de rotation et d'écart de suivi sous forme convexe.''',
+  '''Résoudre le problème numériquement et vérifier la solution.''',
+]
+competences = ['PORT-601:optimisation_convexe']
+
+[[chapitre]]
+id = 'PORT-601.C5'
+titre = '''Optimisation par scénarios et robustesse'''
+duree_min = 120
+objectifs = [
+  '''Minimiser la CVaR d'un portefeuille sur des scénarios par un programme linéaire.''',
+  '''Comparer une allocation robuste à l'allocation moyenne-variance hors échantillon.''',
+]
+competences = ['PORT-601:optimisation_scenarios']
+
+[[chapitre]]
+id = 'PORT-601.C6'
+titre = '''Plusieurs périodes : rééquilibrage et rendement de diversification'''
+duree_min = 60
+objectifs = [
+  '''Calculer le rendement de diversification d'un portefeuille rééquilibré.''',
+  '''Choisir une zone sans transaction en présence de coûts proportionnels.''',
+]
+competences = ['PORT-601:multi_periodes']

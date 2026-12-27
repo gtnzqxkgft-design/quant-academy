@@ -1,0 +1,1286 @@
+# PROB-101 C6 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Fréquences du S&P 500 de 2007 à 2013 : academy/content/data/faits.toml. Opérateurs, prêts, stratégies, compagnies et
+# options : exemples fictifs. Toutes les valeurs sont recalculées avec Python en fractions exactes ; pour les petits
+# nombres d'épreuves, chaque probabilité est vérifiée par énumération complète des trajets.
+
+[[notion]]
+id = 'PROB-101.C6:reconnaitre'
+titre = '''Vérifier les conditions d'une loi binomiale'''
+competence = 'PROB-101:loi_binomiale'
+questions = ['P1', 'E04', 'Q04', 'Q16']
+
+[[notion]]
+id = 'PROB-101.C6:formule'
+titre = '''Calculer P(X = k)'''
+competence = 'PROB-101:loi_binomiale'
+questions = ['P2', 'E01', 'Q01', 'Q02', 'Q05', 'Q14']
+
+[[notion]]
+id = 'PROB-101.C6:cumul'
+titre = '''Calculer « au moins » et « au plus »'''
+competence = 'PROB-101:loi_binomiale'
+questions = ['E02', 'E05', 'Q03', 'Q08', 'Q12', 'Q17']
+
+[[notion]]
+id = 'PROB-101.C6:centre'
+titre = '''Calculer np et l'interpréter'''
+competence = 'PROB-101:variable_esperance'
+questions = ['E03', 'E09', 'Q06', 'Q07', 'Q09']
+
+[[notion]]
+id = 'PROB-101.C6:largeur'
+titre = '''Calculer l'écart-type et voir son effet quand n grandit'''
+competence = 'PROB-101:loi_binomiale'
+questions = ['P3', 'E07', 'Q10', 'Q13', 'Q15']
+
+[[notion]]
+id = 'PROB-101.C6:limites'
+titre = '''Dire quand le modèle ne tient plus'''
+competence = 'PROB-101:loi_binomiale'
+questions = ['P4', 'E06', 'E08', 'Q11']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PROB-101.C6.P1'
+indices = ['''La loi compte des succès. Qu'est-ce qu'un succès, dans cette phrase ?''']
+solution = '''Ici, un succès est un feu **rouge** : $p = 1 - 0{,}4 = 0{,}6$. $X$ suit la loi $B(5 ; 0{,}6)$.'''
+
+[[point.piege]]
+reponse = '0.4'
+erreur = 'enonce:succes_mal_choisi'
+retour = '''C'est la probabilité qu'un feu soit vert. Que compte $X$ ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'enonce:esperance_au_lieu_de_p'
+retour = '''C'est le nombre moyen de feux rouges. $p$ concerne une seule épreuve.'''
+
+[[point.piege]]
+reponse = '0.08'
+erreur = 'calcul:division_inutile'
+retour = '''Tu as divisé par le nombre de feux. La probabilité est la même à chaque feu.'''
+
+[[point]]
+id = 'PROB-101.C6.P2'
+indices = ['''Combien d'ordres possibles pour une seule réponse parmi trois appels ?''', '''Un chemin : une réponse et deux échecs.''']
+solution = '''$\binom31 \times 0{,}2 \times 0{,}8^2 = 3 \times 0{,}128 = 0{,}384$.'''
+
+[[point.piege]]
+reponse = '0.128'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité d'un seul ordre. Le client qui répond peut-il être le deuxième ?'''
+
+[[point.piege]]
+reponse = '0.6'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Tu as multiplié $0{,}2$ par $3$. Que doivent faire les deux autres clients ?'''
+
+[[point.piege]]
+reponse = '0.488'
+erreur = 'enonce:au_moins_au_lieu_de_exactement'
+retour = '''C'est la probabilité d'au moins une réponse. La question dit « exactement une ».'''
+
+[[point.piege]]
+reponse = '0.032'
+erreur = 'methode:echecs_oublies'
+retour = '''Compte les échecs : combien de clients ne répondent pas ?'''
+
+[[point]]
+id = 'PROB-101.C6.P3'
+indices = ['''Calcule d'abord la variance $np(1-p)$.''']
+solution = '''$\sigma = \sqrt{225 \times 0{,}2 \times 0{,}8} = \sqrt{36} = 6$.'''
+
+[[point.piege]]
+reponse = '36'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''C'est la variance. Que reste-t-il à faire ?'''
+
+[[point.piege]]
+reponse = '45'
+erreur = 'enonce:esperance_au_lieu_de_l_ecart_type'
+retour = '''C'est le nombre moyen d'appels qui aboutissent. La question porte sur la largeur.'''
+
+[[point.piege]]
+reponse = '6.7'
+erreur = 'methode:facteur_oublie'
+tolerance = '0.05'
+retour = '''Tu as pris la racine de $np$. Quel facteur manque sous la racine ?'''
+
+[[point]]
+id = 'PROB-101.C6.P4'
+indices = ['''Chaque stratégie est une épreuve. Quel est le « succès », et combien d'épreuves ?''']
+solution = '''$np = 200 \times 0{,}025 = 5$ : cinq stratégies sans valeur auront l'air très bonnes. Si l'on ne montre que celles-là, on trompe tout le monde, soi-même compris.'''
+
+[[point.piege]]
+reponse = '0.025'
+erreur = 'enonce:une_seule_strategie'
+retour = '''C'est la probabilité pour une stratégie. Combien en teste-t-on ?'''
+
+[[point.piege]]
+reponse = '0'
+erreur = 'notion:hasard_sous_estime'
+retour = '''Aucune n'a de valeur, mais certaines ont eu de la chance. Combien, en moyenne ?'''
+
+[[point.piege]]
+reponse = '50'
+erreur = 'calcul:pourcentage'
+retour = '''Vérifie la conversion : $2{,}5$ % s'écrit comment en décimal ?'''
+
+# ---------------- mission du chapitre
+
+[[question]]
+id = 'PROB-101.C6.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un opérateur de marché a gagné $60$ opérations sur $100$ (exemple fictif). S'il jouait à pile ou face, avec une chance sur deux à chaque fois, quelle serait la probabilité de faire **au moins** aussi bien ?'''
+solution = '''$P(X \geq 60) \approx 2{,}8$ % pour $X$ de loi $B(100 ; 0{,}5)$. L'écart-type vaut $5$ : $60$ est à deux écarts-types au-dessus de $50$.'''
+
+[[question.choix]]
+texte = '''Environ $3$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $40$ %'''
+erreur = 'calcul:complement_a_cent'
+retour = '''Tu as peut-être retiré $60$ de $100$. Un joueur de pile ou face atteint-il $60$ presque une fois sur deux ?'''
+
+[[question.choix]]
+texte = '''Environ $10$ %'''
+erreur = 'methode:largeur_surestimee'
+retour = '''Le hasard s'écarte de $50$, mais de combien d'habitude ? Le chapitre te donnera cette distance.'''
+
+[[question.choix]]
+texte = '''Environ $0{,}1$ %'''
+erreur = 'methode:largeur_sous_estimee'
+retour = '''C'est rare, mais pas à ce point. De combien le hasard s'écarte-t-il de $50$, d'habitude ?'''
+
+# ---------------- S1 : succès ou échec, encore et encore
+
+[[question]]
+id = 'PROB-101.C6.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On répète $20$ fois la même épreuve, sans lien d'une fois à l'autre : succès ou échec. On veut la probabilité d'avoir exactement $7$ succès. De quoi a-t-on encore besoin ?'''
+solution = '''Une seule chose : la probabilité de succès d'une épreuve. Deux nombres, $n$ et $p$, décrivent toute la situation.'''
+
+[[question.choix]]
+texte = '''De la probabilité de succès d'une épreuve, et de rien d'autre'''
+correct = true
+
+[[question.choix]]
+texte = '''De l'ordre des succès et des échecs'''
+erreur = 'notion:ordre_inutile'
+retour = '''La question porte sur leur nombre. L'ordre change-t-il ce nombre ?'''
+
+[[question.choix]]
+texte = '''Des résultats des premières épreuves'''
+erreur = 'notion:memoire_supposee'
+retour = '''Les épreuves sont sans lien. Que t'apprendraient les premières sur les suivantes ?'''
+
+[[question.choix]]
+texte = '''De tout noter pendant très longtemps'''
+erreur = 'notion:modele_ignore'
+retour = '''Observer donne une fréquence approchée. Un calcul exact est possible : avec quel nombre ?'''
+
+[[question]]
+id = 'PROB-101.C6.K03'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un sac contient $<<a>>$ boules rouges et $<<b>>$ noires. On tire $<<n>>$ fois une boule, en la **remettant** à chaque fois. $X$ est le nombre de rouges. $X$ suit une loi binomiale $B(n ; p)$.'''
+solution = '''$n = <<n>>$ tirages, et $p = \dfrac{<<a>>}{<<s>>} = <<r>>$ : la boule est remise, donc $p$ ne change pas et les tirages sont sans lien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $n$ ?'''
+reponse = '<<n>>'
+verif = { calcul = '<<n>>' }
+solution = '''Le nombre d'épreuves : $<<n>>$ tirages.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'enonce:taille_du_sac'
+retour = '''C'est le nombre de boules dans le sac. Combien de fois tire-t-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $p$ ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>/(<<a>>+<<b>>)' }
+solution = '''$\dfrac{<<a>>}{<<a>> + <<b>>} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:rapport_au_lieu_de_part'
+tolerance = '0.005'
+retour = '''Tu as divisé les rouges par les noires. Par quel total faut-il diviser ?'''
+
+[[question.partie.piege]]
+reponse = '<<q>>'
+erreur = 'enonce:succes_mal_choisi'
+retour = '''C'est la probabilité de tirer une noire. Que compte $X$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '7', n = '12', s = '10', r = '0.3', w = '0.429', q = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '6', n = '15', s = '8', r = '0.25', w = '0.333', q = '0.75' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '6', n = '8', s = '15', r = '0.6', w = '1.5', q = '0.4' }
+
+[[question]]
+id = 'PROB-101.C6.K04'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Dans chaque situation, le nombre décrit suit-il une loi binomiale ? Sinon, quelle condition manque ?'''
+solution = '''Trois questions à se poser : le nombre d'épreuves est-il fixé d'avance ? $p$ est-il le même à chaque fois ? Une épreuve renseigne-t-elle sur une autre ?'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Une machine fabrique $50$ pièces ; chacune a $2$ % de risque d'être défectueuse, sans lien avec les autres. On compte les pièces défectueuses.'''
+solution = '''$50$ épreuves, même $p$, sans lien : loi $B(50 ; 0{,}02)$.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : $p$ change en route'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Le risque est-il différent d'une pièce à l'autre ?'''
+
+[[question.partie.choix]]
+texte = '''Non : le nombre d'épreuves n'est pas fixé'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Combien de pièces, exactement ?'''
+
+[[question.partie.choix]]
+texte = '''Non : les épreuves sont liées'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Que dit l'énoncé sur le lien entre les pièces ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Une archère tire $30$ flèches de suite et se fatigue. On compte les flèches au centre.'''
+solution = '''Avec la fatigue, la probabilité de toucher le centre baisse : $p$ change.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:condition_non_verifiee'
+retour = '''A-t-elle la même probabilité de réussir à la première et à la trentième flèche ?'''
+
+[[question.partie.choix]]
+texte = '''Non : $p$ change en route'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : le nombre d'épreuves n'est pas fixé'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Combien de flèches tire-t-elle, exactement ?'''
+
+[[question.partie.choix]]
+texte = '''Non : les épreuves sont liées'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Une flèche réussie ne change pas la suivante. Qu'est-ce qui change au fil des tirs ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On lance un dé jusqu'à obtenir un $6$. On compte les lancers.'''
+solution = '''On ne sait pas d'avance combien de lancers seront faits : le nombre d'épreuves est justement ce que l'on compte.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:condition_non_verifiee'
+retour = '''Combien de lancers seront faits ? Le sais-tu avant de commencer ?'''
+
+[[question.partie.choix]]
+texte = '''Non : $p$ change en route'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Le dé change-t-il d'un lancer à l'autre ?'''
+
+[[question.partie.choix]]
+texte = '''Non : le nombre d'épreuves n'est pas fixé'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : les épreuves sont liées'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Le dé a-t-il une mémoire ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''On distribue $5$ cartes d'un jeu de $52$. On compte les cœurs.'''
+solution = '''Les cartes ne sont pas remises : après un cœur, il en reste moins dans le paquet.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:condition_non_verifiee'
+retour = '''Après un cœur, combien de cœurs reste-t-il dans le paquet ?'''
+
+[[question.partie.choix]]
+texte = '''Non : $p$ change en route'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Sans rien savoir des autres, chaque carte a une chance sur quatre d'être un cœur. Le problème est ailleurs : que t'apprend la première carte sur la deuxième ?'''
+
+[[question.partie.choix]]
+texte = '''Non : le nombre d'épreuves n'est pas fixé'''
+erreur = 'notion:mauvaise_condition'
+retour = '''Combien de cartes distribue-t-on ?'''
+
+[[question.partie.choix]]
+texte = '''Non : les épreuves sont liées'''
+correct = true
+
+[[question]]
+id = 'PROB-101.C6.K05'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On interroge $1\,000$ personnes **différentes** dans un pays de $50$ millions d'habitants, et on compte les « oui ». Peut-on utiliser une loi binomiale ?'''
+solution = '''En toute rigueur, les tirages sont liés, puisqu'on n'interroge personne deux fois. Mais retirer $1\,000$ personnes sur $50$ millions ne change presque rien à la proportion de « oui » restante : l'erreur est invisible.'''
+
+[[question.choix]]
+texte = '''Oui, l'erreur est minuscule.'''
+correct = true
+
+[[question.choix]]
+texte = '''Non, jamais sans remise.'''
+erreur = 'notion:condition_trop_stricte'
+retour = '''Après $999$ personnes, de combien la proportion de « oui » a-t-elle changé dans le reste du pays ?'''
+
+[[question.choix]]
+texte = '''Oui, elle est exacte.'''
+erreur = 'notion:sans_remise_ignore'
+retour = '''Interroge-t-on deux fois la même personne ? Alors les tirages sont-ils vraiment sans lien ?'''
+
+[[question.choix]]
+texte = '''Non, le pays est trop grand.'''
+erreur = 'notion:taille_mal_comprise'
+retour = '''Tire $5$ cartes d'un paquet de $52$, ou d'un million de paquets mélangés. Dans quel cas la remise compte-t-elle le moins ?'''
+
+# ---------------- S2 : compter les chemins
+
+[[question]]
+id = 'PROB-101.C6.K06'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un cours monte chaque jour avec une probabilité de $0{,}6$, sans mémoire (exemple fictif). Quel trajet de trois jours est le plus probable ?'''
+solution = '''Chacun compte deux hausses et une baisse : $0{,}6 \times 0{,}6 \times 0{,}4 = 0{,}144$, quel que soit l'ordre des facteurs.'''
+
+[[question.choix]]
+texte = '''Aucun, ils ont la même probabilité.'''
+correct = true
+
+[[question.choix]]
+texte = '''Hausse, hausse, baisse'''
+erreur = 'notion:ordre_pris_en_compte'
+retour = '''Écris le produit des trois branches. Que change l'ordre des facteurs ?'''
+
+[[question.choix]]
+texte = '''Hausse, baisse, hausse'''
+erreur = 'notion:alternance_supposee'
+retour = '''Une alternance a l'air plus naturelle. Écris le produit des trois branches pour chaque trajet.'''
+
+[[question.choix]]
+texte = '''Baisse, hausse, hausse'''
+erreur = 'notion:ordre_pris_en_compte'
+retour = '''Écris le produit des trois branches. Que change l'ordre des facteurs ?'''
+
+[[question]]
+id = 'PROB-101.C6.K07'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On répète $n$ fois, sans lien, une épreuve de probabilité de succès $p$. On cherche la probabilité d'obtenir exactement $k$ succès.'''
+solution = '''Chaque trajet à $k$ succès a la probabilité $p^k(1-p)^{n-k}$, il y en a $\binom nk$, et deux trajets différents ne se produisent jamais ensemble : $P(X = k) = \binom nk\,p^k(1-p)^{n-k}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle est la probabilité d'un trajet précis, avec $k$ succès et $n - k$ échecs ?'''
+solution = '''On multiplie $k$ fois $p$ et $n - k$ fois $1 - p$.'''
+
+[[question.partie.choix]]
+texte = '''$p^k(1-p)^{n-k}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$p^k$'''
+erreur = 'methode:echecs_oublies'
+retour = '''Que valent les branches des échecs ? Combien y en a-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''$p^k + (1-p)^{n-k}$'''
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Que fait-on le long d'un chemin ?'''
+
+[[question.partie.choix]]
+texte = '''$kp(1-p)$'''
+erreur = 'puissance:puissance_prise_pour_produit'
+retour = '''Multiplier $k$ fois par $p$, comment cela s'écrit-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Combien de trajets contiennent exactement $k$ succès ?'''
+solution = '''Il faut choisir les $k$ positions des succès parmi $n$ : $\binom nk$.'''
+
+[[question.partie.choix]]
+texte = '''$\binom nk$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$n^k$'''
+erreur = 'methode:mauvais_denombrement'
+retour = '''Écris les ordres possibles de deux succès en trois épreuves : combien ? Que donnerait cette formule ?'''
+
+[[question.partie.choix]]
+texte = '''$k$'''
+erreur = 'methode:mauvais_denombrement'
+retour = '''Écris les ordres possibles de deux succès en trois épreuves. Y en a-t-il deux ?'''
+
+[[question.partie.choix]]
+texte = '''$2^n$'''
+erreur = 'enonce:tous_les_trajets'
+retour = '''C'est le nombre total de trajets. Combien ont exactement $k$ succès ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi a-t-on le droit d'additionner les probabilités de ces trajets ?'''
+solution = '''Deux trajets différents sont incompatibles : une seule suite de résultats se produit.'''
+
+[[question.partie.choix]]
+texte = '''Deux trajets différents ne se produisent jamais ensemble.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les épreuves sont indépendantes.'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''L'indépendance a servi à multiplier le long d'un trajet. Pour additionner, que faut-il ?'''
+
+[[question.partie.choix]]
+texte = '''Les trajets sont indépendants.'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Si un trajet s'est produit, un autre peut-il aussi s'être produit ?'''
+
+[[question]]
+id = 'PROB-101.C6.K08'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une banque suit $5$ prêts. De combien de façons peut-on choisir les $2$ prêts qui feront défaut ?'''
+reponse = '10'
+unite = 'façons'
+verif = { calcul = '5*4/2' }
+solution = '''$\binom52 = \dfrac{5 \times 4}{2} = 10$.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'methode:ordre_compte'
+retour = '''Tu as compté le premier et le second prêt comme deux rôles différents. L'ordre compte-t-il ici ?'''
+
+[[question.piege]]
+reponse = '7'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné. Combien de choix pour le premier prêt, puis pour le second ?'''
+
+[[question.piege]]
+reponse = '25'
+erreur = 'methode:remise_supposee'
+retour = '''Tu as compté des couples où le même prêt apparaît deux fois.'''
+
+[[question]]
+id = 'PROB-101.C6.K09'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une action monte chaque jour avec une probabilité de $0{,}6$, sans mémoire (exemple fictif). $X$ est le nombre de hausses en $4$ jours. On cherche $P(X = 3)$.'''
+solution = '''Un trajet : $0{,}6^3 \times 0{,}4 = 0{,}0864$. Il y en a $\binom43 = 4$. Donc $P(X = 3) = 4 \times 0{,}0864 = 0{,}3456$, soit environ $0{,}346$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité du trajet hausse, hausse, hausse, baisse ? Donne la valeur exacte.'''
+reponse = '0.0864'
+forme = 'probabilite'
+verif = { calcul = '0.6^3*0.4' }
+solution = '''$0{,}6^3 \times 0{,}4 = 0{,}216 \times 0{,}4 = 0{,}0864$.'''
+
+[[question.partie.piege]]
+reponse = '0.216'
+erreur = 'methode:echecs_oublies'
+retour = '''C'est la probabilité des trois hausses. Que vaut la branche de la baisse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de trajets ont exactement trois hausses ?'''
+reponse = '4'
+unite = 'trajets'
+verif = { calcul = '4*3*2/(3*2)' }
+solution = '''La baisse peut tomber le premier, le deuxième, le troisième ou le quatrième jour : $4$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:mauvais_denombrement'
+retour = '''Compte plutôt les places possibles pour la baisse.'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'methode:ordre_compte'
+retour = '''Tu as distingué les hausses entre elles. Combien de places possibles pour l'unique baisse ?'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'calcul:produit_des_donnees'
+retour = '''Tu as multiplié $4$ par $3$. Une seule baisse à placer : combien de jours possibles ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut $P(X = 3)$ ? Arrondis au millième.'''
+reponse = '0.3456'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '4*0.6^3*0.4' }
+solution = '''$4 \times 0{,}0864 = 0{,}3456$, soit environ $0{,}346$.'''
+
+[[question.partie.piege]]
+reponse = '0.0864'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité d'un seul trajet. Combien y en a-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '0.864'
+erreur = 'methode:echecs_oublies'
+retour = '''Tu as multiplié $0{,}216$ par $4$. Chaque trajet contient aussi une baisse.'''
+
+[[question]]
+id = 'PROB-101.C6.K10'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On lance six fois une pièce équilibrée. Quelle est la probabilité d'obtenir **exactement** trois piles ?'''
+solution = '''$\binom63 = 20$ trajets sur $2^6 = 64$ : $\dfrac{20}{64} \approx 31$ %. Trois est le résultat le plus probable, et pourtant il n'arrive pas deux fois sur trois.'''
+
+[[question.choix]]
+texte = '''Environ $31$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''$50$ %'''
+erreur = 'notion:moyenne_prise_pour_certitude'
+retour = '''Trois piles, c'est la moyenne. Combien de trajets sur $64$ en ont exactement trois ?'''
+
+[[question.choix]]
+texte = '''Environ $1{,}6$ %'''
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité d'un trajet précis. Combien de trajets ont trois piles ?'''
+
+[[question.choix]]
+texte = '''Environ $66$ %'''
+erreur = 'enonce:au_moins_au_lieu_de_exactement'
+retour = '''C'est la probabilité d'au moins trois piles. La question dit « exactement ».'''
+
+[[question]]
+id = 'PROB-101.C6.K11'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On lance huit fois une pièce équilibrée. Quel est le plus petit nombre de piles que le hasard atteint **ou dépasse** moins de $5$ fois sur $100$ ?'''
+reponse = '7'
+verif = { calcul = '7' }
+indices = ['''Compte les trajets : combien ont $8$ piles ? Combien en ont $7$ ? Compare à $5$ % de $256$.''']
+solution = '''Sur $256$ trajets, $1$ a huit piles et $8$ en ont sept : $\dfrac{9}{256} \approx 3{,}5$ %. En ajoutant les $28$ trajets à six piles, on passe à $\dfrac{37}{256} \approx 14{,}5$ % : trop fréquent. Réponse : $7$.'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'methode:seuil_non_verifie'
+retour = '''Ajoute les trajets à $6$, $7$ et $8$ piles. Le total reste-t-il sous $5$ % ?'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'enonce:plus_petit_ignore'
+retour = '''Huit piles conviennent, mais un nombre plus petit convient-il aussi ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:seuil_non_verifie'
+retour = '''Cinq piles ou plus, sur huit lancers : est-ce vraiment rare ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'notion:esperance_au_lieu_du_seuil'
+retour = '''Quatre piles, c'est la moyenne. À partir de combien le hasard devient-il rare ?'''
+
+[[question]]
+id = 'PROB-101.C6.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$X$ suit la loi binomiale $B(<<n>> ; <<p>>)$. Calcule $P(X = <<k>>)$, arrondi au millième.'''
+reponse = '<<r>>'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '<<c>>*<<p>>^<<k>>*(1-<<p>>)^<<m>>' }
+indices = [
+  '''Un trajet : combien de succès, combien d'échecs ?''',
+  '''Multiplie par le nombre de trajets, $\binom{<<n>>}{<<k>>}$.''',
+]
+solution = '''$\binom{<<n>>}{<<k>>} = <<c>>$ trajets, chacun de probabilité $<<p>>^{<<k>>} \times <<q>>^{<<m>>} = <<one>>$. Total : environ $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:nombre_de_chemins_oublie'
+tolerance = '0.0006'
+retour = '''C'est la probabilité d'un seul trajet. Combien y en a-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:echecs_oublies'
+tolerance = '0.0006'
+retour = '''Tu as compté les succès. Que valent les branches des échecs ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', p = '0.2', k = '2', m = '3', q = '0.8', c = '10', r = '0.205', one = '0.02048', w1 = '0.0205', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { n = '4', p = '0.3', k = '2', m = '2', q = '0.7', c = '6', r = '0.265', one = '0.0441', w1 = '0.0441', w2 = '0.54' }
+
+[[question.jeu]]
+valeurs = { n = '5', p = '0.4', k = '2', m = '3', q = '0.6', c = '10', r = '0.346', one = '0.03456', w1 = '0.0346', w2 = '1.6' }
+
+[[question.jeu]]
+valeurs = { n = '5', p = '0.3', k = '1', m = '4', q = '0.7', c = '5', r = '0.36', one = '0.07203', w1 = '0.072', w2 = '1.5' }
+
+[[question]]
+id = 'PROB-101.C6.K13'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$X$ compte les défauts parmi $10$ prêts. Quel est le contraire de « au moins deux défauts » ?'''
+solution = '''« Au moins deux » contient $2$, $3$, …, $10$. Il reste $0$ et $1$ : « zéro ou un défaut ».'''
+
+[[question.choix]]
+texte = '''Zéro ou un défaut'''
+correct = true
+
+[[question.choix]]
+texte = '''Au plus deux défauts'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''Avec exactement deux défauts, les deux phrases seraient vraies. Un contraire le permet-il ?'''
+
+[[question.choix]]
+texte = '''Aucun défaut'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''Où ranges-tu le cas d'un seul défaut ?'''
+
+[[question.choix]]
+texte = '''Exactement un défaut'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''Où ranges-tu le cas où tous les prêts sont remboursés ?'''
+
+[[question]]
+id = 'PROB-101.C6.K14'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un prix de $100$ € monte de $10$ % ou baisse de $10$ % à chaque étape, une fois sur deux, sans mémoire (exemple fictif). Quelle est la probabilité qu'il vaille $108{,}90$ € après **trois** étapes ?'''
+reponse = '0.375'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '3*(1/2)^3' }
+indices = ['''$108{,}90 = 100 \times 1{,}1 \times 1{,}1 \times 0{,}9$. Combien de trajets donnent ce prix ?''']
+solution = '''Il faut deux hausses et une baisse, dans n'importe quel ordre : $\binom32 = 3$ trajets sur $8$, soit $\dfrac38 = 0{,}375$.'''
+
+[[question.piege]]
+reponse = '0.125'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité d'un trajet précis. La baisse peut-elle tomber à un autre moment ?'''
+
+[[question.piege]]
+reponse = '0.25'
+erreur = 'methode:issues_supposees_equiprobables'
+retour = '''Quatre prix finaux sont possibles, mais mène-t-on aussi souvent à chacun ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'enonce:hausse_au_lieu_du_prix'
+retour = '''C'est la probabilité de finir au-dessus de $100$ €. Quels trajets donnent exactement $108{,}90$ € ?'''
+
+[[question.piege]]
+reponse = '0.667'
+erreur = 'enonce:part_des_hausses'
+retour = '''Tu as compté la part des hausses dans le trajet. Combien de trajets, sur combien ?'''
+
+# ---------------- S3 : le centre et la largeur
+
+[[question]]
+id = 'PROB-101.C6.K15'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une banque a $40$ prêts, chacun avec $5$ % de risque de défaut, sans lien (exemple fictif). Elle attend $2$ défauts en moyenne. Quelle est la probabilité d'en avoir **exactement** $2$ ?'''
+solution = '''$\binom{40}{2} \times 0{,}05^2 \times 0{,}95^{38} \approx 28$ %. La moyenne est le résultat le plus fréquent, mais près de trois fois sur quatre, on obtient autre chose.'''
+
+[[question.choix]]
+texte = '''Environ $28$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Près de $100$ %'''
+erreur = 'notion:moyenne_prise_pour_certitude'
+retour = '''Une moyenne n'est pas une promesse. Peux-tu avoir $1$ défaut ? Ou $3$ ?'''
+
+[[question.choix]]
+texte = '''$50$ %'''
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''$0$, $1$, $3$ ou $4$ défauts sont possibles aussi. Pèsent-ils si peu ?'''
+
+[[question.choix]]
+texte = '''$5$ %'''
+erreur = 'enonce:risque_d_un_pret'
+retour = '''$5$ % est le risque d'un seul prêt. Ici, on compte les défauts parmi $40$.'''
+
+[[question]]
+id = 'PROB-101.C6.K16'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$X$ compte les succès en $n$ épreuves, avec la même probabilité $p$. On note $X_i$ un compteur qui vaut $1$ si l'épreuve numéro $i$ réussit, et $0$ sinon. Alors $X = X_1 + X_2 + \dots + X_n$.'''
+solution = '''$E(X_i) = 1 \times p + 0 \times (1 - p) = p$. Les espérances s'additionnent : $E(X) = np$, sans calculer un seul $\binom nk$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que vaut $E(X_i)$, l'espérance d'un seul compteur ?'''
+solution = '''$1 \times p + 0 \times (1-p) = p$.'''
+
+[[question.partie.choix]]
+texte = '''$p$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\dfrac12$'''
+erreur = 'methode:moyenne_simple'
+retour = '''Le compteur vaut $0$ ou $1$, mais pas aussi souvent l'un que l'autre.'''
+
+[[question.partie.choix]]
+texte = '''$1$'''
+erreur = 'notion:esperance_prise_pour_valeur'
+retour = '''Il vaut $1$ seulement en cas de succès. Avec quelle probabilité ?'''
+
+[[question.partie.choix]]
+texte = '''$np$'''
+erreur = 'enonce:total_au_lieu_d_un_compteur'
+retour = '''Combien d'épreuves ce compteur regarde-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''On additionne les $n$ espérances. Écris $E(X)$ avec $n$ et $p$.'''
+reponse = 'n*p'
+variables = ['n', 'p']
+verif = { calcul = 'n*p' }
+solution = '''$n$ fois $p$ : $E(X) = np$.'''
+
+[[question.partie.piege]]
+reponse = 'n+p'
+erreur = 'calcul:addition_repetee'
+retour = '''Additionner $n$ fois le nombre $p$, est-ce ajouter $n$ et $p$ ?'''
+
+[[question.partie.piege]]
+reponse = 'p'
+erreur = 'enonce:un_compteur_au_lieu_du_total'
+retour = '''C'est l'espérance d'un seul compteur. Combien y en a-t-il ?'''
+
+[[question.partie.piege]]
+reponse = 'n*p*(1-p)'
+erreur = 'notion:variance_prise_pour_esperance'
+retour = '''Le facteur $1 - p$ servira pour la variance. Ici, on additionne seulement des espérances.'''
+
+[[question]]
+id = 'PROB-101.C6.K17'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Pour $25$ lancers d'une pièce équilibrée, l'écart-type du nombre de piles est $2{,}5$. Combien vaut-il pour $400$ lancers ?'''
+reponse = '10'
+verif = { calcul = 'racine(400*0.5*0.5)' }
+indices = ['''De $25$ à $100$ lancers, quatre fois plus : l'écart-type est multiplié par combien ? De $100$ à $400$ ?''']
+solution = '''$400$ est seize fois plus grand que $25$, et l'écart-type est multiplié par $\sqrt{16} = 4$ : $4 \times 2{,}5 = 10$.'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'notion:ecart_type_suppose_proportionnel'
+retour = '''Tu as multiplié par $16$, comme le nombre de lancers. Quand on passe de $25$ à $100$ lancers, l'écart-type est-il multiplié par $4$ ?'''
+
+[[question.piege]]
+reponse = '2.5'
+erreur = 'notion:ecart_type_suppose_constant'
+retour = '''Le nombre de piles varie-t-il autant avec $25$ qu'avec $400$ lancers ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:une_etape_oubliee'
+retour = '''C'est l'écart-type pour $100$ lancers. Il faut encore passer à $400$.'''
+
+[[question]]
+id = 'PROB-101.C6.K18'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$X$ suit la loi $B(<<n>> ; <<p>>)$. Calcule son écart-type.'''
+reponse = '<<s>>'
+verif = { calcul = 'racine(<<n>>*<<p>>*(1-<<p>>))' }
+indices = ['''Commence par la variance, $np(1-p)$.''']
+solution = '''$V(X) = <<n>> \times <<p>> \times <<q>> = <<v>>$, donc $\sigma(X) = \sqrt{<<v>>} = <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''C'est la variance. Que reste-t-il à faire ?'''
+
+[[question.piege]]
+reponse = '<<m>>'
+erreur = 'enonce:esperance_au_lieu_de_l_ecart_type'
+retour = '''C'est l'espérance, le centre de la loi. La question porte sur sa largeur.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'methode:facteur_oublie'
+tolerance = '0.01'
+retour = '''Tu as pris la racine de $np$. Quel facteur manque sous la racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', p = '0.2', q = '0.8', v = '16', s = '4', m = '20', w = '4.47' }
+
+[[question.jeu]]
+valeurs = { n = '150', p = '0.4', q = '0.6', v = '36', s = '6', m = '60', w = '7.75' }
+
+[[question.jeu]]
+valeurs = { n = '900', p = '0.1', q = '0.9', v = '81', s = '9', m = '90', w = '9.49' }
+
+[[question.jeu]]
+valeurs = { n = '48', p = '0.25', q = '0.75', v = '9', s = '3', m = '12', w = '3.46' }
+
+[[question]]
+id = 'PROB-101.C6.K19'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Pour $100$ lancers d'une pièce équilibrée, l'espérance du nombre de piles est $50$ et l'écart-type $5$. On obtient $55$ piles. À combien d'écarts-types au-dessus de l'espérance est-on ?'''
+reponse = '1'
+verif = { calcul = '(55-50)/5' }
+solution = '''$\dfrac{55 - 50}{5} = 1$ : un écart ordinaire.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:division_oubliee'
+retour = '''C'est l'écart en nombre de piles. Combien d'écarts-types cela fait-il ?'''
+
+[[question.piege]]
+reponse = '11'
+erreur = 'methode:esperance_non_retiree'
+retour = '''Tu as divisé $55$ par $5$. D'où faut-il mesurer l'écart ?'''
+
+[[question]]
+id = 'PROB-101.C6.K20'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une stratégie gagne $550$ jours sur $1\,000$ (exemple fictif). Si elle jouait à pile ou face, l'espérance serait $500$. À combien d'écarts-types au-dessus est-elle ? Arrondis au dixième.'''
+reponse = '3.2'
+tolerance = '0.05'
+verif = { calcul = '(550-500)/racine(1000*0.5*0.5)' }
+indices = [
+  '''Calcule d'abord l'écart-type pour $1\,000$ jours, avec $p = 0{,}5$.''',
+  '''$\sqrt{250} \approx 15{,}8$.''',
+]
+solution = '''$\sigma = \sqrt{1\,000 \times 0{,}25} = \sqrt{250} \approx 15{,}8$. L'écart est de $50$ jours, soit $\dfrac{50}{15{,}8} \approx 3{,}2$ écarts-types. Le hasard fait aussi bien moins d'une fois sur mille.'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'methode:ancien_ecart_type'
+retour = '''Tu as gardé un écart-type de $5$, celui de $100$ jours. Combien vaut-il pour $1\,000$ ?'''
+
+[[question.piege]]
+reponse = '0.2'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par la variance. Par quoi faut-il mesurer un écart ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:taille_ignoree'
+retour = '''Le taux est le même qu'avec $55$ jours sur $100$. L'écart-type a-t-il grandi autant que le nombre de jours ?'''
+
+[[question]]
+id = 'PROB-101.C6.K21'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Sur $100$ lancers, la **proportion** de piles s'écarte de $50$ % de $5$ points, d'habitude. Et sur $10\,000$ lancers ?'''
+solution = '''L'écart-type du nombre de piles est $\sqrt{10\,000 \times 0{,}25} = 50$, soit $\dfrac{50}{10\,000} = 0{,}5$ %. Cent fois plus d'essais, dix fois plus de précision.'''
+
+[[question.choix]]
+texte = '''De $0{,}5$ point'''
+correct = true
+
+[[question.choix]]
+texte = '''De $50$ points'''
+erreur = 'enonce:nombre_au_lieu_de_proportion'
+retour = '''$50$ est l'écart-type du **nombre** de piles. Rapporté à $10\,000$ lancers, cela fait combien ?'''
+
+[[question.choix]]
+texte = '''De $5$ points aussi'''
+erreur = 'notion:taille_ignoree'
+retour = '''Avec cent fois plus de lancers, la proportion est-elle aussi incertaine ?'''
+
+[[question.choix]]
+texte = '''De $0{,}05$ point'''
+erreur = 'notion:precision_supposee_proportionnelle'
+retour = '''Tu as divisé par $100$, comme le nombre de lancers. L'écart-type du nombre de piles, lui, a augmenté : de combien ?'''
+
+[[question]]
+id = 'PROB-101.C6.K22'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un modèle de reconnaissance d'images a raison $80$ % du temps. Mesuré sur $100$ images, son taux de réussite a un écart-type de $4$ points. Combien d'images faut-il pour que cet écart-type descende à $1$ point ?'''
+reponse = '1600'
+unite = 'images'
+verif = { calcul = '0.8*0.2/0.01^2' }
+indices = ['''Il faut une mesure quatre fois plus précise. Par combien multiplier le nombre d'images ?''']
+solution = '''Pour diviser l'écart-type par $4$, il faut multiplier le nombre d'images par $4^2 = 16$ : $1\,600$ images. Contrôle : $\sqrt{\dfrac{0{,}8 \times 0{,}2}{1\,600}} = 0{,}01$.'''
+
+[[question.piege]]
+reponse = '400'
+erreur = 'notion:precision_supposee_proportionnelle'
+retour = '''Tu as multiplié par $4$. Avec quatre fois plus d'images, l'écart-type n'est divisé que par combien ?'''
+
+[[question.piege]]
+reponse = '25'
+erreur = 'logique:sens_inverse'
+retour = '''Moins d'images donnerait une mesure moins précise. Dans quel sens faut-il aller ?'''
+
+[[question.piege]]
+reponse = '6400'
+erreur = 'calcul:facteur_mal_calcule'
+retour = '''Vérifie le facteur : pour diviser l'écart-type par $4$, il faut multiplier le nombre d'images par $4^2$.'''
+
+[[question]]
+id = 'PROB-101.C6.K23'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un point d'un capteur photo reçoit en moyenne $<<n>>$ grains de lumière. Chaque grain émis par la scène a une chance infime d'arriver là : l'écart-type du nombre reçu vaut presque la racine carrée de la moyenne. De quel pourcentage ce nombre fluctue-t-il ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*racine(<<n>>)/<<n>>' }
+indices = ['''Calcule l'écart-type, puis rapporte-le à la moyenne.''']
+solution = '''Écart-type : $\sqrt{<<n>>} = <<s>>$ grains. Rapporté à la moyenne : $\dfrac{<<s>>}{<<n>>}$, soit $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'enonce:nombre_au_lieu_de_proportion'
+retour = '''C'est l'écart-type en nombre de grains. Quelle part de la moyenne cela représente-t-il ?'''
+
+[[question.jeu]]
+valeurs = { n = '400', s = '20', r = '5' }
+
+[[question.jeu]]
+valeurs = { n = '2500', s = '50', r = '2' }
+
+[[question.jeu]]
+valeurs = { n = '10000', s = '100', r = '1' }
+
+# ---------------- S4 : quand le modèle casse
+
+[[question]]
+id = 'PROB-101.C6.K24'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''De 2007 à 2013, le S&P 500 a bougé de plus de $2$ % lors de $11{,}98$ % des séances. La période compte $1\,760$ couples de séances qui se suivent. Si les séances étaient indépendantes, combien de couples attendrait-on avec **deux** grands mouvements ? Arrondis à l'unité.'''
+reponse = '25'
+tolerance = '0.5'
+unite = 'couples'
+verif = { calcul = '1760*0.1198^2' }
+indices = ['''Pour un couple, quelle est la probabilité que les deux séances bougent beaucoup, si elles sont sans lien ?''']
+solution = '''$0{,}1198^2 \approx 0{,}0144$, et $1\,760 \times 0{,}0144 \approx 25$ couples.'''
+
+[[question.piege]]
+reponse = '211'
+erreur = 'methode:une_seule_seance'
+retour = '''C'est le nombre de grandes séances. Il en faut deux de suite : par quoi multiplier encore ?'''
+
+[[question.piege]]
+reponse = '422'
+erreur = 'methode:somme_au_lieu_de_produit'
+tolerance = '1'
+retour = '''Tu as additionné les deux probabilités. Il faut que la première **et** la seconde bougent beaucoup.'''
+
+[[question]]
+id = 'PROB-101.C6.K25'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$<<n>>$ prêts ont chacun $<<p>>$ % de risque de défaut. Mais ils sont **totalement liés** : ils font défaut tous ensemble, ou aucun (exemple fictif). Quel est l'écart-type du nombre de défauts ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*racine(<<p>>/100*(1-<<p>>/100))' }
+indices = ['''Le nombre de défauts ne prend que deux valeurs : $0$ et $<<n>>$. Calcule $E(X^2) - E(X)^2$.''']
+solution = '''$X$ vaut $<<n>>$ ou $0$. $V(X) = <<n>>^2 \times p - (<<n>>p)^2 = <<n>>^2\,p(1-p) = <<w2>>$, donc $\sigma = <<r>>$. Sans lien, on aurait trouvé $<<w>>$, avec la même espérance de $<<m>>$ défauts.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'notion:independance_supposee'
+retour = '''Tu as utilisé $\sqrt{np(1-p)}$, qui suppose des prêts sans lien. Combien de défauts peut-il y avoir ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''C'est la variance. Que reste-t-il à faire ?'''
+
+[[question.piege]]
+reponse = '<<m>>'
+erreur = 'enonce:esperance_au_lieu_de_l_ecart_type'
+retour = '''C'est l'espérance. Elle ne dépend pas du lien ; la largeur, si.'''
+
+[[question.jeu]]
+valeurs = { n = '100', p = '10', m = '10', r = '30', w = '3', w2 = '900' }
+
+[[question.jeu]]
+valeurs = { n = '100', p = '20', m = '20', r = '40', w = '4', w2 = '1600' }
+
+[[question.jeu]]
+valeurs = { n = '400', p = '10', m = '40', r = '120', w = '6', w2 = '14400' }
+
+[[question.jeu]]
+valeurs = { n = '25', p = '20', m = '5', r = '10', w = '2', w2 = '100' }
+
+[[question]]
+id = 'PROB-101.C6.K26'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''$1\,000$ personnes lancent chacune dix fois une pièce équilibrée. L'une d'elles obtient dix piles. Que faut-il en conclure ?'''
+solution = '''Dix piles ont une chance sur $1\,024$. Avec $1\,000$ personnes, on en attend $\dfrac{1\,000}{1\,024} \approx 1$ : c'est l'inverse qui serait un peu surprenant.'''
+
+[[question.choix]]
+texte = '''Rien : on en attendait environ une.'''
+correct = true
+
+[[question.choix]]
+texte = '''Sa pièce est sans doute truquée.'''
+erreur = 'methode:choix_apres_coup'
+retour = '''Tu la regardes parce qu'elle a réussi. Combien de personnes ont joué ?'''
+
+[[question.choix]]
+texte = '''Elle a un don pour lancer les pièces.'''
+erreur = 'methode:choix_apres_coup'
+retour = '''Quelle est la probabilité de dix piles ? Combien de fois a-t-on tenté l'expérience ?'''
+
+[[question.choix]]
+texte = '''Elle a moins de chances de faire pile au prochain lancer.'''
+erreur = 'notion:face_est_due'
+retour = '''La pièce se souvient-elle des dix premiers lancers ?'''
+
+# ---------------- S5 : comme un quant
+
+[[question]]
+id = 'PROB-101.C6.K27'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Qu'est-ce qui est le plus probable avec une pièce équilibrée : **exactement** $5$ piles sur $10$ lancers, ou **exactement** $50$ piles sur $100$ ?'''
+indices = ['''Compare la largeur des deux lois : combien de résultats se partagent l'essentiel des chances ?''']
+solution = '''**Comment y penser** : les chances sont étalées sur une largeur de quelques écarts-types. Pour $10$ lancers, $\sigma \approx 1{,}6$ ; pour $100$, $\sigma = 5$. La même « quantité de chances » est partagée entre trois fois plus de résultats : chacun en reçoit environ trois fois moins. Le calcul donne $24{,}6$ % contre $8{,}0$ %.'''
+
+[[question.choix]]
+texte = '''$5$ piles sur $10$'''
+correct = true
+
+[[question.choix]]
+texte = '''$50$ piles sur $100$'''
+erreur = 'notion:proportion_et_nombre_confondus'
+retour = '''La proportion se rapproche bien de $50$ %. Mais combien de résultats voisins, $49$, $51$, $52$, se partagent les chances ?'''
+
+[[question.choix]]
+texte = '''C'est pareil : une moitié dans les deux cas.'''
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Essaie avec $2$ lancers et $4$ lancers : obtiens-tu la même probabilité ?'''
+
+[[question]]
+id = 'PROB-101.C6.K28'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On lance deux dés $24$ fois de suite. Quelle est la probabilité d'obtenir **au moins un** double six ? Arrondis au centième.'''
+reponse = '0.49'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '1 - (35/36)^24' }
+indices = [
+  '''Passe par le contraire : aucun double six en $24$ lancers.''',
+  '''À chaque lancer, la probabilité de ne pas faire double six est $\dfrac{35}{36}$.''',
+]
+solution = '''**Comment y penser** : « au moins un » appelle le contraire. Aucun double six : $\left(\dfrac{35}{36}\right)^{24} \approx 0{,}51$. Donc $1 - 0{,}51 = 0{,}49$. **Contrôle** : le raisonnement rapide, $24 \times \dfrac{1}{36} \approx 0{,}67$, compte plusieurs fois les parties où le double six sort deux fois.'''
+
+[[question.piege]]
+reponse = '0.67'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Tu as multiplié $24$ par $\dfrac{1}{36}$. Avec $36$ lancers, la réussite serait-elle certaine ?'''
+
+[[question.piege]]
+reponse = '0.51'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité de n'en avoir aucun. La question porte sur le contraire.'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'notion:pari_suppose_equitable'
+retour = '''Tout près, mais ce pari n'est pas exactement équitable. Va jusqu'au bout du calcul.'''
+
+[[question]]
+id = 'PROB-101.C6.K29'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Tu lances $11$ pièces équilibrées, ton adversaire en lance $10$. Quelle est la probabilité que tu aies **strictement plus** de piles que lui ?'''
+reponse = '0.5'
+forme = 'probabilite'
+verif = { calcul = '1/2' }
+indices = [
+  '''Peux-tu avoir à la fois plus de piles et plus de faces que lui ? Peux-tu n'avoir ni l'un ni l'autre ?''',
+  '''Tu as une pièce de plus. Que se passe-t-il si l'on échange les mots « pile » et « face » ?''',
+]
+solution = '''**Comment y penser** : cherche une symétrie avant de calculer. Tu as une pièce de plus, donc tu as forcément plus de piles que lui, ou plus de faces, et jamais les deux à la fois. Pile et face jouent le même rôle : ces deux événements ont la même probabilité, donc $\dfrac12$ chacun.'''
+
+[[question.piege]]
+reponse = '0.52'
+erreur = 'methode:proportion_des_pieces'
+tolerance = '0.005'
+retour = '''Tu as comparé les nombres de pièces, $11$ sur $21$. Cherche plutôt une symétrie entre pile et face.'''
+
+[[question.piege]]
+reponse = '0.55'
+erreur = 'methode:proportion_des_pieces'
+tolerance = '0.005'
+retour = '''La pièce de plus aide, mais une égalité ne suffit pas. Cherche une symétrie entre pile et face.'''
+
+[[question.piege]]
+reponse = '0.41'
+erreur = 'methode:piece_en_plus_oubliee'
+tolerance = '0.005'
+retour = '''C'est la réponse avec dix pièces chacun. Que change la onzième ?'''
+
+[[question]]
+id = 'PROB-101.C6.K30'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Tu gagnes chaque manche avec une probabilité de $0{,}6$, sans lien entre les manches. Le premier qui a gagné plus de la moitié des manches prévues gagne le match.'''
+indices = [
+  '''Fais comme si toutes les manches étaient jouées, même quand le match est déjà décidé : cela ne change pas le vainqueur.''',
+  '''Sur $3$ manches, il t'en faut au moins $2$. Sur $7$, au moins $4$.''',
+]
+solution = '''**Comment y penser** : un match interrompu est pénible à compter. Fais comme si toutes les manches étaient jouées, le vainqueur ne change pas. En $3$ manches : $3 \times 0{,}6^2 \times 0{,}4 + 0{,}6^3 = 0{,}432 + 0{,}216 = 0{,}648$, soit environ $0{,}65$. En $7$ manches : $P(X \geq 4)$ pour $B(7 ; 0{,}6)$, soit environ $0{,}71$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est ta probabilité de gagner un match prévu en $3$ manches ? Arrondis au centième.'''
+reponse = '0.65'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '3*0.6^2*0.4 + 0.6^3' }
+solution = '''$0{,}648 \approx 0{,}65$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'notion:manche_et_match_confondus'
+retour = '''C'est ta chance de gagner une manche. Il t'en faut deux.'''
+
+[[question.partie.piege]]
+reponse = '0.36'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est la probabilité de gagner les deux premières. Peux-tu gagner le match autrement ?'''
+
+[[question.partie.piege]]
+reponse = '0.43'
+erreur = 'enonce:exactement_au_lieu_de_au_moins'
+retour = '''C'est la probabilité de gagner exactement deux manches sur trois. Et trois sur trois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et un match prévu en $7$ manches ? Arrondis au centième.'''
+reponse = '0.71'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '35*0.6^4*0.4^3 + 21*0.6^5*0.4^2 + 7*0.6^6*0.4 + 0.6^7' }
+solution = '''$35 \times 0{,}6^4 \times 0{,}4^3 + 21 \times 0{,}6^5 \times 0{,}4^2 + 7 \times 0{,}6^6 \times 0{,}4 + 0{,}6^7 \approx 0{,}290 + 0{,}261 + 0{,}131 + 0{,}028 = 0{,}71$.'''
+
+[[question.partie.piege]]
+reponse = '0.29'
+erreur = 'enonce:exactement_au_lieu_de_au_moins'
+retour = '''C'est la probabilité de gagner exactement $4$ manches sur $7$. Que se passe-t-il avec $5$, $6$ ou $7$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.13'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité de gagner quatre manches précises. Combien de façons de choisir lesquelles ?'''
+
+[[question.partie.piege]]
+reponse = '0.65'
+erreur = 'methode:longueur_ignoree'
+retour = '''C'est la réponse pour $3$ manches. Un match plus long avantage-t-il le meilleur ou le moins bon ?'''
+
+[[question]]
+id = 'PROB-101.C6.K31'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une stratégie gagne $52$ % de ses opérations au lieu de $50$ % (exemple fictif). Après combien d'opérations son avantage attendu atteint-il **deux écarts-types** du hasard ? Prends $p = 0{,}5$ pour l'écart-type.'''
+reponse = '2500'
+unite = 'opérations'
+verif = { calcul = '(2*0.5/0.02)^2' }
+indices = [
+  '''Après $n$ opérations, l'avantage attendu est $0{,}02n$ gains de plus que la moitié. Et l'écart-type ?''',
+  '''$\sigma = \sqrt{0{,}25n} = \dfrac{\sqrt n}{2}$. Écris que $0{,}02n$ vaut deux fois cela.''',
+]
+solution = '''**Comment y penser** : l'avantage grandit comme $n$, le hasard comme $\sqrt n$. Cherche où les deux se croisent. $0{,}02n = 2 \times \dfrac{\sqrt n}{2} = \sqrt n$, donc $\sqrt n = \dfrac{1}{0{,}02} = 50$ et $n = 2\,500$.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'calcul:carre_oublie'
+retour = '''C'est $\sqrt n$. Combien vaut $n$ ?'''
+
+[[question.piege]]
+reponse = '625'
+erreur = 'enonce:un_seul_ecart_type'
+retour = '''À ce moment, l'avantage vaut un seul écart-type. On en demande deux.'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'methode:echelle_ignoree'
+retour = '''Après $100$ opérations, l'avantage est de $2$ gains, et l'écart-type de $5$. Est-ce suffisant ?'''
+
+[[question.piege]]
+reponse = '10000'
+erreur = 'calcul:ecart_type_sans_un_demi'
+retour = '''Vérifie ton écart-type : $\sqrt{n \times 0{,}5 \times 0{,}5}$ vaut $\dfrac{\sqrt n}{2}$.'''

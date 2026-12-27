@@ -1,0 +1,160 @@
+# Fiche HF-504 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Approfondit la famille event-driven de HF-301. Prérequis formels : HF-301, FIN-106 (structure du capital, financement)
+#   et FIN-201 (DCF, multiples). Les éléments de droit des offres publiques et des procédures collectives sont présentés
+#   au niveau des noms et des rôles ; les seuils cités sont à vérifier dans les textes en vigueur (code monétaire et
+#   financier, règlement général de l'AMF, code de commerce) avant l'écriture des leçons, et aucune leçon ne cite de
+#   numéro d'article non vérifié.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : écart d'une offre en numéraire ; rendement annualisé de cet écart ; probabilité implicite de réussite ;
+#             position couverte dans une offre en titres (parité d'échange) ; écart d'une offre mixte ; effet d'une
+#             surenchère ; valeur d'une scission par somme des parties ; rang de remboursement d'un créancier dans une
+#             cascade simple ; taux de recouvrement d'une obligation ; QCM : risque principal d'une opération décrite.
+#   P1 (niveau 3) : offre en numéraire fictive : écart, rendement annualisé, probabilité implicite à partir d'un prix
+#                   de repli estimé par multiples, décision de taille.
+#   P2 (niveau 3) : offre en titres fictive : couverture, résultat si l'offre réussit ou échoue, effet d'un délai.
+#   P3 (niveau 4) : société en difficulté fictive : bilan, cascade de remboursement selon deux valeurs d'entreprise,
+#                   choix du titre à acheter ; une partie ouverte (8 points au plus) sur les risques juridiques.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-201:dcf, FIN-201:multiples,
+#     FIN-106:structure_capital et PROB-101:conditionnelle_intro.
+# Python : tableau d'opérations avec écart, rendement annualisé et probabilité implicite ; arbre de scénarios d'une
+#   opération ; cascade de remboursement d'une société en difficulté.
+# Références (ce que couvre chaque source) :
+#   bma-corporate-finance : fusions et acquisitions, structure du capital, difficultés financières, cité par auteurs et
+#     titre seulement ;
+#   vernimmen : fusions et acquisitions, offres publiques, restructuration dans le contexte français, cité par auteurs et
+#     titre seulement ;
+#   cfa-programme : thème Alternative Investments (vue d'ensemble ; non relu en détail).
+id = 'HF-504'
+titre = '''Event-driven et merger arbitrage'''
+departement = 'HF'
+matiere = 'HF.strategies'
+niveau = 'avance'
+semestre = 5
+mois_debut = 51
+mois_fin = 53
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['HF-301', 'FIN-106', 'FIN-201']
+prerequis_critiques = ['FIN-201:dcf', 'FIN-201:multiples', 'FIN-106:structure_capital', 'PROB-101:conditionnelle_intro']
+objectifs = [
+  '''Décrire les sous-stratégies event-driven (arbitrage de fusions, situations spéciales, activisme, dette en difficulté) et l'événement dont chacune dépend.''',
+  '''Calculer l'écart, le rendement annualisé et la probabilité implicite de réussite d'une offre en numéraire, et construire la position couverte d'une offre en titres.''',
+  '''Identifier les risques d'une opération (autorisation de concurrence, autorités de marché, financement, actionnaires, délai) et les relier aux étapes d'une offre publique en France.''',
+  '''Évaluer une situation spéciale (scission, rachat d'actions, entrée ou sortie d'indice) par somme des parties et par scénarios.''',
+  '''Lire le bilan d'une société en difficulté, appliquer une cascade de remboursement et choisir le titre qui correspond à une thèse.''',
+]
+theorie = [
+  '''Panorama : arbitrage de fusions, situations spéciales, activisme, dette en difficulté ; le rendement vient d'une prime pour porter le risque que l'opération échoue ; profil de gain asymétrique : petits gains fréquents, pertes rares et fortes, corrélées aux crises (rappel de HF-301).''',
+  '''Offre en numéraire : écart entre prix offert et cours, rendement annualisé selon la date de clôture attendue, probabilité implicite à partir d'un prix de repli estimé par DCF ou multiples (FIN-201) ; probabilité conditionnelle et scénarios (PROB-101).''',
+  '''Offre en titres : parité d'échange, achat de la cible et vente de l'initiateur dans le rapport de la parité, offres mixtes, surenchère et offre concurrente.''',
+  '''Risques d'une opération et cadre français au niveau des noms et des rôles : contrôle des offres publiques par l'AMF, déclarations de franchissement de seuils, offre obligatoire au-delà d'un seuil de détention du capital ou des droits de vote, retrait obligatoire au-delà d'un seuil élevé, autorisation des autorités de concurrence et contrôle des investissements étrangers ; seuils à vérifier dans les textes en vigueur avant les leçons.''',
+  '''Situations spéciales et activisme : scission et somme des parties, rachat d'actions, entrée ou sortie d'un indice, campagne d'un actionnaire actif ; rôle de la gouvernance et des assemblées générales.''',
+  '''Dette en difficulté : structure du capital et rang des créanciers (FIN-106), cascade de remboursement selon la valeur d'entreprise, procédures collectives françaises (sauvegarde, redressement judiciaire, liquidation judiciaire) et procédure américaine du Chapter 11, au niveau des noms et des étapes ; choix entre dette sécurisée, dette subordonnée et actions.''',
+]
+demonstrations = [
+  '''Probabilité implicite : si l'offre réussit la cible vaut le prix offert $P_o$, sinon le prix de repli $P_r$ ; si le cours $P$ est une espérance sans prime de risque, $P = p P_o + (1 - p) P_r$ donne $p = \frac{P - P_r}{P_o - P_r}$.''',
+  '''Rendement annualisé : l'écart $\frac{P_o - P}{P}$ obtenu en $j$ jours correspond à un rendement annuel $\left(\frac{P_o}{P}\right)^{365 / j} - 1$.''',
+  '''Offre en titres : avec une parité de $\rho$ actions de l'initiateur pour une action de la cible, la position achète une action de la cible et vend $\rho$ actions de l'initiateur ; l'écart vaut $\rho P_I - P_C$ et ne dépend plus du cours de l'initiateur si l'offre réussit.''',
+  '''Cascade de remboursement : avec une valeur d'entreprise $V$ et des dettes de rangs successifs $D_1, D_2, \dots$, le créancier de rang $k$ reçoit $\min\left(D_k, \max\left(0, V - \sum_{i < k} D_i\right)\right)$.''',
+]
+references = ['bma-corporate-finance', 'vernimmen', 'cfa-programme']
+
+[projet]
+titre = '''Carnet d'opérations event-driven : trois offres publiques passées suivies à partir de documents datés, avec écart, probabilité implicite, issue réelle et analyse de l'erreur'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance traite les fusions et acquisitions du côté de l'entreprise et de la banque conseil. La position de l'arbitragiste, la probabilité implicite, la couverture des offres en titres et la dette en difficulté restent propres à ce module.'''
+
+[[competence]]
+id = 'HF-504:panorama_event_driven'
+titre = '''Décrire les sous-stratégies event-driven et leur profil de gain asymétrique'''
+critique = false
+
+[[competence]]
+id = 'HF-504:offre_numeraire'
+titre = '''Calculer l'écart, le rendement annualisé et la probabilité implicite d'une offre en numéraire'''
+critique = true
+
+[[competence]]
+id = 'HF-504:offre_titres'
+titre = '''Construire et évaluer la position couverte d'une offre en titres ou mixte'''
+critique = true
+
+[[competence]]
+id = 'HF-504:risques_operation'
+titre = '''Identifier les risques d'une opération et les étapes d'une offre publique en France'''
+critique = true
+
+[[competence]]
+id = 'HF-504:situations_speciales'
+titre = '''Évaluer une situation spéciale par somme des parties et par scénarios'''
+critique = false
+
+[[competence]]
+id = 'HF-504:dette_difficulte'
+titre = '''Appliquer une cascade de remboursement et choisir le titre d'une société en difficulté'''
+critique = true
+
+[[chapitre]]
+id = 'HF-504.C1'
+titre = '''Panorama des stratégies event-driven'''
+duree_min = 60
+objectifs = [
+  '''Classer des situations réelles datées dans les quatre sous-stratégies.''',
+  '''Expliquer pourquoi le profil de gain est asymétrique et corrélé aux crises.''',
+]
+competences = ['HF-504:panorama_event_driven']
+
+[[chapitre]]
+id = 'HF-504.C2'
+titre = '''Arbitrage d'une offre en numéraire'''
+duree_min = 120
+objectifs = [
+  '''Calculer l'écart, le rendement annualisé et la probabilité implicite d'une offre.''',
+  '''Estimer un prix de repli par multiples et en mesurer l'effet sur la probabilité implicite.''',
+]
+competences = ['HF-504:offre_numeraire']
+
+[[chapitre]]
+id = 'HF-504.C3'
+titre = '''Offres en titres, offres mixtes et surenchères'''
+duree_min = 90
+objectifs = [
+  '''Construire la position couverte d'une offre en titres et calculer son écart.''',
+  '''Calculer le résultat de la position si l'offre échoue, est retardée ou fait l'objet d'une surenchère.''',
+]
+competences = ['HF-504:offre_titres']
+
+[[chapitre]]
+id = 'HF-504.C4'
+titre = '''Risques d'une opération et déroulement d'une offre publique en France'''
+duree_min = 90
+objectifs = [
+  '''Placer sur une chronologie les étapes d'une offre publique et les autorisations nécessaires.''',
+  '''Associer à chaque étape le risque qui pèse sur l'arbitragiste et un exemple daté.''',
+]
+competences = ['HF-504:risques_operation']
+sans_python = '''Chapitre de lecture de documents d'offre et de chronologies, sans calcul.'''
+
+[[chapitre]]
+id = 'HF-504.C5'
+titre = '''Situations spéciales et activisme'''
+duree_min = 60
+objectifs = [
+  '''Évaluer une scission par somme des parties et comparer à la valeur de marché.''',
+  '''Décrire une campagne d'actionnaire actif et ce qui détermine son issue.''',
+]
+competences = ['HF-504:situations_speciales']
+
+[[chapitre]]
+id = 'HF-504.C6'
+titre = '''Dette en difficulté et procédures collectives'''
+duree_min = 120
+objectifs = [
+  '''Appliquer une cascade de remboursement à un bilan fictif pour plusieurs valeurs d'entreprise.''',
+  '''Décrire les procédures de sauvegarde, de redressement et de liquidation judiciaires et le Chapter 11 au niveau des étapes.''',
+]
+competences = ['HF-504:dette_difficulte']

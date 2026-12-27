@@ -1,0 +1,178 @@
+# Fiche HF-502 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Approfondit la famille global macro de HF-301. Les prérequis formels sont HF-301, FIN-204 et FIN-203 ; les dérivés
+#   (FIN-205, M12 ; FIN-301, M13-M14) et le suivi de tendance (QUANT-403, M21) ont été étudiés avant dans le calendrier
+#   sans être des prérequis de ce module : les chapitres qui s'en servent commencent par un rappel, et l'examen ne les
+#   compte pas comme prérequis critiques.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : taux à terme implicite entre deux échéances ; taux directeur anticipé à partir d'un taux à terme court ;
+#             point mort d'inflation ; prix à terme d'une devise par la parité couverte ; rendement d'un portage de
+#             change sur une période ; nombre de contrats à terme qui couvre une sensibilité (DV01) ; pondération d'une
+#             position de pente neutre en duration ; volatilité d'une position et taille pour un risque cible ; QCM :
+#             instrument adapté à une vue donnée, régime économique correspondant à une situation décrite.
+#   P1 (niveau 3) : lire les anticipations d'un marché fictif (courbe des taux, contrats à terme sur taux courts, prix à
+#                   terme de change) et les comparer à un scénario donné.
+#   P2 (niveau 3) : construire et dimensionner deux positions (pente de courbe et portage de change) sous un budget de
+#                   risque, puis calculer leur résultat dans trois scénarios.
+#   P3 (niveau 4) : épisode historique stylisé (abandon d'un taux de change plancher) : perte d'une position de portage
+#                   avec levier, appel de marge ; une partie ouverte (8 points au plus) : règles de risque d'un livre
+#                   macro face aux événements de politique monétaire.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-204:politique_monetaire, FIN-204:change,
+#     FIN-203:courbe_taux et FIN-203:duration_convexite.
+# Python : taux à terme et anticipations de taux à partir d'une courbe ; simulation d'un portage de change ; position de
+#   pente neutre en duration ; résultat d'un livre macro dans des scénarios.
+# Références (ce que couvre chaque source) :
+#   cfa-programme : thèmes Economics, Fixed Income et Derivatives (vue d'ensemble ; contenu non relu en détail) ;
+#   bkm-investments : parties du manuel sur les taux d'intérêt, la structure par terme et les marchés de change, citées
+#     par auteurs et titre seulement ;
+#   hull-options : contrats à terme sur taux et sur devises, swaps de taux, cité par auteur et titre seulement.
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-502'
+titre = '''Global macro'''
+departement = 'HF'
+matiere = 'HF.strategies'
+niveau = 'avance'
+semestre = 5
+mois_debut = 52
+mois_fin = 52
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['HF-301', 'FIN-204', 'FIN-203']
+prerequis_critiques = ['FIN-204:politique_monetaire', 'FIN-204:change', 'FIN-203:courbe_taux', 'FIN-203:duration_convexite']
+objectifs = [
+  '''Construire une thèse macro : scénario central et scénarios alternatifs, probabilités, indicateurs qui confirmeraient ou invalideraient la thèse.''',
+  '''Lire ce que les prix anticipent : taux à terme, anticipations de taux directeurs, points morts d'inflation, prix à terme de change, et comparer ces anticipations à son scénario.''',
+  '''Exprimer une vue par l'instrument adapté (contrat à terme sur obligation, sur taux court ou sur indice, contrat à terme de change, swap de taux, option) et la dimensionner par le risque (DV01, volatilité).''',
+  '''Construire les positions types : directionnelles sur les taux, de pente de courbe, d'écart entre pays, de portage de change, sur matières premières ; comprendre le suivi de tendance systématique.''',
+  '''Gérer le risque d'un livre macro : scénarios, corrélations instables, événements de politique monétaire, sauts de change, liquidité, et l'illustrer par des épisodes datés (1992, 1997, 2008, 2015, 2022).''',
+]
+theorie = [
+  '''La démarche global macro : discrétionnaire ou systématique ; sources de rendement : anticipations mal évaluées par le marché, primes de risque (portage, prime de terme), changements de régime ; une thèse se juge à l'écart entre son scénario et ce que les prix anticipent déjà, pas à la justesse du récit.''',
+  '''Lire les anticipations : courbe des taux et taux à terme (FIN-203), contrats à terme sur taux courts et anticipations de taux directeurs, point mort d'inflation entre obligation nominale et obligation indexée, prix à terme de change et parité couverte (FIN-204), limites de ces lectures (primes de risque incluses dans les prix).''',
+  '''Instruments, rappelés depuis FIN-205 et FIN-301 : contrats à terme sur obligations d'État, sur taux courts et sur indices, contrats à terme de change, swaps de taux, options pour exprimer une vue avec une perte bornée ; marge et levier ; dimensionnement par la sensibilité (DV01) et par la volatilité.''',
+  '''Positions types : directionnelles sur taux, pentification et aplatissement de la courbe, écarts entre pays, portage de change (gain du différentiel de taux, risque de chute brutale de la devise), indices actions et matières premières selon le régime économique (FIN-204:cycles_regimes).''',
+  '''Macro systématique : suivi de tendance sur contrats à terme (rappel de QUANT-403), diversification entre classes d'actifs, ciblage de volatilité ; comportement dans les crises.''',
+  '''Risque et épisodes : sortie de la livre sterling du mécanisme de change européen (septembre 1992), crise asiatique (1997), crise financière (2008), abandon du cours plancher de l'euro contre le franc suisse par la Banque nationale suisse (janvier 2015), hausse rapide des taux de 2022 ; corrélations instables, sauts, liquidité, taille des positions face aux réunions des banques centrales.''',
+]
+demonstrations = [
+  '''Taux à terme implicite : avec des taux zéro-coupon $r_1$ à l'échéance $t_1$ et $r_2$ à l'échéance $t_2$, l'absence d'arbitrage donne $(1 + r_2)^{t_2} = (1 + r_1)^{t_1} (1 + f)^{t_2 - t_1}$, d'où le taux à terme $f$.''',
+  '''Portage de change : la parité couverte $F_0 = S_0 \frac{1 + i_d}{1 + i_f}$ donne pour une position longue à terme $\frac{S_T - F_0}{S_0} \approx \frac{S_T - S_0}{S_0} + (i_f - i_d)$.''',
+  '''Couverture par contrats à terme : pour annuler une sensibilité $\text{DV01}_P$ avec un contrat de sensibilité $\text{DV01}_c$, il faut $N = \frac{\text{DV01}_P}{\text{DV01}_c}$ contrats.''',
+  '''Position de pente neutre en duration : les nominaux des deux jambes vérifient $N_1 \, \text{DV01}_1 = N_2 \, \text{DV01}_2$, de sorte qu'un déplacement parallèle de la courbe ne change pas la valeur au premier ordre.''',
+]
+references = ['cfa-programme', 'bkm-investments', 'hull-options']
+
+[projet]
+titre = '''Global Macro Investment Report : taux, inflation, banques centrales, devises et régimes économiques, avec trois idées de positions dimensionnées et suivies'''
+id = 'PRJ-08'
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance comporte en général un cours de macroéconomie et de marchés de taux et de change. La traduction d'un scénario en positions dimensionnées et la gestion du risque d'un livre macro restent propres à ce module.'''
+
+[[competence]]
+id = 'HF-502:these_macro'
+titre = '''Construire une thèse macro avec scénarios, probabilités et critères d'invalidation'''
+critique = true
+
+[[competence]]
+id = 'HF-502:anticipations_prix'
+titre = '''Lire ce que les prix anticipent et le comparer à son scénario'''
+critique = true
+
+[[competence]]
+id = 'HF-502:instruments_dimensionnement'
+titre = '''Choisir l'instrument qui exprime une vue et la dimensionner par la sensibilité ou la volatilité'''
+critique = true
+
+[[competence]]
+id = 'HF-502:positions_taux'
+titre = '''Construire des positions de taux : directionnelles, de pente, d'écart entre pays'''
+critique = true
+
+[[competence]]
+id = 'HF-502:positions_change'
+titre = '''Construire et évaluer une position de portage de change et une position sur matières premières'''
+critique = true
+
+[[competence]]
+id = 'HF-502:macro_systematique'
+titre = '''Décrire et évaluer une stratégie macro systématique de suivi de tendance'''
+critique = false
+
+[[competence]]
+id = 'HF-502:risque_macro'
+titre = '''Gérer le risque d'un livre macro face aux événements, aux sauts et aux corrélations instables'''
+critique = false
+
+[[chapitre]]
+id = 'HF-502.C1'
+titre = '''La démarche global macro : scénarios, probabilités et prix'''
+duree_min = 120
+objectifs = [
+  '''Écrire un scénario central et deux scénarios alternatifs avec leurs probabilités et leurs indicateurs de suivi.''',
+  '''Distinguer une thèse juste d'une position gagnante : ce que le marché anticipe déjà.''',
+]
+competences = ['HF-502:these_macro']
+
+[[chapitre]]
+id = 'HF-502.C2'
+titre = '''Lire ce que les marchés anticipent'''
+duree_min = 120
+objectifs = [
+  '''Calculer des taux à terme et des anticipations de taux directeurs à partir d'une courbe.''',
+  '''Calculer un point mort d'inflation et un prix à terme de change, et dire ce qu'ils contiennent en plus des anticipations.''',
+]
+competences = ['HF-502:anticipations_prix']
+
+[[chapitre]]
+id = 'HF-502.C3'
+titre = '''Instruments et dimensionnement par le risque'''
+duree_min = 120
+objectifs = [
+  '''Associer à une vue l'instrument qui l'exprime avec le moins de risques non voulus.''',
+  '''Dimensionner une position par sa sensibilité (DV01) ou sa volatilité pour un budget de risque donné.''',
+]
+competences = ['HF-502:instruments_dimensionnement']
+
+[[chapitre]]
+id = 'HF-502.C4'
+titre = '''Taux : positions directionnelles, de pente et entre pays'''
+duree_min = 90
+objectifs = [
+  '''Construire une position de pente neutre en duration et calculer son résultat dans plusieurs déformations de courbe.''',
+  '''Construire une position d'écart entre deux pays et dire quels risques elle garde.''',
+]
+competences = ['HF-502:positions_taux']
+
+[[chapitre]]
+id = 'HF-502.C5'
+titre = '''Devises, portage et matières premières'''
+duree_min = 90
+objectifs = [
+  '''Calculer le rendement d'un portage de change et simuler sa distribution, avec ses chutes brutales.''',
+  '''Relier une position sur matières premières à un régime économique et à la structure des prix à terme.''',
+]
+competences = ['HF-502:positions_change']
+
+[[chapitre]]
+id = 'HF-502.C6'
+titre = '''Macro systématique et suivi de tendance'''
+duree_min = 60
+objectifs = [
+  '''Construire un suivi de tendance diversifié sur quelques contrats à terme avec ciblage de volatilité.''',
+  '''Comparer son comportement dans les crises à celui d'un portefeuille d'actions.''',
+]
+competences = ['HF-502:macro_systematique']
+
+[[chapitre]]
+id = 'HF-502.C7'
+titre = '''Risque d'un livre macro et épisodes historiques'''
+duree_min = 90
+objectifs = [
+  '''Reconstituer à partir de sources datées la perte d'une position de portage lors d'un abandon de cours plancher.''',
+  '''Écrire les règles de risque d'un livre macro autour des réunions des banques centrales.''',
+]
+competences = ['HF-502:risque_macro']

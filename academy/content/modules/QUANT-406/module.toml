@@ -1,0 +1,159 @@
+# Fiche QUANT-406 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : erreur d'apprentissage et de test, biais et variance, coefficient ridge en dimension 1, seuillage du
+#             lasso, probabilité logistique, précision, rappel, perte logarithmique, fuite d'information à repérer.
+#   P1 (niveau 3) : ridge sur un petit jeu de données (produits matriciels fournis) : coefficients pour deux valeurs
+#                   de lambda, erreur de validation, choix.
+#   P2 (niveau 3) : classifieur : matrice de confusion fictive, précision, rappel, exactitude ; perte logarithmique de
+#                   quatre prévisions ; comparaison avec une prévision constante.
+#   P3 (niveau 4) : pipeline décrit (normalisation sur tout l'échantillon, cibles qui se chevauchent, données révisées) :
+#                   trouver les fuites et chiffrer leur effet sur un exemple ; une partie ouverte (8 points au plus).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PROB-101:variable_esperance (perte espérée),
+#                         MATH-102:logarithmes (perte logarithmique, modèle logistique) et
+#                         MATH-203:optimisation_sans_contrainte (minimiser une perte régularisée). Les compétences de
+#                         PROB-302 et INFO-201 pourront s'y ajouter quand leurs fiches existeront.
+# Python : chaque modèle est d'abord codé en NumPy et pandas (régression ridge, régression logistique, arbre simple),
+#   puis comparé à scikit-learn, déjà présent dans requirements.txt.
+# Références (ce que couvre chaque source) :
+#   stanford-cs229 : apprentissage supervisé (régressions linéaire et logistique, régularisation), compromis
+#     biais-variance et sélection de modèle (cours avancé, en anglais) ;
+#   mit-18-05 : régression linéaire et inférence statistique (cours en anglais).
+id = 'QUANT-406'
+titre = '''Machine learning appliqué aux données financières'''
+departement = 'QUANT'
+matiere = 'QUANT.machine_learning'
+niveau = 'avance'
+semestre = 4
+mois_debut = 59
+mois_fin = 60
+heures = 40
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-302', 'INFO-201', 'MATH-203', 'INFO-302']
+prerequis_critiques = ['PROB-101:variable_esperance', 'MATH-102:logarithmes', 'MATH-203:optimisation_sans_contrainte', 'INFO-302:evaluation_modeles']
+objectifs = [
+  '''Poser un problème d'apprentissage supervisé sur des données financières : variables explicatives, cible, fonction de perte, échantillons séparés dans le temps.''',
+  '''Estimer des régressions régularisées (ridge, lasso, elastic net) et choisir le paramètre de régularisation par validation.''',
+  '''Construire et évaluer un classifieur (régression logistique) avec des métriques adaptées : perte logarithmique, précision, rappel, aire sous la courbe ROC.''',
+  '''Utiliser arbres de décision, forêts aléatoires et boosting de gradient, et régler leurs hyperparamètres sans fuite d'information.''',
+  '''Construire des variables et des cibles à partir de prix et de données comptables en évitant les fuites d'information et les chevauchements de cibles.''',
+  '''Interpréter un modèle (importance par permutation, dépendance partielle) et confronter le résultat à une explication économique.''',
+]
+theorie = [
+  '''Cadre supervisé : risque empirique, surapprentissage, décomposition biais-variance, rapport signal sur bruit très faible des rendements, non-stationnarité.''',
+  '''Régularisation : ridge, lasso, elastic net, standardisation des variables, chemin de régularisation, lien avec l'optimisation sous contrainte (MATH-203).''',
+  '''Classification : régression logistique estimée par maximum de vraisemblance, seuil de décision, matrice de confusion, courbe ROC, perte logarithmique, classes déséquilibrées.''',
+  '''Méthodes d'ensemble : arbres de décision, bagging, forêts aléatoires, boosting de gradient ; principaux hyperparamètres et leur effet.''',
+  '''Données financières : variables de prix et variables fondamentales, cibles de rendement futur, chevauchement des cibles, alignement temporel, normalisation calculée sur le seul passé.''',
+  '''Interprétation : importance par permutation, dépendance partielle, stabilité des importances dans le temps, comparaison avec un modèle linéaire de référence.''',
+]
+demonstrations = [
+  '''Solution de la régression ridge : $\hat\beta = (X^\top X + \lambda I)^{-1} X^\top y$, par annulation du gradient d'une fonction convexe.''',
+  '''Décomposition de l'erreur quadratique de prévision en un point : bruit irréductible, carré du biais et variance.''',
+  '''Gradient de la log-vraisemblance de la régression logistique : $X^\top (y - p)$, et convexité de la perte logarithmique.''',
+  '''Le lasso annule des coefficients : cas d'une seule variable standardisée, solution par seuillage doux.''',
+]
+references = ['stanford-cs229', 'mit-18-05']
+
+[projet]
+titre = '''Prévoir le signe du rendement mensuel d'un univers d'actions figé avec un modèle régularisé et un modèle d'ensemble, comparés à une référence naïve sur un échantillon de test réservé'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master peut proposer une introduction à la data science ; ce module est centré sur les pièges propres aux données financières (fuites, chevauchements, non-stationnarité, signal faible).'''
+
+[[competence]]
+id = 'QUANT-406:cadre_supervise'
+titre = '''Poser un problème supervisé et raisonner en biais, variance et erreur hors échantillon'''
+critique = true
+
+[[competence]]
+id = 'QUANT-406:regularisation'
+titre = '''Estimer ridge, lasso et elastic net et choisir la régularisation par validation'''
+critique = true
+
+[[competence]]
+id = 'QUANT-406:classification'
+titre = '''Construire et évaluer un classifieur logistique avec des métriques adaptées'''
+critique = true
+
+[[competence]]
+id = 'QUANT-406:methodes_ensemble'
+titre = '''Utiliser arbres, forêts aléatoires et boosting et régler leurs hyperparamètres'''
+critique = false
+
+[[competence]]
+id = 'QUANT-406:variables_cibles'
+titre = '''Construire variables et cibles financières alignées dans le temps'''
+critique = false
+
+[[competence]]
+id = 'QUANT-406:fuite_information'
+titre = '''Repérer et supprimer les fuites d'information dans un pipeline'''
+critique = true
+
+[[competence]]
+id = 'QUANT-406:interpretation_modeles'
+titre = '''Interpréter un modèle et confronter le résultat à une explication économique'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-406.C1'
+titre = '''Cadre de l'apprentissage supervisé'''
+duree_min = 150
+objectifs = [
+  '''Définir variables, cible, perte et découpage temporel d'un problème de prévision de rendement.''',
+  '''Mesurer biais et variance de modèles de complexité croissante par simulation.''',
+]
+competences = ['QUANT-406:cadre_supervise']
+
+[[chapitre]]
+id = 'QUANT-406.C2'
+titre = '''Régression régularisée : ridge, lasso et elastic net'''
+duree_min = 180
+objectifs = [
+  '''Calculer une solution ridge et tracer un chemin de régularisation.''',
+  '''Choisir le paramètre de régularisation par validation dans le temps.''',
+]
+competences = ['QUANT-406:regularisation']
+
+[[chapitre]]
+id = 'QUANT-406.C3'
+titre = '''Classification et métriques'''
+duree_min = 150
+objectifs = [
+  '''Estimer une régression logistique et choisir un seuil de décision.''',
+  '''Calculer précision, rappel, perte logarithmique et aire sous la courbe ROC.''',
+]
+competences = ['QUANT-406:classification']
+
+[[chapitre]]
+id = 'QUANT-406.C4'
+titre = '''Arbres, forêts aléatoires et boosting'''
+duree_min = 150
+objectifs = [
+  '''Construire un arbre de décision à la main sur un petit exemple.''',
+  '''Comparer forêt aléatoire et boosting de gradient sur un problème financier.''',
+]
+competences = ['QUANT-406:methodes_ensemble']
+
+[[chapitre]]
+id = 'QUANT-406.C5'
+titre = '''Variables, cibles et fuites d'information'''
+duree_min = 210
+objectifs = [
+  '''Construire des variables et des cibles alignées dans le temps à partir de prix et de comptes.''',
+  '''Repérer les fuites d'un pipeline et mesurer l'écart de performance qu'elles créent.''',
+]
+competences = ['QUANT-406:variables_cibles', 'QUANT-406:fuite_information']
+
+[[chapitre]]
+id = 'QUANT-406.C6'
+titre = '''Interpréter un modèle'''
+duree_min = 120
+objectifs = [
+  '''Calculer l'importance par permutation et tracer une dépendance partielle.''',
+  '''Vérifier la stabilité des importances dans le temps et proposer une explication économique.''',
+]
+competences = ['QUANT-406:interpretation_modeles']

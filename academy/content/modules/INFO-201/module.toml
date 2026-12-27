@@ -1,0 +1,134 @@
+# Fiche INFO-201 (statut 'fiche' : seul ce fichier existe ; leçons, exercices, labs et examen sont écrits avant l'ouverture du module).
+# Le module est calculatoire : l'inférence sur les coefficients (tests, erreurs robustes) vient en PROB-203 et PROB-302.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : forme de la matrice de design, colonne de constante, sortie de np.linalg.lstsq, prédiction, résidus,
+#             R2, alignement des dates avant régression, interprétation d'un bêta et d'un alpha, standardisation,
+#             fenêtre glissante.
+#   P1 (niveau 3) : prévoir les coefficients d'une régression sur un petit jeu de données construit à la main.
+#   P2 (niveau 3, lab d'examen) : bêta et alpha d'une action contre un indice à partir de fichiers gelés de content/data.
+#   P3 (niveau 4, lab d'examen) : bêta glissant sur fenêtres de 60 mois et comparaison de deux sous-périodes ; partie
+#                   ouverte (8 points au plus) : ce que la stabilité ou l'instabilité du bêta implique pour une couverture.
+#   Au moins 30 points viennent d'items de trace, de prédiction ou de débogage répondus dans l'application (C170).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de INFO-106, INFO-104, MATH-105 listées.
+# Labs : au moins un lab par chapitre à partir de C2 ; NumPy, pandas, matplotlib et scikit-learn (déjà dans
+#   requirements.txt) ; aucune autre bibliothèque.
+# Références (ce que couvre chaque source) :
+#   mit-18-06 : moindres carrés et projections (fondement mathématique, étudié en parallèle dans MATH-201) ;
+#   bkm-investments : modèle de marché, bêta et alpha d'une action (application financière, ouvrage non vérifié en ligne).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'INFO-201'
+titre = '''Régression avec Python'''
+departement = 'INFO'
+matiere = 'INFO.donnees'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 14
+mois_fin = 15
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-106', 'MATH-105']
+prerequis_critiques = ['INFO-106:correlation_empirique', 'INFO-106:statistiques_descriptives', 'INFO-104:numpy_tableaux', 'MATH-105:matrices', 'MATH-105:systemes_lineaires']
+objectifs = [
+  '''Construire une matrice de design avec une constante et estimer une régression par moindres carrés avec NumPy.''',
+  '''Estimer le bêta et l'alpha d'une action contre un indice sur des rendements correctement alignés, et les interpréter.''',
+  '''Mesurer la qualité d'un ajustement ($R^2$, résidus) et produire les graphiques de diagnostic.''',
+  '''Estimer une régression à plusieurs variables explicatives avec NumPy puis avec scikit-learn, et vérifier que les deux donnent le même résultat.''',
+  '''Estimer un bêta sur fenêtres glissantes et juger sa stabilité dans le temps.''',
+]
+theorie = [
+  '''Moindres carrés en pratique : matrice de design $X$ avec colonne de 1, vecteur $y$, solution par `np.linalg.lstsq` plutôt que par inversion explicite, prédictions et résidus.''',
+  '''Modèle de marché $r_{i,t} = \alpha_i + \beta_i r_{m,t} + \varepsilon_{i,t}$ : alignement des dates, rendements simples ou en excès du taux sans risque, fréquence des données, interprétation de $\beta$ comme sensibilité au marché.''',
+  '''Qualité d'ajustement : décomposition de la variance, $R^2$, graphiques des résidus, valeurs extrêmes et leur influence.''',
+  '''Plusieurs régresseurs : matrice de design à $k$ colonnes, colinéarité visible (rang de $X$), variables standardisées, `LinearRegression` de scikit-learn et comparaison avec NumPy.''',
+  '''Stabilité : fenêtres glissantes, sous-périodes, premier contact avec la séparation entre données d'estimation et données de test.''',
+]
+demonstrations = [
+  '''Dans une régression simple avec constante, la pente des moindres carrés égale la covariance empirique divisée par la variance empirique du régresseur.''',
+  '''Avec une constante dans le modèle, la somme des résidus des moindres carrés est nulle.''',
+]
+references = ['mit-18-06', 'bkm-investments']
+
+[projet]
+titre = '''Bêta de plusieurs actions contre un indice, avec bêta glissant et diagnostic des résidus'''
+
+[master]
+recoupe = 'partiel'
+note = '''Le master estime souvent des bêtas dans un tableur ou un logiciel d'économétrie. Si c'est ton cas, le diagnostic des chapitres C1 et C2 peut suffire ; garde les labs pour apprendre à le faire en Python.'''
+
+[[competence]]
+id = 'INFO-201:regression_numpy'
+titre = '''Estimer une régression par moindres carrés avec NumPy à partir d'une matrice de design'''
+critique = true
+
+[[competence]]
+id = 'INFO-201:beta_marche'
+titre = '''Estimer et interpréter le bêta et l'alpha d'une action contre un indice'''
+critique = true
+
+[[competence]]
+id = 'INFO-201:qualite_ajustement'
+titre = '''Mesurer la qualité d'un ajustement et produire les graphiques de diagnostic'''
+critique = true
+
+[[competence]]
+id = 'INFO-201:regression_multiple_python'
+titre = '''Estimer une régression multiple avec NumPy et scikit-learn'''
+critique = false
+
+[[competence]]
+id = 'INFO-201:fenetres_glissantes'
+titre = '''Estimer un coefficient sur fenêtres glissantes et juger sa stabilité'''
+critique = false
+
+[[chapitre]]
+id = 'INFO-201.C1'
+titre = '''La droite des moindres carrés avec NumPy'''
+duree_min = 150
+objectifs = [
+  '''Construire la matrice de design et estimer les coefficients avec `np.linalg.lstsq`.''',
+  '''Calculer prédictions et résidus et vérifier le résultat sur un exemple fait à la main.''',
+]
+competences = ['INFO-201:regression_numpy']
+
+[[chapitre]]
+id = 'INFO-201.C2'
+titre = '''Bêta et alpha d'une action'''
+duree_min = 120
+objectifs = [
+  '''Aligner les rendements d'une action et d'un indice et estimer le modèle de marché.''',
+  '''Interpréter le bêta et l'alpha estimés et dire ce qu'ils ne prouvent pas.''',
+]
+competences = ['INFO-201:beta_marche', 'INFO-201:regression_numpy']
+
+[[chapitre]]
+id = 'INFO-201.C3'
+titre = '''Qualité d'ajustement et résidus'''
+duree_min = 120
+objectifs = [
+  '''Calculer le $R^2$ et tracer les résidus contre les valeurs ajustées et contre le temps.''',
+  '''Repérer l'influence d'une valeur extrême sur les coefficients.''',
+]
+competences = ['INFO-201:qualite_ajustement']
+
+[[chapitre]]
+id = 'INFO-201.C4'
+titre = '''Plusieurs variables explicatives et scikit-learn'''
+duree_min = 120
+objectifs = [
+  '''Estimer une régression à plusieurs variables avec NumPy et avec scikit-learn.''',
+  '''Détecter une colinéarité par le rang de la matrice de design.''',
+]
+competences = ['INFO-201:regression_multiple_python']
+
+[[chapitre]]
+id = 'INFO-201.C5'
+titre = '''Bêta glissant et stabilité dans le temps'''
+duree_min = 90
+objectifs = [
+  '''Calculer un bêta sur fenêtres glissantes et le représenter.''',
+  '''Comparer les estimations de deux sous-périodes et conclure sur la stabilité.''',
+]
+competences = ['INFO-201:fenetres_glissantes', 'INFO-201:beta_marche']

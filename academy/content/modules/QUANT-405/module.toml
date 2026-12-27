@@ -1,0 +1,133 @@
+# Fiche QUANT-405 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : distance entre prix normalisés, nombre attendu de faux positifs, ratio de couverture, produit des deux
+#             pentes, score normalisé, décision d'entrée ou de sortie, durée maximale liée à la demi-vie, P&L d'un jour.
+#   P1 (niveau 3) : sélection : distances de quatre paires fictives, p-valeurs de cointégration, correction pour
+#                   tests multiples, paires retenues.
+#   P2 (niveau 3) : ratio de couverture estimé dans les deux sens, écart, score à une date, positions en dollars.
+#   P3 (niveau 4) : backtest fictif sur vingt jours : positions selon les seuils, résultat, coûts ; une partie ouverte
+#                   (8 points au plus) : rupture de relation et règle de sortie.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-404:stationnarite_cointegration et
+#                         QUANT-404:modele_ecart.
+# Python : sélection sur période de formation, négociation sur période de test séparée, comparaison avec des paires
+#   tirées au hasard, dans le moteur de PRJ-06.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : séries temporelles et régression appliquées à l'écart d'une paire (cours avancé, en anglais) ;
+#   bkm-investments : stratégies neutres au marché des hedge funds, dont les paires (cité par auteurs et titre
+#     seulement).
+id = 'QUANT-405'
+titre = '''Pairs trading'''
+departement = 'QUANT'
+matiere = 'QUANT.strategies'
+niveau = 'avance'
+semestre = 4
+mois_debut = 65
+mois_fin = 65
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['QUANT-404']
+prerequis_critiques = ['QUANT-404:stationnarite_cointegration', 'QUANT-404:modele_ecart']
+objectifs = [
+  '''Sélectionner des paires par la méthode des distances, la corrélation et la cointégration, avec une justification économique et en tenant compte du nombre de paires testées.''',
+  '''Estimer un ratio de couverture (moindres carrés dans les deux sens, moindres carrés totaux, estimation glissante) et mesurer sa stabilité.''',
+  '''Définir des signaux sur l'écart normalisé : entrée, sortie, arrêt de perte, durée maximale liée à la demi-vie.''',
+  '''Backtester une stratégie de paires avec une période de formation et une période de négociation distinctes, coûts compris.''',
+  '''Détecter une rupture de relation (événement d'entreprise, changement de régime) et limiter la perte qui en résulte.''',
+]
+theorie = [
+  '''Sélection : distance entre prix normalisés, corrélation des rendements, test de cointégration, même secteur ou mêmes expositions factorielles ; nombre de paires testées et faux positifs.''',
+  '''Ratio de couverture : régression de Y sur X ou de X sur Y et asymétrie du résultat, moindres carrés totaux, fenêtre glissante.''',
+  '''Signaux : score normalisé, seuils d'entrée et de sortie, arrêt de perte, durée maximale de détention, dimensionnement par la volatilité de l'écart.''',
+  '''Backtest : formation puis négociation, réestimation périodique, coûts d'exécution et d'emprunt, comparaison avec des paires tirées au hasard.''',
+  '''Ruptures : fusions et acquisitions, changements de modèle économique, tests de stabilité, règles de sortie.''',
+]
+demonstrations = [
+  '''La pente de la régression de $Y$ sur $X$ n'est pas l'inverse de celle de $X$ sur $Y$ : $\hat\beta_{Y \mid X}\,\hat\beta_{X \mid Y} = \hat\rho^2$.''',
+  '''Nombre attendu de fausses découvertes parmi $M$ paires testées au seuil $\alpha$ quand aucune n'est cointégrée : $M\alpha$.''',
+  '''Résultat d'une position sur l'écart $Y - \beta X$ : décomposition entre la variation de l'écart et la dérive due à l'erreur d'estimation de $\beta$.''',
+]
+references = ['mit-18-s096', 'bkm-investments']
+
+[projet]
+titre = '''Stratégie de paires sur un secteur de l'univers figé : sélection sur une période de formation, négociation sur une période de test séparée, coûts et analyse des pertes (peut nourrir PRJ-07)'''
+
+[master]
+recoupe = 'aucun'
+note = '''Le pairs trading n'est pas enseigné dans un master de finance généraliste.'''
+
+[[competence]]
+id = 'QUANT-405:selection_paires'
+titre = '''Sélectionner des paires et contrôler les faux positifs'''
+critique = true
+
+[[competence]]
+id = 'QUANT-405:ratio_couverture'
+titre = '''Estimer un ratio de couverture et mesurer sa stabilité'''
+critique = true
+
+[[competence]]
+id = 'QUANT-405:signaux_ecart'
+titre = '''Définir entrée, sortie, arrêt de perte et durée maximale sur l'écart normalisé'''
+critique = true
+
+[[competence]]
+id = 'QUANT-405:backtest_paires'
+titre = '''Backtester une stratégie de paires avec formation et négociation séparées'''
+critique = true
+
+[[competence]]
+id = 'QUANT-405:rupture_relation'
+titre = '''Détecter une rupture de relation et limiter la perte'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-405.C1'
+titre = '''Sélection des paires'''
+duree_min = 150
+objectifs = [
+  '''Classer des paires candidates par la distance, la corrélation et un test de cointégration.''',
+  '''Corriger la sélection pour le nombre de paires testées et exiger une justification économique.''',
+]
+competences = ['QUANT-405:selection_paires']
+
+[[chapitre]]
+id = 'QUANT-405.C2'
+titre = '''Ratio de couverture'''
+duree_min = 120
+objectifs = [
+  '''Estimer le ratio de couverture par moindres carrés dans les deux sens et par moindres carrés totaux.''',
+  '''Mesurer la stabilité du ratio sur une fenêtre glissante.''',
+]
+competences = ['QUANT-405:ratio_couverture']
+
+[[chapitre]]
+id = 'QUANT-405.C3'
+titre = '''Signaux sur l'écart'''
+duree_min = 120
+objectifs = [
+  '''Calculer le score normalisé d'un écart et appliquer des seuils d'entrée et de sortie.''',
+  '''Fixer arrêt de perte et durée maximale à partir de la demi-vie estimée.''',
+]
+competences = ['QUANT-405:signaux_ecart']
+
+[[chapitre]]
+id = 'QUANT-405.C4'
+titre = '''Backtest d'une stratégie de paires'''
+duree_min = 120
+objectifs = [
+  '''Mener un backtest avec période de formation et période de négociation distinctes, coûts compris.''',
+  '''Comparer le résultat à celui de paires tirées au hasard.''',
+]
+competences = ['QUANT-405:backtest_paires']
+
+[[chapitre]]
+id = 'QUANT-405.C5'
+titre = '''Ruptures de relation et gestion du risque'''
+duree_min = 90
+objectifs = [
+  '''Repérer une rupture de relation par un test de stabilité et par l'actualité de l'entreprise.''',
+  '''Mesurer la perte d'une paire rompue avec et sans règle de sortie.''',
+]
+competences = ['QUANT-405:rupture_relation']

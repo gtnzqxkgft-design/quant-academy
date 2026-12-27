@@ -1,0 +1,65 @@
+# Fiche de projet (statut 'fiche', SPEC §3.6) : contrôles auto-corrigés, critères détaillés et fichiers de départ écrits
+#   avant l'ouverture. Contrôles prévus : prix d'un call européen par la formule de Black-Scholes sur des paramètres
+#   tirés au sort ; prix du put par la parité ; prix d'un put américain sur un arbre de 200 pas ; delta et gamma ;
+#   volatilité implicite retrouvée à partir d'un prix.
+id = 'PRJ-05'
+titre = '''Derivatives Pricing Engine'''
+type = 'projet'
+statut = 'fiche'
+mois_debut = 56
+mois_fin = 58
+heures = 40
+modules = ['FIN-301', 'QUANT-301', 'QUANT-302']
+description = '''Moteur de valorisation d'options écrit comme une bibliothèque Python testée : arbre binomial pour options européennes et américaines (FIN-301), formule de Black-Scholes et ses grecques (QUANT-301, QUANT-302), simulation de Monte-Carlo sous la probabilité risque-neutre avec intervalle de confiance et réduction de variance, volatilité implicite par méthode de Newton protégée par une dichotomie, et simulation de couverture en delta avec mesure de l'erreur de couverture selon la fréquence de rééquilibrage et l'écart entre volatilité implicite et réalisée. Tests de cohérence programmés : parité call-put, bornes d'arbitrage, convergence de l'arbre et de Monte-Carlo vers la formule fermée, grecques analytiques contre différences finies. Un trajet réel (SPY en 2025, cours ajustés) sert à une simulation de couverture ; les prix d'options de marché ne sont pas figés, donc la volatilité implicite est étudiée sur des prix fictifs ou relevés avec leur source et leur date. Contre-exemple à écrire : une simulation naïve, en une vingtaine de lignes, qui réunit trois erreurs courantes. Elle tire les trajectoires sous la probabilité historique, pas sous la probabilité risque-neutre ; elle retranche une seconde fois la moitié de la variance à une moyenne de rendements logarithmiques qui en tient déjà compte ; elle ajoute des sauts estimés sur un historique qui les contient déjà dans la volatilité. Elle ne peut pas servir à valoriser une option, et le projet montre pourquoi.'''
+livrables = [
+  '''Une bibliothèque Python (arbre, formule fermée, Monte-Carlo, grecques, volatilité implicite, couverture) avec tests unitaires.''',
+  '''Un notebook de validation : convergence, parité, bornes, comparaison des méthodes, temps de calcul.''',
+  '''Un notebook de couverture : erreur de couverture selon la fréquence et selon l'écart de volatilité, sur trajectoires simulées et sur le trajet de SPY en 2025.''',
+  '''Un rapport de six à huit pages, dont une section sur les trois erreurs de la simulation naïve et leur effet chiffré.''',
+]
+donnees = ['spy_2025.csv']
+
+[[critere]]
+texte = '''Les prix sont justes et cohérents entre méthodes : l'arbre et Monte-Carlo convergent vers la formule fermée avec une erreur mesurée.'''
+points = 3
+
+[[critere]]
+texte = '''La parité call-put, les bornes d'arbitrage et l'exercice anticipé du put américain sont vérifiés par des tests.'''
+points = 2
+
+[[critere]]
+texte = '''Les grecques analytiques concordent avec les différences finies et la volatilité implicite est retrouvée sur des cas difficiles.'''
+points = 3
+
+[[critere]]
+texte = '''La simulation de couverture mesure l'erreur selon la fréquence et l'écart de volatilité, et l'explique par le gamma.'''
+points = 3
+
+[[critere]]
+texte = '''Les trois erreurs de la simulation naïve sont démontrées par un exemple chiffré et non simplement affirmées.'''
+points = 2
+
+[[critere]]
+texte = '''La bibliothèque a un README, des docstrings avec les formules utilisées et un registre des données.'''
+points = 2
+cle = 'documentation'
+
+[[critere]]
+texte = '''Une commande unique relance les tests et les notebooks sans accès réseau, avec des graines aléatoires fixées, et redonne les chiffres du rapport.'''
+points = 2
+cle = 'reproductible'
+
+[[oral]]
+question = '''Pourquoi la tendance de l'action n'apparaît-elle pas dans le prix de Black-Scholes ?'''
+
+[[oral]]
+question = '''Pourquoi n'est-il jamais optimal d'exercer avant l'échéance un call américain sur une action sans dividende, alors que cela peut l'être pour un put ?'''
+
+[[oral]]
+question = '''Ta couverture en delta d'un call vendu perd de l'argent sur une trajectoire alors que le modèle est juste : d'où vient cette perte, et est-elle systématique ?'''
+
+[[oral]]
+question = '''Pourquoi la simulation naïve ne peut-elle pas donner le prix d'une option, même avec beaucoup de trajectoires ?'''
+
+[[oral]]
+question = '''Combien de trajectoires faut-il pour diviser par deux l'intervalle de confiance de ton prix Monte-Carlo ?'''

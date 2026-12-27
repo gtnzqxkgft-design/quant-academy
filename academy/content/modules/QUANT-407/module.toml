@@ -1,0 +1,154 @@
+# Fiche QUANT-407 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : découpage en blocs, observations à purger, seuil de Bonferroni, ordre des p-valeurs de Holm, seuil de
+#             Benjamini-Hochberg, maximum attendu de N Sharpe nuls (ordre de grandeur), taille de bloc, lecture
+#             d'un intervalle bootstrap.
+#   P1 (niveau 3) : validation croisée temporelle à compléter (indices de dates) avec purge et embargo ; nombre
+#                   d'observations retirées.
+#   P2 (niveau 3) : dix p-valeurs fictives : décisions par Bonferroni, Holm et Benjamini-Hochberg.
+#   P3 (niveau 4) : cinquante stratégies testées, meilleur Sharpe observé comparé au maximum attendu sous l'hypothèse
+#                   nulle ; intervalle bootstrap par blocs (résultats fournis) ; une partie ouverte (8 points au plus) :
+#                   publier ou non le résultat.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-402:validation_hors_echantillon,
+#                         QUANT-402:statistiques_performance et QUANT-406:fuite_information.
+# Python : validation croisée purgée, procédures de tests multiples, bootstrap par blocs, journal des essais.
+# Références (ce que couvre chaque source) :
+#   mit-18-05 : tests de signification et bootstrap, bases des corrections pour tests multiples et des intervalles par
+#     bootstrap (cours en anglais) ;
+#   stanford-cs229 : validation croisée et sélection de modèle (cours avancé, en anglais).
+id = 'QUANT-407'
+titre = '''Prévention du surapprentissage : validation croisée temporelle et tests multiples'''
+departement = 'QUANT'
+matiere = 'QUANT.machine_learning'
+niveau = 'avance'
+semestre = 4
+mois_debut = 61
+mois_fin = 61
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['QUANT-406', 'QUANT-402']
+prerequis_critiques = ['QUANT-402:validation_hors_echantillon', 'QUANT-402:statistiques_performance', 'QUANT-406:fuite_information']
+objectifs = [
+  '''Mettre en place une validation croisée temporelle (fenêtre croissante ou glissante) avec purge et embargo quand les cibles se chevauchent.''',
+  '''Contrôler les erreurs quand on teste de nombreuses hypothèses : taux d'erreur par famille (Bonferroni, Holm) et taux de fausses découvertes (Benjamini-Hochberg).''',
+  '''Estimer le meilleur ratio de Sharpe attendu par hasard parmi $N$ essais et corriger le Sharpe d'une stratégie sélectionnée.''',
+  '''Utiliser un bootstrap par blocs pour mesurer l'incertitude d'une statistique calculée sur une série temporelle.''',
+  '''Diagnostiquer le surapprentissage d'un backtest : dégradation hors échantillon, sensibilité aux paramètres, instabilité.''',
+  '''Tenir un journal de recherche qui enregistre tous les essais et fixe le protocole avant de voir les résultats.''',
+]
+theorie = [
+  '''Validation croisée temporelle : pourquoi la validation croisée aléatoire échoue sur des séries, fenêtres croissantes et glissantes, purge des observations dont la cible chevauche la période de test, embargo.''',
+  '''Tests multiples : erreur de première espèce répétée, taux d'erreur par famille (Bonferroni, Holm), taux de fausses découvertes (Benjamini-Hochberg), seuils de t-statistique plus exigeants pour les facteurs.''',
+  '''Sélection de stratégies : maximum de $N$ ratios de Sharpe sous l'hypothèse nulle, ratio de Sharpe corrigé de la sélection (deflated Sharpe ratio, présenté par son principe), décote des résultats publiés.''',
+  '''Bootstrap : principe du rééchantillonnage, bootstrap par blocs pour des séries dépendantes, intervalles de confiance du ratio de Sharpe.''',
+  '''Surapprentissage d'un backtest : dégradation hors échantillon, stabilité des paramètres, probabilité de surapprentissage présentée par son idée.''',
+  '''Protocole : plan d'analyse écrit à l'avance, journal des essais, déclaration du nombre d'essais, revue par une personne qui n'a pas fait la recherche.''',
+]
+demonstrations = [
+  '''Inégalité de Bonferroni : $P(A_1 \cup \dots \cup A_m) \leq \sum_{i=1}^{m} P(A_i)$, d'où le seuil $\frac{\alpha}{m}$ qui garantit un taux d'erreur par famille au plus égal à $\alpha$.''',
+  '''Procédure de Benjamini-Hochberg : énoncé, application sur un exemple, idée de la preuve du contrôle du taux de fausses découvertes sous indépendance.''',
+  '''Ordre de grandeur du maximum de $N$ variables normales centrées réduites indépendantes : $\sqrt{2 \ln N}$, obtenu par une majoration de la queue de la loi normale.''',
+  '''Sur un exemple construit, une observation d'apprentissage dont la fenêtre de cible chevauche la période de test transmet de l'information du test au modèle.''',
+]
+references = ['mit-18-05', 'stanford-cs229']
+
+[projet]
+titre = '''Quant Research Paper : recherche originale sur une hypothèse de marché, avec méthodologie reproductible'''
+id = 'PRJ-07'
+
+[master]
+recoupe = 'aucun'
+note = '''La validation croisée temporelle et les tests multiples appliqués aux stratégies ne font pas partie d'un master de finance généraliste.'''
+
+[[competence]]
+id = 'QUANT-407:validation_croisee_temporelle'
+titre = '''Mettre en place une validation croisée temporelle avec purge et embargo'''
+critique = true
+
+[[competence]]
+id = 'QUANT-407:tests_multiples'
+titre = '''Contrôler les erreurs de tests multiples (Bonferroni, Holm, Benjamini-Hochberg)'''
+critique = true
+
+[[competence]]
+id = 'QUANT-407:sharpe_selection'
+titre = '''Corriger le ratio de Sharpe d'une stratégie choisie parmi N essais'''
+critique = true
+
+[[competence]]
+id = 'QUANT-407:bootstrap_blocs'
+titre = '''Mesurer l'incertitude d'une statistique de série temporelle par bootstrap par blocs'''
+critique = false
+
+[[competence]]
+id = 'QUANT-407:diagnostic_surapprentissage'
+titre = '''Diagnostiquer le surapprentissage d'un backtest'''
+critique = false
+
+[[competence]]
+id = 'QUANT-407:journal_recherche'
+titre = '''Tenir un journal de recherche et fixer le protocole avant les résultats'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-407.C1'
+titre = '''Validation croisée temporelle : purge et embargo'''
+duree_min = 150
+objectifs = [
+  '''Construire les plis d'une validation croisée temporelle à fenêtre croissante ou glissante.''',
+  '''Purger et mettre sous embargo les observations dont la cible chevauche la période de test.''',
+]
+competences = ['QUANT-407:validation_croisee_temporelle']
+
+[[chapitre]]
+id = 'QUANT-407.C2'
+titre = '''Tests multiples : taux d'erreur par famille et taux de fausses découvertes'''
+duree_min = 150
+objectifs = [
+  '''Appliquer les procédures de Bonferroni, de Holm et de Benjamini-Hochberg à une liste de p-valeurs.''',
+  '''Choisir la procédure adaptée à la question posée.''',
+]
+competences = ['QUANT-407:tests_multiples']
+
+[[chapitre]]
+id = 'QUANT-407.C3'
+titre = '''Le meilleur Sharpe de N essais'''
+duree_min = 120
+objectifs = [
+  '''Estimer par simulation le maximum attendu de N ratios de Sharpe nuls.''',
+  '''Corriger le Sharpe d'une stratégie sélectionnée et conclure.''',
+]
+competences = ['QUANT-407:sharpe_selection']
+
+[[chapitre]]
+id = 'QUANT-407.C4'
+titre = '''Bootstrap par blocs'''
+duree_min = 120
+objectifs = [
+  '''Programmer un bootstrap par blocs et choisir la taille des blocs.''',
+  '''Construire un intervalle de confiance du ratio de Sharpe d'une série dépendante.''',
+]
+competences = ['QUANT-407:bootstrap_blocs']
+
+[[chapitre]]
+id = 'QUANT-407.C5'
+titre = '''Diagnostiquer le surapprentissage d'un backtest'''
+duree_min = 90
+objectifs = [
+  '''Mesurer la dégradation hors échantillon et la sensibilité aux paramètres d'une stratégie.''',
+  '''Classer un résultat en robuste, fragile ou surappris, avec les preuves.''',
+]
+competences = ['QUANT-407:diagnostic_surapprentissage']
+
+[[chapitre]]
+id = 'QUANT-407.C6'
+titre = '''Journal de recherche et protocole'''
+duree_min = 90
+objectifs = [
+  '''Rédiger un plan d'analyse avant les calculs et tenir le journal de tous les essais.''',
+  '''Déclarer le nombre d'essais dans un rapport et en tirer la correction à appliquer.''',
+]
+competences = ['QUANT-407:journal_recherche']
+sans_propriete = '''Chapitre de méthode : protocole et journal, sans relation chiffrée à démontrer.'''

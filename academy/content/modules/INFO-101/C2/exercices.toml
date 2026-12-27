@@ -1,0 +1,478 @@
+[[question]]
+id = 'INFO-101.C2.E01'
+type = 'qcm_multi'
+niveau = 1
+competences = ['INFO-101:variables_types']
+enonce = '''Coche **toutes** les expressions Python dont la valeur est de type `float`, et seulement celles-là.'''
+indices = [
+  '''Pour chaque expression, commence par te demander : y a-t-il des guillemets ? Si oui, quel est le type, quel que soit le contenu ?''',
+  '''Pour les autres, regarde l'opérateur ou la fonction utilisée et le type des opérandes. Relis la propriété *Type du résultat d'une opération arithmétique* du chapitre C2 : quel opérateur donne un `float` même quand la division tombe juste ?''',
+]
+solution = '''On examine les expressions une par une.
+
+- `3.0` : un nombre écrit avec un point est un `float`. Oui.
+- `"2.5"` : les guillemets en font une chaîne (`str`), même si elle ressemble à un nombre. Non.
+- `10 / 5` : l'opérateur `/` donne toujours un `float` ; ici `2.0`. Oui.
+- `10 // 5` : la division entière de deux `int` donne un `int` ; ici `2`. Non.
+- `2 ** 3` : la puissance de deux `int` avec un exposant positif donne un `int` ; ici `8`. Non.
+- `float("7")` : la conversion produit le `float` `7.0`. Oui.
+- `int(7.9)` : la conversion produit l'`int` `7`. Non.
+
+Les expressions de type `float` sont donc `3.0`, `10 / 5` et `float("7")`.'''
+
+[[question.choix]]
+texte = '''`3.0`'''
+correct = true
+
+[[question.choix]]
+texte = '''`"2.5"`'''
+
+[[question.choix]]
+texte = '''`10 / 5`'''
+correct = true
+
+[[question.choix]]
+texte = '''`10 // 5`'''
+
+[[question.choix]]
+texte = '''`2 ** 3`'''
+
+[[question.choix]]
+texte = '''`float("7")`'''
+correct = true
+
+[[question.choix]]
+texte = '''`int(7.9)`'''
+
+[[question]]
+id = 'INFO-101.C2.E02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-101:variables_types']
+enonce = '''Au départ, la variable `prix` vaut $<<p>>$ et la variable `quantite` vaut $<<q>>$ (deux `int`). On exécute ensuite ces deux lignes :
+
+```python
+total = prix * quantite
+prix = prix + 1
+```
+
+Que vaut `total` après la deuxième ligne ? Donne un entier.'''
+reponse = '<<t>>'
+verif = { calcul = '<<p>> * <<q>>' }
+indices = [
+  '''Fais un tableau de trace avec trois colonnes : `prix`, `quantite` et `total`. Quelle colonne change à chaque ligne ?''',
+  '''Une affectation calcule son côté droit une seule fois, au moment où la ligne s'exécute. La deuxième ligne a-t-elle `total` à gauche du signe `=` ?''',
+]
+solution = '''Tableau de trace :
+
+1. Ligne 1 : le côté droit vaut $<<p>> \times <<q>> = <<t>>$ ; cette valeur est rangée dans `total`.
+2. Ligne 2 : le côté droit vaut $<<p>> + 1 = <<p1>>$ ; cette valeur est rangée dans `prix`. La variable `total` n'est pas à gauche du signe `=`, elle ne change pas.
+
+Une variable Python garde la valeur calculée au moment de l'affectation ; ce n'est pas une formule de tableur qui se recalcule quand `prix` change. Donc `total` vaut $<<t>>$.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'notion:affectation_comme_formule'
+retour = '''Après la première ligne, `total` contient un nombre. Quelle instruction aurait pu modifier ce nombre ensuite ?'''
+
+[[question.jeu]]
+valeurs = { p = '12', q = '5', t = '60', w = '65', p1 = '13' }
+
+[[question.jeu]]
+valeurs = { p = '25', q = '4', t = '100', w = '104', p1 = '26' }
+
+[[question.jeu]]
+valeurs = { p = '8', q = '15', t = '120', w = '135', p1 = '9' }
+
+[[question]]
+id = 'INFO-101.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-101:expressions']
+enonce = '''La variable `n` vaut $<<n>>$ (un `int`) : c'est une durée de détention en jours (exemple fictif). On veut l'écrire en semaines complètes et en jours restants.'''
+indices = [
+  '''Combien de jours compte une semaine ? Quel opérateur donne le nombre de paquets complets, et lequel donne ce qui reste une fois ces paquets retirés ?''',
+  '''Cherche le plus grand multiple de 7 inférieur ou égal à $<<n>>$.''',
+]
+solution = '''Une semaine compte $7$ jours. Le nombre de semaines complètes est le quotient de la division entière de $<<n>>$ par $7$, et les jours restants en sont le reste : $<<n>> = 7 \times <<s>> + <<r>>$, avec $0 \leq <<r>> < 7$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut `n // 7` ? Donne un entier.'''
+reponse = '<<s>>'
+verif = { calcul = '(<<n>> - <<r>>) / 7' }
+solution = '''`n // 7` est le plus grand entier inférieur ou égal à $\dfrac{<<n>>}{7}$. Or $7 \times <<s>> = <<m>> \leq <<n>> < <<m1>> = 7 \times <<s1>>$ : le quotient vaut $<<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'notion:quotient_et_reste_confondus'
+retour = '''Relis ce que calcule l'opérateur `//` : combien de semaines complètes tiennent dans $<<n>>$ jours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut `n % 7` ? Donne un entier.'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>> - 7 * <<s>>' }
+solution = '''`n % 7` est le reste : $<<n>> - 7 \times <<s>> = <<n>> - <<m>> = <<r>>$. Contrôle : le reste est bien compris entre $0$ et $6$.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'notion:quotient_et_reste_confondus'
+retour = '''Relis ce que calcule l'opérateur `%` : une fois retirées toutes les semaines complètes, combien de jours reste-t-il sur les $<<n>>$ jours ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', s = '14', r = '2', m = '98', m1 = '105', s1 = '15' }
+
+[[question.jeu]]
+valeurs = { n = '365', s = '52', r = '1', m = '364', m1 = '371', s1 = '53' }
+
+[[question.jeu]]
+valeurs = { n = '250', s = '35', r = '5', m = '245', m1 = '252', s1 = '36' }
+
+[[question]]
+id = 'INFO-101.C2.E04'
+type = 'texte'
+niveau = 2
+competences = ['INFO-101:variables_types', 'INFO-101:expressions']
+enonce = '''Les variables `a` et `b` valent $a = <<a>>$ et $b = <<b>>$ (deux `int`). Qu'affiche l'instruction `print(a / b)` ? Recopie exactement ce que Python écrit dans le terminal.'''
+acceptees = ['<<s>>']
+strict = true
+indices = [
+  '''Avant de calculer la valeur, cherche son type : quel est le type du résultat de `/` quand les deux opérandes sont des `int` ?''',
+  '''Comment `print` écrit-il un nombre de ce type quand sa partie décimale est nulle ?''',
+]
+solution = '''1. Valeur : $<<a>> \div <<b>> = <<q>>$, la division tombe juste.
+2. Type : l'opérateur `/` donne toujours un `float`, quelles que soient les valeurs (propriété sur le type du résultat). Le résultat est donc le `float` de valeur $<<q>>$, et non l'`int` $<<q>>$.
+3. Affichage : `print` écrit un `float` avec au moins un chiffre après le point. Le terminal affiche le nombre $<<q>>$ suivi de `.0`.'''
+
+[[question.piege]]
+reponse = '<<q>>'
+erreur = 'type:division_entiere_supposee'
+retour = '''De quoi dépend le type du résultat de `/` en Python ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '3', q = '4', s = '4.0' }
+
+[[question.jeu]]
+valeurs = { a = '45', b = '9', q = '5', s = '5.0' }
+
+[[question.jeu]]
+valeurs = { a = '56', b = '8', q = '7', s = '7.0' }
+
+[[question]]
+id = 'INFO-101.C2.E05'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-101:expressions']
+enonce = '''On exécute le programme suivant (exemple fictif). Pour chaque partie, recopie exactement la ligne affichée, espaces compris.
+
+```python
+prix = 7.256
+taux = 0.0437
+quantite = 40
+print(f"Prix : {prix:.2f} EUR")
+print(f"Taux : {taux:.1%}")
+print(f"Montant : {prix * quantite:.1f}")
+```'''
+indices = [
+  '''Dans une f-string, que fait Python de l'expression écrite entre accolades, et à quoi sert ce qui suit le signe deux-points ?''',
+  '''Relis la définition *f-string* de la section *Afficher un résultat : print et f-strings* du chapitre C2 : que fait le format `.2f` des chiffres situés après la deuxième décimale, et que fait le format `%` à la valeur avant de l'écrire ?''',
+]
+solution = '''Chaque f-string recopie son texte et remplace chaque paire d'accolades par la valeur de l'expression, écrite selon le format placé après le signe deux-points. Le format arrondit l'affichage ; il ne change pas la valeur des variables.'''
+
+[[question.partie]]
+id = 'a'
+type = 'texte'
+enonce = '''Qu'affiche la quatrième ligne du programme ?'''
+acceptees = ['Prix : 7.26 EUR']
+strict = true
+solution = '''Le format `.2f` écrit `prix` avec deux décimales, en arrondissant : $7{,}256$ arrondi au centième donne $7{,}26$ (le troisième chiffre après la virgule, 6, est supérieur ou égal à 5). La ligne affichée est `Prix : 7.26 EUR`.'''
+
+[[question.partie.piege]]
+reponse = 'Prix : 7.25 EUR'
+erreur = 'forme:arrondi_tronque'
+retour = '''Que fait le format `.2f` des chiffres qui dépassent la deuxième décimale ?'''
+
+[[question.partie.piege]]
+reponse = 'Prix : 7.256 EUR'
+erreur = 'forme:format_ignore'
+retour = '''Que règle la partie `.2f` écrite après le signe deux-points ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'texte'
+enonce = '''Qu'affiche la cinquième ligne du programme ?'''
+acceptees = ['Taux : 4.4%']
+strict = true
+solution = '''Le format `.1%` multiplie `taux` par 100, ce qui donne $4{,}37$, l'écrit avec une décimale en arrondissant, soit $4{,}4$, puis ajoute le signe `%` sans espace. La ligne affichée est `Taux : 4.4%`.'''
+
+[[question.partie.piege]]
+reponse = 'Taux : 0.0%'
+erreur = 'forme:pourcentage_non_multiplie'
+retour = '''Que fait le format `%` à la valeur avant de l'écrire ?'''
+
+[[question.partie.piege]]
+reponse = 'Taux : 4.37%'
+erreur = 'forme:format_ignore'
+retour = '''Combien de décimales demande le format `.1%` ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'texte'
+enonce = '''Qu'affiche la sixième ligne du programme ?'''
+acceptees = ['Montant : 290.2']
+strict = true
+solution = '''L'expression entre accolades est calculée d'abord : $7{,}256 \times 40 = 290{,}24$. Le format `.1f` l'écrit avec une décimale : $290{,}2$. La ligne affichée est `Montant : 290.2`.'''
+
+[[question.partie.piege]]
+reponse = 'Montant : 290.24'
+erreur = 'forme:format_ignore'
+retour = '''Combien de décimales demande le format `.1f` ?'''
+
+[[question]]
+id = 'INFO-101.C2.E06'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-101:variables_types', 'INFO-101:expressions']
+enonce = '''Ce programme doit calculer le coût total d'un achat de 15 actions, frais compris (exemple fictif). Les numéros de ligne sont indiqués en commentaire. Quand on le lance, il s'arrête sur une erreur.
+
+```python
+prix_texte = "52.40"              # ligne 1
+quantite = 15                     # ligne 2
+frais = 1.99                      # ligne 3
+valeur = prix_texte * quantite    # ligne 4
+total = valeur + frais            # ligne 5
+print(f"Total : {total:.2f} EUR") # ligne 6
+```'''
+indices = [
+  '''Exécute le programme dans ta tête, ligne par ligne, en notant à chaque ligne le type de chaque variable. Quel est le type de `prix_texte` ?''',
+  '''Relis, dans la section *Les quatre types de base* du chapitre C2, les opérations sur les chaînes et l'exemple *Chaînes et nombres*. Pour chaque ligne de calcul du programme, quels sont les types des deux opérandes, et que fait Python de cette opération ?''',
+]
+solution = '''On fait une trace en suivant les types.
+
+1. Ligne 1 : `prix_texte` est une chaîne (`str`), à cause des guillemets.
+2. Lignes 2 et 3 : `quantite` est un `int`, `frais` un `float`.
+3. Ligne 4 : une chaîne multipliée par un entier est **répétée** ; Python ne signale rien et `valeur` devient la chaîne `"52.40"` répétée 15 fois.
+4. Ligne 5 : Python refuse d'additionner une chaîne et un `float` et s'arrête sur `TypeError: can only concatenate str (not "float") to str`.
+
+L'erreur est signalée à la ligne 5, mais sa cause est à la ligne 4 : il manque la conversion du prix. Une fois `valeur = float(prix_texte) * quantite` écrit, on obtient $52{,}4 \times 15 = 786$, puis $786 + 1{,}99 = 787{,}99$. Leçon à retenir : la ligne signalée par un message d'erreur est celle où Python ne peut plus continuer, pas toujours celle qui contient la faute.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À quelle ligne Python arrête-t-il l'exécution ? Donne le numéro de la ligne.'''
+reponse = '5'
+verif = { manuel = 'numéro de ligne lu sur le message obtenu en exécutant le programme avec Python 3.11 à 3.14' }
+solution = '''La ligne 4 s'exécute sans erreur (répétition de chaîne). C'est l'addition de la ligne 5, entre une chaîne et un `float`, qui provoque la `TypeError` : l'exécution s'arrête à la ligne 5.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'type:repetition_chaine_ignoree'
+retour = '''Quels types de valeurs la ligne 4 combine-t-elle, et que fait l'opérateur `*` avec ces deux types ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'texte'
+enonce = '''Que produit l'opération `prix_texte * quantite` de la ligne 4 ? Si elle donne une valeur, réponds par le nom du type Python de cette valeur ; si elle provoque une erreur, réponds par le nom du type de cette erreur.'''
+acceptees = ['str']
+solution = '''`prix_texte * quantite` multiplie une chaîne par un entier : Python ne signale aucune erreur, il répète la chaîne. Le résultat est donc un `str`, que la ligne 4 range dans `valeur`.'''
+
+[[question.partie.piege]]
+reponse = 'float'
+erreur = 'type:repetition_chaine_ignoree'
+retour = '''`prix_texte` a-t-il été converti en nombre avant la ligne 4 ? Que donne `*` entre une chaîne et un `int` ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'texte'
+enonce = '''Quelle fonction de conversion faut-il appliquer à `prix_texte` dans la ligne 4 pour que le programme fonctionne et calcule le bon total ? Donne son nom.'''
+acceptees = ['float', 'float()', 'float(prix_texte)', 'float( prix_texte )', 'float (prix_texte)']
+strict = true
+solution = '''Le prix contient des décimales : il faut un `float`. `float(prix_texte)` vaut $52{,}4$ ; `int(prix_texte)` provoquerait une `ValueError`, car `"52.40"` n'est pas l'écriture d'un entier.'''
+
+[[question.partie.piege]]
+reponse = 'int'
+erreur = 'type:conversion_int_chaine_decimale'
+retour = '''Que se passe-t-il quand on applique `int` à une chaîne qui contient un point décimal ?'''
+
+[[question.partie.piege]]
+reponse = 'int(prix_texte)'
+erreur = 'type:conversion_int_chaine_decimale'
+retour = '''Que se passe-t-il quand on applique `int` à une chaîne qui contient un point décimal ?'''
+
+[[question.partie.piege]]
+reponse = 'str'
+erreur = 'type:conversion_vers_le_meme_type'
+retour = '''Quel est déjà le type de `prix_texte` ? Convertir une valeur vers son propre type change-t-il ce que fait `*` ?'''
+
+[[question.partie.piege]]
+reponse = 'str(prix_texte)'
+erreur = 'type:conversion_vers_le_meme_type'
+retour = '''Quel est déjà le type de `prix_texte` ? Convertir une valeur vers son propre type change-t-il ce que fait `*` ?'''
+
+[[question.partie.piege]]
+reponse = 'Float'
+erreur = 'syntaxe:majuscule_ignoree'
+retour = '''Python fait-il la différence entre une majuscule et une minuscule dans un nom ?'''
+
+[[question.partie.piege]]
+reponse = 'Float(prix_texte)'
+erreur = 'syntaxe:majuscule_ignoree'
+retour = '''Python fait-il la différence entre une majuscule et une minuscule dans un nom ?'''
+
+[[question.partie.piege]]
+reponse = 'float(prix_texte * quantite)'
+erreur = 'type:conversion_apres_operation'
+retour = '''Dans ta proposition, la conversion a-t-elle lieu avant ou après le `*` ? Que contient alors la chaîne à convertir ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'texte'
+enonce = '''Une fois la ligne 4 corrigée, qu'affiche la ligne 6 ? Recopie exactement la ligne affichée.'''
+acceptees = ['Total : 787.99 EUR']
+strict = true
+solution = '''`valeur` vaut $52{,}4 \times 15 = 786$, puis `total` vaut $786 + 1{,}99 = 787{,}99$. Le format `.2f` écrit deux décimales : `Total : 787.99 EUR`.'''
+
+[[question]]
+id = 'INFO-101.C2.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-101:variables_types', 'INFO-101:expressions']
+enonce = '''Lab : calcule la plus-value et le rendement simple d'une position, puis affiche-les avec des f-strings à deux décimales. L'énoncé complet est dans l'écran Lab.'''
+lab = 'INFO-101.C2.L01'
+indices = [
+  '''Un rendement simple compare la valeur finale à la valeur initiale : par quel prix divise-t-on l'écart ?''',
+  '''Écris d'abord la formule sur papier avec des parenthèses, puis traduis-la. Sans parenthèses, comment Python calculerait-il `prix_vente - prix_achat / prix_achat` ? Relis la définition *Priorités des opérateurs arithmétiques* du chapitre C2.''',
+  '''Compare la forme demandée pour `message`, avec une espace avant le signe `%`, aux affichages du rendement de la section *Afficher un résultat : print et f-strings* du chapitre C2 : lequel produit exactement cette forme ?''',
+]
+solution = '''Raisonnement, ligne par ligne :
+
+1. Le gain par action est `prix_vente - prix_achat` ; sur toute la position, on le multiplie par `nb_actions` : `plus_value = (prix_vente - prix_achat) * nb_actions`. Les parenthèses sont indispensables, car `*` passe avant `-`.
+2. Le rendement simple divise l'écart de prix par le prix d'achat : `rendement = (prix_vente - prix_achat) / prix_achat`, ou de façon équivalente `prix_vente / prix_achat - 1`. Comme `/` donne un `float`, `rendement` est un `float`.
+3. Le message demande une espace avant `%` : on multiplie soi-même par 100 et on utilise `.2f`, soit `message = f"Rendement : {rendement * 100:.2f} %"`. Le format `.2%` donnerait le même nombre, mais sans l'espace.
+4. De même, `message_gain = f"Plus-value : {plus_value:.2f} EUR"`.
+
+Contrôle à la main : $52{,}38 - 48{,}50 = 3{,}88$ EUR par action, $3{,}88 \times 30 = 116{,}40$ EUR, et $\dfrac{3{,}88}{48{,}50} = 0{,}08$, soit $8\,\%$. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+
+[[question]]
+id = 'INFO-101.C2.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-101:variables_types']
+enonce = '''Lab : convertis les champs texte d'une ligne de relevé de compte-titres (prix avec une virgule décimale, quantité, seuil), calcule la valeur de la position, compare-la au seuil et affiche une ligne de rapport. L'énoncé complet est dans l'écran Lab.'''
+lab = 'INFO-101.C2.L02'
+indices = [
+  '''Lance une fois le script avec `float(prix_texte)` : que dit la dernière ligne du message d'erreur, et quel caractère pose problème ?''',
+  '''Quelle méthode des chaînes remplace un caractère par un autre ? Applique-la avant la conversion.''',
+  '''Quel type de valeur produit une comparaison comme `a > b` ?''',
+]
+solution = '''Raisonnement, ligne par ligne :
+
+1. `float(prix_texte)` échoue sur `ValueError: could not convert string to float: '118,40'` : Python attend un point décimal. On remplace d'abord la virgule : `prix = float(prix_texte.replace(",", "."))`.
+2. La quantité et le seuil sont des entiers écrits en texte : `quantite = int(quantite_texte)` et `seuil = int(seuil_texte)`.
+3. `valeur = prix * quantite` est un `float`, car `prix` en est un.
+4. `depasse_seuil = valeur > seuil` : une comparaison produit directement un `bool`, inutile d'écrire `True` à la main.
+5. `ligne = f"{ticker} : {quantite} x {prix:.2f} EUR = {valeur:.2f} EUR"`.
+
+Contrôle à la main : $118{,}40 \times 25 = 2960$, supérieur à $2500$, donc `depasse_seuil` vaut `True`. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+
+[[question]]
+id = 'INFO-101.C2.E09'
+type = 'code'
+niveau = 4
+competences = ['INFO-101:expressions', 'INFO-101:variables_types']
+enonce = '''Lab : avec un budget, un prix et des frais exprimés en centimes (des `int`), calcule le nombre maximal d'actions achetables et l'argent restant, vérifie le calcul par une égalité entre entiers, puis affiche le résultat en euros avec une f-string. L'énoncé complet est dans l'écran Lab.'''
+lab = 'INFO-101.C2.L03'
+indices = [
+  '''Que reste-t-il du budget une fois les frais payés ? Commence par cette variable.''',
+  '''Combien de fois le prix d'une action tient-il entièrement dans ce montant ? Quel opérateur répond exactement à cette question, et lequel donne ce qui reste ?''',
+  '''Comment passer de centimes à euros, et quel type obtiens-tu alors ? Pour le contrôle, écris l'égalité « coût des actions + frais + reste = budget » avec des `int`.''',
+]
+solution = '''Raisonnement, ligne par ligne :
+
+1. `disponible = budget_centimes - frais_centimes` : les frais sont payés une fois, avant l'achat.
+2. `nb_actions = disponible // prix_centimes` : le quotient de la division entière est le plus grand nombre d'actions entières payables. C'est un `int`, sans aucune approximation.
+3. `reste_centimes = disponible % prix_centimes` : le reste de la même division. La propriété du cours garantit que ce reste est positif ou nul et strictement inférieur au prix d'une action : on ne pourrait pas en acheter une de plus.
+4. `reste_euros = reste_centimes / 100` : `/` donne un `float`, utilisé seulement pour l'affichage.
+5. `verifie = nb_actions * prix_centimes + frais_centimes + reste_centimes == budget_centimes` : l'égalité entre `int` est exacte, c'est la relation $a = b \times q + r$ du cours, frais en plus ; elle vaut `True`.
+6. `message = f"{nb_actions} actions achetées, reste {reste_euros:.2f} EUR"`.
+
+Contrôle à la main : $500\,000 - 199 = 499\,801$ centimes disponibles ; $11\,840 \times 42 = 497\,280 \leq 499\,801 < 509\,120 = 11\,840 \times 43$, donc $42$ actions ; reste $499\,801 - 497\,280 = 2\,521$ centimes, soit $25{,}21$ EUR. La comparaison `==` est sûre ici parce que tous les termes sont des entiers exacts, alors que deux `float` peuvent différer d'un minuscule écart binaire. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+
+[[question]]
+id = 'INFO-101.C2.E10'
+type = 'probleme'
+niveau = 4
+competences = ['INFO-101:expressions']
+enonce = '''Un placement (exemple fictif) rapporte $<<m>>\,\%$ par mois, et les intérêts de chaque mois sont réinvestis. Sur douze mois, un capital est alors multiplié par $(1 + t)^{12}$, où $t$ est le taux mensuel écrit en nombre décimal. Dans un script, la variable `taux_mensuel` vaut donc $<<t>>$ (un `float`). La ligne correcte pour le taux annuel est :
+
+```python
+taux_annuel = (1 + taux_mensuel) ** 12 - 1
+```'''
+indices = [
+  '''Pour la partie a, calcule d'abord le coefficient multiplicateur sur un mois, élève-le à la puissance 12, puis demande-toi ce qu'il faut retirer pour obtenir un taux.''',
+  '''Pour la partie b, quelle opération a la priorité la plus haute dans `1 + taux_mensuel ** 12 - 1` ? Écris l'expression avec les parenthèses que Python ajoute implicitement.''',
+  '''Pour la partie c, que vaut douze fois le taux mensuel, en % ? Compare-le au résultat de la partie a.''',
+]
+solution = '''Le taux annuel composé est $(1 + t)^{12} - 1$ : chaque mois, le capital est multiplié par $1 + t$, et les intérêts déjà gagnés rapportent à leur tour. Le parenthésage est essentiel : sans parenthèses, la puissance s'applique au seul taux mensuel. Multiplier le taux mensuel par 12 oublie les intérêts sur les intérêts et sous-estime le taux annuel.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut `taux_annuel * 100` avec la ligne correcte ? Donne le taux annuel en %, arrondi au centième.'''
+reponse = '<<A>>'
+tolerance = '0.005'
+unite = '%'
+verif = { calcul = '((1 + <<m>>/100)^12 - 1) * 100' }
+solution = '''Le coefficient mensuel vaut $1 + <<t>>$. Sur douze mois : $(1 + <<t>>)^{12} \approx <<c>>$. On retranche 1 : $(1 + <<t>>)^{12} - 1 \approx <<c1>>$. On multiplie par 100 et on arrondit au centième : $<<A>>\,\%$.'''
+
+[[question.partie.piege]]
+reponse = '<<L>>'
+erreur = 'methode:taux_multiplie_au_lieu_de_compose'
+retour = '''Les intérêts d'un mois rapportent-ils eux-mêmes des intérêts les mois suivants ? Ta réponse en tient-elle compte ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Un collègue a écrit `taux_annuel = 1 + taux_mensuel ** 12 - 1`. Que contient alors `taux_annuel` ?'''
+solution = '''La puissance passe avant l'addition et la soustraction : Python calcule `1 + (taux_mensuel ** 12) - 1`. En mathématiques, cela vaut $t^{12}$ ; avec $t = <<t>>$, c'est un nombre minuscule, inférieur à $10^{-20}$. Un `float` ne garde qu'environ 16 chiffres significatifs : ajouté à 1, ce nombre minuscule disparaît dans l'arrondi, donc `1 + taux_mensuel ** 12` vaut exactement `1.0` et `taux_annuel` vaut `0.0`. Dans les deux cas, le résultat est nul ou presque, très loin du vrai taux annuel. Le programme ne signale aucune erreur : le résultat est faux sans que rien ne l'indique.'''
+
+[[question.partie.choix]]
+texte = '''Zéro ou presque : la puissance s'applique au seul taux mensuel.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le même taux annuel qu'avec la ligne correcte : ajouter 1 puis retrancher 1 ne change rien.'''
+erreur = 'priorite:addition_avant_puissance'
+retour = '''Dans `1 + taux_mensuel ** 12`, quelle opération Python effectue-t-il en premier, et pourquoi ?'''
+
+[[question.partie.choix]]
+texte = '''Douze fois le taux mensuel.'''
+erreur = 'puissance:puissance_lue_comme_produit'
+retour = '''Que calcule l'opérateur `**` ? Que vaut `2 ** 3` ?'''
+
+[[question.partie.choix]]
+texte = '''Rien : Python s'arrête sur une erreur de syntaxe.'''
+erreur = 'syntaxe:erreur_imaginee'
+retour = '''Chaque opérateur de cette ligne a-t-il bien une valeur à sa gauche et à sa droite ? Qu'est-ce qui empêcherait Python de la lire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Calcule le taux annuel composé, en %, moins douze fois le taux mensuel, en %. Donne cet écart en points de pourcentage, arrondi au centième.'''
+reponse = '<<D>>'
+tolerance = '0.005'
+unite = 'points'
+verif = { calcul = '((1 + <<m>>/100)^12 - 1) * 100 - 12 * <<m>>' }
+solution = '''Douze fois le taux mensuel donne $<<L>>\,\%$. L'écart vaut environ $<<A>> - <<L>> = <<D>>$ points de pourcentage : ce sont les intérêts gagnés sur les intérêts des mois précédents.'''
+
+[[question.jeu]]
+valeurs = { m = '1', t = '0.01', c = '1.1268', c1 = '0.1268', A = '12.68', L = '12', D = '0.68' }
+
+[[question.jeu]]
+valeurs = { m = '0.5', t = '0.005', c = '1.0617', c1 = '0.0617', A = '6.17', L = '6', D = '0.17' }
+
+[[question.jeu]]
+valeurs = { m = '2', t = '0.02', c = '1.2682', c1 = '0.2682', A = '26.82', L = '24', D = '2.82' }

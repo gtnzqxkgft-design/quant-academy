@@ -1,0 +1,2313 @@
+# Examen du module INFO-101 (SPEC §3.4, C150, C170). 10 questions de 4 points, 3 problèmes de 20 points.
+# Toutes les valeurs de marché sont fictives ; les clés ont été recalculées en Python (3.11, 3.12, 3.13).
+
+[examen]
+duree_min = 120
+calculatrice = false
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q01 : niveau 1, environnement (commandes du terminal et du Lab)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q01'
+type = 'texte'
+niveau = 1
+points = 4
+competences = ['INFO-101:environnement']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Ton dossier `quant` contient un sous-dossier `labs`, et le script `alertes.py` se trouve dans `labs`. Ton terminal est ouvert dans `quant` : c'est le dossier courant. Écris la commande qui exécute `alertes.py` **sans changer de dossier**. Réponds par la commande seule.'''
+acceptees = ['python labs/alertes.py', 'python3 labs/alertes.py', 'py labs/alertes.py', 'python ./labs/alertes.py', 'python3 ./labs/alertes.py', 'py ./labs/alertes.py', 'python labs\alertes.py', 'py labs\alertes.py', 'python .\labs\alertes.py', 'py .\labs\alertes.py']
+strict = true
+solution = '''Pour exécuter un script, on tape `python` suivi du chemin du fichier. Un chemin relatif part du dossier courant, ici `quant`. Depuis `quant`, le fichier est dans le sous-dossier `labs` : son chemin relatif est `labs/alertes.py` (`labs\alertes.py` sous Windows). La commande est donc `python labs/alertes.py` (`python3 labs/alertes.py` sous macOS si `python` n'est pas reconnu).'''
+
+[[question.variante.piege]]
+reponse = 'python alertes.py'
+erreur = 'notion:chemin_relatif_ignore'
+retour = '''Python cherche le fichier à partir du dossier courant. Le fichier `alertes.py` est-il directement dans `quant` ?'''
+
+[[question.variante.piege]]
+reponse = 'python quant/labs/alertes.py'
+erreur = 'notion:chemin_depuis_le_mauvais_dossier'
+retour = '''Un chemin relatif part du dossier courant. Le dossier courant contient-il lui-même un dossier nommé `quant` ?'''
+
+[[question.variante.piege]]
+reponse = 'labs/alertes.py'
+erreur = 'methode:interpreteur_oublie'
+retour = '''Quel programme lit et exécute un fichier `.py` ? Ta commande le nomme-t-elle ?'''
+
+[[question.variante.piege]]
+reponse = 'python /labs/alertes.py'
+erreur = 'notion:chemin_absolu_au_lieu_de_relatif'
+retour = '''D'où part un chemin qui commence par `/` ? Où se trouve le dossier `labs` par rapport au dossier courant ?'''
+
+[[question.variante]]
+v = 'b'
+enonce = '''Tu ouvres un terminal : il démarre dans ton dossier personnel, qui contient déjà le dossier `quant`. Écris la commande qui fait de `quant` le dossier courant. Réponds par la commande seule.'''
+acceptees = ['cd quant', 'cd quant/', 'cd ./quant', 'cd ./quant/', 'cd ~/quant', 'cd ~/quant/', 'cd .\quant', 'cd .\quant\', 'cd quant\']
+strict = true
+solution = '''`cd` (change directory, « changer de dossier ») change le dossier courant ; on le fait suivre du dossier où entrer. Comme `quant` est dans le dossier courant, son nom suffit : `cd quant`. On peut vérifier ensuite avec `pwd`, dont la réponse doit se terminer par `quant`.'''
+
+[[question.variante.piege]]
+reponse = 'mkdir quant'
+erreur = 'vocabulaire:mkdir_au_lieu_de_cd'
+retour = '''Le dossier `quant` existe déjà. Que fait la commande que tu proposes ? Quelle commande permet d'entrer dans un dossier ?'''
+
+[[question.variante.piege]]
+reponse = 'python quant'
+erreur = 'notion:python_pour_naviguer'
+retour = '''`python` lance l'interpréteur sur un fichier. Quelle commande du terminal change le dossier courant ?'''
+
+[[question.variante.piege]]
+reponse = 'cd /quant'
+erreur = 'notion:chemin_absolu_au_lieu_de_relatif'
+retour = '''D'où part un chemin qui commence par `/` ? Où se trouve le dossier `quant` par rapport à ton dossier personnel ?'''
+
+[[question.variante]]
+v = 'c'
+enonce = '''Ton terminal est ouvert dans le dossier `labs`, qui se trouve à l'intérieur du dossier `quant`. Écris la commande qui remonte d'un niveau, vers le dossier parent `quant`, sans écrire son nom. Réponds par la commande seule, exactement comme tu la taperais.'''
+acceptees = ['cd ..', 'cd ../', 'cd ..\', 'cd..']
+strict = true
+solution = '''Dans un chemin, `..` désigne le dossier parent du dossier courant, et `.` le dossier courant lui-même. `cd ..` remonte donc d'un niveau : de `quant/labs`, on arrive dans `quant`. `pwd` permet de le vérifier.'''
+
+[[question.variante.piege]]
+reponse = 'cd .'
+erreur = 'notion:point_simple_pris_pour_parent'
+retour = '''Que désigne un seul point dans un chemin, et où t'emmène donc `cd .` ?'''
+
+[[question.variante.piege]]
+reponse = 'cd'
+erreur = 'notion:cd_seul'
+retour = '''Sous macOS, `cd` sans rien après te ramène dans ton dossier personnel. Quel nom spécial désigne le dossier parent ?'''
+
+[[question.variante.piege]]
+reponse = 'cd quant'
+erreur = 'notion:chemin_depuis_le_mauvais_dossier'
+retour = '''Depuis `labs`, le dossier courant contient-il un dossier nommé `quant` ? Et l'énoncé te permet-il d'écrire ce nom ?'''
+
+[[question.variante]]
+v = 'd'
+enonce = '''Tu es dans le dossier `quant` et tu veux ranger tes futurs projets dans un nouveau dossier nommé `projets`, qui n'existe pas encore. Écris la commande du terminal qui crée ce dossier dans le dossier courant. Réponds par la commande seule.'''
+acceptees = ['mkdir projets', 'md projets', 'mkdir ./projets', 'mkdir projets/', 'mkdir .\projets', 'md .\projets']
+strict = true
+solution = '''`mkdir` (make directory, « créer un dossier ») suivi d'un nom crée ce dossier dans le dossier courant : `mkdir projets`. La commande fonctionne dans le Terminal de macOS comme dans PowerShell. Pour entrer ensuite dans ce dossier, on taperait `cd projets`.'''
+
+[[question.variante.piege]]
+reponse = 'cd projets'
+erreur = 'vocabulaire:cd_au_lieu_de_mkdir'
+retour = '''Le dossier `projets` n'existe pas encore. Que fait la commande que tu proposes, et que se passe-t-il si le dossier n'existe pas ?'''
+
+[[question.variante.piege]]
+reponse = 'python projets'
+erreur = 'notion:python_pour_naviguer'
+retour = '''`python` lance l'interpréteur sur un fichier. Quelle commande du terminal crée un dossier ?'''
+
+[[question.variante]]
+v = 'e'
+enonce = '''Tu as tapé `python -m academy lab start INFO-101.C3.L02`, puis complété le fichier que cette commande a créé dans le dossier `travail`. Ton terminal est ouvert dans le dossier racine du dépôt. Écris la commande qui fait passer les tests du lab à ton fichier et enregistre le résultat. Réponds par la commande seule.'''
+acceptees = ['python -m academy lab check INFO-101.C3.L02', 'python3 -m academy lab check INFO-101.C3.L02', 'py -m academy lab check INFO-101.C3.L02', 'python -m academy.lab check INFO-101.C3.L02', 'python3 -m academy.lab check INFO-101.C3.L02', 'py -m academy.lab check INFO-101.C3.L02', 'python -m academy lab check info-101.c3.l02', 'python3 -m academy lab check info-101.c3.l02', 'py -m academy lab check info-101.c3.l02', 'python -m academy.lab check info-101.c3.l02', 'python3 -m academy.lab check info-101.c3.l02', 'py -m academy.lab check info-101.c3.l02']
+strict = true
+solution = '''Le Lab a deux commandes. `start` copie le fichier de départ dans `travail` ; c'est déjà fait. `check` exécute ton fichier, lance les tests du lab, affiche les messages des tests qui échouent et enregistre le résultat. La commande est donc `python -m academy lab check INFO-101.C3.L02`, tapée depuis le dossier racine du dépôt.'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab start INFO-101.C3.L02'
+erreur = 'vocabulaire:start_au_lieu_de_check'
+retour = '''La commande `start` a déjà copié le fichier de départ. Quel mot de la commande du Lab demande de lancer les tests ?'''
+
+[[question.variante.piege]]
+reponse = 'python3 -m academy lab start INFO-101.C3.L02'
+erreur = 'vocabulaire:start_au_lieu_de_check'
+retour = '''La commande `start` a déjà copié le fichier de départ. Quel mot de la commande du Lab demande de lancer les tests ?'''
+
+[[question.variante.piege]]
+reponse = 'py -m academy lab start INFO-101.C3.L02'
+erreur = 'vocabulaire:start_au_lieu_de_check'
+retour = '''La commande `start` a déjà copié le fichier de départ. Quel mot de la commande du Lab demande de lancer les tests ?'''
+
+[[question.variante.piege]]
+reponse = 'python travail/INFO-101.C3.L02.py'
+erreur = 'notion:execution_sans_tests'
+retour = '''Exécuter ton fichier montre sa sortie. Cette commande lance-t-elle aussi les tests, et enregistre-t-elle un résultat ?'''
+
+[[question.variante.piege]]
+reponse = 'python3 travail/INFO-101.C3.L02.py'
+erreur = 'notion:execution_sans_tests'
+retour = '''Exécuter ton fichier montre sa sortie. Cette commande lance-t-elle aussi les tests, et enregistre-t-elle un résultat ?'''
+
+[[question.variante.piege]]
+reponse = 'python travail\INFO-101.C3.L02.py'
+erreur = 'notion:execution_sans_tests'
+retour = '''Exécuter ton fichier montre sa sortie. Cette commande lance-t-elle aussi les tests, et enregistre-t-elle un résultat ?'''
+
+[[question.variante.piege]]
+reponse = 'py travail\INFO-101.C3.L02.py'
+erreur = 'notion:execution_sans_tests'
+retour = '''Exécuter ton fichier montre sa sortie. Cette commande lance-t-elle aussi les tests, et enregistre-t-elle un résultat ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab list'
+erreur = 'methode:list_au_lieu_de_check'
+retour = '''Une commande qui affiche la liste des labs exécute-t-elle des tests sur ton fichier ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab list INFO-101'
+erreur = 'methode:list_au_lieu_de_check'
+retour = '''Une commande qui affiche la liste des labs exécute-t-elle des tests sur ton fichier ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab check'
+erreur = 'methode:identifiant_du_lab_oublie'
+retour = '''Comment le Lab sait-il quel lab tester, et donc quel fichier du dossier `travail` lire ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab check INFO-101.C3.L02.py'
+erreur = 'methode:fichier_au_lieu_de_l_identifiant'
+retour = '''La commande `check` attend-elle le nom de ton fichier, ou ce que tu as donné à la commande `start` ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab check travail/INFO-101.C3.L02.py'
+erreur = 'methode:fichier_au_lieu_de_l_identifiant'
+retour = '''La commande `check` attend-elle le chemin de ton fichier, ou ce que tu as donné à la commande `start` ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy check INFO-101.C3.L02'
+erreur = 'methode:sous_commande_lab_oubliee'
+retour = '''Compare ta commande, mot par mot, à la commande `start` de l'énoncé : lequel manque ?'''
+
+[[question.variante.piege]]
+reponse = 'python academy lab check INFO-101.C3.L02'
+erreur = 'methode:option_m_oubliee'
+retour = '''Dans la commande `start` de l'énoncé, qu'est-ce qui indique à Python de lancer le module `academy` plutôt qu'un fichier ou un dossier ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab test INFO-101.C3.L02'
+erreur = 'methode:commande_du_lab_inventee'
+retour = '''Le Lab connaît-il cette commande ? Que liste `python -m academy lab`, tapé sans rien d'autre ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab run INFO-101.C3.L02'
+erreur = 'methode:commande_du_lab_inventee'
+retour = '''Le Lab connaît-il cette commande ? Que liste `python -m academy lab`, tapé sans rien d'autre ?'''
+
+[[question.variante.piege]]
+reponse = 'python -m academy lab check INFO-101.C3.L01'
+erreur = 'enonce:mauvais_identifiant_de_lab'
+retour = '''Quel lab as-tu démarré avec la commande `start` de l'énoncé ?'''
+
+[[question.variante]]
+v = 'f'
+enonce = '''Tu viens d'ouvrir un terminal et tu ne sais plus dans quel dossier il se trouve. Écris la commande qui affiche le chemin complet du dossier courant ; elle fonctionne dans le Terminal de macOS comme dans PowerShell sous Windows. Réponds par la commande seule.'''
+acceptees = ['pwd', 'Get-Location']
+solution = '''`pwd` (print working directory, « afficher le dossier de travail ») affiche le chemin du dossier courant, par exemple `/Users/toi/quant` sous macOS ou `C:\Users\toi\quant` sous Windows. Dans PowerShell, `pwd` est un autre nom de la commande `Get-Location`.'''
+
+[[question.variante.piege]]
+reponse = 'ls'
+erreur = 'vocabulaire:ls_au_lieu_de_pwd'
+retour = '''Cette commande liste le contenu du dossier courant. Affiche-t-elle aussi le chemin de ce dossier ?'''
+
+[[question.variante.piege]]
+reponse = 'cd ..'
+erreur = 'vocabulaire:cd_au_lieu_de_pwd'
+retour = '''Que fait la commande `cd ..` ? Relis la question : que te demande-t-elle de faire ?'''
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q02 : niveau 1, variables_types (prévoir le type d'une valeur)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q02'
+type = 'texte'
+niveau = 1
+points = 4
+competences = ['INFO-101:variables_types']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Sans exécuter le code, donne le type de la variable `valeur` après ces trois lignes. Réponds par un seul mot : `int`, `float`, `str` ou `bool`.
+
+```python
+quantite = 12
+prix = 4.5
+valeur = quantite * prix
+```'''
+acceptees = ['float']
+solution = '''`quantite` est un `int` (écrit sans point décimal) et `prix` un `float` (écrit avec un point). Quand une opération arithmétique mélange un `int` et un `float`, Python donne un `float` : `valeur` vaut `54.0`, de type `float`.'''
+
+[[question.variante.piege]]
+reponse = 'int'
+erreur = 'type:int_float_melanges'
+retour = '''Un des deux nombres du produit est écrit avec un point décimal. Quel est alors le type du résultat ?'''
+
+[[question.variante]]
+v = 'b'
+enonce = '''Quel est le type de la valeur de l'expression Python `150 / 3` ? Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['float']
+solution = '''L'opérateur `/` fait toujours une division « exacte » et renvoie un `float`, même quand les deux nombres sont des `int` et que la division tombe juste : `150 / 3` vaut `50.0`. C'est l'opérateur `//` qui donne un quotient entier (`150 // 3` vaut `50`, un `int`).'''
+
+[[question.variante.piege]]
+reponse = 'int'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Quel type renvoie une division `/` en Python ?'''
+
+[[question.variante]]
+v = 'c'
+enonce = '''Sans exécuter le code, donne le type de la variable `double` après ces deux lignes. Réponds par un seul mot : `int`, `float`, `str` ou `bool`.
+
+```python
+cours = "52.40"
+double = cours * 2
+```'''
+acceptees = ['str']
+solution = '''Les guillemets font de `cours` une chaîne de caractères (`str`), même si elle ressemble à un nombre. Une chaîne multipliée par un entier est répétée : `double` vaut la chaîne `"52.4052.40"`, de type `str`. Pour doubler le nombre, il faudrait d'abord convertir : `float(cours) * 2`.'''
+
+[[question.variante.piege]]
+reponse = 'float'
+erreur = 'type:chaine_lue_comme_nombre'
+retour = '''Que signifient les guillemets autour de `52.40` ? Que fait `*` quand il reçoit une chaîne et un entier ?'''
+
+[[question.variante]]
+v = 'd'
+enonce = '''Sans exécuter le code, donne le type de la variable `alerte` après ces trois lignes. Réponds par un seul mot : `int`, `float`, `str` ou `bool`.
+
+```python
+prix = 101.2
+seuil = 100
+alerte = prix >= seuil
+```'''
+acceptees = ['bool']
+solution = '''`prix >= seuil` est une comparaison : sa valeur est `True` ou `False`. La variable `alerte` reçoit le résultat de la comparaison (ici `True`), pas un nombre : son type est `bool`.'''
+
+[[question.variante.piege]]
+reponse = 'float'
+erreur = 'type:comparaison_lue_comme_calcul'
+retour = '''Que produit l'opérateur `>=` : quelles valeurs peut-il prendre ?'''
+
+[[question.variante]]
+v = 'e'
+enonce = '''Quel est le type de la variable `nombre_lots` après l'instruction `nombre_lots = int("250") // 7` ? Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['int']
+solution = '''`int("250")` convertit la chaîne `"250"` en l'entier `250`. Ensuite `250 // 7` est une division entière entre deux `int` : elle donne l'entier `35`. `nombre_lots` est donc de type `int`.'''
+
+[[question.variante.piege]]
+reponse = 'float'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Entre deux entiers, l'opérateur `//` donne-t-il un nombre à virgule ?'''
+
+[[question.variante.piege]]
+reponse = 'str'
+erreur = 'type:conversion_ignoree'
+retour = '''Que fait `int(...)` à la chaîne `"250"` avant la division ?'''
+
+[[question.variante]]
+v = 'f'
+enonce = '''Sans exécuter le code, donne le type de la variable `arrondi` après l'instruction `arrondi = round(7.6)`. Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['int']
+solution = '''Appelée avec un seul argument, `round` arrondit à l'unité et renvoie un `int` : `round(7.6)` vaut `8`. Avec un deuxième argument, par exemple `round(7.6, 1)`, elle renverrait un `float`.'''
+
+[[question.variante.piege]]
+reponse = 'float'
+erreur = 'type:round_sans_decimales'
+retour = '''Combien d'arguments `round` reçoit-elle ici ? Selon le cours, quel type renvoie-t-elle quand on ne lui donne pas de nombre de décimales ?'''
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q03 : niveau 1, erreurs (lire un traceback)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q03'
+type = 'nombre'
+niveau = 1
+points = 4
+competences = ['INFO-101:erreurs']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Tu lances `python frais.py`. Voici le fichier, puis ce qu'affiche le terminal avec Python 3.12.
+
+```python
+print("Calcul des frais moyens (exemple fictif)")
+montant = 1200
+nombre_ordres = 0
+print(f"Montant total : {montant} EUR")
+frais_moyens = montant / nombre_ordres
+print(f"Frais moyens : {frais_moyens:.2f} EUR")
+```
+
+```text
+Calcul des frais moyens (exemple fictif)
+Montant total : 1200 EUR
+Traceback (most recent call last):
+  File "C:\Users\toi\quant\frais.py", line 5, in <module>
+    frais_moyens = montant / nombre_ordres
+                   ~~~~~~~~^~~~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+```
+
+À quelle ligne du fichier se trouve l'instruction que Python n'a pas pu exécuter ? Donne un nombre entier.'''
+reponse = '5'
+verif = { manuel = '''Numéro lu dans la ligne File du traceback, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Un traceback se lit par la fin. La dernière ligne donne le type de l'erreur, `ZeroDivisionError` (division par zéro). La ligne `File "C:\Users\toi\quant\frais.py", line 5` donne le fichier et le numéro de ligne : 5. L'instruction recopiée juste en dessous, `frais_moyens = montant / nombre_ordres`, est bien la cinquième ligne du fichier. La valeur 0 rangée dans `nombre_ordres` à la ligne 3 est la cause du problème, mais cette ligne s'est exécutée sans erreur : c'est la division de la ligne 5 qui échoue.'''
+
+[[question.variante.piege]]
+reponse = '3'
+erreur = 'notion:cause_prise_pour_ligne_fautive'
+retour = '''La ligne 3 s'est-elle exécutée sans erreur ? Quelle ligne la ligne `File` du traceback désigne-t-elle ?'''
+
+[[question.variante.piege]]
+reponse = '2'
+erreur = 'notion:lignes_affichees_comptees'
+retour = '''Tu as compté les lignes affichées avant le traceback. Où le traceback donne-t-il le numéro de la ligne du fichier ?'''
+
+[[question.variante]]
+v = 'b'
+enonce = '''Ton script `valeur.py` s'arrête, et le terminal affiche ceci avec Python 3.12 :
+
+```text
+Valeur de la ligne :
+Traceback (most recent call last):
+  File "/Users/toi/quant/valeur.py", line 5, in <module>
+    print("Total : " + valeur + " EUR")
+          ~~~~~~~~~~~^~~~~~~~
+TypeError: can only concatenate str (not "float") to str
+```
+
+Tu ouvres `valeur.py` dans ton éditeur pour corriger l'erreur. Quel est le numéro de la ligne à examiner en premier ? Donne un nombre entier.'''
+reponse = '5'
+verif = { manuel = '''Numéro lu dans la ligne File du traceback, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''La ligne `File "/Users/toi/quant/valeur.py", line 5, in <module>` indique le fichier et la ligne où Python s'est arrêté : la ligne 5, recopiée en dessous. La dernière ligne explique pourquoi : on ne peut coller (`+`) une chaîne qu'à une autre chaîne, pas à un `float`. Le texte `Valeur de la ligne :` est une sortie normale du script, affichée avant l'erreur ; ce n'est pas un numéro de ligne.'''
+
+[[question.variante.piege]]
+reponse = '1'
+erreur = 'notion:lignes_affichees_comptees'
+retour = '''Le terminal a affiché une ligne avant le traceback. Ce nombre de lignes affichées est-il un numéro de ligne du fichier ?'''
+
+[[question.variante]]
+v = 'c'
+enonce = '''Tu lances `python conversion.py`, dont voici le contenu :
+
+```python
+prix_texte = "12,5"
+quantite = 40
+prix = float(prix_texte)
+print(f"Valeur : {quantite * prix:.2f} EUR")
+```
+
+Le terminal affiche, avec Python 3.12 :
+
+```text
+Traceback (most recent call last):
+  File "C:\Users\toi\quant\conversion.py", line 3, in <module>
+    prix = float(prix_texte)
+           ^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '12,5'
+```
+
+À quelle ligne du fichier se trouve l'instruction qui a déclenché l'erreur ? Donne un nombre entier.'''
+reponse = '3'
+verif = { manuel = '''Numéro lu dans la ligne File du traceback, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''La ligne `File ... line 3` désigne la ligne 3, `prix = float(prix_texte)`. La ligne 1 range simplement le texte `"12,5"` dans une variable, ce qui ne pose aucun problème. C'est la conversion de la ligne 3 qui échoue : `float` exige un point décimal, et la virgule rend la conversion impossible (`ValueError`).'''
+
+[[question.variante.piege]]
+reponse = '1'
+erreur = 'notion:cause_prise_pour_ligne_fautive'
+retour = '''La ligne 1 range un texte dans une variable : cette opération peut-elle échouer ? Quelle ligne la ligne `File` du traceback désigne-t-elle ?'''
+
+[[question.variante]]
+v = 'd'
+enonce = '''Tu lances `python alerte.py`, dont voici le contenu :
+
+```python
+prix = 98.4
+seuil = 100
+print("Surveillance du titre XYZ (exemple fictif)")
+print(f"Prix : {prix}")
+ecart = prix - seuil
+if prix < seuil
+    print("Alerte : prix sous le seuil")
+print("Fin")
+```
+
+Le terminal n'affiche que ce message, avec Python 3.12 :
+
+```text
+  File "/Users/toi/quant/alerte.py", line 6
+    if prix < seuil
+                   ^
+SyntaxError: expected ':'
+```
+
+Quel est le numéro de la ligne à corriger ? Donne un nombre entier.'''
+reponse = '6'
+verif = { manuel = '''Numéro lu dans la ligne File du message, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Le message indique `line 6` et recopie la ligne `if prix < seuil` : il manque le deux-points à la fin de l'en-tête du `if`. C'est une erreur de syntaxe : Python l'a détectée en traduisant le fichier, avant d'exécuter quoi que ce soit, ce qui explique que les deux `print` des lignes 3 et 4 n'aient rien affiché. On corrige la ligne 6 en `if prix < seuil:`.'''
+
+[[question.variante.piege]]
+reponse = '7'
+erreur = 'notion:ligne_suivante_designee'
+retour = '''Le symbole `^` est placé à la fin de quelle ligne recopiée ? Quel numéro la ligne `File` du message donne-t-elle ?'''
+
+[[question.variante.piege]]
+reponse = '4'
+erreur = 'notion:lignes_affichees_comptees'
+retour = '''Une erreur de syntaxe laisse-t-elle Python exécuter les premières lignes du fichier ? Que dit la ligne `File` ?'''
+
+[[question.variante]]
+v = 'e'
+enonce = '''Ton script `cours.py` affiche ceci avec Python 3.12, puis s'arrête :
+
+```text
+Cours de la semaine (exemple fictif)
+Premier cours : 101.5
+Nombre de cours : 4
+Variation : 1.50
+Traceback (most recent call last):
+  File "/Users/toi/quant/cours.py", line 7, in <module>
+    dernier = cours[4]
+              ~~~~~^^^
+IndexError: list index out of range
+```
+
+Quel est le numéro de la ligne du fichier sur laquelle Python s'est arrêté ? Donne un nombre entier.'''
+reponse = '7'
+verif = { manuel = '''Numéro lu dans la ligne File du traceback, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Les quatre premières lignes sont des sorties normales du script : elles montrent que les instructions précédentes ont été exécutées. La ligne `File "/Users/toi/quant/cours.py", line 7` donne le numéro de la ligne fautive : 7, recopiée en dessous (`dernier = cours[4]`). La liste a 4 éléments, d'indices 0 à 3 : l'indice 4 n'existe pas (`IndexError`).'''
+
+[[question.variante.piege]]
+reponse = '4'
+erreur = 'notion:lignes_affichees_comptees'
+retour = '''Tu as compté les lignes affichées avant le traceback. Quelle ligne du traceback donne le numéro de la ligne du fichier ?'''
+
+[[question.variante]]
+v = 'f'
+enonce = '''Tu lances `python rapport.py`, dont voici le contenu :
+
+```python
+capital = 5000
+taux = 0.03
+interets = capital * taux
+print("Rapport annuel (exemple fictif)")
+print(f"Capital : {capital} EUR")
+print(f"Intérêts : {interets:.2f} EUR")
+total = capital + interets
+print("Calcul terminé")
+print(f"Total : {totla:.2f} EUR")
+```
+
+Le terminal affiche, avec Python 3.12 :
+
+```text
+Rapport annuel (exemple fictif)
+Capital : 5000 EUR
+Intérêts : 150.00 EUR
+Calcul terminé
+Traceback (most recent call last):
+  File "C:\Users\toi\quant\rapport.py", line 9, in <module>
+    print(f"Total : {totla:.2f} EUR")
+                     ^^^^^
+NameError: name 'totla' is not defined. Did you mean: 'total'?
+```
+
+Quel est le numéro de la ligne qui contient le nom mal écrit ? Donne un nombre entier.'''
+reponse = '9'
+verif = { manuel = '''Numéro lu dans la ligne File du traceback, reproduit en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''La dernière ligne dit que le nom `totla` n'existe pas et suggère `total`. La ligne `File ... line 9` désigne la ligne 9, qui utilise `totla` dans la f-string. La ligne 7, qui crée `total`, est correcte : elle s'est exécutée sans erreur. On corrige la ligne 9 en écrivant `total`.'''
+
+[[question.variante.piege]]
+reponse = '7'
+erreur = 'notion:cause_prise_pour_ligne_fautive'
+retour = '''La ligne 7 crée la variable `total` sans erreur. Quelle ligne utilise un nom qui n'a jamais été créé ?'''
+
+[[question.variante.piege]]
+reponse = '4'
+erreur = 'notion:lignes_affichees_comptees'
+retour = '''Tu as compté les lignes affichées avant le traceback. Où le traceback donne-t-il le numéro de la ligne du fichier ?'''
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q04 : niveau 2, expressions (priorités, //, %, **)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q04'
+type = 'nombre'
+niveau = 2
+points = 4
+competences = ['INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Sans exécuter le code, donne la valeur de `r` après l'instruction `r = a % b + a // b * 2`, sachant que `a` vaut $<<a>>$ et `b` vaut $<<b>>$. Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>> + 2 * (<<a>> - <<m>>) / <<b>>' }
+solution = '''Priorités : `%`, `//` et `*` passent avant `+` ; entre `//` et `*`, de même priorité, on calcule de gauche à droite. L'instruction se lit donc `r = (a % b) + ((a // b) * 2)`. Division euclidienne : $<<a>> = <<b>> \times <<q>> + <<m>>$, donc `a // b` vaut $<<q>>$ et `a % b` vaut $<<m>>$. Ensuite $<<q>> \times 2 = <<d>>$, et enfin $r = <<m>> + <<d>> = <<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'priorite:addition_avant_multiplication'
+retour = '''Dans `a % b + a // b * 2`, dans quel ordre Python effectue-t-il l'addition et la multiplication par 2 ?'''
+
+[[question.variante.piege]]
+reponse = '<<u>>'
+erreur = 'priorite:multiplication_mal_attribuee'
+retour = '''Relis l'ordre des termes de `a % b + a // b * 2` : sur quel opérande porte le `* 2` ?'''
+
+[[question.variante.jeu]]
+valeurs = { a = '47', b = '6', q = '7', m = '5', d = '14', r = '19', t = '24', u = '17' }
+
+[[question.variante.jeu]]
+valeurs = { a = '58', b = '8', q = '7', m = '2', d = '14', r = '16', t = '18', u = '11' }
+
+[[question.variante.jeu]]
+valeurs = { a = '39', b = '4', q = '9', m = '3', d = '18', r = '21', t = '24', u = '15' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''La variable entière `m` vaut $<<m>>$. Sans exécuter le code, donne la valeur de `y` après ces deux lignes. Donne un nombre entier.
+
+```python
+x = -m
+y = x // 4 + x % 4
+```'''
+reponse = '<<y>>'
+verif = { calcul = '-<<m>> - 3 * (<<q>>)' }
+solution = '''`x` vaut $-<<m>>$. L'opérateur `//` arrondit le quotient exact vers le bas, même s'il est négatif : $\dfrac{-<<m>>}{4}$ n'est pas entier, et le plus grand entier qui lui est inférieur ou égal est $<<q>>$. Donc `x // 4` vaut $<<q>>$. Le reste `x % 4` est le nombre $k$ tel que $x = 4 \times (<<q>>) + k$ avec $0 \leq k < 4$ : $k = -<<m>> - 4 \times (<<q>>) = <<k>>$. Enfin $y = <<q>> + <<k>> = <<y>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<w>>'
+erreur = 'signe:division_entiere_tronquee'
+retour = '''Pour un quotient négatif, quelle règle `//` applique-t-il ? Quelles valeurs le reste `%` peut-il prendre quand on divise par 4 ?'''
+
+[[question.variante.jeu]]
+valeurs = { m = '17', q = '-5', k = '3', y = '-2', w = '-5' }
+
+[[question.variante.jeu]]
+valeurs = { m = '10', q = '-3', k = '2', y = '-1', w = '-4' }
+
+[[question.variante.jeu]]
+valeurs = { m = '23', q = '-6', k = '1', y = '-5', w = '-8' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Sans exécuter le code, donne la valeur de l'expression Python `-n ** 2 + 10 * n` lorsque la variable `n` vaut $<<n>>$. Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '-(<<n>>^2) + 10 * <<n>>' }
+solution = '''L'opérateur `**` passe avant le moins placé devant `n` : `-n ** 2` se lit `-(n ** 2)`, soit $-(<<n>>^2) = -<<s>>$. Ensuite `10 * n` vaut $<<p>>$. L'addition se fait en dernier : $-<<s>> + <<p>> = <<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'priorite:moins_avant_puissance'
+retour = '''Dans `-n ** 2`, quelle opération a la priorité, et sur quel nombre porte le carré ?'''
+
+[[question.variante.piege]]
+reponse = '-<<t>>'
+erreur = 'priorite:moins_sur_toute_l_expression'
+retour = '''Sur quelle partie de l'expression porte le signe moins de `-n ** 2` ? Calcule chaque terme séparément : qu'obtiens-tu ?'''
+
+[[question.variante.jeu]]
+valeurs = { n = '3', s = '9', p = '30', r = '21', t = '39' }
+
+[[question.variante.jeu]]
+valeurs = { n = '4', s = '16', p = '40', r = '24', t = '56' }
+
+[[question.variante.jeu]]
+valeurs = { n = '5', s = '25', p = '50', r = '25', t = '75' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q05 : niveau 2, expressions (f-strings et formats, sortie exacte)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q05'
+type = 'texte'
+niveau = 2
+points = 4
+competences = ['INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Sans exécuter le code, écris exactement la ligne qu'il affiche (mêmes espaces, même ponctuation).
+
+```python
+quantite = 12
+prix = 45.5
+print(f"Valeur : {quantite * prix:.2f} EUR")
+```'''
+acceptees = ['Valeur : 546.00 EUR']
+strict = true
+solution = '''Dans la f-string, l'expression entre accolades est calculée : $12 \times 45{,}5 = 546$, un `float` puisque `prix` en est un. Le format `:.2f` l'écrit avec exactement deux décimales et un point : `546.00`. Le texte autour est recopié tel quel : `Valeur : 546.00 EUR`.'''
+
+[[question.variante.piege]]
+reponse = 'Valeur : 546.0 EUR'
+erreur = 'forme:format_ignore'
+retour = '''Que demande le format `:.2f` écrit après l'expression : combien de chiffres après le point ?'''
+
+[[question.variante.piege]]
+reponse = 'Valeur : 546,00 EUR'
+erreur = 'forme:virgule_decimale'
+retour = '''Quel séparateur décimal Python utilise-t-il pour écrire un `float` ?'''
+
+[[question.variante]]
+v = 'b'
+enonce = '''Écris exactement ce qu'affiche ce programme, sans l'exécuter (respecte les espaces).
+
+```python
+taux = 0.0437
+print(f"Taux annuel : {taux:.1%}")
+```'''
+acceptees = ['Taux annuel : 4.4%']
+strict = true
+solution = '''Le format `:.1%` multiplie la valeur par 100, l'écrit avec une décimale et colle le signe `%` juste après, sans espace. $0{,}0437 \times 100 = 4{,}37$, arrondi à une décimale : $4{,}4$. La ligne affichée est `Taux annuel : 4.4%`.'''
+
+[[question.variante.piege]]
+reponse = 'Taux annuel : 4.37%'
+erreur = 'forme:nombre_de_decimales'
+retour = '''Combien de décimales le format `.1%` garde-t-il ?'''
+
+[[question.variante.piege]]
+reponse = 'Taux annuel : 0.0%'
+erreur = 'forme:pourcentage_non_multiplie'
+retour = '''Que fait le format `%` à la valeur avant de l'afficher ?'''
+
+[[question.variante.piege]]
+reponse = 'Taux annuel : 4.4 %'
+erreur = 'forme:espace_ajoute'
+retour = '''Le format `%` met-il une espace entre le nombre et le signe ?'''
+
+[[question.variante]]
+v = 'c'
+enonce = '''Une tâche de calcul dure `minutes` minutes. Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+minutes = 250
+print(f"Durée : {minutes // 60} h {minutes % 60} min")
+```'''
+acceptees = ['Durée : 4 h 10 min']
+strict = true
+solution = '''`minutes // 60` est le quotient entier de 250 par 60 : $250 = 60 \times 4 + 10$, donc `4`. `minutes % 60` est le reste : `10`. La f-string remplace chaque accolade par sa valeur : `Durée : 4 h 10 min`.'''
+
+[[question.variante.piege]]
+reponse = 'Durée : 4 h 16 min'
+erreur = 'notion:reste_confondu_avec_decimales'
+retour = '''$250 / 60$ vaut environ $4{,}17$. Les chiffres après la virgule sont-ils des minutes ? Que calcule exactement `%` ?'''
+
+[[question.variante.piege]]
+reponse = 'Durée : 4.166666666666667 h 10 min'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Quel opérateur est écrit dans la première accolade, et que donne-t-il entre deux entiers ?'''
+
+[[question.variante]]
+v = 'd'
+enonce = '''Un courtier fictif facture 0,2 % du montant d'un ordre. Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+montant = 2468
+print(f"Frais : {montant * 0.002:.2f} EUR")
+```'''
+acceptees = ['Frais : 4.94 EUR']
+strict = true
+solution = '''$2\,468 \times 0{,}002 = 4{,}936$. Le format `:.2f` arrondit à deux décimales (il ne coupe pas) : la troisième décimale est 6, donc on arrondit au-dessus, $4{,}94$. Ligne affichée : `Frais : 4.94 EUR`.'''
+
+[[question.variante.piege]]
+reponse = 'Frais : 4.93 EUR'
+erreur = 'forme:troncature_au_lieu_d_arrondi'
+retour = '''Que fait le format `.2f` des chiffres qui dépassent la deuxième décimale ?'''
+
+[[question.variante.piege]]
+reponse = 'Frais : 4.936 EUR'
+erreur = 'forme:format_ignore'
+retour = '''Combien de décimales le format `.2f` garde-t-il ?'''
+
+[[question.variante]]
+v = 'e'
+enonce = '''On range `quantite` titres par lots de `taille_lot`. Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+quantite = 1234
+taille_lot = 100
+print(f"{quantite // taille_lot} lots, reste {quantite % taille_lot}")
+```'''
+acceptees = ['12 lots, reste 34']
+strict = true
+solution = '''$1\,234 = 100 \times 12 + 34$. `quantite // taille_lot` donne le quotient entier `12`, et `quantite % taille_lot` le reste `34`. Ligne affichée : `12 lots, reste 34`.'''
+
+[[question.variante.piege]]
+reponse = '12.34 lots, reste 34'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Quel opérateur est écrit dans la première accolade, et que donne-t-il entre deux entiers ?'''
+
+[[question.variante.piege]]
+reponse = '12 lots, reste 0.34'
+erreur = 'notion:reste_confondu_avec_decimales'
+retour = '''Que donne l'opérateur `%` entre deux entiers ? Que représente ce nombre ici ?'''
+
+[[question.variante]]
+v = 'f'
+enonce = '''Le cours d'une action fictive passe de 125 EUR à 131 EUR. Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+debut = 125
+fin = 131
+print(f"Hausse : {(fin / debut - 1) * 100:.1f} %")
+```'''
+acceptees = ['Hausse : 4.8 %']
+strict = true
+solution = '''Les parenthèses passent en premier : $\dfrac{131}{125} = 1{,}048$, puis $1{,}048 - 1 = 0{,}048$, puis $0{,}048 \times 100 = 4{,}8$. Le format `:.1f` l'écrit avec une décimale : `4.8`. Le signe `%` et l'espace qui le précède font partie du texte de la f-string. Ligne affichée : `Hausse : 4.8 %`.'''
+
+[[question.variante.piege]]
+reponse = 'Hausse : 0.0 %'
+erreur = 'priorite:multiplication_oubliee'
+retour = '''Relis l'expression entre accolades jusqu'au bout : après la soustraction, quelle opération la f-string fait-elle encore avant d'appliquer le format ?'''
+
+[[question.variante.piege]]
+reponse = 'Hausse : 4.80 %'
+erreur = 'forme:nombre_de_decimales'
+retour = '''Combien de décimales le format `.1f` garde-t-il ?'''
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q06 : niveau 2, conditions (prévoir la branche exécutée)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q06'
+type = 'nombre'
+niveau = 2
+points = 4
+competences = ['INFO-101:conditions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Une règle de gestion fictive décide combien de titres vendre. On exécute le code ci-dessous, où `quantite` vaut $<<q>>$ et `prix` vaut $<<p>>$ (deux `int`).
+
+```python
+stop = 40
+objectif = 60
+if prix <= stop:
+    a_vendre = quantite
+elif prix >= objectif:
+    a_vendre = quantite // 2
+else:
+    a_vendre = 0
+print(a_vendre)
+```
+
+Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<q>> - 1) / 2' }
+solution = '''Première condition : `prix <= stop`, soit $<<p>> \leq 40$, est fausse ; la première branche ne s'exécute pas. Deuxième condition : `prix >= objectif`, soit $<<p>> \geq 60$, est vraie : la branche `elif` s'exécute, et seule elle. `a_vendre` vaut `quantite // 2`, le quotient entier de $<<q>>$ par 2, soit $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<q>>'
+erreur = 'logique:branche_mal_choisie'
+retour = '''Le prix est-il inférieur ou égal au stop ? Quelle branche s'exécute donc ?'''
+
+[[question.variante.piege]]
+reponse = '0'
+erreur = 'inegalite:egalite_exclue'
+retour = '''La condition `prix >= objectif` est-elle vraie pour ce prix ? Que signifie le signe `>=` quand les deux nombres sont égaux ?'''
+
+[[question.variante.piege]]
+reponse = '<<h>>'
+erreur = 'type:division_vs_division_entiere'
+retour = '''L'opérateur `//` peut-il donner un nombre décimal quand on divise deux entiers ?'''
+
+[[question.variante.jeu]]
+valeurs = { q = '91', p = '63', r = '45', h = '45.5' }
+
+[[question.variante.jeu]]
+valeurs = { q = '75', p = '60', r = '37', h = '37.5' }
+
+[[question.variante.jeu]]
+valeurs = { q = '131', p = '71', r = '65', h = '65.5' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Un courtier fictif calcule ses frais. La variable `montant` vaut $<<m>>$ (un `int`, en EUR) et la variable `client_fidele` vaut `True`. Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.
+
+```python
+frais = montant // 100
+if client_fidele and montant >= 5000:
+    frais = frais - 10
+elif not client_fidele:
+    frais = frais + 5
+print(frais)
+```'''
+reponse = '<<r>>'
+verif = { calcul = '(<<m>> - <<k>>) / 100' }
+solution = '''Ligne 1 : `frais` vaut le quotient entier de $<<m>>$ par 100, soit $<<r>>$ (reste $<<k>>$). Condition du `if` : `client_fidele` est vrai, mais `montant >= 5000` est faux ; avec `and`, il faut les deux, donc la condition est fausse. Condition du `elif` : `not client_fidele` vaut `not True`, c'est-à-dire `False`. Aucune branche ne s'exécute : `frais` garde la valeur $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<u>>'
+erreur = 'logique:and_lu_comme_or'
+retour = '''La condition `client_fidele and montant >= 5000` exige deux choses. Sont-elles vraies toutes les deux ?'''
+
+[[question.variante.piege]]
+reponse = '<<w>>'
+erreur = 'logique:not_ignore'
+retour = '''`client_fidele` vaut `True`. Que vaut alors `not client_fidele` ?'''
+
+[[question.variante.jeu]]
+valeurs = { m = '3850', k = '50', r = '38', u = '28', w = '43' }
+
+[[question.variante.jeu]]
+valeurs = { m = '4210', k = '10', r = '42', u = '32', w = '47' }
+
+[[question.variante.jeu]]
+valeurs = { m = '2975', k = '75', r = '29', u = '19', w = '34' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Un barème d'impôt fictif s'applique au gain d'une vente. La variable `vente` vaut $<<v>>$ et la variable `achat` vaut $<<a>>$ (des `int`, en EUR).
+
+```python
+gain = vente - achat
+if gain <= 0:
+    impot = 0
+elif gain <= 1000:
+    impot = gain // 10
+else:
+    impot = 100 + (gain - 1000) // 5
+print(impot)
+```
+
+Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '100 + (<<v>> - <<a>> - 1000) / 5' }
+solution = '''`gain` vaut $<<v>> - <<a>> = <<g>>$. Il n'est pas inférieur ou égal à 0, ni à 1 000 : c'est la branche `else` qui s'exécute. Les parenthèses d'abord : $<<g>> - 1\,000 = <<z>>$ ; puis `// 5` : $\dfrac{<<z>>}{5} = <<e>>$ ; enfin $100 + <<e>> = <<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'logique:branche_mal_choisie'
+retour = '''Le gain est-il inférieur ou égal à 1 000 ? Quelle branche s'exécute donc ?'''
+
+[[question.variante.piege]]
+reponse = '<<u>>'
+erreur = 'methode:bareme_mal_applique'
+retour = '''Que retranche-t-on du gain avant de diviser par 5, et qu'ajoute-t-on ensuite ?'''
+
+[[question.variante.jeu]]
+valeurs = { v = '6500', a = '4000', g = '2500', z = '1500', e = '300', r = '400', t = '250', u = '500' }
+
+[[question.variante.jeu]]
+valeurs = { v = '9200', a = '5700', g = '3500', z = '2500', e = '500', r = '600', t = '350', u = '700' }
+
+[[question.variante.jeu]]
+valeurs = { v = '5400', a = '3100', g = '2300', z = '1300', e = '260', r = '360', t = '230', u = '460' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q07 : niveau 2, iteration_intro (boucle for sur une liste, fonction simple)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q07'
+type = 'nombre'
+niveau = 2
+points = 4
+competences = ['INFO-101:iteration_intro']
+
+[[question.variante]]
+v = 'a'
+enonce = '''La liste `prix` contient, dans l'ordre, les quatre cours $<<p0>>$, $<<p1>>$, $<<p2>>$ et $<<p3>>$ (exemple fictif). On exécute :
+
+```python
+def variation(depart, arrivee):
+    return arrivee - depart
+
+
+total = 0
+for i in range(1, len(prix)):
+    total = total + variation(prix[i - 1], prix[i])
+print(total)
+```
+
+Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '<<p3>> - <<p0>>' }
+solution = '''`len(prix)` vaut 4, donc `range(1, 4)` donne `i` = 1, 2, 3 : trois tours. À chaque tour, `variation(prix[i - 1], prix[i])` renvoie le cours du jour moins celui de la veille. Après le premier tour, `total` vaut $<<p1>> - <<p0>> = <<t1>>$ ; après le deuxième, $<<t2>>$ ; après le troisième, $<<r>>$. Les cours intermédiaires s'annulent deux à deux : le total vaut le dernier cours moins le premier, $<<p3>> - <<p0>> = <<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<s>>'
+erreur = 'methode:somme_des_valeurs'
+retour = '''Que renvoie la fonction `variation` ? Quelle sorte de valeur ta réponse représente-t-elle ?'''
+
+[[question.variante.piege]]
+reponse = '<<n>>'
+erreur = 'signe:variation_inversee'
+retour = '''Dans `variation(prix[i - 1], prix[i])`, quel argument devient `depart` et lequel devient `arrivee` ? Lequel est soustrait de l'autre ?'''
+
+[[question.variante.jeu]]
+valeurs = { p0 = '101', p1 = '104', p2 = '99', p3 = '106', t1 = '3', t2 = '-2', r = '5', s = '410', n = '-5' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '52', p1 = '50', p2 = '55', p3 = '53', t1 = '-2', t2 = '3', r = '1', s = '210', n = '-1' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '80', p1 = '86', p2 = '83', p3 = '79', t1 = '6', t2 = '3', r = '-1', s = '328', n = '1' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Sans exécuter le code ci-dessous, donne le nombre affiché lorsque la liste `prix` vaut, dans l'ordre, $<<p0>>$, $<<p1>>$, $<<p2>>$ et $<<p3>>$. Écris-le avec ses décimales s'il en a.
+
+```python
+total = 0
+for p in prix:
+    total = total + p
+moyenne = total / len(prix)
+print(moyenne)
+```'''
+reponse = '<<r>>'
+verif = { calcul = '(<<p0>> + <<p1>> + <<p2>> + <<p3>>) / 4' }
+solution = '''La boucle ajoute chaque élément de la liste à `total`, qui part de 0 : à la fin, `total` vaut $<<p0>> + <<p1>> + <<p2>> + <<p3>> = <<s>>$. `len(prix)` vaut 4, et `/` donne un `float` : `moyenne` vaut $\dfrac{<<s>>}{4} = <<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<s>>'
+erreur = 'methode:division_oubliee'
+retour = '''Que fait la ligne `moyenne = total / len(prix)`, écrite après la boucle ? Quelle variable est affichée ?'''
+
+[[question.variante.jeu]]
+valeurs = { p0 = '100', p1 = '104', p2 = '98', p3 = '108', s = '410', r = '102.5' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '40', p1 = '42', p2 = '47', p3 = '43', s = '172', r = '43' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '61', p1 = '58', p2 = '66', p3 = '64', s = '249', r = '62.25' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Les cours de clôture d'une semaine fictive sont rangés dans la liste `prix` : $<<p0>>$, $<<p1>>$, $<<p2>>$ puis $<<p3>>$. Que vaut le nombre affiché par ce programme ? Réponds sans l'exécuter, par un nombre entier.
+
+```python
+plus_haut = prix[0]
+for p in prix:
+    if p > plus_haut:
+        plus_haut = p
+print(plus_haut - prix[-1])
+```'''
+reponse = '<<r>>'
+verif = { calcul = '<<h>> - <<p3>>' }
+solution = '''La boucle garde dans `plus_haut` le plus grand cours rencontré : elle part de $<<p0>>$ et remplace la valeur chaque fois qu'un cours est plus grand. À la fin, `plus_haut` vaut $<<h>>$. `prix[-1]` est le dernier élément de la liste, $<<p3>>$. Le programme affiche $<<h>> - <<p3>> = <<r>>$ : l'écart entre le plus haut de la semaine et la dernière clôture.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'notion:indice_negatif'
+retour = '''Quel élément de la liste l'indice `-1` désigne-t-il ?'''
+
+[[question.variante.piege]]
+reponse = '<<u>>'
+erreur = 'logique:accumulateur_non_mis_a_jour'
+retour = '''`plus_haut` garde-t-il sa valeur de départ pendant toute la boucle ? Que se passe-t-il quand un cours est plus grand ?'''
+
+[[question.variante.jeu]]
+valeurs = { p0 = '100', p1 = '103', p2 = '108', p3 = '105', h = '108', r = '3', t = '8', u = '-5' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '52', p1 = '55', p2 = '57', p3 = '50', h = '57', r = '7', t = '5', u = '2' }
+
+[[question.variante.jeu]]
+valeurs = { p0 = '75', p1 = '74', p2 = '81', p3 = '78', h = '81', r = '3', t = '6', u = '-3' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q08 : niveau 3, conditions et expressions (trace d'un code de décision)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q08'
+type = 'nombre'
+niveau = 3
+points = 4
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Un courtier fictif exécute un ordre d'achat à cours limité avec le code ci-dessous. Les variables valent : `quantite` $<<q>>$, `prix` $<<p>>$, `limite` $<<l>>$, `frais` $<<f>>$ et `liquidites` $<<c>>$ (des `int` ; les montants sont en EUR).
+
+```python
+cout = quantite * prix
+if quantite <= 0 or prix > limite:
+    executees = 0
+elif cout + frais <= liquidites:
+    executees = quantite
+else:
+    executees = (liquidites - frais) // prix
+print(executees)
+```
+
+Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>> - <<f>> - <<m>>) / <<p>>' }
+solution = '''`cout` vaut $<<q>> \times <<p>> = <<k>>$. Première condition : `quantite <= 0` est faux et `prix > limite`, soit $<<p>> > <<l>>$, est faux ; avec `or`, la condition est fausse. Deuxième condition : $<<k>> + <<f>> \leq <<c>>$ est fausse. La branche `else` s'exécute : les parenthèses d'abord, $<<c>> - <<f>> = <<z>>$ ; puis le quotient entier par $<<p>>$ : $<<z>> = <<p>> \times <<r>> + <<m>>$, donc `executees` vaut $<<r>>$. Le courtier n'achète que les titres que les liquidités permettent de payer, frais compris.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'methode:frais_oublies'
+retour = '''Les frais sont payés avec les liquidités. Quelle somme reste-t-il pour acheter les titres ?'''
+
+[[question.variante.piege]]
+reponse = '<<w>>'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Peut-on acheter une fraction de titre ? Que donne l'opérateur `//` entre deux entiers ?'''
+
+[[question.variante.piege]]
+reponse = '<<q>>'
+erreur = 'logique:branche_mal_choisie'
+retour = '''Le coût total, frais compris, tient-il dans les liquidités ? Quelle branche s'exécute donc ?'''
+
+[[question.variante.jeu]]
+valeurs = { q = '50', p = '40', l = '42', f = '25', c = '1500', k = '2000', z = '1475', m = '35', r = '36', t = '37', w = '36.875' }
+
+[[question.variante.jeu]]
+valeurs = { q = '80', p = '35', l = '36', f = '12', c = '2000', k = '2800', z = '1988', m = '28', r = '56', t = '57', w = '56.8' }
+
+[[question.variante.jeu]]
+valeurs = { q = '120', p = '24', l = '25', f = '10', c = '2500', k = '2880', z = '2490', m = '18', r = '103', t = '104', w = '103.75' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Un système d'alerte fictif décide de vendre une partie d'une position. Sans exécuter le code, quel nombre affiche-t-il lorsque `prix` vaut $<<x>>$, `volume` vaut $<<w>>$, `variation` vaut $<<d>>$ et `position` vaut $<<n>>$ ? Donne un nombre entier.
+
+```python
+plancher = 100
+plafond = 120
+volume_moyen = 2000
+alertes = 0
+if not (prix >= plancher and prix <= plafond):
+    alertes = alertes + 1
+if volume > 2 * volume_moyen or variation < -3:
+    alertes = alertes + 1
+if alertes == 2 and position > 0:
+    a_vendre = position // 2
+else:
+    a_vendre = 0
+print(a_vendre)
+```'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>> - 1) / 2' }
+solution = '''Premier `if` : le prix, $<<x>>$, n'est pas compris entre 100 et 120 (bornes comprises), donc l'expression entre parenthèses est fausse et `not` la rend vraie : `alertes` passe à 1. Deuxième `if` : on compare $<<w>>$ à $2 \times 2\,000 = 4\,000$, et $<<d>>$ à $-3$ ; au moins une des deux comparaisons est vraie, et avec `or` une seule suffit : `alertes` passe à 2. Troisième `if` : `alertes == 2` est vrai et la position, $<<n>>$, est positive ; les deux conditions du `and` sont vraies, donc `a_vendre` vaut le quotient entier de $<<n>>$ par 2, soit $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '0'
+erreur = 'logique:not_mal_applique'
+retour = '''Reprends les conditions une à une avec ces données : que vaut chacune, et combien d'alertes sont comptées ? Que vaut `not` appliqué à une expression fausse ?'''
+
+[[question.variante.piege]]
+reponse = '<<n>>'
+erreur = 'methode:operation_finale_ignoree'
+retour = '''Quelle opération la ligne `a_vendre = position // 2` fait-elle sur la position ?'''
+
+[[question.variante.piege]]
+reponse = '<<h>>'
+erreur = 'type:division_vs_division_entiere'
+retour = '''L'opérateur `//` peut-il donner un nombre décimal quand on divise deux entiers ?'''
+
+[[question.variante.jeu]]
+valeurs = { x = '96', w = '5000', d = '1', n = '75', r = '37', h = '37.5' }
+
+[[question.variante.jeu]]
+valeurs = { x = '125', w = '3000', d = '-5', n = '121', r = '60', h = '60.5' }
+
+[[question.variante.jeu]]
+valeurs = { x = '99', w = '4100', d = '-2', n = '91', r = '45', h = '45.5' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Un régime fiscal fictif taxe la plus-value d'une vente d'actions. Sans exécuter le code, quel nombre est affiché lorsque `prix_vente` vaut $<<v>>$, `prix_achat` vaut $<<a>>$, `quantite` vaut $<<q>>$, `duree` (en années) vaut $<<y>>$ et `abattement` vaut $<<b>>$ ? Toutes ces variables sont des `int`. Donne un nombre entier.
+
+```python
+plus_value = (prix_vente - prix_achat) * quantite
+if plus_value > 0 and duree >= 5:
+    impot = (plus_value - abattement) * 15 // 100
+elif plus_value > 0:
+    impot = plus_value * 30 // 100
+else:
+    impot = 0
+print(impot)
+```'''
+reponse = '<<r>>'
+verif = { calcul = '((<<v>> - <<a>>) * <<q>> - <<b>>) * 15 / 100' }
+solution = '''`plus_value` vaut $(<<v>> - <<a>>) \times <<q>> = <<g>>$. Condition du `if` : $<<g>> > 0$ est vrai et $<<y>> \geq 5$ est vrai ; avec `and`, la condition est vraie et c'est la première branche qui s'exécute. Les parenthèses d'abord : $<<g>> - <<b>> = <<z>>$. Puis, de gauche à droite, `* 15` donne $<<z>> \times 15 = <<o>>$ et `// 100` donne $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'logique:branche_mal_choisie'
+retour = '''La durée de détention atteint-elle 5 ans ? Quelle branche s'exécute donc ?'''
+
+[[question.variante.piege]]
+reponse = '<<u>>'
+erreur = 'methode:abattement_oublie'
+retour = '''L'abattement est-il retranché de la plus-value avant d'appliquer le taux de 15 ?'''
+
+[[question.variante.jeu]]
+valeurs = { v = '64', a = '44', q = '150', y = '6', b = '1000', g = '3000', z = '2000', o = '30000', r = '300', t = '900', u = '450' }
+
+[[question.variante.jeu]]
+valeurs = { v = '38', a = '23', q = '220', y = '8', b = '1100', g = '3300', z = '2200', o = '33000', r = '330', t = '990', u = '495' }
+
+[[question.variante.jeu]]
+valeurs = { v = '91', a = '71', q = '90', y = '5', b = '600', g = '1800', z = '1200', o = '18000', r = '180', t = '540', u = '270' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q09 : niveau 3, variables_types et expressions (prévoir une sortie exacte)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q09'
+type = 'texte'
+niveau = 3
+points = 4
+competences = ['INFO-101:variables_types', 'INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Sans exécuter le code, écris exactement la ligne qu'il affiche (mêmes espaces, même ponctuation).
+
+```python
+prix_texte = "48,50"
+quantite_texte = "12"
+prix = float(prix_texte.replace(",", "."))
+quantite = int(quantite_texte)
+print(f"{quantite} x {prix} = {quantite * prix:.1f}")
+```'''
+acceptees = ['12 x 48.5 = 582.0']
+strict = true
+solution = '''Ligne 3 : `replace` remplace la virgule par un point, ce qui donne la chaîne `"48.50"`, que `float` convertit en `48.5` ; un `float` ne garde pas les zéros inutiles. Ligne 4 : `quantite` vaut l'entier `12`. Dans la f-string : `{quantite}` s'écrit `12` ; `{prix}`, sans format, s'écrit `48.5` ; `{quantite * prix:.1f}` vaut $12 \times 48{,}5 = 582$, écrit avec une décimale, `582.0`. Ligne affichée : `12 x 48.5 = 582.0`.'''
+
+[[question.variante.piege]]
+reponse = '12 x 48.50 = 582.0'
+erreur = 'type:float_garde_le_texte'
+retour = '''Quel est le type de `prix` après la conversion par `float` ? Comment Python affiche-t-il un tel nombre ?'''
+
+[[question.variante.piege]]
+reponse = '12 x 48,5 = 582,0'
+erreur = 'forme:virgule_decimale'
+retour = '''Quel séparateur décimal Python utilise-t-il pour écrire un `float` ?'''
+
+[[question.variante]]
+v = 'b'
+enonce = '''Quelle ligne ce programme affiche-t-il ? Réponds sans l'exécuter, en recopiant exactement la sortie.
+
+```python
+a = "3"
+b = 4
+c = a * b
+d = int(a) * b
+print(c, d, len(c))
+```'''
+acceptees = ['3333 12 4']
+strict = true
+solution = '''`a` est la chaîne `"3"`. Ligne 3 : une chaîne multipliée par un entier est répétée, donc `c` vaut `"3333"`. Ligne 4 : `int(a)` vaut l'entier `3`, et `d` vaut $3 \times 4 = 12$. `len(c)` compte les caractères de `"3333"` : 4. `print` sépare ses arguments par une espace et affiche une chaîne sans guillemets : `3333 12 4`.'''
+
+[[question.variante.piege]]
+reponse = '12 12 2'
+erreur = 'type:chaine_lue_comme_nombre'
+retour = '''`a` est écrit entre guillemets. Que fait `*` entre une chaîne et un entier ?'''
+
+[[question.variante.piege]]
+reponse = '3333 12 1'
+erreur = 'type:len_mal_compris'
+retour = '''Que compte `len` quand on l'applique à une chaîne ? Que contient `c` ?'''
+
+[[question.variante]]
+v = 'c'
+enonce = '''Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+x = 7.9
+n = int(x)
+m = round(x)
+print(n, m, n / m, n // m)
+```'''
+acceptees = ['7 8 0.875 0']
+strict = true
+solution = '''`int(7.9)` supprime la partie décimale : `n` vaut `7` (`int` n'arrondit pas). `round(7.9)`, avec un seul argument, arrondit à l'entier le plus proche et renvoie un `int` : `m` vaut `8`. `n / m` donne le `float` $\dfrac{7}{8} = 0{,}875$, écrit `0.875`. `n // m` est le quotient entier de 7 par 8 : `0`. Ligne affichée : `7 8 0.875 0`.'''
+
+[[question.variante.piege]]
+reponse = '8 8 1.0 1'
+erreur = 'type:int_arrondit'
+retour = '''Que fait `int` de la partie décimale de `7.9` ?'''
+
+[[question.variante.piege]]
+reponse = '7 8.0 0.875 0.0'
+erreur = 'type:round_sans_decimales'
+retour = '''Quel type `round` renvoie-t-elle quand on l'appelle avec un seul argument ?'''
+
+[[question.variante]]
+v = 'd'
+enonce = '''Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+total = 0.1 + 0.2
+print(total == 0.3, round(total, 2) == 0.3, f"{total:.2f}")
+```'''
+acceptees = ['False True 0.30']
+strict = true
+solution = '''Les nombres `0.1`, `0.2` et `0.3` ne sont pas stockés exactement en binaire : `0.1 + 0.2` vaut `0.30000000000000004`, qui n'est pas égal au `float` stocké pour `0.3`. La première comparaison vaut donc `False`. `round(total, 2)` donne le `float` le plus proche de 0,30, le même que celui de `0.3` : la deuxième comparaison vaut `True`. Le format `:.2f` écrit `0.30`. Ligne affichée : `False True 0.30`.'''
+
+[[question.variante.piege]]
+reponse = 'True True 0.30'
+erreur = 'type:float_suppose_exact'
+retour = '''Les nombres décimaux comme `0.1` sont-ils stockés exactement par un `float` ? Que vaut `0.1 + 0.2` affiché sans format ?'''
+
+[[question.variante.piege]]
+reponse = 'False True 0.3'
+erreur = 'forme:format_ignore'
+retour = '''Combien de décimales le format `:.2f` écrit-il, même quand la dernière est un zéro ?'''
+
+[[question.variante]]
+v = 'e'
+enonce = '''Un prix est stocké en centimes, dans un `int`. Écris exactement la ligne affichée par ce programme, sans l'exécuter.
+
+```python
+centimes = 1999
+euros = centimes // 100
+reste = centimes % 100
+print(f"{euros} EUR et {reste} centimes, soit {centimes / 100} EUR")
+```'''
+acceptees = ['19 EUR et 99 centimes, soit 19.99 EUR']
+strict = true
+solution = '''$1\,999 = 100 \times 19 + 99$ : `euros` vaut le quotient entier `19` et `reste` le reste `99`, deux `int`. `centimes / 100` est une division `/`, qui donne le `float` `19.99`. Ligne affichée : `19 EUR et 99 centimes, soit 19.99 EUR`.'''
+
+[[question.variante.piege]]
+reponse = '19.99 EUR et 99 centimes, soit 19.99 EUR'
+erreur = 'type:division_vs_division_entiere'
+retour = '''Quel opérateur calcule `euros`, et que donne-t-il entre deux entiers ?'''
+
+[[question.variante.piege]]
+reponse = '19 EUR et 0.99 centimes, soit 19.99 EUR'
+erreur = 'notion:reste_confondu_avec_decimales'
+retour = '''Le reste d'une division entière de deux `int` peut-il être un nombre décimal ?'''
+
+[[question.variante]]
+v = 'f'
+enonce = '''Sans exécuter le code, écris exactement la ligne affichée.
+
+```python
+valeur = "1500"
+print(valeur + "0", int(valeur) + 0, bool(""), bool("0"))
+```'''
+acceptees = ['15000 1500 False True']
+strict = true
+solution = '''`valeur` est une chaîne. `valeur + "0"` colle deux chaînes : `"15000"`. `int(valeur) + 0` additionne deux entiers : `1500`. `bool("")` vaut `False`, car la chaîne est vide. `bool("0")` vaut `True` : la chaîne `"0"` contient un caractère, elle n'est pas vide. `print` affiche les chaînes sans guillemets, séparées par une espace : `15000 1500 False True`.'''
+
+[[question.variante.piege]]
+reponse = '15000 1500 False False'
+erreur = 'type:chaine_zero_lue_comme_nombre'
+retour = '''La chaîne `"0"` est-elle vide ? Pour une chaîne, qu'est-ce qui décide de la valeur de `bool` ?'''
+
+[[question.variante.piege]]
+reponse = '1500 1500 False True'
+erreur = 'type:concatenation_lue_comme_addition'
+retour = '''Que fait `+` entre deux chaînes ? Que vaut `"ab" + "c"` ?'''
+
+# ---------------------------------------------------------------------------------------------------
+# X.Q10 : niveau 3, lecture_csv et iteration_intro (trace d'une lecture de fichier CSV)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.Q10'
+type = 'nombre'
+niveau = 3
+points = 4
+competences = ['INFO-101:lecture_csv', 'INFO-101:iteration_intro']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Le fichier `clotures.csv` (exemple fictif) contient exactement ces six lignes :
+
+```text
+date,cloture
+2025-04-07,48.2
+2025-04-08,50.6
+2025-04-09,49.9
+2025-04-10,51.3
+2025-04-11,50.0
+```
+
+La variable `seuil` vaut $<<s>>$. Sans exécuter le code, quel nombre affiche-t-il ? Donne un nombre entier.
+
+```python
+import csv
+
+compte = 0
+with open("clotures.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        if float(ligne[1]) > seuil:
+            compte = compte + 1
+print(compte)
+```'''
+reponse = '<<r>>'
+verif = { manuel = '''Comptage des clôtures strictement supérieures au seuil, reproduit en exécutant le code sur ce fichier sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''`next(lecteur)` lit et jette l'en-tête : la boucle parcourt les cinq lignes de données. Chaque `ligne` est une liste de deux chaînes ; `float(ligne[1])` convertit la clôture en nombre. On compte les clôtures strictement supérieures à $<<s>>$ (le signe est `>`, pas `>=`) : il y en a $<<r>>$. La clôture égale au seuil, s'il y en a une, n'est pas comptée.'''
+
+[[question.variante.piege]]
+reponse = '<<w>>'
+erreur = 'inegalite:egalite_incluse'
+retour = '''Le signe de la comparaison est `>`. Une clôture exactement égale au seuil est-elle comptée ?'''
+
+[[question.variante.jeu]]
+valeurs = { s = '50', r = '2', w = '3' }
+
+[[question.variante.jeu]]
+valeurs = { s = '49.9', r = '3', w = '4' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Le fichier `ordres.csv` (exemple fictif) contient exactement ces lignes :
+
+```text
+date,sens,quantite
+2025-03-03,achat,40
+2025-03-04,vente,15
+2025-03-05,achat,25
+2025-03-06,vente,30
+2025-03-07,achat,10
+```
+
+La variable `depart` vaut $<<d>>$. Sans exécuter le code, quel nombre est affiché ? Donne un nombre entier.
+
+```python
+import csv
+
+position = depart
+with open("ordres.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        if ligne[1] == "achat":
+            position = position + int(ligne[2])
+        else:
+            position = position - int(ligne[2])
+print(position)
+```'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>> + 40 - 15 + 25 - 30 + 10' }
+solution = '''L'en-tête est sauté par `next(lecteur)`. Pour chaque ligne, `ligne[1]` est le sens et `ligne[2]` la quantité, convertie en entier par `int`. Un achat ajoute la quantité à la position, une vente la retranche. La position part de $<<d>>$ et devient successivement $<<a1>>$, $<<a2>>$, $<<a3>>$, $<<a4>>$ et $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<t>>'
+erreur = 'signe:vente_ajoutee'
+retour = '''Que fait la branche `else` quand le sens n'est pas `"achat"` ?'''
+
+[[question.variante.piege]]
+reponse = '30'
+erreur = 'methode:valeur_initiale_oubliee'
+retour = '''Quelle valeur la variable `position` reçoit-elle avant la boucle ?'''
+
+[[question.variante.jeu]]
+valeurs = { d = '100', a1 = '140', a2 = '125', a3 = '150', a4 = '120', r = '130', t = '220' }
+
+[[question.variante.jeu]]
+valeurs = { d = '250', a1 = '290', a2 = '275', a3 = '300', a4 = '270', r = '280', t = '370' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Le fichier `hebdo.csv` (exemple fictif) a pour en-tête `semaine,ouverture,cloture` et contient trois lignes de données. Semaine 1 : ouverture $<<o1>>$, clôture $<<c1>>$. Semaine 2 : ouverture $<<o2>>$, clôture $<<c2>>$. Semaine 3 : ouverture $<<o3>>$, clôture $<<c3>>$. Les nombres sont écrits avec un point décimal dans le fichier.
+
+```python
+import csv
+
+total = 0.0
+with open("hebdo.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        total = total + float(ligne[2]) - float(ligne[1])
+print(total)
+```
+
+Sans exécuter le code, quel nombre est affiché ? Écris-le avec ses décimales.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c1>> - <<o1>>) + (<<c2>> - <<o2>>) + (<<c3>> - <<o3>>)' }
+solution = '''Chaque ligne de données est une liste de trois chaînes : `ligne[0]` la semaine, `ligne[1]` l'ouverture, `ligne[2]` la clôture. À chaque tour, la boucle ajoute à `total` l'écart clôture moins ouverture de la semaine : $<<e1>>$, puis $<<e2>>$, puis $<<e3>>$. `total` vaut donc successivement $<<t1>>$, $<<t2>>$ et $<<r>>$.'''
+
+[[question.variante.piege]]
+reponse = '<<n>>'
+erreur = 'donnees:colonnes_inversees'
+retour = '''Dans `float(ligne[2]) - float(ligne[1])`, quelle colonne est soustraite de l'autre ? Que contient la colonne d'indice 2 ?'''
+
+[[question.variante.jeu]]
+valeurs = { o1 = '50', c1 = '52', o2 = '51', c2 = '49', o3 = '49.5', c3 = '53', e1 = '2', e2 = '-2', e3 = '3.5', t1 = '2', t2 = '0', r = '3.5', n = '-3.5' }
+
+[[question.variante.jeu]]
+valeurs = { o1 = '20', c1 = '21.5', o2 = '21', c2 = '21', o3 = '21.5', c3 = '22.5', e1 = '1.5', e2 = '0', e3 = '1', t1 = '1.5', t2 = '1.5', r = '2.5', n = '-2.5' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.P1 : niveau 3, débogage (erreur de syntaxe, exception, erreur de logique)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.P1'
+type = 'probleme'
+niveau = 3
+points = 20
+competences = ['INFO-101:erreurs', 'INFO-101:variables_types', 'INFO-101:conditions', 'INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Un analyste veut calculer les frais d'un ordre (règle fictive) : 0,5 % du montant, avec un minimum de 5 EUR et un maximum de 30 EUR. Il écrit le script `frais.py` ci-dessous ; les commentaires donnent les numéros de ligne.
+
+```python
+montant = 2400                       # ligne 1
+taux_texte = "0.5"                   # ligne 2
+taux = taux_texte / 100              # ligne 3
+frais = montant * taux               # ligne 4
+if montant < 5:                      # ligne 5
+    frais = 5                        # ligne 6
+elif frais > 30                      # ligne 7
+    frais = 30                       # ligne 8
+print(f"Frais : {frais:.2f} EUR")    # ligne 9
+```
+
+Ce script contient deux erreurs que Python signale et une erreur de logique qu'il ne signale pas. Réponds à chaque partie sans exécuter le code.'''
+solution = '''Voir le corrigé de chaque partie. Le script corrigé ajoute le deux-points manquant à la fin de la ligne 7, convertit le texte en nombre à la ligne 3 (`taux = float(taux_texte) / 100`) et compare les frais, et non le montant, au minimum à la ligne 5 (`if frais < 5:`).'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'texte'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''On lance `python frais.py`. Quel type d'erreur Python affiche-t-il en premier ? Réponds par le nom exact du type, tel qu'il apparaît au début de la dernière ligne du message.'''
+acceptees = ['SyntaxError']
+solution = '''Avant d'exécuter la moindre ligne, Python traduit tout le fichier. À la ligne 7, l'en-tête `elif frais > 30` n'a pas de deux-points : la traduction échoue, et Python affiche `SyntaxError: expected ':'` sans rien exécuter. L'erreur de la ligne 3 n'est donc pas encore atteinte.'''
+
+[[question.variante.partie.piege]]
+reponse = 'TypeError'
+erreur = 'notion:execution_avant_traduction'
+retour = '''Python exécute-t-il la moindre ligne avant d'avoir vérifié l'écriture de tout le fichier ? Quelle est donc la première erreur qu'il peut signaler ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'nombre'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''Quel numéro de ligne ce premier message indique-t-il ? Donne un nombre entier.'''
+reponse = '7'
+verif = { manuel = '''Numéro de ligne vérifié en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Le message d'une erreur de syntaxe désigne la ligne où la traduction a échoué : la ligne `File` indique `line 7` et recopie cette ligne, dont l'en-tête `elif` se termine sans deux-points. Les symboles `^` sont placés à la fin de la ligne recopiée (ici sous le commentaire `# ligne 7`), là où Python attendait le deux-points ; ce n'est pas la ligne 8 qui est en cause.'''
+
+[[question.variante.partie.piege]]
+reponse = '3'
+erreur = 'notion:execution_avant_traduction'
+retour = '''Python exécute-t-il la moindre ligne avant d'avoir vérifié l'écriture de tout le fichier ? En relisant le fichier dans cet ordre-là, quelle ligne choisis-tu ?'''
+
+[[question.variante.partie.piege]]
+reponse = '8'
+erreur = 'notion:ligne_suivante_designee'
+retour = '''La ligne 8 est-elle mal écrite en elle-même ? Où commence l'instruction que Python n'a pas pu traduire ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'texte'
+points = 4
+competences = ['INFO-101:erreurs', 'INFO-101:variables_types']
+enonce = '''L'analyste corrige l'erreur signalée par ce premier message, sans rien modifier d'autre, et relance le script. Quel type d'erreur Python affiche-t-il maintenant ? Réponds par le nom exact du type.'''
+acceptees = ['TypeError']
+solution = '''La correction du premier message ajoute le deux-points manquant à la fin de la ligne 7. Le fichier se traduit maintenant sans erreur : Python l'exécute ligne par ligne. Ligne 1 : `montant` vaut l'entier 2400. Ligne 2 : `taux_texte` vaut la chaîne `"0.5"`. Ligne 3 : `taux_texte / 100` divise une chaîne (`str`) par un entier (`int`) ; cette opération n'existe pas, et Python s'arrête sur `TypeError: unsupported operand type(s) for /: 'str' and 'int'`. Correction : convertir d'abord, `taux = float(taux_texte) / 100`.'''
+
+[[question.variante.partie.piege]]
+reponse = 'ValueError'
+erreur = 'type:typeerror_valueerror_confondues'
+retour = '''Une `ValueError` signale une conversion impossible d'une valeur. Retrouve l'instruction qui échoue au deuxième lancement : que fait-elle exactement, et quel type d'erreur correspond à ce cas ?'''
+
+[[question.variante.partie.piege]]
+reponse = 'SyntaxError'
+erreur = 'notion:erreur_deja_corrigee'
+retour = '''Relis la ligne que désigne le deuxième message : quelle règle d'écriture de Python enfreint-elle, au juste ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 6
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''L'analyste corrige ensuite l'erreur signalée par ce deuxième message, de la façon la plus simple et sans rien modifier d'autre, puis remplace 2400 par $<<m>>$ à la ligne 1. Le script s'exécute alors sans message d'erreur. Quel nombre la ligne 9 affiche-t-elle ? Réponds par ce nombre, sans l'unité.'''
+reponse = '<<f>>'
+verif = { calcul = '<<m>> * 0.5 / 100' }
+solution = '''La correction du deuxième message convertit le texte en nombre à la ligne 3 : `taux = float(taux_texte) / 100` (écrire directement `taux_texte = 0.5` à la ligne 2 donne le même résultat). Trace avec `montant` égal à $<<m>>$. Ligne 3 : `taux` vaut $0{,}5 / 100 = 0{,}005$. Ligne 4 : `frais` vaut $<<m>> \times 0{,}005 = <<f>>$. Ligne 5 : `montant < 5` compare le montant, $<<m>>$, à 5 ; c'est faux, la ligne 6 ne s'exécute pas. Ligne 7 : `frais > 30` est faux aussi, la ligne 8 ne s'exécute pas. La ligne 9 affiche les frais avec deux décimales : le nombre $<<f>>$. Le minimum de 5 EUR voulu par l'analyste n'a pas été appliqué.'''
+
+[[question.variante.partie.piege]]
+reponse = '5'
+erreur = 'logique:regle_voulue_au_lieu_du_code'
+retour = '''Tu as appliqué la règle voulue par l'analyste. Exécute plutôt le script corrigé tel qu'il est écrit, ligne par ligne : quelles conditions sont vraies, et quelle valeur `frais` garde-t-il ?'''
+
+[[question.variante.partie]]
+id = 'e'
+type = 'nombre'
+points = 4
+competences = ['INFO-101:conditions']
+enonce = '''À quelle ligne se trouve l'erreur de logique ? Donne un nombre entier.'''
+reponse = '5'
+verif = { manuel = '''Ligne déterminée par l'analyse du code : seule la condition de la ligne 5 porte sur le montant au lieu des frais.''' }
+solution = '''Le minimum doit s'appliquer quand les frais calculés sont inférieurs à 5 EUR. La ligne 5 teste `montant < 5` : elle compare le montant de l'ordre, pas les frais, et n'est vraie que pour un ordre de moins de 5 EUR. Il faut écrire `if frais < 5:`. La ligne 6, qui fixe les frais à 5, est correcte ; c'est la condition qui la commande qui est fausse.'''
+
+[[question.variante.partie.piege]]
+reponse = '6'
+erreur = 'logique:ligne_fautive_mal_localisee'
+retour = '''Compare chaque ligne du script corrigé à la règle de l'analyste, en suivant l'exécution pour un montant de ton choix : à quelle ligne le comportement s'écarte-t-il de la règle ?'''
+
+[[question.variante.jeu]]
+valeurs = { m = '600', f = '3' }
+
+[[question.variante.jeu]]
+valeurs = { m = '900', f = '4.5' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Un investisseur suit une règle de vente fictive sur une ligne de son portefeuille. Il calcule la baisse du prix depuis l'achat, en pourcentage. Si la baisse atteint 8 % ou plus, il vend **toute** la ligne. Si elle est d'au moins 4 % mais de moins de 8 %, il vend la **moitié** des titres (quotient entier par 2). Sinon, il ne vend rien. Il écrit le script `stop.py` ci-dessous ; les commentaires donnent les numéros de ligne.
+
+```python
+prix_achat = 50.0                                 # ligne 1
+prix = 47.5                                       # ligne 2
+quantite = "120"                                  # ligne 3
+baisse = (prix_achat - prix) / prix_achat * 100   # ligne 4
+if baisse >= 4:                                   # ligne 5
+    a_vendre = quantite // 2                      # ligne 6
+elif baisse >= 8:                                 # ligne 7
+    a_vendre = quantite                           # ligne 8
+else:                                             # ligne 9
+a_vendre = 0                                      # ligne 10
+print(f"Titres à vendre : {a_vendre}")            # ligne 11
+```
+
+Ce script contient deux erreurs que Python signale et une erreur de logique qu'il ne signale pas. Réponds à chaque partie sans exécuter le code.'''
+solution = '''Voir le corrigé de chaque partie. Le script corrigé décale la ligne 10 de quatre espaces, convertit la quantité en entier à la ligne 3 (`quantite = int("120")`) et teste la baisse de 8 % avant celle de 4 % : `if baisse >= 8:` suivi de `a_vendre = quantite`, puis `elif baisse >= 4:` suivi de `a_vendre = quantite // 2` (les deux blocs `if` et `elif` sont échangés avec leur ligne décalée, pas seulement les conditions).'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'texte'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''On lance `python stop.py`. Quel type d'erreur Python affiche-t-il en premier ? Réponds par le nom exact du type, tel qu'il apparaît au début de la dernière ligne du message.'''
+acceptees = ['IndentationError']
+solution = '''Python traduit tout le fichier avant de l'exécuter. Après l'en-tête `else:` de la ligne 9, il attend un bloc décalé vers la droite ; la ligne 10 commence au bord gauche. La traduction échoue sur `IndentationError: expected an indented block after 'else' statement on line 9`, sans qu'aucune ligne ne soit exécutée.'''
+
+[[question.variante.partie.piege]]
+reponse = 'SyntaxError'
+erreur = 'vocabulaire:type_d_erreur_trop_general'
+retour = '''`SyntaxError` désigne toute une famille d'erreurs d'écriture, et Python donne à certaines un nom plus précis. Lequel affiche-t-il quand un bloc n'est pas décalé ?'''
+
+[[question.variante.partie.piege]]
+reponse = 'TypeError'
+erreur = 'notion:execution_avant_traduction'
+retour = '''Python exécute-t-il la moindre ligne avant d'avoir vérifié l'écriture de tout le fichier ? Quelle est donc la première erreur qu'il peut signaler ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'nombre'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''La ligne `File` de ce premier message indique un numéro de ligne. Lequel ? Donne un nombre entier.'''
+reponse = '10'
+verif = { manuel = '''Numéro de ligne vérifié en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Pour un bloc manquant, Python signale la ligne où il attendait le bloc décalé, c'est-à-dire celle qui suit l'en-tête : la ligne `File` indique `line 10`. Le texte du message rappelle en plus le numéro de l'en-tête concerné (« after 'else' statement on line 9 »).'''
+
+[[question.variante.partie.piege]]
+reponse = '9'
+erreur = 'notion:numero_de_l_entete'
+retour = '''Pour ce type d'erreur, quelle ligne la ligne `File` désigne-t-elle, d'après la règle vue au chapitre C3 du module INFO-101 ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'texte'
+points = 4
+competences = ['INFO-101:erreurs', 'INFO-101:variables_types']
+enonce = '''L'investisseur corrige l'erreur signalée par ce premier message, sans rien modifier d'autre, et relance le script. Quel type d'erreur Python affiche-t-il maintenant ? Réponds par le nom exact du type.'''
+acceptees = ['TypeError']
+solution = '''La correction du premier message décale la ligne 10 de quatre espaces vers la droite. Le fichier se traduit maintenant : Python l'exécute. Ligne 4 : `baisse` vaut $\dfrac{50 - 47{,}5}{50} \times 100 = 5$. Ligne 5 : $5 \geq 4$ est vrai, la ligne 6 s'exécute. Or `quantite` vaut la chaîne `"120"` : `quantite // 2` combine une chaîne et un entier, ce que `//` ne sait pas faire. Python s'arrête sur `TypeError: unsupported operand type(s) for //: 'str' and 'int'`. Correction : `quantite = int("120")` à la ligne 3.'''
+
+[[question.variante.partie.piege]]
+reponse = 'ValueError'
+erreur = 'type:typeerror_valueerror_confondues'
+retour = '''Une `ValueError` signale une conversion impossible d'une valeur. Retrouve l'instruction qui échoue au deuxième lancement : que fait-elle exactement, et quel type d'erreur correspond à ce cas ?'''
+
+[[question.variante.partie.piege]]
+reponse = 'IndentationError'
+erreur = 'notion:erreur_deja_corrigee'
+retour = '''Relis la ligne que désigne le deuxième message : quelle règle d'écriture de Python enfreint-elle, au juste ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 6
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''L'investisseur corrige ensuite l'erreur signalée par ce deuxième message, de la façon la plus simple et sans rien modifier d'autre, puis change les données : `prix` vaut maintenant $<<p>>$ et la quantité détenue est de $<<q>>$ titres. Le script s'exécute sans message d'erreur. Quel nombre la ligne 11 affiche-t-elle ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<q>> - 1) / 2' }
+solution = '''La correction du deuxième message fait de la quantité un entier à la ligne 3 : `quantite = int("120")` ; avec les nouvelles données, `quantite` vaut l'entier $<<q>>$. Écrire directement l'entier, ou convertir à la ligne 6 avec `int(quantite) // 2`, donne le même résultat ici. Ligne 4 : `baisse` vaut $\dfrac{50 - <<p>>}{50} \times 100 = <<b>>$. Ligne 5 : $<<b>> \geq 4$ est vrai, donc la ligne 6 s'exécute : `a_vendre` vaut le quotient entier de $<<q>>$ par 2, soit $<<r>>$. Le `elif` de la ligne 7 n'est même pas évalué, puisqu'une branche a déjà été choisie. La ligne 11 affiche $<<r>>$, alors que la règle voulue ferait vendre toute la ligne.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<q>>'
+erreur = 'logique:regle_voulue_au_lieu_du_code'
+retour = '''Tu as appliqué la règle voulue. Dans le code, quelle condition Python teste-t-il en premier, et est-elle vraie ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<h>>'
+erreur = 'type:division_vs_division_entiere'
+retour = '''L'opérateur `//` peut-il donner un nombre décimal quand on divise deux entiers ?'''
+
+[[question.variante.partie]]
+id = 'e'
+type = 'nombre'
+points = 4
+competences = ['INFO-101:conditions']
+enonce = '''Quelle ligne contient une condition qui ne peut jamais être vraie au moment où Python l'évalue ? Donne son numéro.'''
+reponse = '7'
+verif = { manuel = '''Ligne déterminée par l'analyse du code : la condition de la ligne 7 n'est évaluée que si celle de la ligne 5 est fausse, c'est-à-dire si la baisse est inférieure à 4.''' }
+solution = '''Python n'évalue la condition de la ligne 7 que si celle de la ligne 5, `baisse >= 4`, est fausse, c'est-à-dire si la baisse est inférieure à 4. Une baisse inférieure à 4 ne peut pas être supérieure ou égale à 8 : la condition `baisse >= 8` de la ligne 7 est toujours fausse quand elle est évaluée, et la ligne 8 ne s'exécute jamais. Il faut tester d'abord la baisse de 8 %, puis celle de 4 %.'''
+
+[[question.variante.partie.piege]]
+reponse = '5'
+erreur = 'logique:ligne_fautive_mal_localisee'
+retour = '''La condition de la ligne 5 est-elle parfois vraie ? Pour chaque condition, quelle baisse la rendrait vraie au moment où Python l'évalue ?'''
+
+[[question.variante.jeu]]
+valeurs = { p = '45', q = '75', b = '10', r = '37', h = '37.5' }
+
+[[question.variante.jeu]]
+valeurs = { p = '44', q = '125', b = '12', r = '62', h = '62.5' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Une société de gestion fictive facture des frais annuels égaux à 1,2 % de l'encours (la somme qu'elle gère pour le client). Elle accorde un taux réduit de 0,8 % aux clients qui remplissent **les deux** conditions : un encours de plus de 50 000 EUR **et** une ancienneté de plus de 3 ans. Un employé écrit le script `gestion.py` ci-dessous ; les commentaires donnent les numéros de ligne.
+
+```python
+encours_texte = "62 000"                    # ligne 1
+anciennete = 2                              # ligne 2
+taux = 1.2                                  # ligne 3
+encours = int(encours_texte)                # ligne 4
+if encours > 50000 or anciennete > 3:       # ligne 5
+    taux = 0.8                              # ligne 6
+frais = encours * taux / 100                # ligne 7
+print(f"Frais annuels : {frais:.2f} EUR"    # ligne 8
+```
+
+Ce script contient deux erreurs que Python signale et une erreur de logique qu'il ne signale pas. Réponds à chaque partie sans exécuter le code.'''
+solution = '''Voir le corrigé de chaque partie. Le script corrigé ferme la parenthèse de la ligne 8, retire l'espace du texte avant de le convertir à la ligne 4 (`encours = int(encours_texte.replace(" ", ""))`) et remplace `or` par `and` à la ligne 5.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'texte'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''On lance `python gestion.py`. Quel type d'erreur Python affiche-t-il en premier ? Réponds par le nom exact du type, tel qu'il apparaît au début de la dernière ligne du message.'''
+acceptees = ['SyntaxError']
+solution = '''Python traduit tout le fichier avant de l'exécuter. À la ligne 8, la parenthèse ouverte après `print` n'est jamais refermée : la traduction échoue sur `SyntaxError: '(' was never closed`, sans qu'aucune ligne ne soit exécutée. Le problème de conversion de la ligne 4 n'est pas encore atteint.'''
+
+[[question.variante.partie.piege]]
+reponse = 'ValueError'
+erreur = 'notion:execution_avant_traduction'
+retour = '''Python exécute-t-il la moindre ligne avant d'avoir vérifié l'écriture de tout le fichier ? Quelle est donc la première erreur qu'il peut signaler ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'nombre'
+points = 3
+competences = ['INFO-101:erreurs']
+enonce = '''Quel numéro de ligne ce premier message indique-t-il ? Donne un nombre entier.'''
+reponse = '8'
+verif = { manuel = '''Numéro de ligne vérifié en exécutant le script sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Pour une parenthèse jamais refermée, Python indique la ligne où elle a été ouverte : la ligne 8, celle du `print`. C'est là qu'il faut ajouter la parenthèse fermante, après le guillemet de fin de la f-string.'''
+
+[[question.variante.partie.piege]]
+reponse = '4'
+erreur = 'notion:execution_avant_traduction'
+retour = '''Python exécute-t-il la moindre ligne avant d'avoir vérifié l'écriture de tout le fichier ? En relisant le fichier dans cet ordre-là, quelle ligne choisis-tu ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'texte'
+points = 4
+competences = ['INFO-101:erreurs', 'INFO-101:variables_types']
+enonce = '''L'employé corrige l'erreur signalée par ce premier message, sans rien modifier d'autre, et relance le script. Quel type d'erreur Python affiche-t-il maintenant ? Réponds par le nom exact du type.'''
+acceptees = ['ValueError']
+solution = '''La correction du premier message ajoute la parenthèse fermante à la fin de la ligne 8. Le fichier se traduit maintenant : Python l'exécute. Lignes 1 à 3 : trois affectations sans problème. Ligne 4 : `int` reçoit bien une chaîne, le bon type, mais la chaîne `"62 000"` contient une espace et ne représente pas un entier. Python s'arrête sur `ValueError: invalid literal for int() with base 10: '62 000'`. Correction : retirer l'espace avant de convertir, `int(encours_texte.replace(" ", ""))`.'''
+
+[[question.variante.partie.piege]]
+reponse = 'TypeError'
+erreur = 'type:typeerror_valueerror_confondues'
+retour = '''Quel est le type de la valeur passée à `int`, et que contient-elle ?'''
+
+[[question.variante.partie.piege]]
+reponse = 'SyntaxError'
+erreur = 'notion:erreur_deja_corrigee'
+retour = '''Relis la ligne que désigne le deuxième message : quelle règle d'écriture de Python enfreint-elle, au juste ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 6
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''L'employé corrige ensuite l'erreur signalée par ce deuxième message, de la façon la plus simple et sans rien modifier d'autre, puis donne aux données les valeurs suivantes : l'encours vaut $<<e>>$ EUR et `anciennete` vaut $<<a>>$. Le script s'exécute sans message d'erreur. Quel nombre la ligne 8 affiche-t-elle ? Réponds par ce nombre, sans l'unité.'''
+reponse = '<<f>>'
+verif = { calcul = '<<e>> * 0.8 / 100' }
+solution = '''La correction du deuxième message retire l'espace avant la conversion : `encours = int(encours_texte.replace(" ", ""))` à la ligne 4. Écrire directement le texte sans espace à la ligne 1 donne le même résultat. Ligne 4 : `encours` vaut l'entier $<<e>>$. Ligne 5 : avec `or`, il suffit qu'une des deux comparaisons soit vraie ; c'est le cas ici (l'encours dépasse 50 000, ou l'ancienneté dépasse 3 ans), donc la ligne 6 s'exécute et `taux` vaut $0{,}8$. Ligne 7 : $<<e>> \times 0{,}8 / 100 = <<f>>$. La ligne 8 affiche ce nombre avec deux décimales, alors que la règle voulue appliquerait ici le taux de $1{,}2\,\%$.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<t>>'
+erreur = 'logique:regle_voulue_au_lieu_du_code'
+retour = '''Tu as appliqué la règle voulue. Exécute plutôt le script corrigé tel qu'il est écrit, avec ces données : quelles conditions sont vraies, et quel taux le script utilise-t-il ?'''
+
+[[question.variante.partie]]
+id = 'e'
+type = 'nombre'
+points = 4
+competences = ['INFO-101:conditions']
+enonce = '''À quelle ligne se trouve l'erreur de logique ? Donne un nombre entier.'''
+reponse = '5'
+verif = { manuel = '''Ligne déterminée par l'analyse du code : la condition de la ligne 5 utilise or là où la règle exige les deux conditions.''' }
+solution = '''La règle exige les deux conditions à la fois : c'est un `and`. La ligne 5 écrit `or`, qui accorde le taux réduit dès qu'une seule condition est vraie. Il faut écrire `if encours > 50000 and anciennete > 3:`. La ligne 6 fixe le bon taux réduit ; c'est la condition qui la commande qui est fausse.'''
+
+[[question.variante.partie.piege]]
+reponse = '6'
+erreur = 'logique:ligne_fautive_mal_localisee'
+retour = '''La ligne 6 donne-t-elle le bon taux réduit ? Qu'est-ce qui décide si elle s'exécute ?'''
+
+[[question.variante.jeu]]
+valeurs = { e = '62000', a = '2', f = '496', t = '744' }
+
+[[question.variante.jeu]]
+valeurs = { e = '40000', a = '5', f = '320', t = '480' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.P2 : niveau 3, lecture d'un fichier CSV, listes, boucles et fonctions (trace complète)
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.P2'
+type = 'probleme'
+niveau = 3
+points = 20
+calculatrice = true
+competences = ['INFO-101:lecture_csv', 'INFO-101:variables_types', 'INFO-101:iteration_intro', 'INFO-101:expressions']
+
+[[question.variante]]
+v = 'a'
+enonce = '''Le fichier `semaine.csv` (exemple fictif) contient exactement ces six lignes :
+
+```text
+date,prix
+2025-06-02,50.0
+2025-06-03,51.0
+2025-06-04,49.5
+2025-06-05,52.0
+2025-06-06,52.5
+```
+
+Au début du script, avant le code ci-dessous, la variable `seuil` a reçu la valeur $<<s>>$. Réponds à chaque partie sans exécuter le code.
+
+```python
+import csv
+
+
+def lire_prix(chemin):
+    prix = []
+    with open(chemin, encoding="utf-8", newline="") as fichier:
+        lecteur = csv.reader(fichier)
+        next(lecteur)
+        for ligne in lecteur:
+            prix.append(float(ligne[1]))
+    return prix
+
+
+def nb_hausses(prix, seuil):
+    compte = 0
+    for i in range(1, len(prix)):
+        if prix[i] - prix[i - 1] >= seuil:
+            compte = compte + 1
+    return compte
+
+
+prix = lire_prix("semaine.csv")
+print(len(prix), nb_hausses(prix, seuil))
+print(f"Variation : {prix[-1] - prix[0]:.2f}")
+```'''
+solution = '''Voir le corrigé de chaque partie. `lire_prix` renvoie la liste `[50.0, 51.0, 49.5, 52.0, 52.5]`.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:lecture_csv']
+enonce = '''Combien d'éléments la liste renvoyée par `lire_prix("semaine.csv")` contient-elle ? Donne un nombre entier.'''
+reponse = '5'
+verif = { manuel = '''Compté sur le fichier : cinq lignes de données sous l'en-tête ; vérifié en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''Le fichier a six lignes. `next(lecteur)` lit la première, l'en-tête `date,prix`, et la jette. La boucle `for` parcourt les cinq lignes restantes et ajoute un nombre à la liste à chaque tour : la liste a 5 éléments.'''
+
+[[question.variante.partie.piege]]
+reponse = '6'
+erreur = 'donnees:entete_comptee'
+retour = '''Que fait l'appel `next(lecteur)`, placé avant la boucle ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'texte'
+points = 5
+competences = ['INFO-101:variables_types', 'INFO-101:lecture_csv']
+enonce = '''Un collègue remplace `prix.append(float(ligne[1]))` par `prix.append(ligne[1])`. Quel serait alors le type de `prix[0]` ? Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['str']
+solution = '''Le module `csv` ne convertit rien : chaque ligne lue est une liste de chaînes, par exemple `['2025-06-02', '50.0']`. Sans `float`, la liste contiendrait des chaînes, et `prix[0]` serait la chaîne `'50.0'`, de type `str`. C'est pourquoi la conversion est indispensable avant tout calcul.'''
+
+[[question.variante.partie.piege]]
+reponse = 'float'
+erreur = 'type:csv_lu_comme_nombre'
+retour = '''Sous quelle forme le module `csv` rend-il chaque valeur du fichier, et qu'est-ce qui la convertissait en nombre avant la modification ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro']
+enonce = '''Avec le code d'origine (avec `float`), quel est le deuxième nombre affiché par la ligne `print(len(prix), nb_hausses(prix, seuil))` ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { manuel = '''Comptage des écarts supérieurs ou égaux au seuil, reproduit en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''`range(1, len(prix))` donne `i` = 1, 2, 3, 4 : quatre écarts entre deux jours consécutifs, $51 - 50 = 1$, $49{,}5 - 51 = -1{,}5$, $52 - 49{,}5 = 2{,}5$ et $52{,}5 - 52 = 0{,}5$. On compte ceux qui sont supérieurs ou égaux à $<<s>>$ (le signe est `>=`, l'égalité compte) : il y en a $<<r>>$.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<w>>'
+erreur = 'inegalite:egalite_exclue'
+retour = '''La comparaison utilise `>=`. Un écart exactement égal au seuil est-il compté ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro', 'INFO-101:expressions']
+enonce = '''Quel nombre la dernière ligne affiche-t-elle après `Variation : ` ? Donne ce nombre.'''
+reponse = '2.5'
+verif = { calcul = '52.5 - 50.0' }
+solution = '''`prix[-1]` est le dernier élément de la liste, $52{,}5$, et `prix[0]` le premier, $50$. La différence vaut $2{,}5$, que le format `:.2f` écrit `2.50`.'''
+
+[[question.variante.partie.piege]]
+reponse = '2'
+erreur = 'notion:indice_negatif'
+retour = '''Quel élément de la liste l'indice `-1` désigne-t-il ?'''
+
+[[question.variante.partie.piege]]
+reponse = '-2.5'
+erreur = 'signe:variation_inversee'
+retour = '''Dans `prix[-1] - prix[0]`, lequel des deux prix est soustrait de l'autre ?'''
+
+[[question.variante.jeu]]
+valeurs = { s = '1', r = '2', w = '1' }
+
+[[question.variante.jeu]]
+valeurs = { s = '0.5', r = '3', w = '2' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''Le fichier `portefeuille.csv` (exemple fictif, titres imaginaires) contient exactement ces lignes :
+
+```text
+titre,quantite,prix
+AAA,10,25.5
+BBB,4,120.0
+CCC,24,8.25
+DDD,8,40.0
+```
+
+Au début du script, avant le code ci-dessous, la variable `seuil` a reçu la valeur $<<s>>$. Réponds à chaque partie sans exécuter le code.
+
+```python
+import csv
+
+
+def valeur_ligne(quantite, prix):
+    return quantite * prix
+
+
+quantites = []
+prix = []
+with open("portefeuille.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        quantites.append(int(ligne[1]))
+        prix.append(float(ligne[2]))
+
+total = 0
+grosses = 0
+for i in range(len(prix)):
+    v = valeur_ligne(quantites[i], prix[i])
+    total = total + v
+    if v >= seuil:
+        grosses = grosses + 1
+print(len(quantites), grosses)
+print(f"Valeur totale : {total:.2f} EUR")
+```'''
+solution = '''Voir le corrigé de chaque partie. Après la lecture, `quantites` vaut `[10, 4, 24, 8]` et `prix` vaut `[25.5, 120.0, 8.25, 40.0]` ; les valeurs des quatre lignes sont 255, 480, 198 et 320 EUR.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:lecture_csv']
+enonce = '''Combien d'éléments la liste `quantites` contient-elle après la lecture du fichier ? Donne un nombre entier.'''
+reponse = '4'
+verif = { manuel = '''Compté sur le fichier : quatre lignes de données sous l'en-tête ; vérifié en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''`next(lecteur)` saute l'en-tête `titre,quantite,prix`. La boucle parcourt les quatre lignes de données et ajoute un élément à `quantites` à chaque tour : 4 éléments.'''
+
+[[question.variante.partie.piege]]
+reponse = '5'
+erreur = 'donnees:entete_comptee'
+retour = '''Que fait l'appel `next(lecteur)`, placé avant la boucle ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'texte'
+points = 5
+competences = ['INFO-101:variables_types', 'INFO-101:lecture_csv']
+enonce = '''Quel est le type de `quantites[0]` ? Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['int']
+solution = '''`ligne[1]` est la chaîne `'10'` : le module `csv` rend toujours des chaînes. `int(ligne[1])` la convertit en l'entier 10 avant de l'ajouter à la liste : `quantites[0]` est de type `int`.'''
+
+[[question.variante.partie.piege]]
+reponse = 'str'
+erreur = 'type:conversion_ignoree'
+retour = '''Que fait `int(...)` autour de `ligne[1]` avant l'ajout à la liste ?'''
+
+[[question.variante.partie.piege]]
+reponse = 'float'
+erreur = 'type:conversion_confondue'
+retour = '''Relis la ligne qui remplit `quantites` : quelle fonction de conversion entoure `ligne[1]`, et quel type produit-elle ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro']
+enonce = '''Quel est le deuxième nombre affiché par la ligne `print(len(quantites), grosses)` ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { manuel = '''Comptage des valeurs de ligne supérieures ou égales au seuil, reproduit en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''La boucle calcule la valeur de chaque ligne avec `valeur_ligne` : $10 \times 25{,}5 = 255$, $4 \times 120 = 480$, $24 \times 8{,}25 = 198$ et $8 \times 40 = 320$. Elle compte celles qui sont supérieures ou égales à $<<s>>$ (le signe est `>=`, l'égalité compte) : `grosses` vaut $<<r>>$.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<w>>'
+erreur = 'inegalite:egalite_exclue'
+retour = '''La comparaison utilise `>=`. Une valeur exactement égale au seuil est-elle comptée ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro', 'INFO-101:expressions']
+enonce = '''Quel nombre la dernière ligne affiche-t-elle après `Valeur totale : ` ? Donne ce nombre, sans l'unité.'''
+reponse = '1253'
+verif = { calcul = '10 * 25.5 + 4 * 120 + 24 * 8.25 + 8 * 40' }
+solution = '''`total` part de 0 et reçoit à chaque tour la valeur d'une ligne : $255 + 480 + 198 + 320 = 1\,253$. Le format `:.2f` l'écrit `1253.00`.'''
+
+[[question.variante.partie.piege]]
+reponse = '193.75'
+erreur = 'methode:quantites_oubliees'
+retour = '''Que calcule `valeur_ligne` pour une ligne ? Quelle valeur as-tu additionnée ?'''
+
+[[question.variante.jeu]]
+valeurs = { s = '255', r = '3', w = '2' }
+
+[[question.variante.jeu]]
+valeurs = { s = '320', r = '2', w = '1' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''Le fichier `seances.csv` (exemple fictif) contient exactement ces lignes :
+
+```text
+date,ouverture,cloture
+2025-09-01,80.0,82.0
+2025-09-02,82.0,81.0
+2025-09-03,81.0,84.0
+2025-09-04,84.0,84.0
+```
+
+Au début du script, avant le code ci-dessous, la variable `seuil` a reçu la valeur $<<s>>$. Réponds à chaque partie sans exécuter le code.
+
+```python
+import csv
+
+
+def rendement_pct(p0, p1):
+    return (p1 / p0 - 1) * 100
+
+
+clotures = []
+with open("seances.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        clotures.append(float(ligne[2]))
+
+positifs = 0
+for i in range(1, len(clotures)):
+    if rendement_pct(clotures[i - 1], clotures[i]) > seuil:
+        positifs = positifs + 1
+print(len(clotures), positifs)
+print(f"Sur la période : {rendement_pct(clotures[0], clotures[-1]):.2f} %")
+```'''
+solution = '''Voir le corrigé de chaque partie. Après la lecture, `clotures` vaut `[82.0, 81.0, 84.0, 84.0]`.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:lecture_csv']
+enonce = '''Combien d'éléments la liste `clotures` contient-elle après la lecture du fichier ? Donne un nombre entier.'''
+reponse = '4'
+verif = { manuel = '''Compté sur le fichier : quatre lignes de données sous l'en-tête ; vérifié en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''`next(lecteur)` saute l'en-tête. La boucle parcourt les quatre séances et ajoute à chaque tour la clôture, colonne d'indice 2 : 4 éléments.'''
+
+[[question.variante.partie.piege]]
+reponse = '5'
+erreur = 'donnees:entete_comptee'
+retour = '''Que fait l'appel `next(lecteur)`, placé avant la boucle ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'texte'
+points = 5
+competences = ['INFO-101:variables_types', 'INFO-101:lecture_csv']
+enonce = '''Dans la boucle de lecture, avant la conversion, quel est le type de `ligne[2]` ? Réponds par un seul mot : `int`, `float`, `str` ou `bool`.'''
+acceptees = ['str']
+solution = '''Le module `csv` découpe chaque ligne du fichier en une liste de chaînes : pour la première séance, `ligne` vaut `['2025-09-01', '80.0', '82.0']`. `ligne[2]` est donc la chaîne `'82.0'`, de type `str` ; c'est `float(...)` qui la convertit ensuite en nombre.'''
+
+[[question.variante.partie.piege]]
+reponse = 'float'
+erreur = 'type:csv_lu_comme_nombre'
+retour = '''Le module `csv` convertit-il lui-même les nombres du fichier ? À quoi sert alors l'appel `float(...)` ?'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro']
+enonce = '''Quel est le deuxième nombre affiché par la ligne `print(len(clotures), positifs)` ? Donne un nombre entier.'''
+reponse = '<<r>>'
+verif = { manuel = '''Comptage des rendements strictement supérieurs au seuil, reproduit en exécutant le code sous Python 3.11, 3.12 et 3.13.''' }
+solution = '''La boucle calcule trois rendements en %, entre deux clôtures consécutives : $\left(\dfrac{81}{82} - 1\right) \times 100 \approx -1{,}22$, $\left(\dfrac{84}{81} - 1\right) \times 100 \approx 3{,}70$ et $\left(\dfrac{84}{84} - 1\right) \times 100 = 0$. On compte ceux qui sont strictement supérieurs à $<<s>>$ (le signe est `>`) : `positifs` vaut $<<r>>$.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<w>>'
+erreur = 'inegalite:comparaison_mal_evaluee'
+retour = '''Reprends les trois rendements un par un : lesquels sont strictement supérieurs à $<<s>>$ ? Le signe `>` compte-t-il l'égalité ?'''
+
+[[question.variante.partie]]
+id = 'd'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:iteration_intro', 'INFO-101:expressions']
+enonce = '''Quel nombre la dernière ligne affiche-t-elle après `Sur la période : ` ? Donne-le tel que le script l'affiche, avec deux décimales.'''
+reponse = '2.44'
+tolerance = '0.005'
+verif = { calcul = '(84 / 82 - 1) * 100' }
+solution = '''`clotures[0]` vaut $82$ et `clotures[-1]` vaut $84$. `rendement_pct(82.0, 84.0)` calcule $\left(\dfrac{84}{82} - 1\right) \times 100 \approx 2{,}439$, que le format `:.2f` arrondit à `2.44`.'''
+
+[[question.variante.partie.piege]]
+reponse = '5'
+erreur = 'donnees:colonne_confondue'
+retour = '''Que contient la liste `clotures` ? Que vaut donc `clotures[0]` ?'''
+
+[[question.variante.partie.piege]]
+reponse = '-2.38'
+erreur = 'signe:variation_inversee'
+retour = '''Dans `rendement_pct(p0, p1)`, quel paramètre est au dénominateur, et quel prix reçoit-il dans l'appel ?'''
+
+[[question.variante.jeu]]
+valeurs = { s = '0', r = '1', w = '2' }
+
+[[question.variante.jeu]]
+valeurs = { s = '-1', r = '2', w = '3' }
+
+# ---------------------------------------------------------------------------------------------------
+# X.P3 : niveau 4, règle financière, lab d'examen (X/L01, X/L02, X/L03) et calcul
+# ---------------------------------------------------------------------------------------------------
+
+[[question]]
+id = 'INFO-101.X.P3'
+type = 'probleme'
+niveau = 4
+points = 20
+calculatrice = true
+competences = ['INFO-101:conditions', 'INFO-101:expressions', 'INFO-101:environnement', 'INFO-101:iteration_intro']
+
+[[question.variante]]
+v = 'a'
+enonce = '''**Appel de marge (exemple fictif).** Tu achètes des actions en empruntant une partie de la somme à ton courtier. On note $q$ le nombre d'actions, $p$ le prix actuel d'une action et $e$ ta dette envers le courtier (l'emprunt), en EUR. La position vaut $V = q \times p$, et tes fonds propres, la part de la position qui t'appartient, valent $V - e$. Le courtier exige des fonds propres au moins égaux à $25\,\%$ de $V$. Sinon, il lance un appel de marge : tu dois déposer la somme qui ramène les fonds propres exactement à $25\,\%$ de $V$.'''
+solution = '''Voir le corrigé de chaque partie.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Tu détiens $<<q>>$ actions au prix actuel de $<<p>>$ EUR, et ta dette vaut $<<e>>$ EUR. Quelle somme dois-tu déposer, en EUR ? Réponds $0$ s'il n'y a pas d'appel de marge.'''
+reponse = '<<d>>'
+verif = { calcul = '<<e>> - 0.75 * <<q>> * <<p>>' }
+solution = '''Valeur de la position : $V = <<q>> \times <<p>> = <<v>>$ EUR. Fonds propres : $<<v>> - <<e>> = <<k>>$ EUR. Minimum exigé : $0{,}25 \times <<v>> = <<n>>$ EUR. Les fonds propres sont inférieurs au minimum : il y a appel de marge. Le dépôt comble l'écart : $<<n>> - <<k>> = <<d>>$ EUR.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<n>>'
+erreur = 'methode:minimum_au_lieu_du_manque'
+retour = '''Que doivent valoir les fonds propres après le dépôt ? Que leur manque-t-il aujourd'hui pour y arriver ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<k>>'
+erreur = 'methode:fonds_propres_au_lieu_du_depot'
+retour = '''Tu as calculé les fonds propres. Que leur manque-t-il pour atteindre le minimum exigé ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'code'
+points = 10
+competences = ['INFO-101:environnement', 'INFO-101:conditions', 'INFO-101:expressions', 'INFO-101:iteration_intro']
+enonce = '''Lab d'examen `INFO-101.X.L01` : écris la fonction `depot_exige(quantite, prix, emprunt, marge_min)`, qui applique cette règle pour une marge minimale quelconque et arrondit le dépôt au centime. L'énoncé complet du lab est affiché juste en dessous, sur la copie. Cette partie est réussie si `python -m academy lab check INFO-101.X.L01` passe tous les tests avant la fin de l'épreuve.'''
+lab = 'INFO-101.X.L01'
+solution = '''Le fichier `corrige.py` d'un lab d'examen n'est pas affiché. Démarche : calculer la valeur de la position, puis les fonds propres et le minimum exigé ; si les fonds propres atteignent le minimum (égalité comprise), renvoyer `0.0` ; sinon renvoyer l'écart arrondi au centime avec `round(..., 2)`. Enfin, appeler la fonction avec les variables du fichier pour remplir `depot`.'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Tu détiens toujours $<<q>>$ actions et ta dette vaut toujours $<<e>>$ EUR, mais le prix peut changer. En dessous de quel prix $p$, en EUR, l'appel de marge se déclenche-t-il ? Donne ce prix seuil, arrondi au centime.'''
+reponse = '<<s>>'
+tolerance = '0.005'
+verif = { calcul = '<<e>> / (0.75 * <<q>>)' }
+solution = '''Pas d'appel de marge tant que $q\,p - e \geq 0{,}25\,q\,p$, c'est-à-dire $0{,}75\,q\,p \geq e$, soit $p \geq \dfrac{e}{0{,}75\,q}$ (on divise par $0{,}75\,q > 0$, le sens de l'inégalité ne change pas). Ici $\dfrac{<<e>>}{0{,}75 \times <<q>>} = \dfrac{<<e>>}{<<y>>} = <<s>>$ EUR. À ce prix ou au-dessus, pas d'appel ; en dessous, appel de marge.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<t>>'
+erreur = 'methode:marge_ignoree'
+retour = '''À ce prix, la position vaut exactement la dette. Que valent alors tes fonds propres, et est-ce assez pour le courtier ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<u>>'
+erreur = 'methode:proportion_inversee'
+retour = '''Écris la condition « fonds propres au moins égaux à 25 % de la position » avec $q$, $p$ et $e$. Une fois les termes en $q\,p$ regroupés, quel coefficient multiplie $q\,p$ ?'''
+
+[[question.variante.jeu]]
+valeurs = { q = '200', p = '18', e = '3000', v = '3600', k = '600', n = '900', d = '300', y = '150', s = '20', t = '15', u = '60' }
+
+[[question.variante.jeu]]
+valeurs = { q = '150', p = '30', e = '3600', v = '4500', k = '900', n = '1125', d = '225', y = '112.5', s = '32', t = '24', u = '96' }
+
+[[question.variante]]
+v = 'b'
+enonce = '''**Rééquilibrage d'un portefeuille (exemple fictif).** Un portefeuille contient des actions pour une valeur $A$ et des obligations pour une valeur $O$, en EUR. La part des actions vaut $\dfrac{A}{A + O}$. La règle de gestion vise une part de $60\,\%$, avec une bande de tolérance de 5 points : tant que la part des actions reste entre $55\,\%$ et $65\,\%$, bornes comprises, on ne fait rien. Sinon, on transfère de l'argent entre les deux poches pour ramener la part des actions exactement à $60\,\%$, sans changer la valeur totale du portefeuille.'''
+solution = '''Voir le corrigé de chaque partie.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Les actions valent $<<a>>$ EUR et les obligations $<<o>>$ EUR. Quel montant faut-il transférer vers les actions, en EUR ? Donne un nombre positif s'il faut acheter des actions, négatif s'il faut en vendre, et $0$ s'il n'y a rien à faire.'''
+reponse = '<<r>>'
+verif = { calcul = '0.6 * (<<a>> + <<o>>) - <<a>>' }
+solution = '''Total : $<<a>> + <<o>> = <<t>>$ EUR. Part des actions : $\dfrac{<<a>>}{<<t>>} = <<w>>$, soit $<<x>>\,\%$, en dehors de la bande de $55\,\%$ à $65\,\%$ : il faut rééquilibrer. Valeur cible des actions : $0{,}6 \times <<t>> = <<c>>$ EUR. Transfert vers les actions : $<<c>> - <<a>> = <<r>>$ EUR.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<z>>'
+erreur = 'signe:sens_du_transfert'
+retour = '''Compare la valeur des actions à leur valeur cible : quel écart trouves-tu, et dans quel sens faut-il donc transférer ?'''
+
+[[question.variante.partie.piege]]
+reponse = '0'
+erreur = 'inegalite:bande_mal_lue'
+retour = '''Calcule la part des actions. Est-elle vraiment comprise entre $55\,\%$ et $65\,\%$ ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'code'
+points = 10
+competences = ['INFO-101:environnement', 'INFO-101:conditions', 'INFO-101:expressions', 'INFO-101:iteration_intro']
+enonce = '''Lab d'examen `INFO-101.X.L02` : écris la fonction `transfert(actions, obligations, cible, bande)`, qui applique cette règle pour une cible et une bande quelconques et arrondit le montant au centime. L'énoncé complet du lab est affiché juste en dessous, sur la copie. Cette partie est réussie si `python -m academy lab check INFO-101.X.L02` passe tous les tests avant la fin de l'épreuve.'''
+lab = 'INFO-101.X.L02'
+solution = '''Le fichier `corrige.py` d'un lab d'examen n'est pas affiché. Démarche : calculer le total et la part des actions ; si la part est entre `cible - bande` et `cible + bande`, bornes comprises, renvoyer `0.0` ; sinon renvoyer `cible * total - actions` arrondi au centime. Enfin, appeler la fonction avec les variables du fichier pour remplir `montant`.'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Les obligations valent $<<u>>$ EUR. Quelle est la plus grande valeur des actions, en EUR, pour laquelle on ne rééquilibre pas ? Arrondis à l'euro.'''
+reponse = '<<m>>'
+tolerance = '0.5'
+verif = { calcul = '0.65 * <<u>> / 0.35' }
+solution = '''On ne rééquilibre pas tant que $\dfrac{A}{A + <<u>>} \leq 0{,}65$ (la borne basse de $55\,\%$ ne limite pas une valeur des actions qui augmente). Comme $A + <<u>> > 0$, on multiplie les deux membres par ce nombre : $A \leq 0{,}65\,(A + <<u>>)$, donc $0{,}35\,A \leq 0{,}65 \times <<u>>$, et $A \leq \dfrac{0{,}65 \times <<u>>}{0{,}35} = <<m>>$ EUR. Contrôle : $\dfrac{<<m>>}{<<m>> + <<u>>} = 0{,}65$.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<f>>'
+erreur = 'methode:part_du_mauvais_total'
+retour = '''Sur quel montant se calcule la part de $65\,\%$ ? Relis la définition de la part des actions : qu'est-ce qui est au dénominateur ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<g>>'
+erreur = 'methode:cible_au_lieu_de_borne'
+retour = '''Tu as utilisé la cible de $60\,\%$. Jusqu'à quelle part des actions la règle laisse-t-elle le portefeuille tel quel ?'''
+
+[[question.variante.jeu]]
+valeurs = { a = '68000', o = '32000', t = '100000', w = '0.68', x = '68', c = '60000', r = '-8000', z = '8000', u = '35000', m = '65000', f = '22750', g = '52500' }
+
+[[question.variante.jeu]]
+valeurs = { a = '36000', o = '54000', t = '90000', w = '0.4', x = '40', c = '54000', r = '18000', z = '-18000', u = '42000', m = '78000', f = '27300', g = '63000' }
+
+[[question.variante]]
+v = 'c'
+enonce = '''**Aller-retour avec frais de courtage (exemple fictif).** Un courtier facture, pour chaque ordre d'achat ou de vente, des frais de $0{,}2\,\%$ du montant de l'ordre, avec un minimum de 2 EUR par ordre. Le montant d'un ordre vaut la quantité multipliée par le prix. Le résultat net d'un aller-retour (achat, puis revente des mêmes actions) vaut le gain brut, quantité multipliée par la différence entre le prix de vente et le prix d'achat, moins les frais des deux ordres.'''
+solution = '''Voir le corrigé de chaque partie.'''
+
+[[question.variante.partie]]
+id = 'a'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Tu achètes $<<q>>$ actions à $<<p>>$ EUR et tu les revends à $<<v>>$ EUR. Quel est ton résultat net, en EUR ?'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { calcul = '<<q>> * (<<v>> - <<p>>) - 0.002 * <<q>> * <<p>> - 0.002 * <<q>> * <<v>>' }
+solution = '''Achat : montant $<<q>> \times <<p>> = <<ma>>$ EUR ; $0{,}2\,\%$ de ce montant donne $<<fa>>$ EUR, plus que le minimum de 2 EUR, donc les frais d'achat valent $<<fa>>$ EUR. Vente : montant $<<q>> \times <<v>> = <<mv>>$ EUR ; frais $<<fv>>$ EUR, eux aussi au-dessus du minimum. Gain brut : $<<q>> \times (<<v>> - <<p>>) = <<g>>$ EUR. Résultat net : $<<g>> - <<fa>> - <<fv>> = <<r>>$ EUR.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<g>>'
+erreur = 'methode:frais_oublies'
+retour = '''Le gain brut tient-il compte des frais payés au courtier ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<h>>'
+erreur = 'methode:un_seul_ordre'
+retour = '''Combien d'ordres l'aller-retour comporte-t-il, et chacun paie-t-il des frais ?'''
+
+[[question.variante.partie]]
+id = 'b'
+type = 'code'
+points = 10
+competences = ['INFO-101:environnement', 'INFO-101:conditions', 'INFO-101:expressions', 'INFO-101:iteration_intro']
+enonce = '''Lab d'examen `INFO-101.X.L03` : écris les fonctions `frais(montant)` et `resultat_net(quantite, prix_achat, prix_vente)`, qui appliquent ces règles et arrondissent au centime ; `resultat_net` appelle `frais`. L'énoncé complet du lab est affiché juste en dessous, sur la copie. Cette partie est réussie si `python -m academy lab check INFO-101.X.L03` passe tous les tests avant la fin de l'épreuve.'''
+lab = 'INFO-101.X.L03'
+solution = '''Le fichier `corrige.py` d'un lab d'examen n'est pas affiché. Démarche : `frais` calcule $0{,}2\,\%$ du montant et renvoie 2 si ce nombre est inférieur à 2, sinon le nombre arrondi au centime ; `resultat_net` calcule le gain brut, retire `frais` du montant de l'achat et `frais` du montant de la vente, et arrondit au centime. Enfin, appeler les fonctions avec les variables du fichier.'''
+
+[[question.variante.partie]]
+id = 'c'
+type = 'nombre'
+points = 5
+competences = ['INFO-101:conditions', 'INFO-101:expressions']
+enonce = '''Tu achètes $<<n>>$ actions à $<<c>>$ EUR. À partir de quel prix de vente ton résultat net est-il positif ou nul ? Donne ce prix seuil en EUR, arrondi au centime. Vérifie d'abord quels frais s'appliquent à chacun des deux ordres.'''
+reponse = '<<s>>'
+tolerance = '0.005'
+verif = { calcul = '<<c>> + 4 / <<n>>' }
+solution = '''Achat : montant $<<n>> \times <<c>> = <<a>>$ EUR ; $0{,}2\,\%$ de ce montant vaut $<<z>>$ EUR, moins que 2 EUR : les frais d'achat valent 2 EUR. Pour un prix de vente proche de $<<c>>$ EUR, la vente rapporte aussi environ $<<a>>$ EUR, et ses frais valent aussi 2 EUR. Le résultat net s'écrit alors $<<n>>\,(v - <<c>>) - 2 - 2$, où $v$ est le prix de vente ; il est positif ou nul quand $<<n>>\,(v - <<c>>) \geq 4$, soit $v \geq <<c>> + \dfrac{4}{<<n>>} = <<s>>$ EUR. Contrôle : à ce prix, la vente rapporte $<<n>> \times <<s>> = <<y>>$ EUR, dont $0{,}2\,\%$ reste inférieur à 2 EUR ; le minimum s'applique bien.'''
+
+[[question.variante.partie.piege]]
+reponse = '<<t>>'
+erreur = 'methode:un_seul_ordre'
+retour = '''Combien d'ordres l'aller-retour comporte-t-il, et quels frais paie chacun ?'''
+
+[[question.variante.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:minimum_ignore'
+retour = '''$0{,}2\,\%$ de ces montants dépasse-t-il 2 EUR ? Quels frais s'appliquent donc vraiment à chaque ordre ?'''
+
+[[question.variante.jeu]]
+valeurs = { q = '100', p = '20', v = '22', ma = '2000', fa = '4', mv = '2200', fv = '4.4', g = '200', r = '191.6', h = '196', n = '20', c = '30', a = '600', z = '1.2', s = '30.2', y = '604', t = '30.1', w = '30.12' }
+
+[[question.variante.jeu]]
+valeurs = { q = '50', p = '40', v = '43', ma = '2000', fa = '4', mv = '2150', fv = '4.3', g = '150', r = '141.7', h = '146', n = '25', c = '16', a = '400', z = '0.8', s = '16.16', y = '404', t = '16.08', w = '16.06' }

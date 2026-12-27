@@ -1,0 +1,1681 @@
+# Parcours en cartes de PHYS-102.C5 (docs/quant_academy/V2.md §3.3) : notions et questions K.
+# Les questions K ont l'usage « carte » : jamais dans le quiz, l'examen ni le diagnostic.
+# Sources (constantes_physiques.csv, date 2026-12-22 sauf mention) : pesanteur terrestre 9,81 m/s² arrondie
+# (nist-guide-si, 2026-12-16), Mars 3,73 m/s² (nasa-fiche-mars, 2026-12-18), Lune 1,62 m/s² (nasa-fiche-lune) ; tour de
+# Brême, 110 m et 4,74 s (esa-tour-breme), catapulte, 168 km/h et 9,3 s (zarm-catapulte) ; marteau et plume d'Apollo 15,
+# environ 1,6 m (nasa-apollo15-marteau-plume) ; Felix Baumgartner, 36 402,6 m et 1 357,6 km/h (fai-stratos-2013) ;
+# parachutiste à plat ventre, environ 200 km/h (fai-parachutisme) ; vol parabolique, 22 s (cnes-vols-paraboliques).
+# Faits recalculés (faits.toml) : breme_duree_chute_s 4,74 ; breme_vitesse_arrivee_km_h 167 ; apollo15_duree_chute_s 1,41.
+# Les autres objets sont fictifs. Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[notion]]
+id = 'PHYS-102.C5:acceleration-g'
+titre = '''Utiliser la même accélération g pour tous les objets, selon l'astre'''
+competence = 'PHYS-102:chute_libre'
+questions = ['P1', 'E04', 'Q01', 'Q02']
+
+[[notion]]
+id = 'PHYS-102.C5:duree-chute'
+titre = '''Calculer une durée ou une hauteur de chute'''
+competence = 'PHYS-102:chute_libre'
+questions = ['P2', 'E01', 'Q03', 'Q04', 'Q05']
+
+[[notion]]
+id = 'PHYS-102.C5:vitesse-arrivee'
+titre = '''Calculer la vitesse d'arrivée d'une chute'''
+competence = 'PHYS-102:chute_libre'
+questions = ['E03', 'Q06', 'Q07']
+
+[[notion]]
+id = 'PHYS-102.C5:lancer-vertical'
+titre = '''Étudier un objet lancé vers le haut'''
+competence = 'PHYS-102:chute_libre'
+questions = ['P3', 'E06', 'Q08', 'Q09', 'Q10']
+
+[[notion]]
+id = 'PHYS-102.C5:limites-modele'
+titre = '''Dire quand l'air fausse la formule'''
+competence = 'PHYS-102:chute_libre'
+questions = ['E08', 'Q11', 'Q12']
+
+[[notion]]
+id = 'PHYS-102.C5:pas-a-pas'
+titre = '''Faire avancer la vitesse, puis la position, avec une boucle'''
+competence = 'PHYS-102:simulation_pas_a_pas'
+questions = ['P4', 'E02', 'E05', 'Q13', 'Q14', 'Q15']
+
+[[notion]]
+id = 'PHYS-102.C5:erreur-pas'
+titre = '''Prévoir comment l'écart change avec le pas'''
+competence = 'PHYS-102:simulation_pas_a_pas'
+questions = ['P5', 'E07', 'Q16', 'Q17']
+
+# ---------------------------------------------------------------- points de contrôle de la leçon : indice, pièges, solution
+
+[[point]]
+id = 'PHYS-102.C5.P1'
+indices = ['''À chaque seconde, le caillou gagne $3{,}73$ m/s. Combien de secondes tombe-t-il ?''']
+solution = '''$v = g t = 3{,}73 \times 4 = 14{,}92 \approx 14{,}9$ m/s.'''
+
+[[point.piege]]
+reponse = '39.2'
+erreur = 'enonce:astre_oublie'
+retour = '''Tu as utilisé la pesanteur de la Terre. Sur quel astre tombe ce caillou ?'''
+
+[[point.piege]]
+reponse = '29.8'
+erreur = 'enonce:hauteur_au_lieu_de_vitesse'
+retour = '''$\dfrac{1}{2} g t^2$ donne la hauteur de chute, en mètres. Quelle formule donne la vitesse ?'''
+
+[[point.piege]]
+reponse = '59.7'
+erreur = 'puissance:carre_en_trop'
+retour = '''Tu as multiplié par $4$ deux fois. Combien de m/s le caillou gagne-t-il à chaque seconde ?'''
+
+[[point]]
+id = 'PHYS-102.C5.P2'
+indices = ['''$\dfrac{1}{2} g t^2 = 12$ : isole $t^2$, puis prends la racine carrée.''']
+solution = '''$t = \sqrt{\dfrac{2 \times 12}{9{,}81}} \approx \sqrt{2{,}446} \approx 1{,}6$ s.'''
+
+[[point.piege]]
+reponse = '1.1'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as pris la racine de $\dfrac{h}{g}$. Quel facteur vient du $\dfrac{1}{2}$ de la formule ?'''
+
+[[point.piege]]
+reponse = '2.4'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est la valeur de $t^2$. Quelle opération donne $t$ ?'''
+
+[[point.piege]]
+reponse = '1.2'
+erreur = 'racine:racine_oubliee'
+retour = '''Tu as divisé la hauteur par $g$. La hauteur de chute est-elle proportionnelle à la durée ou à son carré ?'''
+
+[[point]]
+id = 'PHYS-102.C5.P3'
+indices = ['''Monter, c'est freiner avec une décélération $g$. Quelle est la formule d'une distance de freinage ?''']
+solution = '''$\dfrac{v_0^{2}}{2g} = \dfrac{20^2}{2 \times 9{,}81} = \dfrac{400}{19{,}62} \approx 20{,}4$ m.'''
+
+[[point.piege]]
+reponse = '40.8'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand : c'est la hauteur atteinte si la balle gardait sa vitesse de départ. Quel facteur manque ?'''
+
+[[point.piege]]
+reponse = '2.0'
+erreur = 'enonce:duree_au_lieu_de_hauteur'
+retour = '''$\dfrac{20}{9{,}81}$ est la durée de la montée, en secondes. Comment passer de cette durée à une hauteur ?'''
+
+[[point]]
+id = 'PHYS-102.C5.P4'
+indices = ['''La vitesse d'abord : elle change de $-10 \times 0{,}2$. Puis la position, avec cette nouvelle vitesse.''']
+solution = '''Vitesse : $-12 - 10 \times 0{,}2 = -14$ m/s. Position : $50 + (-14) \times 0{,}2 = 50 - 2{,}8 = 47{,}2$ m.'''
+
+[[point.piege]]
+reponse = '47.6'
+erreur = 'logique:ordre_des_lignes'
+retour = '''Tu as avancé la position avec l'ancienne vitesse. Dans quel ordre la méthode travaille-t-elle ?'''
+
+[[point.piege]]
+reponse = '52.8'
+erreur = 'signe:sens_oublie'
+retour = '''Ta bille est montée. Avec une vitesse négative et un axe vers le haut, dans quel sens va-t-elle ?'''
+
+[[point.piege]]
+reponse = '36'
+erreur = 'methode:pas_oublie'
+retour = '''Tu as ajouté la nouvelle vitesse entière, comme si le pas durait une seconde. Combien dure-t-il ?'''
+
+[[point]]
+id = 'PHYS-102.C5.P5'
+indices = ['''Combien de fois plus de pas ? Le pas est alors combien de fois plus petit, et l'écart le suit.''']
+solution = '''$\dfrac{200}{40} = 5$ fois plus de pas : le pas est cinq fois plus petit, et l'écart aussi. $\dfrac{0{,}6}{5} = 0{,}12$ m.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'methode:proportion_inversee'
+retour = '''Tu as multiplié l'écart. Avec un pas plus petit, la simulation est-elle plus ou moins précise ?'''
+
+[[point.piege]]
+reponse = '0.024'
+erreur = 'puissance:carre_en_trop'
+retour = '''Tu as divisé par $5$ deux fois. L'écart est-il proportionnel au pas ou à son carré ?'''
+
+# ---------------------------------------------------------------- mission du chapitre
+
+[[question]]
+id = 'PHYS-102.C5.K01'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Dans la tour de Brême, en Allemagne, une capsule tombe de $110$ m dans un tube vidé de son air. Avec $g = 9{,}81$ m/s², combien de temps dure la chute ?'''
+solution = '''$t = \sqrt{\dfrac{2h}{g}} = \sqrt{\dfrac{2 \times 110}{9{,}81}} \approx 4{,}74$ s : la durée annoncée par la tour.'''
+
+[[question.choix]]
+texte = '''Environ $3{,}3$ s'''
+erreur = 'methode:un_demi_oublie'
+retour = '''C'est la racine de $\dfrac{110}{9{,}81}$. Quel facteur vient du $\dfrac{1}{2}$ dans la hauteur de chute ?'''
+
+[[question.choix]]
+texte = '''Environ $4{,}7$ s'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $11$ s'''
+erreur = 'racine:racine_oubliee'
+retour = '''C'est $\dfrac{110}{9{,}81}$. La hauteur de chute suit-elle la durée ou son carré ?'''
+
+[[question.choix]]
+texte = '''Environ $22$ s'''
+erreur = 'racine:racine_oubliee'
+retour = '''C'est la valeur de $t^2$. Quelle opération manque ?'''
+
+# ---------------------------------------------------------------- S1 : la même accélération pour tous
+
+[[question]]
+id = 'PHYS-102.C5.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''Le 2 août 1971, sur la Lune, où il n'y a pas d'air, David Scott lâche au même instant, de la même hauteur, un marteau de $1{,}32$ kg et une plume de faucon. Que se passe-t-il ?'''
+solution = '''Sans air, le marteau et la plume ont la même accélération : ils touchent le sol en même temps. C'est l'air de la Terre qui fait flotter les plumes, pas leur légèreté.'''
+
+[[question.choix]]
+texte = '''Ils touchent le sol en même temps.'''
+correct = true
+
+[[question.choix]]
+texte = '''Le marteau arrive nettement avant la plume.'''
+erreur = 'notion:masse_et_chute'
+retour = '''C'est ce qu'on voit sur Terre. Qu'est-ce qui retient la plume sur Terre, et qui manque sur la Lune ?'''
+
+[[question.choix]]
+texte = '''La plume reste en l'air.'''
+erreur = 'notion:pesanteur_lunaire_oubliee'
+retour = '''La Lune attire les objets, plus faiblement que la Terre. Qu'est-ce qui pourrait soutenir la plume ?'''
+
+[[question.choix]]
+texte = '''Aucun des deux ne tombe.'''
+erreur = 'notion:pesanteur_lunaire_oubliee'
+retour = '''Les astronautes marchaient sur la Lune et y retombaient après chaque saut. Que faisait donc la pesanteur ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K03'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''On lâche une clé sur la Terre, où $g = 9{,}81$ m/s², et on néglige l'air. Quelle est sa vitesse après $<<t>>$ s de chute, en m/s ? Arrondis au dixième.'''
+reponse = '<<v>>'
+tolerance = '0.05'
+unite = 'm/s'
+verif = { calcul = '9.81*<<t>>' }
+solution = '''Elle gagne $9{,}81$ m/s à chaque seconde : $v = g t = 9{,}81 \times <<t>> \approx <<v>>$ m/s.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:hauteur_au_lieu_de_vitesse'
+retour = '''$\dfrac{1}{2} g t^2$ donne la hauteur de chute, en mètres. Quelle formule donne la vitesse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:carre_en_trop'
+retour = '''Tu as multiplié deux fois par la durée. Combien de m/s la clé gagne-t-elle à chaque seconde ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:conversion_en_trop'
+retour = '''Tu as donné la vitesse en km/h. Quelle unité la question demande-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { t = '3', v = '29.4', w1 = '44.1', w2 = '88.3', w3 = '105.9' }
+
+[[question.jeu]]
+valeurs = { t = '4', v = '39.2', w1 = '78.5', w2 = '157.0', w3 = '141.3' }
+
+[[question.jeu]]
+valeurs = { t = '1.5', v = '14.7', w1 = '11.0', w2 = '22.1', w3 = '53.0' }
+
+[[question.jeu]]
+valeurs = { t = '6', v = '58.9', w1 = '176.6', w2 = '353.2', w3 = '211.9' }
+
+[[question]]
+id = 'PHYS-102.C5.K04'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Exemple fictif. Sur un astre sans air, un caillou lâché sans vitesse tombe de $18$ m en $3$ s. Que vaut la pesanteur $g$ de cet astre, en m/s² ?'''
+reponse = '4'
+unite = 'm/s²'
+verif = { calcul = '2*18/3^2' }
+indices = ['''La hauteur de chute vaut $\dfrac{1}{2} g t^2$. Remplace $t$ par $3$ et la hauteur par $18$, puis isole $g$.''']
+solution = '''$\dfrac{1}{2} \times g \times 3^2 = 18$, soit $4{,}5\,g = 18$ : $g = 4$ m/s², un peu plus que sur Mars.'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:un_demi_oublie'
+retour = '''Avec cette valeur, $g t^2$ vaut bien $18$. Mais la hauteur de chute est-elle $g t^2$ ?'''
+
+[[question.piege]]
+reponse = '12'
+erreur = 'puissance:carre_oublie'
+retour = '''Tu as multiplié $g$ par $\dfrac{1}{2} t$ seulement. Quelle puissance de $t$ apparaît dans la hauteur de chute ?'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'notion:vitesse_moyenne_et_acceleration'
+retour = '''$\dfrac{18}{3}$ est la vitesse moyenne de la chute, en m/s. Quelle formule relie la hauteur à $g$ ?'''
+
+[[question.piege]]
+reponse = '9.81'
+erreur = 'enonce:astre_oublie'
+retour = '''C'est la pesanteur de la Terre : le caillou y tomberait de plus de $40$ m en trois secondes. Et ici ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K05'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''La Terre attire une boule de $2$ kg deux fois plus fort qu'une boule de $1$ kg. Pourtant, sans air, les deux tombent ensemble. Pourquoi ?'''
+solution = '''La boule de $2$ kg est tirée deux fois plus fort, mais elle est aussi deux fois plus difficile à mettre en mouvement. Les deux effets se compensent : l'accélération est la même.'''
+
+[[question.choix]]
+texte = '''La boule de $2$ kg est aussi deux fois plus difficile à mettre en mouvement.'''
+correct = true
+
+[[question.choix]]
+texte = '''La différence existe, mais elle est trop petite pour être vue.'''
+erreur = 'notion:masse_et_chute'
+retour = '''Un facteur deux ne passerait pas inaperçu. Qu'est-ce qui est plus dur à lancer, une bille ou une boule de pétanque ?'''
+
+[[question.choix]]
+texte = '''L'air ralentit la boule la plus lourde.'''
+erreur = 'enonce:air_ajoute'
+retour = '''L'énoncé dit « sans air ». Que change la masse quand on veut mettre un objet en mouvement ?'''
+
+[[question.choix]]
+texte = '''Sans air, la Terre n'attire plus les objets.'''
+erreur = 'notion:air_et_pesanteur_confondus'
+retour = '''La Lune n'a pas d'air, et les objets y tombent. L'attraction dépend-elle de l'air ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K06'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''Un axe vertical est orienté vers le **haut**. Une pierre tombe en chute libre sur la Terre, où $g = 9{,}81$ m/s². Quelle est son accélération sur cet axe, en m/s², avec son signe ?'''
+reponse = '-9.81'
+tolerance = '0.02'
+unite = 'm/s²'
+verif = { calcul = '-9.81' }
+solution = '''La pesanteur tire vers le bas, à l'opposé de l'axe : $a = -g = -9{,}81$ m/s².'''
+
+[[question.piege]]
+reponse = '9.81'
+erreur = 'signe:sens_oublie'
+retour = '''La taille est juste. Dans quel sens la pesanteur tire-t-elle, et dans quel sens l'axe est-il orienté ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:acceleration_nulle_en_chute'
+retour = '''Avec une accélération nulle, la vitesse de la pierre ne changerait pas. Que fait-elle en tombant ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Sur un astre où $g = <<g>>$ m/s², on lâche un caillou en négligeant l'air. De quelle hauteur est-il tombé après $<<t>>$ s, en mètres ? Arrondis au dixième.'''
+reponse = '<<d>>'
+tolerance = '0.05'
+unite = 'm'
+verif = { calcul = '<<g>>*<<t>>^2/2' }
+indices = ['''La chute est un mouvement uniformément accéléré, sans vitesse de départ, avec une accélération de $g$.''']
+solution = '''$d = \dfrac{1}{2} g t^2 = \dfrac{1}{2} \times <<g>> \times <<t>>^2 = \dfrac{1}{2} \times <<g>> \times <<t2>> \approx <<d>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as calculé $g t^2$. Quel facteur manque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:vitesse_au_lieu_de_hauteur'
+retour = '''$g t$ donne la vitesse, en m/s. Quelle formule donne la hauteur de chute ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'puissance:carre_oublie'
+retour = '''Tu as multiplié par la durée une seule fois. Que dit l'exposant de $t$ ?'''
+
+[[question.jeu]]
+valeurs = { g = '1.62', t = '4', t2 = '16', d = '13.0', w1 = '25.9', w2 = '6.5', w3 = '3.2' }
+
+[[question.jeu]]
+valeurs = { g = '3.73', t = '3', t2 = '9', d = '16.8', w1 = '33.6', w2 = '11.2', w3 = '5.6' }
+
+[[question.jeu]]
+valeurs = { g = '1.62', t = '7', t2 = '49', d = '39.7', w1 = '79.4', w2 = '11.3', w3 = '5.7' }
+
+[[question.jeu]]
+valeurs = { g = '9.81', t = '0.8', t2 = '0.64', d = '3.1', w1 = '6.3', w2 = '7.8', w3 = '3.9' }
+
+[[question]]
+id = 'PHYS-102.C5.K08'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''De quoi dépend l'accélération d'un objet en chute libre ?'''
+solution = '''Seulement du lieu, c'est-à-dire de l'astre : $9{,}81$ m/s² sur la Terre, $1{,}62$ m/s² sur la Lune. La masse, la forme et la hauteur du lâcher n'y changent rien.'''
+
+[[question.choix]]
+texte = '''De l'astre où il tombe'''
+correct = true
+
+[[question.choix]]
+texte = '''De sa masse'''
+erreur = 'notion:masse_et_chute'
+retour = '''Pense au marteau et à la plume lâchés sur la Lune. Lequel a gagné ?'''
+
+[[question.choix]]
+texte = '''De la hauteur d'où on le lâche'''
+erreur = 'notion:hauteur_et_acceleration'
+retour = '''La hauteur change la durée de la chute et la vitesse d'arrivée. Change-t-elle ce que l'objet gagne à chaque seconde ?'''
+
+[[question.choix]]
+texte = '''De sa forme'''
+erreur = 'enonce:air_ajoute'
+retour = '''La forme compte quand l'air freine. Dans une chute libre, y a-t-il de l'air ?'''
+
+# ---------------------------------------------------------------- S2 : durée et vitesse
+
+[[question]]
+id = 'PHYS-102.C5.K09'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Sur la Terre, sans air, une pierre lâchée de $5$ m touche le sol au bout d'une seconde environ. Combien de temps met une pierre lâchée de $10$ m ?'''
+solution = '''La hauteur suit le carré de la durée, donc la durée suit la racine de la hauteur : elle est multipliée par $\sqrt{2} \approx 1{,}4$. La pierre va plus vite dans la seconde moitié de la chute.'''
+
+[[question.choix]]
+texte = '''Environ $1{,}4$ s'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $2$ s'''
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Ce serait vrai à vitesse constante. Dans les cinq derniers mètres, la pierre va-t-elle plus vite que dans les cinq premiers ?'''
+
+[[question.choix]]
+texte = '''Environ $1$ s, comme l'autre'''
+erreur = 'notion:meme_acceleration_meme_duree'
+retour = '''L'accélération est la même, mais le chemin est plus long. La durée peut-elle rester la même ?'''
+
+[[question.choix]]
+texte = '''Environ $4$ s'''
+erreur = 'puissance:carre_au_lieu_de_racine'
+retour = '''C'est la hauteur qui suit le carré de la durée. En quatre secondes, de combien tomberait-elle ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K10'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une pierre lâchée d'une hauteur $h$ touche le sol quand $\dfrac{1}{2} g t^2 = h$. Que vaut alors $t^2$ ?'''
+solution = '''On multiplie par $2$, puis on divise par $g$ : $t^2 = \dfrac{2h}{g}$. La racine carrée donnera la durée.'''
+
+[[question.choix]]
+texte = '''$\dfrac{2h}{g}$'''
+correct = true
+
+[[question.choix]]
+texte = '''$\dfrac{h}{2g}$'''
+erreur = 'fraction:moitie_au_lieu_du_double'
+retour = '''Pour défaire une multiplication par $\dfrac{1}{2}$, faut-il multiplier ou diviser par $2$ ?'''
+
+[[question.choix]]
+texte = '''$2 g h$'''
+erreur = 'calcul:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié par $g$. Pour isoler $t^2$, que fait-on du facteur $g$ ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K11'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''On lâche une bille dans un tube sans air. On recommence d'une hauteur $<<n>>$ fois plus grande. Par combien la durée de la chute est-elle multipliée ?'''
+reponse = '<<r>>'
+verif = { calcul = 'sqrt(<<n>>)' }
+indices = ['''La durée vaut $\sqrt{\dfrac{2h}{g}}$. Que devient cette racine quand $h$ est multipliée ?''']
+solution = '''La durée suit la racine carrée de la hauteur : elle est multipliée par $\sqrt{<<n>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Tu as supposé la durée proportionnelle à la hauteur. Quelle opération la formule applique-t-elle à $h$ ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:carre_au_lieu_de_racine'
+retour = '''Tu as élevé au carré. C'est la hauteur qui suit le carré de la durée : dans l'autre sens, quelle opération faut-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:moitie_au_lieu_de_racine'
+retour = '''Tu as pris la moitié. Une racine carrée n'est pas une moitié : quel nombre, multiplié par lui-même, donne celui de l'énoncé ?'''
+
+[[question.jeu]]
+valeurs = { n = '9', r = '3', w1 = '81', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { n = '2.25', r = '1.5', w1 = '5.0625', w2 = '1.125' }
+
+[[question.jeu]]
+valeurs = { n = '16', r = '4', w1 = '256', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '100', r = '10', w1 = '10000', w2 = '50' }
+
+[[question]]
+id = 'PHYS-102.C5.K12'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''Un caillou lâché sans vitesse tombe pendant $3{,}03$ s, sans air. Pourquoi sa vitesse d'arrivée vaut-elle $9{,}81 \times 3{,}03$, en m/s ?'''
+solution = '''Le caillou part de l'arrêt et gagne $9{,}81$ m/s à chaque seconde : après $3{,}03$ s, il a gagné $9{,}81 \times 3{,}03 \approx 29{,}7$ m/s.'''
+
+[[question.choix]]
+texte = '''Il part de l'arrêt et gagne $9{,}81$ m/s à chaque seconde.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il tombe de $9{,}81$ m à chaque seconde.'''
+erreur = 'notion:vitesse_et_acceleration_confondues'
+retour = '''S'il tombait d'autant de mètres à chaque seconde, sa vitesse serait constante. Que mesure $g$ ?'''
+
+[[question.choix]]
+texte = '''Sa vitesse est la hauteur divisée par la durée.'''
+erreur = 'notion:vitesse_moyenne_et_finale'
+retour = '''Ce quotient donne la vitesse moyenne. La vitesse d'arrivée est-elle plus grande ou plus petite que la moyenne ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K13'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Exemple fictif. Un boulon se détache d'une grue, à $35$ m du sol. On néglige l'air et on prend $g = 9{,}81$ m/s².'''
+solution = '''Durée : $\sqrt{\dfrac{2 \times 35}{9{,}81}} \approx 2{,}67$ s. Vitesse : $9{,}81 \times 2{,}67 \approx 26$ m/s, plus de $90$ km/h : voilà pourquoi on porte un casque sur un chantier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de temps tombe-t-il, en secondes ? Arrondis au dixième.'''
+reponse = '2.7'
+tolerance = '0.05'
+unite = 's'
+verif = { calcul = 'sqrt(2*35/9.81)' }
+solution = '''$\sqrt{\dfrac{70}{9{,}81}} \approx \sqrt{7{,}136} \approx 2{,}7$ s.'''
+
+[[question.partie.piege]]
+reponse = '7.1'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est la valeur de $t^2$. Quelle opération donne $t$ ?'''
+
+[[question.partie.piege]]
+reponse = '1.9'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as pris la racine de $\dfrac{35}{9{,}81}$. Quel facteur manque sous la racine ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quelle vitesse touche-t-il le sol, en m/s ? Arrondis à l'unité.'''
+reponse = '26'
+tolerance = '0.5'
+unite = 'm/s'
+verif = { calcul = 'sqrt(2*9.81*35)' }
+solution = '''$v = g t \approx 9{,}81 \times 2{,}67 \approx 26$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'notion:vitesse_moyenne_et_finale'
+retour = '''Tu as divisé la hauteur par la durée : c'est la vitesse moyenne. Le boulon part de l'arrêt : que vaut sa vitesse à la fin ?'''
+
+[[question.partie.piege]]
+reponse = '94'
+erreur = 'unite:conversion_en_trop'
+retour = '''Tu as donné la vitesse en km/h. Quelle unité la question demande-t-elle ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K14'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une tuile glisse d'un toit et tombe de $20$ m, sans vitesse de départ. Un ami calcule $\sqrt{2 \times 9{,}81 \times 20} \approx 19{,}8$ et conclut : « $19{,}8$ km/h, la vitesse d'un vélo. » Quelle est la vraie vitesse d'arrivée, en km/h ? Arrondis à l'unité.'''
+reponse = '71'
+tolerance = '0.5'
+unite = 'km/h'
+verif = { calcul = 'sqrt(2*9.81*20)*3.6' }
+indices = ['''Avec $g$ en m/s² et une hauteur en m, dans quelle unité la formule donne-t-elle la vitesse ?''']
+solution = '''La formule donne $19{,}8$ m/s, soit $19{,}8 \times 3{,}6 \approx 71$ km/h : la vitesse d'une voiture sur une petite route, pas celle d'un vélo.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as repris le nombre de ton ami, arrondi. Dans quelle unité est-il ?'''
+
+[[question.piege]]
+reponse = '19.8'
+erreur = 'unite:conversion_oubliee'
+retour = '''C'est le nombre de ton ami. Dans quelle unité est-il ?'''
+
+[[question.piege]]
+reponse = '5.5'
+erreur = 'unite:conversion_inversee'
+retour = '''Tu as divisé par $3{,}6$. Le nombre de km/h est-il plus grand ou plus petit que le nombre de m/s ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une pierre tombe de $<<h>>$ m, sans vitesse de départ. On néglige l'air et on prend $g = 9{,}81$ m/s². Combien de temps dure la chute, en secondes ? Arrondis au dixième.'''
+reponse = '<<t>>'
+tolerance = '0.05'
+unite = 's'
+verif = { calcul = 'sqrt(2*<<h>>/9.81)' }
+indices = ['''Pars de $\dfrac{1}{2} g t^2 = h$ et isole $t^2$.''']
+solution = '''$t = \sqrt{\dfrac{2 \times <<h>>}{9{,}81}} \approx \sqrt{<<t2>>} \approx <<t>>$ s.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as pris la racine de $\dfrac{h}{g}$. Quel facteur vient du $\dfrac{1}{2}$ de la formule ?'''
+
+[[question.piege]]
+reponse = '<<t2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est la valeur de $t^2$. Quelle opération donne $t$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''Tu as divisé la hauteur par $g$. La hauteur de chute suit-elle la durée ou son carré ?'''
+
+[[question.jeu]]
+valeurs = { h = '8', t = '1.3', t2 = '1.63', w1 = '0.90', w2 = '0.82' }
+
+[[question.jeu]]
+valeurs = { h = '50', t = '3.2', t2 = '10.19', w1 = '2.26', w2 = '5.10' }
+
+[[question.jeu]]
+valeurs = { h = '60', t = '3.5', t2 = '12.23', w1 = '2.47', w2 = '6.12' }
+
+[[question.jeu]]
+valeurs = { h = '80', t = '4.0', t2 = '16.31', w1 = '2.86', w2 = '8.15' }
+
+[[question]]
+id = 'PHYS-102.C5.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une bille d'acier tombe de $<<h>>$ m dans un tube sans air, avec $g = 9{,}81$ m/s². À quelle vitesse arrive-t-elle, en m/s ? Arrondis à l'unité.'''
+reponse = '<<v>>'
+tolerance = '0.5'
+unite = 'm/s'
+verif = { calcul = 'sqrt(2*9.81*<<h>>)' }
+indices = ['''Deux chemins : la durée puis $g t$, ou directement $\sqrt{2 g h}$.''']
+solution = '''$v = \sqrt{2 g h} = \sqrt{2 \times 9{,}81 \times <<h>>} = \sqrt{<<v2>>} \approx <<v>>$ m/s.'''
+
+[[question.piege]]
+reponse = '<<v2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est la valeur de $v^2$. Quelle opération donne $v$ ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as pris la racine de $g h$. Quel facteur manque sous la racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:vitesse_moyenne_et_finale'
+retour = '''C'est la vitesse moyenne de la chute. La bille part de l'arrêt : que vaut sa vitesse à la fin ?'''
+
+[[question.jeu]]
+valeurs = { h = '40', v = '28', v2 = '784.8', w1 = '19.8', w2 = '14.0' }
+
+[[question.jeu]]
+valeurs = { h = '50', v = '31', v2 = '981.0', w1 = '22.1', w2 = '15.7' }
+
+[[question.jeu]]
+valeurs = { h = '60', v = '34', v2 = '1177.2', w1 = '24.3', w2 = '17.2' }
+
+[[question.jeu]]
+valeurs = { h = '90', v = '42', v2 = '1765.8', w1 = '29.7', w2 = '21.0' }
+
+[[question]]
+id = 'PHYS-102.C5.K17'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Le marteau d'Apollo 15 tombe d'environ $1{,}6$ m sur la Lune, où $g = 1{,}62$ m/s². Combien de fois plus longtemps tombe-t-il que de la même hauteur sur la Terre, sans air, où $g = 9{,}81$ m/s² ? Arrondis au dixième.'''
+reponse = '2.5'
+tolerance = '0.05'
+unite = 'fois'
+verif = { calcul = 'sqrt(9.81/1.62)' }
+indices = ['''Calcule les deux durées, puis divise. Ou simplifie d'abord : que reste-t-il de la hauteur dans le quotient ?''']
+solution = '''Lune : $\sqrt{\dfrac{3{,}2}{1{,}62}} \approx 1{,}41$ s. Terre : $\sqrt{\dfrac{3{,}2}{9{,}81}} \approx 0{,}57$ s. Rapport : $\sqrt{\dfrac{9{,}81}{1{,}62}} \approx 2{,}5$. La hauteur se simplifie.'''
+
+[[question.piege]]
+reponse = '6.1'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le rapport des pesanteurs. La durée suit-elle la pesanteur ou sa racine ?'''
+
+[[question.piege]]
+reponse = '0.4'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé la durée sur la Terre par celle sur la Lune. Sur quel astre la chute est-elle la plus longue ?'''
+
+[[question.piege]]
+reponse = '1.4'
+erreur = 'enonce:duree_au_lieu_du_rapport'
+retour = '''C'est la durée de la chute sur la Lune, en secondes. À quoi faut-il la comparer ?'''
+
+# ---------------------------------------------------------------- S3 : lancer vers le haut
+
+[[question]]
+id = 'PHYS-102.C5.K18'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Tu lances une balle vers le haut. À l'instant exact où elle est au sommet, que valent sa vitesse et son accélération, sans air, sur un axe orienté vers le haut ?'''
+solution = '''La vitesse est nulle : la balle ne monte plus et ne descend pas encore. L'accélération vaut toujours $-g$ : c'est elle qui fait redescendre la balle.'''
+
+[[question.choix]]
+texte = '''Vitesse nulle, accélération $-g$'''
+correct = true
+
+[[question.choix]]
+texte = '''Vitesse nulle, accélération nulle'''
+erreur = 'notion:acceleration_nulle_au_sommet'
+retour = '''Si l'accélération était nulle, la vitesse ne changerait plus. Où serait la balle une seconde plus tard ?'''
+
+[[question.choix]]
+texte = '''Vitesse $-g$, accélération nulle'''
+erreur = 'notion:vitesse_et_acceleration_confondues'
+retour = '''$g$ s'exprime en m/s². Est-ce l'unité d'une vitesse ?'''
+
+[[question.choix]]
+texte = '''Vitesse nulle, accélération $+g$'''
+erreur = 'signe:sens_oublie'
+retour = '''Avec une accélération vers le haut, la balle repartirait vers le haut. Dans quel sens la pesanteur tire-t-elle ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K19'
+type = 'expression'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une balle quitte la main à $2$ m du sol, vers le haut, à $12$ m/s. L'axe $y$ part du sol vers le haut, et on arrondit $g$ à $10$ m/s². Écris sa hauteur $y(t)$ en mètres, le plus simplement possible, avec $t$ en secondes. Tape seulement l'expression, avec la lettre `t` ; un carré s'écrit `t^2`.'''
+reponse = '2 + 12*t - 5*t^2'
+variables = ['t']
+forme = 'reduite'
+verif = { calcul = '2 + 12*t - 10*t^2/2' }
+solution = '''$y(t) = y_0 + v_0 t - \dfrac{1}{2} g t^2 = 2 + 12t - 5t^2$.'''
+
+[[question.piege]]
+reponse = '2 + 12*t - 10*t^2'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as écrit $g t^2$. Quel facteur accompagne $g$ dans la formule ?'''
+
+[[question.piege]]
+reponse = '2 + 12*t + 5*t^2'
+erreur = 'signe:sens_oublie'
+retour = '''Avec ce signe, la balle monterait de plus en plus vite. Dans quel sens la pesanteur tire-t-elle, par rapport à l'axe ?'''
+
+[[question.piege]]
+reponse = '12*t - 5*t^2'
+erreur = 'enonce:position_de_depart_oubliee'
+retour = '''À $t = 0$, ton expression donne $0$ m. À quelle hauteur est la main ?'''
+
+[[question.piege]]
+reponse = '12 - 10*t'
+erreur = 'enonce:vitesse_au_lieu_de_position'
+retour = '''C'est la vitesse à l'instant $t$. Quelle formule donne la hauteur ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K20'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Sur la Lune, où $g = 1{,}62$ m/s² et où il n'y a pas d'air, tu lances une balle vers le haut. À quelle vitesse, en m/s, faut-il la lancer pour qu'elle atteigne son sommet au bout de $5$ s ?'''
+reponse = '8.1'
+tolerance = '0.05'
+unite = 'm/s'
+verif = { calcul = '1.62*5' }
+indices = ['''La balle perd $1{,}62$ m/s à chaque seconde. Au sommet, elle a tout perdu.''']
+solution = '''Au sommet, $v_0 - 1{,}62 \times 5 = 0$, donc $v_0 = 8{,}1$ m/s, environ $29$ km/h. La balle monte à $\dfrac{8{,}1^2}{2 \times 1{,}62} \approx 20$ m.'''
+
+[[question.piege]]
+reponse = '3.1'
+erreur = 'calcul:quotient_au_lieu_de_produit'
+retour = '''Tu as divisé la durée par la pesanteur. Si la balle perd $1{,}62$ m/s par seconde, combien perd-elle en $5$ s ?'''
+
+[[question.piege]]
+reponse = '49.05'
+erreur = 'enonce:astre_oublie'
+retour = '''Tu as utilisé la pesanteur de la Terre. Sur quel astre es-tu ?'''
+
+[[question.piege]]
+reponse = '20.25'
+erreur = 'enonce:hauteur_au_lieu_de_vitesse'
+retour = '''C'est une hauteur en mètres : celle du sommet. La question demande la vitesse de départ.'''
+
+[[question.piege]]
+reponse = '4.05'
+erreur = 'notion:vitesse_moyenne_et_finale'
+retour = '''C'est la vitesse moyenne de la montée. Que vaut la vitesse au tout début ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K21'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une balle est lancée vers le haut à la vitesse $v_0$, sans air. Pourquoi la hauteur de son sommet se calcule-t-elle comme une distance de freinage, $\dfrac{v_0^{2}}{2g}$ ?'''
+solution = '''Pendant la montée, la vitesse perd $g$ à chaque seconde jusqu'à s'annuler : c'est exactement un freinage, avec une décélération de $g$.'''
+
+[[question.choix]]
+texte = '''Pendant la montée, elle perd $g$ m/s par seconde jusqu'à zéro.'''
+correct = true
+
+[[question.choix]]
+texte = '''L'air la freine pendant la montée.'''
+erreur = 'enonce:air_ajoute'
+retour = '''L'énoncé dit « sans air ». Qu'est-ce qui fait baisser la vitesse d'une balle qui monte ?'''
+
+[[question.choix]]
+texte = '''Elle monte à vitesse constante, puis s'arrête d'un coup.'''
+erreur = 'notion:montee_uniforme'
+retour = '''Si sa vitesse était constante, elle ne s'arrêterait pas. Que vaut l'accélération pendant la montée ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K22'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Au pied de la tour de Brême, une catapulte lance une capsule vers le haut à $168$ km/h, dans le vide. Elle monte, puis retombe à la hauteur du lancer. On prend $g = 9{,}81$ m/s².'''
+solution = '''$\dfrac{168}{3{,}6} \approx 46{,}7$ m/s. Montée : $\dfrac{46{,}7}{9{,}81} \approx 4{,}8$ s. Montée et descente : environ $9{,}5$ s. Hauteur : $\dfrac{46{,}67^2}{19{,}62} \approx 111$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de temps monte-t-elle, en secondes ? Arrondis au dixième.'''
+reponse = '4.8'
+tolerance = '0.05'
+unite = 's'
+verif = { calcul = '168/3.6/9.81' }
+solution = '''Elle perd $9{,}81$ m/s par seconde : $\dfrac{46{,}67}{9{,}81} \approx 4{,}8$ s.'''
+
+[[question.partie.piege]]
+reponse = '17.1'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as divisé des km/h par des m/s². Quelle est la vitesse de lancement en m/s ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de temps dure le vol entier, montée et descente, en secondes ? Une réponse à $0{,}1$ s près est acceptée.'''
+reponse = '9.5'
+tolerance = '0.1'
+unite = 's'
+verif = { calcul = '2*168/3.6/9.81' }
+solution = '''La descente dure autant que la montée : $2 \times 4{,}757 \approx 9{,}5$ s, deux fois plus qu'en lâchant la capsule d'en haut.'''
+
+[[question.partie.piege]]
+reponse = '4.8'
+erreur = 'methode:descente_oubliee'
+retour = '''C'est la durée de la montée. Que fait la capsule après le sommet ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À quelle hauteur monte-t-elle, en mètres ? Arrondis à l'unité.'''
+reponse = '111'
+tolerance = '0.5'
+unite = 'm'
+verif = { calcul = '(168/3.6)^2/(2*9.81)' }
+solution = '''$\dfrac{v_0^{2}}{2g} = \dfrac{46{,}67^2}{2 \times 9{,}81} \approx 111$ m.'''
+
+[[question.partie.piege]]
+reponse = '222'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quelle est la forme de la surface sous la vitesse pendant la montée ?'''
+
+[[question.partie.piege]]
+reponse = '1439'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as élevé $168$ au carré : ce sont des km/h. Quelle vitesse la formule attend-elle ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K23'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Sur un axe orienté vers le haut, une balle quitte la main à $18$ m/s, vers le haut. On néglige l'air. Quelle est sa vitesse, avec son signe, quand elle repasse à la hauteur de la main, en m/s ?'''
+reponse = '-18'
+unite = 'm/s'
+verif = { calcul = '-18' }
+indices = ['''La descente dure autant que la montée, avec la même accélération. Combien de m/s la balle regagne-t-elle, et dans quel sens ?''']
+solution = '''Pendant la montée, elle perd $18$ m/s ; pendant la descente, elle en perd encore $18$. Elle repasse à $-18$ m/s : aussi vite qu'au départ, vers le bas.'''
+
+[[question.piege]]
+reponse = '18'
+erreur = 'signe:sens_oublie'
+retour = '''La taille est juste. Dans quel sens va la balle quand elle repasse, et dans quel sens l'axe est-il orienté ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:sommet_et_retour_confondus'
+retour = '''La vitesse est nulle au sommet. Que se passe-t-il ensuite, pendant la descente ?'''
+
+[[question.piege]]
+reponse = '-36'
+erreur = 'notion:variation_au_lieu_de_vitesse'
+retour = '''C'est la variation de vitesse entre le départ et le retour. D'où la vitesse est-elle partie ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K24'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Sur un astre où $g = <<g>>$ m/s², on lance une balle vers le haut à $<<v0>>$ m/s, sans air. De combien de mètres monte-t-elle au-dessus du départ ? Arrondis au dixième.'''
+reponse = '<<h>>'
+tolerance = '0.05'
+unite = 'm'
+verif = { calcul = '<<v0>>^2/(2*<<g>>)' }
+indices = ['''La montée est un freinage de décélération $g$.''']
+solution = '''$\dfrac{v_0^{2}}{2g} = \dfrac{<<v0>>^2}{2 \times <<g>>} = \dfrac{<<v2>>}{<<g2>>} \approx <<h>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quel facteur accompagne $g$ dans la formule ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:duree_au_lieu_de_hauteur'
+retour = '''$\dfrac{v_0}{g}$ est la durée de la montée, en secondes. Comment en tirer une hauteur ?'''
+
+[[question.jeu]]
+valeurs = { v0 = '10', g = '9.81', v2 = '100', g2 = '19.62', h = '5.1', w1 = '10.2', w2 = '1.0' }
+
+[[question.jeu]]
+valeurs = { v0 = '9', g = '1.62', v2 = '81', g2 = '3.24', h = '25.0', w1 = '50.0', w2 = '5.6' }
+
+[[question.jeu]]
+valeurs = { v0 = '12', g = '3.73', v2 = '144', g2 = '7.46', h = '19.3', w1 = '38.6', w2 = '3.2' }
+
+[[question.jeu]]
+valeurs = { v0 = '18', g = '9.81', v2 = '324', g2 = '19.62', h = '16.5', w1 = '33.0', w2 = '1.8' }
+
+[[question]]
+id = 'PHYS-102.C5.K25'
+type = 'nombre'
+niveau = 3
+competences = ['PHYS-102:chute_libre']
+enonce = '''Pendant un vol parabolique, l'avion et ses passagers sont en chute libre ensemble pendant $22$ s : ils montent pendant $11$ s, puis redescendent pendant $11$ s. Avec $g = 9{,}81$ m/s², de combien de mètres montent-ils ? Arrondis à la dizaine.'''
+reponse = '590'
+tolerance = '5'
+unite = 'm'
+verif = { calcul = '9.81*11^2/2' }
+indices = ['''La descente depuis le sommet est une chute sans vitesse de départ. Combien de temps dure-t-elle ?''']
+solution = '''Montée et descente ont la même hauteur. Depuis le sommet, en $11$ s : $\dfrac{1}{2} \times 9{,}81 \times 11^2 \approx 594$ m, soit $590$ m à la dizaine.'''
+
+[[question.piege]]
+reponse = '2370'
+erreur = 'enonce:duree_totale'
+retour = '''Tu as utilisé $22$ s. Combien de temps dure la descente seule, depuis le sommet ?'''
+
+[[question.piege]]
+reponse = '1190'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quel facteur accompagne $g t^2$ ?'''
+
+[[question.piege]]
+reponse = '108'
+erreur = 'enonce:vitesse_au_lieu_de_hauteur'
+retour = '''$9{,}81 \times 11$ est une vitesse, en m/s. Quelle formule donne une hauteur ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K26'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''Une balle lancée vers le haut atteint son sommet au bout de $<<t>>$ s, sans air. Combien de secondes s'écoulent entre le lancer et son retour à la hauteur du lancer ?'''
+reponse = '<<r>>'
+unite = 's'
+verif = { calcul = '2*<<t>>' }
+solution = '''La descente dure autant que la montée : $2 \times <<t>> = <<r>>$ s.'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'methode:descente_oubliee'
+retour = '''C'est la durée de la montée. Que fait la balle ensuite ?'''
+
+[[question.jeu]]
+valeurs = { t = '1.4', r = '2.8' }
+
+[[question.jeu]]
+valeurs = { t = '3', r = '6' }
+
+[[question.jeu]]
+valeurs = { t = '2.5', r = '5' }
+
+# ---------------------------------------------------------------- S4 : l'air
+
+[[question]]
+id = 'PHYS-102.C5.K27'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Le 14 octobre 2012, Felix Baumgartner saute d'un ballon et tombe de $36\,402{,}6$ m avant d'ouvrir son parachute. Sans air, la formule donnerait environ $3\,040$ km/h à la fin. Quelle est sa vitesse maximale mesurée ?'''
+solution = '''Sa vitesse maximale, homologuée, est de $1\,357{,}6$ km/h : moins de la moitié de ce que dit la formule sans air. L'air rare des hautes altitudes l'a laissé accélérer longtemps, puis l'a freiné.'''
+
+[[question.choix]]
+texte = '''Environ $1\,360$ km/h'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $3\,040$ km/h'''
+erreur = 'notion:air_oublie'
+retour = '''C'est la valeur sans air. Que rencontre-t-il en descendant vers le sol ?'''
+
+[[question.choix]]
+texte = '''Environ $3\,500$ km/h'''
+erreur = 'notion:air_oublie'
+retour = '''Rien ne peut le faire tomber plus vite que sans air. L'air aide-t-il ou freine-t-il une chute ?'''
+
+[[question.choix]]
+texte = '''Environ $200$ km/h'''
+erreur = 'notion:densite_de_l_air'
+retour = '''C'est la vitesse d'un parachutiste près du sol. Là où il saute, à près de $39$ km d'altitude, y a-t-il autant d'air pour le freiner ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K28'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:chute_libre']
+enonce = '''Un parachutiste a atteint sa vitesse limite : il tombe à vitesse constante. Que vaut son accélération, en m/s² ?'''
+reponse = '0'
+unite = 'm/s²'
+verif = { calcul = '0' }
+solution = '''Sa vitesse ne change plus, donc son accélération est nulle : le freinage de l'air compense exactement la pesanteur.'''
+
+[[question.piege]]
+reponse = '9.81'
+erreur = 'notion:vitesse_limite_et_chute_libre'
+retour = '''C'est l'accélération sans air. Si sa vitesse gagnait $9{,}81$ m/s par seconde, serait-elle constante ?'''
+
+[[question.piege]]
+reponse = '-9.81'
+erreur = 'notion:vitesse_limite_et_chute_libre'
+retour = '''C'est l'accélération sans air. Si sa vitesse changeait de $9{,}81$ m/s par seconde, serait-elle constante ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K29'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Dans l'air, un corps humain à plat ventre finit par tomber à environ $200$ km/h. D'après la formule **sans air**, avec $g = 9{,}81$ m/s², au bout de combien de secondes un parachutiste aurait-il déjà cette vitesse ? Arrondis au dixième.'''
+reponse = '5.7'
+tolerance = '0.05'
+unite = 's'
+verif = { calcul = '200/3.6/9.81' }
+indices = ['''Il gagnerait $9{,}81$ m/s à chaque seconde. Combien de m/s font $200$ km/h ?''']
+solution = '''$\dfrac{200}{3{,}6} \approx 55{,}6$ m/s, puis $\dfrac{55{,}6}{9{,}81} \approx 5{,}7$ s. Au-delà, la formule sans air annonce des vitesses que le parachutiste n'atteindra jamais.'''
+
+[[question.piege]]
+reponse = '20.4'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as divisé des km/h par des m/s². Que vaut $200$ km/h en m/s ?'''
+
+[[question.piege]]
+reponse = '73.4'
+erreur = 'unite:conversion_inversee'
+retour = '''Tu as multiplié par $3{,}6$ au lieu de diviser. Le nombre de m/s est-il plus grand ou plus petit que le nombre de km/h ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K30'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''La formule de la chute sans air prévoit une vitesse d'arrivée, avec la valeur de $g$ du lieu. Pour chaque chute, que vaut cette prévision, comparée à la vraie vitesse ?'''
+solution = '''Un objet dense qui tombe de peu, ou un lieu sans air : la formule convient. Un objet léger et large, ou une très longue chute dans l'air : elle ne convient pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Une boule de pétanque tombe d'une table.'''
+solution = '''Dense, compacte et lente : l'air n'a presque aucun effet.'''
+
+[[question.partie.choix]]
+texte = '''Presque juste'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Bien trop grande'''
+erreur = 'notion:limites_du_modele'
+retour = '''Il y a de l'air, mais la boule est dense et n'atteint que quelques m/s. L'air la freine-t-il vraiment ?'''
+
+[[question.partie.choix]]
+texte = '''Bien trop petite'''
+erreur = 'notion:air_accelere'
+retour = '''Il faudrait que l'air pousse la boule vers le bas. Dans quel sens agit-il sur un objet qui tombe ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Un flocon de neige tombe d'un nuage, à $1\,000$ m du sol.'''
+solution = '''Le flocon est si léger et si large que l'air le freine presque aussitôt : il descend à vitesse constante.'''
+
+[[question.partie.choix]]
+texte = '''Presque juste'''
+erreur = 'notion:limites_du_modele'
+retour = '''Sans air, il arriverait à plus de $500$ km/h. Est-ce ce que tu vois en hiver ?'''
+
+[[question.partie.choix]]
+texte = '''Bien trop grande'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Bien trop petite'''
+erreur = 'notion:air_accelere'
+retour = '''Il faudrait que le flocon tombe plus vite que dans le vide. L'air l'aide-t-il ou le freine-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une feuille d'aluminium tombe sur la Lune.'''
+solution = '''Sur la Lune, il n'y a pas d'air : même une feuille tombe comme un marteau.'''
+
+[[question.partie.choix]]
+texte = '''Presque juste'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Bien trop grande'''
+erreur = 'enonce:lieu_oublie'
+retour = '''Une feuille flotte à cause de l'air. Que trouve-t-on au-dessus du sol lunaire ?'''
+
+[[question.partie.choix]]
+texte = '''Bien trop petite'''
+erreur = 'notion:masse_et_chute'
+retour = '''Qu'est-ce qui ferait tomber la feuille plus vite que les autres objets ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K31'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:chute_libre']
+enonce = '''Exemple fictif. Une goutte de pluie se forme à $2\,000$ m d'altitude. La formule sans air donne $\sqrt{2 \times 9{,}81 \times 2\,000} \approx 198$ m/s au sol, soit plus de $700$ km/h. Que faut-il en conclure ?'''
+solution = '''Le calcul est juste, mais le modèle ne convient pas : sur une aussi longue chute, l'air freine la goutte jusqu'à une vitesse limite, bien plus petite. Un résultat absurde signale souvent une hypothèse à revoir.'''
+
+[[question.choix]]
+texte = '''Le calcul est juste, mais l'hypothèse « sans air » ne convient pas ici.'''
+correct = true
+
+[[question.choix]]
+texte = '''La goutte arrive vraiment à plus de $700$ km/h.'''
+erreur = 'logique:resultat_non_critique'
+retour = '''As-tu déjà reçu la pluie sur la main ? Compare avec une vitesse que tu connais.'''
+
+[[question.choix]]
+texte = '''La formule est fausse : il faut diviser par $3{,}6$.'''
+erreur = 'unite:regle_inventee'
+retour = '''$198$ est bien en m/s, et la conversion multiplie par $3{,}6$. Quelle hypothèse la formule fait-elle ?'''
+
+[[question.choix]]
+texte = '''Une goutte est trop légère : il faut ajouter sa masse dans la formule.'''
+erreur = 'notion:masse_et_chute'
+retour = '''Sans air, la masse ne change rien. Qu'est-ce qui agit sur la goutte et manque dans la formule ?'''
+
+# ---------------------------------------------------------------- S5 : pas à pas
+
+[[question]]
+id = 'PHYS-102.C5.K32'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une balle tombe à $8$ m/s. Tu ne connais aucune formule de chute. De combien descend-elle, à peu près, pendant le prochain dixième de seconde ?'''
+solution = '''En si peu de temps, sa vitesse change à peine : elle descend d'environ $8 \times 0{,}1 = 0{,}8$ m. C'est toute l'idée de la méthode pas à pas.'''
+
+[[question.choix]]
+texte = '''Environ $0{,}8$ m'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $8$ m'''
+erreur = 'methode:pas_oublie'
+retour = '''$8$ m, ce serait en une seconde entière. Combien dure un dixième de seconde ?'''
+
+[[question.choix]]
+texte = '''Environ $80$ m'''
+erreur = 'calcul:quotient_au_lieu_de_produit'
+retour = '''Tu as divisé par $0{,}1$. Peut-elle descendre plus en un dixième de seconde qu'en une seconde ?'''
+
+[[question.choix]]
+texte = '''Impossible à dire sans formule.'''
+erreur = 'methode:vitesse_non_exploitee'
+retour = '''Tu connais sa vitesse, et un dixième de seconde ne la change presque pas. Que faut-il multiplier ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K33'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Dans une simulation pas à pas, l'axe est orienté vers le haut et l'accélération vaut $<<a>>$ m/s². Une balle a une vitesse de $<<v>>$ m/s. Le pas est de $<<dt>>$ s. Quelle est sa vitesse à la fin de ce pas, en m/s ?'''
+reponse = '<<r>>'
+unite = 'm/s'
+verif = { calcul = '(<<v>>) + (<<a>>)*<<dt>>' }
+solution = '''La vitesse change de $a \times \Delta t = <<a>> \times <<dt>> = <<dv>>$ m/s. Nouvelle vitesse : $<<r>>$ m/s.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens_oublie'
+retour = '''Tu as compté une variation positive. Quel est le signe de l'accélération sur cet axe ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:pas_oublie'
+retour = '''Tu as ajouté l'accélération entière, comme si le pas durait une seconde. Combien dure-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '-10', v = '-4', dt = '0.1', dv = '-1', r = '-5', w1 = '-3', w2 = '-14' }
+
+[[question.jeu]]
+valeurs = { a = '-3.7', v = '-8', dt = '0.5', dv = '-1.85', r = '-9.85', w1 = '-6.15', w2 = '-11.7' }
+
+[[question.jeu]]
+valeurs = { a = '-1.62', v = '6', dt = '0.5', dv = '-0.81', r = '5.19', w1 = '6.81', w2 = '4.38' }
+
+[[question.jeu]]
+valeurs = { a = '-10', v = '0', dt = '0.2', dv = '-2', r = '-2', w1 = '2', w2 = '-10' }
+
+[[question]]
+id = 'PHYS-102.C5.K34'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une simulation avance par pas de $0{,}5$ s. Pendant un pas, la vitesse passe de $-5$ à $-10$ m/s. Dans la méthode « vitesse puis position », de combien la position change-t-elle ?'''
+solution = '''La position avance avec la **nouvelle** vitesse : $-10 \times 0{,}5 = -5$ m.'''
+
+[[question.choix]]
+texte = '''De $-10 \times 0{,}5 = -5$ m'''
+correct = true
+
+[[question.choix]]
+texte = '''De $-5 \times 0{,}5 = -2{,}5$ m'''
+erreur = 'logique:ordre_des_lignes'
+retour = '''C'est l'ancienne vitesse. Quand la position avance, la vitesse a-t-elle déjà été mise à jour ?'''
+
+[[question.choix]]
+texte = '''De $-10$ m'''
+erreur = 'methode:pas_oublie'
+retour = '''Ce serait vrai si le pas durait une seconde entière. Combien dure-t-il ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K35'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une balle simulée est à $y = 12{,}5$ m, avec une vitesse de $-10$ m/s. L'axe est orienté vers le haut, $g = 10$ m/s² et le pas vaut $0{,}5$ s. On avance d'un pas, vitesse puis position.'''
+solution = '''Vitesse : $-10 - 10 \times 0{,}5 = -15$ m/s. Position : $12{,}5 + (-15) \times 0{,}5 = 12{,}5 - 7{,}5 = 5$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est sa nouvelle vitesse, en m/s, avec son signe ?'''
+reponse = '-15'
+unite = 'm/s'
+verif = { calcul = '-10 - 10*0.5' }
+solution = '''$-10 - 10 \times 0{,}5 = -15$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '-20'
+erreur = 'methode:pas_oublie'
+retour = '''Tu as retiré $10$ m/s entiers, comme si le pas durait une seconde. Combien dure-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '-5'
+erreur = 'signe:sens_oublie'
+retour = '''La balle ralentirait. En tombant, sa vitesse devient-elle plus ou moins négative ?'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'signe:sens_oublie'
+retour = '''La taille est juste. La balle descend et l'axe est orienté vers le haut : quel est le signe ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est sa nouvelle position, en mètres ?'''
+reponse = '5'
+unite = 'm'
+verif = { calcul = '12.5 + (-15)*0.5' }
+solution = '''$12{,}5 + (-15) \times 0{,}5 = 5$ m.'''
+
+[[question.partie.piege]]
+reponse = '7.5'
+erreur = 'logique:ordre_des_lignes'
+retour = '''Tu as utilisé l'ancienne vitesse. Avec laquelle la position doit-elle avancer ?'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'signe:sens_oublie'
+retour = '''Ta balle est montée. Avec une vitesse négative, dans quel sens va-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '-2.5'
+erreur = 'methode:pas_oublie'
+retour = '''Tu as retiré $15$ m entiers. Combien de temps dure un pas ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K36'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une balle est à $y = <<y>>$ m avec une vitesse de $<<v>>$ m/s, axe orienté vers le haut. On prend $g = 10$ m/s² et un pas de $<<dt>>$ s. On avance d'un pas, vitesse puis position. Quelle est sa nouvelle position, en mètres ?'''
+reponse = '<<r>>'
+unite = 'm'
+verif = { calcul = '<<y>> + ((<<v>>) - 10*<<dt>>)*<<dt>>' }
+indices = ['''Deux lignes, dans cet ordre : la vitesse change de $-10$ fois le pas, puis la position change de la nouvelle vitesse fois le pas.''']
+solution = '''La vitesse change de $-10 \times <<dt>> = <<dv>>$ m/s : elle vaut $<<v2>>$ m/s. La position change de $<<v2>> \times <<dt>> = <<dy>>$ m : la balle est à $<<r>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:ordre_des_lignes'
+retour = '''Tu as avancé la position avec l'ancienne vitesse. Dans quel ordre la méthode travaille-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens_oublie'
+retour = '''Tu as ajouté $10$ fois le pas à la vitesse. Avec un axe vers le haut, la pesanteur augmente-t-elle ou diminue-t-elle cette vitesse ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:pas_oublie'
+retour = '''Tu as ajouté la nouvelle vitesse entière à la position. Combien de temps dure un pas ?'''
+
+[[question.jeu]]
+valeurs = { y = '30', v = '-4', dt = '0.1', dv = '-1', v2 = '-5', dy = '-0.5', r = '29.5', w1 = '29.6', w2 = '29.7', w3 = '25' }
+
+[[question.jeu]]
+valeurs = { y = '10', v = '6', dt = '0.2', dv = '-2', v2 = '4', dy = '0.8', r = '10.8', w1 = '11.2', w2 = '11.6', w3 = '14' }
+
+[[question.jeu]]
+valeurs = { y = '60', v = '-20', dt = '0.5', dv = '-5', v2 = '-25', dy = '-12.5', r = '47.5', w1 = '50', w2 = '52.5', w3 = '35' }
+
+[[question.jeu]]
+valeurs = { y = '45', v = '-12', dt = '0.5', dv = '-5', v2 = '-17', dy = '-8.5', r = '36.5', w1 = '39', w2 = '41.5', w3 = '28' }
+
+[[question]]
+id = 'PHYS-102.C5.K37'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''On simule une chute de $<<T>>$ s en $<<n>>$ pas égaux. Combien de secondes dure un pas ?'''
+reponse = '<<dt>>'
+unite = 's'
+verif = { calcul = '<<T>>/<<n>>' }
+solution = '''$\Delta t = \dfrac{\text{durée}}{n} = \dfrac{<<T>>}{<<n>>} = <<dt>>$ s.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as compté le nombre de pas par seconde. Un pas peut-il durer plus longtemps que toute la chute ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié. La somme de tous les pas doit redonner la durée totale : combien dure alors un seul pas ?'''
+
+[[question.jeu]]
+valeurs = { T = '3', n = '60', dt = '0.05', w1 = '20', w2 = '180' }
+
+[[question.jeu]]
+valeurs = { T = '2', n = '500', dt = '0.004', w1 = '250', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { T = '5', n = '20', dt = '0.25', w1 = '4', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { T = '4', n = '1000', dt = '0.004', w1 = '250', w2 = '4000' }
+
+[[question]]
+id = 'PHYS-102.C5.K38'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Un programme lâche une balle de $y = 20$ m, avec un axe orienté vers le haut. À chaque tour de boucle, il fait `v = v + G * dt`, puis `y = y + v * dt`, avec `G = 9.81`. À l'écran, la balle monte. Quelle correction faut-il faire ?'''
+solution = '''Avec un axe vers le haut, l'accélération vaut $-g$ : la vitesse doit diminuer à chaque pas, `v = v - G * dt`. La seconde ligne était juste : une vitesse négative fait baisser `y`.'''
+
+[[question.choix]]
+texte = '''Remplacer la première ligne par `v = v - G * dt`'''
+correct = true
+
+[[question.choix]]
+texte = '''Remplacer la première ligne par `v = v - G`'''
+erreur = 'methode:pas_oublie'
+retour = '''Le signe est corrigé, mais la vitesse perdrait $9{,}81$ m/s à chaque pas, quelle que soit sa durée. Que manque-t-il ?'''
+
+[[question.choix]]
+texte = '''Échanger les deux lignes'''
+erreur = 'logique:ordre_des_lignes'
+retour = '''L'ordre change un peu la valeur, pas le sens du mouvement. Quel signe la vitesse prend-elle au premier tour ?'''
+
+[[question.choix]]
+texte = '''Choisir un `dt` plus petit'''
+erreur = 'notion:erreur_de_modele_et_de_pas'
+retour = '''Un pas plus petit rendrait la montée plus précise, mais la balle monterait encore. D'où vient le mauvais sens ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K39'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Exemple fictif. Une épargne de $1\,000$ € est simulée mois par mois. À chaque tour de boucle, le programme ajoute **d'abord** $1$ % d'intérêts, **puis** un versement de $100$ €. Quel est le solde après deux mois, en euros ? Donne les centimes.'''
+reponse = '1221.10'
+tolerance = '0.005'
+unite = 'EUR'
+verif = { calcul = '(1000*1.01 + 100)*1.01 + 100' }
+indices = ['''Fais le premier mois en entier, intérêts puis versement, avant de commencer le second.''']
+solution = '''Premier mois : $1\,000 \times 1{,}01 + 100 = 1\,110$ €. Second mois : $1\,110 \times 1{,}01 + 100 = 1\,221{,}10$ €.'''
+
+[[question.piege]]
+reponse = '1223.11'
+erreur = 'logique:ordre_des_lignes'
+retour = '''Tu as fait le versement avant les intérêts. Dans quel ordre ce programme travaille-t-il ?'''
+
+[[question.piege]]
+reponse = '1220'
+erreur = 'notion:interets_non_composes'
+retour = '''Tu as compté deux fois les intérêts du premier mois. Sur quelle somme le second mois calcule-t-il les siens ?'''
+
+[[question.piege]]
+reponse = '1110'
+erreur = 'enonce:un_seul_tour'
+retour = '''C'est le solde après un seul mois. Combien de tours la boucle fait-elle ?'''
+
+# ---------------------------------------------------------------- S6 : l'effet du pas
+
+[[question]]
+id = 'PHYS-102.C5.K40'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''On simule une chute pas à pas, vitesse puis position. On refait la même simulation, de même durée, avec un pas deux fois plus petit. Par combien l'écart avec la formule exacte est-il divisé ?'''
+reponse = '2'
+verif = { calcul = '2' }
+indices = ['''Essaie deux pas dont l'un est le double de l'autre, et divise le grand écart par le petit.''']
+solution = '''L'écart est divisé par $2$. Pour une chute de $1{,}2$ s : environ $2{,}35$ m avec un pas de $0{,}4$ s, $1{,}18$ m avec $0{,}2$ s et $0{,}59$ m avec $0{,}1$ s.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'puissance:carre_en_trop'
+retour = '''Diviser par quatre, ce serait suivre le carré du pas. Compare deux écarts, pour un pas et pour sa moitié.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:pas_sans_effet'
+retour = '''L'écart resterait alors le même. Compare les écarts pour $0{,}4$ s et pour $0{,}2$ s : sont-ils égaux ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'calcul:quotient_inverse'
+retour = '''L'écart est multiplié par ce nombre. La question demande par combien il est divisé.'''
+
+[[question]]
+id = 'PHYS-102.C5.K41'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une chute simulée avec $<<n1>>$ pas donne un écart de $<<e>>$ m avec la formule. On refait la simulation de la même durée avec $<<n2>>$ pas. Quel est le nouvel écart, en mètres ?'''
+reponse = '<<r>>'
+unite = 'm'
+verif = { calcul = '<<e>>*<<n1>>/<<n2>>' }
+indices = ['''Combien de fois plus de pas ? L'écart est divisé par le même nombre.''']
+solution = '''Il y a $\dfrac{<<n2>>}{<<n1>>} = <<k>>$ fois plus de pas, donc un pas $<<k>>$ fois plus petit et un écart $<<k>>$ fois plus petit : $\dfrac{<<e>>}{<<k>>} = <<r>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:carre_en_trop'
+retour = '''Tu as divisé deux fois. L'écart suit-il le pas ou son carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:proportion_inversee'
+retour = '''Tu as multiplié l'écart. Avec plus de pas, la simulation est-elle plus ou moins précise ?'''
+
+[[question.jeu]]
+valeurs = { n1 = '20', n2 = '100', e = '1.2', k = '5', r = '0.24', w1 = '0.048', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { n1 = '30', n2 = '90', e = '0.9', k = '3', r = '0.3', w1 = '0.1', w2 = '2.7' }
+
+[[question.jeu]]
+valeurs = { n1 = '10', n2 = '40', e = '2', k = '4', r = '0.5', w1 = '0.125', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { n1 = '50', n2 = '500', e = '0.4', k = '10', r = '0.04', w1 = '0.004', w2 = '4' }
+
+[[question]]
+id = 'PHYS-102.C5.K42'
+type = 'qcm'
+niveau = 3
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Une chute est simulée pas à pas, vitesse puis position. Pourquoi le programme trouve-t-il toujours une hauteur de chute un peu **trop grande** ?'''
+solution = '''Pendant chaque pas, le programme fait avancer la balle avec la vitesse de la fin du pas. Or elle va moins vite au début : il la fait donc descendre un peu trop.'''
+
+[[question.choix]]
+texte = '''Il utilise, pendant tout le pas, la vitesse atteinte à la fin du pas.'''
+correct = true
+
+[[question.choix]]
+texte = '''Python arrondit mal les nombres à virgule.'''
+erreur = 'notion:arrondi_accuse'
+retour = '''Ces arrondis portent sur la seizième décimale. L'écart, lui, se compte en centimètres : que suppose la méthode pendant un pas ?'''
+
+[[question.choix]]
+texte = '''Il oublie que l'air freine la balle.'''
+erreur = 'notion:erreur_de_modele_et_de_pas'
+retour = '''La formule exacte l'oublie aussi. D'où vient la différence entre les deux ?'''
+
+[[question.choix]]
+texte = '''La valeur de $g$ augmente pendant la chute.'''
+erreur = 'notion:acceleration_constante_oubliee'
+retour = '''Dans le programme, $g$ ne change jamais. Quelle vitesse utilise-t-il pendant un pas ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K43'
+type = 'nombre'
+niveau = 3
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Avec $<<n1>>$ pas, une simulation de chute se trompe de $<<e1>>$ mm. Combien de pas faut-il pour que l'écart descende à $<<e2>>$ mm, pour la même durée ?'''
+reponse = '<<n2>>'
+unite = 'pas'
+verif = { calcul = '<<n1>>*<<e1>>/<<e2>>' }
+indices = ['''Par combien faut-il diviser l'écart ? Il faut multiplier le nombre de pas par le même nombre.''']
+solution = '''L'écart doit être divisé par $\dfrac{<<e1>>}{<<e2>>} = <<k>>$ : il faut $<<k>>$ fois plus de pas, soit $<<n1>> \times <<k>> = <<n2>>$ pas. Plus de précision, plus de calculs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:proportion_inversee'
+retour = '''Tu as diminué le nombre de pas. Pour être plus précis, faut-il des pas plus grands ou plus petits ?'''
+
+[[question.piege]]
+reponse = '<<k>>'
+erreur = 'enonce:facteur_au_lieu_du_nombre'
+retour = '''C'est le nombre de fois où il faut augmenter la précision. Combien de pas y avait-il au départ ?'''
+
+[[question.jeu]]
+valeurs = { n1 = '100', e1 = '40', e2 = '1', k = '40', n2 = '4000', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { n1 = '60', e1 = '60', e2 = '2', k = '30', n2 = '1800', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { n1 = '180', e1 = '30', e2 = '5', k = '6', n2 = '1080', w1 = '30' }
+
+[[question]]
+id = 'PHYS-102.C5.K44'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Un programme simule la chute d'un parachutiste pendant $60$ s, sans tenir compte de l'air, avec un million de pas. Il annonce plus de $2\,000$ km/h. Que faut-il en penser ?'''
+solution = '''Un million de pas rendent l'écart avec la formule sans air minuscule. Mais c'est la formule sans air qui ne convient pas : le programme calcule très précisément la réponse à une mauvaise question.'''
+
+[[question.choix]]
+texte = '''Le calcul est précis, mais le modèle est mauvais : il oublie l'air.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il faut encore plus de pas pour s'approcher de la réalité.'''
+erreur = 'notion:erreur_de_modele_et_de_pas'
+retour = '''Avec plus de pas, le résultat se rapproche de la formule sans air. Est-ce elle qui décrit un parachutiste ?'''
+
+[[question.choix]]
+texte = '''Avec autant de pas, le résultat est forcément juste.'''
+erreur = 'notion:erreur_de_modele_et_de_pas'
+retour = '''Le nombre de pas corrige l'erreur de découpage. Corrige-t-il ce que le programme ne connaît pas ?'''
+
+[[question.choix]]
+texte = '''Les erreurs s'accumulent : il fallait moins de pas.'''
+erreur = 'methode:proportion_inversee'
+retour = '''Avec moins de pas, l'écart avec la formule grandit. Qu'est-ce qui manque dans ce programme ?'''
+
+[[question]]
+id = 'PHYS-102.C5.K45'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Pour trouver le point le plus bas de la courbe $x^2$, un programme part de $x = <<x0>>$. À chaque étape, il retire à $x$ la quantité $<<p>> \times 2x$. Que vaut $x$ après **deux** étapes ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<x0>>*(1 - 2*<<p>>)^2' }
+indices = ['''Première étape : calcule la quantité à retirer avec la valeur de départ. Seconde étape : recommence avec la nouvelle valeur de $x$.''']
+solution = '''Première étape : on retire $<<q1>>$, donc $x = <<x1>>$. Seconde étape : on retire $<<q2>>$, donc $x = <<r>>$. On s'approche de zéro, de plus en plus lentement.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:valeur_non_mise_a_jour'
+retour = '''Tu as retiré deux fois la même quantité. À la seconde étape, quelle valeur de $x$ faut-il utiliser ?'''
+
+[[question.piege]]
+reponse = '<<x1>>'
+erreur = 'enonce:un_seul_tour'
+retour = '''C'est la valeur après une seule étape. Combien l'énoncé en demande-t-il ?'''
+
+[[question.jeu]]
+valeurs = { x0 = '4', p = '0.1', q1 = '0.8', x1 = '3.2', q2 = '0.64', r = '2.56', w1 = '2.4' }
+
+[[question.jeu]]
+valeurs = { x0 = '10', p = '0.2', q1 = '4', x1 = '6', q2 = '2.4', r = '3.6', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { x0 = '5', p = '0.1', q1 = '1', x1 = '4', q2 = '0.8', r = '3.2', w1 = '3' }
+
+[[question]]
+id = 'PHYS-102.C5.K46'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-102:simulation_pas_a_pas']
+enonce = '''Un programme simule une chute sans air. Dans sa boucle, il fait `v = v - G * dt`, puis `y = y + v * dt`. On veut maintenant tenir compte du freinage de l'air. Que faut-il changer ?'''
+solution = '''L'air change l'accélération, donc seulement la ligne de la vitesse. La position avance toujours de `v * dt`, et la boucle reste la même. Aucune nouvelle formule de chute à trouver : c'est la force de la méthode.'''
+
+[[question.choix]]
+texte = '''La ligne de la vitesse, car l'air change l'accélération'''
+correct = true
+
+[[question.choix]]
+texte = '''La ligne de la position, car l'air change la hauteur'''
+erreur = 'logique:mauvaise_ligne'
+retour = '''La position avance toujours de la vitesse multipliée par le pas. Sur quoi l'air agit-il directement ?'''
+
+[[question.choix]]
+texte = '''Tout le programme, car la formule de la chute n'est plus la même'''
+erreur = 'logique:methode_et_formule_confondues'
+retour = '''Regarde la boucle : la formule de la chute y figure-t-elle ?'''
+
+[[question.choix]]
+texte = '''Rien, il suffit de prendre plus de pas'''
+erreur = 'notion:erreur_de_modele_et_de_pas'
+retour = '''Plus de pas rapprochent de la formule sans air. Le programme sait-il que l'air existe ?'''
+
+# ---------------------------------------------------------------- S7 : formule ou simulation ?
+
+[[question]]
+id = 'PHYS-102.C5.K47'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:chute_libre', 'PHYS-102:simulation_pas_a_pas']
+enonce = '''Pour chaque situation, choisis l'outil : la formule de la chute libre suffit-elle, ou faut-il simuler pas à pas ?'''
+solution = '''Si l'accélération est constante, la formule suffit. Si elle change en cours de route, à cause de l'air ou d'un moteur, on simule.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Une capsule tombe dans un tube vidé de son air.'''
+solution = '''Accélération constante, $g$ : la formule donne la réponse exacte.'''
+
+[[question.partie.choix]]
+texte = '''La formule'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La simulation'''
+erreur = 'methode:outil_trop_lourd'
+retour = '''Une simulation marcherait, avec un petit écart. L'accélération change-t-elle pendant cette chute ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'methode:outil_connu'
+retour = '''L'accélération est connue et ne change pas. Que sais-tu calculer dans ce cas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Un parachutiste tombe pendant une minute.'''
+solution = '''L'air change son accélération à chaque instant : on simule.'''
+
+[[question.partie.choix]]
+texte = '''La formule'''
+erreur = 'notion:air_oublie'
+retour = '''Après une minute, la formule annonce plus de $2\,000$ km/h. Son accélération reste-t-elle égale à $g$ ?'''
+
+[[question.partie.choix]]
+texte = '''La simulation'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'methode:vitesse_non_exploitee'
+retour = '''On sait dire, à chaque instant, comment l'air change l'accélération. Quel outil avance d'instant en instant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une fusée décolle en brûlant ses ergols, donc en s'allégeant.'''
+solution = '''Sa masse diminue, son accélération change sans cesse : on simule, comme le font les ingénieurs.'''
+
+[[question.partie.choix]]
+texte = '''La formule'''
+erreur = 'notion:acceleration_constante_supposee'
+retour = '''Plus elle s'allège, plus elle accélère. La formule accepte-t-elle une accélération qui change ?'''
+
+[[question.partie.choix]]
+texte = '''La simulation'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'methode:vitesse_non_exploitee'
+retour = '''On connaît la masse à chaque instant, donc l'accélération. Quel outil recalcule tout, pas après pas ?'''

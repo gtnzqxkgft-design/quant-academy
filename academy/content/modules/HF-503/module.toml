@@ -1,0 +1,150 @@
+# Fiche HF-503 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Approfondit la famille relative value de HF-301. Les prérequis formels sont HF-301, FIN-301 et QUANT-404 ; par FIN-301
+#   la fermeture contient FIN-205 et FIN-203. Les grecques (QUANT-302, M17) ont été étudiées avant dans le calendrier sans
+#   être un prérequis formel : l'arbitrage de convertibles s'appuie sur le delta de l'arbre binomial (FIN-301) et rappelle
+#   QUANT-302 sans le compter comme prérequis critique.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : base entre une obligation et son contrat à terme ; résultat d'une position de base à l'échéance ; écart de
+#             swap ; pondération d'un papillon neutre en duration ; écart d'une paire et son score standardisé ; prime
+#             de conversion et parité d'une convertible ; delta d'une convertible sur un arbre à une période ; nombre
+#             d'actions vendues pour la couverture ; coût de financement d'une position avec décote ; QCM : risque
+#             principal d'une position décrite.
+#   P1 (niveau 3) : position de taux en valeur relative sur une courbe fictive (papillon) : construction neutre en
+#                   duration, résultat dans trois déformations, coût de portage.
+#   P2 (niveau 3) : arbitrage de convertible sur un arbre binomial fictif à deux périodes : valeur, delta, couverture,
+#                   résultat après un mouvement de l'action.
+#   P3 (niveau 4) : livre en valeur relative avec levier : effet d'un élargissement des écarts et d'une hausse des
+#                   décotes de financement sur les fonds propres ; une partie ouverte (8 points au plus) sur LTCM 1998.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-301:prix_terme_portage, FIN-203:duration_convexite,
+#     QUANT-404:modele_ecart et QUANT-404:portefeuille_neutre.
+# Python : base et portage d'une obligation livrable ; papillon neutre en duration ; arbre binomial d'une convertible
+#   (sans clauses de remboursement anticipé) ; simulation d'un livre avec levier et appels de marge.
+# Références (ce que couvre chaque source) :
+#   hull-options : contrats à terme sur obligations, swaps, arbre binomial, cité par auteur et titre seulement ;
+#   cfa-programme : thèmes Fixed Income, Derivatives et Alternative Investments (vue d'ensemble ; non relu en détail) ;
+#   bkm-investments : partie du manuel sur les obligations et sur les hedge funds, citée par auteurs et titre seulement.
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-503'
+titre = '''Relative value'''
+departement = 'HF'
+matiere = 'HF.strategies'
+niveau = 'avance'
+semestre = 5
+mois_debut = 66
+mois_fin = 66
+heures = 15
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['HF-301', 'FIN-301', 'QUANT-404']
+prerequis_critiques = ['FIN-301:prix_terme_portage', 'FIN-203:duration_convexite', 'QUANT-404:modele_ecart', 'QUANT-404:portefeuille_neutre']
+objectifs = [
+  '''Expliquer le principe de la valeur relative : acheter un actif et vendre un actif proche, gagner la convergence d'un écart, et identifier ce qui peut empêcher cette convergence avant l'échéance.''',
+  '''Construire des positions de taux en valeur relative : base entre obligation et contrat à terme, écart de swap, papillon sur la courbe, neutres en duration.''',
+  '''Construire des positions d'actions en valeur relative : paires, deux cotations d'une même société, écart entre un indice et ses composants.''',
+  '''Valoriser une obligation convertible sur un arbre binomial et construire l'arbitrage de convertible couvert en delta.''',
+  '''Mesurer le risque de financement et de levier d'un livre en valeur relative, et l'illustrer par la crise de LTCM en 1998.''',
+]
+theorie = [
+  '''Principe : un écart entre deux actifs proches doit converger si les flux sont identiques ou très liés ; le gain par unité est petit, d'où le levier ; le risque principal n'est pas la direction du marché mais l'élargissement de l'écart avant la convergence et la perte du financement.''',
+  '''Taux : obligation livrable et contrat à terme (base, portage, option de livraison citée), écart entre le taux de swap et le taux d'État, papillon (deux ailes contre un corps) pondéré par la sensibilité, rappel de la duration et de la convexité (FIN-203) et du prix à terme avec portage (FIN-301).''',
+  '''Actions : paires et modèle d'écart (QUANT-404), deux lignes d'une même société cotées à des prix incohérents (exemple de Royal Dutch et Shell, présenté à partir de sources datées), écart entre un fonds indiciel coté ou un indice et ses composants ; coûts et contraintes de vente à découvert.''',
+  '''Convertibles : obligation plus option de conversion ; parité, prime de conversion, plancher obligataire ; valorisation simplifiée sur l'arbre binomial (FIN-301) ; couverture par vente d'actions selon le delta ; gains attendus de la volatilité réalisée et du portage ; risques de crédit, de liquidité et de modèle.''',
+  '''Volatilité en valeur relative : écart entre volatilité implicite et volatilité réalisée, écart entre deux maturités ou deux sous-jacents, présenté au niveau des idées (les grecques sont rappelées depuis QUANT-302).''',
+  '''Financement et levier : mise en pension, décote, appel de marge ; un écart qui s'élargit oblige à réduire la position au plus mauvais moment ; épisode de LTCM en 1998 reconstitué à partir de sources datées, sans chiffres non sourcés.''',
+]
+demonstrations = [
+  '''Base et portage : avec un prix au comptant $P$, un coupon couru sur la période $c$ et un coût de financement $r$ sur une durée $\tau$, le prix à terme sans option de livraison vaut $F = P (1 + r \tau) - c$ ; la base $P - F$ égale le portage net.''',
+  '''Papillon neutre en duration : avec deux ailes de sensibilités $\text{DV01}_1$ et $\text{DV01}_3$ et un corps de sensibilité $\text{DV01}_2$, les nominaux vérifient $N_1 \text{DV01}_1 + N_3 \text{DV01}_3 = N_2 \text{DV01}_2$ et $N_1 \text{DV01}_1 = N_3 \text{DV01}_3$.''',
+  '''Delta d'une convertible sur un arbre à une période : si la convertible vaut $V_u$ ou $V_d$ quand l'action vaut $S_u$ ou $S_d$, le nombre d'actions qui couvre est $\Delta = \frac{V_u - V_d}{S_u - S_d}$.''',
+  '''Levier et fonds propres : avec une position de valeur $L$ financée avec une décote $h$, les fonds propres immobilisés valent $h L$ ; un élargissement d'écart qui coûte $x$ en proportion de $L$ fait perdre $\frac{x}{h}$ des fonds propres.''',
+]
+references = ['hull-options', 'cfa-programme', 'bkm-investments']
+
+[projet]
+titre = '''Carnet de positions en valeur relative : un papillon de taux, une paire d'actions et une convertible couverte, avec leur coût de financement et leur scénario de perte'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance traite les obligations, les contrats à terme et parfois les convertibles. La construction de positions neutres, le financement par mise en pension et le risque de levier propres aux fonds en valeur relative restent propres à ce module.'''
+
+[[competence]]
+id = 'HF-503:principe_valeur_relative'
+titre = '''Expliquer la convergence d'un écart et les risques qui l'empêchent avant l'échéance'''
+critique = true
+
+[[competence]]
+id = 'HF-503:valeur_relative_taux'
+titre = '''Construire et évaluer une position de base, d'écart de swap ou un papillon neutre en duration'''
+critique = true
+
+[[competence]]
+id = 'HF-503:valeur_relative_actions'
+titre = '''Construire une position d'actions en valeur relative et ses contraintes de vente à découvert'''
+critique = false
+
+[[competence]]
+id = 'HF-503:arbitrage_convertibles'
+titre = '''Valoriser une convertible sur un arbre binomial et la couvrir en delta'''
+critique = true
+
+[[competence]]
+id = 'HF-503:volatilite_relative'
+titre = '''Décrire une position sur l'écart entre volatilité implicite et réalisée'''
+critique = false
+
+[[competence]]
+id = 'HF-503:financement_levier'
+titre = '''Mesurer l'effet du financement, des décotes et du levier sur les fonds propres'''
+critique = true
+
+[[chapitre]]
+id = 'HF-503.C1'
+titre = '''Le principe de la valeur relative'''
+duree_min = 60
+objectifs = [
+  '''Décrire une position en valeur relative par ses deux jambes, l'écart visé et l'événement de convergence.''',
+  '''Lister les risques qui empêchent la convergence avant l'échéance et dire lesquels se couvrent.''',
+]
+competences = ['HF-503:principe_valeur_relative']
+
+[[chapitre]]
+id = 'HF-503.C2'
+titre = '''Taux : base, écart de swap et papillon'''
+duree_min = 150
+objectifs = [
+  '''Calculer la base et le portage d'une obligation livrable et le résultat d'une position de base.''',
+  '''Construire un papillon neutre en duration et calculer son résultat dans plusieurs déformations de courbe.''',
+]
+competences = ['HF-503:valeur_relative_taux']
+
+[[chapitre]]
+id = 'HF-503.C3'
+titre = '''Actions : paires, doubles cotations et indices'''
+duree_min = 90
+objectifs = [
+  '''Construire une position de paire à partir d'un modèle d'écart et en chiffrer les coûts de vente à découvert.''',
+  '''Expliquer à partir de sources datées pourquoi l'écart entre deux cotations d'une même société a pu durer.''',
+]
+competences = ['HF-503:valeur_relative_actions']
+
+[[chapitre]]
+id = 'HF-503.C4'
+titre = '''Arbitrage de convertibles'''
+duree_min = 120
+objectifs = [
+  '''Calculer parité, prime de conversion et plancher obligataire d'une convertible.''',
+  '''Valoriser une convertible sur un arbre binomial et calculer la couverture en actions.''',
+]
+competences = ['HF-503:arbitrage_convertibles']
+
+[[chapitre]]
+id = 'HF-503.C5'
+titre = '''Volatilité, financement, levier et la crise de 1998'''
+duree_min = 90
+objectifs = [
+  '''Décrire une position sur l'écart entre volatilité implicite et volatilité réalisée et ses risques.''',
+  '''Simuler l'effet d'un élargissement des écarts et d'une hausse des décotes sur un livre avec levier.''',
+]
+competences = ['HF-503:volatilite_relative', 'HF-503:financement_levier']

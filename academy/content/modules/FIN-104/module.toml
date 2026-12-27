@@ -1,0 +1,162 @@
+# Fiche FIN-104 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : marges, ROA, ROCE, ROE, délais clients et fournisseurs, rotation des stocks, dette nette sur EBITDA,
+#             couverture des intérêts, effet du levier opérationnel sur le résultat.
+#   P1 (niveau 3) : ratios de rentabilité d'une société fictive sur deux exercices et décomposition de DuPont :
+#                   quel facteur explique la variation du ROE.
+#   P2 (niveau 3) : BFR en jours, cycle de conversion de trésorerie, besoin de financement créé par une croissance
+#                   du chiffre d'affaires.
+#   P3 (niveau 4) : diagnostic d'une société fictive endettée : levier, couverture, dette nette sur EBITDA, effet
+#                   d'une hausse du taux d'intérêt sur le ROE ; une partie ouverte (8 points au plus) : conclusion
+#                   argumentée qui sépare faits et opinions.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-103:lecture_bilan, FIN-103:lecture_resultat et
+#                         FIN-103:flux_tresorerie.
+# Python (INFO-104 au même mois) : DataFrame pandas des états financiers sur cinq exercices, ratios calculés en
+#   colonnes, graphique d'évolution (prépare PRJ-M04).
+# Références (ce que couvre chaque source) :
+#   vernimmen : analyse financière à la française : marges, besoin en fonds de roulement, rentabilité, endettement ;
+#   cfa-programme : thèmes Financial Statement Analysis et Corporate Issuers : ratios et analyse d'un émetteur (vue
+#     d'ensemble ; la page vérifiée décrit les thèmes, pas leur contenu) ;
+#   openstax-finance : mesures de santé financière (ratios), en anglais.
+# Partage avec FIN-107 (« La note de crédit », facultatif) : ici, définitions et calculs des ratios de dette ; les
+#   seuils, les clauses et la décision de prêter sont dans FIN-107.
+# C4 : le chiffre d'affaires est hors taxes, les créances et les dettes fournisseurs sont TTC. Un délai calculé en
+#   divisant l'un par l'autre sans correction est trop long de la TVA : le dire, puis corriger.
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'FIN-104'
+titre = '''Analyse d'entreprise'''
+departement = 'FIN'
+matiere = 'FIN.analyse_financiere'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 3
+mois_fin = 3
+heures = 25
+statut = 'brouillon'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-103']
+prerequis_critiques = ['FIN-103:lecture_bilan', 'FIN-103:lecture_resultat', 'FIN-103:flux_tresorerie']
+objectifs = [
+  '''Décrire le modèle économique d'une entreprise : ce qu'elle vend, à qui, comment elle est payée, quels coûts sont fixes ou variables.''',
+  '''Analyser la position concurrentielle d'une entreprise dans son secteur (cinq forces de Porter, avantages concurrentiels durables) en séparant faits, hypothèses et opinions.''',
+  '''Mesurer la rentabilité (marges, ROA, ROCE, ROE) et décomposer le ROE par la formule de DuPont et par l'effet de levier financier.''',
+  '''Analyser le BFR et le cycle d'exploitation (délais clients, délais fournisseurs, rotation des stocks) et leur effet sur la trésorerie.''',
+  '''Évaluer la structure financière et le risque de défaut : gearing, dette nette sur EBITDA, couverture des intérêts, liquidité.''',
+  '''Repérer les signaux d'alerte sur la qualité des résultats : écart durable entre résultat et flux de trésorerie, éléments non récurrents répétés, changements de méthode.''',
+]
+theorie = [
+  '''Modèle économique et chaîne de valeur ; structure de coûts et levier opérationnel : effet des coûts fixes sur la sensibilité du résultat au chiffre d'affaires.''',
+  '''Analyse stratégique : cinq forces de Porter, barrières à l'entrée, effets de réseau, coûts de changement de fournisseur, pouvoir de fixation des prix ; ce qu'une source permet d'affirmer et ce qui reste une opinion.''',
+  '''Rentabilité économique et financière : marges, rotation de l'actif, ROA, ROCE, ROE ; décomposition de DuPont ; comparaison de la rentabilité au coût du capital, annoncée ici et traitée en FIN-201.''',
+  '''Cycle d'exploitation : BFR en jours de chiffre d'affaires, délai clients (DSO), délai fournisseurs (DPO), rotation des stocks (DIO), cycle de conversion de trésorerie ; ventes hors taxes et créances TTC ne se divisent pas sans correction.''',
+  '''Structure financière : dette financière nette, gearing, dette nette sur EBITDA, couverture des intérêts, ratios de liquidité ; un même mot cache plusieurs définitions, à écrire à côté de chaque ratio (seuils, clauses et décision de prêt : FIN-107).''',
+  '''Qualité des résultats : écart entre résultat et flux de trésorerie, retraitements (éléments non récurrents, contrats de location), comparaison avec les pairs et dans le temps.''',
+]
+demonstrations = [
+  '''Décomposition de DuPont : $ROE = \frac{\text{RN}}{\text{CA}} \times \frac{\text{CA}}{\text{Actif}} \times \frac{\text{Actif}}{\text{CP}}$, par simplification des fractions.''',
+  '''Effet de levier financier avant impôt : $ROE = ROCE + (ROCE - i)\,\frac{D}{CP}$ pour une dette $D$ au coût $i$, à partir des définitions des deux rentabilités.''',
+  '''Cycle de conversion de trésorerie $= DIO + DSO - DPO$, à partir des délais de chaque poste du BFR.''',
+  '''Levier opérationnel : variation relative du résultat d'exploitation = levier × variation relative du chiffre d'affaires, avec levier = marge sur coûts variables / résultat d'exploitation.''',
+]
+references = ['vernimmen', 'cfa-programme', 'openstax-finance']
+
+[projet]
+titre = '''Analyse financière d'une entreprise avec pandas'''
+id = 'PRJ-M04'
+
+[master]
+recoupe = 'large'
+note = '''L'analyse financière est au cœur du master. Fais coïncider ce module avec le cours correspondant s'il a lieu ce semestre ; la valeur ajoutée ici est le calcul systématique des ratios avec pandas sur plusieurs exercices et la séparation écrite entre faits et opinions.'''
+
+[[competence]]
+id = 'FIN-104:modele_economique'
+titre = '''Décrire le modèle économique et la structure de coûts (fixes, variables, levier opérationnel)'''
+critique = false
+
+[[competence]]
+id = 'FIN-104:analyse_strategique'
+titre = '''Analyser la position concurrentielle (cinq forces, avantages durables) en séparant faits et opinions'''
+critique = false
+
+[[competence]]
+id = 'FIN-104:rentabilite'
+titre = '''Calculer et décomposer la rentabilité : marges, ROA, ROCE, ROE, DuPont, effet de levier'''
+critique = true
+
+[[competence]]
+id = 'FIN-104:bfr_tresorerie'
+titre = '''Analyser le BFR et le cycle de conversion de trésorerie'''
+critique = true
+
+[[competence]]
+id = 'FIN-104:structure_financiere'
+titre = '''Mesurer l'endettement, la liquidité et le risque de défaut'''
+critique = true
+
+[[competence]]
+id = 'FIN-104:qualite_resultats'
+titre = '''Repérer les signaux d'alerte sur la qualité des résultats et retraiter les éléments non récurrents'''
+critique = false
+
+[[chapitre]]
+id = 'FIN-104.C1'
+titre = '''Modèle économique, structure de coûts et levier opérationnel'''
+duree_min = 120
+objectifs = [
+  '''Décrire en quelques phrases vérifiables ce que vend une entreprise, à qui et comment elle est payée.''',
+  '''Séparer coûts fixes et variables et calculer l'effet d'une baisse du chiffre d'affaires sur le résultat d'exploitation.''',
+]
+competences = ['FIN-104:modele_economique']
+
+[[chapitre]]
+id = 'FIN-104.C2'
+titre = '''Secteur et avantages concurrentiels'''
+duree_min = 90
+objectifs = [
+  '''Appliquer la grille des cinq forces de Porter à un secteur et en tirer une conclusion argumentée.''',
+  '''Distinguer un avantage concurrentiel durable d'une bonne année, avec des indices observables dans les comptes.''',
+]
+competences = ['FIN-104:analyse_strategique']
+sans_propriete = '''Chapitre d'analyse qualitative : grilles de lecture, sans relation chiffrée à démontrer.'''
+
+[[chapitre]]
+id = 'FIN-104.C3'
+titre = '''Rentabilité et décomposition de DuPont'''
+duree_min = 150
+objectifs = [
+  '''Calculer marges, ROA, ROCE et ROE sur plusieurs exercices.''',
+  '''Expliquer l'évolution du ROE par la décomposition de DuPont et par l'effet de levier financier.''',
+]
+competences = ['FIN-104:rentabilite']
+
+[[chapitre]]
+id = 'FIN-104.C4'
+titre = '''BFR et cycle de conversion de trésorerie'''
+duree_min = 120
+objectifs = [
+  '''Calculer DSO, DPO, DIO et le cycle de conversion de trésorerie, avec des ventes hors taxes et des créances TTC.''',
+  '''Chiffrer le besoin de financement créé par la croissance du chiffre d'affaires à délais constants.''',
+]
+competences = ['FIN-104:bfr_tresorerie']
+
+[[chapitre]]
+id = 'FIN-104.C5'
+titre = '''Structure financière et risque de défaut'''
+duree_min = 90
+objectifs = [
+  '''Calculer gearing, dette nette sur EBITDA, couverture des intérêts et ratios de liquidité.''',
+  '''Recalculer ces ratios après une baisse d'activité et dire lequel bouge le plus.''',
+]
+competences = ['FIN-104:structure_financiere']
+
+[[chapitre]]
+id = 'FIN-104.C6'
+titre = '''Qualité des résultats et diagnostic d'ensemble'''
+duree_min = 90
+objectifs = [
+  '''Comparer résultat net et flux de trésorerie opérationnel sur plusieurs exercices et interpréter l'écart.''',
+  '''Rédiger un diagnostic d'une page qui sépare les faits chiffrés, les hypothèses et les opinions.''',
+]
+competences = ['FIN-104:qualite_resultats']

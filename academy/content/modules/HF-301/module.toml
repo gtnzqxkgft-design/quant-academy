@@ -1,0 +1,194 @@
+# Fiche HF-301 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Rôle dans le cursus : PROJET §8 demande d'étudier les quatre familles de stratégies pendant les 18 premiers mois avant
+#   de choisir une stratégie principale et une stratégie secondaire (jalon JAL-M18, devenu JAL-M43 dans le cursus réuni). Ce module est cette étude, au niveau
+#   atteint en M14-M15 : analyse financière (FIN-202), macroéconomie (FIN-204), théorie du portefeuille (PORT-201). Les
+#   outils propres à chaque famille viennent ensuite (QUANT-402 à QUANT-405, HF-501 à HF-504) ; le cadre juridique est
+#   traité en HF-401 à HF-507, les frais en HF-505.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : expositions longue, courte, brute et nette et levier d'un portefeuille ; bêta d'un portefeuille long-short ;
+#             coût d'emprunt et rémunération du collatéral d'une vente à découvert ; écart de rachat et probabilité
+#             implicite d'une offre en numéraire ; rendement d'un portage de change par la parité couverte ; alpha de
+#             Jensen d'un fonds ; ratio de Sharpe ; variance d'une série de rendements lissée ; QCM : famille de
+#             stratégie correspondant à une description de fonds.
+#   P1 (niveau 3) : fonds long/short fictif : expositions, levier, bêta, rendement décomposé en part de marché et part
+#                   de sélection sur un mois donné.
+#   P2 (niveau 3) : un fonds fictif et son indice de référence (moyennes, variances, covariance fournies) : bêta, alpha,
+#                   ratio de Sharpe ; effet du lissage sur la volatilité publiée ; biais du survivant d'une base de fonds.
+#   P3 (niveau 4) : opération de fusion fictive (offre en numéraire) : écart, rendement annualisé, probabilité implicite,
+#                   perte en cas d'échec ; une partie ouverte (8 points au plus) : quelle famille conseiller à un
+#                   investisseur dont les contraintes sont données, et pourquoi.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-201:medaf, PORT-201:sharpe_tangent et FIN-204:change.
+# Python : calcul d'expositions et de bêta d'un portefeuille long-short ; régression d'une série de rendements fictive sur
+#   le marché ; simulation de l'effet du lissage sur la volatilité mesurée.
+# Références (ce que couvre chaque source) :
+#   cfa-programme : thème Alternative Investments du niveau I, qui situe les hedge funds parmi les placements alternatifs
+#     (vue d'ensemble ; le contenu du programme n'a pas été relu en détail) ;
+#   bkm-investments : partie du manuel consacrée à la gestion active et aux hedge funds (stratégies, mesure de
+#     performance, frais), citée par auteurs et titre seulement.
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-301'
+titre = '''Panorama des hedge funds : les quatre familles de stratégies'''
+departement = 'HF'
+matiere = 'HF.strategies'
+niveau = 'intermediaire'
+semestre = 3
+mois_debut = 40
+mois_fin = 40
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-202', 'FIN-204', 'PORT-201']
+prerequis_critiques = ['PORT-201:medaf', 'PORT-201:sharpe_tangent', 'FIN-204:change']
+objectifs = [
+  '''Distinguer un hedge fund d'un fonds traditionnel par son objectif (rendement absolu ou décorrélé du marché), ses outils (vente à découvert, levier, dérivés), sa liquidité, ses investisseurs et sa rémunération liée à la performance.''',
+  '''Calculer les expositions longue, courte, brute et nette, le levier et le bêta d'un portefeuille qui combine positions acheteuses et vendeuses.''',
+  '''Décrire les quatre familles de stratégies de PROJET §8 (long/short equity, global macro, quantitatif et arbitrage statistique, event-driven et merger arbitrage) : source de rendement, instruments, risques, compétences nécessaires.''',
+  '''Chiffrer le mécanisme élémentaire de chaque famille sur un exemple : position long-short, portage de change, écart de rachat d'une offre publique.''',
+  '''Décomposer le rendement d'un fonds en bêta et alpha et lire de façon critique les performances publiées des hedge funds (biais du survivant, remplissage rétroactif, lissage, frais).''',
+  '''Préparer le jalon du choix des majeures : comparer les familles selon ses compétences, son capital et ses contraintes, et argumenter un choix provisoire.''',
+]
+theorie = [
+  '''Ce qu'est un hedge fund : fonds d'investissement qui vise un rendement absolu ou peu corrélé au marché, peut vendre à découvert, s'endetter et utiliser des dérivés, réserve en général ses parts à des investisseurs professionnels et limite les rachats (fréquence, préavis). Rémunération : commission de gestion et commission de performance (vue d'ensemble ; le détail est en HF-505). En Europe, la plupart des hedge funds sont des fonds d'investissement alternatifs (FIA) au sens de la directive AIFM ; certains fonds à stratégie alternative prennent la forme d'un OPCVM (UCITS) et respectent alors des limites plus strictes de levier, de diversification et de liquidité. Le cadre juridique est étudié en HF-401.''',
+  '''Vente à découvert et levier : emprunt de titres, garantie (collatéral) et sa rémunération, coût d'emprunt, rappel des titres par le prêteur, perte non bornée d'une position courte ; expositions longue, courte, brute et nette, levier, bêta d'un portefeuille long-short ; un portefeuille neutre en montant n'est pas neutre en bêta en général.''',
+  '''Long/short equity : sélection de titres à l'achat et à la vente à partir de l'analyse financière et de la valorisation (FIN-202), exposition nette variable ou neutre, part du rendement due au marché et part due à la sélection ; compétences : comptabilité, valorisation, facteurs.''',
+  '''Global macro : positions sur taux, devises, indices actions et matières premières construites à partir de scénarios économiques, monétaires et géopolitiques ; approche discrétionnaire ou systématique (suivi de tendance des gérants de contrats à terme, dits CTA) ; portage de change et parité couverte des taux d'intérêt (FIN-204) ; compétences : macroéconomie, taux, devises, obligations.''',
+  '''Quantitatif et arbitrage statistique : modèles statistiques et informatiques, nombreux petits paris, neutralité au marché recherchée ; présenté ici sans ses outils, qui viennent en QUANT-402 (backtest et validation hors échantillon), QUANT-404 et QUANT-405 ; compétences : mathématiques, statistiques, Python, économétrie, optimisation.''',
+  '''Event-driven et merger arbitrage : fusions et acquisitions (écart entre le prix offert et le cours, risque de rupture de l'opération), restructurations, situations spéciales, dette en difficulté ; compétences : corporate finance, droit des opérations, valorisation, analyse des risques d'événement. Autres stratégies situées sur la carte : valeur relative (HF-503), multi-stratégie et plateformes multi-gérants, fonds de fonds.''',
+  '''Mesurer un fonds : régression du rendement excédentaire sur celui du marché (MEDAF de PORT-201), alpha, bêta, coefficient de détermination ; ratio de Sharpe ; drawdown ; comportement dans les marchés baissiers.''',
+  '''Lire les performances publiées : bases de données alimentées volontairement par les gérants, biais du survivant (les fonds fermés disparaissent), biais de remplissage rétroactif (un fonds entre dans la base avec son historique favorable), lissage des rendements d'actifs peu liquides (autocorrélation qui sous-estime la volatilité), rendements bruts ou nets de frais.''',
+]
+demonstrations = [
+  '''Bêta d'un portefeuille long-short : avec des poids $w_L$ à l'achat et $w_S$ à la vente, $\beta_P = w_L \beta_L - w_S \beta_S$ ; il est nul pour $w_S = w_L \frac{\beta_L}{\beta_S}$, qui diffère de $w_L$ dès que $\beta_L \neq \beta_S$.''',
+  '''Probabilité implicite de réussite d'une offre en numéraire, sans actualisation : avec le prix offert $P_o$, le cours actuel $P$ et le cours estimé en cas d'échec $P_e$, l'égalité $P = p P_o + (1 - p) P_e$ donne $p = \frac{P - P_e}{P_o - P_e}$.''',
+  '''Rendement d'une position à terme sur une devise : avec la parité couverte $F_0 = S_0 \frac{1 + i_d}{1 + i_f}$, on obtient $\frac{S_T - F_0}{S_0} \approx \frac{S_T - S_0}{S_0} + (i_f - i_d)$ : le portage rapporte le différentiel de taux si le cours au comptant ne bouge pas.''',
+  '''Effet du lissage : si le rendement publié est la moyenne de deux rendements mensuels indépendants de même variance $\sigma^2$, sa variance vaut $\frac{\sigma^2}{2}$ ; la volatilité publiée est divisée par $\sqrt{2}$ sans que le risque ait changé.''',
+]
+references = ['cfa-programme', 'bkm-investments']
+
+[projet]
+titre = '''Carte comparée des quatre familles de stratégies (source de rendement, instruments, risques, compétences, capital nécessaire) et note de choix provisoire pour le jalon du choix des majeures : stratégie principale et stratégie secondaire'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance généraliste présente souvent la gestion alternative dans un cours de gestion d'actifs, de façon descriptive. Si ton master a couvert ces notions, l'examen direct (une tentative sans suivre les chapitres) est possible ; les calculs d'exposition, d'alpha et de biais restent exigés.'''
+
+[[competence]]
+id = 'HF-301:definition_fonds_alternatif'
+titre = '''Distinguer un hedge fund d'un fonds traditionnel par son objectif, ses outils, sa liquidité, ses investisseurs et sa rémunération'''
+critique = true
+
+[[competence]]
+id = 'HF-301:exposition_levier'
+titre = '''Calculer expositions longue, courte, brute et nette, levier et bêta d'un portefeuille long-short'''
+critique = true
+
+[[competence]]
+id = 'HF-301:familles_strategies'
+titre = '''Décrire les quatre familles de stratégies : source de rendement, instruments, risques et compétences'''
+critique = true
+
+[[competence]]
+id = 'HF-301:mecanismes_strategies'
+titre = '''Chiffrer le mécanisme élémentaire d'une famille : position long-short, portage de change, écart de rachat et probabilité implicite'''
+critique = false
+
+[[competence]]
+id = 'HF-301:alpha_beta_fonds'
+titre = '''Décomposer le rendement d'un fonds en alpha et bêta et calculer ses ratios de risque et de rendement'''
+critique = true
+
+[[competence]]
+id = 'HF-301:biais_performances'
+titre = '''Repérer les biais des performances publiées : survivant, remplissage rétroactif, lissage, frais'''
+critique = true
+
+[[competence]]
+id = 'HF-301:choix_strategie'
+titre = '''Comparer les familles selon ses compétences et ses contraintes et argumenter un choix provisoire'''
+critique = false
+
+[[chapitre]]
+id = 'HF-301.C1'
+titre = '''Qu'est-ce qu'un hedge fund ?'''
+duree_min = 90
+objectifs = [
+  '''Comparer un hedge fund, un fonds indiciel et un fonds actif traditionnel sur l'objectif, les outils, la liquidité et la rémunération.''',
+  '''Situer le hedge fund dans le cadre européen (FIA, ou OPCVM qui applique une stratégie alternative) au niveau des noms et des rôles.''',
+]
+competences = ['HF-301:definition_fonds_alternatif']
+sans_propriete = '''Chapitre descriptif : définitions et organisation de l'industrie, sans relation chiffrée à démontrer ; les relations chiffrées sont aux chapitres C2 à C7.'''
+
+[[chapitre]]
+id = 'HF-301.C2'
+titre = '''Vente à découvert, levier et exposition'''
+duree_min = 120
+objectifs = [
+  '''Décrire la mécanique d'une vente à découvert : emprunt de titres, garantie, coût, rappel, perte non bornée.''',
+  '''Calculer expositions brute et nette, levier et bêta d'un portefeuille long-short, et la pondération qui le rend neutre en bêta.''',
+]
+competences = ['HF-301:exposition_levier']
+
+[[chapitre]]
+id = 'HF-301.C3'
+titre = '''Long/short equity'''
+duree_min = 90
+objectifs = [
+  '''Expliquer comment une thèse d'investissement (FIN-202) devient une position longue ou courte dans un portefeuille.''',
+  '''Séparer, sur un exemple chiffré, le rendement dû au marché et le rendement dû à la sélection des titres.''',
+]
+competences = ['HF-301:familles_strategies', 'HF-301:mecanismes_strategies']
+
+[[chapitre]]
+id = 'HF-301.C4'
+titre = '''Global macro et suivi de tendance'''
+duree_min = 90
+objectifs = [
+  '''Décrire comment un scénario macroéconomique se traduit en positions sur taux, devises et indices.''',
+  '''Calculer le rendement d'un portage de change et dire quel risque il fait courir.''',
+]
+competences = ['HF-301:familles_strategies', 'HF-301:mecanismes_strategies']
+
+[[chapitre]]
+id = 'HF-301.C5'
+titre = '''Stratégies quantitatives et arbitrage statistique'''
+duree_min = 60
+objectifs = [
+  '''Décrire la logique d'une stratégie quantitative : signal, portefeuille neutre au marché, nombreux petits paris.''',
+  '''Énumérer ce qu'il faudra savoir faire avant d'en tester une : données datées, backtest, validation hors échantillon, coûts.''',
+]
+competences = ['HF-301:familles_strategies']
+sans_propriete = '''Chapitre de présentation : les relations chiffrées de cette famille sont démontrées en QUANT-402, QUANT-404 et QUANT-405.'''
+
+[[chapitre]]
+id = 'HF-301.C6'
+titre = '''Event-driven et merger arbitrage'''
+duree_min = 90
+objectifs = [
+  '''Calculer l'écart de rachat, son rendement annualisé et la probabilité de réussite implicite d'une offre en numéraire.''',
+  '''Décrire les risques d'une opération : autorisations, financement, vote des actionnaires, rupture.''',
+]
+competences = ['HF-301:familles_strategies', 'HF-301:mecanismes_strategies']
+
+[[chapitre]]
+id = 'HF-301.C7'
+titre = '''Mesurer un fonds : alpha, bêta et biais des données'''
+duree_min = 120
+objectifs = [
+  '''Estimer alpha et bêta d'un fonds par régression sur le marché et calculer son ratio de Sharpe.''',
+  '''Chiffrer l'effet du lissage et du biais du survivant sur des performances publiées.''',
+]
+competences = ['HF-301:alpha_beta_fonds', 'HF-301:biais_performances']
+
+[[chapitre]]
+id = 'HF-301.C8'
+titre = '''Choisir une famille : préparation du choix des majeures'''
+duree_min = 60
+objectifs = [
+  '''Comparer les quatre familles sur une grille écrite : compétences requises, capital, horizon, risques, intérêt personnel.''',
+  '''Rédiger une note de choix provisoire d'une stratégie principale et d'une stratégie secondaire, révisable jusqu'au jalon du choix des majeures.''',
+]
+competences = ['HF-301:choix_strategie']
+sans_propriete = '''Chapitre de méthode : grille de comparaison et note argumentée, sans relation chiffrée à démontrer.'''
+sans_python = '''Chapitre d'argumentation écrite : aucun calcul nouveau ; les chiffres viennent des chapitres précédents.'''

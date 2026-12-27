@@ -1,0 +1,536 @@
+# Exercices de PROB-101.C3 : équiprobabilité, tirages, « au moins un », coïncidences ; niveaux croissants.
+# Règle du Loto réelle (E04, faits.toml : 1 906 884 combinaisons de numéros). Les autres situations sont fictives ou mathématiques.
+# Toutes les probabilités ont été vérifiées avec Python, par énumération complète ou par un calcul exact en fractions.
+
+[[question]]
+id = 'PROB-101.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-101:probabilite']
+enonce = '''Un sac contient $<<r>>$ jetons rouges, $<<v>>$ verts et $<<b>>$ bleus, indiscernables au toucher. On en tire un au hasard.'''
+indices = ['''Combien de jetons en tout ? C'est le nombre d'issues, et elles ont toutes la même probabilité.''']
+solution = '''$<<r>> + <<v>> + <<b>> = <<n>>$ jetons. Rouge : $\dfrac{<<r>>}{<<n>>} = <<p>>$. Pas vert : $\dfrac{<<n>> - <<v>>}{<<n>>} = <<q>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité de tirer un jeton rouge ?'''
+reponse = '<<p>>'
+forme = 'probabilite'
+verif = { calcul = '<<r>>/(<<r>> + <<v>> + <<b>>)' }
+solution = '''$\dfrac{<<r>>}{<<n>>} = <<p>>$.'''
+
+[[question.partie.piege]]
+reponse = '1/3'
+tolerance = '0.004'
+erreur = 'notion:equiprobabilite_supposee'
+retour = '''Il y a trois couleurs, mais pas autant de jetons de chacune. Compte les jetons.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que le jeton ne soit **pas vert** ?'''
+reponse = '<<q>>'
+forme = 'probabilite'
+verif = { calcul = '(<<r>> + <<b>>)/(<<r>> + <<v>> + <<b>>)' }
+solution = '''$<<r>> + <<b>> = <<f>>$ jetons conviennent : $\dfrac{<<f>>}{<<n>>} = <<q>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité de tirer un jeton vert. Que demande la question ?'''
+
+[[question.jeu]]
+valeurs = { r = '5', v = '8', b = '7', n = '20', p = '0.25', f = '12', q = '0.6', w = '0.4' }
+
+[[question.jeu]]
+valeurs = { r = '9', v = '7', b = '9', n = '25', p = '0.36', f = '18', q = '0.72', w = '0.28' }
+
+[[question.jeu]]
+valeurs = { r = '3', v = '2', b = '5', n = '10', p = '0.3', f = '8', q = '0.8', w = '0.2' }
+
+[[question]]
+id = 'PROB-101.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:denombrement', 'PROB-101:probabilite']
+enonce = '''Une urne contient $<<a>>$ boules rouges et $<<b>>$ boules vertes. On en tire $3$ au hasard, ensemble.'''
+indices = [
+  '''Les trois boules sont tirées ensemble : des groupes, sans ordre. Combien de groupes possibles ?''',
+  '''« Toutes de la même couleur » réunit deux cas. Lesquels ?''',
+]
+solution = '''Tirages : $\binom{<<n>>}{3} = <<t>>$. Trois rouges : $\binom{<<a>>}{3} = <<c>>$. Trois vertes : $\binom{<<b>>}{3} = <<d>>$. Même couleur : $\dfrac{<<c>> + <<d>>}{<<t>>} = \dfrac{<<f>>}{<<t>>} \approx <<z>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de tirages possibles ?'''
+reponse = '<<t>>'
+unite = 'tirages'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)/6' }
+solution = '''$\binom{<<n>>}{3} = <<t>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as compté l'ordre des trois boules. Elles sont tirées ensemble.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de tirages donnent trois boules de la **même couleur** ?'''
+reponse = '<<f>>'
+unite = 'tirages'
+verif = { calcul = '<<c>> + <<d>>' }
+solution = '''$<<c>>$ avec trois rouges, $<<d>>$ avec trois vertes : $<<f>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<c>>'
+erreur = 'calcul:un_seul_cas'
+retour = '''Tu as compté trois rouges. Trois vertes conviennent aussi.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'calcul:produit_au_lieu_de_la_somme'
+retour = '''Tu as multiplié. Peut-on obtenir trois rouges **et** trois vertes en même temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que les trois boules soient de la même couleur ? Donne une fraction, ou arrondis au centième.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '<<f>>/<<t>>' }
+solution = '''$\dfrac{<<f>>}{<<t>>} \approx <<z>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité d'avoir les deux couleurs. Que demande la question ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '7', n = '13', t = '286', c = '20', d = '35', f = '55', w = '1716', v = '700', r = '5/26', z = '0.19', u = '0.808' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '4', n = '12', t = '220', c = '56', d = '4', f = '60', w = '1320', v = '224', r = '3/11', z = '0.27', u = '0.727' }
+
+[[question]]
+id = 'PROB-101.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:probabilite']
+enonce = '''Un dé est pipé : le $6$ est $<<m>>$ fois plus probable que chacune des cinq autres faces, qui ont toutes la même probabilité.'''
+indices = ['''Donne un poids de $1$ aux cinq faces ordinaires. Quel est le poids du $6$, et le total ?''']
+solution = '''Poids : $1$ pour chacune des cinq autres faces, $<<m>>$ pour le $6$. Total : $<<t>>$. $P(6) = \dfrac{<<m>>}{<<t>>} \approx <<y>>$. Pair : $2$, $4$ et $6$, donc $\dfrac{1 + 1 + <<m>>}{<<t>>} = \dfrac{<<e>>}{<<t>>} \approx <<z>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité d'obtenir $6$ ? Donne une fraction, ou arrondis au centième.'''
+reponse = '<<p>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '<<m>>/(<<m>> + 5)' }
+solution = '''Total des poids : $<<m>> + 5 = <<t>>$. $P(6) = \dfrac{<<m>>}{<<t>>} \approx <<y>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:total_des_poids'
+retour = '''Tu as multiplié $\dfrac{1}{6}$ par $<<m>>$. Additionne alors les six probabilités : que trouves-tu ?'''
+
+[[question.partie.piege]]
+reponse = '1/6'
+erreur = 'notion:equiprobabilite_supposee'
+retour = '''C'est la réponse pour un dé équilibré. Celui-ci l'est-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité d'obtenir un nombre pair ? Donne une fraction, ou arrondis au centième.'''
+reponse = '<<q>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '(<<m>> + 2)/(<<m>> + 5)' }
+solution = '''$2$, $4$ et $6$ : $\dfrac{1}{<<t>>} + \dfrac{1}{<<t>>} + \dfrac{<<m>>}{<<t>>} = \dfrac{<<e>>}{<<t>>} \approx <<z>>$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'notion:equiprobabilite_supposee'
+retour = '''Trois faces sur six : ce calcul oublie que le $6$ pèse plus lourd.'''
+
+[[question.jeu]]
+valeurs = { m = '2', t = '7', e = '4', p = '2/7', q = '4/7', y = '0.29', z = '0.57', w = '0.333' }
+
+[[question.jeu]]
+valeurs = { m = '4', t = '9', e = '6', p = '4/9', q = '2/3', y = '0.44', z = '0.67', w = '0.667' }
+
+[[question]]
+id = 'PROB-101.C3.E04'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:denombrement', 'PROB-101:probabilite']
+enonce = '''Au Loto, on coche $5$ numéros parmi $49$, et cinq numéros sont tirés au sort. Il y a $1\,906\,884$ tirages possibles des cinq numéros. On cherche la probabilité d'avoir **exactement $3$ bons numéros** (sans parler du numéro Chance).'''
+indices = [
+  '''Un tirage favorable contient $3$ de tes cinq numéros. Que contient-il d'autre ?''',
+  '''Combien de numéros n'as-tu **pas** cochés ? Il en faut deux parmi ceux-là.''',
+]
+solution = '''$3$ bons parmi tes $5$ : $\binom{5}{3} = 10$. $2$ autres parmi les $44$ que tu n'as pas cochés : $\binom{44}{2} = 946$. Total : $9\,460$ tirages, soit $\dfrac{9\,460}{1\,906\,884} \approx 0{,}50\ \%$ : une fois sur $200$ environ.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de tirages contiennent exactement $3$ de tes $5$ numéros ?'''
+reponse = '9460'
+unite = 'tirages'
+verif = { calcul = '10*44*43/2' }
+solution = '''$\binom{5}{3} \times \binom{44}{2} = 10 \times 946 = 9\,460$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as choisi tes trois bons numéros. Quels sont les deux autres numéros du tirage ?'''
+
+[[question.partie.piege]]
+reponse = '10810'
+erreur = 'enonce:exactement_au_lieu_d_au_moins'
+retour = '''Tu as choisi les deux autres parmi $47$ numéros. Peuvent-ils être l'un de tes numéros restants ?'''
+
+[[question.partie.piege]]
+reponse = '956'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Tu as additionné. Pour chaque façon de choisir tes trois bons numéros, combien de compléments ?'''
+
+[[question.partie.piege]]
+reponse = '9900'
+erreur = 'calcul:numeros_non_coches'
+retour = '''Tu as peut-être pris $45$ numéros. Combien n'as-tu pas cochés, sur $49$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité correspondante ? Donne-la en %, arrondie au centième, avec le signe %.'''
+reponse = '0.004961'
+forme = 'probabilite'
+tolerance = '0.00006'
+verif = { calcul = '9460/1906884' }
+solution = '''$\dfrac{9\,460}{1\,906\,884} \approx 0{,}00496$, soit $0{,}50\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'notion:proportion_des_numeros'
+retour = '''$3$ bons sur $5$ est une proportion de numéros, pas une probabilité. Compte les tirages favorables.'''
+
+[[question]]
+id = 'PROB-101.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:denombrement', 'PROB-101:probabilite']
+enonce = '''$<<k>>$ personnes choisissent chacune un chiffre de $0$ à $9$, au hasard et sans se concerter.'''
+indices = [
+  '''Fais-les choisir l'une après l'autre. Combien de chiffres restent libres pour la deuxième ?''',
+  '''« Au moins deux pareils » est le contraire de quoi ?''',
+]
+solution = '''Tous différents : $\dfrac{<<f>>}{10^{<<k>>}} = <<p>>$, soit environ $<<y>>$. Au moins deux identiques : $1 - <<p>> = <<q>>$, soit environ $<<z>>$. Avec dix chiffres seulement, les coïncidences arrivent vite.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que tous les chiffres soient **différents** ? Arrondis au centième.'''
+reponse = '<<p>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '<<f>>/10^<<k>>' }
+solution = '''$10 \times 9 \times 8 \times \dots$ avec $<<k>>$ facteurs, divisé par $10^{<<k>>}$ : $<<p>>$, soit environ $<<y>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:comparaison_a_une_seule_personne'
+retour = '''Tu as divisé le nombre de personnes par $10$. Fais-les choisir une par une.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que deux personnes **au moins** choisissent le même chiffre ? Arrondis au centième.'''
+reponse = '<<q>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '1 - <<f>>/10^<<k>>' }
+solution = '''C'est le contraire : $1 - <<p>> = <<q>>$, soit environ $<<z>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<p>>'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité que tous soient différents. Quel est le contraire ?'''
+
+[[question.jeu]]
+valeurs = { k = '5', f = '30240', p = '0.3024', q = '0.6976', w = '0.5', y = '0.30', z = '0.70' }
+
+[[question.jeu]]
+valeurs = { k = '6', f = '151200', p = '0.1512', q = '0.8488', w = '0.6', y = '0.15', z = '0.85' }
+
+[[question]]
+id = 'PROB-101.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:probabilite']
+enonce = '''On lance un dé équilibré plusieurs fois de suite. On veut être presque sûr d'obtenir au moins un six.'''
+indices = [
+  '''Écris la probabilité de n'obtenir aucun six en $n$ lancers.''',
+  '''Pour la deuxième question, essaie plusieurs valeurs de $n$ autour de $12$. Quand passe-t-on sous $0{,}1$ ?''',
+]
+solution = '''En $10$ lancers : $1 - \left(\dfrac{5}{6}\right)^{10} \approx 0{,}84$. Pour $90\ \%$ : $\left(\dfrac{5}{6}\right)^{12} \approx 0{,}112$ et $\left(\dfrac{5}{6}\right)^{13} \approx 0{,}093$, donc $13$ lancers. La certitude, elle, n'est jamais atteinte : $\left(\dfrac{5}{6}\right)^n$ reste toujours strictement positif.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité d'au moins un six en $10$ lancers ? Arrondis au centième.'''
+reponse = '0.8385'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { calcul = '1 - (5/6)^10' }
+solution = '''$1 - \left(\dfrac{5}{6}\right)^{10} \approx 0{,}84$.'''
+
+[[question.partie.piege]]
+reponse = '0.16'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité de n'avoir aucun six. Que demande la question ?'''
+
+[[question.partie.piege]]
+reponse = '1/6'
+erreur = 'enonce:un_seul_lancer'
+retour = '''C'est la chance sur un lancer. Dix lancers donnent-ils plus d'occasions ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de lancers faut-il **au minimum** pour avoir au moins $90\ \%$ de chances d'obtenir un six ?'''
+reponse = '13'
+unite = 'lancers'
+verif = { calcul = '13' }
+solution = '''Avec $12$ lancers, $88{,}8\ \%$ ; avec $13$, $90{,}7\ \%$. Il en faut $13$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'inegalite:seuil_non_atteint'
+retour = '''Calcule la probabilité exacte avec $12$ lancers. Atteint-elle $90\ \%$ ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'calcul:probabilites_additionnees'
+retour = '''Six lancers ne donnent qu'environ deux chances sur trois. Essaie plus.'''
+
+[[question.partie.piege]]
+reponse = '5.4'
+erreur = 'calcul:probabilites_additionnees'
+retour = '''Tu as divisé $90\ \%$ par $\dfrac{1}{6}$. Additionner les chances compte plusieurs fois les mêmes parties.'''
+
+[[question.partie.piege]]
+reponse = '12.6'
+erreur = 'enonce:nombre_entier'
+tolerance = '0.05'
+retour = '''C'est la solution exacte de l'équation. On demande un nombre entier de lancers.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Après combien de lancers est-on **certain** d'avoir obtenu un six ?'''
+solution = '''$\left(\dfrac{5}{6}\right)^n$ diminue sans jamais devenir nul : une longue série sans six reste possible, même si elle est très rare.'''
+
+[[question.partie.choix]]
+texte = '''Jamais : la probabilité s'approche de $1$ sans l'atteindre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Après $6$ lancers'''
+erreur = 'calcul:probabilites_additionnees'
+retour = '''Calcule la probabilité de n'avoir aucun six en six lancers. Vaut-elle zéro ?'''
+
+[[question.partie.choix]]
+texte = '''Après $36$ lancers'''
+erreur = 'methode:regle_inventee'
+retour = '''Que vaut $\left(\dfrac{5}{6}\right)^{36}$ ? Exactement zéro ?'''
+
+[[question.partie.choix]]
+texte = '''Dès que la calculatrice affiche $1$'''
+erreur = 'calcul:arrondi_pris_pour_exact'
+retour = '''La calculatrice arrondit. Un produit de facteurs non nuls peut-il valoir zéro ?'''
+
+[[question]]
+id = 'PROB-101.C3.E07'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:probabilite']
+enonce = '''Exemple fictif. Deux joueurs ont mis $64$ € en jeu : le premier qui totalise assez de manches emporte tout. Chaque manche a une chance sur deux pour chacun, sans lien avec les précédentes. La partie est interrompue : il manque encore $2$ manches à A et $3$ manches à B.'''
+indices = [
+  '''Combien de manches faudrait-il jouer, au maximum, pour départager les deux joueurs ?''',
+  '''Imagine que l'on joue toutes ces manches, même si le résultat est déjà connu : toutes les suites ont alors la même probabilité.''',
+  '''A l'emporte s'il gagne au moins $2$ de ces manches. Compte plutôt les suites où il n'y arrive pas.''',
+]
+solution = '''Au plus $4$ manches : après quatre manches, l'un des deux a forcément terminé. Il y a $2^4 = 16$ suites équiprobables. A perd s'il gagne $0$ ou $1$ manche : $1 + 4 = 5$ suites. Il l'emporte dans $11$ cas : $\dfrac{11}{16} = 0{,}6875$. Sa part équitable de l'enjeu : $\dfrac{11}{16} \times 64 = 44$ €, et $20$ € pour B.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de manches faut-il jouer, au maximum, pour finir la partie ?'''
+reponse = '4'
+unite = 'manches'
+verif = { calcul = '2 + 3 - 1' }
+solution = '''Le cas le plus long : A gagne une manche et B deux, puis la quatrième décide. $2 + 3 - 1 = 4$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'calcul:decalage_d_un'
+retour = '''Avec cinq manches de plus, les deux joueurs pourraient-ils avoir encore besoin de l'une d'elles ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'calcul:cas_le_plus_long_oublie'
+retour = '''Si A gagne une manche et B deux, la partie est-elle finie ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Sur les $16$ suites de quatre manches, combien donnent la victoire à A ?'''
+reponse = '11'
+verif = { calcul = '6 + 4 + 1' }
+solution = '''A doit gagner au moins $2$ manches : $\binom{4}{2} + \binom{4}{3} + \binom{4}{4} = 6 + 4 + 1 = 11$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'enonce:exactement_au_lieu_d_au_moins'
+retour = '''Ce sont les suites où A gagne exactement deux manches. Et s'il en gagne trois ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:joueurs_echanges'
+retour = '''Ce sont les suites où B l'emporte. Que demande la question ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:equiprobabilite_supposee'
+retour = '''La moitié des suites : A et B ont-ils besoin du même nombre de manches ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle part des $64$ € revient à A, si l'on partage selon ses chances de gagner ?'''
+reponse = '44'
+unite = '€'
+verif = { calcul = '11/16*64' }
+solution = '''$\dfrac{11}{16} \times 64 = 44$ €.'''
+
+[[question.partie.piege]]
+reponse = '32'
+erreur = 'enonce:partage_egal'
+retour = '''Un partage à parts égales oublie que A est plus près de gagner.'''
+
+[[question.partie.piege]]
+reponse = '38.4'
+erreur = 'methode:manches_manquantes'
+retour = '''Tu as partagé selon les manches qui manquent. Compte plutôt les suites gagnantes pour chacun.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:joueurs_echanges'
+retour = '''C'est la part de B. Que demande la question ?'''
+
+[[question]]
+id = 'PROB-101.C3.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:denombrement', 'PROB-101:probabilite']
+enonce = '''$23$ personnes se trouvent dans une salle, dont toi. Deux questions qui se ressemblent n'ont pas du tout la même réponse. On suppose $365$ jours équiprobables.'''
+indices = [
+  '''Pour la première question, une seule date compte : la tienne. Chacun des $22$ autres l'évite avec quelle probabilité ?''',
+  '''Cherche $n$ pour que $\left(\dfrac{364}{365}\right)^n$ passe sous $0{,}5$. Essaie autour de $250$.''',
+  '''Combien de paires de personnes y a-t-il dans un groupe de $23$ ?''',
+]
+solution = '''Personne n'a ta date : $\left(\dfrac{364}{365}\right)^{22} \approx 0{,}941$, donc $1 - 0{,}941 \approx 5{,}9\ \%$. Pour dépasser une chance sur deux avec **ta** date, il faut $253$ autres personnes : $\left(\dfrac{364}{365}\right)^{253} \approx 0{,}4995$. Et $253$, c'est aussi $\binom{23}{2}$. Dans un groupe de $23$, il y a $253$ paires, donc $253$ occasions de coïncider : autant que si tu comparais ta date à $253$ personnes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité qu'au moins une des $22$ autres personnes soit née le **même jour que toi** ? Arrondis au millième.'''
+reponse = '0.0586'
+forme = 'probabilite'
+tolerance = '0.0006'
+verif = { calcul = '1 - (364/365)^22' }
+solution = '''$1 - \left(\dfrac{364}{365}\right)^{22} \approx 0{,}059$, soit $5{,}9\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '0.507'
+tolerance = '0.004'
+erreur = 'enonce:n_importe_quelle_paire'
+retour = '''C'est la probabilité que deux personnes quelconques coïncident. Ici, l'une des deux doit être toi.'''
+
+[[question.partie.piege]]
+reponse = '0.941'
+tolerance = '0.003'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité que personne n'ait ta date. Que demande la question ?'''
+
+[[question.partie.piege]]
+reponse = '0.063'
+erreur = 'enonce:compte_toi'
+retour = '''Tu as divisé $23$ par $365$. Combien de personnes compares-tu à toi, et peut-on additionner ces chances ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'**autres** personnes faudrait-il dans la salle pour que cette probabilité dépasse une chance sur deux ?'''
+reponse = '253'
+unite = 'personnes'
+verif = { calcul = '253' }
+solution = '''$\left(\dfrac{364}{365}\right)^{252} \approx 0{,}5009$ et $\left(\dfrac{364}{365}\right)^{253} \approx 0{,}4995$ : il en faut $253$.'''
+
+[[question.partie.piege]]
+reponse = '183'
+erreur = 'calcul:probabilites_additionnees'
+retour = '''Tu as pris la moitié de $365$. Deux personnes peuvent-elles tomber sur la même mauvaise date ?'''
+
+[[question.partie.piege]]
+reponse = '182.5'
+erreur = 'calcul:probabilites_additionnees'
+retour = '''Tu as pris la moitié de $365$. Deux personnes peuvent-elles tomber sur la même mauvaise date ?'''
+
+[[question.partie.piege]]
+reponse = '252'
+erreur = 'inegalite:seuil_non_atteint'
+retour = '''Calcule la valeur exacte avec $252$ personnes. Est-on déjà passé sous $0{,}5$ ?'''
+
+[[question.partie.piege]]
+reponse = '22'
+erreur = 'enonce:groupe_de_la_question_a'
+retour = '''C'est l'effectif de la première question, où l'on trouve moins de $6\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '252.7'
+erreur = 'enonce:nombre_entier'
+tolerance = '0.05'
+retour = '''C'est la solution exacte de l'équation. On demande un nombre entier de personnes.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi retrouve-t-on le même nombre, $253$, dans un groupe de $23$ personnes où l'on compare tout le monde à tout le monde ?'''
+solution = '''Une coïncidence demande une paire. Dans un groupe de $23$, il y a $\binom{23}{2} = 253$ paires : presque autant d'essais que $253$ comparaisons à ta date.'''
+
+[[question.partie.choix]]
+texte = '''Un groupe de $23$ personnes contient $253$ paires'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''C'est un hasard, sans explication'''
+erreur = 'methode:coincidence_supposee'
+retour = '''Compte les occasions de coïncider dans un groupe de $23$.'''
+
+[[question.partie.choix]]
+texte = '''Parce que $253$ jours font environ les deux tiers d'une année'''
+erreur = 'calcul:proportion_sans_sens'
+retour = '''La proportion est juste, mais une année n'a pas de rapport avec un groupe de $23$. Que peut-on compter $253$ fois dans ce groupe ?'''
+
+[[question.partie.choix]]
+texte = '''Parce qu'il faut $253$ dates différentes dans l'année'''
+erreur = 'enonce:donnee_mal_lue'
+retour = '''L'année compte $365$ dates dans les deux cas. Qu'est-ce qui change entre les deux questions ?'''

@@ -1,0 +1,152 @@
+# Fiche PROB-302 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : estimateur matriciel des moindres carrés, variance de l'estimateur, test t d'un coefficient, test F de
+#             nullité jointe, R2 ajusté, erreurs robustes à l'hétéroscédasticité, erreurs de Newey-West, biais de
+#             variable omise, facteur d'inflation de la variance, critère d'information.
+#   P1 (niveau 3) : régression d'un rendement de portefeuille sur trois facteurs (sortie fournie) : lecture,
+#                   tests, intervalle de confiance, conclusion.
+#   P2 (niveau 3) : signe et taille d'un biais de variable omise sur un exemple numérique fictif.
+#   P3 (niveau 4) : rendements mensuels qui se chevauchent : pourquoi les erreurs usuelles sont fausses et lesquelles
+#                   utiliser ; partie ouverte (8 points au plus) : un alpha significatif prouve-t-il un talent ?
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-203, MATH-201, INFO-201 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : estimateur et erreurs (classiques, robustes, Newey-West) programmés avec NumPy à partir des formules
+#   matricielles, puis vérifiés sur un jeu simulé dont on connaît les vrais coefficients.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : analyse de régression appliquée à la finance (cours avancé, en anglais) ;
+#   mit-18-05 : régression linéaire et inférence (rappels) ;
+#   cfa-programme : thème Quantitative Methods (régression multiple appliquée à l'investissement) ;
+#   bkm-investments : modèles à facteurs et régressions de rendements (application, ouvrage non vérifié en ligne).
+id = 'PROB-302'
+titre = '''Régression multiple et économétrie'''
+departement = 'PROB'
+matiere = 'PROB.econometrie'
+niveau = 'avance'
+semestre = 3
+mois_debut = 57
+mois_fin = 59
+heures = 60
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-203', 'MATH-201', 'INFO-201']
+prerequis_critiques = ['PROB-203:regression_simple', 'PROB-203:tests_parametriques', 'MATH-201:projections', 'MATH-201:rang', 'INFO-201:regression_numpy']
+objectifs = [
+  '''Écrire et calculer l'estimateur des moindres carrés ordinaires sous forme matricielle et l'interpréter comme une projection.''',
+  '''Énoncer les hypothèses de Gauss-Markov et en déduire l'absence de biais et la variance de l'estimateur.''',
+  '''Tester un coefficient (test t), un groupe de coefficients (test F) et construire des intervalles de confiance.''',
+  '''Détecter l'hétéroscédasticité et l'autocorrélation des erreurs et utiliser des erreurs-types robustes (White, Newey-West).''',
+  '''Reconnaître les biais de spécification (variable omise, multicolinéarité, endogénéité), diagnostiquer un modèle et choisir entre plusieurs modèles.''',
+]
+theorie = [
+  '''Modèle linéaire $y = X\beta + \varepsilon$, estimateur $\hat{\beta} = (X^\top X)^{-1} X^\top y$, valeurs ajustées comme projection, résidus, $R^2$ et $R^2$ ajusté, interprétation « toutes choses égales par ailleurs ».''',
+  '''Hypothèses de Gauss-Markov (exogénéité, homoscédasticité, absence d'autocorrélation, rang plein), théorème de Gauss-Markov (énoncé, idée de la preuve), loi de l'estimateur sous normalité.''',
+  '''Inférence : variance estimée $\hat{\sigma}^2 (X^\top X)^{-1}$, tests t et F, intervalles de confiance, prévision et son incertitude.''',
+  '''Erreurs non sphériques : hétéroscédasticité (test, erreurs de White), autocorrélation (test, erreurs de Newey-West), cas des rendements qui se chevauchent.''',
+  '''Biais de spécification : variable omise et formule du biais, multicolinéarité et facteur d'inflation de la variance, erreur de mesure, endogénéité et idée des variables instrumentales.''',
+  '''Diagnostics et choix de modèle : graphiques des résidus, points influents, critères AIC et BIC, sur-ajustement, régressions de rendements sur des facteurs (modèle de marché, facteurs de taille et de valeur).''',
+]
+demonstrations = [
+  '''Équations normales et formule de $\hat{\beta}$ par la condition d'orthogonalité des résidus aux colonnes de $X$.''',
+  '''Absence de biais $E(\hat{\beta}) = \beta$ et variance $V(\hat{\beta}) = \sigma^2 (X^\top X)^{-1}$ sous les hypothèses de Gauss-Markov.''',
+  '''Formule du biais de variable omise dans un modèle à deux régresseurs.''',
+  '''Le $R^2$ ne diminue jamais quand on ajoute un régresseur (projection sur un sous-espace plus grand), d'où le $R^2$ ajusté.''',
+]
+references = ['mit-18-s096', 'mit-18-05', 'cfa-programme', 'bkm-investments']
+
+[projet]
+titre = '''Régression d'un portefeuille sur des facteurs de marché avec erreurs robustes et diagnostic des résidus'''
+
+[master]
+recoupe = 'large'
+note = '''Un master de finance comporte souvent un cours d'économétrie qui couvre la régression multiple et ses tests. Si c'est ton cas, passe le diagnostic de chaque chapitre et tente l'examen direct (une fois) ; garde le chapitre C4 si les erreurs de Newey-West n'ont pas été traitées.'''
+
+[[competence]]
+id = 'PROB-302:mco_matriciel'
+titre = '''Calculer l'estimateur des moindres carrés sous forme matricielle et l'interpréter'''
+critique = true
+
+[[competence]]
+id = 'PROB-302:gauss_markov'
+titre = '''Énoncer les hypothèses de Gauss-Markov et en déduire les propriétés de l'estimateur'''
+critique = false
+
+[[competence]]
+id = 'PROB-302:inference_regression'
+titre = '''Tester des coefficients par les tests t et F et construire des intervalles de confiance'''
+critique = true
+
+[[competence]]
+id = 'PROB-302:erreurs_robustes'
+titre = '''Détecter hétéroscédasticité et autocorrélation et utiliser des erreurs-types robustes'''
+critique = true
+
+[[competence]]
+id = 'PROB-302:biais_specification'
+titre = '''Reconnaître variable omise, multicolinéarité et endogénéité'''
+critique = true
+
+[[competence]]
+id = 'PROB-302:diagnostics_regression'
+titre = '''Diagnostiquer un modèle de régression et choisir entre plusieurs modèles'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-302.C1'
+titre = '''Moindres carrés ordinaires sous forme matricielle'''
+duree_min = 180
+objectifs = [
+  '''Calculer $\hat{\beta}$, les valeurs ajustées et les résidus sous forme matricielle.''',
+  '''Interpréter un coefficient de régression multiple et le $R^2$ ajusté.''',
+]
+competences = ['PROB-302:mco_matriciel']
+
+[[chapitre]]
+id = 'PROB-302.C2'
+titre = '''Hypothèses de Gauss-Markov et propriétés de l'estimateur'''
+duree_min = 150
+objectifs = [
+  '''Démontrer l'absence de biais et calculer la variance de l'estimateur.''',
+  '''Dire quelle hypothèse est violée dans une situation financière donnée.''',
+]
+competences = ['PROB-302:gauss_markov']
+
+[[chapitre]]
+id = 'PROB-302.C3'
+titre = '''Inférence : tests t, test F et intervalles'''
+duree_min = 180
+objectifs = [
+  '''Tester un coefficient et un groupe de coefficients.''',
+  '''Construire un intervalle de confiance et un intervalle de prévision.''',
+]
+competences = ['PROB-302:inference_regression']
+
+[[chapitre]]
+id = 'PROB-302.C4'
+titre = '''Hétéroscédasticité, autocorrélation et erreurs robustes'''
+duree_min = 150
+objectifs = [
+  '''Détecter l'hétéroscédasticité et l'autocorrélation des résidus.''',
+  '''Calculer des erreurs-types de White et de Newey-West et comparer les conclusions.''',
+]
+competences = ['PROB-302:erreurs_robustes']
+
+[[chapitre]]
+id = 'PROB-302.C5'
+titre = '''Biais de spécification, multicolinéarité et endogénéité'''
+duree_min = 150
+objectifs = [
+  '''Calculer le signe et l'ordre de grandeur d'un biais de variable omise.''',
+  '''Repérer une multicolinéarité et une endogénéité, et décrire l'idée des variables instrumentales.''',
+]
+competences = ['PROB-302:biais_specification']
+
+[[chapitre]]
+id = 'PROB-302.C6'
+titre = '''Diagnostics et choix de modèle'''
+duree_min = 150
+objectifs = [
+  '''Lire les graphiques de résidus et repérer les points influents.''',
+  '''Comparer des modèles par AIC et BIC et reconnaître un sur-ajustement.''',
+]
+competences = ['PROB-302:diagnostics_regression']

@@ -1,0 +1,158 @@
+# Fiche FIN-201 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : rente croissante, taux réel et nominal, flux disponible d'une année, coût des fonds propres par le
+#             MEDAF, CMPC, valeur terminale, pont valeur d'entreprise - fonds propres, multiple VE/EBITDA, PER implicite.
+#   P1 (niveau 3) : flux de trésorerie disponibles d'une société fictive sur trois ans à partir d'états prévisionnels.
+#   P2 (niveau 3) : CMPC : bêta désendetté puis réendetté, coût de la dette après impôt, pondérations de marché.
+#   P3 (niveau 4) : DCF complet (horizon explicite, valeur terminale, pont, valeur par action) et sensibilité à un
+#                   point de CMPC ; une partie ouverte (8 points au plus) : la valeur terminale pèse l'essentiel de la
+#                   valeur, que faut-il vérifier.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-106:flux_projet, FIN-106:van_tri et
+#                         FIN-104:bfr_tresorerie.
+# Outil : tableur, dans le classeur à trois états de FIN-206 quand l'étudiant l'a fait ; Python au choix (modèle DCF en
+#   fonctions et DataFrame). Table de sensibilité CMPC x croissance dans les deux cas. Lien avec PRJ-02 : la
+#   méthode rapide de ce projet n'a qu'un stade de croissance et ignore la dette nette ; le module dit pourquoi c'est
+#   insuffisant.
+# Références (ce que couvre chaque source) :
+#   vernimmen : valorisation par actualisation des flux et par multiples, coût du capital, passage de la valeur
+#     d'entreprise à la valeur des capitaux propres ;
+#   bma-corporate-finance : valorisation d'une entreprise, coût moyen pondéré du capital et MEDAF (cité par auteurs et
+#     titre seulement) ;
+#   cfa-programme : thèmes Equity (valorisation) et Corporate Issuers (coût du capital) (vue d'ensemble ; la page
+#     vérifiée décrit les thèmes, pas leur contenu) ;
+#   mit-15-401 : valeur actuelle, valorisation des actions, MEDAF et coût du capital (cours en anglais).
+id = 'FIN-201'
+titre = '''Valorisation'''
+departement = 'FIN'
+matiere = 'FIN.valorisation'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 6
+mois_fin = 6
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-104', 'FIN-106']
+prerequis_critiques = ['FIN-106:flux_projet', 'FIN-106:van_tri', 'FIN-104:bfr_tresorerie']
+objectifs = [
+  '''Actualiser des flux irréguliers ou croissants en gardant la cohérence entre flux et taux (nominal ou réel, avant ou après impôt, pour l'entreprise ou pour l'actionnaire).''',
+  '''Calculer les flux de trésorerie disponibles pour l'entreprise à partir des états financiers et d'hypothèses d'exploitation.''',
+  '''Estimer le coût du capital : coût des fonds propres par le MEDAF (bêta désendetté puis réendetté), coût de la dette après impôt, CMPC aux valeurs de marché.''',
+  '''Construire un DCF complet : horizon explicite, valeur terminale, passage de la valeur d'entreprise à la valeur des fonds propres et à la valeur par action.''',
+  '''Valoriser par les multiples (VE/EBITDA, VE/EBIT, PER) en choisissant un échantillon de comparables et en justifiant les écarts.''',
+  '''Mesurer la sensibilité d'une valeur à ses hypothèses et retrouver les hypothèses implicites dans un cours de bourse.''',
+]
+theorie = [
+  '''Valeur et prix : valeur intrinsèque, valeur relative, valeur de transaction ; une valorisation est une suite d'hypothèses chiffrées, chacune sourcée ou annoncée comme hypothèse.''',
+  '''Actualisation en valorisation : rentes croissantes, convention de milieu d'année, relation de Fisher entre taux nominal et taux réel, cohérence entre flux et taux.''',
+  '''Flux de trésorerie disponible pour l'entreprise : résultat d'exploitation après impôt, plus dotations aux amortissements, moins investissements, moins variation du BFR.''',
+  '''Coût du capital : MEDAF utilisé ici comme formule (démontré en PORT-201), bêta d'actif et bêta des fonds propres, taux sans risque, prime de risque du marché comme hypothèse sourcée, coût de la dette, CMPC.''',
+  '''DCF : horizon explicite, valeur terminale par croissance perpétuelle ou par multiple de sortie, poids de la valeur terminale, pont entre valeur d'entreprise et valeur des fonds propres (dette nette, intérêts minoritaires, participations, provisions assimilées à de la dette, dilution).''',
+  '''Multiples : construction, cohérence entre numérateur et dénominateur, choix des comparables, multiples de transaction, lien entre PER, croissance et rentabilité des fonds propres.''',
+]
+demonstrations = [
+  '''Valeur actuelle d'une rente croissante au taux $g$ actualisée au taux $k > g$ : $\frac{F_1}{k-g}\left(1 - \left(\frac{1+g}{1+k}\right)^n\right)$, puis limite quand $n$ grandit.''',
+  '''PER implicite d'une action en croissance constante : $\frac{P_0}{B_1} = \frac{1 - b}{k - g}$, où $b$ est le taux de réinvestissement et $g = b \times ROE$.''',
+  '''Relation entre bêta des fonds propres et bêta d'actif sans impôt et avec une dette sans risque : $\beta_E = \beta_A \left(1 + \frac{D}{E}\right)$.''',
+  '''Sur un exemple à une période et à endettement constant, l'actualisation des flux disponibles au CMPC donne la même valeur des fonds propres que l'actualisation séparée des flux des actionnaires et des créanciers.''',
+]
+references = ['vernimmen', 'bma-corporate-finance', 'cfa-programme', 'mit-15-401']
+
+[projet]
+titre = '''Valuation Model : modèle DCF, comparables boursiers et analyse de sensibilité, au tableur ou en Python'''
+id = 'PRJ-02'
+
+[master]
+recoupe = 'large'
+note = '''La valorisation est enseignée dans le master. Ce module ajoute la construction d'un modèle complet et vérifiable, au tableur ou en Python, et le contrôle systématique des hypothèses implicites dans les cours.'''
+
+[[competence]]
+id = 'FIN-201:actualisation'
+titre = '''Actualiser des flux irréguliers ou croissants avec un taux cohérent avec les flux'''
+critique = true
+
+[[competence]]
+id = 'FIN-201:flux_disponibles'
+titre = '''Calculer les flux de trésorerie disponibles pour l'entreprise à partir des états financiers'''
+critique = true
+
+[[competence]]
+id = 'FIN-201:cout_capital'
+titre = '''Estimer le coût des fonds propres, le coût de la dette et le CMPC'''
+critique = true
+
+[[competence]]
+id = 'FIN-201:dcf'
+titre = '''Construire un DCF complet et passer de la valeur d'entreprise à la valeur par action'''
+critique = true
+
+[[competence]]
+id = 'FIN-201:multiples'
+titre = '''Valoriser par les multiples à partir d'un échantillon de comparables justifié'''
+critique = true
+
+[[competence]]
+id = 'FIN-201:sensibilite_valorisation'
+titre = '''Mesurer la sensibilité d'une valeur à ses hypothèses et retrouver les hypothèses implicites d'un cours'''
+critique = false
+
+[[chapitre]]
+id = 'FIN-201.C1'
+titre = '''Valeur, prix et actualisation'''
+duree_min = 120
+objectifs = [
+  '''Distinguer valeur intrinsèque, valeur relative et prix, et dire ce que chaque méthode suppose.''',
+  '''Actualiser une rente croissante et convertir un taux nominal en taux réel.''',
+]
+competences = ['FIN-201:actualisation']
+
+[[chapitre]]
+id = 'FIN-201.C2'
+titre = '''Flux de trésorerie disponibles'''
+duree_min = 120
+objectifs = [
+  '''Calculer le flux disponible pour l'entreprise à partir d'un compte de résultat, d'un tableau des flux et de deux bilans.''',
+  '''Construire des flux prévisionnels cohérents avec une croissance, une marge et une intensité capitalistique données.''',
+]
+competences = ['FIN-201:flux_disponibles']
+
+[[chapitre]]
+id = 'FIN-201.C3'
+titre = '''Coût du capital'''
+duree_min = 120
+objectifs = [
+  '''Calculer le coût des fonds propres par le MEDAF et passer d'un bêta des fonds propres à un bêta d'actif.''',
+  '''Calculer un CMPC aux valeurs de marché et dire pourquoi il ne se calcule pas aux valeurs comptables.''',
+]
+competences = ['FIN-201:cout_capital']
+
+[[chapitre]]
+id = 'FIN-201.C4'
+titre = '''Le DCF complet : valeur terminale et valeur par action'''
+duree_min = 150
+objectifs = [
+  '''Calculer une valeur d'entreprise avec un horizon explicite et une valeur terminale.''',
+  '''Passer de la valeur d'entreprise à la valeur des fonds propres et à la valeur par action, dilution comprise.''',
+]
+competences = ['FIN-201:dcf']
+
+[[chapitre]]
+id = 'FIN-201.C5'
+titre = '''Multiples et comparables'''
+duree_min = 90
+objectifs = [
+  '''Calculer VE/EBITDA, VE/EBIT et PER pour un échantillon de comparables et en déduire une fourchette de valeur.''',
+  '''Expliquer un écart de multiple par la croissance, la rentabilité ou le risque.''',
+]
+competences = ['FIN-201:multiples']
+
+[[chapitre]]
+id = 'FIN-201.C6'
+titre = '''Sensibilités, scénarios et hypothèses implicites'''
+duree_min = 60
+objectifs = [
+  '''Construire une table de sensibilité de la valeur au CMPC et à la croissance terminale.''',
+  '''Retrouver la croissance implicite dans un cours par un DCF inversé.''',
+]
+competences = ['FIN-201:sensibilite_valorisation']

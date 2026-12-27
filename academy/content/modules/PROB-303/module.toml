@@ -1,0 +1,154 @@
+# Fiche PROB-303 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Module de deux mois (M16-M17, 20 h) ; prérequis des stratégies momentum, mean reversion et statistical arbitrage
+# (QUANT-403, QUANT-404) et de l'analyse des régimes (QUANT-603).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : stationnarité d'une série, autocorrélation d'un bruit blanc, variance d'une marche aléatoire, condition
+#             de stationnarité d'un AR(1), autocorrélations d'un MA(1), lecture d'une ACF et d'une PACF, prévision à
+#             un pas, statistique de Dickey-Fuller, relation de cointégration, variance inconditionnelle d'un GARCH(1,1).
+#   P1 (niveau 3) : AR(1) estimé (sortie fournie) : stationnarité, moyenne de long terme, demi-vie, prévisions.
+#   P2 (niveau 3) : test de cointégration d'Engle-Granger sur une paire (sorties fournies) et écart à la relation.
+#   P3 (niveau 4) : GARCH(1,1) estimé sur un indice : volatilité de long terme, persistance, prévision de volatilité ;
+#                   partie ouverte (8 points au plus) : régression fallacieuse entre deux marches aléatoires.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-302 et PROB-203 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : simuler AR, MA, marche aléatoire et GARCH avec NumPy ; ACF calculée à la main ; estimation d'un AR(1) par
+#   moindres carrés ; estimation d'un GARCH(1,1) par maximum de vraisemblance avec scipy.optimize.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : analyse des séries temporelles, modèles ARMA, cointégration et volatilité appliqués à la finance
+#     (cours avancé, en anglais).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'PROB-303'
+titre = '''Séries temporelles'''
+departement = 'PROB'
+matiere = 'PROB.econometrie'
+niveau = 'avance'
+semestre = 3
+mois_debut = 62
+mois_fin = 64
+heures = 60
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-302']
+prerequis_critiques = ['PROB-302:mco_matriciel', 'PROB-302:inference_regression', 'PROB-302:erreurs_robustes', 'PROB-203:tests_parametriques']
+objectifs = [
+  '''Reconnaître une série stationnaire, calculer et lire une fonction d'autocorrélation, distinguer bruit blanc et marche aléatoire.''',
+  '''Identifier, estimer et utiliser pour la prévision un modèle AR, MA ou ARMA.''',
+  '''Tester la présence d'une racine unitaire (Dickey-Fuller) et choisir entre niveaux et différences.''',
+  '''Tester la cointégration de deux séries (Engle-Granger) et écrire le modèle à correction d'erreur correspondant.''',
+  '''Modéliser le regroupement de la volatilité par un modèle ARCH ou GARCH(1,1), et estimer un modèle VAR simple.''',
+]
+theorie = [
+  '''Stationnarité faible, fonction d'autocovariance et d'autocorrélation, bruit blanc, marche aléatoire, prix contre rendements, test de Ljung-Box.''',
+  '''Modèles AR(p), MA(q), ARMA(p, q) : conditions de stationnarité, fonctions d'autocorrélation et d'autocorrélation partielle, estimation (moindres carrés, vraisemblance), choix d'ordre, prévision et intervalle de prévision.''',
+  '''Racines unitaires : séries intégrées, différenciation, test de Dickey-Fuller augmenté, régression fallacieuse entre séries non stationnaires.''',
+  '''Cointégration : définition, méthode d'Engle-Granger en deux étapes, modèle à correction d'erreur, demi-vie d'un écart, lien avec le pairs trading.''',
+  '''Volatilité conditionnelle : faits stylisés des rendements (queues épaisses, regroupement de la volatilité), ARCH, GARCH(1,1), estimation par maximum de vraisemblance, prévision de volatilité.''',
+  '''Modèles VAR : écriture, estimation équation par équation, causalité au sens de Granger, limites.''',
+]
+demonstrations = [
+  '''Un AR(1) $X_t = \phi X_{t-1} + \varepsilon_t$ avec $\lvert \phi \rvert < 1$ a pour variance $\frac{\sigma^2}{1 - \phi^2}$ et pour autocorrélation d'ordre $k$ la valeur $\phi^k$.''',
+  '''Un MA(1) a une autocorrélation nulle au-delà de l'ordre 1.''',
+  '''La variance d'une marche aléatoire croît linéairement avec le temps, donc elle n'est pas stationnaire.''',
+  '''Variance inconditionnelle d'un GARCH(1,1) : $\frac{\omega}{1 - \alpha - \beta}$ quand $\alpha + \beta < 1$.''',
+  '''Demi-vie d'un écart qui suit un AR(1) : $\frac{\ln(1/2)}{\ln \phi}$.''',
+]
+references = ['mit-18-s096']
+
+[projet]
+titre = '''Modéliser la volatilité d'un indice par un GARCH(1,1) et tester la cointégration d'une paire d'actions'''
+
+[master]
+recoupe = 'partiel'
+note = '''Certains masters de finance traitent les séries temporelles dans le cours d'économétrie, souvent sans la cointégration ni les modèles GARCH. Passe le diagnostic de chaque chapitre ; garde au minimum les chapitres C4 et C5.'''
+
+[[competence]]
+id = 'PROB-303:stationnarite'
+titre = '''Reconnaître une série stationnaire et lire une fonction d'autocorrélation'''
+critique = true
+
+[[competence]]
+id = 'PROB-303:arma'
+titre = '''Identifier, estimer et utiliser pour la prévision un modèle ARMA'''
+critique = true
+
+[[competence]]
+id = 'PROB-303:racine_unitaire'
+titre = '''Tester une racine unitaire et choisir entre niveaux et différences'''
+critique = false
+
+[[competence]]
+id = 'PROB-303:cointegration'
+titre = '''Tester la cointégration et écrire un modèle à correction d'erreur'''
+critique = true
+
+[[competence]]
+id = 'PROB-303:volatilite_garch'
+titre = '''Modéliser et prévoir la volatilité par un modèle GARCH(1,1)'''
+critique = true
+
+[[competence]]
+id = 'PROB-303:var_multivarie'
+titre = '''Estimer un modèle VAR simple et tester la causalité au sens de Granger'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-303.C1'
+titre = '''Stationnarité, autocorrélation et marche aléatoire'''
+duree_min = 180
+objectifs = [
+  '''Calculer et lire la fonction d'autocorrélation d'une série.''',
+  '''Distinguer bruit blanc, série stationnaire et marche aléatoire, et travailler sur les rendements plutôt que sur les prix.''',
+]
+competences = ['PROB-303:stationnarite']
+
+[[chapitre]]
+id = 'PROB-303.C2'
+titre = '''Modèles AR, MA et ARMA'''
+duree_min = 240
+objectifs = [
+  '''Identifier un ordre à partir des autocorrélations totales et partielles et estimer le modèle.''',
+  '''Produire une prévision et son intervalle, et vérifier que les résidus sont un bruit blanc.''',
+]
+competences = ['PROB-303:arma']
+
+[[chapitre]]
+id = 'PROB-303.C3'
+titre = '''Racines unitaires et tests de Dickey-Fuller'''
+duree_min = 150
+objectifs = [
+  '''Conduire un test de Dickey-Fuller augmenté et conclure.''',
+  '''Reconnaître une régression fallacieuse entre deux séries non stationnaires.''',
+]
+competences = ['PROB-303:racine_unitaire', 'PROB-303:stationnarite']
+
+[[chapitre]]
+id = 'PROB-303.C4'
+titre = '''Cointégration et correction d'erreur'''
+duree_min = 180
+objectifs = [
+  '''Tester la cointégration de deux prix par la méthode d'Engle-Granger.''',
+  '''Écrire le modèle à correction d'erreur et calculer la demi-vie de l'écart.''',
+]
+competences = ['PROB-303:cointegration']
+
+[[chapitre]]
+id = 'PROB-303.C5'
+titre = '''Modèles de volatilité ARCH et GARCH'''
+duree_min = 210
+objectifs = [
+  '''Repérer le regroupement de la volatilité et estimer un GARCH(1,1).''',
+  '''Calculer la volatilité de long terme et prévoir la volatilité à plusieurs pas.''',
+]
+competences = ['PROB-303:volatilite_garch']
+
+[[chapitre]]
+id = 'PROB-303.C6'
+titre = '''Modèles VAR et causalité de Granger'''
+duree_min = 120
+objectifs = [
+  '''Estimer un VAR à deux variables équation par équation.''',
+  '''Conduire un test de causalité au sens de Granger et en dire les limites.''',
+]
+competences = ['PROB-303:var_multivarie']

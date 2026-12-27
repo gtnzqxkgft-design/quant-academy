@@ -1,0 +1,189 @@
+# Fiche MATH-206 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Audit du programme du 2026-12-23, lot B (première année démontrée) : module optionnel, hors du budget mensuel du cursus commun ;
+# ses mois donnent un rang après ses prérequis, pas une date.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : borne supérieure et maximum, distance avec une valeur absolue, rang à partir duquel, négation d'une limite,
+#             opérations, encadrement, suites adjacentes, suite extraite, équivalent, vitesse d'une suite récurrente.
+#   P1 (niveau 3) : une limite prouvée avec epsilon, puis une suite sans limite.
+#   P2 (niveau 3) : une suite récurrente : intervalle stable, monotonie, convergence, limite, majoration de l'erreur.
+#   P3 (niveau 4) : une suite définie par une somme : bornée, croissante, critère de Cauchy ; une partie ouverte (8 points au
+#                   plus) : rédiger une preuve complète avec extraction.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences listées ci-dessous.
+# Partage : MATH-103 C1 apprend à lire la définition d'une limite et à trouver un rang sur un cas simple, et calcule des limites ;
+#   ici, on démontre. MATH-103 C6 donne les accroissements finis, utilisés en C7. La continuité et les fonctions démontrées
+#   viennent après ce module ; les séries sont dans MATH-106.
+# À respecter à la rédaction :
+# - La propriété de la borne supérieure de R est admise et annoncée comme telle : c'est elle qui sépare R de Q. La borne supérieure
+#   d'une partie non vide et majorée ; ne jamais oublier les deux conditions.
+# - Une preuve avec epsilon se cherche à l'envers (brouillon) et se rédige à l'endroit (copie) : montrer les deux feuilles.
+# - Epsilon est donné par l'adversaire, le rang est choisi ensuite : le jouer avant de le rédiger.
+# - Une suite bornée n'a pas forcément de limite ; une suite non majorée ne tend pas forcément vers l'infini.
+# - Écarts consécutifs qui tendent vers 0 : cela ne donne pas une suite de Cauchy (somme des inverses).
+# - f(limite) = limite demande la continuité de f en ce point : le dire à chaque suite récurrente. Trouver un point fixe ne
+#   prouve pas la convergence.
+# - On n'additionne pas des équivalents ; « équivalent à 0 » n'a pas de sens utile ici : l'interdire.
+# - Majoration de l'erreur en C7 : f stable sur un intervalle, dérivée majorée en valeur absolue par k < 1 sur cet intervalle.
+# - Ponts vrais possibles : précision d'une mesure (physique), arrêt d'un calcul numérique et erreur garantie (ingénieur), valeur
+#   d'une rente quand la durée grandit, taux trouvé par dichotomie (finance).
+# Clés utiles (recalculées) :
+#   Racine de 2 par dichotomie sur [1 ; 2] : la largeur 1/2^n passe sous 10^-6 au rang 20. Par u(n+1) = (u(n) + 2/u(n))/2 depuis 2 :
+#     1,5 ; 1,416667 ; 1,414216 ; six décimales exactes au rang 4.
+# Références (ce que couvre chaque source) :
+#   exo7-analyse : nombres réels, borne supérieure, suites, théorème de convergence, suites récurrentes (livre libre, en français ;
+#     chapitre à lire en parallèle de chaque leçon) ;
+#   lehman-mcs : rédaction d'une preuve (en anglais).
+id = 'MATH-206'
+titre = '''Nombres réels et suites : les limites démontrées'''
+departement = 'MATH'
+matiere = 'MATH.analyse'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 5
+mois_fin = 6
+heures = 45
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = true
+prerequis = ['MATH-103', 'MATH-108']
+prerequis_critiques = ['MATH-103:limites', 'MATH-103:accroissements_finis', 'MATH-108:quantificateurs', 'MATH-108:types_preuves', 'MATH-108:recurrence', 'MATH-101:inequations']
+objectifs = [
+  '''Calculer une borne supérieure, la distinguer d'un maximum et utiliser sa caractérisation avec epsilon.''',
+  '''Lire une valeur absolue comme une distance et encadrer un réel aussi finement qu'on veut.''',
+  '''Rédiger une preuve de limite valable pour tout epsilon et prouver qu'une suite n'a pas de limite.''',
+  '''Démontrer et utiliser les opérations, l'encadrement et la comparaison.''',
+  '''Prouver une convergence par la monotonie ou par deux suites adjacentes.''',
+  '''Extraire une suite convergente d'une suite bornée et prouver une convergence sans connaître la limite.''',
+  '''Étudier une suite récurrente, majorer son erreur et comparer deux suites sans faute.''',
+]
+theorie = [
+  '''Nombres réels : toute partie non vide et majorée de $\mathbb{R}$ a une borne supérieure (propriété admise, fausse dans $\mathbb{Q}$) ; $M = \sup A$ si et seulement si $M$ majore $A$ et si, pour tout $\varepsilon > 0$, un élément $a$ de $A$ vérifie $a > M - \varepsilon$.''',
+  '''Valeur absolue : $\lvert x - a \rvert \leq \varepsilon$ équivaut à $a - \varepsilon \leq x \leq a + \varepsilon$ ; inégalité triangulaire ; partie entière, approximations décimales, densité des rationnels.''',
+  '''Limite : pour tout $\varepsilon > 0$, il existe un rang $N$ tel que, pour tout $n \geq N$, $\lvert u_n - \ell \rvert \leq \varepsilon$ ; négation ; unicité ; limite infinie ; une suite convergente est bornée.''',
+  '''Opérations sur les limites, théorème d'encadrement, comparaison ; une inégalité stricte devient large à la limite.''',
+  '''Convergence monotone : une suite croissante et majorée converge vers sa borne supérieure ; suites adjacentes.''',
+  '''Suites extraites ; théorème de Bolzano-Weierstrass ; suites de Cauchy : dans $\mathbb{R}$, une suite converge si et seulement si elle est de Cauchy.''',
+  '''Suites $u_{n+1} = f(u_n)$ : intervalle stable, monotonie, point fixe quand $f$ est continue ; erreur majorée par $k^n \lvert u_0 - \ell \rvert$ quand $\lvert f' \rvert \leq k < 1$ sur un intervalle stable qui contient $\ell$.''',
+  '''Comparaison : $u_n \sim v_n$ quand $\frac{u_n}{v_n}$ tend vers 1, $u_n$ négligeable devant $v_n$ quand ce quotient tend vers 0 ($v_n$ non nul à partir d'un certain rang) ; les équivalents se multiplient, ils ne s'additionnent pas.''',
+]
+demonstrations = [
+  '''L'ensemble des rationnels positifs $x$ tels que $x^2 < 2$ n'a pas de borne supérieure dans $\mathbb{Q}$ ; sa borne supérieure dans $\mathbb{R}$ est $\sqrt{2}$.''',
+  '''$\mathbb{R}$ est archimédien, par la borne supérieure ; entre deux réels distincts il y a un rationnel.''',
+  '''Unicité de la limite ; une suite convergente est bornée ; la suite $(-1)^n$ n'a pas de limite.''',
+  '''Limite d'une somme et d'un produit, puis théorème d'encadrement, avec epsilon.''',
+  '''Convergence monotone par la borne supérieure ; deux suites adjacentes ont la même limite.''',
+  '''Bolzano-Weierstrass par dichotomie ; toute suite de Cauchy réelle est bornée, puis converge.''',
+  '''Convergence géométrique de $u_{n+1} = f(u_n)$ quand $\lvert f' \rvert \leq k < 1$ sur un intervalle stable qui contient un point fixe, par les accroissements finis et une récurrence.''',
+]
+references = ['exo7-analyse', 'lehman-mcs']
+
+[projet]
+titre = '''Calculer racine de 2 avec dix décimales garanties : deux méthodes programmées en Python, une majoration de l'erreur démontrée pour chacune, comparaison du nombre d'étapes.'''
+
+[master]
+recoupe = 'aucun'
+note = '''Un master de finance utilise des limites sans les démontrer. Garde le module complet si tu vises les maths ou la finance quantitative : l'analyse, les probabilités et les méthodes numériques s'appuient dessus.'''
+
+[[competence]]
+id = 'MATH-206:borne_superieure'
+titre = '''Calculer une borne supérieure et l'utiliser avec epsilon'''
+critique = true
+
+[[competence]]
+id = 'MATH-206:valeur_absolue'
+titre = '''Raisonner avec des distances et encadrer un réel'''
+critique = false
+
+[[competence]]
+id = 'MATH-206:preuve_limite'
+titre = '''Rédiger une preuve de limite ou d'absence de limite'''
+critique = true
+
+[[competence]]
+id = 'MATH-206:operations_limites'
+titre = '''Démontrer et utiliser opérations, encadrement et comparaison'''
+critique = false
+
+[[competence]]
+id = 'MATH-206:convergence_monotone'
+titre = '''Prouver une convergence par monotonie ou par suites adjacentes'''
+critique = true
+
+[[competence]]
+id = 'MATH-206:bolzano_cauchy'
+titre = '''Extraire une suite convergente et utiliser le critère de Cauchy'''
+critique = true
+
+[[competence]]
+id = 'MATH-206:suites_recurrentes'
+titre = '''Étudier une suite récurrente, majorer son erreur et comparer des suites'''
+critique = true
+
+[[chapitre]]
+id = 'MATH-206.C1'
+titre = '''Le trou à la place de racine de 2'''
+duree_min = 180
+objectifs = [
+  '''Calculer une borne supérieure et la distinguer d'un maximum.''',
+  '''Utiliser la caractérisation avec epsilon.''',
+]
+competences = ['MATH-206:borne_superieure']
+
+[[chapitre]]
+id = 'MATH-206.C2'
+titre = '''Valeur absolue et approximation'''
+duree_min = 120
+objectifs = [
+  '''Lire $\lvert x - a \rvert \leq \varepsilon$ comme une distance.''',
+  '''Encadrer un réel par des décimaux et utiliser la densité des rationnels.''',
+]
+competences = ['MATH-206:valeur_absolue']
+
+[[chapitre]]
+id = 'MATH-206.C3'
+titre = '''Aussi près qu'on veut, à partir d'un rang'''
+duree_min = 210
+objectifs = [
+  '''Rédiger une preuve de limite valable pour tout epsilon.''',
+  '''Prouver qu'une suite n'a pas de limite.''',
+]
+competences = ['MATH-206:preuve_limite', 'MATH-206:valeur_absolue']
+
+[[chapitre]]
+id = 'MATH-206.C4'
+titre = '''Calculer avec les limites, preuves comprises'''
+duree_min = 180
+objectifs = [
+  '''Démontrer la limite d'une somme et d'un produit.''',
+  '''Utiliser encadrement et comparaison.''',
+]
+competences = ['MATH-206:operations_limites', 'MATH-206:preuve_limite']
+
+[[chapitre]]
+id = 'MATH-206.C5'
+titre = '''Croissante et majorée'''
+duree_min = 180
+objectifs = [
+  '''Démontrer la convergence monotone par la borne supérieure.''',
+  '''Encadrer une limite par deux suites adjacentes.''',
+]
+competences = ['MATH-206:convergence_monotone', 'MATH-206:borne_superieure']
+
+[[chapitre]]
+id = 'MATH-206.C6'
+titre = '''Extraire, resserrer : Bolzano-Weierstrass et Cauchy'''
+duree_min = 210
+objectifs = [
+  '''Extraire une suite convergente d'une suite bornée.''',
+  '''Montrer une convergence sans connaître la limite.''',
+]
+competences = ['MATH-206:bolzano_cauchy']
+
+[[chapitre]]
+id = 'MATH-206.C7'
+titre = '''Suites $u_{n+1} = f(u_n)$ et comparaisons'''
+duree_min = 180
+objectifs = [
+  '''Étudier une suite récurrente par le dessin puis par la preuve, et majorer son erreur.''',
+  '''Utiliser équivalent et négligeable sans erreur.''',
+]
+competences = ['MATH-206:suites_recurrentes']

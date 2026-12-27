@@ -1,0 +1,153 @@
+# MATH-105 (statut 'brouillon' depuis le 2026-12-23 : chapitres C1 à C5 ouverts à la rédaction ; restent avant le statut
+#   'redige' : l'examen (C150), les secondes clés aveugles (E037, C180) et les labs).
+# Calendrier : mois 5 à 7 du plan de référence à 25 h par semaine ; l'accès aux cours est libre.
+# Niveau : première année d'université. Combinaison linéaire, famille génératrice, famille libre et base sont enseignées en
+#   dimension 2 et 3 ; les espaces vectoriels en général sont dans MATH-201.
+# À supposer connu : MATH-101 et MATH-102, rien d'autre. Le cosinus d'un angle est donc introduit en C2 par l'ombre d'un
+#   vecteur sur un autre (la trigonométrie est dans MATH-107).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : combinaison linéaire de vecteurs, norme, produit scalaire, angle et orthogonalité, produit de deux
+#             matrices, transposée, système 2x2, déterminant 2x2, inverse 2x2, écriture matricielle d'un système.
+#   P1 (niveau 3) : rendement et variance d'un portefeuille de trois actifs (exemple fictif) écrits $w^\top r$ et
+#                   $w^\top \Sigma w$ avec une matrice de covariance donnée.
+#   P2 (niveau 3) : résolution d'un système 3x3 par le pivot de Gauss, discussion du nombre de solutions.
+#   P3 (niveau 4) : répliquer un flux par une combinaison de trois actifs (système linéaire) ; partie ouverte
+#                   (8 points au plus) : que signifie l'absence de solution ou une infinité de solutions ?
+#   Ces trois problèmes sont réservés à l'examen : aucun chapitre ne les pose sous cette forme complète.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de MATH-101 et MATH-102 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : au niveau d'INFO-101 (listes, boucle for, if) : produit scalaire, produit matrice-vecteur, contrôle d'une solution.
+#   NumPy (`@`, `.T`, `np.linalg.solve`) attend INFO-105 : il est montré une fois, jamais exigé.
+# Références (ce que couvre chaque source) :
+#   mit-18-06 : vecteurs, produit scalaire, matrices, élimination de Gauss, inverse, déterminant (cours en anglais) ;
+#   strang-linear-algebra : manuel du cours précédent, mêmes thèmes ;
+#   exo7-algebre : livre libre de première année, en français : systèmes linéaires et pivot (C4), matrices et inverse (C3, C5),
+#     famille libre, famille génératrice et base (C1, C4) ; à lire après le chapitre, pas à sa place ;
+#   w3c-wcag-22 : luminance d'une couleur écrite comme un produit scalaire à trois poids (application du chapitre C2).
+id = 'MATH-105'
+titre = '''Vecteurs et matrices'''
+departement = 'MATH'
+matiere = 'MATH.algebre_lineaire'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 5
+mois_fin = 7
+heures = 25
+statut = 'brouillon'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['MATH-102']
+prerequis_critiques = ['MATH-101:equations', 'MATH-101:calcul_litteral', 'MATH-102:affines', 'MATH-102:polynomes']
+objectifs = [
+  '''Calculer avec des vecteurs de $\mathbb{R}^n$ : somme, multiplication par un nombre, combinaison linéaire, norme.''',
+  '''Décider si une famille de deux ou trois vecteurs est génératrice, libre, ou une base du plan ou de l'espace.''',
+  '''Calculer un produit scalaire, l'angle entre deux vecteurs et reconnaître deux vecteurs orthogonaux.''',
+  '''Effectuer les opérations sur les matrices (somme, produit, transposée) et écrire un système linéaire sous la forme $Ax = b$.''',
+  '''Résoudre un système linéaire par le pivot de Gauss et discuter le nombre de solutions.''',
+  '''Calculer un déterminant 2x2 et 3x3 et l'inverse d'une matrice inversible, et écrire le rendement et la variance d'un portefeuille sous forme matricielle.''',
+]
+theorie = [
+  '''Vecteurs de $\mathbb{R}^n$ : coordonnées, opérations, combinaisons linéaires, interprétation d'un portefeuille comme vecteur de poids et d'une série de rendements comme vecteur.''',
+  '''Famille génératrice, famille libre et base en dimension 2 et 3 : image (vecteurs colinéaires, vecteurs coplanaires), définition par la combinaison nulle, puis test par le pivot et par le déterminant.''',
+  '''Produit scalaire $u \cdot v = \sum_i u_i v_i$, norme $\lVert u \rVert = \sqrt{u \cdot u}$, angle, orthogonalité, inégalité de Cauchy-Schwarz.''',
+  '''Matrices : somme, produit (non commutatif), matrice identité, transposée, matrices symétriques ; une matrice comme tableau de données (dates en lignes, actifs en colonnes).''',
+  '''Systèmes linéaires : écriture $Ax = b$, opérations élémentaires sur les lignes, pivot de Gauss, forme échelonnée, systèmes sans solution, à solution unique, à infinité de solutions.''',
+  '''Déterminant en dimension 2 comme aire signée d'un parallélogramme, puis en dimension 3 comme volume ; inverse d'une matrice carrée, critère d'inversibilité $\det A \neq 0$.''',
+]
+demonstrations = [
+  '''Inégalité de Cauchy-Schwarz $\lvert u \cdot v \rvert \leq \lVert u \rVert \lVert v \rVert$ : le trinôme $t \mapsto \lVert u + tv \rVert^2$ est positif, donc son discriminant est négatif ou nul (MATH-102).''',
+  '''$(AB)^\top = B^\top A^\top$ en comparant le coefficient $(i, j)$ des deux membres.''',
+  '''Une opération élémentaire sur les lignes ne change pas l'ensemble des solutions d'un système.''',
+  '''Formule de l'inverse d'une matrice 2x2 : vérification que le produit donne l'identité quand $ad - bc \neq 0$.''',
+  '''Aire du parallélogramme porté par $(a, c)$ et $(b, d)$ : on découpe le rectangle, il reste $ad - bc$.''',
+]
+references = ['mit-18-06', 'strang-linear-algebra', 'exo7-algebre', 'w3c-wcag-22']
+
+[projet]
+titre = '''Rendement et variance d'un portefeuille de trois actifs sous forme matricielle, à la main puis avec NumPy'''
+
+[master]
+recoupe = 'aucun'
+note = '''Le master utilise des portefeuilles de deux ou trois actifs, souvent sans écriture matricielle. Garde le module complet : il prépare l'algèbre linéaire (MATH-201), la régression (INFO-201) et la gestion de portefeuille (PORT-201).'''
+
+[[competence]]
+id = 'MATH-105:vecteurs'
+titre = '''Calculer avec des vecteurs : opérations, combinaisons linéaires et norme'''
+critique = true
+
+[[competence]]
+id = 'MATH-105:produit_scalaire'
+titre = '''Calculer un produit scalaire, un angle et reconnaître l'orthogonalité'''
+critique = true
+
+[[competence]]
+id = 'MATH-105:matrices'
+titre = '''Effectuer les opérations sur les matrices : somme, produit, transposée'''
+critique = true
+
+[[competence]]
+id = 'MATH-105:systemes_lineaires'
+titre = '''Résoudre un système linéaire par le pivot de Gauss et discuter le nombre de solutions'''
+critique = true
+
+[[competence]]
+id = 'MATH-105:inverse_determinant'
+titre = '''Calculer un déterminant 2x2 ou 3x3 et l'inverse d'une matrice inversible'''
+critique = false
+
+[[competence]]
+id = 'MATH-105:independance'
+titre = '''Reconnaître une famille génératrice, une famille libre et une base en dimension 2 et 3'''
+critique = false
+
+[[chapitre]]
+id = 'MATH-105.C1'
+titre = '''Vecteurs et combinaisons linéaires'''
+duree_min = 150
+objectifs = [
+  '''Effectuer les opérations sur les vecteurs et calculer une norme.''',
+  '''Écrire un vecteur comme combinaison linéaire d'autres vecteurs, en particulier un portefeuille comme combinaison d'actifs.''',
+  '''Dire si deux ou trois vecteurs engendrent le plan ou l'espace, et si l'un d'eux est de trop.''',
+]
+competences = ['MATH-105:vecteurs', 'MATH-105:independance']
+
+[[chapitre]]
+id = 'MATH-105.C2'
+titre = '''Produit scalaire, norme et angle'''
+duree_min = 150
+objectifs = [
+  '''Calculer un produit scalaire et l'angle entre deux vecteurs.''',
+  '''Démontrer et utiliser l'inégalité de Cauchy-Schwarz, et relier le cosinus de l'angle de deux séries centrées à leur corrélation.''',
+]
+competences = ['MATH-105:produit_scalaire']
+
+[[chapitre]]
+id = 'MATH-105.C3'
+titre = '''Matrices et produit matriciel'''
+duree_min = 180
+objectifs = [
+  '''Calculer un produit de matrices et une transposée, et vérifier que le produit n'est pas commutatif.''',
+  '''Écrire le rendement $w^\top r$ et la variance $w^\top \Sigma w$ d'un portefeuille et les calculer pour deux et trois actifs.''',
+]
+competences = ['MATH-105:matrices']
+
+[[chapitre]]
+id = 'MATH-105.C4'
+titre = '''Systèmes linéaires et pivot de Gauss'''
+duree_min = 180
+objectifs = [
+  '''Écrire un système sous la forme $Ax = b$ et le résoudre par le pivot de Gauss.''',
+  '''Reconnaître un système sans solution ou à infinité de solutions sur la forme échelonnée.''',
+  '''Tester par le pivot si une famille de trois vecteurs est libre ou génératrice.''',
+]
+competences = ['MATH-105:systemes_lineaires', 'MATH-105:independance']
+
+[[chapitre]]
+id = 'MATH-105.C5'
+titre = '''Inverse et déterminant'''
+duree_min = 180
+objectifs = [
+  '''Calculer un déterminant 2x2 ou 3x3, le lire comme une aire ou un volume et en déduire l'inversibilité.''',
+  '''Calculer l'inverse d'une matrice et résoudre $Ax = b$ par $x = A^{-1}b$.''',
+]
+competences = ['MATH-105:inverse_determinant', 'MATH-105:matrices']

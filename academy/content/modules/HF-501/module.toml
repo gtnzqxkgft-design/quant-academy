@@ -1,0 +1,153 @@
+# Fiche HF-501 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Approfondit la famille long/short equity de HF-301 avec la thèse d'investissement (FIN-202) et le bêta (PORT-201).
+#   Le module se suit sans modèle de facteurs : neutralité et attribution portent sur le marché, les secteurs et la
+#   sélection. Les facteurs (taille, valeur, momentum) et la validation hors échantillon sont dans QUANT-401 et
+#   QUANT-402, pour qui veut aller plus loin.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : expositions et levier d'un livre long/short ; bêta du livre et taille de la couverture qui l'annule ;
+#             rendement d'une position courte (coût d'emprunt, rémunération du collatéral, dividende à reverser) ;
+#             jours de liquidation d'une position ; contribution d'une position au risque ; taux de réussite et ratio
+#             gain moyen sur perte moyenne ; ratios de capture à la hausse et à la baisse ; QCM : style de long/short
+#             correspondant à une description, signal d'alerte d'une position courte encombrée.
+#   P1 (niveau 3) : construire un livre fictif de huit positions à partir de scores donnés : poids, neutralité en bêta
+#                   et par secteur, exposition brute sous une limite.
+#   P2 (niveau 3) : attribution du résultat d'un mois : part du marché (bêta donné), part des secteurs (poids et
+#                   rendements des secteurs donnés) et part de la sélection.
+#   P3 (niveau 4) : position courte soumise à une forte hausse : perte, appel de marge, coût d'emprunt qui monte,
+#                   décision chiffrée ; une partie ouverte (8 points au plus) : règles de gestion des positions courtes
+#                   d'un futur fonds, justifiées par un épisode étudié.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur HF-301:exposition_levier, FIN-202:these_investissement et
+#     PORT-201:medaf.
+# Outils : tableur ou Python, au choix : construction d'un livre long/short sur un univers d'actions figé ; poids neutres
+#   en bêta et par secteur ; attribution du résultat au marché, aux secteurs et à la sélection ; simulation d'une hausse
+#   brutale d'une position courte.
+# Références (ce que couvre chaque source) :
+#   bkm-investments : partie du manuel consacrée à la gestion active, aux hedge funds et à l'évaluation de performance,
+#     citée par auteurs et titre seulement ;
+#   cfa-programme : thèmes Equity et Alternative Investments (vue d'ensemble ; contenu non relu en détail).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-501'
+titre = '''Stratégies long/short equity'''
+departement = 'HF'
+matiere = 'HF.strategies'
+niveau = 'avance'
+semestre = 5
+mois_debut = 61
+mois_fin = 62
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['HF-301', 'FIN-202']
+prerequis_critiques = ['HF-301:exposition_levier', 'FIN-202:these_investissement', 'PORT-201:medaf']
+objectifs = [
+  '''Distinguer les styles de long/short equity (biais acheteur, exposition nette variable, neutre au marché, extension de type 130/30) et ce que chacun promet à l'investisseur.''',
+  '''Gérer des positions courtes : coût et disponibilité de l'emprunt, rappel des titres, dividendes à reverser, risque de forte hausse forcée (short squeeze), sélection des titres à vendre.''',
+  '''Transformer des thèses d'investissement en un livre : choix des positions, dimensionnement selon la conviction, la volatilité et la liquidité, limites d'exposition.''',
+  '''Neutraliser les expositions non voulues au marché et aux secteurs, et dire ce que cette neutralité ne protège pas.''',
+  '''Attribuer le résultat d'un livre au marché, aux secteurs et à la sélection, et mesurer le talent de sélection : taux de réussite, ratio gain sur perte, ratios de capture.''',
+]
+theorie = [
+  '''Styles : biais acheteur, exposition nette variable selon le cycle, neutre au marché, extension 130/30 ; ce que l'investisseur achète dans chaque cas (bêta, sélection, protection) et comment le juger.''',
+  '''Mécanique de la vente à découvert : prêt et emprunt de titres, garantie et sa rémunération, coût d'emprunt des titres rares, dividendes reversés au prêteur, rappel des titres ; règlement européen sur la vente à découvert (déclaration et publication des positions courtes nettes importantes, à vérifier dans le texte en vigueur).''',
+  '''Risques propres aux positions courtes : perte non bornée, hausse forcée quand les vendeurs se couvrent ensemble (Volkswagen en octobre 2008, GameStop en janvier 2021), positions encombrées, coût d'emprunt qui s'envole ; idées de ventes : fraude ou comptabilité agressive, déclin structurel, valorisation qui suppose une croissance irréaliste (FIN-202).''',
+  '''Construction du livre : nombre de positions, taille selon la conviction, la volatilité et la liquidité (jours de volume), limites par position, par secteur et en exposition brute et nette ; révision d'une position quand la thèse est invalidée plutôt que sur un simple seuil de perte.''',
+  '''Neutralisation : couverture du bêta par un indice ou un contrat à terme, neutralité sectorielle ; ce qui reste (taille, style, liquidité), nommé ici et mesuré en QUANT-401 ; risque d'encombrement entre gérants qui détiennent les mêmes positions (août 2007).''',
+  '''Attribution et mesure : décomposition du rendement en marché, secteurs et sélection ; taux de réussite des positions, ratio gain moyen sur perte moyenne, ratios de capture à la hausse et à la baisse ; distinction entre talent et chance sur un historique court.''',
+]
+demonstrations = [
+  '''Couverture du bêta : un livre de valeur $V$ et de bêta $\beta_P$ est neutralisé par une vente de $\beta_P V$ en indice ; si les titres achetés ont un bêta $\beta_L$ et les titres vendus $\beta_S$, la neutralité impose $w_S = w_L \frac{\beta_L}{\beta_S}$.''',
+  '''Rendement d'une position courte sur une période, en fraction du montant vendu : $-r_S - d + r_c - c_e$, avec le rendement de prix $r_S$, le rendement du dividende reversé $d$, la rémunération de la garantie $r_c$ et le coût d'emprunt $c_e$ ; la perte n'est pas bornée car $r_S$ ne l'est pas.''',
+  '''Attribution : avec le poids $w_i$, le bêta $\beta_i$ et le secteur $s(i)$ de chaque titre, $r_P = \beta_P r_M + \sum_i w_i (r_{s(i)} - \beta_i r_M) + \sum_i w_i (r_i - r_{s(i)})$ : part du marché, part des secteurs, part de la sélection ; la somme redonne $\sum_i w_i r_i$ exactement.''',
+  '''Espérance de gain par position : $p \bar{G} - (1 - p) \bar{L}$ avec le taux de réussite $p$, le gain moyen $\bar{G}$ et la perte moyenne $\bar{L}$ ; un taux de réussite inférieur à 50 % peut suffire si $\frac{\bar{G}}{\bar{L}} > \frac{1 - p}{p}$.''',
+]
+references = ['bkm-investments', 'cfa-programme']
+
+[projet]
+titre = '''Livre long/short fictif de vingt positions sur l'univers d'actions figé : thèses résumées, dimensionnement, neutralité en bêta et par secteur, attribution du résultat ; repris comme poche actions du portefeuille de HF-601 et de PRJ-10'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance traite l'analyse d'actions et parfois la gestion active ; il traite rarement la vente à découvert, la neutralité d'un livre en bêta et par secteur et l'attribution de son résultat.'''
+
+[[competence]]
+id = 'HF-501:styles_long_short'
+titre = '''Distinguer les styles de long/short equity et ce que chacun vend à l'investisseur'''
+critique = false
+
+[[competence]]
+id = 'HF-501:vente_decouvert'
+titre = '''Chiffrer et gérer une position courte : coûts, dividendes, rappel, hausse forcée'''
+critique = true
+
+[[competence]]
+id = 'HF-501:construction_livre'
+titre = '''Construire et dimensionner un livre long/short à partir de thèses et sous limites'''
+critique = true
+
+[[competence]]
+id = 'HF-501:neutralisation'
+titre = '''Neutraliser l'exposition d'un livre au marché et aux secteurs'''
+critique = true
+
+[[competence]]
+id = 'HF-501:attribution_livre'
+titre = '''Attribuer le résultat d'un livre au marché, aux secteurs et à la sélection et mesurer le talent de sélection'''
+critique = true
+
+[[competence]]
+id = 'HF-501:risques_encombrement'
+titre = '''Reconnaître les positions encombrées et les risques de hausse forcée'''
+critique = false
+
+[[chapitre]]
+id = 'HF-501.C1'
+titre = '''Les styles de long/short equity'''
+duree_min = 90
+objectifs = [
+  '''Classer un fonds décrit par ses expositions moyennes dans un style de long/short.''',
+  '''Dire ce que l'investisseur paie dans chaque style : bêta, sélection ou protection.''',
+]
+competences = ['HF-501:styles_long_short']
+sans_propriete = '''Chapitre descriptif : typologie des styles ; les relations chiffrées sont aux chapitres C2 à C5.'''
+
+[[chapitre]]
+id = 'HF-501.C2'
+titre = '''Vendre à découvert : mécanique, coûts et risques'''
+duree_min = 120
+objectifs = [
+  '''Calculer le rendement d'une position courte avec coût d'emprunt, dividende reversé et rémunération de la garantie.''',
+  '''Analyser une hausse forcée sur un cas réel daté et en tirer des règles de taille et de liquidité.''',
+]
+competences = ['HF-501:vente_decouvert', 'HF-501:risques_encombrement']
+
+[[chapitre]]
+id = 'HF-501.C3'
+titre = '''De la thèse au livre : sélection et dimensionnement'''
+duree_min = 120
+objectifs = [
+  '''Transformer des scores de conviction en poids sous des limites par position, par secteur et en exposition brute.''',
+  '''Dimensionner une position selon sa volatilité et sa liquidité.''',
+]
+competences = ['HF-501:construction_livre']
+
+[[chapitre]]
+id = 'HF-501.C4'
+titre = '''Neutraliser le marché et les secteurs'''
+duree_min = 120
+objectifs = [
+  '''Calculer la couverture qui annule le bêta d'un livre et les poids qui le rendent neutre par secteur.''',
+  '''Repérer ce qui reste exposé dans un livre neutre au marché et par secteur (taille, style, liquidité, position encombrée).''',
+]
+competences = ['HF-501:neutralisation', 'HF-501:risques_encombrement']
+
+[[chapitre]]
+id = 'HF-501.C5'
+titre = '''Attribuer le résultat et mesurer le talent de sélection'''
+duree_min = 90
+objectifs = [
+  '''Décomposer le rendement d'un livre en marché, secteurs et sélection.''',
+  '''Calculer taux de réussite, ratio gain sur perte et ratios de capture, et dire ce qu'un historique court permet de conclure.''',
+]
+competences = ['HF-501:attribution_livre']

@@ -1,0 +1,143 @@
+# Fiche PROB-403 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Les fonctions de paiement d'options utilisées ici (européenne, asiatique, à barrière) sont définies dans le module ;
+# leur pricing financier est étudié en FIN-301, QUANT-301 et QUANT-408.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : erreur standard d'un estimateur, nombre de tirages pour une précision donnée, variance d'un estimateur
+#             antithétique, coefficient optimal d'une variable de contrôle, estimateur stratifié, poids d'importance,
+#             une étape d'Euler-Maruyama, une étape de Milstein, ordre de convergence forte, différences finies à aléas
+#             communs.
+#   P1 (niveau 3) : variable de contrôle pour une option asiatique arithmétique (contrôle géométrique) : gain de
+#                   variance à partir de statistiques simulées fournies.
+#   P2 (niveau 3) : échantillonnage préférentiel pour la probabilité d'une perte extrême d'un portefeuille normal.
+#   P3 (niveau 4) : erreur de discrétisation d'Euler sur le brownien géométrique comparée au schéma exact ; partie
+#                   ouverte (8 points au plus) : arbitrage entre erreur de discrétisation et erreur statistique.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-401 et INFO-203 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : chaque technique est programmée avec NumPy, vectorisée, à graine fixée, et comparée à une valeur exacte
+#   connue (formule fermée) pour mesurer le gain réel.
+# Références (ce que couvre chaque source) :
+#   hull-options : chapitre sur les procédures numériques, dont la simulation de Monte Carlo et les techniques de
+#     réduction de variance (ouvrage non vérifié en ligne) ;
+#   mit-18-s096 : équations différentielles stochastiques et leur simulation (cours avancé, en anglais).
+id = 'PROB-403'
+titre = '''Simulation Monte Carlo avancée'''
+departement = 'PROB'
+matiere = 'PROB.simulation'
+niveau = 'avance'
+semestre = 4
+mois_debut = 73
+mois_fin = 74
+heures = 40
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-203', 'PROB-401']
+prerequis_critiques = ['INFO-203:estimation_monte_carlo', 'INFO-203:generation_aleatoire', 'PROB-401:mouvement_brownien', 'PROB-401:equations_differentielles_stochastiques']
+objectifs = [
+  '''Quantifier l'erreur d'un estimateur Monte Carlo et choisir le nombre de tirages pour une précision donnée.''',
+  '''Réduire la variance par variables antithétiques, variables de contrôle et stratification, et mesurer le gain obtenu.''',
+  '''Estimer la probabilité d'un événement rare par échantillonnage préférentiel.''',
+  '''Simuler une équation différentielle stochastique par les schémas d'Euler-Maruyama et de Milstein et mesurer l'erreur de discrétisation.''',
+  '''Utiliser des suites à faible discrépance et estimer une sensibilité par différences finies à aléas communs.''',
+]
+theorie = [
+  '''Estimateur Monte Carlo : absence de biais, variance, erreur standard, intervalle de confiance, efficacité (variance multipliée par le temps de calcul).''',
+  '''Réduction de variance : variables antithétiques et condition de corrélation négative, variables de contrôle et coefficient optimal, stratification et allocation des tirages.''',
+  '''Échantillonnage préférentiel : changement de loi, rapport de vraisemblance, choix de la loi instrumentale, application aux pertes extrêmes et à la VaR.''',
+  '''Discrétisation des équations différentielles stochastiques : schémas d'Euler-Maruyama et de Milstein, convergence forte et faible (ordres admis), biais de discrétisation contre erreur statistique.''',
+  '''Quasi-Monte Carlo : suites à faible discrépance (idée, exemple de Halton), limites en grande dimension ; sensibilités par différences finies avec les mêmes tirages.''',
+]
+demonstrations = [
+  '''Variance de l'estimateur antithétique : $V\left(\frac{Y + Y'}{2}\right) = \frac{V(Y)}{2}(1 + \rho)$, d'où un gain quand $\rho < 0$.''',
+  '''Coefficient optimal d'une variable de contrôle $c^* = \frac{\operatorname{Cov}(Y, C)}{V(C)}$ et réduction de variance d'un facteur $1 - \rho^2$.''',
+  '''Absence de biais de l'échantillonnage préférentiel : $E_f(h(X)) = E_g\left(h(X) \frac{f(X)}{g(X)}\right)$.''',
+  '''La stratification proportionnelle ne fait jamais plus de variance que l'estimateur simple (décomposition de la variance totale de PROB-301).''',
+]
+references = ['hull-options', 'mit-18-s096']
+
+[projet]
+titre = '''Prix d'une option asiatique par Monte Carlo : réduction de variance, intervalle de confiance et comparaison des schémas de discrétisation'''
+
+[master]
+recoupe = 'aucun'
+note = '''La simulation avancée n'est pas enseignée dans un master de finance généraliste. Garde le module complet.'''
+
+[[competence]]
+id = 'PROB-403:erreur_monte_carlo'
+titre = '''Quantifier l'erreur d'un estimateur Monte Carlo et son efficacité'''
+critique = true
+
+[[competence]]
+id = 'PROB-403:reduction_variance'
+titre = '''Réduire la variance par antithétiques, variables de contrôle et stratification'''
+critique = true
+
+[[competence]]
+id = 'PROB-403:echantillonnage_preferentiel'
+titre = '''Estimer un événement rare par échantillonnage préférentiel'''
+critique = true
+
+[[competence]]
+id = 'PROB-403:schemas_discretisation'
+titre = '''Simuler une équation différentielle stochastique et mesurer l'erreur de discrétisation'''
+critique = true
+
+[[competence]]
+id = 'PROB-403:quasi_monte_carlo'
+titre = '''Utiliser des suites à faible discrépance'''
+critique = false
+
+[[competence]]
+id = 'PROB-403:sensibilites_simulation'
+titre = '''Estimer une sensibilité par différences finies à aléas communs'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-403.C1'
+titre = '''Estimateur Monte Carlo et erreur statistique'''
+duree_min = 120
+objectifs = [
+  '''Calculer l'erreur standard et l'intervalle de confiance d'un estimateur.''',
+  '''Comparer deux estimateurs par leur efficacité.''',
+]
+competences = ['PROB-403:erreur_monte_carlo']
+
+[[chapitre]]
+id = 'PROB-403.C2'
+titre = '''Variables antithétiques, variables de contrôle et stratification'''
+duree_min = 180
+objectifs = [
+  '''Programmer chaque technique et mesurer le gain de variance obtenu.''',
+  '''Choisir une variable de contrôle dont l'espérance est connue.''',
+]
+competences = ['PROB-403:reduction_variance']
+
+[[chapitre]]
+id = 'PROB-403.C3'
+titre = '''Échantillonnage préférentiel et événements rares'''
+duree_min = 150
+objectifs = [
+  '''Choisir une loi instrumentale et calculer les poids d'importance.''',
+  '''Estimer la probabilité d'une perte extrême avec une erreur relative maîtrisée.''',
+]
+competences = ['PROB-403:echantillonnage_preferentiel']
+
+[[chapitre]]
+id = 'PROB-403.C4'
+titre = '''Discrétisation des équations différentielles stochastiques'''
+duree_min = 150
+objectifs = [
+  '''Programmer les schémas d'Euler-Maruyama et de Milstein.''',
+  '''Mesurer l'erreur de discrétisation contre une solution exacte et répartir l'effort entre pas de temps et tirages.''',
+]
+competences = ['PROB-403:schemas_discretisation']
+
+[[chapitre]]
+id = 'PROB-403.C5'
+titre = '''Quasi-Monte Carlo et sensibilités par simulation'''
+duree_min = 120
+objectifs = [
+  '''Comparer une suite à faible discrépance à des tirages pseudo-aléatoires sur une intégrale connue.''',
+  '''Estimer une sensibilité par différences finies avec les mêmes tirages et expliquer pourquoi c'est nécessaire.''',
+]
+competences = ['PROB-403:quasi_monte_carlo', 'PROB-403:sensibilites_simulation']

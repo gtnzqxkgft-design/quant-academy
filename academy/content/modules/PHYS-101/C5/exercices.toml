@@ -1,0 +1,687 @@
+# Exercices de PHYS-101.C5 : estimations de Fermi.
+# E02 : le rythme cardiaque et la durée de vie sont des hypothèses de l'exercice, présentées comme telles.
+# Sources : voir l'en-tête de cartes.toml. Station spatiale : au plus haut vers 460 km d'altitude, environ 7,6 km/s
+# (esa-fiche-iss) ; rayon terrestre nominal 6 378 100 m (uai-2015-b3) ; Falcon 9 : 70 m de haut, 3,7 m de diamètre,
+# 549 054 kg au décollage (spacex-falcon9) ; Mars : rayon moyen 3 389,5 km, pression moyenne à la surface 6,36 hPa
+# (de 4,0 à 8,7 hPa selon les saisons), pesanteur 3,73 m/s², masse de l'atmosphère environ 2,5 × 10^16 kg
+# (nasa-fiche-mars). Les villes, cafés, satellites, boulangeries et plages sont fictifs ; les fractions de
+# remplissage et masses volumiques du Falcon 9 sont des hypothèses présentées comme telles.
+# Toutes les valeurs, les jeux et les pièges ont été recalculés avec Python.
+
+[[question]]
+id = 'PHYS-101.C5.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:estimation_fermi']
+enonce = '''Au plus haut de son orbite, la Station spatiale vole vers $460$ km d'altitude, à environ $7{,}6$ km/s. Le rayon de la Terre vaut $6\,378$ km. On estime le nombre de tours de Terre qu'elle fait en un jour.'''
+indices = [
+  '''Un tour, c'est la longueur d'un cercle de rayon « rayon de la Terre + altitude ».''',
+  '''La distance parcourue en un jour vaut la vitesse fois $86\,400$ s ; divise-la par la longueur d'un tour.''',
+]
+solution = '''Rayon de l'orbite : $6\,378 + 460 = 6\,838$ km. Un tour : $2\pi \times 6\,838 \approx 42\,965$ km. En un jour : $7{,}6 \times 86\,400 = 656\,640$ km. Tours : $\dfrac{656\,640}{42\,965} \approx 15{,}3$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle décomposition donne un nombre de tours par jour ?'''
+solution = '''$\dfrac{\text{km/jour}}{\text{km/tour}} = \text{tours/jour}$ : les kilomètres se simplifient, il reste des tours par jour.'''
+
+[[question.partie.choix]]
+texte = '''$\dfrac{\text{distance parcourue en un jour}}{\text{longueur d'un tour}}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\dfrac{\text{longueur d'un tour}}{\text{vitesse}}$'''
+erreur = 'notion:periode_au_lieu_de_frequence'
+retour = '''Ce quotient a la dimension d'une durée : c'est le temps d'un tour. La question demande un nombre de tours par jour : que faut-il mettre au numérateur ?'''
+
+[[question.partie.choix]]
+texte = '''$\text{vitesse} \times \text{longueur d'un tour}$'''
+erreur = 'unite:unites_incoherentes'
+retour = '''Écris les unités : des km/s fois des km donnent des km²/s. Est-ce un nombre de tours par jour ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le rayon de l'orbite, en kilomètres ?'''
+reponse = '6838'
+tolerance = '1'
+unite = 'km'
+verif = { calcul = '6378 + 460' }
+solution = '''L'orbite est centrée sur le centre de la Terre : $6\,378 + 460 = 6\,838$ km.'''
+
+[[question.partie.piege]]
+reponse = '460'
+erreur = 'notion:altitude_prise_pour_rayon'
+retour = '''$460$ km est la hauteur au-dessus du sol. Autour de quel point la Station tourne-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '6378'
+erreur = 'enonce:altitude_oubliee'
+retour = '''C'est le rayon de la Terre seul. La Station vole-t-elle au ras du sol ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de tours fait-elle en un jour ? Donne le résultat au dixième près.'''
+reponse = '15.3'
+tolerance = '0.05'
+verif = { calcul = '7.6*86400/(2*pi*6838)' }
+solution = '''$\dfrac{7{,}6 \times 86\,400}{2\pi \times 6\,838} = \dfrac{656\,640}{42\,965} \approx 15{,}3$ tours.'''
+
+[[question.partie.piege]]
+reponse = '16.4'
+erreur = 'enonce:altitude_oubliee'
+retour = '''Ton tour est un peu trop court : il suit le sol. Quel rayon as-tu mis dans $2\pi r$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'unite:heure_au_lieu_de_jour'
+retour = '''Ton résultat compte les tours en une heure. Combien de secondes compte un jour ?'''
+
+[[question.partie.piege]]
+reponse = '96'
+erreur = 'calcul:deux_pi_oublie'
+retour = '''Ton tour mesure un rayon, pas un cercle. Quelle est la longueur d'un cercle de rayon $r$ ?'''
+
+[[question]]
+id = 'PHYS-101.C5.E02'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:estimation_fermi', 'PHYS-101:notation_scientifique']
+enonce = '''Combien de fois un cœur bat-il en une vie ? Hypothèses de l'exercice, pas des mesures : $70$ battements par minute, pendant $80$ ans de $365{,}25$ jours.'''
+indices = [
+  '''Décompose : battements par minute $\times$ minutes par heure $\times$ heures par jour, puis $\times$ jours par an $\times$ années.''',
+  '''Écris chaque facteur avec son unité : les minutes, les heures et les jours doivent se simplifier.''',
+]
+solution = '''Par jour : $70 \times 60 \times 24 = 100\,800$ battements. En $80$ ans : $100\,800 \times 365{,}25 \times 80 \approx 2{,}9 \times 10^{9}$ battements, environ trois milliards. Face à $2 \times 10^{10}$ : $\dfrac{2 \times 10^{10}}{2{,}9 \times 10^{9}} \approx 7$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de battements en un jour ?'''
+reponse = '100800'
+verif = { calcul = '70*60*24' }
+solution = '''$70 \, \dfrac{\text{battements}}{\text{min}} \times 60 \, \dfrac{\text{min}}{\text{h}} \times 24 \, \dfrac{\text{h}}{\text{jour}} = 100\,800$ battements par jour.'''
+
+[[question.partie.piege]]
+reponse = '4200'
+erreur = 'unite:heure_au_lieu_de_jour'
+retour = '''$4\,200$, c'est le nombre de battements en une heure. Combien d'heures compte un jour ?'''
+
+[[question.partie.piege]]
+reponse = '1680'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as multiplié des battements par minute par des heures. Combien de minutes compte une heure ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le nombre de battements en $80$ ans s'écrit $a \times 10^{n}$, avec $1 \leq a < 10$. Que vaut $n$ ?'''
+reponse = '9'
+verif = { calcul = '9' }
+solution = '''$100\,800 \times 365{,}25 \times 80 \approx 2\,945\,000\,000 \approx 2{,}9 \times 10^{9}$ : $n = 9$.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'enonce:une_seule_annee'
+retour = '''$3{,}7 \times 10^{7}$, c'est le nombre de battements en une seule année. Combien d'années compte la vie de l'énoncé ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'calcul:renormalisation_oubliee'
+retour = '''Le produit des mantisses dépasse $10$. Que devient l'exposant quand on ramène la mantisse entre $1$ et $10$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Exemple fictif. Une amie, par une autre décomposition, trouve $2 \times 10^{10}$ battements. Quel est le facteur d'écart entre vos deux résultats ? Donne-le à l'unité près.'''
+reponse = '7'
+tolerance = '0.5'
+verif = { calcul = '2*10^10/(70*60*24*365.25*80)' }
+solution = '''$\dfrac{2 \times 10^{10}}{2{,}9 \times 10^{9}} \approx 6{,}8$, soit environ $7$. Les deux chemins s'écartent bien plus qu'un facteur $3$ : l'une des deux décompositions contient une hypothèse à revoir.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'notion:exposants_seuls_compares'
+retour = '''Tu as comparé les puissances de dix sans les mantisses. Que vaut le quotient complet des deux résultats ?'''
+
+[[question.partie.piege]]
+reponse = '0.15'
+erreur = 'notion:rapport_inverse'
+retour = '''Un facteur d'écart vaut au moins $1$. Quel résultat faut-il mettre au numérateur ?'''
+
+[[question]]
+id = 'PHYS-101.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:estimation_fermi']
+enonce = '''Exemple fictif. Une ville compte entre $<<p1>>$ et $<<p2>>$ habitants. Chaque jour, entre $<<f1>>$ % et $<<f2>>$ % d'entre eux boivent un café en terrasse, et un café en sert entre $<<c1>>$ et $<<c2>>$ par jour. On encadre le nombre de cafés de la ville.'''
+indices = [
+  '''Nombre de cafés $= \dfrac{\text{habitants} \times \text{fraction}}{\text{clients par café}}$ : deux facteurs au numérateur, un au dénominateur.''',
+  '''Pour la borne basse, prends les petites valeurs en haut et la grande valeur en bas ; pour la borne haute, l'inverse.''',
+]
+solution = '''Borne basse : $\dfrac{<<p1>> \times <<f1>>/100}{<<c2>>} = <<lo>>$.
+
+Borne haute : $\dfrac{<<p2>> \times <<f2>>/100}{<<c1>>} = <<hi>>$.
+
+Facteur entre les bornes : $\dfrac{<<hi>>}{<<lo>>} = <<k>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la borne basse du nombre de cafés ?'''
+reponse = '<<lo>>'
+verif = { calcul = '<<p1>>*<<f1>>/100/<<c2>>' }
+solution = '''Le moins de cafés : peu d'habitants, peu de buveurs, et beaucoup de clients par café : $\dfrac{<<p1>> \times <<f1>>/100}{<<c2>>} = <<lo>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<bb>>'
+erreur = 'methode:bornes_quotient_appariees'
+retour = '''Tu as pris les trois petites valeurs. Le nombre de clients par café est au dénominateur : pour avoir le moins de cafés, doit-il être petit ou grand ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la borne haute du nombre de cafés ?'''
+reponse = '<<hi>>'
+verif = { calcul = '<<p2>>*<<f2>>/100/<<c1>>' }
+solution = '''Le plus de cafés : beaucoup d'habitants, beaucoup de buveurs, et peu de clients par café : $\dfrac{<<p2>> \times <<f2>>/100}{<<c1>>} = <<hi>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<hh>>'
+erreur = 'methode:bornes_quotient_appariees'
+retour = '''Tu as pris les trois grandes valeurs. Le nombre de clients par café est au dénominateur : pour avoir le plus de cafés, doit-il être petit ou grand ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Par quel facteur la borne haute dépasse-t-elle la borne basse ?'''
+reponse = '<<k>>'
+verif = { calcul = '<<hi>>/<<lo>>' }
+solution = '''$\dfrac{<<hi>>}{<<lo>>} = <<k>>$ : c'est le produit des facteurs d'incertitude des trois hypothèses.'''
+
+[[question.partie.piege]]
+reponse = '<<dif>>'
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Tu as calculé une différence. Un facteur se calcule par une autre opération : laquelle ?'''
+
+[[question.jeu]]
+valeurs = { p1 = '80000', p2 = '120000', f1 = '10', f2 = '20', c1 = '100', c2 = '200', lo = '40', hi = '240', k = '6', bb = '80', hh = '120', dif = '200' }
+
+[[question.jeu]]
+valeurs = { p1 = '60000', p2 = '100000', f1 = '5', f2 = '15', c1 = '100', c2 = '300', lo = '10', hi = '150', k = '15', bb = '30', hh = '50', dif = '140' }
+
+[[question.jeu]]
+valeurs = { p1 = '200000', p2 = '300000', f1 = '10', f2 = '20', c1 = '200', c2 = '400', lo = '50', hi = '300', k = '6', bb = '100', hh = '150', dif = '250' }
+
+[[question.jeu]]
+valeurs = { p1 = '40000', p2 = '80000', f1 = '10', f2 = '30', c1 = '80', c2 = '160', lo = '25', hi = '300', k = '12', bb = '50', hh = '150', dif = '275' }
+
+[[question]]
+id = 'PHYS-101.C5.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:estimation_fermi']
+enonce = '''Exemple fictif. Une équipe estime qu'un petit satellite restera en service entre $<<a>>$ et $<<b>>$ ans. Elle veut annoncer une seule durée.'''
+indices = [
+  '''La moyenne géométrique de $a$ et $b$ vaut $\sqrt{a \times b}$.''',
+  '''La moyenne géométrique $m$ est à un même facteur $f$ des deux bornes : $a = \dfrac{m}{f}$ et $b = m \times f$, donc $f = \dfrac{b}{m}$.''',
+]
+solution = '''Moyenne géométrique : $\sqrt{<<a>> \times <<b>>} = <<m>>$ ans. Elle est à un facteur $<<f>>$ de chaque borne : $\dfrac{<<m>>}{<<a>>} = \dfrac{<<b>>}{<<m>>} = <<f>>$. La moyenne ordinaire, $<<ar>>$ ans, est environ $<<q>>$ fois plus grande : elle penche vers la borne haute.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la moyenne géométrique des deux bornes, en années ?'''
+reponse = '<<m>>'
+unite = 'ans'
+verif = { calcul = 'sqrt(<<a>>*<<b>>)' }
+solution = '''$\sqrt{<<a>> \times <<b>>} = \sqrt{<<pr>>} = <<m>>$ ans.'''
+
+[[question.partie.piege]]
+reponse = '<<ar>>'
+erreur = 'notion:moyenne_ordinaire'
+retour = '''C'est la moyenne ordinaire, la demi-somme. Pour une fourchette aussi large, quelle moyenne faut-il annoncer ?'''
+
+[[question.partie.piege]]
+reponse = '<<pr>>'
+erreur = 'racine:racine_oubliee'
+retour = '''Tu as calculé le produit des bornes. Que reste-t-il à faire pour obtenir leur moyenne géométrique ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La moyenne géométrique est à un même facteur des deux bornes. Quel est ce facteur ?'''
+reponse = '<<f>>'
+verif = { calcul = '<<b>>/sqrt(<<a>>*<<b>>)' }
+solution = '''$\dfrac{<<m>>}{<<a>>} = \dfrac{<<b>>}{<<m>>} = <<f>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'notion:facteur_total_au_lieu_de_demi'
+retour = '''C'est le facteur entre les deux bornes. Celui qui sépare la moyenne géométrique de chaque borne est plus petit : quel lien y a-t-il entre les deux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de fois la moyenne ordinaire est-elle plus grande que la moyenne géométrique ? Donne le résultat au dixième près.'''
+reponse = '<<q>>'
+tolerance = '0.05'
+verif = { calcul = '(<<a>> + <<b>>)/2/sqrt(<<a>>*<<b>>)' }
+solution = '''Moyenne ordinaire : $\dfrac{<<a>> + <<b>>}{2} = <<ar>>$ ans. Rapport : $\dfrac{<<ar>>}{<<m>>} \approx <<q>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<inv>>'
+erreur = 'notion:rapport_inverse'
+retour = '''Ton résultat est plus petit que $1$ : il dit combien de fois la moyenne géométrique est plus grande que la moyenne ordinaire. Laquelle faut-il mettre au numérateur ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '18', m = '6', f = '3', r = '9', ar = '10', pr = '36', q = '1.7', inv = '0.6' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '72', m = '12', f = '6', r = '36', ar = '37', pr = '144', q = '3.1', inv = '0.32' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '48', m = '12', f = '4', r = '16', ar = '25.5', pr = '144', q = '2.1', inv = '0.47' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '45', m = '15', f = '3', r = '9', ar = '25', pr = '225', q = '1.7', inv = '0.6' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '98', m = '14', f = '7', r = '49', ar = '50', pr = '196', q = '3.6', inv = '0.28' }
+
+[[question]]
+id = 'PHYS-101.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:estimation_fermi']
+enonce = '''On modélise le Falcon 9 par un cylindre de $70$ m de haut et $3{,}7$ m de diamètre, soit un volume d'environ $752{,}6$ m³. Nouvelles hypothèses : les réservoirs occupent entre $0{,}6$ et $0{,}9$ de ce volume, et les ergols ont une masse volumique entre $900$ et $1\,100$ kg/m³. Au décollage, la fusée pleine pèse $549\,054$ kg.'''
+indices = [
+  '''Masse des ergols $=$ volume $\times$ fraction occupée $\times$ masse volumique : trois facteurs d'un produit.''',
+  '''$1$ tonne $= 1\,000$ kg.''',
+  '''Une borne doit rester possible : les ergols peuvent-ils peser plus que la fusée pleine ?''',
+]
+solution = '''Borne basse : $752{,}6 \times 0{,}6 \times 900 \approx 406\,400$ kg, soit $406$ t. Borne haute : $752{,}6 \times 0{,}9 \times 1\,100 \approx 745\,100$ kg, soit $745$ t. Or la fusée pleine pèse $549$ t, ergols compris : la borne haute est impossible, on la ramène à $549$ t. Nouvelle valeur centrale : $\sqrt{406 \times 549} \approx 472$ t.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la borne basse de la masse des ergols, en tonnes ? Donne le résultat à l'unité près.'''
+reponse = '406'
+tolerance = '1'
+unite = 't'
+verif = { calcul = 'pi*1.85^2*70*0.6*900/1000' }
+solution = '''$752{,}6 \times 0{,}6 \times 900 \approx 406\,400$ kg, soit $406$ t.'''
+
+[[question.partie.piege]]
+reponse = '1626'
+erreur = 'notion:diametre_pris_pour_rayon'
+retour = '''Ton volume est quatre fois trop grand. L'énoncé donne $752{,}6$ m³ : as-tu recalculé le volume avec $3{,}7$ m comme rayon ?'''
+
+[[question.partie.piege]]
+reponse = '406400'
+erreur = 'unite:kg_non_convertis'
+retour = '''Ton résultat est en kilogrammes. Combien de kilogrammes compte une tonne ?'''
+
+[[question.partie.piege]]
+reponse = '406404'
+erreur = 'unite:kg_non_convertis'
+retour = '''Ton résultat est en kilogrammes. Combien de kilogrammes compte une tonne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la borne haute, en tonnes ? Donne le résultat à l'unité près.'''
+reponse = '745'
+tolerance = '1'
+unite = 't'
+verif = { calcul = 'pi*1.85^2*70*0.9*1100/1000' }
+solution = '''$752{,}6 \times 0{,}9 \times 1\,100 \approx 745\,100$ kg, soit $745$ t.'''
+
+[[question.partie.piege]]
+reponse = '610'
+erreur = 'methode:bornes_melangees'
+retour = '''Tu as pris une petite et une grande valeur. Pour la borne haute d'un produit, quelles valeurs de chaque facteur faut-il prendre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que dis-tu de cette borne haute ?'''
+solution = '''Les ergols font partie de la fusée pleine : ils ne peuvent pas peser plus que $549$ t. La borne haute de $745$ t est impossible ; on la ramène à $549$ t, la limite physique.'''
+
+[[question.partie.choix]]
+texte = '''Elle est impossible : les ergols ne peuvent pas peser plus que la fusée pleine. Je la ramène à $549$ t.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle convient : une borne haute peut être aussi large qu'on veut.'''
+erreur = 'notion:borne_impossible_acceptee'
+retour = '''Une borne trop large ne fausse pas la fourchette, mais une borne impossible la rend inutile. Que contient la masse de la fusée pleine ?'''
+
+[[question.partie.choix]]
+texte = '''Elle convient : $745$ t est à moins d'un facteur dix de $549$ t.'''
+erreur = 'notion:facteur_dix_pris_pour_validation'
+retour = '''Le facteur dix juge une estimation face à une mesure. Ici, la question est autre : une partie de la fusée peut-elle peser plus que la fusée entière ?'''
+
+[[question.partie.choix]]
+texte = '''Toute l'estimation est fausse : il faut tout recommencer.'''
+erreur = 'logique:conclusion_excessive'
+retour = '''La borne basse, $406$ t, reste possible. Faut-il jeter toute la fourchette, ou seulement corriger la borne qui dépasse une limite ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Avec la borne basse de $406$ t et la borne haute ramenée à $549$ t, quelle valeur annonces-tu, en tonnes ? Donne le résultat à l'unité près.'''
+reponse = '472'
+tolerance = '1'
+unite = 't'
+verif = { calcul = 'sqrt(406*549)' }
+solution = '''Moyenne géométrique : $\sqrt{406 \times 549} = \sqrt{222\,894} \approx 472$ t.'''
+
+[[question.partie.piege]]
+reponse = '478'
+erreur = 'notion:moyenne_ordinaire'
+retour = '''C'est la moyenne ordinaire. Quelle moyenne annonce-t-on pour une fourchette, dans une estimation de Fermi ?'''
+
+[[question.partie.piege]]
+reponse = '550'
+erreur = 'methode:borne_non_corrigee'
+retour = '''Tu as gardé la borne haute impossible de $745$ t. Avec quelle borne haute faut-il calculer ?'''
+
+[[question]]
+id = 'PHYS-101.C5.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:estimation_fermi']
+enonce = '''Exemple fictif. Une ville compte $120\,000$ habitants sur $60$ km². On estime son nombre de boulangeries par deux chemins indépendants, puis on compare.'''
+indices = [
+  '''Premier chemin, par la demande : baguettes vendues par jour, divisées par les baguettes vendues par une boulangerie.''',
+  '''Second chemin, par la surface : surface de la ville divisée par la surface que dessert une boulangerie.''',
+  '''Le facteur d'écart se calcule en divisant le plus grand résultat par le plus petit.''',
+]
+solution = '''Par la demande : $\dfrac{120\,000 / 2}{400} = 150$.
+
+Par la surface : $\dfrac{60}{0{,}5} = 120$.
+
+Facteur d'écart : $\dfrac{150}{120} = 1{,}25$, bien moins qu'un facteur $3$ : les deux chemins se confirment. Valeur annoncée : $\sqrt{150 \times 120} \approx 134$, soit environ $130$ boulangeries.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Premier chemin : on suppose une baguette par jour pour deux habitants, et qu'une boulangerie en vend $400$ par jour. Combien de boulangeries ?'''
+reponse = '150'
+verif = { calcul = '120000/2/400' }
+solution = '''$\dfrac{120\,000}{2} = 60\,000$ baguettes par jour, puis $\dfrac{60\,000}{400} = 150$ boulangeries.'''
+
+[[question.partie.piege]]
+reponse = '300'
+erreur = 'enonce:une_baguette_par_habitant'
+retour = '''Tu as compté une baguette par habitant. Combien de baguettes faut-il pour deux habitants ?'''
+
+[[question.partie.piege]]
+reponse = '24000000'
+erreur = 'priorite:multiplie_au_lieu_de_diviser'
+retour = '''Ton nombre de boulangeries dépasse le nombre d'habitants. Une boulangerie qui vend plus de baguettes en demande-t-elle plus, ou moins, pour nourrir la ville ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Second chemin : on suppose qu'une boulangerie dessert en moyenne $0{,}5$ km² de ville. Combien de boulangeries ?'''
+reponse = '120'
+verif = { calcul = '60/0.5' }
+solution = '''$\dfrac{60}{0{,}5} = 120$ boulangeries.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'calcul:multiplie_au_lieu_de_diviser'
+retour = '''Tu as multiplié la surface par $0{,}5$. Combien de zones de $0{,}5$ km² tiennent dans $60$ km² ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le facteur d'écart entre les deux chemins ?'''
+reponse = '1.25'
+verif = { calcul = '150/120' }
+solution = '''$\dfrac{150}{120} = 1{,}25$ : les deux chemins s'accordent à mieux qu'un facteur $2$.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'notion:rapport_inverse'
+retour = '''Un facteur d'écart vaut au moins $1$. Quel résultat faut-il mettre au numérateur ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Tu as calculé une différence. Un facteur d'écart se calcule par une autre opération : laquelle ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Les deux chemins se confirment. Quelle valeur annonces-tu, en prenant la moyenne géométrique des deux résultats ? Donne-la à l'unité près.'''
+reponse = '134'
+tolerance = '0.5'
+verif = { calcul = 'sqrt(150*120)' }
+solution = '''$\sqrt{150 \times 120} = \sqrt{18\,000} \approx 134$ : on annonce environ $130$ boulangeries.'''
+
+[[question.partie.piege]]
+reponse = '135'
+erreur = 'notion:moyenne_ordinaire'
+retour = '''C'est la moyenne ordinaire. Ici elle est proche, mais quelle moyenne la question demande-t-elle ?'''
+
+[[question]]
+id = 'PHYS-101.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:estimation_fermi', 'PHYS-101:notation_scientifique']
+enonce = '''Exemple fictif. Une plage mesure $2$ km de long et $50$ m de large. On suppose que le sable y a une profondeur entre $1$ et $3$ m, et que ses grains ont un diamètre entre $0{,}1$ et $0{,}5$ mm. On prend pour volume d'un grain le cube de son diamètre. On encadre le nombre de grains.'''
+indices = [
+  '''Volume de sable : entre $2\,000 \times 50 \times 1 = 10^{5}$ et $3 \times 10^{5}$ m³.''',
+  '''Convertis les diamètres en mètres : $0{,}1$ mm $= 10^{-4}$ m. Volume d'un grain : entre $(10^{-4})^{3}$ et $(5 \times 10^{-4})^{3}$ m³.''',
+  '''Le volume d'un grain est au dénominateur : pour la borne basse, prends le plus petit volume de sable et les plus gros grains.''',
+]
+solution = '''Grains : de $10^{-12}$ à $1{,}25 \times 10^{-10}$ m³.
+
+Borne basse : $\dfrac{10^{5}}{1{,}25 \times 10^{-10}} = 8 \times 10^{14}$.
+
+Borne haute : $\dfrac{3 \times 10^{5}}{10^{-12}} = 3 \times 10^{17}$.
+
+Facteur : $\dfrac{3 \times 10^{17}}{8 \times 10^{14}} = 375 = 3 \times 125$ ; la taille des grains pèse $125$, la profondeur $3$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La borne basse s'écrit $a \times 10^{n}$, avec $1 \leq a < 10$. Que vaut $n$ ?'''
+reponse = '14'
+verif = { calcul = '14' }
+solution = '''$\dfrac{10^{5}}{(5 \times 10^{-4})^{3}} = \dfrac{10^{5}}{1{,}25 \times 10^{-10}} = 0{,}8 \times 10^{15} = 8 \times 10^{14}$ : $n = 14$.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'methode:bornes_quotient_appariees'
+retour = '''Avec les plus petits grains, tu obtiens le plus de grains : c'est la borne haute. Pour la borne basse, quels grains faut-il prendre ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'puissance:cube_oublie'
+retour = '''Tu as divisé un volume par un diamètre. Quel est le volume d'un grain de diamètre $d$ ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'unite:mm_non_convertis'
+retour = '''Tu as gardé le diamètre en millimètres et le volume de sable en mètres cubes. En quelle unité faut-il écrire le diamètre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La borne haute s'écrit $a \times 10^{n}$, avec $1 \leq a < 10$. Que vaut $n$ ?'''
+reponse = '17'
+verif = { calcul = '17' }
+solution = '''$\dfrac{3 \times 10^{5}}{(10^{-4})^{3}} = \dfrac{3 \times 10^{5}}{10^{-12}} = 3 \times 10^{17}$ : $n = 17$.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'methode:bornes_quotient_appariees'
+retour = '''Tu as pris les plus gros grains. Pour obtenir le plus de grains possible, les grains doivent-ils être petits ou gros ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'puissance:cube_oublie'
+retour = '''Tu as divisé un volume par un diamètre. Quel est le volume d'un grain de diamètre $d$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Par quel facteur la borne haute dépasse-t-elle la borne basse ?'''
+reponse = '375'
+verif = { calcul = '3*10^17/(8*10^14)' }
+solution = '''$\dfrac{3 \times 10^{17}}{8 \times 10^{14}} = 375$, soit $3$ pour la profondeur fois $5^{3} = 125$ pour les grains.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'puissance:cube_oublie'
+retour = '''Tu as multiplié $3$ par $5$. Le diamètre varie d'un facteur $5$ : de quel facteur varie le volume d'un grain ?'''
+
+[[question.partie.piege]]
+reponse = '125'
+erreur = 'enonce:profondeur_oubliee'
+retour = '''C'est le facteur dû aux grains seuls. Quelle autre hypothèse est incertaine ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Pour resserrer cette fourchette, quelle hypothèse faut-il mieux connaître en priorité ?'''
+solution = '''La taille des grains : son incertitude pèse un facteur $5^{3} = 125$, contre $3$ pour la profondeur. C'est elle qu'il faut mesurer d'abord.'''
+
+[[question.partie.choix]]
+texte = '''La taille des grains'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La profondeur du sable'''
+erreur = 'notion:facteur_dominant_mal_identifie'
+retour = '''La profondeur varie d'un facteur $3$. De quel facteur varie le volume d'un grain quand son diamètre varie d'un facteur $5$ ?'''
+
+[[question.partie.choix]]
+texte = '''Les dimensions de la plage'''
+erreur = 'enonce:donnee_certaine'
+retour = '''La longueur et la largeur sont données sans fourchette. Quelles hypothèses ont une borne basse et une borne haute ?'''
+
+[[question]]
+id = 'PHYS-101.C5.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PHYS-101:estimation_fermi', 'PHYS-101:notation_scientifique']
+enonce = '''On estime la masse de l'atmosphère de Mars par la même méthode que pour la Terre : masse d'air au-dessus d'un mètre carré, fois la surface de la planète. Données de la NASA : rayon moyen $3\,389{,}5$ km ; pression moyenne au sol $6{,}36$ hPa, qui varie de $4{,}0$ à $8{,}7$ hPa selon les saisons ; pesanteur $3{,}73$ m/s².'''
+indices = [
+  '''La pression est un poids par mètre carré : masse par mètre carré $= \dfrac{p}{g}$, avec $p$ en pascals. $1$ hPa $= 100$ Pa.''',
+  '''Surface d'une sphère : $4\pi R^{2}$, avec $R$ en mètres.''',
+  '''Pour encadrer la masse, refais le calcul avec chaque borne de pression.''',
+]
+solution = '''Masse par mètre carré : $\dfrac{636}{3{,}73} \approx 170{,}5$ kg/m². Surface : $4\pi \times (3{,}389\,5 \times 10^{6})^{2} \approx 1{,}44 \times 10^{14}$ m². Masse : $170{,}5 \times 1{,}44 \times 10^{14} \approx 2{,}46 \times 10^{16}$ kg. Avec $400$ et $870$ Pa : de $1{,}55$ à $3{,}37 \times 10^{16}$ kg, moyenne géométrique $2{,}28 \times 10^{16}$ kg. La NASA donne environ $2{,}5 \times 10^{16}$ kg : l'accord est à mieux qu'un facteur $1{,}1$, et la pression saisonnière domine l'incertitude.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle masse d'air y a-t-il au-dessus d'un mètre carré de sol martien, avec la pression moyenne ? Donne le résultat en kg/m², à l'unité près.'''
+reponse = '170.5'
+tolerance = '0.5'
+unite = 'kg/m²'
+verif = { calcul = '636/3.73' }
+solution = '''$6{,}36$ hPa $= 636$ Pa $= 636$ N/m². Masse par mètre carré : $\dfrac{636}{3{,}73} \approx 170{,}5$ kg/m², soit environ $170$ ou $171$ kg/m².'''
+
+[[question.partie.piege]]
+reponse = '2372.3'
+erreur = 'notion:poids_au_lieu_de_masse'
+retour = '''Tu as multiplié la pression par $g$. La pression est un poids par mètre carré : pour passer d'un poids à une masse, que fait-on avec $g$ ?'''
+
+[[question.partie.piege]]
+reponse = '1.7'
+erreur = 'unite:hpa_non_convertis'
+retour = '''Tu as gardé la pression en hectopascals. Combien de pascals compte un hectopascal ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La surface de Mars s'écrit $S \times 10^{14}$ m². Que vaut $S$, au centième près ?'''
+reponse = '1.44'
+tolerance = '0.005'
+verif = { calcul = '4*pi*(3389.5*10^3)^2/10^14' }
+solution = '''$4\pi \times (3{,}389\,5 \times 10^{6})^{2} \approx 4\pi \times 1{,}149 \times 10^{13} \approx 1{,}44 \times 10^{14}$ m².'''
+
+[[question.partie.piege]]
+reponse = '0.36'
+erreur = 'notion:aire_disque_au_lieu_de_sphere'
+retour = '''$\pi R^{2}$ est l'aire d'un disque, celle de l'ombre de Mars. Quelle est l'aire d'une sphère ?'''
+
+[[question.partie.piege]]
+reponse = '0.72'
+erreur = 'notion:aire_sphere_incomplete'
+retour = '''Ton aire est la moitié de celle de la sphère. Quel coefficient multiplie $\pi R^{2}$ dans l'aire d'une sphère ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La masse de l'atmosphère, avec la pression moyenne, s'écrit $a \times 10^{n}$ kg, avec $1 \leq a < 10$. Que vaut $n$ ?'''
+reponse = '16'
+verif = { calcul = '16' }
+solution = '''$170{,}5 \times 1{,}44 \times 10^{14} \approx 245{,}5 \times 10^{14} \approx 2{,}46 \times 10^{16}$ kg : $n = 16$.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'calcul:renormalisation_oubliee'
+retour = '''Tu as gardé l'exposant de la surface. $170{,}5 \times 1{,}44$ dépasse $100$ : que devient l'exposant quand on ramène la mantisse entre $1$ et $10$ ?'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'notion:poids_au_lieu_de_masse'
+retour = '''Ton résultat est environ $14$ fois trop grand, le carré de $g$. As-tu multiplié la pression par $g$ au lieu de la diviser ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'unite:rayon_en_km'
+retour = '''Ton résultat est un million de fois trop petit. En quelle unité as-tu écrit le rayon dans $4\pi R^{2}$ ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Avec les pressions extrêmes, $400$ Pa et $870$ Pa, la masse va d'environ $1{,}55 \times 10^{16}$ à $3{,}37 \times 10^{16}$ kg. Leur moyenne géométrique s'écrit $M \times 10^{16}$ kg. Que vaut $M$, au dixième près ?'''
+reponse = '2.3'
+tolerance = '0.05'
+verif = { calcul = 'sqrt(1.55*3.37)' }
+solution = '''$\sqrt{1{,}55 \times 3{,}37} = \sqrt{5{,}22} \approx 2{,}3$ : environ $2{,}3 \times 10^{16}$ kg.'''
+
+[[question.partie.piege]]
+reponse = '2.46'
+erreur = 'notion:moyenne_ordinaire'
+retour = '''C'est la moyenne ordinaire des deux bornes, ou le résultat avec la pression moyenne. Quelle moyenne la question demande-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '5.22'
+erreur = 'racine:racine_oubliee'
+retour = '''Tu as calculé le produit des bornes. Que reste-t-il à faire pour obtenir leur moyenne géométrique ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''La NASA donne une masse d'environ $2{,}5 \times 10^{16}$ kg. Que conclus-tu de ton estimation ?'''
+solution = '''Facteur d'écart : $\dfrac{2{,}5}{2{,}46} \approx 1{,}02$, bien moins qu'un facteur $10$ : l'estimation est réussie. Sa plus grande incertitude vient de la pression, qui varie d'un facteur $\dfrac{8{,}7}{4{,}0} \approx 2{,}2$ avec les saisons.'''
+
+[[question.partie.choix]]
+texte = '''Elle est réussie, à un facteur $1{,}02$ près ; sa plus grande incertitude vient de la pression, qui change d'un facteur $2$ environ avec les saisons.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle est fausse, puisque $2{,}46$ n'est pas égal à $2{,}5$.'''
+erreur = 'notion:exactitude_exigee'
+retour = '''Une estimation de Fermi vise le bon ordre de grandeur, pas la valeur exacte. Quel est le facteur d'écart entre $2{,}46$ et $2{,}5$ ?'''
+
+[[question.partie.choix]]
+texte = '''Elle est réussie ; sa plus grande incertitude vient du rayon de Mars.'''
+erreur = 'notion:facteur_dominant_mal_identifie'
+retour = '''Le rayon est mesuré à quelques kilomètres près sur plus de $3\,000$. Quelle donnée de l'énoncé varie d'un facteur $2$ ?'''
+
+[[question.partie.choix]]
+texte = '''On ne peut rien conclure : l'estimation et la mesure n'ont pas le même nombre de chiffres.'''
+erreur = 'notion:chiffres_significatifs_confondus'
+retour = '''Le nombre de chiffres dit la précision annoncée, pas la justesse. Pour juger une estimation face à une mesure, que calcule-t-on ?'''

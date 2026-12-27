@@ -1,0 +1,154 @@
+# Fiche PORT-602 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : alpha attendu à partir d'un score, loi fondamentale de la gestion active, risque spécifique et risque
+#             factoriel d'un portefeuille, neutralité au marché et au secteur, coût d'impact en racine carrée,
+#             capacité d'une stratégie, allocation hiérarchique, contrôle avant transaction.
+#   P1 (niveau 3) : passer de scores à des alphas puis à des poids sous contraintes de neutralité et de budget de
+#                   risque, sur dix titres fictifs.
+#   P2 (niveau 3) : modèle de risque factoriel fourni : risque du portefeuille, part factorielle et part spécifique,
+#                   couverture d'une exposition indésirable.
+#   P3 (niveau 4) : capacité d'une stratégie : coût d'impact selon la taille, rendement net en fonction de l'encours,
+#                   encours maximal ; une partie ouverte (8 points au plus) : contrôles et procédure entre le signal
+#                   et l'ordre pour le fonds fictif.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-601:optimisation_convexe,
+#                         PORT-502:allocation_facteurs et QUANT-401:modele_risque.
+# Python : chaîne complète signal, alpha, optimisation sous modèle de risque, coûts, contrôles, sur les données figées
+#   (préparation de HF-601).
+# Références (ce que couvre chaque source) :
+#   bkm-investments : gestion active de portefeuille et ratio d'information (cité par auteurs et titre seulement) ;
+#   mit-18-s096 : modèles de facteurs et gestion de portefeuille (cours avancé, en anglais).
+id = 'PORT-602'
+titre = '''Construction de portefeuille avancée'''
+departement = 'PORT'
+matiere = 'PORT.allocation'
+niveau = 'avance'
+semestre = 6
+mois_debut = 68
+mois_fin = 69
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-601', 'PORT-502']
+prerequis_critiques = ['PORT-601:optimisation_convexe', 'PORT-502:allocation_facteurs', 'QUANT-401:modele_risque']
+objectifs = [
+  '''Transformer des signaux en alphas attendus puis en poids optimaux sous contraintes.''',
+  '''Utiliser la loi fondamentale de la gestion active pour relier qualité du signal, nombre de paris et ratio d'information.''',
+  '''Construire un portefeuille avec un modèle de risque factoriel : neutralités, risque spécifique, couverture des expositions indésirables.''',
+  '''Mesurer l'impact de marché et la capacité d'une stratégie en fonction de l'encours.''',
+  '''Comparer l'optimisation moyenne-variance à des méthodes hiérarchiques plus stables.''',
+  '''Mettre en place les contrôles qui encadrent le passage du portefeuille cible aux ordres.''',
+]
+theorie = [
+  '''Des signaux aux alphas : normalisation des scores, alpha attendu égal à coefficient d'information fois volatilité fois score, ajustement de l'alpha pour la neutralité.''',
+  '''Loi fondamentale de la gestion active : ratio d'information approximativement égal au coefficient d'information fois la racine du nombre de paris indépendants ; coefficient de transfert quand les contraintes empêchent de suivre les alphas.''',
+  '''Modèle de risque factoriel (QUANT-401) dans l'optimisation : risque factoriel et spécifique, neutralité au marché, aux secteurs et aux facteurs, contraintes de bêta.''',
+  '''Impact de marché et capacité : coûts fixes et proportionnels, impact en racine carrée de la part du volume admis comme loi empirique, rendement net en fonction de l'encours, encours maximal.''',
+  '''Méthodes hiérarchiques : regroupement des actifs par corrélation, allocation à l'intérieur puis entre les groupes ; stabilité comparée à l'inversion de la covariance.''',
+  '''Contrôles : limites avant transaction, vérification des expositions et de la liquidité, séparation entre gestion et contrôle des risques, piste d'audit.''',
+]
+demonstrations = [
+  '''Loi fondamentale, version simple : $N$ paris indépendants de même qualité, chacun d'alpha $IC \cdot \sigma$ et de risque $\sigma$, donnent un ratio d'information $IR \approx IC\sqrt{N}$.''',
+  '''Alpha attendu d'un titre : $\alpha_i = IC \cdot \sigma_i \cdot z_i$, où $z_i$ est le score centré réduit, par la régression du rendement sur le score.''',
+  '''Neutralité au marché : un portefeuille de bêtas $\beta$ et de poids $w$ est neutre si $\beta^\top w = 0$ ; projection des alphas sur cette contrainte.''',
+  '''Rendement net d'une stratégie d'encours $A$ avec un impact proportionnel à la racine de la taille : le coût total croît comme $A^{3/2}$, d'où un encours qui maximise le gain net.''',
+]
+references = ['bkm-investments', 'mit-18-s096']
+
+[projet]
+titre = '''Chaîne de construction de portefeuille du fonds fictif, reprise en HF-601 et dans le projet final'''
+
+[master]
+recoupe = 'aucun'
+note = '''Un master généraliste ne traite pas le passage des signaux aux poids, la loi fondamentale de la gestion active, la capacité ni les contrôles avant transaction.'''
+
+[[competence]]
+id = 'PORT-602:alpha_vers_poids'
+titre = '''Transformer des signaux en alphas puis en poids sous contraintes'''
+critique = true
+
+[[competence]]
+id = 'PORT-602:loi_fondamentale'
+titre = '''Appliquer la loi fondamentale de la gestion active'''
+critique = true
+
+[[competence]]
+id = 'PORT-602:modele_risque_factoriel'
+titre = '''Construire un portefeuille avec un modèle de risque factoriel'''
+critique = true
+
+[[competence]]
+id = 'PORT-602:capacite_impact'
+titre = '''Mesurer l'impact de marché et la capacité d'une stratégie'''
+critique = false
+
+[[competence]]
+id = 'PORT-602:allocation_hierarchique'
+titre = '''Comparer l'optimisation moyenne-variance et les méthodes hiérarchiques'''
+critique = false
+
+[[competence]]
+id = 'PORT-602:controles_portefeuille'
+titre = '''Mettre en place les contrôles entre portefeuille cible et ordres'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-602.C1'
+titre = '''Des signaux aux poids'''
+duree_min = 90
+objectifs = [
+  '''Normaliser des scores et les transformer en alphas attendus.''',
+  '''Calculer des poids optimaux à partir des alphas sous contraintes de budget et de neutralité.''',
+]
+competences = ['PORT-602:alpha_vers_poids']
+
+[[chapitre]]
+id = 'PORT-602.C2'
+titre = '''La loi fondamentale de la gestion active'''
+duree_min = 60
+objectifs = [
+  '''Démontrer la version simple de la loi fondamentale.''',
+  '''Estimer le ratio d'information atteignable par une stratégie et l'effet des contraintes.''',
+]
+competences = ['PORT-602:loi_fondamentale']
+
+[[chapitre]]
+id = 'PORT-602.C3'
+titre = '''Optimiser avec un modèle de risque factoriel'''
+duree_min = 90
+objectifs = [
+  '''Séparer risque factoriel et risque spécifique d'un portefeuille cible.''',
+  '''Imposer neutralités et limites d'exposition, et couvrir une exposition indésirable.''',
+]
+competences = ['PORT-602:modele_risque_factoriel']
+
+[[chapitre]]
+id = 'PORT-602.C4'
+titre = '''Impact de marché et capacité'''
+duree_min = 90
+objectifs = [
+  '''Estimer le coût d'exécution d'un ordre en fonction de sa part du volume.''',
+  '''Calculer le rendement net en fonction de l'encours et l'encours maximal raisonnable.''',
+]
+competences = ['PORT-602:capacite_impact']
+
+[[chapitre]]
+id = 'PORT-602.C5'
+titre = '''Méthodes hiérarchiques'''
+duree_min = 90
+objectifs = [
+  '''Construire une allocation hiérarchique par regroupement des corrélations.''',
+  '''Comparer sa stabilité hors échantillon à celle de l'optimisation moyenne-variance.''',
+]
+competences = ['PORT-602:allocation_hierarchique']
+
+[[chapitre]]
+id = 'PORT-602.C6'
+titre = '''Contrôles entre portefeuille cible et ordres'''
+duree_min = 60
+objectifs = [
+  '''Rédiger les contrôles avant transaction d'un fonds : limites, expositions, liquidité.''',
+  '''Décrire la séparation des rôles et la piste d'audit entre gestion et contrôle des risques.''',
+]
+competences = ['PORT-602:controles_portefeuille']
+sans_propriete = '''Chapitre de procédures et de contrôles, sans relation chiffrée à démontrer.'''

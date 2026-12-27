@@ -1,0 +1,133 @@
+# Fiche INFO-204 (statut 'fiche' : seul ce fichier existe ; leçons, exercices, labs et examen sont écrits avant l'ouverture du module).
+# Garde-fou de la SPEC (E016) : la clôture des prérequis contient PROB-202. Le titre « SciPy et tests » du PROJET est
+# lu comme : tests statistiques avec scipy.stats et tests unitaires avec pytest (SPEC annexe A.1).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : cdf et ppf d'une loi, paramètres loc et scale, sortie de ttest_1samp, lecture d'une p-valeur, test de
+#             normalité, choix d'un solveur de racine, sortie de minimize, assert et message d'échec pytest,
+#             cas limite oublié, tolérance de comparaison de flottants.
+#   P1 (niveau 3) : prévoir quel test échoue dans un fichier de tests pytest donné et corriger la fonction.
+#   P2 (niveau 3, lab d'examen) : fonction de taux actuariel d'une obligation par recherche de racine, avec ses tests.
+#   P3 (niveau 4, lab d'examen) : tester la nullité du rendement moyen et la normalité des rendements d'un actif
+#                   (fichier gelé de content/data) ; partie ouverte (8 points au plus) : conclusion et limites du test.
+#   Au moins 30 points viennent d'items de trace, de prédiction ou de débogage répondus dans l'application (C170).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-202, PROB-201, INFO-201 listées.
+# Labs : au moins un lab par chapitre à partir de C2 ; SciPy et pytest.
+# Références (ce que couvre chaque source) :
+#   mit-18-05 : tests de signification et lois usuelles appliqués ici avec scipy.stats (en anglais) ;
+#   python-tutoriel-fr : rappels de Python (exceptions, modules) ; les documentations de SciPy et de pytest doivent être
+#     vérifiées et ajoutées au registre avant la rédaction des leçons.
+id = 'INFO-204'
+titre = '''SciPy et tests logiciels'''
+departement = 'INFO'
+matiere = 'INFO.donnees'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 38
+mois_fin = 39
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-201', 'PROB-201', 'PROB-202']
+prerequis_critiques = ['PROB-202:tests_introduction', 'PROB-202:intervalles_confiance', 'PROB-201:lois_usuelles', 'INFO-201:regression_numpy']
+objectifs = [
+  '''Utiliser les lois de `scipy.stats` : densité, fonction de répartition, quantile, tirage et ajustement de paramètres.''',
+  '''Conduire avec `scipy.stats` un test sur une moyenne, une comparaison de deux échantillons et un test de normalité, et interpréter la sortie.''',
+  '''Résoudre une équation et minimiser une fonction avec `scipy.optimize`, en contrôlant la convergence.''',
+  '''Écrire des tests unitaires avec pytest pour des fonctions financières, y compris les cas limites et les comparaisons de flottants avec tolérance.''',
+  '''Déboguer méthodiquement : reproduire, isoler, corriger, puis ajouter un test qui aurait détecté l'erreur.''',
+]
+theorie = [
+  '''`scipy.stats` : objets de loi (`norm`, `t`, `chi2`, `expon`, `lognorm`), méthodes `pdf`, `cdf`, `ppf`, `rvs`, `fit` ; paramètres `loc` et `scale`.''',
+  '''Tests statistiques : `ttest_1samp`, `ttest_ind`, `ttest_rel`, test de normalité de Jarque-Bera ; lecture de la statistique et de la p-valeur ; hypothèses de chaque test.''',
+  '''`scipy.optimize` : recherche de racine par encadrement (`brentq`), minimisation (`minimize`), lecture de l'objet résultat, vérification de la convergence.''',
+  '''Tests unitaires : pytest, fonctions `test_...`, `assert`, `pytest.approx`, tests paramétrés, organisation des fichiers, test d'une exception attendue.''',
+  '''Débogage : lire un traceback, isoler le cas qui échoue, débogueur pas à pas, cas limites (liste vide, taux nul, données manquantes), test de non-régression.''',
+]
+demonstrations = [
+  '''Pourquoi deux flottants ne se comparent pas avec `==` : représentation binaire de 0,1 et comparaison avec tolérance.''',
+  '''Pourquoi la méthode par dichotomie (et `brentq`) converge quand la fonction est continue et change de signe sur l'intervalle (théorème des valeurs intermédiaires, MATH-103).''',
+]
+references = ['mit-18-05', 'python-tutoriel-fr']
+
+[projet]
+titre = '''Bibliothèque de fonctions financières testée avec pytest : taux actuariel par recherche de racine et tests statistiques sur des rendements'''
+
+[master]
+recoupe = 'aucun'
+note = '''Le master enseigne parfois les tests statistiques, mais pas leur programmation ni les tests logiciels. Garde le module complet.'''
+
+[[competence]]
+id = 'INFO-204:scipy_stats'
+titre = '''Utiliser les lois de probabilité de scipy.stats'''
+critique = true
+
+[[competence]]
+id = 'INFO-204:tests_statistiques_scipy'
+titre = '''Conduire et interpréter un test statistique avec scipy.stats'''
+critique = true
+
+[[competence]]
+id = 'INFO-204:scipy_optimize'
+titre = '''Résoudre une équation et minimiser une fonction avec scipy.optimize'''
+critique = false
+
+[[competence]]
+id = 'INFO-204:tests_unitaires'
+titre = '''Écrire des tests unitaires avec pytest, cas limites compris'''
+critique = true
+
+[[competence]]
+id = 'INFO-204:debogage_qualite'
+titre = '''Déboguer méthodiquement et ajouter un test de non-régression'''
+critique = false
+
+[[chapitre]]
+id = 'INFO-204.C1'
+titre = '''Lois de probabilité avec scipy.stats'''
+duree_min = 120
+objectifs = [
+  '''Calculer densités, probabilités et quantiles avec `scipy.stats`.''',
+  '''Ajuster une loi à des données et comparer l'ajustement à l'histogramme.''',
+]
+competences = ['INFO-204:scipy_stats']
+
+[[chapitre]]
+id = 'INFO-204.C2'
+titre = '''Tests statistiques avec scipy.stats'''
+duree_min = 120
+objectifs = [
+  '''Choisir et lancer le test adapté à une question sur des rendements.''',
+  '''Lire la sortie d'un test et rédiger une conclusion qui mentionne ses hypothèses.''',
+]
+competences = ['INFO-204:tests_statistiques_scipy']
+
+[[chapitre]]
+id = 'INFO-204.C3'
+titre = '''Résoudre et optimiser avec scipy.optimize'''
+duree_min = 120
+objectifs = [
+  '''Trouver un taux actuariel par recherche de racine sur un intervalle encadrant.''',
+  '''Minimiser une fonction et vérifier que le solveur a convergé.''',
+]
+competences = ['INFO-204:scipy_optimize']
+
+[[chapitre]]
+id = 'INFO-204.C4'
+titre = '''Tests unitaires avec pytest'''
+duree_min = 150
+objectifs = [
+  '''Écrire des tests pytest pour une fonction financière, avec `pytest.approx`.''',
+  '''Paramétrer des tests et tester une exception attendue.''',
+]
+competences = ['INFO-204:tests_unitaires']
+
+[[chapitre]]
+id = 'INFO-204.C5'
+titre = '''Déboguer et tester les cas limites'''
+duree_min = 90
+objectifs = [
+  '''Reproduire et isoler une erreur, puis la corriger.''',
+  '''Ajouter le test qui aurait détecté l'erreur et lister les cas limites d'une fonction.''',
+]
+competences = ['INFO-204:debogage_qualite', 'INFO-204:tests_unitaires']

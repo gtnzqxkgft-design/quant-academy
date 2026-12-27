@@ -1,0 +1,394 @@
+# Exercices de MATH-105.C4 : du calcul direct aux exercices de concours.
+# Toutes les situations sont fictives et plausibles, sauf la combustion du propane (E08), une vraie réaction.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'MATH-105.C4.E01'
+type = 'vecteur'
+niveau = 1
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Résous $\begin{cases} <<a>>x + <<b>>y = <<p>> \\ x - y = <<q>> \end{cases}$. Donne le couple $(x\,; y)$.'''
+reponse = '(<<x>> ; <<y>>)'
+verif = { calcul = '((<<p>> + <<b>>*(<<q>>))/(<<a>> + <<b>>) ; (<<p>> - <<a>>*(<<q>>))/(<<a>> + <<b>>))' }
+indices = [
+  '''Quelle équation permet d'isoler une inconnue sans fraction ?''',
+]
+solution = '''La seconde équation donne $x = y + (<<q>>)$. On remplace dans la première : $y = <<y>>$, puis $x = <<x>>$.'''
+
+[[question.piege]]
+reponse = '(<<y>> ; <<x>>)'
+erreur = 'methode:ordre_inverse'
+retour = '''Contrôle dans la seconde équation. Lequel des deux est $x$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '5', p = '17', q = '3', x = '4', y = '1' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '3', p = '29', q = '-5', x = '2', y = '7' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', p = '-3', q = '9', x = '6', y = '-3' }
+
+[[question]]
+id = 'MATH-105.C4.E02'
+type = 'vecteur'
+niveau = 1
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Ce système est déjà en escalier. Résous-le : $\begin{cases} <<a>>x + y - z = <<p>> \\ <<b>>y + z = <<q>> \\ <<c>>z = <<r>> \end{cases}$. Donne le triplet $(x\,; y\,; z)$.'''
+reponse = '(<<x>> ; <<y>> ; <<z>>)'
+verif = { calcul = '((<<p>> - (<<q>> - <<r>>/<<c>>)/<<b>> + <<r>>/<<c>>)/<<a>> ; (<<q>> - <<r>>/<<c>>)/<<b>> ; <<r>>/<<c>>)' }
+indices = [
+  '''Commence par la dernière ligne.''',
+]
+solution = '''$z = <<z>>$, puis $<<b>>y = <<q>> - (<<z>>)$ donne $y = <<y>>$, puis $<<a>>x = <<u>>$ donne $x = <<x>>$.'''
+
+[[question.piege]]
+reponse = '(<<t>> ; <<y>> ; <<z>>)'
+erreur = 'signe:erreur_en_remontant'
+retour = '''$y$ et $z$ sont justes. Quel signe prend $z$ dans la première ligne ?'''
+
+[[question.piege]]
+reponse = '(<<u>> ; <<y>> ; <<z>>)'
+erreur = 'calcul:division_oubliee'
+retour = '''Il reste un nombre devant $x$. Que faut-il en faire ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', c = '5', p = '3', q = '10', r = '20', x = '2.5', y = '2', z = '4', t = '-1.5', u = '5' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '6', p = '-6', q = '7', r = '6', x = '-2', y = '3', z = '1', t = '-2.5', u = '-8' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', c = '4', p = '-6', q = '-7', r = '20', x = '1.5', y = '-4', z = '5', t = '-3.5', u = '3' }
+
+[[question]]
+id = 'MATH-105.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Exemple fictif. Trois clients achètent les mêmes articles : pain, fromage, jus. Le premier prend $2$ pains, $1$ fromage et $1$ jus : $9$ €. Le deuxième, $1$ pain, $2$ fromages et $3$ jus : $13{,}50$ €. Le troisième, $3$ pains, $1$ fromage et $2$ jus : $12{,}50$ €.'''
+indices = [
+  '''Une ligne par client, une colonne par article.''',
+  '''Mets en haut la ligne où le coefficient du pain est $1$ : le calcul sera plus simple.''',
+]
+solution = '''**Mettre en équations.** $2p + f + j = 9$ ; $p + 2f + 3j = 13{,}5$ ; $3p + f + 2j = 12{,}5$. **Pivot.** On met la deuxième ligne en haut : son $p$ a pour coefficient $1$. On obtient $-3f - 5j = -18$, puis $-5f - 7j = -28$. On trouve $j = 1{,}5$, $f = 3{,}5$, $p = 2$. **Contrôle** : $4 + 3{,}5 + 1{,}5 = 9$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'matrice'
+enonce = '''Écris la matrice $3 \times 3$ des coefficients : une ligne par client, dans l'ordre pain, fromage, jus.'''
+reponse = '2 ; 1 ; 1 | 1 ; 2 ; 3 | 3 ; 1 ; 2'
+verif = { calcul = '2 ; 1 ; 1 | 1 ; 2 ; 3 | 3 ; 1 ; 2' }
+solution = '''Chaque ligne recopie un panier.'''
+
+[[question.partie.piege]]
+reponse = '2 ; 1 ; 3 | 1 ; 2 ; 1 | 1 ; 3 ; 2'
+erreur = 'methode:lignes_et_colonnes'
+retour = '''Tu as mis un client par colonne. Que demande l'énoncé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'vecteur'
+enonce = '''Trouve les trois prix, en € : pain, fromage, jus.'''
+reponse = '(2 ; 3.5 ; 1.5)'
+verif = { manuel = '''Report dans les trois équations : 4 + 3,5 + 1,5 = 9 ; 2 + 7 + 4,5 = 13,5 ; 6 + 3,5 + 3 = 12,5.''' }
+solution = '''$(2\,; 3{,}5\,; 1{,}5)$.'''
+
+[[question.partie.piege]]
+reponse = '(2 ; 1.5 ; 3.5)'
+erreur = 'methode:ordre_inverse'
+retour = '''Contrôle avec le deuxième client. Quel article est le plus cher ?'''
+
+[[question.partie.piege]]
+reponse = '(3 ; 3 ; 3)'
+erreur = 'methode:moyenne_des_parts'
+retour = '''Des prix égaux donneraient $12$ € au premier client. Est-ce le cas ?'''
+
+[[question]]
+id = 'MATH-105.C4.E04'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''On cherche la parabole $y = ax^2 + bx + c$ qui passe par les points $(1\,; 6)$, $(2\,; 11)$ et $(3\,; 20)$.'''
+indices = [
+  '''Remplace $x$ et $y$ par les coordonnées du premier point : tu obtiens une équation en $a$, $b$ et $c$.''',
+  '''$c$ a partout le coefficient $1$ : soustrais les lignes voisines.''',
+]
+solution = '''Chaque point donne une équation : $a + b + c = 6$, $4a + 2b + c = 11$, $9a + 3b + c = 20$. En soustrayant les lignes voisines : $3a + b = 5$ et $5a + b = 9$. Donc $2a = 4$, $a = 2$, $b = -1$, $c = 5$. **À garder.** Trois points d'abscisses différentes donnent toujours une seule courbe de cette forme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'vecteur'
+enonce = '''Le deuxième point donne une équation. Quels sont les coefficients de $a$, $b$ et $c$ ? Donne le triplet.'''
+reponse = '(4 ; 2 ; 1)'
+verif = { calcul = '(2^2 ; 2 ; 1)' }
+solution = '''$x = 2$ : $4a + 2b + c$.'''
+
+[[question.partie.piege]]
+reponse = '(2 ; 2 ; 1)'
+erreur = 'puissance:carre_oublie'
+retour = '''Combien vaut $x^2$ quand $x = 2$ ?'''
+
+[[question.partie.piege]]
+reponse = '(4 ; 2 ; 11)'
+erreur = 'enonce:second_membre_melange'
+retour = '''$11$ est le résultat. Combien de fois $c$ apparaît-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'vecteur'
+enonce = '''Trouve $a$, $b$ et $c$. Donne le triplet.'''
+reponse = '(2 ; -1 ; 5)'
+verif = { calcul = '((20 - 2*11 + 6)/2 ; 11 - 6 - 3*(20 - 2*11 + 6)/2 ; 6 - 5 + 2*(20 - 2*11 + 6)/2)' }
+solution = '''$a = 2$, $b = -1$, $c = 5$.'''
+
+[[question.partie.piege]]
+reponse = '(2 ; 1 ; 3)'
+erreur = 'signe:erreur_en_remontant'
+retour = '''$a$ est juste. Que donne $5 - 3a$ ?'''
+
+[[question.partie.piege]]
+reponse = '(4 ; -7 ; 9)'
+erreur = 'calcul:division_oubliee'
+retour = '''Tu as trouvé $2a = 4$. Que vaut $a$ ?'''
+
+[[question]]
+id = 'MATH-105.C4.E05'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-105:independance', 'MATH-105:systemes_lineaires']
+enonce = '''On donne le système $\begin{cases} x + 2y + z = 1 \\ 2x + y - z = 5 \\ x - y + kz = 4 \end{cases}$, où $k$ est un nombre fixé.'''
+indices = [
+  '''Élimine $x$ des deux dernières lignes en gardant la lettre $k$.''',
+  '''Ne divise pas par $k + 2$ avant d'avoir regardé s'il peut être nul.''',
+]
+solution = '''$L_2 - 2L_1$ : $-3y - 3z = 3$. $L_3 - L_1$ : $-3y + (k - 1)z = 3$. En soustrayant : $(k + 2)z = 0$. **Si $k \neq -2$** : $z = 0$, $y = -1$, $x = 3$, une solution, toujours la même. **Si $k = -2$** : il reste $0 = 0$, une infinité de solutions. **Les colonnes.** Avec $k = -2$, il n'y a que deux pivots : les trois colonnes sont liées. La troisième est la deuxième moins la première.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pour quelle valeur de $k$ le système a-t-il une infinité de solutions ?'''
+reponse = '-2'
+verif = { calcul = '1 - 3' }
+solution = '''La dernière ligne devient $(k + 2)z = 0$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:signe_oublie'
+retour = '''$k - 1 + 3$ doit être nul. Que vaut $k$ ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:arret_trop_tot'
+retour = '''Tu as annulé $k - 1$. Il reste une élimination à faire.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'signe:addition_au_lieu_de_soustraction'
+retour = '''À la dernière étape, retire-t-on la deuxième ligne ou l'ajoute-t-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'vecteur'
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Résous le système quand $k = 5$. Donne le triplet.'''
+reponse = '(3 ; -1 ; 0)'
+verif = { calcul = '(1 - 2*(-1) - 0 ; -1 - 0 ; 0)' }
+solution = '''$z = 0$, puis $y = -1$, puis $x = 1 + 2 = 3$.'''
+
+[[question.partie.piege]]
+reponse = '(-1 ; -1 ; 0)'
+erreur = 'signe:erreur_en_remontant'
+retour = '''$y$ et $z$ sont justes. Que donne $1 - 2y$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Avec la valeur de $k$ trouvée au a), que dire des trois colonnes du tableau des coefficients ?'''
+solution = '''Deux pivots pour trois colonnes : l'une se fabrique avec les autres.'''
+
+[[question.partie.choix]]
+texte = '''Elles sont liées'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elles sont libres'''
+erreur = 'notion:libre'
+retour = '''Combien de pivots reste-t-il quand la dernière ligne devient nulle ?'''
+
+[[question.partie.choix]]
+texte = '''Elles forment une base de l'espace'''
+erreur = 'notion:libre_ou_generatrice'
+retour = '''Combien de pivots faudrait-il pour une base ?'''
+
+[[question]]
+id = 'MATH-105.C4.E06'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Un circuit électrique : une pile de $12$ V, une résistance de $2$ ohms, puis deux branches côte à côte, l'une de $4$ ohms, l'autre de $2$ ohms. On note $x$ le courant qui sort de la pile, $y$ celui de la branche de $4$ ohms, $z$ celui de la branche de $2$ ohms, en ampères. Trois lois suffisent : le courant se partage, $x = y + z$ ; la pile est entièrement utilisée, $2x + 4y = 12$ ; les deux branches ont la même tension, $4y = 2z$.'''
+indices = [
+  '''La troisième loi exprime $z$ à l'aide de $y$.''',
+  '''Exprime ensuite $x$ à l'aide de $y$, puis remplace dans la deuxième loi.''',
+]
+solution = '''La dernière loi donne $z = 2y$. La première devient $x = 3y$. La deuxième : $6y + 4y = 12$, donc $y = 1{,}2$ A. Puis $z = 2{,}4$ A et $x = 3{,}6$ A. **Contrôle.** La branche deux fois moins résistante reçoit deux fois plus de courant. **À garder.** Un circuit de cent fils donne cent équations de ce type : c'est le pivot qui les résout.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut le courant $y$ dans la branche de $4$ ohms, en A ?'''
+reponse = '1.2'
+unite = 'A'
+verif = { calcul = '12/10' }
+solution = '''$10y = 12$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:un_seul_terme'
+retour = '''Tu as oublié la résistance de la seconde partie du trajet. Combien de termes a la deuxième loi ?'''
+
+[[question.partie.piege]]
+reponse = '2.4'
+erreur = 'enonce:mauvaise_inconnue'
+retour = '''C'est le courant de l'autre branche. Laquelle laisse passer le moins de courant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'vecteur'
+enonce = '''Donne les trois courants : $(x\,; y\,; z)$, en A.'''
+reponse = '(3.6 ; 1.2 ; 2.4)'
+verif = { calcul = '(3*12/10 ; 12/10 ; 2*12/10)' }
+solution = '''$(3{,}6\,; 1{,}2\,; 2{,}4)$.'''
+
+[[question.partie.piege]]
+reponse = '(3.6 ; 2.4 ; 1.2)'
+erreur = 'methode:parts_echangees'
+retour = '''Contrôle la troisième loi. Quelle branche reçoit le plus de courant ?'''
+
+[[question.partie.piege]]
+reponse = '(1.8 ; 1.2 ; 0.6)'
+erreur = 'calcul:quotient_inverse'
+retour = '''$4y = 2z$. $z$ est-il le double de $y$, ou la moitié ?'''
+
+[[question]]
+id = 'MATH-105.C4.E07'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-105:systemes_lineaires']
+enonce = '''Trois obligations fictives. La première paie $104$ € dans un an et coûte $100{,}88$ €. La deuxième paie $5$ € dans un an, puis $105$ € dans deux ans, et coûte $102{,}50$ €. La troisième paie $6$ €, $6$ €, puis $106$ € dans trois ans, et coûte $105{,}74$ €. On cherche ce que vaut **aujourd'hui** un euro promis dans un, deux et trois ans.'''
+indices = [
+  '''Écris une équation par titre : prix = somme des paiements multipliés par les valeurs cherchées.''',
+  '''Commence par le titre qui ne paie qu'une fois.''',
+]
+solution = '''**Comment y penser.** Un titre est un mélange d'euros promis : son prix est une combinaison des trois valeurs. Le système est déjà en escalier, il suffit de descendre. **Le calcul.** $104a = 100{,}88$ : $a = 0{,}97$. Puis $5 \times 0{,}97 + 105b = 102{,}5$ : $b = 0{,}93$. Puis $6 \times 0{,}97 + 6 \times 0{,}93 + 106c = 105{,}74$ : $c = 0{,}89$. **Le taux.** $0{,}89(1 + r)^3 = 1$ donne $r \approx 3{,}96$ % par an. **À garder.** Avec ces trois nombres, on calcule le prix de n'importe quel titre qui paie à ces trois dates.'''
+
+[[question.partie]]
+id = 'a'
+type = 'vecteur'
+enonce = '''Donne les trois valeurs, dans l'ordre : un an, deux ans, trois ans.'''
+reponse = '(0.97 ; 0.93 ; 0.89)'
+verif = { calcul = '(100.88/104 ; (102.5 - 5*0.97)/105 ; (105.74 - 6*0.97 - 6*0.93)/106)' }
+solution = '''$(0{,}97\,; 0{,}93\,; 0{,}89)$.'''
+
+[[question.partie.piege]]
+reponse = '(0.89 ; 0.93 ; 0.97)'
+erreur = 'methode:ordre_inverse'
+retour = '''Un euro lointain vaut-il plus ou moins qu'un euro proche ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quel taux annuel, en %, correspond un euro promis dans trois ans ? Arrondis à deux décimales.'''
+reponse = '3.96'
+tolerance = '0.02'
+unite = '%'
+verif = { calcul = '100*((1/0.89)^(1/3) - 1)' }
+solution = '''$\sqrt[3]{1 \div 0{,}89} \approx 1{,}0396$.'''
+
+[[question.partie.piege]]
+reponse = '12.36'
+erreur = 'puissance:taux_total'
+retour = '''C'est le gain sur les trois ans. Combien par an ?'''
+
+[[question.partie.piege]]
+reponse = '4.12'
+erreur = 'puissance:taux_simple'
+retour = '''Tu as divisé le gain total par trois. Les gains se cumulent-ils d'une année à l'autre ?'''
+
+[[question.partie.piege]]
+reponse = '3.67'
+erreur = 'puissance:taux_divise'
+retour = '''Tu as divisé $11$ % par trois. De quelle somme part-on aujourd'hui ?'''
+
+[[question]]
+id = 'MATH-105.C4.E08'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-105:systemes_lineaires', 'MATH-105:independance']
+enonce = '''Quand le propane brûle, $x$ molécules C₃H₈ et $y$ molécules O₂ donnent $z$ molécules CO₂ et $t$ molécules H₂O. Aucun atome ne se perd : carbone, $3x = z$ ; hydrogène, $8x = 2t$ ; oxygène, $2y = 2z + t$.'''
+indices = [
+  '''Choisis $x$ comme inconnue libre.''',
+  '''Exprime $z$, puis $t$, puis $y$ à l'aide de $x$.''',
+]
+solution = '''**Comment y penser.** Trois équations, quatre inconnues : une inconnue est libre, il y a une infinité de solutions. C'est normal : brûler deux fois plus de gaz donne deux fois plus de tout. **Le calcul.** Avec $x$ libre : $z = 3x$, $t = 4x$, $2y = 6x + 4x$ donc $y = 5x$. Toutes les solutions sont $x(1\,; 5\,; 3\,; 4)$. **À garder.** Un chimiste écrit la plus petite solution en nombres entiers : un propane, cinq dioxygènes, trois dioxydes de carbone, quatre eaux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'vecteur'
+enonce = '''On prend $x = 1$. Donne le couple $(y\,; z)$.'''
+reponse = '(5 ; 3)'
+verif = { calcul = '((2*3 + 4)/2 ; 3)' }
+solution = '''$z = 3$, $t = 4$, puis $2y = 6 + 4$.'''
+
+[[question.partie.piege]]
+reponse = '(10 ; 3)'
+erreur = 'calcul:division_oubliee'
+retour = '''Tu as trouvé $2y = 10$. Combien de molécules O₂ ?'''
+
+[[question.partie.piege]]
+reponse = '(3 ; 5)'
+erreur = 'methode:ordre_inverse'
+retour = '''Quel nombre compte les molécules O₂ ?'''
+
+[[question.partie.piege]]
+reponse = '(3 ; 3)'
+erreur = 'calcul:un_seul_terme'
+retour = '''L'eau contient aussi de l'oxygène. L'as-tu compté ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de molécules O₂ faut-il pour brûler $12$ molécules de propane ?'''
+reponse = '60'
+verif = { calcul = '5*12' }
+solution = '''$y = 5x = 60$.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'methode:addition_au_lieu_de_produit'
+retour = '''Deux fois plus de propane demande-t-il deux fois plus de dioxygène, ou seulement une molécule de plus ?'''
+
+[[question.partie.piege]]
+reponse = '36'
+erreur = 'enonce:mauvaise_inconnue'
+retour = '''C'est le nombre de molécules CO₂.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi le système a-t-il une infinité de solutions ?'''
+solution = '''Trois pivots au plus pour quatre inconnues.'''
+
+[[question.partie.choix]]
+texte = '''Il y a moins d'équations que d'inconnues, et rien ne se contredit'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Parce qu'une équation est fausse'''
+erreur = 'logique:cause_fausse'
+retour = '''Une équation fausse donnerait-elle plus de solutions, ou moins ?'''
+
+[[question.partie.choix]]
+texte = '''Parce que les coefficients sont des nombres entiers'''
+erreur = 'logique:cause_fausse'
+retour = '''$x + y = 2$ et $x - y = 0$ ont aussi des coefficients entiers. Combien de solutions ?'''

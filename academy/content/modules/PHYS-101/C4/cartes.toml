@@ -1,0 +1,1007 @@
+# Parcours en cartes de PHYS-101.C4 (docs/quant_academy/V2.md §3.3) : notions et questions K.
+# Les questions K ont l'usage « carte » : jamais dans le quiz, l'examen ni le diagnostic.
+# Sources (constantes_physiques.csv et references.toml) : rayon de Bohr 5,291 772 105 44 × 10^-11 m et rayon du proton
+# 8,4075 × 10^-16 m (codata-2022) ; altitude de la Station 370 à 460 km (esa-fiche-iss) ; rayon terrestre nominal
+# 6 378 100 m (uai-2015-b3) ; 1 ua = 149 597 870 700 m (uai-2012-b2) ; 1 al = 9 460 730 472 580 800 m (calculé) ;
+# 1 pc = 648 000/pi ua (uai-2015-b2) ; Voyager 1 à 25 902 068 356 km le 18 novembre 2026 (nasa-voyager-jour-lumiere) ;
+# Proxima 4,2 al (nasa-proxima) et parallaxe 768,0665 ± 0,0499 mas, soit 1,302 pc = 4,2465 al (reyle-2021-10pc) ;
+# Voie lactée environ 100 000 al (nasa-voie-lactee), disque au-delà de 26 kpc (lopez-corredoira-2018) ;
+# Andromède 761 ± 11 kpc (li-2021-m31) ; Univers observable 45,7 milliards d'al (gott-2005-carte-univers).
+# S&P 500 : faits sp500_pic_2007_10_09, sp500_creux_2009_03_09, sp500_baisse_2007_2009_pct, sp500_hausse_pour_effacer_pct.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[notion]]
+id = 'PHYS-101.C4:echelle-tailles'
+titre = '''Situer un objet par la puissance de dix de sa taille'''
+competence = 'PHYS-101:echelles_univers'
+questions = ['P1', 'E01', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'PHYS-101.C4:rapport-tailles'
+titre = '''Comparer deux tailles par leur rapport'''
+competence = 'PHYS-101:echelles_univers'
+questions = ['P2', 'E02', 'Q04', 'Q05']
+
+[[notion]]
+id = 'PHYS-101.C4:echelle-log'
+titre = '''Placer et lire sur une échelle logarithmique'''
+competence = 'PHYS-101:echelles_univers'
+questions = ['P3', 'E03', 'E07', 'Q06', 'Q07', 'Q08']
+
+[[notion]]
+id = 'PHYS-101.C4:distances-astro'
+titre = '''Exprimer une distance en km, ua et al, avec son incertitude'''
+competence = 'PHYS-101:conversions'
+questions = ['P4', 'E04', 'E05', 'Q09', 'Q10', 'Q11']
+
+[[notion]]
+id = 'PHYS-101.C4:temps-lumiere'
+titre = '''Calculer le temps de trajet de la lumière'''
+competence = 'PHYS-101:conversions'
+questions = ['P5', 'E06', 'Q12', 'Q13', 'Q14']
+
+# ---------------------------------------------------------------- points de contrôle de la leçon : indice, pièges, solution
+
+[[point]]
+id = 'PHYS-101.C4.P1'
+indices = ['''Écris d'abord la distance en kilomètres sous la forme $a \times 10^{n}$, puis multiplie par $10^{3}$ pour passer aux mètres.''']
+solution = '''$62\,500\,000 \text{ km} = 6{,}25 \times 10^{7}$ km. Un kilomètre vaut $10^{3}$ m : $6{,}25 \times 10^{7 + 3} = 6{,}25 \times 10^{10}$ m. L'exposant vaut $10$.'''
+
+[[point.piege]]
+reponse = '7'
+erreur = 'unite:exposant_en_km'
+retour = '''C'est l'exposant de la distance en kilomètres. Combien de mètres compte un kilomètre ?'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'unite:conversion_a_l_envers'
+retour = '''Tu as retiré $3$ à l'exposant, comme si un mètre était plus long qu'un kilomètre. Faut-il plus ou moins de mètres que de kilomètres pour une même distance ?'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'puissance:renormalisation_oubliee'
+retour = '''Regarde ta mantisse : est-elle entre $1$ et $10$ ? Combien de rangs faut-il décaler la virgule de $62\,500\,000$ ?'''
+
+[[point]]
+id = 'PHYS-101.C4.P2'
+indices = ['''Les deux longueurs sont en mètres : divise la plus grande par la plus petite, puis compte en milliers.''']
+solution = '''$\dfrac{149\,597\,870\,700}{6\,378\,100} \approx 23\,455$, soit environ $23$ milliers : l'unité astronomique vaut plus de vingt mille rayons de la Terre.'''
+
+[[point.piege]]
+reponse = '23455'
+erreur = 'unite:milliers_oublies'
+retour = '''Le rapport est là, mais la réponse est demandée en milliers. Combien de milliers cela fait-il ?'''
+
+[[point.piege]]
+reponse = '23000'
+erreur = 'unite:milliers_oublies'
+retour = '''Ton rapport est écrit en entier. Combien de milliers cela fait-il ?'''
+
+[[point.piege]]
+reponse = '2.3'
+erreur = 'puissance:sens_du_decalage'
+retour = '''Compte les rangs : $23\,000$ fait-il $2{,}3$ milliers ou dix fois plus ?'''
+
+[[point]]
+id = 'PHYS-101.C4.P3'
+indices = ['''Une valeur $a \times 10^{n}$ se place à la hauteur $n + \log_{10} a$.''']
+solution = '''$5 \times 10^{3}$ se place à $3 + \log_{10} 5 \approx 3 + 0{,}70 = 3{,}70$ : plus près de $10^{4}$ que de $10^{3}$.'''
+
+[[point.piege]]
+reponse = '3.5'
+erreur = 'notion:mantisse_ajoutee_lineairement'
+retour = '''Tu as placé $5$ à mi-chemin entre $1$ et $10$, comme sur une règle ordinaire. Que vaut $\log_{10} 5$ ?'''
+
+[[point.piege]]
+reponse = '2.1'
+erreur = 'puissance:log_multiplie'
+retour = '''Tu as multiplié $3$ par $0{,}70$. Le logarithme d'un produit, $5 \times 10^{3}$, est-il un produit ou une somme ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'calcul:mantisses_oubliees'
+retour = '''$3$ est la place de $10^{3}$. Où va le facteur $5$ ?'''
+
+[[point]]
+id = 'PHYS-101.C4.P4'
+indices = ['''$2{,}48$ millions s'écrit $2{,}48 \times 10^{6}$. Multiplie les mantisses, additionne les exposants, puis vérifie que la mantisse est entre $1$ et $10$.''']
+solution = '''$2{,}48 \times 10^{6} \times 9{,}46 \times 10^{15} \approx 23{,}5 \times 10^{21} = 2{,}35 \times 10^{22}$ m : l'exposant vaut $22$.'''
+
+[[point.piege]]
+reponse = '21'
+erreur = 'puissance:renormalisation_oubliee'
+retour = '''Tu as bien additionné $6$ et $15$. Que vaut le produit $2{,}48 \times 9{,}46$, et est-il entre $1$ et $10$ ?'''
+
+[[point.piege]]
+reponse = '16'
+erreur = 'donnees:millions_oublies'
+retour = '''La distance est de $2{,}48$ **millions** d'années-lumière. Quelle puissance de dix as-tu oubliée ?'''
+
+[[point.piege]]
+reponse = '90'
+erreur = 'puissance:exposants_multiplies'
+retour = '''Tu as multiplié $6$ par $15$. Que fait-on des exposants quand on multiplie deux puissances de dix ?'''
+
+[[point]]
+id = 'PHYS-101.C4.P5'
+indices = ['''À $d$ années-lumière, la lumière voyage $d$ années. Il reste à convertir des années en jours.''']
+solution = '''La lumière voyage $4{,}2465$ ans : $4{,}2465 \times 365{,}25 \approx 1\,551$ jours, un peu plus de quatre ans.'''
+
+[[point.piege]]
+reponse = '1550'
+erreur = 'donnees:annee_de_365_jours'
+retour = '''Tu as compté $365$ jours par an. Combien en compte une année julienne ?'''
+
+[[point.piege]]
+reponse = '1534'
+erreur = 'calcul:arrondi_trop_tot'
+retour = '''Tu as arrondi la distance à $4{,}2$ al avant de multiplier. Que donne la valeur de l'énoncé ?'''
+
+[[point.piege]]
+reponse = '86'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé les jours par la distance. En $4$ ans, y a-t-il plus ou moins de $365$ jours ?'''
+
+# ---------------------------------------------------------------- mission du chapitre
+
+[[question]]
+id = 'PHYS-101.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Voyager 1 est à un jour-lumière de la Terre, et Proxima du Centaure à $4{,}25$ années-lumière. Quelle fraction de la distance de Proxima la sonde a-t-elle déjà atteinte ?'''
+solution = '''Une année julienne compte $365{,}25$ jours : Proxima est à $4{,}25 \times 365{,}25 \approx 1\,552$ jours-lumière, et même $1\,551$ avec la valeur précise $4{,}2465$ al. La distance de la sonde vaut environ $\dfrac{1}{1\,500}$ de celle de Proxima.'''
+
+[[question.choix]]
+texte = '''Environ $\dfrac{1}{1\,500}$'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $\dfrac{1}{4}$'''
+erreur = 'unite:jour_confondu_avec_annee'
+retour = '''Tu as comparé un jour-lumière à $4{,}25$ années-lumière comme si c'étaient deux unités égales. Combien de jours-lumière tiennent dans une année-lumière ?'''
+
+[[question.choix]]
+texte = '''Environ $\dfrac{1}{150}$'''
+erreur = 'calcul:facteur_dix_manquant'
+retour = '''Ton dénominateur est dix fois trop petit. Combien de jours compte une année, et combien d'années-lumière séparent-elles Proxima du Soleil ?'''
+
+[[question.choix]]
+texte = '''Environ $\dfrac{1}{15\,000}$'''
+erreur = 'calcul:facteur_dix_en_trop'
+retour = '''Ton dénominateur est dix fois trop grand. Refais le produit du nombre de jours d'une année par la distance de Proxima en années-lumière.'''
+
+# ---------------------------------------------------------------- S1 : du noyau à l'Univers observable
+
+[[question]]
+id = 'PHYS-101.C4.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Combien de puissances de dix séparent le rayon du noyau d'un atome d'hydrogène, le proton, du rayon de l'Univers observable ?'''
+solution = '''Rayon du proton : $8{,}4 \times 10^{-16}$ m ; rayon de l'Univers observable : environ $4{,}3 \times 10^{26}$ m. Le rapport vaut environ $5 \times 10^{41}$ : un peu plus de quarante puissances de dix.'''
+
+[[question.choix]]
+texte = '''Environ $40$'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $10$'''
+erreur = 'signe:exposant_negatif_mal_soustrait'
+retour = '''Avec $26 - 16 = 10$, tu as traité l'exposant du proton comme positif. Le proton mesure-t-il $10^{16}$ m ou $10^{-16}$ m ?'''
+
+[[question.choix]]
+texte = '''Environ $20$'''
+erreur = 'notion:echelle_sous_estimee'
+retour = '''Le proton est bien plus petit qu'un mètre, et l'Univers bien plus grand. Combien de puissances de dix y a-t-il de chaque côté du mètre ?'''
+
+[[question.choix]]
+texte = '''Environ $100$'''
+erreur = 'notion:echelle_surestimee'
+retour = '''C'est beaucoup trop. Écris les deux longueurs en mètres en notation scientifique : quels exposants obtiens-tu ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K03'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Pourquoi écrit-on l'altitude de la Station spatiale en mètres avant de lire l'exposant ?'''
+solution = '''L'exposant dépend de l'unité : $400$ km s'écrit $4 \times 10^{2}$ km mais $4 \times 10^{5}$ m. Pour ranger tous les objets sur la même échelle, on les écrit tous dans la même unité, le mètre.'''
+
+[[question.choix]]
+texte = '''Pour comparer tous les objets dans la même unité : l'exposant dépend de l'unité.'''
+correct = true
+
+[[question.choix]]
+texte = '''Ce n'est pas utile : en kilomètres, l'exposant serait le même.'''
+erreur = 'unite:exposant_independant_de_l_unite'
+retour = '''Écris $400$ km en notation scientifique, en kilomètres puis en mètres. Les deux exposants sont-ils égaux ?'''
+
+[[question.choix]]
+texte = '''Parce qu'en mètres, l'exposant est toujours plus petit.'''
+erreur = 'notion:sens_conversion'
+retour = '''Un mètre est plus petit qu'un kilomètre : faut-il plus ou moins de mètres que de kilomètres pour une même longueur ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K04'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Le 18 novembre 2026, Voyager 1 était à $25\,902\,068\,356$ km de la Terre.'''
+solution = '''$25\,902\,068\,356 \text{ km} \approx 2{,}59 \times 10^{10}$ km. Un kilomètre vaut $10^{3}$ m, donc $2{,}59 \times 10^{10 + 3} = 2{,}59 \times 10^{13}$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'exposant de cette distance écrite en kilomètres, en notation scientifique ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$25\,902\,068\,356 = 2{,}590\ldots \times 10^{10}$ : on décale la virgule de $10$ rangs.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est l'exposant de cette distance écrite en mètres, en notation scientifique ?'''
+reponse = '13'
+verif = { calcul = '10 + 3' }
+solution = '''Multiplier par $10^{3}$ ajoute $3$ à l'exposant : $10 + 3 = 13$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'unite:exposant_en_km'
+retour = '''C'est l'exposant de la distance en kilomètres. Combien de mètres compte un kilomètre ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'unite:conversion_a_l_envers'
+retour = '''Tu as retiré $3$ à l'exposant, comme si un mètre était plus long qu'un kilomètre. Faut-il plus ou moins de mètres que de kilomètres pour une même distance ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'puissance:exposants_multiplies'
+retour = '''Multiplier par $10^{3}$ ne multiplie pas l'exposant par $3$. Que fait-on des exposants quand on multiplie deux puissances de dix ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K05'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Exemple fictif. Une cellule mesure $<<d>>$ micromètres, et $1$ micromètre vaut $10^{-6}$ m. Écris sa taille en mètres en notation scientifique : quel est l'exposant ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>> - 6' }
+solution = '''En micromètres, $<<d>>$ a l'exposant $<<k>>$. Multiplier par $10^{-6}$ ajoute $-6$ à l'exposant : $<<k>> - 6 = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:micrometre_non_converti'
+retour = '''C'est l'exposant de la taille en micromètres. Que devient l'exposant quand on multiplie par $10^{-6}$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:exposant_positif'
+retour = '''Ton exposant est positif : la cellule mesurerait des milliers de mètres. Une cellule est-elle plus grande ou plus petite qu'un mètre ?'''
+
+[[question.jeu]]
+valeurs = { d = '20', k = '1', r = '-5', w1 = '1', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { d = '8', k = '0', r = '-6', w1 = '0', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { d = '150', k = '2', r = '-4', w1 = '2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { d = '500', k = '2', r = '-4', w1 = '2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { d = '60', k = '1', r = '-5', w1 = '1', w2 = '5' }
+
+[[question]]
+id = 'PHYS-101.C4.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Le rayon de Bohr, taille de l'atome d'hydrogène, vaut $5{,}29 \times 10^{-11}$ m ; le rayon du proton, son noyau, $8{,}41 \times 10^{-16}$ m. Combien de fois l'atome est-il plus grand que son noyau ?'''
+solution = '''$\dfrac{5{,}29 \times 10^{-11}}{8{,}41 \times 10^{-16}} = \dfrac{5{,}29}{8{,}41} \times 10^{-11 - (-16)} \approx 0{,}63 \times 10^{5} \approx 6{,}3 \times 10^{4}$.'''
+
+[[question.choix]]
+texte = '''Environ $6{,}3 \times 10^{4}$ fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $10^{5}$ fois'''
+erreur = 'calcul:mantisses_oubliees'
+retour = '''Tu as bien soustrait les exposants, mais tu as laissé de côté $5{,}29$ et $8{,}41$. Que vaut leur quotient, et que change-t-il ?'''
+
+[[question.choix]]
+texte = '''Environ $10^{27}$ fois'''
+erreur = 'signe:exposant_negatif_mal_soustrait'
+retour = '''Ton exposant vient de $-11 + (-16)$ au signe près. Pour un quotient, on soustrait l'exposant du dénominateur : que vaut $-11 - (-16)$ ?'''
+
+[[question.choix]]
+texte = '''Environ $1{,}6 \times 10^{-5}$ fois'''
+erreur = 'notion:rapport_inverse'
+retour = '''Ton résultat est plus petit que $1$ : il dit combien de fois le noyau est plus grand que l'atome. Quelle longueur faut-il mettre au numérateur ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K07'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Exemple fictif. Un objet mesure $<<a>> \times 10^{<<p>>}$ m, un autre $<<b>> \times 10^{<<q>>}$ m. Combien de fois le premier est-il plus grand que le second ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/<<b>>*10^(<<p>> - <<q>>)' }
+solution = '''$\dfrac{<<a>> \times 10^{<<p>>}}{<<b>> \times 10^{<<q>>}} = \dfrac{<<a>>}{<<b>>} \times 10^{<<p>> - <<q>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:mantisses_oubliees'
+retour = '''Tu as soustrait les exposants, mais oublié les mantisses $<<a>>$ et $<<b>>$. Que vaut leur quotient ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:rapport_inverse'
+retour = '''Ton résultat est plus petit que $1$ : il dit combien de fois le second objet est plus grand que le premier. Lequel faut-il mettre au numérateur ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', p = '9', b = '3', q = '7', r = '200', w1 = '100', w2 = '0.005' }
+
+[[question.jeu]]
+valeurs = { a = '8', p = '8', b = '2', q = '6', r = '400', w1 = '100', w2 = '0.0025' }
+
+[[question.jeu]]
+valeurs = { a = '5', p = '12', b = '2', q = '9', r = '2500', w1 = '1000', w2 = '0.0004' }
+
+[[question.jeu]]
+valeurs = { a = '4', p = '9', b = '8', q = '6', r = '500', w1 = '1000', w2 = '0.002' }
+
+[[question.jeu]]
+valeurs = { a = '5', p = '6', b = '4', q = '3', r = '1250', w1 = '1000', w2 = '0.0008' }
+
+[[question]]
+id = 'PHYS-101.C4.K08'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Un kilooctet vaut $10^{3}$ octets et un téraoctet $10^{12}$ octets. Combien de puissances de dix les séparent ?'''
+reponse = '9'
+verif = { calcul = '12 - 3' }
+solution = '''$\dfrac{10^{12}}{10^{3}} = 10^{12 - 3} = 10^{9}$ : neuf puissances de dix, un milliard de kilooctets dans un téraoctet.'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'puissance:exposants_additionnes'
+retour = '''Tu as additionné les exposants. On compare par un quotient : que fait-on des exposants quand on divise ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'puissance:exposants_divises'
+retour = '''Tu as divisé $12$ par $3$. Pour un quotient de puissances de dix, faut-il diviser les exposants ou les soustraire ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K09'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Pour ranger des objets sur l'échelle des longueurs de l'Univers, dans quelle forme écrit-on chaque taille ?'''
+solution = '''En mètres, en notation scientifique : l'exposant ne dépend alors que de la taille, et tous les objets se comparent directement.'''
+
+[[question.choix]]
+texte = '''En mètres, en notation scientifique'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans l'unité la plus commode pour chacune : km pour la Terre, al pour les étoiles'''
+erreur = 'unite:unites_melangees'
+retour = '''Avec une unité différente pour chaque objet, que valent les exposants les uns par rapport aux autres ?'''
+
+[[question.choix]]
+texte = '''En années-lumière, puisque l'Univers est grand'''
+erreur = 'unite:unite_inadaptee'
+retour = '''Un atome mesure environ $10^{-26}$ al : est-ce une unité commode pour toutes les longueurs, du noyau aux galaxies ?'''
+
+# ---------------------------------------------------------------- S2 : l'échelle logarithmique
+
+[[question]]
+id = 'PHYS-101.C4.K10'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Sur une règle ordinaire de $10$ cm, on place $0$ m à gauche et le rayon de l'Univers observable, environ $4{,}3 \times 10^{26}$ m, à droite. Où tombe l'unité astronomique, $1{,}5 \times 10^{11}$ m ?'''
+solution = '''$\dfrac{1{,}5 \times 10^{11}}{4{,}3 \times 10^{26}} \approx 3{,}5 \times 10^{-16}$, donc la position vaut $3{,}5 \times 10^{-16} \times 10$ cm $\approx 3{,}5 \times 10^{-15}$ cm : collée au zéro.'''
+
+[[question.choix]]
+texte = '''Collée au zéro, à moins d'un milliardième de millimètre'''
+correct = true
+
+[[question.choix]]
+texte = '''Vers $4$ cm, car $11$ est à peu près les quatre dixièmes de $26$'''
+erreur = 'notion:exposant_pris_pour_position'
+retour = '''Tu as placé l'exposant, pas la valeur. Sur une règle ordinaire, la position est proportionnelle à quoi ?'''
+
+[[question.choix]]
+texte = '''Vers le milieu de la règle'''
+erreur = 'notion:echelle_ordinaire_mal_lue'
+retour = '''Au milieu de la règle, on aurait environ $2 \times 10^{26}$ m. Que vaut le rapport entre $1{,}5 \times 10^{11}$ et $4{,}3 \times 10^{26}$ ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K11'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Pourquoi la hauteur de $4 \times 10^{5}$ m sur une échelle logarithmique est-elle comprise entre $5$ et $6$ ?'''
+solution = '''Parce que $10^{5} \leq 4 \times 10^{5} < 10^{6}$ : la valeur est dans la décade de l'exposant $5$. On ajoute à $5$ le logarithme de la mantisse, $\log_{10} 4 \approx 0{,}60$.'''
+
+[[question.choix]]
+texte = '''Parce que $10^{5} \leq 4 \times 10^{5} < 10^{6}$ : la valeur est dans la décade de l'exposant $5$.'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce qu'on ajoute la mantisse à l'exposant : $5 + 4 = 9$, puis on divise.'''
+erreur = 'notion:mantisse_ajoutee_lineairement'
+retour = '''Ajouter $4$ ferait sortir de la décade. Sur l'échelle logarithmique, quelle hauteur ont $10^{5}$ et $10^{6}$ ?'''
+
+[[question.choix]]
+texte = '''Parce que l'échelle logarithmique arrondit chaque valeur à la puissance de dix la plus proche.'''
+erreur = 'notion:echelle_arrondie'
+retour = '''L'échelle n'arrondit rien : chaque valeur a sa hauteur exacte. Entre quelles puissances de dix se trouve $4 \times 10^{5}$ ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K12'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Le rayon de la Terre vaut environ $6{,}4 \times 10^{6}$ m, et $\log_{10} 6{,}4 \approx 0{,}81$. On le place sur une échelle logarithmique des longueurs en mètres.'''
+solution = '''L'exposant $6$ donne la décade, de $10^{6}$ à $10^{7}$ m. La hauteur vaut $6 + 0{,}81 = 6{,}81$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'exposant du rayon de la Terre en mètres ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$6{,}4 \times 10^{6}$ : l'exposant vaut $6$.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quelle hauteur faut-il le placer ?'''
+reponse = '6.81'
+tolerance = '0.01'
+verif = { calcul = '6 + 0.81' }
+solution = '''$6 + \log_{10} 6{,}4 \approx 6 + 0{,}81 = 6{,}81$.'''
+
+[[question.partie.piege]]
+reponse = '12.4'
+erreur = 'notion:mantisse_ajoutee_lineairement'
+retour = '''Tu as ajouté la mantisse $6{,}4$ à l'exposant. On ajoute son logarithme : entre quelles hauteurs doit tomber le résultat ?'''
+
+[[question.partie.piege]]
+reponse = '5.19'
+erreur = 'signe:logarithme_retranche'
+retour = '''Tu as retranché le logarithme de la mantisse. $6{,}4 \times 10^{6}$ est-il plus grand ou plus petit que $10^{6}$ ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K13'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Sachant que $\log_{10} <<a>> \approx <<l>>$, à quelle hauteur faut-il placer $<<a>> \times 10^{<<n>>}$ m sur une échelle logarithmique des longueurs en mètres ?'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { calcul = '<<n>> + <<l>>' }
+solution = '''L'exposant $<<n>>$ donne la décade. On lui ajoute le logarithme de la mantisse : $<<n>> + <<l>> = <<r>>$. La hauteur est au-dessus de $<<n>>$, car $<<a>> \times 10^{<<n>>}$ est plus grand que $10^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:logarithme_retranche'
+retour = '''Tu as retranché le logarithme de la mantisse. $<<a>> \times 10^{<<n>>}$ est-il plus grand ou plus petit que $10^{<<n>>}$, et dans quel sens faut-il donc se déplacer ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:mantisse_ajoutee_lineairement'
+retour = '''Tu as ajouté la mantisse elle-même à l'exposant : la valeur sortirait de sa décade. Que faut-il ajouter à la place de $<<a>>$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', l = '0.30', n = '-10', r = '-9.7', w1 = '-10.3', w2 = '-8' }
+
+[[question.jeu]]
+valeurs = { a = '3', l = '0.48', n = '8', r = '8.48', w1 = '7.52', w2 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '5', l = '0.70', n = '13', r = '13.7', w1 = '12.3', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '2', l = '0.30', n = '21', r = '21.3', w1 = '20.7', w2 = '23' }
+
+[[question.jeu]]
+valeurs = { a = '8', l = '0.90', n = '-16', r = '-15.1', w1 = '-16.9', w2 = '-8' }
+
+[[question]]
+id = 'PHYS-101.C4.K14'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Une échelle logarithmique va de $1$ m en bas à $10^{6}$ m en haut. Quelle longueur se place exactement au milieu ?'''
+solution = '''Le bas est à la hauteur $0$, le haut à la hauteur $6$ ; le milieu est à la hauteur $3$, donc à $10^{3}$ m. Les rapports $\dfrac{10^{3}}{1}$ et $\dfrac{10^{6}}{10^{3}}$ sont égaux.'''
+
+[[question.choix]]
+texte = '''$10^{3}$ m'''
+correct = true
+
+[[question.choix]]
+texte = '''$5 \times 10^{5}$ m'''
+erreur = 'notion:milieu_ordinaire'
+retour = '''C'est le milieu d'une règle ordinaire. Sur une échelle logarithmique, le milieu se trouve à mi-hauteur : quelle hauteur ont le bas et le haut ?'''
+
+[[question.choix]]
+texte = '''$10^{2}$ m'''
+erreur = 'calcul:milieu_mal_place'
+retour = '''$10^{2}$ m est à la hauteur $2$. Quelle hauteur est à égale distance de $0$ et de $6$ ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K15'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Le S&P 500 est passé de $1\,565{,}15$ à $676{,}53$ points ($-56{,}78$ %), puis est remonté à $1\,565{,}15$ points ($+131{,}35$ %). Sur un graphique à échelle logarithmique, comment se comparent la hauteur de la chute et celle de la remontée ?'''
+solution = '''La hauteur mesure le rapport. La chute divise par $\dfrac{1\,565{,}15}{676{,}53} \approx 2{,}31$, la remontée multiplie par le même nombre : les deux hauteurs sont égales.'''
+
+[[question.choix]]
+texte = '''Elles sont égales : même rapport, environ $2{,}31$, dans un sens puis dans l'autre.'''
+correct = true
+
+[[question.choix]]
+texte = '''La remontée est plus de deux fois plus haute, car $131{,}35$ % est plus du double de $56{,}78$ %.'''
+erreur = 'notion:pourcentages_compares_comme_hauteurs'
+retour = '''Tu as comparé les pourcentages. Sur une échelle logarithmique, la hauteur d'un mouvement mesure quoi ?'''
+
+[[question.choix]]
+texte = '''La chute est plus haute, car elle part d'un niveau plus élevé.'''
+erreur = 'notion:echelle_ordinaire_supposee'
+retour = '''Sur une échelle logarithmique, le niveau de départ ne compte pas. Que mesure la hauteur d'un mouvement sur cette échelle ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K16'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Sur une échelle logarithmique, monter d'une graduation, une décade, revient à :'''
+solution = '''Multiplier la valeur par $10$ : chaque décade sépare deux puissances de dix consécutives.'''
+
+[[question.choix]]
+texte = '''multiplier la valeur par $10$'''
+correct = true
+
+[[question.choix]]
+texte = '''ajouter $10$ à la valeur'''
+erreur = 'notion:echelle_ordinaire_supposee'
+retour = '''Ajouter un même nombre à chaque pas, c'est le cas d'une règle ordinaire. Quelles valeurs portent les graduations $1$, $10$, $100$ ?'''
+
+[[question.choix]]
+texte = '''multiplier la valeur par $2$'''
+erreur = 'notion:decade_confondue'
+retour = '''Une décade sépare $1$ et $10$, ou $10$ et $100$. Par combien passe-t-on de l'une à l'autre ?'''
+
+# ---------------------------------------------------------------- S3 : distances des étoiles et des galaxies
+
+[[question]]
+id = 'PHYS-101.C4.K17'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''La galaxie d'Andromède est à environ deux millions et demi d'années-lumière. À quelle précision cette distance est-elle connue aujourd'hui ?'''
+solution = '''Une mesure faite avec le télescope spatial Hubble en 2021 donne $761 \pm 11$ kpc : une incertitude relative de $\dfrac{11}{761} \approx 1{,}4$ %.'''
+
+[[question.choix]]
+texte = '''À environ $1{,}4$ % près'''
+correct = true
+
+[[question.choix]]
+texte = '''Au kilomètre près'''
+erreur = 'notion:precision_surestimee'
+retour = '''Au kilomètre près sur plus de $10^{19}$ km : aucune mesure astronomique n'atteint une telle précision relative. Combien de chiffres significatifs cela supposerait-il ?'''
+
+[[question.choix]]
+texte = '''À un facteur dix près : on ne sait presque rien'''
+erreur = 'notion:precision_sous_estimee'
+retour = '''Les astronomes mesurent aujourd'hui les galaxies voisines avec des étoiles variables bien étudiées. Leur précision est-elle vraiment aussi mauvaise ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K18'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Pour passer d'une distance en années-lumière à la même distance en unités astronomiques, pourquoi multiplie-t-on par $63\,241$ ?'''
+solution = '''Une année-lumière contient environ $63\,241$ ua : le facteur $\dfrac{63\,241 \text{ ua}}{1 \text{ al}}$ vaut $1$ et fait disparaître les années-lumière.'''
+
+[[question.choix]]
+texte = '''Une année-lumière contient environ $63\,241$ ua : le facteur $\dfrac{63\,241 \text{ ua}}{1 \text{ al}}$ vaut $1$.'''
+correct = true
+
+[[question.choix]]
+texte = '''Une unité astronomique contient environ $63\,241$ années-lumière.'''
+erreur = 'notion:facteur_inverse'
+retour = '''L'unité astronomique est la distance Terre-Soleil, que la lumière parcourt en $499$ s. Est-elle plus grande ou plus petite qu'une année-lumière ?'''
+
+[[question.choix]]
+texte = '''Un parsec contient environ $63\,241$ unités astronomiques.'''
+erreur = 'notion:parsec_confondu'
+retour = '''Le parsec est une autre unité, environ $3{,}26$ fois plus grande que l'année-lumière. De quelle unité part-on ici ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K19'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''La galaxie d'Andromède est à $761$ kpc, et $1$ pc $\approx 3{,}261\,56$ al.'''
+solution = '''$1$ kpc $= 1\,000$ pc $\approx 3\,261{,}56$ al. Donc $761 \text{ kpc} \approx 761 \times 3\,261{,}56 \approx 2\,482\,047$ al, environ $2{,}48$ millions d'années-lumière.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'années-lumière y a-t-il dans un kiloparsec ?'''
+reponse = '3261.56'
+tolerance = '0.005'
+verif = { calcul = '1000*3.26156' }
+solution = '''$1$ kpc $= 1\,000$ pc, et $1\,000 \times 3{,}261\,56 = 3\,261{,}56$ al.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la distance d'Andromède en millions d'années-lumière ? Donne le résultat au centième près.'''
+reponse = '2.48'
+tolerance = '0.005'
+verif = { calcul = '761*3261.56/10^6' }
+solution = '''$761 \times 3\,261{,}56 \approx 2\,482\,047$ al, soit environ $2{,}48$ millions d'années-lumière.'''
+
+[[question.partie.piege]]
+reponse = '0.00248'
+erreur = 'unite:kilo_oublie'
+retour = '''Tu as compté $761$ parsecs au lieu de $761$ kiloparsecs. Combien de parsecs vaut un kiloparsec ?'''
+
+[[question.partie.piege]]
+reponse = '0.23'
+erreur = 'notion:facteur_inverse'
+retour = '''Tu as divisé par le nombre d'années-lumière d'un kiloparsec. Un kiloparsec est-il plus grand ou plus petit qu'une année-lumière ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K20'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Une étoile est à $<<d>>$ années-lumière, et $1$ al $\approx 63\,241$ ua. Quelle est sa distance en milliers d'unités astronomiques ? Donne le résultat à l'unité près.'''
+reponse = '<<r>>'
+tolerance = '0.5'
+verif = { calcul = '<<d>>*63.241077' }
+solution = '''$<<d>> \, \text{al} \times \dfrac{63\,241 \, \text{ua}}{1 \, \text{al}} \approx <<w2>>$ ua, soit environ $<<r>>$ milliers d'unités astronomiques.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:parsec_confondu'
+retour = '''Tu as utilisé $206\,265$, le nombre d'unités astronomiques d'un parsec. Combien d'ua contient une année-lumière ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:milliers_oublies'
+retour = '''Ta distance en ua est juste, mais la question la demande en milliers d'ua. Par combien faut-il la diviser ?'''
+
+[[question.jeu]]
+valeurs = { d = '2', r = '126', w1 = '412.53', w2 = '126482' }
+
+[[question.jeu]]
+valeurs = { d = '5', r = '316', w1 = '1031.32', w2 = '316205' }
+
+[[question.jeu]]
+valeurs = { d = '8', r = '506', w1 = '1650.12', w2 = '505929' }
+
+[[question.jeu]]
+valeurs = { d = '10', r = '632', w1 = '2062.65', w2 = '632411' }
+
+[[question.jeu]]
+valeurs = { d = '3', r = '190', w1 = '618.79', w2 = '189723' }
+
+[[question]]
+id = 'PHYS-101.C4.K21'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:echelles_univers']
+enonce = '''Exemple fictif. Un site affirme : « La Voie lactée mesure $105\,700$ années-lumière de diamètre. » Que penser de ce nombre ?'''
+solution = '''Le disque de la Voie lactée n'a pas de bord net : selon ce que l'on compte, les estimations vont d'environ $100\,000$ à plus de $170\,000$ al. Seul l'ordre de grandeur, $10^{5}$ al, est sûr ; quatre chiffres significatifs cachent ce débat.'''
+
+[[question.choix]]
+texte = '''Il est trop précis : le bord du disque n'est pas net, on ne connaît que l'ordre de grandeur, $10^{5}$ al.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est meilleur que $100\,000$ al, puisqu'il a plus de chiffres.'''
+erreur = 'notion:precision_illusoire'
+retour = '''Des chiffres en plus ne rendent une valeur meilleure que si une mesure les justifie. Le bord du disque de la Voie lactée est-il net ?'''
+
+[[question.choix]]
+texte = '''Il est faux : la Voie lactée mesure exactement $100\,000$ al.'''
+erreur = 'notion:ordre_de_grandeur_pris_pour_mesure'
+retour = '''$100\,000$ al est un ordre de grandeur arrondi, pas une mesure exacte. Une étude de 2018 a-t-elle trouvé des étoiles du disque plus loin ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K22'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Combien d'unités astronomiques une année-lumière contient-elle, environ ?'''
+solution = '''$\dfrac{9\,460\,730\,472\,580\,800}{149\,597\,870\,700} \approx 63\,241$ : une année-lumière contient environ $63\,241$ ua, et environ $9{,}46 \times 10^{12}$ km.'''
+
+[[question.choix]]
+texte = '''Environ $63\,241$'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $206\,265$'''
+erreur = 'notion:parsec_confondu'
+retour = '''$206\,265$ est le nombre d'unités astronomiques d'un parsec, une unité plus grande que l'année-lumière. Combien en compte l'année-lumière ?'''
+
+[[question.choix]]
+texte = '''Environ $3{,}26$'''
+erreur = 'notion:parsec_al_confondus'
+retour = '''$3{,}26$ est le nombre d'années-lumière d'un parsec. L'unité astronomique, distance Terre-Soleil, est-elle si proche de l'année-lumière ?'''
+
+# ---------------------------------------------------------------- S4 : temps de trajet de la lumière
+
+[[question]]
+id = 'PHYS-101.C4.K23'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Proxima du Centaure est à $4{,}25$ années-lumière. Quand est partie la lumière que l'on reçoit d'elle ce soir ?'''
+solution = '''Une année-lumière est la distance parcourue par la lumière en un an : à $4{,}25$ al, la lumière a voyagé $4{,}25$ ans.'''
+
+[[question.choix]]
+texte = '''Il y a environ $4{,}25$ ans'''
+correct = true
+
+[[question.choix]]
+texte = '''À l'instant : la lumière arrive instantanément'''
+erreur = 'notion:lumiere_instantanee'
+retour = '''La lumière est très rapide, mais sa vitesse est finie. Que mesure une année-lumière ?'''
+
+[[question.choix]]
+texte = '''Il y a environ $4{,}25$ jours'''
+erreur = 'unite:annee_confondue_avec_jour'
+retour = '''Une année-lumière est la distance parcourue en un an, pas en un jour. Combien de temps la lumière met-elle pour une année-lumière ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K24'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Pour trouver le temps de trajet d'un signal radio jusqu'à une sonde, pourquoi divise-t-on la distance par la vitesse de la lumière ?'''
+solution = '''À vitesse constante, distance $=$ vitesse $\times$ durée, donc durée $= \dfrac{\text{distance}}{\text{vitesse}}$. Les ondes radio vont à la vitesse de la lumière.'''
+
+[[question.choix]]
+texte = '''Parce que distance $=$ vitesse $\times$ durée, donc durée $=$ distance $/$ vitesse.'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour obtenir une vitesse en kilomètres par seconde.'''
+erreur = 'unite:unite_du_resultat'
+retour = '''Des kilomètres divisés par des kilomètres par seconde : quelle unité reste-t-il ?'''
+
+[[question.choix]]
+texte = '''Parce que la lumière ralentit avec la distance.'''
+erreur = 'notion:vitesse_lumiere_variable'
+retour = '''Dans le vide, la vitesse de la lumière ne dépend pas de la distance parcourue. Quelle relation lie distance, vitesse et durée ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K25'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Une sonde est à $40$ ua de la Terre, et la lumière met $499{,}0$ s pour parcourir $1$ ua. On lui envoie une commande et on attend sa réponse.'''
+solution = '''Un trajet dure $40 \times 499{,}0 = 19\,960$ s ; l'aller et le retour, $39\,920$ s, soit $\dfrac{39\,920}{3\,600} \approx 11{,}1$ h.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de secondes le signal met-il pour aller jusqu'à la sonde ?'''
+reponse = '19960'
+unite = 's'
+verif = { calcul = '40*499' }
+solution = '''$40 \times 499{,}0 = 19\,960$ s.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'heures s'écoulent entre l'envoi de la commande et la réception de la réponse ? Donne le résultat au dixième près.'''
+reponse = '11.1'
+tolerance = '0.05'
+unite = 'h'
+verif = { calcul = '2*40*499/3600' }
+solution = '''Aller et retour : $2 \times 19\,960 = 39\,920$ s, et $\dfrac{39\,920}{3\,600} \approx 11{,}1$ h.'''
+
+[[question.partie.piege]]
+reponse = '5.5'
+erreur = 'methode:aller_simple'
+retour = '''C'est la durée de l'aller seul. La réponse de la sonde doit-elle aussi faire le chemin ?'''
+
+[[question.partie.piege]]
+reponse = '665.3'
+erreur = 'unite:minutes_au_lieu_d_heures'
+retour = '''Tu as divisé par $60$ : ton résultat est en minutes. Combien de secondes compte une heure ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K26'
+type = 'nombre'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Une sonde est à $<<d>>$ milliards de kilomètres de la Terre, et la lumière parcourt $299\,792{,}458$ km chaque seconde. Combien d'heures met un signal radio pour lui parvenir ? Donne le résultat au dixième près.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'h'
+verif = { calcul = '<<d>>*10^9/299792.458/3600' }
+solution = '''$t = \dfrac{<<d>> \times 10^{9} \text{ km}}{299\,792{,}458 \text{ km/s}} \approx <<w1>>$ s, soit $\dfrac{<<w1>>}{3\,600} \approx <<r>>$ h.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:secondes_non_converties'
+retour = '''Ta durée est en secondes. La question la demande en heures : combien de secondes compte une heure ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:minutes_au_lieu_d_heures'
+retour = '''Tu as divisé par $60$ : ton résultat est en minutes. Combien de secondes compte une heure ?'''
+
+[[question.jeu]]
+valeurs = { d = '10', r = '9.3', w1 = '33356', w2 = '555.9' }
+
+[[question.jeu]]
+valeurs = { d = '20', r = '18.5', w1 = '66713', w2 = '1111.9' }
+
+[[question.jeu]]
+valeurs = { d = '15', r = '13.9', w1 = '50035', w2 = '833.9' }
+
+[[question.jeu]]
+valeurs = { d = '5', r = '4.6', w1 = '16678', w2 = '278' }
+
+[[question.jeu]]
+valeurs = { d = '30', r = '27.8', w1 = '100069', w2 = '1667.8' }
+
+[[question]]
+id = 'PHYS-101.C4.K27'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''On photographie ce soir la galaxie d'Andromède, à environ $2{,}48$ millions d'années-lumière. Que montre la photo ?'''
+solution = '''La lumière qui forme l'image a quitté Andromède il y a environ $2{,}48$ millions d'années : la photo montre la galaxie telle qu'elle était alors.'''
+
+[[question.choix]]
+texte = '''La galaxie telle qu'elle était il y a environ $2{,}5$ millions d'années'''
+correct = true
+
+[[question.choix]]
+texte = '''La galaxie telle qu'elle est ce soir'''
+erreur = 'notion:lumiere_instantanee'
+retour = '''La lumière qui touche le capteur a dû traverser $2{,}48$ millions d'années-lumière. Combien de temps ce trajet lui a-t-il pris ?'''
+
+[[question.choix]]
+texte = '''La galaxie telle qu'elle sera dans $2{,}5$ millions d'années'''
+erreur = 'logique:sens_du_temps'
+retour = '''La lumière a quitté la galaxie avant d'arriver ici. Ce qu'elle montre est-il passé ou à venir ?'''
+
+[[question.choix]]
+texte = '''La galaxie telle qu'elle était il y a $2{,}48$ millions de secondes'''
+erreur = 'unite:annee_confondue_avec_seconde'
+retour = '''Une année-lumière est la distance parcourue par la lumière en un an. Quelle unité de durée correspond donc à des années-lumière ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K28'
+type = 'qcm'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Une sonde est à un jour-lumière de la Terre. Une commande part un lundi à midi. Au plus tôt, quand la confirmation de la sonde arrive-t-elle sur Terre ?'''
+solution = '''$24$ h pour l'aller, $24$ h pour le retour : la confirmation arrive au plus tôt le mercredi à midi.'''
+
+[[question.choix]]
+texte = '''Le mercredi à midi'''
+correct = true
+
+[[question.choix]]
+texte = '''Le mardi à midi'''
+erreur = 'methode:aller_simple'
+retour = '''Le mardi à midi, la commande vient seulement d'arriver à la sonde. Combien de temps la confirmation met-elle pour revenir ?'''
+
+[[question.choix]]
+texte = '''Le lundi, quelques secondes après midi'''
+erreur = 'notion:lumiere_instantanee'
+retour = '''Les ondes radio vont à la vitesse de la lumière, qui est finie. Combien de temps mettent-elles pour un jour-lumière ?'''
+
+[[question]]
+id = 'PHYS-101.C4.K29'
+type = 'qcm'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Une étoile est à $N$ années-lumière. Combien de temps sa lumière met-elle pour nous parvenir ?'''
+solution = '''$t = \dfrac{d}{c}$, et une année-lumière est la distance parcourue par la lumière en un an : la lumière met $N$ années.'''
+
+[[question.choix]]
+texte = '''$N$ années'''
+correct = true
+
+[[question.choix]]
+texte = '''$N$ années-lumière'''
+erreur = 'unite:distance_prise_pour_duree'
+retour = '''L'année-lumière est une distance. La question demande une durée : dans quelle unité ?'''
+
+[[question.choix]]
+texte = '''$N$ jours'''
+erreur = 'unite:annee_confondue_avec_jour'
+retour = '''Une année-lumière est la distance parcourue par la lumière en un an. Combien de temps faut-il donc pour $N$ années-lumière ?'''
+
+# ---------------------------------------------------------------- S5 : ce qu'il faut retenir
+
+[[question]]
+id = 'PHYS-101.C4.K30'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:echelles_univers', 'PHYS-101:conversions']
+enonce = '''Pour chaque situation, choisis l'unité ou l'outil qui convient parmi les trois proposés.'''
+solution = '''Distance d'une étoile ou d'une galaxie : l'année-lumière. Distance d'une planète au Soleil : l'unité astronomique. Montrer ensemble des tailles de l'atome à la galaxie : une échelle logarithmique.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''donner la distance d'une galaxie voisine'''
+solution = '''L'année-lumière, ou son multiple le kiloparsec : en kilomètres, le nombre aurait vingt chiffres.'''
+
+[[question.partie.choix]]
+texte = '''l'année-lumière'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''l'unité astronomique'''
+erreur = 'unite:unite_inadaptee'
+retour = '''L'unité astronomique est faite pour le système solaire. Combien d'ua faudrait-il pour une galaxie à des millions d'années-lumière ?'''
+
+[[question.partie.choix]]
+texte = '''une échelle logarithmique'''
+erreur = 'methode:methode_mal_choisie'
+retour = '''On ne compare pas ici des tailles très différentes : on donne une seule distance. Quelle unité garde un nombre lisible ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''donner la distance d'une planète au Soleil'''
+solution = '''L'unité astronomique, proche de la distance Terre-Soleil : elle est taillée pour les distances du système solaire.'''
+
+[[question.partie.choix]]
+texte = '''l'année-lumière'''
+erreur = 'unite:unite_inadaptee'
+retour = '''Pour une planète, une distance en années-lumière serait un nombre minuscule. Quelle unité est taillée pour le système solaire ?'''
+
+[[question.partie.choix]]
+texte = '''l'unité astronomique'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''une échelle logarithmique'''
+erreur = 'methode:methode_mal_choisie'
+retour = '''On donne une seule distance, sans la comparer à d'autres. Quelle unité garde un nombre lisible ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''montrer sur un même graphique des tailles allant de l'atome à la galaxie'''
+solution = '''Une échelle logarithmique : chaque puissance de dix y occupe la même place, de $10^{-10}$ m à $10^{21}$ m.'''
+
+[[question.partie.choix]]
+texte = '''l'année-lumière'''
+erreur = 'unite:unite_inadaptee'
+retour = '''Changer d'unité ne réduit pas l'écart entre l'atome et la galaxie. Quel type d'échelle donne la même place à chaque puissance de dix ?'''
+
+[[question.partie.choix]]
+texte = '''l'unité astronomique'''
+erreur = 'unite:unite_inadaptee'
+retour = '''Changer d'unité ne réduit pas l'écart entre l'atome et la galaxie. Quel type d'échelle donne la même place à chaque puissance de dix ?'''
+
+[[question.partie.choix]]
+texte = '''une échelle logarithmique'''
+correct = true

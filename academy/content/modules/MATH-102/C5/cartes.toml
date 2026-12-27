@@ -1,0 +1,1531 @@
+# Parcours en cartes de MATH-102.C5 (docs/quant_academy/V2.md §3.3) : notions et questions K.
+# Les questions K ont l'usage « carte » : jamais dans le quiz, l'examen ni le diagnostic.
+# Sources : Livret A, 1,7 % depuis le 1er août 2026 (fait livret_a_taux_aout_2026_pct, info-gouv-livret-a-2026) et temps de
+# doublement 41,1 ans (fait livret_a_doublement_ans, calculé) ; SPY en 2025, rendement logarithmique 16,31 %, somme des
+# rendements quotidiens 18,17 %, rendement 17,72 % (faits spy_2025_log_rendement_pct, spy_2025_somme_rendements_pct et
+# spy_var_2025_pct, calculés sur les cours du dépôt) ; S&P 500 le 13 octobre 2008, +11,58 %, soit 10,96 % en logarithme (faits
+# sp500_hausse_2008_10_13_pct et sp500_log_2008_10_13_pct) ; période de l'iode 131, 8,02 jours (fait iode_131_periode_jours,
+# ansm-iode-131). Les autres placements, prêts, fonds, cours et modèles sont des exemples fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[notion]]
+id = 'MATH-102.C5:definition-ln'
+titre = '''Comprendre ln comme l'exposant de e'''
+competence = 'MATH-102:logarithmes'
+questions = ['P1', 'Q01', 'Q03', 'Q04', 'Q10']
+
+[[notion]]
+id = 'MATH-102.C5:proprietes'
+titre = '''Transformer un produit en somme'''
+competence = 'MATH-102:logarithmes'
+questions = ['P2', 'E01', 'Q02', 'Q19', 'Q20']
+
+[[notion]]
+id = 'MATH-102.C5:equation'
+titre = '''Trouver un exposant inconnu'''
+competence = 'MATH-102:logarithmes'
+questions = ['P3', 'E02', 'E05', 'E07', 'Q05', 'Q08', 'Q17', 'Q18']
+
+[[notion]]
+id = 'MATH-102.C5:doublement'
+titre = '''Calculer un temps de doublement ou de moitié'''
+competence = 'MATH-102:exponentielles'
+questions = ['E03', 'Q06', 'Q12']
+
+[[notion]]
+id = 'MATH-102.C5:rendement-log'
+titre = '''Calculer et additionner des rendements logarithmiques'''
+competence = 'MATH-102:logarithmes'
+questions = ['P4', 'E04', 'E08', 'Q11', 'Q15', 'Q16']
+
+[[notion]]
+id = 'MATH-102.C5:petit-taux'
+titre = '''Estimer avec ln(1 + r) ≈ r'''
+competence = 'MATH-102:logarithmes'
+questions = ['Q09', 'Q14']
+
+[[notion]]
+id = 'MATH-102.C5:echelle-log'
+titre = '''Lire une échelle logarithmique'''
+competence = 'MATH-102:exponentielles'
+questions = ['P5', 'E06', 'Q07', 'Q13']
+
+# ---------------------------------------------------------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'MATH-102.C5.P1'
+indices = ['''$\ln(x) = -1$ veut dire que $-1$ est l'exposant de $e$ qui donne $x$.''']
+solution = '''$\ln(x) = -1$ veut dire $x = e^{-1} = \dfrac{1}{e} \approx 0{,}37$. Un logarithme négatif annonce un nombre plus petit que $1$, mais positif.'''
+
+[[point.piege]]
+reponse = '-e'
+erreur = 'signe:puissance_negative'
+retour = '''Un exposant négatif donne-t-il un nombre négatif ?'''
+
+[[point.piege]]
+reponse = 'e'
+erreur = 'signe:exposant_negatif'
+retour = '''$\ln(e) = 1$. Que change le signe moins ?'''
+
+[[point.piege]]
+reponse = '1/10'
+erreur = 'notion:ln_ou_log'
+retour = '''Tu as pris $10$ comme base. Quelle est la base du logarithme népérien ?'''
+
+[[point]]
+id = 'MATH-102.C5.P2'
+indices = ['''Un quotient devient une différence, une puissance devient un facteur.''', '''$\sqrt{b} = b^{1/2}$.''']
+solution = '''$\ln\left(\dfrac{a^3}{\sqrt{b}}\right) = 3\ln(a) - \dfrac{1}{2}\ln(b) = 3 \times 1{,}2 - 0{,}5 \times 0{,}6 = 3{,}6 - 0{,}3 = 3{,}3$.'''
+
+[[point.piege]]
+reponse = '3.9'
+erreur = 'signe:quotient_et_difference'
+retour = '''Tu as ajouté le second terme. Que devient un quotient sous le logarithme ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'racine:racine_oubliee'
+retour = '''Tu as retiré $\ln(b)$ tout entier. Quel exposant une racine carrée cache-t-elle ?'''
+
+[[point.piege]]
+reponse = '1.428'
+erreur = 'puissance:cube_du_logarithme'
+retour = '''Tu as élevé $\ln(a)$ au cube. Que devient l'exposant quand il sort du logarithme ?'''
+tolerance = '0.01'
+
+[[point.piege]]
+reponse = '12'
+erreur = 'fraction:quotient_des_logarithmes'
+retour = '''Tu as divisé les deux logarithmes. Que devient un quotient sous le logarithme ?'''
+
+[[point]]
+id = 'MATH-102.C5.P3'
+indices = ['''Isole d'abord la puissance : par quoi le capital doit-il être multiplié ?''', '''$1{,}03^x = 1{,}6$ : prends le logarithme des deux côtés.''']
+solution = '''$5\,000 \times 1{,}03^x = 8\,000$, donc $1{,}03^x = 1{,}6$ et $x = \dfrac{\ln(1{,}6)}{\ln(1{,}03)} \approx 15{,}9$ ans. Contrôle : la règle de $72$ donne $24$ ans pour doubler ; il est normal d'attendre moins pour gagner $60$ %.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'notion:interets_simples'
+retour = '''Tu as divisé $60$ % par $3$ %. Les intérêts rapportent-ils à leur tour ?'''
+
+[[point.piege]]
+reponse = '1.6'
+erreur = 'enonce:coefficient_au_lieu_de_duree'
+retour = '''C'est le coefficient multiplicateur visé. Combien d'années faut-il pour l'atteindre ?'''
+
+[[point.piege]]
+reponse = '304.1'
+erreur = 'methode:puissance_non_isolee'
+retour = '''Tu as pris le logarithme de $8\,000$ sans diviser par $5\,000$. Isole d'abord la puissance.'''
+tolerance = '0.2'
+
+[[point]]
+id = 'MATH-102.C5.P4'
+indices = ['''Seuls le premier et le dernier cours comptent.''', '''Le rendement logarithmique total est le logarithme du quotient final sur initial.''']
+solution = '''$\ln\left(\dfrac{50}{40}\right) + \ln\left(\dfrac{44}{50}\right) = \ln\left(\dfrac{44}{40}\right) = \ln(1{,}1) \approx 0{,}0953$, soit $9{,}5$ %. Le détour par $50$ € disparaît de la somme.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'notion:rendement_simple'
+retour = '''C'est le rendement simple. Quelle fonction faut-il appliquer au quotient des cours ?'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as additionné $+25$ % et $-12$ %. Ces deux taux portent-ils sur la même somme ?'''
+
+[[point.piege]]
+reponse = '22.3'
+erreur = 'enonce:etape_au_lieu_du_total'
+retour = '''C'est le rendement de la première étape. Que se passe-t-il ensuite ?'''
+
+[[point]]
+id = 'MATH-102.C5.P5'
+indices = ['''Sur cette échelle, une même distance correspond à une même multiplication.''']
+solution = '''De $10$ à $20$, on multiplie par $2$. La même distance multiplie encore par $2$ : de $50$, on arrive à $100$.'''
+
+[[point.piege]]
+reponse = '60'
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Tu as ajouté $10$. Sur cette échelle, qu'est-ce qui reste constant : l'écart, ou le rapport ?'''
+
+# ---------------------------------------------------------------- mission du chapitre
+
+[[question]]
+id = 'MATH-102.C5.K01'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Le Livret A rapporte $1{,}7$ % par an depuis le 1er août 2026. Si ce taux ne changeait plus et si les intérêts restaient sur le livret, au bout de combien de temps l'argent aurait-il doublé ?'''
+solution = '''On cherche $n$ tel que $1{,}017^n = 2$ : $n = \dfrac{\ln(2)}{\ln(1{,}017)} \approx 41$ ans. De tête, $\dfrac{72}{1{,}7} \approx 42$.'''
+
+[[question.choix]]
+texte = '''Environ $41$ ans'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $59$ ans'''
+erreur = 'notion:interets_simples'
+retour = '''Tu as divisé $100$ % par $1{,}7$ %. Les intérêts des premières années rapportent-ils à leur tour ?'''
+
+[[question.choix]]
+texte = '''Environ $30$ ans'''
+erreur = 'calcul:estimation_au_hasard'
+retour = '''Calcule $1{,}017^{30}$ : es-tu déjà à $2$ ?'''
+
+[[question.choix]]
+texte = '''Environ $17$ ans'''
+erreur = 'enonce:taux_pris_pour_une_duree'
+retour = '''Il faudrait un taux d'environ $4$ %. Calcule $1{,}017^{17}$ : où en es-tu ?'''
+
+# ---------------------------------------------------------------- S1 : la question à l'envers
+
+[[question]]
+id = 'MATH-102.C5.K02'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''On sait que $\ln(x) = 2$. Que vaut $x$ ? Arrondis au dixième.'''
+reponse = '7.4'
+tolerance = '0.05'
+verif = { calcul = 'e^2' }
+indices = ['''$\ln(x)$ est un exposant. De quel nombre ?''']
+solution = '''$\ln(x) = 2$ veut dire que $2$ est l'exposant de $e$ qui donne $x$ : $x = e^2 \approx 7{,}4$.'''
+
+[[question.piege]]
+reponse = '0.7'
+erreur = 'methode:fonction_inverse_confondue'
+retour = '''Tu as calculé $\ln(2)$. Ici, $2$ est le résultat du logarithme, pas le nombre de départ.'''
+
+[[question.piege]]
+reponse = '5.4'
+erreur = 'puissance:produit_au_lieu_de_puissance'
+retour = '''Tu as multiplié $e$ par $2$. Que fait un exposant ?'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'notion:ln_ou_log'
+retour = '''Tu as pris $10$ comme base. Quelle est la base du logarithme népérien ?'''
+
+[[question]]
+id = 'MATH-102.C5.K03'
+type = 'expression'
+niveau = 1
+competences = ['MATH-102:logarithmes']
+enonce = '''Résous $e^x = <<b>>$. Donne la valeur exacte de $x$, avec `ln(…)`.'''
+reponse = 'ln(<<b>>)'
+verif = { calcul = 'ln(<<b>>)' }
+indices = ['''Dis-le en français : « l'exposant de $e$ qui donne $<<b>>$ ».''']
+solution = '''$x$ est l'exposant qu'il faut donner à $e$ pour obtenir $<<b>>$ : c'est la définition de $\ln(<<b>>)$.'''
+
+[[question.piege]]
+reponse = 'e^(<<b>>)'
+erreur = 'methode:fonction_inverse_confondue'
+retour = '''Tu as appliqué l'exponentielle une seconde fois. Quelle fonction la défait ?'''
+
+[[question.piege]]
+reponse = '<<b>>/e'
+erreur = 'methode:puissance_prise_pour_un_produit'
+retour = '''Diviser par $e$ défait un produit $e \times x$. Ici, $x$ est en exposant.'''
+
+[[question.jeu]]
+valeurs = { b = '5' }
+
+[[question.jeu]]
+valeurs = { b = '12' }
+
+[[question.jeu]]
+valeurs = { b = '0.3' }
+
+[[question]]
+id = 'MATH-102.C5.K04'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Quatre valeurs exactes, sans calculatrice.'''
+solution = '''$\ln(1) = 0$ car $e^0 = 1$ ; $\ln(e^4) = 4$ ; $e^{\ln(7)} = 7$ ; $e^{-\ln(2)} = \dfrac{1}{e^{\ln(2)}} = \dfrac{1}{2}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$\ln(1)$'''
+reponse = '0'
+verif = { calcul = 'ln(1)' }
+solution = '''$e^0 = 1$, donc $\ln(1) = 0$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'puissance:exposant_nul'
+retour = '''Ce serait $\ln(e)$. Quel exposant de $e$ donne $1$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$\ln(e^4)$'''
+reponse = '4'
+verif = { calcul = 'ln(e^4)' }
+solution = '''L'exposant de $e$ qui donne $e^4$ est $4$.'''
+
+[[question.partie.piege]]
+reponse = '54.6'
+erreur = 'methode:fonction_inverse_oubliee'
+retour = '''Tu as calculé $e^4$. Que fait ensuite le logarithme ?'''
+tolerance = '0.05'
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$e^{\ln(7)}$'''
+reponse = '7'
+verif = { calcul = 'e^(ln(7))' }
+solution = '''$\ln(7)$ est justement l'exposant de $e$ qui donne $7$.'''
+
+[[question.partie.piege]]
+reponse = '1.95'
+erreur = 'methode:fonction_inverse_oubliee'
+retour = '''Tu as calculé $\ln(7)$. Que fait ensuite l'exponentielle ?'''
+tolerance = '0.01'
+
+[[question.partie]]
+id = 'd'
+type = 'fraction'
+enonce = '''$e^{-\ln(2)}$, en fraction'''
+reponse = '1/2'
+verif = { calcul = 'e^(-ln(2))' }
+solution = '''$e^{-\ln(2)} = \dfrac{1}{e^{\ln(2)}} = \dfrac{1}{2}$.'''
+
+[[question.partie.piege]]
+reponse = '-2'
+erreur = 'signe:puissance_negative'
+retour = '''Un exposant négatif donne-t-il un nombre négatif ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:exposant_negatif'
+retour = '''C'est $e^{\ln(2)}$. Que change le signe moins ?'''
+
+[[question]]
+id = 'MATH-102.C5.K05'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Que peut-on dire de $\ln(0{,}5)$ ?'''
+solution = '''$e^0 = 1$ est déjà trop grand : pour descendre à $0{,}5$, il faut un exposant négatif. $\ln(0{,}5) \approx -0{,}69$.'''
+
+[[question.choix]]
+texte = '''Il existe et il est négatif.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il n'existe pas.'''
+erreur = 'notion:domaine_du_logarithme'
+retour = '''$e^x$ peut-il valoir $0{,}5$ ? Essaie $x = -1$, puis $x = 0$.'''
+
+[[question.choix]]
+texte = '''Il existe et il est positif.'''
+erreur = 'signe:logarithme_entre_0_et_1'
+retour = '''Avec un exposant positif, $e^x$ dépasse $1$. Peut-on ainsi obtenir $0{,}5$ ?'''
+
+[[question.choix]]
+texte = '''Il vaut $0$.'''
+erreur = 'puissance:exposant_nul'
+retour = '''$e^0$ vaut $1$. Est-ce $0{,}5$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K06'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Le point $(3\,;\,20{,}1)$ est sur la courbe de $e^x$, à l'arrondi près. Quel point est alors sur la courbe de $\ln$ ?'''
+solution = '''$e^3 \approx 20{,}1$ veut dire exactement $\ln(20{,}1) \approx 3$ : l'entrée et la sortie s'échangent.'''
+
+[[question.choix]]
+texte = '''$(20{,}1\,;\,3)$'''
+correct = true
+
+[[question.choix]]
+texte = '''$(3\,;\,-20{,}1)$'''
+erreur = 'notion:reciproque_et_oppose'
+retour = '''La fonction réciproque n'est pas l'opposé. Si $e^3 \approx 20{,}1$, que vaut $\ln(20{,}1)$ ?'''
+
+[[question.choix]]
+texte = '''$(3\,;\,0{,}05)$'''
+erreur = 'notion:reciproque_et_inverse'
+retour = '''$0{,}05$ est l'inverse de $20{,}1$, donc $e^{-3}$. Si $e^3 \approx 20{,}1$, que vaut $\ln(20{,}1)$ ?'''
+
+[[question.choix]]
+texte = '''$(-3\,;\,20{,}1)$'''
+erreur = 'notion:reciproque_et_oppose'
+retour = '''Le logarithme d'un nombre négatif existe-t-il ?'''
+
+[[question]]
+id = 'MATH-102.C5.K07'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Pour entraîner un modèle, on le pénalise de $-\ln(p)$, où $p$ est la probabilité qu'il avait donnée à la bonne réponse. Il avait donné $<<p>>$. Quelle est sa pénalité ? Arrondis au centième.'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { calcul = '-ln(<<p>>)' }
+indices = ['''$\ln(<<p>>)$ est négatif, puisque $<<p>>$ est plus petit que $1$. Et son opposé ?''']
+solution = '''$-\ln(<<p>>) \approx <<r>>$. Un modèle sûr et juste, avec $p = 1$, ne paie rien : $-\ln(1) = 0$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:moins_oublie'
+retour = '''C'est $\ln(<<p>>)$. Une pénalité négative serait une récompense : que fait le signe moins ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:penalite_lineaire'
+retour = '''Tu as calculé $1 - p$. Quelle fonction l'énoncé donne-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:ln_ou_log'
+retour = '''Tu as utilisé la touche log. Quel logarithme l'énoncé donne-t-il ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.25', r = '1.39', w1 = '-1.39', w2 = '0.75', w3 = '0.6' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', r = '2.3', w1 = '-2.3', w2 = '0.9', w3 = '1' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', r = '0.69', w1 = '-0.69', w2 = '0.5', w3 = '0.3' }
+
+# ---------------------------------------------------------------- S2 : les produits deviennent des sommes
+
+[[question]]
+id = 'MATH-102.C5.K09'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''On donne $\ln(2) \approx 0{,}69$ et $\ln(3) \approx 1{,}10$. Sans calculatrice, combien vaut $\ln(6)$, à peu près ?'''
+reponse = '1.79'
+tolerance = '0.01'
+verif = { calcul = 'ln(6)' }
+indices = ['''Écris $2$ et $3$ comme des puissances de $e$, puis multiplie-les.''']
+solution = '''$6 = 2 \times 3 \approx e^{0{,}69} \times e^{1{,}10} = e^{1{,}79}$ : l'exposant est la somme, $1{,}79$.'''
+
+[[question.piege]]
+reponse = '0.76'
+erreur = 'notion:logarithme_du_produit'
+retour = '''Tu as multiplié les deux logarithmes. Que font les exposants quand on multiplie deux puissances de $e$ ?'''
+
+[[question.piege]]
+reponse = '1.61'
+erreur = 'notion:logarithme_de_la_somme'
+retour = '''C'est $\ln(5)$, soit $2 + 3$. Comment obtient-on $6$ à partir de $2$ et de $3$ ?'''
+
+[[question.piege]]
+reponse = '0.41'
+erreur = 'notion:logarithme_du_quotient'
+retour = '''Tu as soustrait : c'est $\ln(1{,}5)$. Comment obtient-on $6$ à partir de $2$ et de $3$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K10'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Soit $a$ et $b$ deux nombres strictement positifs. On note $x = \ln(a)$ et $y = \ln(b)$ : donc $a = e^x$ et $b = e^y$.'''
+solution = '''$ab = e^x e^y = e^{x+y}$, donc $\ln(ab) = \ln(a) + \ln(b)$. $\dfrac{a}{b} = e^{x-y}$, donc $\ln\left(\dfrac{a}{b}\right) = \ln(a) - \ln(b)$. $a^n = (e^x)^n = e^{nx}$, donc $\ln(a^n) = n\ln(a)$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''$ab = e^x \times e^y$. Que vaut $\ln(ab)$, en fonction de `x` et `y` ?'''
+reponse = 'x + y'
+variables = ['x', 'y']
+verif = { calcul = 'x + y' }
+solution = '''$e^x e^y = e^{x+y}$ : l'exposant est $x + y$.'''
+
+[[question.partie.piege]]
+reponse = 'x*y'
+erreur = 'puissance:exposants_multiplies'
+retour = '''Dans un produit de puissances de $e$, que font les exposants ?'''
+
+[[question.partie.piege]]
+reponse = 'e^(x+y)'
+erreur = 'methode:fonction_inverse_oubliee'
+retour = '''C'est $ab$. On cherche son logarithme : quel est l'exposant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Que vaut $\ln\left(\dfrac{a}{b}\right)$, en fonction de `x` et `y` ?'''
+reponse = 'x - y'
+variables = ['x', 'y']
+verif = { calcul = 'x - y' }
+solution = '''$\dfrac{e^x}{e^y} = e^{x-y}$ : l'exposant est $x - y$.'''
+
+[[question.partie.piege]]
+reponse = 'x/y'
+erreur = 'puissance:exposants_divises'
+retour = '''Dans un quotient de puissances de $e$, que font les exposants ?'''
+
+[[question.partie.piege]]
+reponse = 'y - x'
+erreur = 'signe:soustraction_inversee'
+retour = '''Ce serait le logarithme de $\dfrac{b}{a}$. Dans quel ordre soustrait-on ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+enonce = '''Que vaut $\ln(a^n)$, en fonction de `n` et `x` ?'''
+reponse = 'n*x'
+variables = ['n', 'x']
+verif = { calcul = 'n*x' }
+solution = '''$(e^x)^n = e^{nx}$ : l'exposant est $nx$.'''
+
+[[question.partie.piege]]
+reponse = 'x^n'
+erreur = 'puissance:puissance_de_puissance'
+retour = '''Dans $(e^x)^n$, que fait-on des deux exposants ?'''
+
+[[question.partie.piege]]
+reponse = 'n + x'
+erreur = 'puissance:exposants_additionnes'
+retour = '''Dans $(e^x)^n$, additionne-t-on ou multiplie-t-on les exposants ?'''
+
+[[question]]
+id = 'MATH-102.C5.K11'
+type = 'expression'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''On note $a = \ln(2)$ et $b = \ln(3)$. Écris $\ln(<<n>>)$ en fonction de `a` et de `b`.'''
+reponse = '<<p>>*a + <<q>>*b'
+variables = ['a', 'b']
+verif = { calcul = '<<p>>*a + <<q>>*b' }
+indices = ['''Écris $<<n>>$ comme un produit de $2$ et de $3$.''']
+solution = '''$<<n>> = 2^{<<p>>} \times 3^{<<q>>}$, donc $\ln(<<n>>) = <<p>> \times a + <<q>> \times b$.'''
+
+[[question.piege]]
+reponse = 'a^<<p>>*b^<<q>>'
+erreur = 'notion:logarithme_du_produit'
+retour = '''Tu as gardé un produit. Que devient un produit sous le logarithme ? Et un exposant ?'''
+
+[[question.piege]]
+reponse = '<<q>>*a + <<p>>*b'
+erreur = 'calcul:facteurs_echanges'
+retour = '''Tu as échangé les rôles de $2$ et de $3$. Combien de fois $2$ apparaît-il dans $<<n>>$ ?'''
+
+[[question.piege]]
+reponse = 'a + b'
+erreur = 'calcul:decomposition_incomplete'
+retour = '''C'est $\ln(6)$. Que manque-t-il pour arriver à $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '72', p = '3', q = '2' }
+
+[[question.jeu]]
+valeurs = { n = '108', p = '2', q = '3' }
+
+[[question.jeu]]
+valeurs = { n = '432', p = '4', q = '3' }
+
+[[question]]
+id = 'MATH-102.C5.K12'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''$\ln(3) + \ln(4)$ est égal à :'''
+solution = '''Une somme de logarithmes est le logarithme du produit : $\ln(3) + \ln(4) = \ln(12)$. Le logarithme d'une somme, lui, ne se simplifie pas.'''
+
+[[question.choix]]
+texte = '''$\ln(12)$'''
+correct = true
+
+[[question.choix]]
+texte = '''$\ln(7)$'''
+erreur = 'notion:logarithme_de_la_somme'
+retour = '''Vérifie avec des valeurs : $1{,}10 + 1{,}39$, est-ce que cela fait $\ln(7) \approx 1{,}95$ ?'''
+
+[[question.choix]]
+texte = '''$\ln(3) \times \ln(4)$'''
+erreur = 'notion:logarithme_du_produit'
+retour = '''Vérifie avec des valeurs : $1{,}10 \times 1{,}39$ et $1{,}10 + 1{,}39$. Est-ce la même chose ?'''
+
+[[question.choix]]
+texte = '''$\ln(3^4)$'''
+erreur = 'notion:logarithme_de_la_puissance'
+retour = '''$\ln(3^4) = 4\ln(3)$. As-tu quatre fois $\ln(3)$ ici ?'''
+
+[[question]]
+id = 'MATH-102.C5.K13'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Pour $x > 0$, pourquoi $\ln(3x^2)$ n'est-il pas égal à $2\ln(3x)$ ?'''
+solution = '''$2\ln(3x) = \ln\left((3x)^2\right) = \ln(9x^2)$ : le carré porterait aussi sur le $3$. Ici, il ne porte que sur $x$, donc $\ln(3x^2) = \ln(3) + 2\ln(x)$.'''
+
+[[question.choix]]
+texte = '''Le carré ne porte que sur $x$, pas sur $3$.'''
+correct = true
+
+[[question.choix]]
+texte = '''Un logarithme ne peut pas contenir de carré.'''
+erreur = 'notion:logarithme_de_la_puissance'
+retour = '''$\ln(x^2)$ existe, et vaut $2\ln(x)$ pour $x > 0$. Regarde plutôt ce qui est élevé au carré.'''
+
+[[question.choix]]
+texte = '''Il faudrait écrire $\ln(3x)^2$.'''
+erreur = 'puissance:carre_du_logarithme'
+retour = '''Élever le logarithme au carré n'est pas le doubler. Sur quoi porte l'exposant, dans $3x^2$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K14'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Écris $<<m>>\ln(<<a>>) + \ln(<<b>>) - \ln(<<c>>)$ sous la forme $\ln(k)$. Que vaut $k$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>^<<m>>*<<b>>/<<c>>' }
+indices = ['''Fais d'abord rentrer le facteur $<<m>>$ dans le logarithme : il devient un exposant.''']
+solution = '''$<<m>>\ln(<<a>>) = \ln(<<p>>)$. Puis $\ln(<<p>>) + \ln(<<b>>) - \ln(<<c>>) = \ln\left(\dfrac{<<p>> \times <<b>>}{<<c>>}\right) = \ln(<<r>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:logarithme_de_la_somme'
+retour = '''Tu as additionné et soustrait les nombres. Que deviennent une somme et une différence de logarithmes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:logarithme_de_la_puissance'
+retour = '''Tu as multiplié $<<a>>$ par $<<m>>$. En rentrant dans le logarithme, que devient ce facteur ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:logarithme_du_quotient'
+retour = '''Tu as multiplié par $<<c>>$. Que veut dire le signe moins ?'''
+
+[[question.jeu]]
+valeurs = { m = '3', a = '2', b = '5', c = '4', p = '8', r = '10', w1 = '9', w2 = '7.5', w3 = '160' }
+
+[[question.jeu]]
+valeurs = { m = '2', a = '3', b = '8', c = '6', p = '9', r = '12', w1 = '11', w2 = '8', w3 = '432' }
+
+[[question.jeu]]
+valeurs = { m = '2', a = '5', b = '6', c = '10', p = '25', r = '15', w1 = '21', w2 = '6', w3 = '1500' }
+
+[[question]]
+id = 'MATH-102.C5.K15'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Associe chaque calcul à son résultat.'''
+solution = '''$\dfrac{\ln(8)}{\ln(2)} = \dfrac{3\ln(2)}{\ln(2)} = 3$ ; $\ln(8) - \ln(2) = \ln\left(\dfrac{8}{2}\right) = \ln(4)$ ; $\ln(8) + \ln(2) = \ln(16)$. Diviser deux logarithmes et les soustraire sont deux choses différentes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''$\ln(8) - \ln(2)$'''
+solution = '''$\ln\left(\dfrac{8}{2}\right) = \ln(4)$.'''
+
+[[question.partie.choix]]
+texte = '''$3$'''
+erreur = 'notion:quotient_des_logarithmes'
+retour = '''$3$ est l'exposant de $2$ qui donne $8$. Quelle opération sur les logarithmes donne un exposant ?'''
+
+[[question.partie.choix]]
+texte = '''$\ln(4)$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\ln(16)$'''
+erreur = 'notion:logarithme_du_produit'
+retour = '''$16$, c'est $8 \times 2$. Quelle opération sur les logarithmes correspond à un produit ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''$\dfrac{\ln(8)}{\ln(2)}$'''
+solution = '''$8 = 2^3$, donc $\ln(8) = 3\ln(2)$ : le quotient vaut $3$.'''
+
+[[question.partie.choix]]
+texte = '''$3$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\ln(4)$'''
+erreur = 'notion:logarithme_du_quotient'
+retour = '''$4$, c'est $\dfrac{8}{2}$. Quelle opération sur les logarithmes correspond à un quotient ?'''
+
+[[question.partie.choix]]
+texte = '''$\ln(16)$'''
+erreur = 'notion:logarithme_du_produit'
+retour = '''$16$, c'est $8 \times 2$. Quelle opération sur les logarithmes correspond à un produit ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''$\ln(8) + \ln(2)$'''
+solution = '''$\ln(8 \times 2) = \ln(16)$.'''
+
+[[question.partie.choix]]
+texte = '''$3$'''
+erreur = 'notion:quotient_des_logarithmes'
+retour = '''$3$ est l'exposant de $2$ qui donne $8$. Quelle opération sur les logarithmes donne un exposant ?'''
+
+[[question.partie.choix]]
+texte = '''$\ln(4)$'''
+erreur = 'notion:logarithme_du_quotient'
+retour = '''$4$, c'est $\dfrac{8}{2}$. Quelle opération sur les logarithmes correspond à un quotient ?'''
+
+[[question.partie.choix]]
+texte = '''$\ln(16)$'''
+correct = true
+
+[[question]]
+id = 'MATH-102.C5.K08'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''On retient $\ln(10) \approx 2{,}3$. De tête, combien vaut $\ln(10^{<<n>>})$ ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+verif = { calcul = '<<n>>*ln(10)' }
+indices = ['''Que devient un exposant quand il sort du logarithme ?''']
+solution = '''$\ln(10^{<<n>>}) = <<n>> \times \ln(10) \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ln_ou_log'
+retour = '''C'est le logarithme décimal, qui compte les zéros. La question demande le logarithme népérien : par quoi faut-il encore multiplier ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'signe:signe_perdu'
+retour = '''Vérifie le signe : ce nombre est-il plus grand ou plus petit que $1$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', r = '13.8', w1 = '6', w3 = '-13.8' }
+
+[[question.jeu]]
+valeurs = { n = '9', r = '20.7', w1 = '9', w3 = '-20.7' }
+
+[[question.jeu]]
+valeurs = { n = '-2', r = '-4.6', w1 = '-2', w3 = '4.6' }
+
+[[question]]
+id = 'MATH-102.C5.K16'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-102:logarithmes']
+enonce = '''Un programme multiplie $200$ probabilités égales à $0{,}01$. Le résultat est si petit que Python affiche `0.0`. Comment garder l'information ?'''
+solution = '''$\ln(0{,}01^{200}) = 200 \times \ln(0{,}01) \approx -921$ : un nombre ordinaire, facile à stocker et à comparer. C'est ce que font la plupart des programmes de statistique.'''
+
+[[question.choix]]
+texte = '''Additionner les logarithmes des probabilités'''
+correct = true
+
+[[question.choix]]
+texte = '''Multiplier d'abord chaque probabilité par $100$'''
+erreur = 'calcul:facteur_non_compense'
+retour = '''Avec des probabilités plus petites encore, le problème reviendrait. Existe-t-il une méthode qui marche toujours ?'''
+
+[[question.choix]]
+texte = '''Arrondir chaque probabilité à une décimale'''
+erreur = 'calcul:arrondi_destructeur'
+retour = '''$0{,}01$ arrondi à une décimale donne $0$. Que devient alors le produit ?'''
+
+[[question.choix]]
+texte = '''Additionner les probabilités'''
+erreur = 'notion:somme_et_produit_confondus'
+retour = '''Une somme de probabilités ne dit rien de leur produit. Quelle fonction transforme un produit en somme ?'''
+
+# ---------------------------------------------------------------- S3 : combien de temps ?
+
+[[question]]
+id = 'MATH-102.C5.K17'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Un capital augmente de $5$ % par an, intérêts composés. Au bout de combien d'années entières dépasse-t-il pour la première fois le double du départ ?'''
+reponse = '15'
+unite = 'ans'
+verif = { calcul = '15*(1 + (1.05^15 - 2)/abs(1.05^15 - 2))/2*(1 + (2 - 1.05^14)/abs(2 - 1.05^14))/2' }
+indices = ['''Cherche la première année où la valeur dépasse le double, pas celle où elle s'en approche.''']
+solution = '''$1{,}05^{14} \approx 1{,}98$ : pas encore. $1{,}05^{15} \approx 2{,}08$ : c'est fait, à la quinzième année.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'notion:interets_simples'
+retour = '''Tu as divisé $100$ % par $5$ %. Les intérêts rapportent-ils à leur tour ?'''
+
+[[question.piege]]
+reponse = '14'
+erreur = 'methode:un_pas_de_moins'
+retour = '''À $14$ ans, le capital est tout près du double. L'a-t-il dépassé ?'''
+
+[[question.piege]]
+reponse = '14.2'
+erreur = 'enonce:annee_entiere'
+retour = '''C'est le moment du doublement. Les intérêts tombent une fois par an : à quelle année entière est-ce fait ?'''
+tolerance = '0.05'
+
+[[question.piege]]
+reponse = '21'
+erreur = 'notion:interets_simples'
+retour = '''Tu as ajouté chaque année le même montant. Les intérêts rapportent-ils à leur tour ?'''
+
+[[question]]
+id = 'MATH-102.C5.K18'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Une quantité augmente au taux $r$ par période : après $n$ périodes, elle est multipliée par $(1 + r)^n$. On cherche $n$ pour qu'elle double : $(1 + r)^n = 2$.'''
+solution = '''$\ln\left((1 + r)^n\right) = n\ln(1 + r)$, donc $n\ln(1 + r) = \ln(2)$ et $n = \dfrac{\ln(2)}{\ln(1 + r)}$. La quantité de départ n'apparaît pas : un euro et un million doublent dans le même temps.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Prends le logarithme du membre de gauche et fais descendre l'exposant. Que devient $\ln\left((1 + r)^n\right)$ ? Réponds avec `n` et `r`.'''
+reponse = 'n*ln(1 + r)'
+variables = ['n', 'r']
+verif = { calcul = 'n*ln(1 + r)' }
+solution = '''L'exposant sort du logarithme : $n\ln(1 + r)$.'''
+
+[[question.partie.piege]]
+reponse = 'ln(n*(1 + r))'
+erreur = 'notion:logarithme_de_la_puissance'
+retour = '''L'exposant n'est pas un facteur à l'intérieur. Où va-t-il quand il sort du logarithme ?'''
+
+[[question.partie.piege]]
+reponse = 'ln(1 + r)^n'
+erreur = 'puissance:puissance_du_logarithme'
+retour = '''Tu as élevé le logarithme à la puissance $n$. Que devient l'exposant quand il sort ?'''
+
+[[question.partie.piege]]
+reponse = 'n*ln(1) + ln(r)'
+erreur = 'notion:logarithme_de_la_somme'
+retour = '''$\ln(1 + r)$ ne se découpe pas : c'est le logarithme d'une somme.'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Isole $n$, en fonction de `r`. Mets des parenthèses autour du numérateur et du dénominateur.'''
+reponse = 'ln(2)/ln(1 + r)'
+variables = ['r']
+verif = { calcul = 'ln(2)/ln(1 + r)' }
+solution = '''$n = \dfrac{\ln(2)}{\ln(1 + r)}$.'''
+
+[[question.partie.piege]]
+reponse = 'ln(2/(1 + r))'
+erreur = 'notion:quotient_des_logarithmes'
+retour = '''Le quotient de deux logarithmes n'est pas le logarithme du quotient. Par quoi divises-tu les deux membres ?'''
+
+[[question.partie.piege]]
+reponse = 'ln(1 + r)/ln(2)'
+erreur = 'fraction:quotient_inverse'
+retour = '''Plus le taux est élevé, plus le doublement est rapide. Ta formule dit-elle cela ?'''
+
+[[question]]
+id = 'MATH-102.C5.K19'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Pour résoudre $2\,000 \times 1{,}04^x = 3\,000$, pourquoi commence-t-on par diviser par $2\,000$ ?'''
+solution = '''La règle $\ln(a^x) = x\ln(a)$ demande une puissance seule. Ici, $\ln(2\,000 \times 1{,}04^x) = \ln(2\,000) + x\ln(1{,}04)$ : on peut continuer ainsi, mais il ne faut pas oublier le premier terme.'''
+
+[[question.choix]]
+texte = '''Pour isoler la puissance avant de prendre le logarithme'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce que le logarithme de $2\,000$ n'existe pas'''
+erreur = 'notion:domaine_du_logarithme'
+retour = '''$2\,000$ est positif : son logarithme existe. Que veut-on faire descendre avec le logarithme ?'''
+
+[[question.choix]]
+texte = '''Parce qu'on ne peut pas multiplier avant une puissance'''
+erreur = 'priorite:puissance_et_produit'
+retour = '''Le membre de gauche a un sens tel qu'il est écrit. Que veut-on faire de l'exposant $x$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K20'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Un fonds fictif perd $8$ % par an. Quand vaudra-t-il la moitié de son prix d'aujourd'hui ?'''
+solution = '''$0{,}92^x = 0{,}5$, donc $x = \dfrac{\ln(0{,}5)}{\ln(0{,}92)} \approx 8{,}3$ ans. Les deux logarithmes sont négatifs, leur quotient est positif. En années entières, il passe sous la moitié à la neuvième.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Résous $0{,}92^x = 0{,}5$. Donne la valeur exacte de $x$, ou arrondie au dixième.'''
+reponse = 'ln(0.5)/ln(0.92)'
+tolerance = '0.05'
+verif = { calcul = 'ln(0.5)/ln(0.92)' }
+solution = '''$x = \dfrac{\ln(0{,}5)}{\ln(0{,}92)} \approx 8{,}3$.'''
+
+[[question.partie.piege]]
+reponse = 'ln(2)/ln(1.08)'
+erreur = 'notion:hausse_et_baisse'
+retour = '''C'est le temps pour doubler à $+8$ %. Par quel nombre une baisse de $8$ % multiplie-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = 'ln(0.5)/ln(0.08)'
+erreur = 'notion:taux_et_coefficient'
+retour = '''Tu as pris le logarithme du taux. Par quel nombre multiplie-t-on chaque année ?'''
+
+[[question.partie.piege]]
+reponse = '50/8'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as divisé $50$ % par $8$ %. La deuxième baisse porte-t-elle encore sur le prix de départ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Au bout de combien d'années entières est-il, pour la première fois, sous la moitié ?'''
+reponse = '9'
+unite = 'ans'
+verif = { calcul = '9*(1 + (0.5 - 0.92^9)/abs(0.5 - 0.92^9))/2*(1 + (0.92^8 - 0.5)/abs(0.92^8 - 0.5))/2' }
+solution = '''$0{,}92^8 \approx 0{,}513$ et $0{,}92^9 \approx 0{,}472$ : la neuvième année.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:un_pas_de_moins'
+retour = '''Calcule $0{,}92^8$. Est-ce déjà sous $0{,}5$ ?'''
+
+[[question.partie.piege]]
+reponse = '8.3'
+erreur = 'enonce:annee_entiere'
+tolerance = '0.05'
+retour = '''C'est le moment exact. La question demande un nombre d'années entières.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as retiré chaque année la même somme. La deuxième baisse porte-t-elle encore sur le prix de départ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K21'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Un capital augmente de $6$ % par an. Quelle expression donne le temps nécessaire pour qu'il triple ?'''
+solution = '''$1{,}06^x = 3$, donc $x\ln(1{,}06) = \ln(3)$ et $x = \dfrac{\ln(3)}{\ln(1{,}06)} \approx 18{,}9$ ans.'''
+
+[[question.choix]]
+texte = '''$\dfrac{\ln(3)}{\ln(1{,}06)}$'''
+correct = true
+
+[[question.choix]]
+texte = '''$\dfrac{\ln(3)}{\ln(0{,}06)}$'''
+erreur = 'notion:taux_et_coefficient'
+retour = '''$\ln(0{,}06)$ est négatif : le temps le serait aussi. Par quel nombre le capital est-il multiplié chaque année ?'''
+
+[[question.choix]]
+texte = '''$\ln\left(\dfrac{3}{1{,}06}\right)$'''
+erreur = 'notion:quotient_des_logarithmes'
+retour = '''Cette expression vaut environ $1{,}04$. Un an suffirait-il pour tripler à $6$ % ?'''
+
+[[question.choix]]
+texte = '''$\dfrac{3}{1{,}06}$'''
+erreur = 'methode:puissance_prise_pour_un_produit'
+retour = '''Diviser par $1{,}06$ défait un produit. Ici, l'inconnue est en exposant.'''
+
+[[question]]
+id = 'MATH-102.C5.K22'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Un placement fictif rapporte $<<t>>$ % par an. De tête, avec la règle de $72$, en combien d'années double-t-il, environ ?'''
+reponse = '<<r>>'
+tolerance = '1'
+unite = 'ans'
+verif = { calcul = '72/<<t>>' }
+indices = ['''Divise $72$ par le taux, écrit en pour cent.''']
+solution = '''$\dfrac{72}{<<t>>} = <<r>>$ ans. Le calcul exact, $\dfrac{\ln(2)}{\ln(<<q>>)}$, donne environ $<<x>>$ ans.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage_mal_converti'
+retour = '''Tu as divisé $72$ par le taux en décimal. Un placement met-il des siècles à doubler ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:interets_simples'
+retour = '''Tu as divisé $100$ par le taux. Les intérêts rapportent-ils à leur tour ?'''
+
+[[question.jeu]]
+valeurs = { t = '12', r = '6', q = '1.12', x = '6.1', w1 = '600', w2 = '8.3' }
+
+[[question.jeu]]
+valeurs = { t = '6', r = '12', q = '1.06', x = '11.9', w1 = '1200', w2 = '16.7' }
+
+[[question.jeu]]
+valeurs = { t = '4', r = '18', q = '1.04', x = '17.7', w1 = '1800', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { t = '3', r = '24', q = '1.03', x = '23.4', w1 = '2400', w2 = '33.3' }
+
+[[question]]
+id = 'MATH-102.C5.K23'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-102:exponentielles']
+enonce = '''L'iode $131$, utilisé en médecine, perd la moitié de sa quantité tous les $8{,}02$ jours. Au bout de combien de jours n'en reste-t-il que $<<p>>$ % ? Arrondis au jour.'''
+reponse = '<<r>>'
+tolerance = '0.5'
+unite = 'jours'
+verif = { calcul = '8.02*ln(<<d>>)/ln(0.5)' }
+indices = [
+  '''Compte d'abord en nombre de moitiés, pas en jours.''',
+  '''Chaque moitié dure $8{,}02$ jours.''',
+]
+solution = '''Le nombre $n$ de moitiés vérifie $0{,}5^n = <<d>>$ : $n = \dfrac{\ln(<<d>>)}{\ln(0{,}5)} \approx <<w1>>$. Il faut donc $<<w1>> \times 8{,}02 \approx <<r>>$ jours.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:periodes_et_jours'
+retour = '''C'est le nombre de moitiés. Combien de jours dure chacune ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:decroissance_lineaire'
+retour = '''Chaque période retire la moitié de ce qui reste, pas toujours la même quantité. Combien reste-t-il après deux périodes ?'''
+
+[[question.jeu]]
+valeurs = { p = '1', d = '0.01', r = '53', w1 = '6.64', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { p = '10', d = '0.1', r = '27', w1 = '3.32', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', d = '0.001', r = '80', w1 = '9.97', w2 = '16' }
+
+[[question]]
+id = 'MATH-102.C5.K25'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Un service en ligne fictif a $<<a>>$ abonnés et en gagne $<<t>>$ % par mois. Au bout de combien de mois entiers dépasse-t-il $<<b>>$ abonnés pour la première fois ?'''
+reponse = '<<n>>'
+unite = 'mois'
+verif = { calcul = '<<n>>*(1 + (<<a>>*<<q>>^<<n>> - <<b>>)/abs(<<a>>*<<q>>^<<n>> - <<b>>))/2*(1 + (<<b>> - <<a>>*<<q>>^<<m>>)/abs(<<b>> - <<a>>*<<q>>^<<m>>))/2' }
+indices = [
+  '''Par combien le nombre d'abonnés doit-il être multiplié ?''',
+  '''Résous l'équation, puis demande-toi quel mois entier vient ensuite.''',
+]
+solution = '''$<<q>>^x = \dfrac{<<b>>}{<<a>>} = <<k>>$, donc $x = \dfrac{\ln(<<k>>)}{\ln(<<q>>)} \approx <<x>>$. Il faut donc $<<n>>$ mois entiers.'''
+
+[[question.piege]]
+reponse = '<<m>>'
+erreur = 'methode:un_pas_de_moins'
+retour = '''À ce mois-là, le but n'est pas encore atteint. Comment arrondir une durée à attendre ?'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'enonce:mois_entier'
+retour = '''C'est le moment exact. La question demande un nombre de mois entiers.'''
+tolerance = '0.05'
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as ajouté chaque mois le même nombre d'abonnés. Les $<<t>>$ % portent-ils toujours sur le nombre d'abonnés de départ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as ajouté chaque mois le même nombre d'abonnés. Les $<<t>>$ % portent-ils toujours sur le nombre d'abonnés de départ ?'''
+tolerance = '0.05'
+
+[[question.jeu]]
+valeurs = { a = '200', t = '12', b = '1000', k = '5', q = '1.12', x = '14.2', n = '15', m = '14', w = '34', w2 = '33.3' }
+
+[[question.jeu]]
+valeurs = { a = '500', t = '9', b = '2000', k = '4', q = '1.09', x = '16.1', n = '17', m = '16', w = '34', w2 = '33.3' }
+
+[[question.jeu]]
+valeurs = { a = '300', t = '15', b = '1500', k = '5', q = '1.15', x = '11.5', n = '12', m = '11', w = '27', w2 = '26.7' }
+
+# ---------------------------------------------------------------- S4 : le rendement logarithmique
+
+[[question]]
+id = 'MATH-102.C5.K26'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Une action fictive perd $50$ %. De combien de pour cent doit-elle remonter pour revenir à son prix de départ ?'''
+reponse = '100'
+unite = '%'
+verif = { calcul = '100*(1/0.5 - 1)' }
+solution = '''Elle vaut la moitié : il faut la multiplier par $2$, donc $+100$ %. En pour cent, la baisse et la remontée ont l'air très différentes ; en logarithme, elles sont opposées : $\ln(0{,}5) = -\ln(2)$.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'notion:pourcentages_symetriques'
+retour = '''$+50$ % de quoi ? Essaie avec $100$ € : où en es-tu après la baisse, puis après la hausse ?'''
+
+[[question.piege]]
+reponse = '200'
+erreur = 'notion:coefficient_et_taux'
+retour = '''Le prix atteint serait bien $200$ % du plus bas. De combien a-t-il augmenté ?'''
+
+[[question.piege]]
+reponse = '25'
+erreur = 'notion:perte_restante'
+retour = '''Une hausse de $25$ % mènerait de $50$ € à $62{,}50$ €. Où faut-il arriver ?'''
+
+[[question]]
+id = 'MATH-102.C5.K27'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Le cours d'une action fictive passe de $<<a>>$ € à $<<b>>$ €. Quel est son rendement logarithmique, en % ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*ln(<<b>>/<<a>>)' }
+indices = ['''Forme le quotient du cours final par le cours de départ, puis prends son logarithme.''']
+solution = '''$\ln\left(\dfrac{<<b>>}{<<a>>}\right) = \ln(<<k>>)$, soit environ $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:rendement_simple'
+retour = '''C'est le rendement simple. Quelle fonction faut-il appliquer au quotient des cours ?'''
+
+[[question.piege]]
+reponse = '<<w4>>'
+erreur = 'fraction:quotient_inverse'
+retour = '''Tu as divisé le départ par l'arrivée. Le cours a-t-il monté ou baissé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:ln_ou_log'
+retour = '''Tu as utilisé la touche log. Quel logarithme les rendements utilisent-ils ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '120', k = '1.2', r = '18.2', w1 = '20', w3 = '7.9', w4 = '-18.2' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '72', k = '0.9', r = '-10.5', w1 = '-10', w3 = '-4.6', w4 = '10.5' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '53', k = '1.06', r = '5.8', w1 = '6', w3 = '2.5', w4 = '-5.8' }
+
+[[question]]
+id = 'MATH-102.C5.K28'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Pourquoi le rendement logarithmique total est-il exactement la somme des rendements logarithmiques de chaque jour ?'''
+solution = '''D'un jour à l'autre, les cours sont multipliés par des coefficients. Le coefficient total est leur produit, et le logarithme d'un produit est la somme des logarithmes.'''
+
+[[question.choix]]
+texte = '''Les coefficients se multiplient, et le logarithme change un produit en somme.'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce que tous les rendements, simples ou non, s'additionnent.'''
+erreur = 'notion:taux_additionnes'
+retour = '''Essaie avec $+10$ % puis $-10$ %, en rendements simples. Retrouves-tu $100$ € ?'''
+
+[[question.choix]]
+texte = '''Parce que les rendements d'un jour sont petits.'''
+erreur = 'notion:egalite_ou_approximation'
+retour = '''L'égalité est exacte, même pour une chute de moitié. Quelle règle du logarithme est en jeu ?'''
+
+[[question]]
+id = 'MATH-102.C5.K29'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Un fonds fictif perd $50$ % la première année, puis gagne $50$ % la seconde.'''
+indices = [
+  '''Écris le coefficient multiplicateur de chaque année.''',
+  '''Additionne les deux logarithmes : la somme est-elle nulle ?''',
+]
+solution = '''$\ln(0{,}5) + \ln(1{,}5) \approx -0{,}693 + 0{,}405 \approx -0{,}288$, soit $-28{,}8$ %. En rendement simple : $0{,}5 \times 1{,}5 - 1 = -0{,}25$, soit $-25$ %. La moyenne des deux taux est nulle, mais il manque un quart de l'argent.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la somme de ses deux rendements logarithmiques, en % ? Arrondis au dixième.'''
+reponse = '-28.8'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*(ln(0.5) + ln(1.5))' }
+solution = '''$\ln(0{,}5) + \ln(1{,}5) = \ln(0{,}75) \approx -0{,}288$ : $-28{,}8$ %.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:taux_additionnes'
+retour = '''$-50 + 50 = 0$, mais ce sont des rendements simples. Que valent $\ln(0{,}5)$ et $\ln(1{,}5)$ ?'''
+
+[[question.partie.piege]]
+reponse = '28.8'
+erreur = 'signe:signe_perdu'
+retour = '''Vérifie le signe : reste-t-il plus ou moins qu'au départ ?'''
+
+[[question.partie.piege]]
+reponse = '-69.3'
+erreur = 'enonce:etape_au_lieu_du_total'
+retour = '''C'est la première année seule. Et la seconde ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est son rendement simple sur les deux années, en % ?'''
+reponse = '-25'
+unite = '%'
+verif = { calcul = '100*(e^(ln(0.5) + ln(1.5)) - 1)' }
+solution = '''$0{,}5 \times 1{,}5 = 0{,}75$ : $-25$ %.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:gains_et_pertes_annules'
+retour = '''Pars de $100$ € : où en es-tu après la perte ? Et après la hausse ?'''
+
+[[question.partie.piege]]
+reponse = '75'
+erreur = 'notion:coefficient_et_taux'
+retour = '''C'est ce qu'il reste, en % du départ. De combien le fonds a-t-il varié ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'signe:signe_perdu'
+retour = '''A-t-il gagné ou perdu ? Donne le signe.'''
+
+[[question]]
+id = 'MATH-102.C5.K30'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''En 2025, le fonds SPY, qui suit les $500$ grandes entreprises américaines de l'indice S&P 500, a eu un rendement logarithmique de $16{,}31$ %. Quel est son rendement simple, en % ? Arrondis au dixième.'''
+reponse = '17.7'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*(e^0.1631 - 1)' }
+indices = ['''Le logarithme du coefficient vaut $0{,}1631$. Que vaut le coefficient ?''']
+solution = '''$e^{0{,}1631} - 1 \approx 0{,}177$ : environ $17{,}7$ %. Pour revenir d'un logarithme à un coefficient, on applique l'exponentielle.'''
+
+[[question.piege]]
+reponse = '16.3'
+erreur = 'notion:rendement_logarithmique'
+retour = '''C'est presque le rendement logarithmique. Quelle fonction le ramène à un coefficient ?'''
+
+[[question.piege]]
+reponse = '117.7'
+erreur = 'notion:coefficient_et_taux'
+retour = '''C'est la valeur atteinte en partant de $100$. De combien a-t-elle augmenté ?'''
+
+[[question.piege]]
+reponse = '15.1'
+erreur = 'methode:fonction_inverse_confondue'
+retour = '''Tu as pris $\ln(1{,}1631)$. Pour défaire un logarithme, quelle fonction faut-il ?'''
+
+[[question]]
+id = 'MATH-102.C5.K33'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''De tête, avec la règle des petits taux, combien vaut $\ln(<<x>>)$, environ ? Donne un nombre décimal.'''
+reponse = '<<r>>'
+tolerance = '0.00005'
+verif = { calcul = '<<x>> - 1' }
+indices = ['''Écris le nombre sous la forme $1 + r$.''']
+solution = '''$r = <<x>> - 1 = <<r>>$ est petit, et $\ln(1 + r) \approx r$ : environ $<<r>>$. La calculatrice donne $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'notion:petit_taux'
+retour = '''Tu as gardé le nombre entier. À quelle distance de $1$ se trouve-t-il ?'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'unite:pourcentage_mal_converti'
+retour = '''C'est la valeur en pour cent. Que vaut-elle en décimal ?'''
+
+[[question.jeu]]
+valeurs = { x = '1.004', r = '0.004', v = '0.003992', p = '0.4' }
+
+[[question.jeu]]
+valeurs = { x = '0.997', r = '-0.003', v = '-0.003005', p = '-0.3' }
+
+[[question.jeu]]
+valeurs = { x = '1.0015', r = '0.0015', v = '0.001499', p = '0.15' }
+
+[[question]]
+id = 'MATH-102.C5.K34'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-102:logarithmes']
+enonce = '''Le 13 octobre 2008, l'indice S&P 500 gagne $11{,}58$ % en une séance, soit $10{,}96$ % en rendement logarithmique : l'écart dépasse un demi-point. Pour une séance ordinaire à $+0{,}2$ %, quel serait l'écart ?'''
+solution = '''$\ln(1{,}002) \approx 0{,}001998$ : l'écart vaut $0{,}0002$ point environ. Il grandit comme le carré du rendement : négligeable un jour ordinaire, visible un jour de crise.'''
+
+[[question.choix]]
+texte = '''Pratiquement nul'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ un demi-point aussi'''
+erreur = 'notion:ecart_constant'
+retour = '''Un demi-point serait plus grand que le rendement lui-même. Calcule $\ln(1{,}002)$.'''
+
+[[question.choix]]
+texte = '''Environ $0{,}2$ point'''
+erreur = 'notion:rendement_logarithmique_nul'
+retour = '''Le rendement logarithmique serait alors nul. Est-ce que $\ln(1{,}002) = 0$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K31'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Sur un graphique à échelle logarithmique, deux placements dessinent deux droites parallèles. Qu'ont-ils en commun ?'''
+solution = '''Sur cette échelle, une même montée veut dire une même multiplication. Deux droites parallèles montent autant dans le même temps : leur taux est le même, même si l'un part de $10$ € et l'autre de $100$ €.'''
+
+[[question.choix]]
+texte = '''Le même taux de croissance'''
+correct = true
+
+[[question.choix]]
+texte = '''Le même gain en euros chaque année'''
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Quand l'un passe de $10$ à $20$ €, l'autre passe de $100$ à $200$ €. Gagnent-ils autant d'euros ?'''
+
+[[question.choix]]
+texte = '''La même valeur de départ'''
+erreur = 'notion:hauteur_et_pente'
+retour = '''Deux droites parallèles et distinctes partent-elles du même point ?'''
+
+[[question.choix]]
+texte = '''Le même écart en euros, pour toujours'''
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Sur cette échelle, une même distance verticale est un même rapport. Que devient l'écart en euros quand tout grandit ?'''
+
+[[question]]
+id = 'MATH-102.C5.K32'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-102:exponentielles']
+enonce = '''Sur un axe à échelle logarithmique, on place $<<a>>$ et $<<b>>$. Quel nombre se trouve exactement au milieu des deux ? Arrondis à l'unité.'''
+reponse = '<<r>>'
+tolerance = '0.5'
+verif = { calcul = 'sqrt(<<a>>*<<b>>)' }
+indices = ['''De $<<a>>$ au milieu, puis du milieu à $<<b>>$, on multiplie deux fois par le même nombre.''']
+solution = '''Le milieu $m$ est à la même distance des deux, donc au même rapport : $\dfrac{m}{<<a>>} = \dfrac{<<b>>}{m}$. D'où $m^2 = <<g>>$ et $m \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''C'est la moyenne ordinaire, le milieu d'un axe gradué normalement. Sur cet axe, que veut dire une même distance ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:ecart_au_lieu_de_rapport'
+retour = '''Tu as pris la moitié de l'écart. Sur cet axe, que veut dire une même distance ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '1000', g = '100000', r = '316', w1 = '550', w2 = '450' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '80', g = '1600', r = '40', w1 = '50', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '5000', g = '250000', r = '500', w1 = '2525', w2 = '2475' }
+
+[[question]]
+id = 'MATH-102.C5.K35'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-102:logarithmes']
+enonce = '''Un gérant fictif annonce quatre années à $+10$ %, $-10$ %, $+10$ % et $-10$ % : « en moyenne, zéro ». Où en est l'argent de ses clients ?'''
+solution = '''Les coefficients se multiplient : $1{,}1 \times 0{,}9 \times 1{,}1 \times 0{,}9 = 0{,}99^2 \approx 0{,}98$. En logarithme, la somme vaut $2\ln(0{,}99) \approx -2$ %. Une moyenne nulle de rendements simples cache une perte.'''
+
+[[question.choix]]
+texte = '''Il a perdu environ $2$ %.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est revenu exactement au départ.'''
+erreur = 'notion:gains_et_pertes_annules'
+retour = '''Pars de $100$ € et fais les deux premières années. Combien as-tu ?'''
+
+[[question.choix]]
+texte = '''Il a gagné environ $2$ %.'''
+erreur = 'signe:signe_perdu'
+retour = '''Pars de $100$ € et fais les deux premières années. Es-tu au-dessus ou au-dessous ?'''
+
+[[question.choix]]
+texte = '''On ne peut pas savoir sans l'ordre des années.'''
+erreur = 'notion:ordre_des_facteurs'
+retour = '''Les coefficients se multiplient. L'ordre des facteurs change-t-il un produit ?'''
+
+# ---------------------------------------------------------------- S5 : comme en entretien
+
+[[question]]
+id = 'MATH-102.C5.K36'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-102:exponentielles']
+enonce = '''De tête : à $6$ % par an, en combien d'années un capital est-il multiplié par $4$, environ ?'''
+reponse = '24'
+tolerance = '0.5'
+unite = 'ans'
+verif = { calcul = '2*72/6' }
+indices = [
+  '''Que faut-il faire deux fois de suite pour multiplier par $4$ ?''',
+  '''La règle de $72$ donne un temps de doublement.''',
+  '''Un doublement prend $\dfrac{72}{6}$ ans. Et ensuite ?''',
+]
+solution = '''**Comment y penser** : multiplier par $4$, c'est doubler deux fois. Pas besoin de $\ln(4)$.
+
+À $6$ %, un doublement prend $\dfrac{72}{6} = 12$ ans. Deux doublements : $24$ ans.
+
+**Contrôle** : la valeur exacte est $\dfrac{\ln(4)}{\ln(1{,}06)} \approx 23{,}8$ ans.'''
+
+[[question.piege]]
+reponse = '48'
+erreur = 'notion:quadruple_et_quatre_doublements'
+retour = '''Tu as compté quatre doublements. Par combien quatre doublements multiplient-ils ?'''
+
+[[question.piege]]
+reponse = '12'
+erreur = 'enonce:doublement_au_lieu_de_quadruple'
+retour = '''C'est le temps pour doubler. Où en est-on à ce moment-là ?'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'notion:interets_simples'
+retour = '''Tu as divisé $300$ % par $6$ %. Les intérêts rapportent-ils à leur tour ?'''
+
+[[question]]
+id = 'MATH-102.C5.K37'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-102:logarithmes']
+enonce = '''Combien de chiffres le nombre $2^{100}$ a-t-il, écrit en entier ?'''
+reponse = '31'
+unite = 'chiffres'
+verif = { calcul = '31*(1 + (10^31 - 2^100)/abs(10^31 - 2^100))/2*(1 + (2^100 - 10^30)/abs(2^100 - 10^30))/2' }
+indices = [
+  '''Combien de chiffres a $10^3$ ? Et $10^{30}$ ?''',
+  '''Cherche une puissance de $2$ proche d'une puissance de $10$.''',
+  '''$2^{10} \approx 10^3$, et $2^{100} = (2^{10})^{10}$.''',
+]
+solution = '''**Comment y penser** : le nombre de chiffres se lit sur la puissance de $10$. $10^3$ a quatre chiffres, $10^{30}$ en a $31$.
+
+$2^{100} = (2^{10})^{10} \approx (10^3)^{10} = 10^{30}$, et même un peu plus, puisque $2^{10} = 1\,024$. Il a donc $31$ chiffres.
+
+**Contrôle** : $\log(2^{100}) = 100 \times \log(2) \approx 30{,}1$, donc $2^{100} \approx 1{,}27 \times 10^{30}$.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'methode:exposant_et_nombre_de_chiffres'
+retour = '''$10^3$ s'écrit avec combien de chiffres ? Et $10^{30}$ ?'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'notion:chiffres_binaires'
+retour = '''Ce serait à peu près le nombre de chiffres en binaire. Et en écriture ordinaire ?'''
+
+[[question.piege]]
+reponse = '69'
+erreur = 'notion:ln_ou_log'
+retour = '''Tu as utilisé $\ln$. Quel logarithme compte les puissances de $10$ ?'''
+
+[[question]]
+id = 'MATH-102.C5.K38'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-102:logarithmes']
+enonce = '''Une action fictive alterne : $+10$ % un jour, $-10$ % le lendemain, et ainsi de suite. Au bout de combien de ces cycles de deux jours a-t-elle perdu la moitié de sa valeur, environ ?'''
+reponse = '69'
+tolerance = '1'
+unite = 'cycles'
+verif = { calcul = 'ln(0.5)/ln(0.99)' }
+indices = [
+  '''Que devient $100$ € après un seul cycle ?''',
+  '''Un cycle retire $1$ %. Combien de fois faut-il le répéter ?''',
+  '''Utilise $\ln(0{,}99) \approx -0{,}01$ et $\ln(2) \approx 0{,}69$.''',
+]
+solution = '''**Comment y penser** : regroupe les deux jours. Un cycle multiplie par $1{,}1 \times 0{,}9 = 0{,}99$ : c'est une perte de $1$ % par cycle.
+
+On cherche $n$ tel que $0{,}99^n = 0{,}5$. Or $\ln(0{,}99) \approx -0{,}01$ et $\ln(0{,}5) \approx -0{,}69$ : $n \approx \dfrac{0{,}69}{0{,}01} = 69$ cycles.
+
+**Contrôle** : la valeur exacte est $68{,}97$. La moyenne des rendements est nulle, et pourtant l'action fond.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'notion:taux_additionnes'
+retour = '''Tu as divisé $50$ % par $1$ %. Chaque cycle retire-t-il toujours la même somme ?'''
+
+[[question.piege]]
+reponse = '138'
+erreur = 'enonce:jours_au_lieu_de_cycles'
+retour = '''C'est le nombre de jours. Combien de jours compte un cycle ?'''
+tolerance = '2'
+
+[[question]]
+id = 'MATH-102.C5.K39'
+type = 'qcm'
+niveau = 4
+competences = ['MATH-102:logarithmes']
+enonce = '''La théorie donne un temps de doublement proche de $\dfrac{69{,}3}{t}$, où $t$ est le taux en %. Pourquoi les financiers retiennent-ils $72$ plutôt que $69{,}3$ ?'''
+indices = [
+  '''D'où vient $69{,}3$ ? Compare avec $\ln(2)$.''',
+  '''Pour obtenir $69{,}3$, on a remplacé $\ln(1 + r)$ par $r$. Est-ce exact à $8$ % ?''',
+  '''Calcule le temps exact à $8$ %, et compare avec $\dfrac{69{,}3}{8}$ et $\dfrac{72}{8}$.''',
+]
+solution = '''**Comment y penser** : d'où vient $69{,}3$ ? De $\ln(2) \approx 0{,}693$, en remplaçant $\ln(1 + r)$ par $r$. Or $\ln(1 + r)$ est un peu plus petit que $r$ : le vrai temps est un peu plus long.
+
+À $8$ % : $\dfrac{69{,}3}{8} \approx 8{,}7$ ans, alors que le calcul exact donne $9{,}01$ ans. $\dfrac{72}{8} = 9$ tombe juste.
+
+En prime, $72$ se divise par $2$, $3$, $4$, $6$, $8$, $9$ et $12$. Pour des taux minuscules ou continus, c'est $69{,}3$ qui est le bon nombre.'''
+
+[[question.choix]]
+texte = '''Aux taux courants, $72$ corrige l'écart entre $\ln(1 + r)$ et $r$, et il se divise facilement.'''
+correct = true
+
+[[question.choix]]
+texte = '''$72$ ajoute une marge de sécurité, au cas où le taux baisserait.'''
+erreur = 'notion:regle_et_prevision'
+retour = '''La règle suppose un taux constant. Compare-la au calcul exact pour $8$ % : qui tombe le plus près ?'''
+
+[[question.choix]]
+texte = '''$69{,}3$ ne vaut que pour des intérêts simples.'''
+erreur = 'notion:interets_simples'
+retour = '''$69{,}3$ vient de $\ln(2)$, donc d'intérêts composés. Quelle approximation a-t-on faite ensuite ?'''
+
+[[question.choix]]
+texte = '''$72$ est plus exact pour tous les taux, même très petits.'''
+erreur = 'notion:domaine_de_l_approximation'
+retour = '''Essaie à $1$ % : le temps exact est $69{,}7$ ans. Lequel des deux nombres est le plus proche ?'''
+
+[[question]]
+id = 'MATH-102.C5.K24'
+type = 'qcm'
+niveau = 4
+competences = ['MATH-102:logarithmes']
+enonce = '''Sans calculatrice : lequel est le plus grand, $99^{100}$ ou $100^{99}$ ?'''
+indices = [
+  '''Ne calcule pas ces nombres : compare-les, par un quotient ou par un logarithme.''',
+  '''Écris $99^{100} = 99 \times 99^{99}$, puis compare $99^{99}$ et $100^{99}$.''',
+  '''$\left(1 + \dfrac{1}{99}\right)^{99}$ ressemble à une expression du chapitre précédent.''',
+]
+solution = '''**Comment y penser** : ces nombres ont environ $200$ chiffres. On ne les calcule pas, on regarde leur quotient.
+
+$\dfrac{100^{99}}{99^{99}} = \left(1 + \dfrac{1}{99}\right)^{99} \approx e \approx 2{,}7$. Donc $100^{99} \approx 2{,}7 \times 99^{99}$, alors que $99^{100} = 99 \times 99^{99}$. $99^{100}$ est donc environ $37$ fois plus grand.
+
+**Autre chemin** : comparer $100\ln(99) \approx 459{,}5$ et $99\ln(100) \approx 455{,}9$.
+
+**Ce qu'on attend de toi** : transformer deux nombres impossibles en deux nombres ordinaires.'''
+
+[[question.choix]]
+texte = '''$99^{100}$'''
+correct = true
+
+[[question.choix]]
+texte = '''$100^{99}$'''
+erreur = 'puissance:base_ou_exposant'
+retour = '''Passer de $99$ à $100$ dans la base multiplie par $\left(\dfrac{100}{99}\right)^{99}$. Et un exposant de plus, par combien multiplie-t-il ?'''
+
+[[question.choix]]
+texte = '''Ils sont égaux.'''
+erreur = 'puissance:base_et_exposant_echanges'
+retour = '''Essaie avec $3^4$ et $4^3$. Échanger la base et l'exposant garde-t-il la valeur ?'''

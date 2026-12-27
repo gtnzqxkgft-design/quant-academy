@@ -1,0 +1,154 @@
+# Fiche PROB-401 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Garde-fous de la SPEC (E016) : la clôture des prérequis contient MATH-301, MATH-302 et PROB-301 ; QUANT-408
+# (Black-Scholes en temps continu) vient après ce module et applique au pricing les outils introduits ici.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : vérifier qu'un processus est une martingale, temps d'arrêt ou non, probabilité de ruine, loi de W_t,
+#             covariance de W_s et W_t, variation quadratique, isométrie d'Itô, différentielle par la formule d'Itô,
+#             solution du brownien géométrique, moyenne et variance d'un processus d'Ornstein-Uhlenbeck.
+#   P1 (niveau 3) : ruine du joueur par le théorème d'arrêt (probabilité et durée moyenne).
+#   P2 (niveau 3) : formule d'Itô appliquée à ln S_t pour un brownien géométrique : loi de S_T, espérance, médiane.
+#   P3 (niveau 4) : spread modélisé par un Ornstein-Uhlenbeck (paramètres fictifs) : moyenne, variance stationnaire,
+#                   demi-vie, schéma de simulation ; partie ouverte (8 points au plus) : ce que le modèle ignore.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-301, MATH-301, MATH-302 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre (dont deux démonstrations).
+# Python : simuler marches aléatoires, mouvement brownien, brownien géométrique (schéma exact et schéma d'Euler) et
+#   Ornstein-Uhlenbeck ; vérifier numériquement la variation quadratique.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : processus stochastiques, mouvement brownien, calcul d'Itô et équations différentielles
+#     stochastiques appliqués à la finance (cours avancé, en anglais) ;
+#   mit-6-041 : processus de Bernoulli et de Poisson ;
+#   bertsekas-tsitsiklis : processus de Poisson (manuel du cours précédent).
+id = 'PROB-401'
+titre = '''Processus stochastiques'''
+departement = 'PROB'
+matiere = 'PROB.processus'
+niveau = 'avance'
+semestre = 4
+mois_debut = 68
+mois_fin = 70
+heures = 80
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-301', 'MATH-301', 'MATH-302']
+prerequis_critiques = ['PROB-301:esperance_conditionnelle', 'PROB-301:normale_multivariee', 'PROB-301:inegalites_convergence', 'MATH-301:equations_differentielles', 'MATH-302:definie_positive']
+objectifs = [
+  '''Décrire l'information disponible par une filtration et reconnaître une martingale et un temps d'arrêt en temps discret.''',
+  '''Étudier une marche aléatoire : ruine du joueur, temps d'atteinte, principe de réflexion.''',
+  '''Définir le mouvement brownien, en démontrer les propriétés élémentaires et calculer sa variation quadratique.''',
+  '''Comprendre la construction de l'intégrale d'Itô et appliquer la formule d'Itô.''',
+  '''Résoudre et simuler le brownien géométrique et le processus d'Ornstein-Uhlenbeck, et utiliser le processus de Poisson pour modéliser des sauts.''',
+]
+theorie = [
+  '''Filtrations et information, espérance conditionnelle sachant le passé, martingales en temps discret, temps d'arrêt, théorème d'arrêt (version bornée), stratégies de pari et impossibilité de battre une martingale.''',
+  '''Marches aléatoires simples : ruine du joueur, durée moyenne du jeu, principe de réflexion, passage à la limite vers le mouvement brownien (énoncé admis).''',
+  '''Mouvement brownien : accroissements indépendants et gaussiens, continuité des trajectoires, non-dérivabilité (admise), variation quadratique égale à $t$, martingales $W_t$ et $W_t^2 - t$.''',
+  '''Intégrale d'Itô : construction pour des processus simples, isométrie d'Itô, propriété de martingale ; formule d'Itô $\mathrm{d}f(W_t) = f'(W_t)\,\mathrm{d}W_t + \frac{1}{2} f''(W_t)\,\mathrm{d}t$ et sa version pour un processus d'Itô.''',
+  '''Équations différentielles stochastiques : brownien géométrique $\mathrm{d}S_t = \mu S_t\,\mathrm{d}t + \sigma S_t\,\mathrm{d}W_t$, Ornstein-Uhlenbeck $\mathrm{d}X_t = \lambda(\theta - X_t)\,\mathrm{d}t + \sigma\,\mathrm{d}W_t$, solutions explicites, schéma d'Euler-Maruyama.''',
+  '''Processus de Poisson : temps d'attente exponentiels, nombre de sauts de loi de Poisson, processus de Poisson composé comme modèle de sauts.''',
+]
+demonstrations = [
+  '''Probabilité de ruine du joueur dans le cas équitable par le théorème d'arrêt appliqué à la martingale de la fortune.''',
+  '''$W_t^2 - t$ est une martingale, et la variation quadratique de $W$ sur $[0, t]$ converge vers $t$ en moyenne quadratique.''',
+  '''Isométrie d'Itô pour un processus simple : $E\left(\left(\int_0^T H_s\,\mathrm{d}W_s\right)^2\right) = E\left(\int_0^T H_s^2\,\mathrm{d}s\right)$.''',
+  '''Solution du brownien géométrique $S_t = S_0 \exp\left(\left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\right)$ par la formule d'Itô appliquée à $\ln S_t$.''',
+  '''Moyenne et variance d'un processus d'Ornstein-Uhlenbeck à partir de sa solution explicite.''',
+]
+references = ['mit-18-s096', 'mit-6-041', 'bertsekas-tsitsiklis']
+
+[projet]
+titre = '''Simuler un brownien géométrique et un processus d'Ornstein-Uhlenbeck, vérifier numériquement la variation quadratique et la loi du prix final'''
+
+[master]
+recoupe = 'aucun'
+note = '''Les processus stochastiques ne sont pas enseignés dans un master de finance généraliste, sauf parcours de finance quantitative. Garde le module complet.'''
+
+[[competence]]
+id = 'PROB-401:filtrations_martingales'
+titre = '''Reconnaître une martingale et un temps d'arrêt et appliquer le théorème d'arrêt'''
+critique = true
+
+[[competence]]
+id = 'PROB-401:marche_aleatoire'
+titre = '''Étudier une marche aléatoire : ruine, temps d'atteinte, réflexion'''
+critique = false
+
+[[competence]]
+id = 'PROB-401:mouvement_brownien'
+titre = '''Utiliser les propriétés du mouvement brownien et sa variation quadratique'''
+critique = true
+
+[[competence]]
+id = 'PROB-401:integrale_ito'
+titre = '''Appliquer l'isométrie et la formule d'Itô'''
+critique = true
+
+[[competence]]
+id = 'PROB-401:equations_differentielles_stochastiques'
+titre = '''Résoudre et simuler le brownien géométrique et le processus d'Ornstein-Uhlenbeck'''
+critique = true
+
+[[competence]]
+id = 'PROB-401:processus_poisson'
+titre = '''Utiliser le processus de Poisson pour modéliser des sauts'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-401.C1'
+titre = '''Filtrations, martingales discrètes et temps d'arrêt'''
+duree_min = 270
+objectifs = [
+  '''Vérifier qu'un processus est une martingale par rapport à une filtration donnée.''',
+  '''Reconnaître un temps d'arrêt et appliquer le théorème d'arrêt dans sa version bornée.''',
+]
+competences = ['PROB-401:filtrations_martingales']
+
+[[chapitre]]
+id = 'PROB-401.C2'
+titre = '''Marches aléatoires et ruine du joueur'''
+duree_min = 180
+objectifs = [
+  '''Calculer une probabilité de ruine et une durée moyenne de jeu.''',
+  '''Utiliser le principe de réflexion pour un temps d'atteinte.''',
+]
+competences = ['PROB-401:marche_aleatoire', 'PROB-401:filtrations_martingales']
+
+[[chapitre]]
+id = 'PROB-401.C3'
+titre = '''Mouvement brownien et variation quadratique'''
+duree_min = 270
+objectifs = [
+  '''Calculer lois, covariances et probabilités liées au mouvement brownien.''',
+  '''Démontrer que la variation quadratique vaut $t$ et en expliquer la conséquence pour le calcul différentiel.''',
+]
+competences = ['PROB-401:mouvement_brownien']
+
+[[chapitre]]
+id = 'PROB-401.C4'
+titre = '''Intégrale d'Itô et formule d'Itô'''
+duree_min = 300
+objectifs = [
+  '''Calculer l'espérance et la variance d'une intégrale d'Itô par l'isométrie.''',
+  '''Appliquer la formule d'Itô à une fonction d'un processus d'Itô.''',
+]
+competences = ['PROB-401:integrale_ito']
+
+[[chapitre]]
+id = 'PROB-401.C5'
+titre = '''Équations différentielles stochastiques : brownien géométrique et Ornstein-Uhlenbeck'''
+duree_min = 270
+objectifs = [
+  '''Résoudre le brownien géométrique et le processus d'Ornstein-Uhlenbeck et calculer leurs moments.''',
+  '''Simuler ces processus par le schéma exact et par le schéma d'Euler-Maruyama.''',
+]
+competences = ['PROB-401:equations_differentielles_stochastiques']
+
+[[chapitre]]
+id = 'PROB-401.C6'
+titre = '''Processus de Poisson'''
+duree_min = 150
+objectifs = [
+  '''Calculer des probabilités sur le nombre de sauts et les temps d'attente.''',
+  '''Simuler un processus de Poisson composé et l'ajouter à un modèle de prix.''',
+]
+competences = ['PROB-401:processus_poisson']

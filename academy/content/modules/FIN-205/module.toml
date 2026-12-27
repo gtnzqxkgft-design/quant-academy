@@ -1,0 +1,152 @@
+# Fiche FIN-205 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : prix à terme, gain d'un contrat à terme, appel de marge, flux net d'un swap, gain d'un call ou d'un put
+#             à l'échéance, valeur intrinsèque, parité call-put, borne de prix, probabilité risque-neutre.
+#   P1 (niveau 3) : futures : suivi des appels de marge sur cinq jours fictifs, rendement rapporté au dépôt (levier).
+#   P2 (niveau 3) : parité call-put : détecter et chiffrer un arbitrage sur des prix fictifs incohérents.
+#   P3 (niveau 4) : modèle binomial à une période : portefeuille de réplication, prix par la probabilité
+#                   risque-neutre, comparaison avec l'espérance sous une probabilité réelle donnée ; une partie ouverte
+#                   (8 points au plus) : pourquoi la probabilité réelle n'intervient pas dans le prix.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-203:courbe_taux (facteurs d'actualisation) et
+#                         PROB-101:variable_esperance.
+# Python : fonctions de gain vectorisées avec NumPy, graphiques des profils, simulation d'un compte de marge.
+# Références (ce que couvre chaque source) :
+#   hull-options : manuel de référence des dérivés : marchés, forwards et futures, swaps, propriétés des options,
+#     stratégies, arbre binomial (cité par auteur et titre seulement) ;
+#   mit-15-401 : forwards, futures et options (cours en anglais) ;
+#   cfa-programme : thème Derivatives (vue d'ensemble ; la page vérifiée décrit les thèmes, pas leur contenu).
+id = 'FIN-205'
+titre = '''Dérivés introductifs'''
+departement = 'FIN'
+matiere = 'FIN.derives'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 11
+mois_fin = 11
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-203', 'PROB-101']
+prerequis_critiques = ['FIN-203:courbe_taux', 'PROB-101:variable_esperance']
+objectifs = [
+  '''Décrire les marchés de dérivés (organisés et de gré à gré), le rôle de la chambre de compensation et les trois usages : couverture, spéculation, arbitrage.''',
+  '''Calculer le prix à terme d'un actif sans revenu et le gain d'un contrat à terme ; expliquer les appels de marge et l'effet de levier des futures.''',
+  '''Décrire un swap de taux fixe contre variable, ses flux nets et son usage pour transformer une dette.''',
+  '''Tracer et calculer les profils de gain à l'échéance des calls et des puts, achetés ou vendus, et de combinaisons simples.''',
+  '''Démontrer la parité call-put et les bornes de prix d'une option européenne par l'absence d'arbitrage.''',
+  '''Valoriser une option dans un modèle binomial à une période par réplication et par la probabilité risque-neutre.''',
+]
+theorie = [
+  '''Organisation : marchés organisés et de gré à gré, chambre de compensation, dépôt de garantie, appels de marge, risque de contrepartie ; dans l'Union européenne, le règlement EMIR impose la compensation centrale de certains dérivés de gré à gré et la déclaration des transactions.''',
+  '''Contrats à terme : forward et future, prix à terme par absence d'arbitrage, base, règlement quotidien des gains et des pertes, levier.''',
+  '''Swaps : swap de taux payeur ou receveur du taux fixe, nominal notionnel, flux nets, valeur nulle à la conclusion, usage par un trésorier d'entreprise.''',
+  '''Options : call, put, européenne, américaine, prime, valeur intrinsèque et valeur temps, profils de gain, stratégies simples (put de protection, vente de call couverte).''',
+  '''Absence d'arbitrage : principe, parité call-put, bornes inférieures et supérieures des prix d'options européennes.''',
+  '''Modèle binomial à une période : portefeuille de réplication, probabilité risque-neutre, prix comme espérance actualisée (PROB-101).''',
+]
+demonstrations = [
+  '''Prix à terme d'un actif sans revenu : $F_0 = S_0\,(1+r)^T$, par la stratégie d'achat au comptant financé par emprunt.''',
+  '''Parité call-put : $C - P = S_0 - \frac{K}{(1+r)^T}$, en comparant deux portefeuilles qui ont la même valeur à l'échéance dans tous les états.''',
+  '''Bornes d'un call européen sur une action sans dividende : $\max\left(S_0 - \frac{K}{(1+r)^T},\, 0\right) \leq C \leq S_0$.''',
+  '''Binomial à une période : la réplication donne $C = \frac{q\,C_u + (1-q)\,C_d}{1+r}$ avec $q = \frac{(1+r) - d}{u - d}$, et $0 < q < 1$ en l'absence d'arbitrage.''',
+]
+references = ['hull-options', 'mit-15-401', 'cfa-programme']
+
+[projet]
+titre = '''Outil Python des profils de gain d'options et de la couverture d'un portefeuille d'actions par des contrats à terme, réutilisé dans PRJ-05'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master généraliste introduit souvent les dérivés. Ce module en reprend les bases avec les démonstrations par absence d'arbitrage, nécessaires pour FIN-301 et QUANT-301.'''
+
+[[competence]]
+id = 'FIN-205:usages_derives'
+titre = '''Décrire marchés organisés et de gré à gré, compensation, marges et usages des dérivés'''
+critique = false
+
+[[competence]]
+id = 'FIN-205:forwards_futures'
+titre = '''Calculer un prix à terme et le gain d'un contrat à terme, appels de marge compris'''
+critique = true
+
+[[competence]]
+id = 'FIN-205:swaps_intro'
+titre = '''Décrire les flux d'un swap de taux et son usage'''
+critique = false
+
+[[competence]]
+id = 'FIN-205:options_payoffs'
+titre = '''Tracer et calculer les profils de gain d'options et de combinaisons simples'''
+critique = true
+
+[[competence]]
+id = 'FIN-205:parite_call_put'
+titre = '''Démontrer et utiliser la parité call-put et les bornes de prix par absence d'arbitrage'''
+critique = true
+
+[[competence]]
+id = 'FIN-205:binomial_une_periode'
+titre = '''Valoriser une option dans un modèle binomial à une période'''
+critique = true
+
+[[chapitre]]
+id = 'FIN-205.C1'
+titre = '''Marchés dérivés : organisation et usages'''
+duree_min = 90
+objectifs = [
+  '''Comparer marché organisé et marché de gré à gré et décrire le rôle d'une chambre de compensation.''',
+  '''Classer un usage de dérivé en couverture, spéculation ou arbitrage et nommer le risque pris.''',
+]
+competences = ['FIN-205:usages_derives']
+sans_propriete = '''Chapitre descriptif sur l'organisation des marchés ; les relations d'arbitrage sont aux chapitres C2, C5 et C6.'''
+
+[[chapitre]]
+id = 'FIN-205.C2'
+titre = '''Contrats à terme : forwards et futures'''
+duree_min = 150
+objectifs = [
+  '''Calculer un prix à terme et le gain d'un contrat à terme à l'échéance.''',
+  '''Suivre un compte de marge jour par jour et calculer le levier d'une position.''',
+]
+competences = ['FIN-205:forwards_futures']
+
+[[chapitre]]
+id = 'FIN-205.C3'
+titre = '''Swaps de taux'''
+duree_min = 90
+objectifs = [
+  '''Calculer les flux nets d'un swap de taux pour chaque contrepartie.''',
+  '''Transformer une dette à taux variable en dette à taux fixe avec un swap.''',
+]
+competences = ['FIN-205:swaps_intro']
+
+[[chapitre]]
+id = 'FIN-205.C4'
+titre = '''Options : profils de gain'''
+duree_min = 120
+objectifs = [
+  '''Calculer le gain à l'échéance d'un call ou d'un put, acheté ou vendu, prime comprise.''',
+  '''Construire le profil d'un put de protection et d'une vente de call couverte.''',
+]
+competences = ['FIN-205:options_payoffs']
+
+[[chapitre]]
+id = 'FIN-205.C5'
+titre = '''Absence d'arbitrage et parité call-put'''
+duree_min = 90
+objectifs = [
+  '''Démontrer la parité call-put et l'utiliser pour trouver un prix manquant.''',
+  '''Construire la stratégie d'arbitrage quand des prix violent la parité ou une borne.''',
+]
+competences = ['FIN-205:parite_call_put']
+
+[[chapitre]]
+id = 'FIN-205.C6'
+titre = '''Modèle binomial à une période'''
+duree_min = 120
+objectifs = [
+  '''Construire le portefeuille de réplication d'une option dans un arbre à une période.''',
+  '''Calculer la probabilité risque-neutre et le prix comme espérance actualisée.''',
+]
+competences = ['FIN-205:binomial_une_periode']

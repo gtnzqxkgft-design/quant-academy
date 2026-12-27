@@ -1,0 +1,370 @@
+# Diagnostic initial du domaine 4 (PROJET partie VIII) : échantillonne les compétences de PROB-101
+# (fiche en délivrance 1 : le renvoi de chaque question est le module). Toutes les situations
+# financières sont des exemples fictifs.
+
+# Le champ renvoi est réservé aux diagnostics de chapitre (SPEC §3.4) : le renvoi de chaque question
+# est noté en commentaire (# renvoi = ...). Ce sont les chapitres des compétences de la question, que
+# l'application déduit elle-même avec Curriculum.chapters_of_skill (SPEC §5.3).
+
+[diagnostic]
+id = 'DIAG-PROBA'
+titre = '''Diagnostic initial — Probabilités'''
+domaine = 4
+duree_min = 25
+modules = ['PROB-101']
+
+[[question]]
+id = 'DIAG-PROBA.Q01'
+type = 'ensemble'
+niveau = 1
+competences = ['PROB-101:evenements']
+# renvoi = 'PROB-101.C1'
+enonce = '''On lance un dé équilibré à six faces, numérotées de 1 à 6. On note $A$ l'événement « le résultat est pair » et $B$ l'événement « le résultat est supérieur ou égal à 4 ». Écris l'événement $A \cap B$ comme l'ensemble des résultats qui le réalisent : entre accolades, éléments séparés par « ; ».'''
+reponse = '{4 ; 6}'
+verif = { equation = '(x - 4)*(x - 6) = 0', inconnue = 'x' }
+solution = '''On écrit chaque événement comme un ensemble de résultats : $A = \{2 ; 4 ; 6\}$ et $B = \{4 ; 5 ; 6\}$.
+
+L'intersection $A \cap B$, qui se lit « $A$ et $B$ », contient les résultats présents dans les deux ensembles : $A \cap B = \{4 ; 6\}$.
+
+La réunion $A \cup B$, « $A$ ou $B$ », contiendrait les résultats présents dans au moins l'un des deux : $\{2 ; 4 ; 5 ; 6\}$.'''
+
+[[question.piege]]
+reponse = '{2 ; 4 ; 5 ; 6}'
+erreur = 'notion:intersection_confondue_avec_reunion'
+retour = '''Que demande le symbole $\cap$ à propos de $A$ et de $B$ ? Quel symbole as-tu traité à sa place ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q02'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:evenements']
+# renvoi = 'PROB-101.C1'
+enonce = '''On observe deux actions pendant une journée de Bourse (exemple fictif). Quel est l'événement contraire de « au moins une des deux actions monte » ?'''
+solution = '''Le contraire d'un événement est réalisé exactement quand l'événement ne l'est pas.
+
+« Au moins une des deux actions monte » est faux seulement si aucune des deux ne monte : c'est l'événement contraire.
+
+« Les deux actions baissent » est trop restrictif : une action peut aussi rester stable, ce qui n'est ni une hausse ni une baisse.
+
+« Au moins une des deux actions ne monte pas » est le contraire de « les deux actions montent », pas de « au moins une des deux monte ».'''
+
+[[question.choix]]
+texte = '''Aucune des deux actions ne monte.'''
+correct = true
+
+[[question.choix]]
+texte = '''Les deux actions baissent.'''
+erreur = 'logique:ne_pas_monter_confondu_avec_baisser'
+retour = '''Une action dont le cours ne bouge pas monte-t-elle ? Baisse-t-elle ?'''
+
+[[question.choix]]
+texte = '''Exactement une des deux actions monte.'''
+erreur = 'logique:contraire_compatible'
+retour = '''Cet événement et l'événement de départ peuvent-ils être réalisés en même temps ?'''
+
+[[question.choix]]
+texte = '''Au moins une des deux actions ne monte pas.'''
+erreur = 'logique:negation_de_au_moins_un'
+retour = '''Si une action monte et l'autre non, l'événement de départ est-il réalisé ? Et celui-ci ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q03'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:denombrement']
+# renvoi = 'PROB-101.C2, PROB-101.C3'
+enonce = '''Un code d'accès est formé de 3 chiffres, chacun de 0 à 9, et un même chiffre peut être répété. Combien de codes différents existe-t-il ? Donne un entier.'''
+reponse = '1000'
+verif = { calcul = '10^3' }
+solution = '''Principe multiplicatif : quand on fait plusieurs choix successifs, le nombre total de possibilités est le produit des nombres de choix à chaque étape.
+
+10 choix pour le premier chiffre, 10 pour le deuxième et 10 pour le troisième, puisque les répétitions sont permises.
+
+Nombre de codes : $10 \times 10 \times 10 = 10^3 = 1\,000$, de 000 à 999.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'methode:addition_au_lieu_de_produit'
+retour = '''Pour chaque choix du premier chiffre, combien de choix as-tu pour le deuxième ?'''
+
+[[question.piege]]
+reponse = '720'
+erreur = 'enonce:repetition_supposee_interdite'
+retour = '''L'énoncé interdit-il de répéter un chiffre ?'''
+
+[[question.piege]]
+reponse = '120'
+erreur = 'notion:ordre_ignore'
+retour = '''Les codes 1-2-3 et 3-2-1 sont-ils le même code ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q04'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:denombrement']
+# renvoi = 'PROB-101.C2, PROB-101.C3'
+enonce = '''Tu veux former un portefeuille de 3 actions différentes, choisies parmi 8 actions possibles (exemple fictif). L'ordre du choix ne compte pas. Combien de portefeuilles différents peux-tu former ? Donne un entier.'''
+reponse = '56'
+verif = { calcul = '(8*7*6)/(3*2*1)' }
+solution = '''Si l'ordre comptait, il y aurait $8 \times 7 \times 6 = 336$ choix ordonnés : 8 possibilités pour la première action, 7 pour la deuxième, 6 pour la troisième.
+
+Mais un même portefeuille de 3 actions est compté autant de fois qu'il y a d'ordres possibles pour ces 3 actions, soit $3 \times 2 \times 1 = 6$ fois.
+
+Le nombre de portefeuilles est donc $\dfrac{336}{6} = 56$. C'est le nombre de combinaisons de 3 éléments parmi 8, noté $\binom{8}{3}$.'''
+
+[[question.piege]]
+reponse = '336'
+erreur = 'notion:ordre_compte'
+retour = '''Choisir A, puis B, puis C, et choisir C, puis B, puis A : obtiens-tu deux portefeuilles différents ?'''
+
+[[question.piege]]
+reponse = '24'
+erreur = 'methode:produit_n_par_k'
+retour = '''Combien de choix as-tu pour la première action, puis pour la deuxième, puis pour la troisième ?'''
+
+[[question.piege]]
+reponse = '512'
+erreur = 'enonce:repetition_supposee_permise'
+retour = '''Peux-tu choisir deux fois la même action dans ce portefeuille ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q05'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:denombrement']
+# renvoi = 'PROB-101.C2, PROB-101.C3'
+enonce = '''Un comité d'investissement (exemple fictif) doit réunir 2 analystes, choisis parmi 5, et 1 gérant, choisi parmi 3. Les rôles à l'intérieur du comité ne comptent pas. Combien de comités différents peut-on former ? Donne un entier.'''
+reponse = '30'
+verif = { calcul = '(5*4)/(2*1)*3' }
+solution = '''On choisit séparément dans chaque catégorie, puis on multiplie les nombres de choix.
+
+Paires d'analystes : $\binom{5}{2} = \dfrac{5 \times 4}{2 \times 1} = 10$, car l'ordre des deux analystes ne compte pas.
+
+Gérant : $3$ choix.
+
+Chaque paire d'analystes peut être associée à chacun des gérants : $10 \times 3 = 30$ comités.'''
+
+[[question.piege]]
+reponse = '56'
+erreur = 'methode:categories_ignorees'
+retour = '''Avec ta méthode, le comité pourrait-il contenir 3 analystes et aucun gérant ?'''
+
+[[question.piege]]
+reponse = '60'
+erreur = 'notion:ordre_compte'
+retour = '''Choisir l'analyste A puis B, ou B puis A : obtiens-tu deux comités différents ?'''
+
+[[question.piege]]
+reponse = '13'
+erreur = 'methode:addition_au_lieu_de_produit'
+retour = '''Pour chaque paire d'analystes, combien de gérants peux-tu lui associer ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q06'
+type = 'fraction'
+niveau = 1
+competences = ['PROB-101:probabilite']
+# renvoi = 'PROB-101.C1, PROB-101.C3'
+enonce = '''On lance un dé équilibré à six faces. Quelle est la probabilité d'obtenir un résultat supérieur ou égal à 5 ? Donne une fraction irréductible p/q.'''
+reponse = '1/3'
+verif = { calcul = '2/6' }
+solution = '''Le dé est équilibré : les 6 résultats ont la même probabilité. Dans cette situation d'équiprobabilité, $P = \dfrac{\text{nombre de cas favorables}}{\text{nombre de cas possibles}}$.
+
+Cas favorables : 5 et 6, soit 2 cas sur 6.
+
+$P = \dfrac{2}{6} = \dfrac{1}{3}$.'''
+
+[[question.piege]]
+reponse = '1/6'
+erreur = 'inegalite:large_lue_stricte'
+retour = '''Le résultat 5 est-il supérieur ou égal à 5 ?'''
+
+[[question.piege]]
+reponse = '5/6'
+erreur = 'enonce:evenement_mal_lu'
+retour = '''Quels résultats du dé vérifient exactement « supérieur ou égal à 5 » ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q07'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:probabilite', 'PROB-101:evenements']
+# renvoi = 'PROB-101.C1, PROB-101.C3'
+enonce = '''On choisit au hasard un fonds dans une base de données (exemple fictif). On note $A$ l'événement « le fonds a battu son indice » et $B$ l'événement « le fonds a des frais bas ». On sait que $P(A) = 0{,}5$, $P(B) = 0{,}4$ et $P(A \cap B) = 0{,}1$. Calcule $P(A \cup B)$. Donne un nombre décimal.'''
+reponse = '0.8'
+verif = { calcul = '0.5 + 0.4 - 0.1' }
+solution = '''Formule de la réunion : $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+
+On retranche $P(A \cap B)$ parce que les fonds qui vérifient les deux conditions sont comptés deux fois dans $P(A) + P(B)$.
+
+$P(A \cup B) = 0{,}5 + 0{,}4 - 0{,}1 = 0{,}8$.'''
+
+[[question.piege]]
+reponse = '0.9'
+erreur = 'methode:intersection_comptee_deux_fois'
+retour = '''Combien de fois les fonds qui vérifient à la fois $A$ et $B$ sont-ils comptés dans $P(A) + P(B)$ ? Combien de fois doivent-ils l'être ?'''
+
+[[question.piege]]
+reponse = '0.1'
+erreur = 'notion:reunion_confondue_avec_intersection'
+retour = '''L'événement « $A$ ou $B$ » demande-t-il que les deux conditions soient remplies à la fois ?'''
+
+[[question.piege]]
+reponse = '0.2'
+erreur = 'notion:produit_au_lieu_de_reunion'
+retour = '''Le produit $P(A) \times P(B)$ mesure-t-il l'événement « $A$ ou $B$ » ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q08'
+type = 'fraction'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+# renvoi = 'PROB-101.C4'
+enonce = '''Une base contient 200 fonds (exemple fictif). Parmi eux, 80 sont des fonds actions, et 20 de ces 80 fonds actions ont battu leur indice. On choisit un fonds au hasard parmi les 200. On note $E$ l'événement « c'est un fonds actions » et $B$ l'événement « il a battu son indice ». Calcule $P_E(B)$, la probabilité de $B$ sachant $E$, aussi notée $P(B \mid E)$. Donne une fraction irréductible p/q.'''
+reponse = '1/4'
+verif = { calcul = '(20/200)/(80/200)' }
+solution = '''Par définition, pour $P(E) > 0$ : $P_E(B) = \dfrac{P(E \cap B)}{P(E)}$.
+
+$P(E \cap B) = \dfrac{20}{200}$, car 20 fonds sont à la fois des fonds actions et ont battu leur indice. $P(E) = \dfrac{80}{200}$.
+
+$P_E(B) = \dfrac{20/200}{80/200} = \dfrac{20}{80} = \dfrac{1}{4}$.
+
+Conditionner par $E$ revient à restreindre l'univers aux 80 fonds actions.'''
+
+[[question.piege]]
+reponse = '1/10'
+erreur = 'notion:conditionnelle_confondue_avec_intersection'
+retour = '''Sachant que le fonds est un fonds actions, parmi combien de fonds le choix se fait-il ?'''
+
+[[question.piege]]
+reponse = '2/5'
+erreur = 'notion:probabilite_de_la_condition'
+retour = '''Ton nombre est la probabilité d'être un fonds actions. Relis la question : quel événement cherches-tu, et sous quelle condition ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q09'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro', 'PROB-101:probabilite']
+# renvoi = 'PROB-101.C4, PROB-101.C1, PROB-101.C3'
+enonce = '''Une banque (exemple fictif) classe ses emprunteurs en deux groupes : 30 % sont « risqués » et 70 % sont « sûrs ». Un emprunteur risqué fait défaut avec une probabilité de $0{,}2$, un emprunteur sûr avec une probabilité de $0{,}1$. On choisit un emprunteur au hasard. Quelle est la probabilité qu'il fasse défaut ? Donne un nombre décimal.'''
+reponse = '0.13'
+verif = { calcul = '0.3*0.2 + 0.7*0.1' }
+solution = '''Notons $R$ l'événement « l'emprunteur est risqué », $\overline{R}$ son contraire (« sûr ») et $D$ l'événement « il fait défaut ». L'énoncé donne $P(R) = 0{,}3$, $P(\overline{R}) = 0{,}7$, $P_R(D) = 0{,}2$ et $P_{\overline{R}}(D) = 0{,}1$.
+
+Formule des probabilités totales : $P(D) = P(R) \times P_R(D) + P(\overline{R}) \times P_{\overline{R}}(D)$. Sur un arbre, on multiplie les probabilités le long de chaque chemin, puis on additionne les chemins qui mènent au défaut.
+
+$P(D) = 0{,}3 \times 0{,}2 + 0{,}7 \times 0{,}1 = 0{,}06 + 0{,}07 = 0{,}13$.'''
+
+[[question.piege]]
+reponse = '0.3'
+erreur = 'methode:conditionnelles_additionnees'
+retour = '''Les deux probabilités de défaut portent-elles sur des groupes de même taille ?'''
+
+[[question.piege]]
+reponse = '0.15'
+erreur = 'notion:moyenne_non_ponderee'
+retour = '''Les deux groupes pèsent-ils le même poids parmi les emprunteurs de la banque ?'''
+
+[[question.piege]]
+reponse = '0.06'
+erreur = 'methode:branche_oubliee'
+retour = '''Un emprunteur du groupe « sûr » peut-il, lui aussi, faire défaut ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q10'
+type = 'fraction'
+niveau = 4
+competences = ['PROB-101:conditionnelle_intro']
+# renvoi = 'PROB-101.C4'
+enonce = '''Une banque (exemple fictif) classe ses emprunteurs en deux groupes : 30 % sont « risqués » et 70 % sont « sûrs ». Un emprunteur risqué fait défaut avec une probabilité de $0{,}2$, un emprunteur sûr avec une probabilité de $0{,}1$. Un emprunteur choisi au hasard vient de faire défaut. Quelle est la probabilité qu'il appartienne au groupe « risqué » ? Donne une fraction irréductible p/q.'''
+reponse = '6/13'
+verif = { calcul = '(0.3*0.2)/(0.3*0.2 + 0.7*0.1)' }
+solution = '''Avec $R$ : « risqué » et $D$ : « défaut », on cherche $P_D(R)$, la probabilité d'être risqué sachant qu'il y a eu défaut. C'est la question inverse de celle que donne l'énoncé ($P_R(D)$) : on utilise la définition de la probabilité conditionnelle, ce qui revient à la formule de Bayes.
+
+$P_D(R) = \dfrac{P(R \cap D)}{P(D)}$.
+
+$P(R \cap D) = P(R) \times P_R(D) = 0{,}3 \times 0{,}2 = 0{,}06$.
+
+Par les probabilités totales, $P(D) = 0{,}3 \times 0{,}2 + 0{,}7 \times 0{,}1 = 0{,}13$.
+
+$P_D(R) = \dfrac{0{,}06}{0{,}13} = \dfrac{6}{13} \approx 0{,}46$. Observer le défaut fait passer la probabilité d'être risqué de $0{,}3$ à environ $0{,}46$.'''
+
+[[question.piege]]
+reponse = '1/5'
+erreur = 'notion:conditionnement_inverse'
+retour = '''Ton nombre est la probabilité de défaut sachant que l'emprunteur est risqué. Relis la question : quel événement est connu, et lequel cherches-tu ?'''
+
+[[question.piege]]
+reponse = '3/10'
+erreur = 'notion:information_ignoree'
+retour = '''Savoir que l'emprunteur a fait défaut change-t-il ce que tu sais de son groupe ?'''
+
+[[question.piege]]
+reponse = '3/50'
+erreur = 'methode:division_par_p_d_oubliee'
+retour = '''Ton nombre est la probabilité qu'un emprunteur soit risqué et fasse défaut. Relis la question : parmi quels emprunteurs cherches-tu une proportion ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q11'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:variable_esperance']
+# renvoi = 'PROB-101.C5, PROB-101.C6'
+enonce = '''Un pari (exemple fictif) rapporte 10 € avec une probabilité de $0{,}2$, ne rapporte rien avec une probabilité de $0{,}5$, et fait perdre 5 € avec une probabilité de $0{,}3$. Soit $X$ le gain en euros, une perte comptant comme un gain négatif. Calcule l'espérance $E(X)$. Donne un nombre décimal.'''
+reponse = '0.5'
+verif = { calcul = '0.2*10 + 0.5*0 + 0.3*(-5)' }
+solution = '''L'espérance est la moyenne des valeurs de $X$, chacune pondérée par sa probabilité : $E(X) = \sum x_i \, P(X = x_i)$.
+
+Les valeurs de $X$ sont $10$, $0$ et $-5$.
+
+$E(X) = 10 \times 0{,}2 + 0 \times 0{,}5 + (-5) \times 0{,}3 = 2 + 0 - 1{,}5 = 0{,}5$.
+
+Sur un grand nombre de paris identiques et indépendants, le gain moyen par pari est proche de 0,50 €.'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:valeur_negative_oubliee'
+retour = '''La perte de 5 € entre-t-elle dans le calcul, et avec quel signe ?'''
+
+[[question.piege]]
+reponse = '3.5'
+erreur = 'signe:perte_comptee_comme_gain'
+retour = '''Quelle valeur de $X$ correspond à une perte de 5 € ? Quel signe lui as-tu donné dans ton calcul ?'''
+
+[[question.piege]]
+reponse = '1.67'
+erreur = 'notion:moyenne_non_ponderee'
+retour = '''Les trois issues du pari ont-elles la même probabilité ?'''
+
+[[question]]
+id = 'DIAG-PROBA.Q12'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-101:variable_esperance', 'PROB-101:probabilite']
+# renvoi = 'PROB-101.C5, PROB-101.C6, PROB-101.C1, PROB-101.C3'
+enonce = '''Tu achètes aujourd'hui 925 € une obligation (exemple fictif). Dans un an, elle te versera 1 000 € avec une probabilité de $0{,}95$ ; si l'émetteur fait défaut, ce qui arrive avec une probabilité de $0{,}05$, tu ne récupéreras que 400 €. Quel est ton rendement espéré sur l'année, en %, arrondi au centième ? Calculatrice autorisée.'''
+reponse = '4.86'
+tolerance = '0.005'
+unite = '%'
+verif = { calcul = '((0.95*1000 + 0.05*400)/925 - 1)*100' }
+solution = '''Soit $X$ le montant reçu dans un an. Son espérance est $E(X) = 0{,}95 \times 1\,000 + 0{,}05 \times 400 = 950 + 20 = 970$ euros.
+
+Le rendement espéré compare ce montant espéré au prix payé : $\dfrac{970}{925} - 1 \approx 0{,}0486$, soit $4{,}86\,\%$.
+
+Le taux de $\dfrac{1\,000}{925} - 1 \approx 8{,}11\,\%$ n'est obtenu que si l'émetteur ne fait pas défaut : c'est le rendement promis, pas le rendement espéré.'''
+
+[[question.piege]]
+reponse = '8.11'
+erreur = 'methode:defaut_ignore'
+retour = '''Recevras-tu 1 000 € dans tous les cas ?'''
+
+[[question.piege]]
+reponse = '2.7'
+erreur = 'methode:recouvrement_oublie'
+retour = '''Relis l'énoncé : combien reçois-tu en cas de défaut ? Quelle valeur as-tu utilisée ?'''
+
+[[question.piege]]
+reponse = '45'
+erreur = 'unite:gain_en_euros_au_lieu_du_rendement'
+retour = '''Ton nombre est un gain en euros. Relis la question : quelle grandeur demande-t-elle, et dans quelle unité ?'''

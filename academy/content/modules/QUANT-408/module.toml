@@ -1,0 +1,139 @@
+# Fiche QUANT-408 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Choix du catalogue (Annexe A) : démonstration en temps continu de Black-Scholes, après PROB-401 (garde E016) ;
+#   QUANT-301 a établi la formule par l'arbre binomial et sa limite.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : différentielle d'une fonction d'un processus d'Itô, espérance et variance de S_T, dérivées partielles
+#             d'une solution, condition terminale, condition de stabilité d'un schéma explicite.
+#   P1 (niveau 3) : lemme d'Itô appliqué à S^2 et à ln S ; espérance et variance de S_T sous le mouvement brownien
+#                   géométrique.
+#   P2 (niveau 3) : vérifier qu'une fonction donnée satisfait l'équation de Black-Scholes et sa condition terminale ;
+#                   conditions aux bords d'un call.
+#   P3 (niveau 4) : schéma explicite : une itération sur une petite grille fictive, condition de stabilité, écart à la
+#                   formule fermée ; une partie ouverte (8 points au plus) : ce que la couverture continue suppose.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-301:formule_black_scholes,
+#                         QUANT-301:valorisation_risque_neutre et QUANT-301:limite_lognormale.
+# Python : simulation de trajectoires du mouvement brownien géométrique, vérification numérique du lemme d'Itô,
+#   schéma de différences finies comparé à la formule fermée et à l'arbre de QUANT-301.
+# Références (ce que couvre chaque source) :
+#   hull-options : processus de Wiener et lemme d'Itô, équation différentielle de Black-Scholes-Merton, méthodes
+#     numériques (cité par auteur et titre seulement) ;
+#   mit-18-s096 : calcul d'Itô, formule de Black-Scholes, équations différentielles stochastiques (cours avancé, en
+#     anglais).
+id = 'QUANT-408'
+titre = '''Black-Scholes en temps continu : lemme d'Itô et équation aux dérivées partielles'''
+departement = 'QUANT'
+matiere = 'QUANT.pricing'
+niveau = 'avance'
+semestre = 4
+mois_debut = 70
+mois_fin = 71
+heures = 40
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-401', 'QUANT-301']
+prerequis_critiques = ['QUANT-301:formule_black_scholes', 'QUANT-301:valorisation_risque_neutre', 'QUANT-301:limite_lognormale']
+objectifs = [
+  '''Appliquer le lemme d'Itô à des fonctions d'un processus d'Itô : logarithme du prix, puissances du prix, valeur d'une option.''',
+  '''Résoudre l'équation du mouvement brownien géométrique et en déduire la loi du prix, son espérance et sa variance.''',
+  '''Écrire un portefeuille autofinancé en temps continu et dériver l'équation aux dérivées partielles de Black-Scholes par la couverture en delta.''',
+  '''Relier la solution de l'équation à une espérance sous la probabilité risque-neutre (formule de Feynman-Kac) et retrouver la formule de QUANT-301.''',
+  '''Résoudre numériquement l'équation par un schéma de différences finies explicite et connaître sa condition de stabilité.''',
+]
+theorie = [
+  '''Rappels de PROB-401 : mouvement brownien, variation quadratique, intégrale d'Itô (construction admise), processus d'Itô.''',
+  '''Lemme d'Itô : énoncé, règle de calcul $(dW_t)^2 = dt$, applications à des fonctions du prix et du temps.''',
+  '''Mouvement brownien géométrique : équation $dS_t = \mu S_t\,dt + \sigma S_t\,dW_t$, solution, loi lognormale, espérance et variance.''',
+  '''Couverture en temps continu : portefeuille autofinancé, couverture en delta, élimination du terme aléatoire, équation de Black-Scholes, conditions terminales et aux bords.''',
+  '''Probabilité risque-neutre : changement de dérive présenté par son interprétation (théorème de Girsanov énoncé sans démonstration), formule de Feynman-Kac.''',
+  '''Méthodes numériques : grille en prix et en temps, schéma explicite, condition de stabilité, comparaison avec la formule fermée et l'arbre binomial.''',
+]
+demonstrations = [
+  '''Lemme d'Itô par un développement de Taylor à l'ordre 2 et la règle $(dW_t)^2 = dt$ (argument heuristique ; énoncé rigoureux admis).''',
+  '''Solution $S_t = S_0 \exp\left(\left(\mu - \frac{1}{2}\sigma^2\right)t + \sigma W_t\right)$, par le lemme d'Itô appliqué à $\ln S_t$.''',
+  '''Équation $\frac{\partial V}{\partial t} + \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + r S \frac{\partial V}{\partial S} - rV = 0$, par le portefeuille couvert en delta qui doit rapporter le taux sans risque.''',
+  '''La formule de Black-Scholes vérifie l'équation et la condition terminale $V(T, S) = (S - K)^+$ (calcul des dérivées partielles).''',
+]
+references = ['hull-options', 'mit-18-s096']
+
+[projet]
+titre = '''Résoudre l'équation de Black-Scholes par différences finies et comparer la solution à la formule fermée et à l'arbre de QUANT-301 (complète le moteur de PRJ-05)'''
+
+[master]
+recoupe = 'aucun'
+note = '''Le calcul stochastique n'est pas au programme d'un master de finance généraliste.'''
+
+[[competence]]
+id = 'QUANT-408:lemme_ito'
+titre = '''Appliquer le lemme d'Itô à des fonctions d'un processus d'Itô'''
+critique = true
+
+[[competence]]
+id = 'QUANT-408:mouvement_brownien_geometrique'
+titre = '''Résoudre le mouvement brownien géométrique et calculer les moments du prix'''
+critique = true
+
+[[competence]]
+id = 'QUANT-408:edp_black_scholes'
+titre = '''Dériver l'équation de Black-Scholes par la couverture en delta et vérifier une solution'''
+critique = true
+
+[[competence]]
+id = 'QUANT-408:feynman_kac'
+titre = '''Relier la solution de l'équation à une espérance sous la probabilité risque-neutre'''
+critique = false
+
+[[competence]]
+id = 'QUANT-408:differences_finies'
+titre = '''Résoudre l'équation par un schéma de différences finies explicite'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-408.C1'
+titre = '''Rappels : mouvement brownien et intégrale d'Itô'''
+duree_min = 90
+objectifs = [
+  '''Calculer la variation quadratique d'une trajectoire simulée et la comparer à sa valeur théorique.''',
+  '''Écrire un processus d'Itô et identifier sa dérive et sa volatilité.''',
+]
+competences = ['QUANT-408:lemme_ito']
+
+[[chapitre]]
+id = 'QUANT-408.C2'
+titre = '''Le lemme d'Itô et le mouvement brownien géométrique'''
+duree_min = 150
+objectifs = [
+  '''Appliquer le lemme d'Itô à $\ln S_t$, à $S_t^2$ et à une fonction du prix et du temps.''',
+  '''Résoudre le mouvement brownien géométrique et calculer espérance et variance du prix.''',
+]
+competences = ['QUANT-408:lemme_ito', 'QUANT-408:mouvement_brownien_geometrique']
+
+[[chapitre]]
+id = 'QUANT-408.C3'
+titre = '''Portefeuille autofinancé et équation de Black-Scholes'''
+duree_min = 150
+objectifs = [
+  '''Dériver l'équation de Black-Scholes par la couverture en delta.''',
+  '''Vérifier qu'une fonction donnée satisfait l'équation et ses conditions terminales et aux bords.''',
+]
+competences = ['QUANT-408:edp_black_scholes']
+
+[[chapitre]]
+id = 'QUANT-408.C4'
+titre = '''Feynman-Kac et probabilité risque-neutre'''
+duree_min = 90
+objectifs = [
+  '''Écrire la solution de l'équation comme une espérance actualisée sous la probabilité risque-neutre.''',
+  '''Retrouver la formule de QUANT-301 et la vérifier par simulation de Monte Carlo.''',
+]
+competences = ['QUANT-408:feynman_kac']
+
+[[chapitre]]
+id = 'QUANT-408.C5'
+titre = '''Résolution numérique par différences finies'''
+duree_min = 120
+objectifs = [
+  '''Programmer un schéma explicite sur une grille en prix et en temps.''',
+  '''Vérifier la condition de stabilité et mesurer l'erreur par rapport à la formule fermée.''',
+]
+competences = ['QUANT-408:differences_finies']

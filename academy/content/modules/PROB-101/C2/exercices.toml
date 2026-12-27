@@ -1,0 +1,551 @@
+# Exercices de PROB-101.C2 : dénombrement, triangle de Pascal, chemins ; niveaux croissants.
+# Toutes les situations sont fictives. Tous les dénombrements ont été vérifiés par énumération complète avec Python.
+
+[[question]]
+id = 'PROB-101.C2.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-101:denombrement']
+enonce = '''Le code d'un cadenas compte $3$ symboles, chacun choisi parmi $<<n>>$. L'ordre compte.'''
+indices = ['''Combien de choix pour le premier symbole ? Ce nombre change-t-il pour le deuxième, si un symbole peut revenir ?''']
+solution = '''Avec répétition : $<<n>>^3 = <<r>>$. Sans répétition : $<<n>> \times <<p>> \times <<q>> = <<s>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de codes si un symbole peut revenir ?'''
+reponse = '<<r>>'
+unite = 'codes'
+verif = { calcul = '<<n>>^3' }
+solution = '''Trois choix parmi $<<n>>$ à chaque fois : $<<n>>^3 = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Tu as additionné. Pour chaque premier symbole, combien de deuxièmes ?'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'puissance:base_et_exposant_echanges'
+retour = '''Tu as échangé la base et l'exposant. Combien de places à remplir, et combien de choix à chaque place ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de codes si les trois symboles doivent être différents ?'''
+reponse = '<<s>>'
+unite = 'codes'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)' }
+solution = '''$<<n>> \times <<p>> \times <<q>> = <<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'enonce:repetition_oubliee'
+retour = '''C'est le nombre de codes avec répétition. Combien de symboles restent après le premier ?'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'notion:ordre_oublie'
+retour = '''Tu as divisé par $6$, comme pour un groupe. Dans un code, l'ordre compte-t-il ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', r = '216', p = '5', q = '4', s = '120', w = '18', v = '729', u = '20' }
+
+[[question.jeu]]
+valeurs = { n = '8', r = '512', p = '7', q = '6', s = '336', w = '24', v = '6561', u = '56' }
+
+[[question.jeu]]
+valeurs = { n = '12', r = '1728', p = '11', q = '10', s = '1320', w = '36', v = '531441', u = '220' }
+
+[[question]]
+id = 'PROB-101.C2.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:denombrement']
+enonce = '''$<<n>>$ coureurs prennent le départ d'une course. Il n'y a pas d'ex æquo.'''
+indices = ['''Remplis le podium marche par marche. Combien de coureurs peuvent encore prendre la deuxième place ?''']
+solution = '''Podiums : $<<n>> \times <<p>> \times <<q>> = <<r>>$. Avec un vainqueur imposé : $<<p>> \times <<q>> = <<s>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de podiums différents (premier, deuxième, troisième) ?'''
+reponse = '<<r>>'
+unite = 'podiums'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)' }
+solution = '''$<<n>> \times <<p>> \times <<q>> = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:ordre_oublie'
+retour = '''Tu as compté des groupes de trois coureurs. Sur un podium, les trois places se valent-elles ?'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:repetition_oubliee'
+retour = '''Un même coureur peut-il occuper deux marches ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Dans combien de ces podiums Zoé, l'une des coureuses, est-elle première ?'''
+reponse = '<<s>>'
+unite = 'podiums'
+verif = { calcul = '(<<n>> - 1)*(<<n>> - 2)' }
+solution = '''La première place est prise ; il reste $<<p>> \times <<q>> = <<s>>$ façons de remplir les deux autres.'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'enonce:place_quelconque'
+retour = '''C'est le nombre de podiums où Zoé figure, à n'importe quelle place. Laquelle lui est imposée ?'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'enonce:contrainte_oubliee'
+retour = '''Ce sont tous les podiums. Que change la victoire de Zoé ?'''
+
+[[question.jeu]]
+valeurs = { n = '8', p = '7', q = '6', r = '336', s = '42', w = '56', v = '512', u = '126' }
+
+[[question.jeu]]
+valeurs = { n = '10', p = '9', q = '8', r = '720', s = '72', w = '120', v = '1000', u = '216' }
+
+[[question.jeu]]
+valeurs = { n = '12', p = '11', q = '10', r = '1320', s = '110', w = '220', v = '1728', u = '330' }
+
+[[question]]
+id = 'PROB-101.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:denombrement']
+enonce = '''Calcule à la main, sans touche spéciale de calculatrice.'''
+indices = [
+  '''Pour le premier, écris trois facteurs en haut et $3!$ en bas, puis simplifie avant de multiplier.''',
+  '''Pour le second, combien d'objets laisses-tu de côté ?''',
+]
+solution = '''$\binom{<<n>>}{3} = \dfrac{<<n>> \times <<p>> \times <<q>>}{6} = <<r>>$. Et $\binom{<<n>>}{<<k>>}$ compte les $<<k>>$ objets gardés, donc aussi les $3$ laissés : c'est le même nombre, $<<r>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$\binom{<<n>>}{3}$'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)/6' }
+solution = '''$\dfrac{<<n>> \times <<p>> \times <<q>>}{6} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as compté les trois objets dans un ordre. Que faut-il diviser ?'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'calcul:division_par_k_au_lieu_de_k_factorielle'
+retour = '''Tu as divisé par $3$. Combien d'ordres pour trois objets donnés ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$\binom{<<n>>}{<<k>>}$'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)/6' }
+solution = '''Garder $<<k>>$ objets, c'est en laisser $3$ : $\binom{<<n>>}{<<k>>} = \binom{<<n>>}{3} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'calcul:produit_des_donnees'
+retour = '''Tu as multiplié les deux nombres du symbole. Que compte-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Les objets laissés de côté sont-ils dans un ordre ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', p = '9', q = '8', k = '7', r = '120', w = '720', v = '240', u = '70' }
+
+[[question.jeu]]
+valeurs = { n = '12', p = '11', q = '10', k = '9', r = '220', w = '1320', v = '440', u = '108' }
+
+[[question.jeu]]
+valeurs = { n = '9', p = '8', q = '7', k = '6', r = '84', w = '504', v = '168', u = '54' }
+
+[[question]]
+id = 'PROB-101.C2.E04'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:denombrement']
+enonce = '''On forme une équipe de $4$ personnes parmi $<<n>>$ candidats : $<<c>>$ codeurs et $6$ analystes.'''
+indices = [
+  '''Commence par compter toutes les équipes, sans contrainte.''',
+  '''Le contraire de « au moins un codeur », c'est quoi ?''',
+]
+solution = '''Toutes : $\binom{<<n>>}{4} = <<t>>$. Sans codeur : $\binom{6}{4} = 15$. Au moins un codeur : $<<t>> - 15 = <<r>>$. Exactement deux codeurs : $\binom{<<c>>}{2} \times \binom{6}{2} = <<d>> \times 15 = <<e>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'équipes possibles en tout ?'''
+reponse = '<<t>>'
+unite = 'équipes'
+verif = { calcul = '<<n>>*(<<n>> - 1)*(<<n>> - 2)*(<<n>> - 3)/(4*3*2*1)' }
+solution = '''$\binom{<<n>>}{4} = <<t>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as compté l'ordre des quatre personnes. Une équipe a-t-elle un ordre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien comptent **au moins un** codeur ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<t>> - 15' }
+solution = '''Contraire : aucun codeur, soit $\binom{6}{4} = 15$ équipes. Il en reste $<<t>> - 15 = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'calcul:double_compte'
+retour = '''Tu as choisi un codeur, puis complété avec trois personnes. Une équipe avec deux codeurs est comptée combien de fois ?'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'methode:contraire_oublie'
+retour = '''Ce sont les équipes **sans** codeur. Combien d'autres équipes reste-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'enonce:exactement_au_lieu_d_au_moins'
+retour = '''Ce sont les équipes avec exactement un codeur. « Au moins un » accepte aussi quoi ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien comptent **exactement deux** codeurs ?'''
+reponse = '<<e>>'
+verif = { calcul = '<<c>>*(<<c>> - 1)/2*15' }
+solution = '''$\binom{<<c>>}{2} \times \binom{6}{2} = <<d>> \times 15 = <<e>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<x>>'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Tu as additionné. Pour une paire de codeurs, combien de paires d'analystes ?'''
+
+[[question.partie.piege]]
+reponse = '<<d>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as choisi les deux codeurs. Qui complète l'équipe ?'''
+
+[[question.jeu]]
+valeurs = { c = '4', n = '10', t = '210', r = '195', d = '6', e = '90', w = '5040', v = '336', u = '80', x = '21' }
+
+[[question.jeu]]
+valeurs = { c = '5', n = '11', t = '330', r = '315', d = '10', e = '150', w = '7920', v = '600', u = '100', x = '25' }
+
+[[question.jeu]]
+valeurs = { c = '3', n = '9', t = '126', r = '111', d = '3', e = '45', w = '3024', v = '168', u = '60', x = '18' }
+
+[[question]]
+id = 'PROB-101.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:denombrement']
+enonce = '''Un jeu de $52$ cartes compte quatre couleurs (pique, cœur, carreau, trèfle) de $13$ cartes chacune. Une main est un groupe de $5$ cartes, sans ordre.'''
+indices = [
+  '''Toutes les mains : combien de listes ordonnées de $5$ cartes, et par combien divises-tu ?''',
+  '''Pour une main d'une seule couleur, choisis d'abord la couleur.''',
+]
+solution = '''Mains : $\binom{52}{5} = 2\,598\,960$. D'une seule couleur : $4 \times \binom{13}{5} = 4 \times 1\,287 = 5\,148$, une main sur $505$ environ.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de mains différentes existe-t-il ?'''
+reponse = '2598960'
+unite = 'mains'
+verif = { calcul = '52*51*50*49*48/(5*4*3*2*1)' }
+solution = '''$\binom{52}{5} = \dfrac{311\,875\,200}{120} = 2\,598\,960$.'''
+
+[[question.partie.piege]]
+reponse = '311875200'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as compté l'ordre dans lequel les cartes arrivent. Une main a-t-elle un ordre ?'''
+
+[[question.partie.piege]]
+reponse = '62375040'
+erreur = 'calcul:division_par_k_au_lieu_de_k_factorielle'
+retour = '''Tu as divisé par $5$. De combien de façons range-t-on cinq cartes données ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de mains ont leurs $5$ cartes de la **même couleur** (toutes de pique, ou toutes de cœur, etc.) ?'''
+reponse = '5148'
+unite = 'mains'
+verif = { calcul = '4*13*12*11*10*9/120' }
+solution = '''On choisit la couleur ($4$ façons), puis $5$ cartes parmi ses $13$ : $4 \times 1\,287 = 5\,148$.'''
+
+[[question.partie.piege]]
+reponse = '1287'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as choisi $5$ cartes dans une couleur. Laquelle ? Combien de couleurs possibles ?'''
+
+[[question.partie.piege]]
+reponse = '617760'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as compté l'ordre des cinq cartes. Une main a-t-elle un ordre ?'''
+
+[[question]]
+id = 'PROB-101.C2.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:denombrement']
+enonce = '''On cherche tous les mots, même sans aucun sens, que l'on peut écrire avec les lettres d'un mot donné.'''
+indices = [
+  '''Peins les deux T de TITRE en rouge et en bleu : combien de mots colorés ? Combien de fois chaque mot réel apparaît-il ?''',
+  '''Dans RENDEMENT, combien de fois chaque lettre revient-elle ?''',
+]
+solution = '''TITRE : $\dfrac{5!}{2!} = 60$, car échanger les deux T ne change rien. RENDEMENT : $9$ lettres, dont trois E et deux N, donc $\dfrac{9!}{3! \times 2!} = \dfrac{362\,880}{12} = 30\,240$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de mots avec les lettres de TITRE ?'''
+reponse = '60'
+unite = 'mots'
+verif = { calcul = '120/2' }
+solution = '''$5! = 120$ ordres si les deux T étaient différents. Ils sont identiques : chaque mot est compté deux fois, donc $60$.'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'calcul:lettres_identiques_oubliees'
+retour = '''Échange les deux T : obtiens-tu un nouveau mot ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'methode:lettre_retiree'
+retour = '''Tu as retiré un T. Il occupe pourtant une place dans le mot.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de mots avec les lettres de RENDEMENT ?'''
+reponse = '30240'
+unite = 'mots'
+verif = { calcul = '362880/(6*2)' }
+solution = '''$\dfrac{9!}{3! \times 2!} = 30\,240$.'''
+
+[[question.partie.piege]]
+reponse = '362880'
+erreur = 'calcul:lettres_identiques_oubliees'
+retour = '''Quelles lettres reviennent plusieurs fois ? Les échanger change-t-il le mot ?'''
+
+[[question.partie.piege]]
+reponse = '60480'
+erreur = 'calcul:une_repetition_oubliee'
+retour = '''Tu as corrigé pour les E. Une autre lettre revient aussi.'''
+
+[[question.partie.piege]]
+reponse = '181440'
+erreur = 'calcul:une_repetition_oubliee'
+retour = '''Tu as corrigé pour les N. Et les E ?'''
+
+[[question.partie.piege]]
+reponse = '72576'
+erreur = 'calcul:division_par_la_somme'
+retour = '''Tu as divisé par $3 + 2$. Par combien d'ordres faut-il diviser pour trois E ? Et pour deux N ?'''
+
+[[question]]
+id = 'PROB-101.C2.E07'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:denombrement']
+enonce = '''Exemple fictif. Un cours monte ou baisse d'un cran à chaque étape. On s'intéresse aux chemins de $6$ étapes qui reviennent **exactement au point de départ**.'''
+indices = [
+  '''Pour revenir au départ, combien de hausses et combien de baisses ?''',
+  '''Pour la deuxième question, un chemin qui ne passe jamais sous le départ commence forcément par une hausse. Et comment finit-il ?''',
+  '''Écris les chemins avec les lettres H et B. À tout moment, le nombre de B déjà écrits ne doit pas dépasser le nombre de H.''',
+]
+solution = '''Revenir au départ demande $3$ hausses et $3$ baisses : $\binom{6}{3} = 20$ chemins. Sans jamais passer sous le départ : HHHBBB, HHBHBB, HHBBHB, HBHHBB et HBHBHB, soit $5$ chemins. Dans les $15$ autres, un acheteur a vu sa position en perte à un moment, alors que le cours finit au même point : le chemin compte autant que l'arrivée quand on a emprunté ou qu'on doit déposer une garantie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de chemins de $6$ étapes finissent exactement au point de départ ?'''
+reponse = '20'
+unite = 'chemins'
+verif = { calcul = '6*5*4/6' }
+solution = '''$3$ hausses parmi $6$ étapes : $\binom{6}{3} = 20$.'''
+
+[[question.partie.piege]]
+reponse = '64'
+erreur = 'notion:tous_les_chemins'
+retour = '''Ce sont tous les chemins de $6$ étapes. Combien ont autant de hausses que de baisses ?'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as rangé les trois hausses dans un ordre. Est-ce utile pour décrire un chemin ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:chemins_mal_enumeres'
+retour = '''Il y a plus de six façons de placer trois hausses. Combien de façons de choisir $3$ étapes parmi $6$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Parmi eux, combien ne passent **jamais** au-dessous du point de départ ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''Chaque chemin commence par H et finit par B. Les cinq sont HHHBBB, HHBHBB, HHBBHB, HBHHBB et HBHBHB.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:symetrie_abusive'
+retour = '''Tu as pris la moitié. Un chemin comme HBBHHB commence par une hausse : que lui arrive-t-il ensuite ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'calcul:chemin_en_trop'
+retour = '''Tu en as compté un de trop. Suis chaque chemin pas à pas : l'un d'eux passe sous le départ.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'calcul:chemin_oublie'
+retour = '''Il en manque un. As-tu gardé celui qui alterne hausse et baisse du début à la fin ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:exemple_unique'
+retour = '''HHHBBB convient, mais peut-on redescendre un peu avant de remonter ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Deux gérants achètent au prix de départ et revendent $6$ étapes plus tard, au même prix. L'un a suivi HBHBHB, l'autre BBBHHH. Qu'est-ce qui les distingue ?'''
+solution = '''Même résultat final, mais le second a été en perte de trois crans. S'il avait emprunté pour acheter, on aurait pu l'obliger à vendre avant la remontée.'''
+
+[[question.partie.choix]]
+texte = '''Le second a traversé une perte de trois crans avant de revenir'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rien, puisque le résultat final est le même'''
+erreur = 'notion:chemin_et_arrivee_confondus'
+retour = '''Dessine les deux chemins. À la troisième étape, où se trouve chacun ?'''
+
+[[question.partie.choix]]
+texte = '''Le premier a gagné davantage'''
+erreur = 'enonce:resultat_final_mal_lu'
+retour = '''À quel prix chacun revend-il ?'''
+
+[[question.partie.choix]]
+texte = '''Le second a pris moins de risques, car il a fini par des hausses'''
+erreur = 'methode:fin_seule_regardee'
+retour = '''Regarde le début du second chemin. Que valait sa position à la troisième étape ?'''
+
+[[question]]
+id = 'PROB-101.C2.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:denombrement']
+enonce = '''Exemple fictif. Une équipe surveille un ensemble d'actions. Elle calcule une corrélation, un nombre qui mesure si deux actions bougent ensemble, pour chaque **paire** d'actions.'''
+indices = [
+  '''Une corrélation concerne deux actions, sans ordre. Quel symbole compte ces paires ?''',
+  '''Pour dépasser $10\,000$, cherche deux entiers qui se suivent dont le produit dépasse $20\,000$.''',
+  '''Pour un panier, pose une question à chaque action : prise ou laissée ?''',
+]
+solution = '''$50$ actions : $\binom{50}{2} = 1\,225$ corrélations. Dépasser $10\,000$ : $n(n-1) > 20\,000$ ; $141 \times 140 = 19\,740$ ne suffit pas, $142 \times 141 = 20\,022$ suffit, donc $142$ actions. Paniers non vides avec $10$ actions : $2^{10} - 1 = 1\,023$. Au moins deux actions : on retire aussi les $10$ paniers d'une seule, $1\,013$. Le nombre de choses à estimer grandit bien plus vite que le nombre d'actions.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de corrélations pour $50$ actions ?'''
+reponse = '1225'
+unite = 'corrélations'
+verif = { calcul = '50*49/2' }
+solution = '''$\binom{50}{2} = \dfrac{50 \times 49}{2} = 1\,225$.'''
+
+[[question.partie.piege]]
+reponse = '2450'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''La corrélation de A avec B est celle de B avec A. Combien de fois l'as-tu comptée ?'''
+
+[[question.partie.piege]]
+reponse = '2500'
+erreur = 'enonce:repetition_oubliee'
+retour = '''Tu as calculé $50^2$. Faut-il la corrélation d'une action avec elle-même ? Et chaque paire deux fois ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'calcul:produit_des_donnees'
+retour = '''Tu as multiplié $50$ par $2$. Chaque action est associée à combien d'autres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À partir de combien d'actions dépasse-t-on $10\,000$ corrélations ?'''
+reponse = '142'
+unite = 'actions'
+verif = { calcul = '142' }
+solution = '''$\binom{141}{2} = 9\,870$ et $\binom{142}{2} = 10\,011$. Il faut $142$ actions.'''
+
+[[question.partie.piege]]
+reponse = '141'
+erreur = 'inegalite:seuil_non_atteint'
+retour = '''Calcule le nombre exact de paires avec $141$ actions. Dépasse-t-il $10\,000$ ?'''
+
+[[question.partie.piege]]
+reponse = '101'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''Tu as cherché $n(n-1) > 10\,000$. As-tu divisé par $2$ ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'notion:ordre_compte_a_tort'
+retour = '''$100^2 = 10\,000$ compte des couples, avec l'ordre. Combien de paires avec $100$ actions ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec $10$ actions, combien de paniers contenant au moins **une** action peut-on former ? L'argent est réparti à parts égales, donc seul compte le choix des actions.'''
+reponse = '1023'
+unite = 'paniers'
+verif = { calcul = '2^10 - 1' }
+solution = '''$2^{10} = 1\,024$ choix, moins le panier vide : $1\,023$.'''
+
+[[question.partie.piege]]
+reponse = '1024'
+erreur = 'enonce:panier_vide_oublie'
+retour = '''Tu as compté aussi le panier vide. L'énoncé l'accepte-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'puissance:base_et_exposant_echanges'
+retour = '''Tu as calculé $10^2$. Pour chaque action, combien de possibilités ?'''
+
+[[question.partie.piege]]
+reponse = '3628800'
+erreur = 'methode:mauvais_modele'
+retour = '''$10!$ range les dix actions. Un panier a-t-il un ordre ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Combien de ces paniers contiennent au moins **deux** actions ?'''
+reponse = '1013'
+unite = 'paniers'
+verif = { calcul = '2^10 - 1 - 10' }
+solution = '''On retire les $10$ paniers d'une seule action : $1\,023 - 10 = 1\,013$.'''
+
+[[question.partie.piege]]
+reponse = '1022'
+erreur = 'calcul:un_seul_panier_retire'
+retour = '''Combien de paniers contiennent une seule action ? Il y en a un par action.'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'enonce:exactement_au_lieu_d_au_moins'
+retour = '''Ce sont les paniers de deux actions exactement. « Au moins deux » accepte-t-il trois actions ?'''

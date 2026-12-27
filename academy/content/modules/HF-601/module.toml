@@ -1,0 +1,157 @@
+# Fiche HF-601 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Synthèse du département HF : un portefeuille fictif multi-stratégies construit, géré et revu sur deux mois, qui alimente
+#   le dossier final PRJ-10. Prérequis formels : PORT-601 (optimisation sous contraintes, covariance multi-actifs),
+#   PORT-501 (levier, liquidité, pertes maximales) et HF-505 (frais). Les livres de HF-501 à HF-504 et le calcul de la
+#   valeur liquidative de HF-506 ont été étudiés avant (M25-M27) sans être des prérequis formels : ils sont rappelés.
+# Données : uniquement des données figées dans academy/content/data/ ou des séries téléchargées par l'étudiant, chacune
+#   avec sa source et sa date de téléchargement notées dans le journal ; aucune donnée en direct dans l'évaluation. Le
+#   portefeuille est fictif : aucun ordre réel n'est passé.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : expositions brute et nette d'un livre ; contribution d'une poche au risque total ; vérification d'une limite
+#             de concentration ; nombre de jours pour liquider une position ; perte maximale depuis un sommet ; valeur
+#             liquidative par part après frais ; coût de transaction d'un rééquilibrage ; volatilité cible et taille ;
+#             QCM : clause de mandat violée par une situation, décision attendue d'un comité de risque.
+#   P1 (niveau 3) : mandat fictif et quatre poches : allocation du capital et du risque sous contraintes, justifiée.
+#   P2 (niveau 3) : relevé de positions fictif : contrôle de toutes les limites, dépassements, plan de retour sous les
+#                   limites au moindre coût.
+#   P3 (niveau 4) : revue mensuelle : attribution de la performance par poche, frais, perte maximale, décision ; une
+#                   partie ouverte (8 points au plus) : note au comité d'investissement.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-601:optimisation_convexe,
+#     PORT-601:covariance_multi_actifs, PORT-501:levier_exposition, PORT-501:drawdown et HF-505:frais_gestion.
+# Python : outil de suivi du portefeuille fictif (positions, expositions, contributions au risque, limites, valeur
+#   liquidative après frais, attribution) ; journal des décisions ; rapport mensuel généré à partir des données figées.
+# Références (ce que couvre chaque source) :
+#   cfa-programme : thèmes Portfolio Management et Alternative Investments (vue d'ensemble ; non relu en détail) ;
+#   bkm-investments : parties du manuel sur la gestion active, l'évaluation de performance et les hedge funds, citées par
+#     auteurs et titre seulement ;
+#   mit-18-s096 : cours de mathématiques appliquées à la finance (optimisation de portefeuille, mesure du risque), dont
+#     seuls l'existence et l'intitulé ont été vérifiés.
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-601'
+titre = '''Construction d'un portefeuille fictif'''
+departement = 'HF'
+matiere = 'HF.fonds'
+niveau = 'avance'
+semestre = 6
+mois_debut = 71
+mois_fin = 71
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-601', 'PORT-501', 'HF-505']
+prerequis_critiques = ['PORT-601:optimisation_convexe', 'PORT-601:covariance_multi_actifs', 'PORT-501:levier_exposition', 'PORT-501:drawdown', 'HF-505:frais_gestion']
+objectifs = [
+  '''Rédiger le mandat d'un fonds fictif : objectif de rendement et de risque, univers investissable, limites d'exposition, de concentration, de liquidité et de perte, grille de frais.''',
+  '''Répartir le capital et le risque entre plusieurs poches de stratégies (long/short actions, macro, valeur relative, event-driven) par une optimisation sous contraintes et un budget de risque.''',
+  '''Définir et contrôler les limites de risque : expositions brute et nette, concentration, liquidité en jours, volatilité cible, scénarios de crise, perte maximale déclenchant une réduction.''',
+  '''Simuler l'exécution et les coûts, tenir un journal des décisions daté, calculer la valeur liquidative par part après frais.''',
+  '''Conduire une revue mensuelle : attribution de la performance par poche, comparaison au mandat, décisions et note au comité d'investissement.''',
+]
+theorie = [
+  '''Le mandat : objectif (rendement absolu ou relatif à un indice), volatilité cible, perte maximale tolérée, horizon et liquidité offerte aux investisseurs ; univers et instruments autorisés ; limites chiffrées ; grille de frais (HF-505) ; le mandat est écrit avant de choisir les positions.''',
+  '''Allocation du capital et du risque : optimisation sous contraintes avec covariance estimée (PORT-601), budget de risque et égalisation des contributions au risque, incertitude des estimations et préférence pour des allocations robustes ; poches reprises des livres de HF-501 à HF-504.''',
+  '''Limites de risque : exposition brute et nette, levier (PORT-501), concentration par titre, secteur et facteur, liquidité mesurée en jours de volume, volatilité ex ante, scénarios de crise, règles de réduction après une perte maximale ; hiérarchie entre limite d'alerte et limite impérative.''',
+  '''Exécution et suivi : coût de transaction et impact simplifiés, rééquilibrage au-delà d'une bande, journal daté (décision, raison, information disponible) ; valeur liquidative par part après frais de gestion et de performance (rappel de HF-506 et HF-505).''',
+  '''Revue et gouvernance : attribution de la performance par poche et par facteur, comparaison au mandat, comité d'investissement et comité des risques, documentation de chaque écart ; honnêteté sur ce qu'un portefeuille fictif ne mesure pas (exécution réelle, pression des investisseurs).''',
+]
+demonstrations = [
+  '''Contributions au risque : avec des poids $w$ et une covariance $\Sigma$, la volatilité est $\sigma_p = \sqrt{w^{\top} \Sigma w}$ ; la contribution de la poche $i$ vaut $RC_i = \frac{w_i (\Sigma w)_i}{\sigma_p}$ et $\sum_i RC_i = \sigma_p$.''',
+  '''Expositions : l'exposition brute vaut $\sum_i |w_i|$ et l'exposition nette $\sum_i w_i$ ; un livre à 130 % acheteur et 70 % vendeur a une exposition brute de 200 % et nette de 60 %.''',
+  '''Liquidité : une position de $Q$ titres liquidée en ne dépassant pas une part $q$ du volume quotidien moyen $V$ demande $\frac{Q}{q V}$ jours.''',
+]
+references = ['cfa-programme', 'bkm-investments', 'mit-18-s096']
+
+[projet]
+titre = '''Portefeuille fictif multi-stratégies géré sur deux mois avec mandat, limites, journal daté et revues mensuelles, intégré au dossier final de PRJ-10'''
+id = 'PRJ-10'
+
+[master]
+recoupe = 'partiel'
+note = '''Un master de finance traite l'allocation d'actifs et la mesure de performance. La rédaction d'un mandat, le contrôle de limites, le journal de décisions et la gouvernance d'un fonds multi-stratégies restent propres à ce module.'''
+
+[[competence]]
+id = 'HF-601:mandat_contraintes'
+titre = '''Rédiger le mandat d'un fonds avec des limites chiffrées et cohérentes'''
+critique = true
+
+[[competence]]
+id = 'HF-601:allocation_poches'
+titre = '''Répartir le capital et le risque entre poches par optimisation sous contraintes'''
+critique = true
+
+[[competence]]
+id = 'HF-601:limites_risque'
+titre = '''Contrôler les limites de risque et proposer un retour sous les limites'''
+critique = true
+
+[[competence]]
+id = 'HF-601:execution_suivi'
+titre = '''Simuler l'exécution, tenir un journal daté et calculer la valeur liquidative après frais'''
+critique = false
+
+[[competence]]
+id = 'HF-601:revue_portefeuille'
+titre = '''Conduire une revue mensuelle avec attribution de la performance et décisions'''
+critique = true
+
+[[chapitre]]
+id = 'HF-601.C1'
+titre = '''Le mandat du fonds'''
+duree_min = 90
+objectifs = [
+  '''Rédiger un mandat complet et vérifier la cohérence entre objectif, risque, liquidité et frais.''',
+  '''Traduire chaque clause du mandat en une règle vérifiable par le code.''',
+]
+competences = ['HF-601:mandat_contraintes']
+
+[[chapitre]]
+id = 'HF-601.C2'
+titre = '''Univers, poches et données'''
+duree_min = 90
+objectifs = [
+  '''Définir les poches et leurs instruments à partir des livres construits de HF-501 à HF-504.''',
+  '''Constituer les données figées du portefeuille avec leur source et leur date, et en lister les limites.''',
+]
+competences = ['HF-601:mandat_contraintes', 'HF-601:allocation_poches']
+
+[[chapitre]]
+id = 'HF-601.C3'
+titre = '''Allocation du capital et du risque'''
+duree_min = 150
+objectifs = [
+  '''Calculer une allocation par optimisation sous contraintes et une allocation à contributions au risque égales.''',
+  '''Mesurer la sensibilité de l'allocation aux erreurs d'estimation et choisir une allocation robuste.''',
+]
+competences = ['HF-601:allocation_poches']
+
+[[chapitre]]
+id = 'HF-601.C4'
+titre = '''Limites de risque et liquidité'''
+duree_min = 120
+objectifs = [
+  '''Programmer le contrôle de toutes les limites du mandat sur un relevé de positions.''',
+  '''Proposer un plan de retour sous les limites au moindre coût de transaction.''',
+]
+competences = ['HF-601:limites_risque']
+
+[[chapitre]]
+id = 'HF-601.C5'
+titre = '''Exécution, coûts, journal et valeur liquidative'''
+duree_min = 90
+objectifs = [
+  '''Simuler un rééquilibrage avec coûts et l'inscrire au journal daté.''',
+  '''Calculer la valeur liquidative par part après frais de gestion et de performance.''',
+]
+competences = ['HF-601:execution_suivi']
+
+[[chapitre]]
+id = 'HF-601.C6'
+titre = '''Revue mensuelle et comité d'investissement'''
+duree_min = 150
+objectifs = [
+  '''Produire l'attribution de la performance par poche et la comparer au mandat.''',
+  '''Rédiger la note au comité : faits, écarts, décisions et ce que le portefeuille fictif ne mesure pas.''',
+]
+competences = ['HF-601:revue_portefeuille']

@@ -1,0 +1,397 @@
+# Diagnostic initial du domaine 5 (PROJET partie VIII) : échantillonne les compétences de FIN-103
+# (questions 01 à 06) et de FIN-201 (questions 07 à 12), deux modules qui sont des fiches en
+# délivrance 1 : le renvoi de chaque question est le module. Tous les chiffres sont des exemples fictifs.
+
+# Le champ renvoi est réservé aux diagnostics de chapitre (SPEC §3.4) : le renvoi de chaque question
+# est noté en commentaire (# renvoi = ...). Ce sont les chapitres des compétences de la question, que
+# l'application déduit elle-même avec Curriculum.chapters_of_skill (SPEC §5.3).
+
+[diagnostic]
+id = 'DIAG-ANAFIN'
+titre = '''Diagnostic initial — Analyse financière'''
+domaine = 5
+duree_min = 25
+modules = ['FIN-103', 'FIN-201']
+
+[[question]]
+id = 'DIAG-ANAFIN.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['FIN-103:lecture_bilan']
+# renvoi = 'FIN-103.C2'
+enonce = '''En analyse financière, comment calcule-t-on la dette financière nette d'une entreprise à partir de son bilan ?'''
+solution = '''La dette financière nette mesure ce que l'entreprise doit à ceux qui lui ont prêté de l'argent, une fois déduit l'argent dont elle dispose déjà : on prend les dettes financières (emprunts bancaires, obligations émises) et on retranche la trésorerie et les équivalents de trésorerie.
+
+Les dettes d'exploitation, comme les dettes fournisseurs ou les dettes fiscales et sociales, n'y entrent pas : elles relèvent du besoin en fonds de roulement.'''
+
+[[question.choix]]
+texte = '''Dettes financières (emprunts bancaires et obligataires) moins trésorerie et équivalents de trésorerie.'''
+correct = true
+
+[[question.choix]]
+texte = '''Total du passif moins capitaux propres.'''
+erreur = 'notion:dettes_d_exploitation_incluses'
+retour = '''Les dettes fournisseurs et les dettes fiscales sont-elles des financements obtenus auprès de prêteurs ?'''
+
+[[question.choix]]
+texte = '''Dettes fournisseurs moins créances clients.'''
+erreur = 'vocabulaire:dette_nette_confondue_avec_bfr'
+retour = '''De quelle activité de l'entreprise les dettes fournisseurs et les créances clients viennent-elles ? Quelles dettes la dette financière nette mesure-t-elle ?'''
+
+[[question.choix]]
+texte = '''Dettes financières plus trésorerie et équivalents de trésorerie.'''
+erreur = 'signe:tresorerie_ajoutee'
+retour = '''La trésorerie disponible pourrait-elle servir à rembourser une partie de la dette ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-103:lecture_bilan']
+# renvoi = 'FIN-103.C2'
+enonce = '''Le bilan d'une entreprise (exemple fictif) indique, en millions d'euros : stocks 120 ; créances clients 200 ; dettes fournisseurs 150 ; trésorerie 60 ; emprunts bancaires 300. Calcule son besoin en fonds de roulement d'exploitation (BFR), en millions d'euros.'''
+reponse = '170'
+unite = 'M€'
+verif = { calcul = '120 + 200 - 150' }
+solution = '''Le BFR d'exploitation mesure l'argent immobilisé par le cycle d'exploitation : ce que l'entreprise avance (stocks, créances sur ses clients) moins ce que ses fournisseurs lui avancent (dettes fournisseurs).
+
+$\text{BFR} = 120 + 200 - 150 = 170$ millions d'euros.
+
+La trésorerie et les emprunts n'entrent pas dans ce calcul : ils relèvent du financement et servent au calcul de la dette financière nette.'''
+
+[[question.piege]]
+reponse = '470'
+erreur = 'signe:dettes_fournisseurs_ajoutees'
+retour = '''Quel effet les dettes fournisseurs ont-elles sur l'argent dont l'entreprise dispose ? Avec quel signe entrent-elles donc dans le BFR ?'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'methode:stocks_oublies'
+retour = '''Les stocks immobilisent-ils de l'argent dans le cycle d'exploitation ?'''
+
+[[question.piege]]
+reponse = '230'
+erreur = 'methode:tresorerie_incluse_dans_le_bfr'
+retour = '''La trésorerie fait-elle partie du cycle d'exploitation ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q03'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-103:lecture_resultat']
+# renvoi = 'FIN-103.C3'
+enonce = '''Le compte de résultat consolidé d'un groupe (exemple fictif) affiche un résultat opérationnel de 80 M€. Ce montant inclut une plus-value exceptionnelle de 15 M€ sur la vente d'une usine et une charge de restructuration non récurrente de 5 M€. Quel est son résultat opérationnel courant, qui exclut ces deux éléments non récurrents, en millions d'euros ?'''
+reponse = '70'
+unite = 'M€'
+verif = { calcul = '80 - 15 + 5' }
+solution = '''Pour obtenir le résultat courant, on annule l'effet de chaque élément non récurrent.
+
+La plus-value de 15 M€ a augmenté le résultat publié : on la retranche.
+
+La charge de restructuration de 5 M€ l'a diminué : on la rajoute.
+
+Résultat opérationnel courant : $80 - 15 + 5 = 70$ millions d'euros. C'est ce résultat, plus représentatif des années à venir, qu'on utilise pour comparer des entreprises ou faire des prévisions.'''
+
+[[question.piege]]
+reponse = '60'
+erreur = 'signe:charge_non_recurrente_soustraite'
+retour = '''Dans quel sens la charge de restructuration a-t-elle fait bouger le résultat publié ? Quelle opération l'annule donc ?'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'signe:retraitements_inverses'
+retour = '''Dans quel sens la plus-value a-t-elle fait bouger le résultat publié ? Quelle opération l'annule donc ?'''
+
+[[question.piege]]
+reponse = '65'
+erreur = 'methode:retraitement_incomplet'
+retour = '''As-tu annulé l'effet des deux éléments non récurrents ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q04'
+type = 'qcm'
+niveau = 1
+competences = ['FIN-103:flux_tresorerie']
+# renvoi = 'FIN-103.C4'
+enonce = '''Dans le tableau des flux de trésorerie, dans quelle catégorie classe-t-on le paiement d'une machine achetée comptant ?'''
+solution = '''Le tableau des flux classe chaque mouvement de trésorerie en trois catégories : exploitation (l'activité courante), investissement (achats et ventes d'actifs durables) et financement (emprunts, remboursements, augmentations de capital, dividendes).
+
+Une machine est un actif durable : son paiement est un flux d'investissement.
+
+Les dotations aux amortissements ne sont pas des sorties d'argent : elles répartissent le coût de la machine dans le compte de résultat sur sa durée d'utilisation.'''
+
+[[question.choix]]
+texte = '''Les flux d'investissement.'''
+correct = true
+
+[[question.choix]]
+texte = '''Les flux d'exploitation.'''
+erreur = 'notion:investissement_classe_en_exploitation'
+retour = '''Pendant combien de temps l'entreprise utilisera-t-elle la machine ? Quelle catégorie du tableau regroupe les achats de biens durables ?'''
+
+[[question.choix]]
+texte = '''Les flux de financement.'''
+erreur = 'notion:investissement_classe_en_financement'
+retour = '''Avec qui l'entreprise échange-t-elle de l'argent dans un flux de financement ? Le vendeur de la machine en fait-il partie ?'''
+
+[[question.choix]]
+texte = '''Aucune : l'achat n'apparaît qu'à travers les dotations aux amortissements.'''
+erreur = 'notion:amortissement_confondu_avec_decaissement'
+retour = '''Le jour du paiement, de l'argent sort-il de la banque ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q05'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-103:flux_tresorerie']
+# renvoi = 'FIN-103.C4'
+enonce = '''Une entreprise (exemple fictif) publie pour l'année, en millions d'euros : résultat net 40 ; dotations aux amortissements 15 ; augmentation du BFR 10 ; investissements (achats d'immobilisations) 25. Calcule son flux de trésorerie disponible, défini ici comme le flux de trésorerie d'exploitation moins les investissements, en millions d'euros.'''
+reponse = '20'
+unite = 'M€'
+verif = { calcul = '40 + 15 - 10 - 25' }
+solution = '''On reconstitue d'abord le flux de trésorerie d'exploitation par la méthode indirecte, en partant du résultat net.
+
+On rajoute les dotations aux amortissements, charges qui ne font sortir aucun argent : $40 + 15 = 55$.
+
+On retranche l'augmentation du BFR, argent immobilisé dans les stocks et les créances : $55 - 10 = 45$. C'est le flux de trésorerie d'exploitation.
+
+On retranche enfin les investissements : $45 - 25 = 20$ millions d'euros.'''
+
+[[question.piege]]
+reponse = '-10'
+erreur = 'signe:amortissements_soustraits'
+retour = '''Une dotation aux amortissements fait-elle sortir de l'argent de la banque ?'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'signe:variation_du_bfr_inversee'
+retour = '''Quel effet une hausse du BFR a-t-elle sur la trésorerie de l'entreprise ? Avec quel signe l'as-tu comptée ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:amortissements_non_reintegres'
+retour = '''Les dotations aux amortissements, déduites pour calculer le résultat net, sont-elles des sorties d'argent ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q06'
+type = 'nombre'
+niveau = 4
+competences = ['FIN-103:liens_etats', 'FIN-103:flux_tresorerie']
+# renvoi = 'FIN-103.C5, FIN-103.C4'
+enonce = '''Une entreprise (exemple fictif) a une trésorerie de 50 M€ au 1er janvier. Pendant l'année, en millions d'euros : résultat net 30 ; dotations aux amortissements 10 ; augmentation du BFR 5 ; investissements 40 ; nouvel emprunt reçu 20 ; dividendes versés 12. Il n'y a aucune autre opération. Quelle trésorerie doit figurer au bilan du 31 décembre, en millions d'euros ?'''
+reponse = '53'
+unite = 'M€'
+verif = { calcul = '50 + (30 + 10 - 5) - 40 + (20 - 12)' }
+solution = '''Le tableau des flux relie les deux bilans : la variation de trésorerie qu'il calcule fait passer de la trésorerie du bilan d'ouverture à celle du bilan de clôture.
+
+Flux d'exploitation : $30 + 10 - 5 = 35$.
+
+Flux d'investissement : $-40$.
+
+Flux de financement : $20 - 12 = 8$.
+
+Variation de trésorerie : $35 - 40 + 8 = 3$. Trésorerie au 31 décembre : $50 + 3 = 53$ millions d'euros.
+
+Le résultat net relie aussi le compte de résultat au bilan : il augmente les capitaux propres, qui diminuent ensuite des dividendes versés.'''
+
+[[question.piege]]
+reponse = '43'
+erreur = 'methode:amortissements_non_reintegres'
+retour = '''Les dotations aux amortissements, déduites pour calculer le résultat net, sont-elles des sorties d'argent ?'''
+
+[[question.piege]]
+reponse = '65'
+erreur = 'methode:dividendes_oublies'
+retour = '''Les dividendes versés aux actionnaires font-ils sortir de l'argent de l'entreprise ?'''
+
+[[question.piege]]
+reponse = '63'
+erreur = 'signe:variation_du_bfr_inversee'
+retour = '''Quel effet une hausse du BFR a-t-elle sur la trésorerie de l'entreprise ? Avec quel signe l'as-tu comptée ?'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'enonce:variation_au_lieu_du_solde'
+retour = '''Ton nombre est la variation de la trésorerie pendant l'année. Relis la question : quelle grandeur demande-t-elle ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q07'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-201:actualisation']
+# renvoi = 'FIN-201.C1'
+enonce = '''Avec un taux d'actualisation de 10 % par an, quelle est la valeur actuelle de 1 100 € reçus dans un an (exemple fictif) ? Donne un montant en euros.'''
+reponse = '1000'
+unite = 'euros'
+verif = { calcul = '1100/(1 + 10/100)' }
+solution = '''Actualiser, c'est faire le chemin inverse de la capitalisation : un montant $C_0$ placé à $10\,\%$ devient $C_0 \times 1{,}1$ dans un an.
+
+On cherche donc $C_0$ tel que $C_0 \times 1{,}1 = 1\,100$, soit $C_0 = \dfrac{1\,100}{1{,}1} = 1\,000$ euros.
+
+Retrancher $10\,\%$ de 1 100 € donnerait 990 €, ce qui est faux : $990 \times 1{,}1 = 1\,089$, et non $1\,100$.'''
+
+[[question.piege]]
+reponse = '990'
+erreur = 'methode:taux_retranche_au_lieu_de_diviser'
+retour = '''Quel montant faut-il placer aujourd'hui à 10 % pour obtenir 1 100 € dans un an ?'''
+
+[[question.piege]]
+reponse = '1210'
+erreur = 'methode:capitalisation_au_lieu_d_actualisation'
+retour = '''Dans quel sens ton calcul a-t-il déplacé les 1 100 € dans le temps ? Quelle opération ramène un montant futur à aujourd'hui ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q08'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+# renvoi = 'FIN-201.C1'
+enonce = '''Un projet (exemple fictif) rapporte 100 € dans un an et 100 € dans deux ans. Avec un taux d'actualisation de 5 % par an, quelle est la valeur actuelle de ces deux flux, en euros, arrondie au centime ? Calculatrice autorisée.'''
+reponse = '185.94'
+tolerance = '0.005'
+unite = 'euros'
+verif = { calcul = '100/1.05 + 100/1.05^2' }
+solution = '''Chaque flux est actualisé selon sa date : un flux $F$ reçu dans $n$ ans vaut aujourd'hui $\dfrac{F}{(1 + r)^n}$, où $r$ est le taux d'actualisation annuel.
+
+Flux à un an : $\dfrac{100}{1{,}05} \approx 95{,}238$.
+
+Flux à deux ans : $\dfrac{100}{1{,}05^2} = \dfrac{100}{1{,}1025} \approx 90{,}703$.
+
+Somme : $95{,}238 + 90{,}703 \approx 185{,}94$ euros.'''
+
+[[question.piege]]
+reponse = '190.48'
+erreur = 'methode:actualisation_en_une_seule_fois'
+retour = '''Le flux de la deuxième année est-il reçu à la même date que celui de la première ?'''
+
+[[question.piege]]
+reponse = '186.15'
+erreur = 'methode:actualisation_a_interets_simples'
+retour = '''Par quel facteur as-tu divisé le flux de la deuxième année ? Sur deux ans, comment le taux de 5 % se compose-t-il ?'''
+
+[[question.piege]]
+reponse = '200'
+erreur = 'notion:actualisation_oubliee'
+retour = '''100 € reçus dans deux ans valent-ils autant que 100 € reçus aujourd'hui ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q09'
+type = 'nombre'
+niveau = 4
+competences = ['FIN-201:dcf', 'FIN-201:actualisation']
+# renvoi = 'FIN-201.C4, FIN-201.C1'
+enonce = '''On valorise une entreprise (exemple fictif) en actualisant ses flux de trésorerie disponibles. Le flux attendu dans un an est de 10 M€ ; ensuite il croît de 2 % par an, sans fin. Le taux d'actualisation (coût moyen pondéré du capital) est de 8 %. La dette financière nette vaut 40 M€ et le capital compte 5 millions d'actions. Quelle est la valeur d'une action, en euros, arrondie au centime ? Calculatrice autorisée.'''
+reponse = '25.33'
+tolerance = '0.005'
+unite = 'euros'
+verif = { calcul = '(10/(0.08 - 0.02) - 40)/5' }
+solution = '''Des flux qui croissent au taux constant $g$ pour toujours, actualisés au taux $r > g$, valent aujourd'hui $V = \dfrac{F_1}{r - g}$, où $F_1$ est le flux reçu dans un an. Cette formule vient de la somme d'une suite géométrique de raison $\dfrac{1 + g}{1 + r} < 1$.
+
+Valeur de l'entreprise : $V = \dfrac{10}{0{,}08 - 0{,}02} = \dfrac{10}{0{,}06} \approx 166{,}67$ M€.
+
+Cette valeur revient à tous les financeurs, prêteurs compris. On retranche la dette financière nette pour obtenir la valeur des capitaux propres : $166{,}67 - 40 = 126{,}67$ M€.
+
+Par action : $\dfrac{126{,}67}{5} \approx 25{,}33$ euros.'''
+
+[[question.piege]]
+reponse = '41.33'
+erreur = 'signe:dette_ajoutee'
+retour = '''À qui revient la valeur d'entreprise ? Qu'as-tu fait de la dette pour passer à la part des actionnaires, et pourquoi ?'''
+
+[[question.piege]]
+reponse = '33.33'
+erreur = 'methode:dette_nette_oubliee'
+retour = '''À qui revient la valeur obtenue en actualisant les flux de trésorerie disponibles ? Que reste-t-il aux actionnaires une fois les autres apporteurs de capitaux servis ?'''
+
+[[question.piege]]
+reponse = '17'
+erreur = 'methode:croissance_ignoree'
+retour = '''As-tu tenu compte de la croissance de 2 % par an des flux ?'''
+
+[[question.piege]]
+reponse = '26'
+erreur = 'methode:flux_de_l_an_1_recapitalise'
+retour = '''À quelle date l'énoncé place-t-il le flux de 10 M€ ? Quel flux, et de quelle date, la formule de croissance perpétuelle met-elle au numérateur ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q10'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:multiples']
+# renvoi = 'FIN-201.C5'
+enonce = '''Des entreprises comparables (exemple fictif) se négocient en moyenne à 15 fois leur bénéfice par action : leur PER moyen vaut 15. L'entreprise que tu étudies a un bénéfice par action de 2,40 €. Quel prix par action ce multiple suggère-t-il, en euros ?'''
+reponse = '36'
+unite = 'euros'
+verif = { calcul = '15*2.4' }
+solution = '''Le PER (price earnings ratio) est le rapport $\dfrac{\text{prix de l'action}}{\text{bénéfice par action}}$.
+
+Si l'entreprise se négociait au même PER que ses comparables, son prix serait $15 \times 2{,}40 = 36$ euros.
+
+Cette valeur n'a de sens que si les comparables le sont vraiment : même secteur, croissance et risque proches.'''
+
+[[question.piege]]
+reponse = '6.25'
+erreur = 'methode:multiple_divise'
+retour = '''Relis la définition du PER dans l'énoncé : quel nombre vaut 15 fois l'autre ? Quelle opération en découle ?'''
+
+[[question.piege]]
+reponse = '17.4'
+erreur = 'methode:multiple_additionne'
+retour = '''Quelle opération relie le prix, le bénéfice par action et le PER ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q11'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:multiples']
+# renvoi = 'FIN-201.C5'
+enonce = '''Les comparables d'une entreprise (exemple fictif) se négocient à 8 fois leur EBITDA : c'est leur multiple valeur d'entreprise sur EBITDA. L'entreprise a un EBITDA de 50 M€, une dette financière nette de 120 M€ et 10 millions d'actions. Quelle valeur par action ce multiple suggère-t-il, en euros ?'''
+reponse = '28'
+unite = 'euros'
+verif = { calcul = '(8*50 - 120)/10' }
+solution = '''Le multiple valeur d'entreprise sur EBITDA donne une valeur d'entreprise (VE), c'est-à-dire la valeur qui revient à tous les financeurs, prêteurs compris : $\text{VE} = 8 \times 50 = 400$ M€.
+
+La valeur des capitaux propres est la VE moins la dette financière nette : $400 - 120 = 280$ M€.
+
+Par action : $\dfrac{280}{10} = 28$ euros.'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'methode:valeur_d_entreprise_confondue_avec_capitaux_propres'
+retour = '''Quelle valeur le multiple VE sur EBITDA donne-t-il ? Que faut-il en retirer pour obtenir la valeur des actions ?'''
+
+[[question.piege]]
+reponse = '52'
+erreur = 'signe:dette_ajoutee'
+retour = '''À qui revient la valeur d'entreprise ? Qu'as-tu fait de la dette nette pour passer à la valeur des actions, et pourquoi ?'''
+
+[[question]]
+id = 'DIAG-ANAFIN.Q12'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+# renvoi = 'FIN-201.C3'
+enonce = '''Une entreprise (exemple fictif) est financée par 600 M€ de capitaux propres et 400 M€ de dette, en valeur de marché. Le coût des fonds propres est de 10 %, le coût de la dette avant impôt de 5 %, et le taux de l'impôt sur les sociétés de 25 %. Calcule son coût moyen pondéré du capital (CMPC), en %.'''
+reponse = '7.5'
+tolerance = '0.005'
+unite = '%'
+verif = { calcul = '(600*10 + 400*5*(1 - 0.25))/(600 + 400)' }
+solution = '''Le CMPC est la moyenne des coûts des sources de financement, pondérée par leurs poids en valeur de marché. Le coût de la dette est pris après impôt, car les intérêts sont déductibles du résultat imposable :
+
+$\text{CMPC} = \dfrac{E}{E + D}\,r_E + \dfrac{D}{E + D}\,r_D\,(1 - \tau)$,
+
+où $E$ désigne les capitaux propres, $D$ la dette, $r_E$ le coût des fonds propres, $r_D$ le coût de la dette avant impôt et $\tau$ le taux d'impôt.
+
+Poids : $\dfrac{600}{1\,000} = 0{,}6$ et $\dfrac{400}{1\,000} = 0{,}4$.
+
+$\text{CMPC} = 0{,}6 \times 10\,\% + 0{,}4 \times 5\,\% \times 0{,}75 = 6\,\% + 1{,}5\,\% = 7{,}5\,\%$.'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'methode:economie_d_impot_oubliee'
+retour = '''Les intérêts de la dette sont-ils déductibles du résultat imposable ?'''
+
+[[question.piege]]
+reponse = '6.88'
+erreur = 'methode:poids_egaux'
+retour = '''La dette et les capitaux propres pèsent-ils le même poids dans le financement de l'entreprise ?'''

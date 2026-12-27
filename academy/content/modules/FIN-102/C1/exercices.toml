@@ -1,0 +1,507 @@
+# FIN-102 C1 : exercices « Le bilan ». Entreprises fictives, montants plausibles, valeurs recalculées avec Python.
+
+[[question]]
+id = 'FIN-102.C1.E01'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-102:bilan']
+enonce = '''Un atelier de réparation (exemple fictif) numérote huit éléments :
+
+1. l'argent de son compte ;
+2. un emprunt pour ses machines ;
+3. les outils et l'établi ;
+4. le loyer du mois prochain, pas encore dû ;
+5. une facture de pièces reçue, à payer ;
+6. des vélos d'occasion à revendre ;
+7. l'argent versé par la propriétaire au départ ;
+8. une réparation faite, que le client n'a pas encore payée.'''
+indices = [
+  '''Pour l'actif : qu'est-ce qui est à l'atelier, ou qu'on lui doit ?''',
+  '''Pour les dettes : qui peut réclamer de l'argent aujourd'hui, ou à une date déjà fixée ?''',
+]
+solution = '''Actif : le compte, les outils, les vélos à revendre et la créance sur le client, soit 1, 3, 6 et 8. Dettes : l'emprunt et la facture de pièces, soit 2 et 5. L'argent de la propriétaire est dans les capitaux propres. Le loyer du mois prochain n'est encore nulle part : le mois n'a pas commencé.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+forme = 'numeros'
+enonce = '''Quels éléments sont à l'actif ?'''
+reponse = '{1 ; 3 ; 6 ; 8}'
+verif = { equation = '(x-1)*(x-3)*(x-6)*(x-8)=0' }
+solution = '''1, 3, 6 et 8 : tout ce qui est à l'atelier, promesse du client comprise.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 6}'
+erreur = 'notion:creance_oubliee'
+retour = '''Le client doit encore payer sa réparation. À qui appartient cette promesse ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 6 ; 7 ; 8}'
+erreur = 'notion:capital_pris_pour_de_l_argent'
+retour = '''L'argent versé au départ est déjà sur le compte ou dans les outils. Que dit cette ligne : où il est, ou d'où il vient ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'ensemble'
+forme = 'numeros'
+enonce = '''Quels éléments sont des dettes ?'''
+reponse = '{2 ; 5}'
+verif = { equation = '(x-2)*(x-5)=0' }
+solution = '''2 et 5 : la banque et le fournisseur.'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 4 ; 5}'
+erreur = 'temps:dette_pas_encore_nee'
+retour = '''Le mois prochain n'a pas commencé. Le propriétaire du local peut-il déjà réclamer ce loyer ?'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 5 ; 8}'
+erreur = 'notion:creance_prise_pour_une_dette'
+retour = '''Pour cette réparation, qui doit de l'argent à qui ?'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 5 ; 7}'
+erreur = 'notion:capitaux_propres_pris_pour_une_dette'
+retour = '''La propriétaire a-t-elle fixé une date pour être remboursée ?'''
+
+[[question.partie.piege]]
+reponse = '{2}'
+erreur = 'notion:dette_oubliee'
+retour = '''La banque n'est pas la seule à attendre un paiement. Qui d'autre ?'''
+
+[[question]]
+id = 'FIN-102.C1.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-102:bilan']
+enonce = '''Fais ton propre bilan. Sur ton compte : $<<a>>$ €. Ton ordinateur, au prix où tu le revendrais : $<<b>>$ €. Tu dois $<<c>>$ € à un ami. Que valent tes capitaux propres, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<a>>+<<b>>-<<c>>' }
+indices = [
+  '''Additionne d'abord ce que tu possèdes.''',
+  '''Si tu vendais tout et rendais ce que tu dois, que te resterait-il ?''',
+]
+solution = '''Tu possèdes $<<a>> + <<b>> = <<t>>$ €. Tu dois $<<c>>$ €. Il te reste $<<r>>$ € : ce sont tes capitaux propres.'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'notion:dettes_oubliees'
+retour = '''C'est tout ce que tu possèdes. Une partie revient-elle à quelqu'un d'autre ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:dettes_ajoutees'
+retour = '''Une dette te rend-elle plus riche ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:banque_seule'
+retour = '''Tu n'as compté que ton compte. Que possèdes-tu d'autre ?'''
+
+[[question.jeu]]
+valeurs = { a = '1200', b = '400', c = '350', t = '1600', r = '1250', w1 = '1950', w2 = '850' }
+
+[[question.jeu]]
+valeurs = { a = '850', b = '700', c = '240', t = '1550', r = '1310', w1 = '1790', w2 = '610' }
+
+[[question.jeu]]
+valeurs = { a = '2100', b = '300', c = '960', t = '2400', r = '1440', w1 = '3360', w2 = '1140' }
+
+[[question]]
+id = 'FIN-102.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-102:bilan']
+enonce = '''Le bilan d'un commerce (exemple fictif) totalise $<<t>>$ k€. À droite, on lit : capitaux propres, $<<a>>$ ; dettes fournisseurs, $<<b>>$ ; dettes fiscales et sociales, $<<c>>$. L'emprunt est illisible. Que vaut-il, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<t>>-<<a>>-<<b>>-<<c>>' }
+indices = [
+  '''Quel est le total de la colonne de droite ?''',
+  '''Additionne les trois lignes lisibles, puis compare à ce total.''',
+]
+solution = '''Lignes lisibles : $<<a>> + <<b>> + <<c>> = <<s>>$. Emprunt : $<<t>> - <<s>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:capitaux_propres_oublies'
+retour = '''Tu n'as retiré que des dettes. Les capitaux propres sont-ils à droite, eux aussi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:dette_oubliee'
+retour = '''Il reste une ligne de droite que tu n'as pas retirée. Laquelle ?'''
+
+[[question.jeu]]
+valeurs = { t = '148', a = '62', b = '27', c = '18', s = '107', r = '41', w1 = '103', w2 = '59' }
+
+[[question.jeu]]
+valeurs = { t = '236', a = '96', b = '45', c = '21', s = '162', r = '74', w1 = '170', w2 = '95' }
+
+[[question.jeu]]
+valeurs = { t = '412', a = '150', b = '80', c = '44', s = '274', r = '138', w1 = '288', w2 = '182' }
+
+[[question]]
+id = 'FIN-102.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-102:bilan']
+enonce = '''Le bilan d'un traiteur (exemple fictif) totalise $<<t>>$ k€. Dans la semaine, il emprunte $<<a>>$ k€, paie comptant un four de $<<b>>$ k€, reçoit $<<c>>$ k€ de marchandises à payer dans un mois et rembourse $<<d>>$ k€ à sa banque. Quel est le nouveau total, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<t>>+<<a>>+<<c>>-<<d>>' }
+indices = [
+  '''Laquelle de ces opérations échange deux postes du même côté ?''',
+  '''Pour les trois autres, dis si les deux colonnes montent ou baissent.''',
+]
+solution = '''Le four remplace de l'argent : rien ne change. Le reste donne $<<t>> + <<a>> + <<c>> - <<d>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:paiement_oublie'
+retour = '''Tu as ajouté le four. Avec quoi a-t-il été payé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:achat_vu_comme_une_perte'
+retour = '''Tu as retiré le prix du four. L'argent a-t-il disparu ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:achat_a_credit_oublie'
+retour = '''Une livraison est arrivée sans paiement. Quels postes montent ?'''
+
+[[question.piege]]
+reponse = '<<w4>>'
+erreur = 'signe:remboursement_ajoute'
+retour = '''Rembourser fait-il monter ou baisser les deux colonnes ?'''
+
+[[question.jeu]]
+valeurs = { t = '300', a = '50', b = '20', c = '8', d = '15', r = '343', w1 = '363', w2 = '323', w3 = '335', w4 = '373' }
+
+[[question.jeu]]
+valeurs = { t = '172', a = '40', b = '26', c = '11', d = '9', r = '214', w1 = '240', w2 = '188', w3 = '203', w4 = '232' }
+
+[[question.jeu]]
+valeurs = { t = '425', a = '75', b = '48', c = '19', d = '32', r = '487', w1 = '535', w2 = '439', w3 = '468', w4 = '551' }
+
+[[question]]
+id = 'FIN-102.C1.E05'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-102:bilan']
+enonce = '''Un entrepôt logistique (exemple fictif) achète cinq chariots élévateurs pour $180$ k€ : $40$ % payés comptant, le reste emprunté. Avant l'achat, son bilan totalisait $1\,850$ k€, dont $1\,120$ k€ de dettes.'''
+indices = [
+  '''Quelle partie de l'achat est un simple échange à gauche ?''',
+  '''Seule la partie empruntée fait monter les deux colonnes.''',
+]
+solution = '''Part empruntée : $0{,}6 \times 180 = 108$ k€. Total : $1\,850 + 108 = 1\,958$ k€. Dettes : $1\,120 + 108 = 1\,228$ k€. Les capitaux propres valent toujours $730$ k€ : acheter n'enrichit pas et n'appauvrit pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le nouveau total du bilan, en k€ ?'''
+reponse = '1958'
+unite = 'k€'
+verif = { calcul = '1850+0.6*180' }
+solution = '''Seuls les $108$ k€ empruntés s'ajoutent : $1\,958$ k€.'''
+
+[[question.partie.piege]]
+reponse = '2030'
+erreur = 'methode:paiement_comptant_oublie'
+retour = '''Tu as ajouté tout le prix. La part payée comptant n'était-elle pas déjà au bilan ?'''
+
+[[question.partie.piege]]
+reponse = '1922'
+erreur = 'enonce:mauvaise_part'
+retour = '''Tu as ajouté la part payée comptant. Laquelle des deux parts est de l'argent nouveau ?'''
+
+[[question.partie.piege]]
+reponse = '1778'
+erreur = 'notion:achat_vu_comme_une_perte'
+retour = '''Tu as retiré ce qui a été payé. L'argent a-t-il disparu, ou est-il devenu un chariot ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le nouveau total des dettes, en k€ ?'''
+reponse = '1228'
+unite = 'k€'
+verif = { calcul = '1120+0.6*180' }
+solution = '''$1\,120 + 108 = 1\,228$ k€.'''
+
+[[question.partie.piege]]
+reponse = '1300'
+erreur = 'enonce:mauvaise_part'
+retour = '''Tu as ajouté tout le prix. Quelle part a été empruntée ?'''
+
+[[question.partie.piege]]
+reponse = '1192'
+erreur = 'enonce:mauvaise_part'
+retour = '''Tu as ajouté la part payée comptant. Est-elle devenue une dette ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que valent les capitaux propres après l'achat, en k€ ?'''
+reponse = '730'
+unite = 'k€'
+verif = { calcul = '1850-1120' }
+solution = '''$1\,958 - 1\,228 = 730$ k€, comme avant.'''
+
+[[question.partie.piege]]
+reponse = '838'
+erreur = 'notion:emprunt_pris_pour_un_gain'
+retour = '''L'argent emprunté appartient-il aux propriétaires ?'''
+
+[[question.partie.piege]]
+reponse = '658'
+erreur = 'notion:achat_vu_comme_une_perte'
+retour = '''L'argent payé comptant a-t-il été perdu ?'''
+
+[[question]]
+id = 'FIN-102.C1.E06'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-102:bilan']
+enonce = '''Une société (exemple fictif) commence l'année avec $<<a>>$ k€ de capitaux propres. Elle perd $<<b>>$ k€, ses associés apportent $<<c>>$ k€ et elle décide puis verse, dans l'année, $<<d>>$ k€ de dividendes. Que valent ses capitaux propres à la fin de l'année, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<a>>-<<b>>+<<c>>-<<d>>' }
+indices = [
+  '''Trois mouvements : lesquels font monter les capitaux propres ?''',
+  '''Un apport fait monter ; une perte et un dividende font baisser.''',
+]
+solution = '''$<<a>> - <<b>> + <<c>> - <<d>> = <<r>>$ k€. L'argent des associés masque la perte : regarde toujours les deux séparément.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:perte_ajoutee'
+retour = '''Une perte enrichit-elle les propriétaires ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:apport_oublie'
+retour = '''Tu as oublié l'argent versé par les associés. Dans quel sens agit-il ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:dividende_oublie'
+retour = '''Une somme est sortie vers les associés. L'as-tu retirée ?'''
+
+[[question.jeu]]
+valeurs = { a = '420', b = '35', c = '80', d = '15', r = '450', w1 = '520', w2 = '370', w3 = '465' }
+
+[[question.jeu]]
+valeurs = { a = '260', b = '48', c = '100', d = '12', r = '300', w1 = '396', w2 = '200', w3 = '312' }
+
+[[question.jeu]]
+valeurs = { a = '905', b = '120', c = '250', d = '40', r = '995', w1 = '1235', w2 = '745', w3 = '1035' }
+
+[[question]]
+id = 'FIN-102.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-102:bilan']
+enonce = '''Tu travailles pour un fournisseur. Un magasin (exemple fictif) te demande $30\,000$ € de marchandises, payables dans deux mois. Son bilan, en k€ : agencement, $110$ ; stock, $70$ ; banque, $5$. Il doit $160$ à sa banque et $48$ à d'autres fournisseurs.'''
+indices = [
+  '''Que reste-t-il aux propriétaires si l'on paie toutes les dettes ?''',
+  '''Qui passe avant toi si le magasin ferme demain ?''',
+]
+solution = '''Actif : $185$. Dettes : $208$. Capitaux propres : $-23$ k€. Le matelas a disparu : si le magasin ferme, les créanciers perdent de l'argent, et tu serais l'un d'eux. Se faire payer à la livraison permet de vendre sans prendre ce risque.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que valent ses capitaux propres, en k€ ? Écris un nombre négatif si besoin.'''
+reponse = '-23'
+unite = 'k€'
+verif = { calcul = '110+70+5-160-48' }
+solution = '''$185 - 208 = -23$ k€.'''
+
+[[question.partie.piege]]
+reponse = '23'
+erreur = 'signe:signe_oublie'
+retour = '''Le magasin possède-t-il plus, ou moins, que ce qu'il doit ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'notion:dette_oubliee'
+retour = '''Tu n'as retiré que l'emprunt. Qui d'autre attend d'être payé ?'''
+
+[[question.partie.piege]]
+reponse = '-28'
+erreur = 'notion:banque_oubliee'
+retour = '''L'argent du compte est-il à lui ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que proposes-tu ?'''
+solution = '''Tu vends quand même, sans devenir son prêteur.'''
+
+[[question.partie.choix]]
+texte = '''Livrer, mais être payé à la livraison'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Livrer à crédit : il a $110$ k€ d'agencement en garantie.'''
+erreur = 'notion:actif_sans_dettes'
+retour = '''À qui reviendrait l'argent de cet agencement si le magasin fermait ?'''
+
+[[question.partie.choix]]
+texte = '''Livrer à crédit : il a encore de l'argent en banque.'''
+erreur = 'methode:tresorerie_seule_regardee'
+retour = '''Combien a-t-il sur son compte, et combien lui demandes-tu ?'''
+
+[[question]]
+id = 'FIN-102.C1.E08'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-102:bilan']
+enonce = '''Deux dossiers sur ton bureau (exemple fictif). La règle : un prêt ne dépasse jamais $70$ % du prix de l'achat. Société A : achat de $250$ k€, emprunts passés de $210$ à $350$ k€, $60$ k€ remboursés dans l'année. Société B : achat de $400$ k€, emprunts passés de $700$ à $880$ k€, $40$ k€ remboursés. Dans chaque dossier, tout l'argent emprunté est allé à l'achat.'''
+indices = [
+  '''Pour chaque société, retrouve d'abord l'emprunt neuf.''',
+  '''La variation seule sous-estime toujours l'emprunt quand il y a eu des remboursements.''',
+  '''Société A : $350 - 210 + 60$.''',
+]
+solution = '''Société A : $350 - 210 + 60 = 200$ k€, soit $\dfrac{200}{250} = 80$ %. Société B : $880 - 700 + 40 = 220$ k€, soit $\dfrac{220}{400} = 55$ %. À lire la seule variation, A semblait à $56$ % et passait inaperçue. **À voix haute** : « La hausse des emprunts cache les remboursements. Une fois ceux-ci remis, A a emprunté quatre-vingts pour cent du prix : c'est elle qu'il faut signaler. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de son achat la société A a-t-elle empruntée, en % ?'''
+reponse = '80'
+unite = '%'
+verif = { calcul = '(350-210+60)/250*100' }
+solution = '''$\dfrac{140 + 60}{250} = 80$ %.'''
+
+[[question.partie.piege]]
+reponse = '56'
+erreur = 'methode:remboursement_oublie'
+retour = '''Tu as rapporté la variation au prix. Que cache cette variation ?'''
+
+[[question.partie.piege]]
+reponse = '32'
+erreur = 'signe:remboursement_soustrait'
+retour = '''Sans les remboursements, le poste aurait-il fini plus haut ou plus bas ?'''
+
+[[question.partie.piege]]
+reponse = '140'
+erreur = 'enonce:stock_et_variation'
+retour = '''Tu as pris toute la dette de fin d'année. Combien a été emprunté **cette année** ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la société B, en % ?'''
+reponse = '55'
+unite = '%'
+verif = { calcul = '(880-700+40)/400*100' }
+solution = '''$\dfrac{180 + 40}{400} = 55$ %.'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'methode:remboursement_oublie'
+retour = '''Tu as rapporté la variation au prix. Que cache cette variation ?'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'signe:remboursement_soustrait'
+retour = '''Sans les remboursements, le poste aurait-il fini plus haut ou plus bas ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel dossier signales-tu ?'''
+solution = '''Seule la société A dépasse la limite.'''
+
+[[question.partie.choix]]
+texte = '''Celui de la société A seulement'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Celui de la société B seulement'''
+erreur = 'methode:montant_au_lieu_de_part'
+retour = '''B a emprunté plus d'euros. La règle porte-t-elle sur un montant, ou sur une part du prix ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'methode:limite_mal_appliquee'
+retour = '''Compare chaque part à la limite. Les deux la dépassent-elles ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'methode:remboursement_oublie'
+retour = '''As-tu comparé à la limite l'emprunt neuf, ou la simple variation ?'''
+
+[[question]]
+id = 'FIN-102.C1.E09'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-102:bilan']
+enonce = '''Une entreprise (exemple fictif, en k€) te donne deux bilans et presque aucune explication. Capitaux propres : de $980$ à $1\,045$, avec un bénéfice de $140$ et aucun apport. Emprunts : de $600$ à $690$, avec $110$ remboursés. Immobilisations : de $1\,120$ à $1\,260$, après une dotation (l'usure de l'année) de $95$ et sans vente de matériel. Retrouve les trois mouvements cachés.'''
+indices = [
+  '''Pour chaque poste, écris : arrivée = départ + ce qui le fait monter − ce qui le fait baisser.''',
+  '''Le mouvement que tu cherches est le seul terme inconnu de chaque ligne.''',
+  '''Capitaux propres : $1\,045 = 980 + 140 - \text{dividendes}$.''',
+]
+solution = '''Dividendes : $980 + 140 - 1\,045 = 75$. Emprunt neuf : $690 - 600 + 110 = 200$. Investissement : $1\,260 - 1\,120 + 95 = 235$. **À voix haute** : « L'entreprise a investi deux cent trente-cinq, dont deux cents empruntés, et elle a versé soixante-quinze à ses actionnaires. Rien de tout cela n'est écrit sur les bilans : il faut le reconstruire. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de dividendes ont été versés, en k€ ?'''
+reponse = '75'
+unite = 'k€'
+verif = { calcul = '980+140-1045' }
+solution = '''$980 + 140 - 1\,045 = 75$ k€.'''
+
+[[question.partie.piege]]
+reponse = '65'
+erreur = 'methode:benefice_oublie'
+retour = '''C'est la hausse des capitaux propres. Où est passé le reste du bénéfice ?'''
+
+[[question.partie.piege]]
+reponse = '205'
+erreur = 'signe:deux_signes_inverses'
+retour = '''Le bénéfice fait monter les capitaux propres. Jusqu'où seraient-ils allés sans dividende ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien a été emprunté de neuf, en k€ ?'''
+reponse = '200'
+unite = 'k€'
+verif = { calcul = '690-600+110' }
+solution = '''$690 - 600 + 110 = 200$ k€.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'methode:remboursement_oublie'
+retour = '''C'est la variation du poste. Que cache-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '-20'
+erreur = 'signe:remboursement_soustrait'
+retour = '''Les remboursements font-ils monter ou baisser le poste ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien a été investi, en k€ ?'''
+reponse = '235'
+unite = 'k€'
+verif = { calcul = '1260-1120+95' }
+solution = '''$1\,260 - 1\,120 + 95 = 235$ k€.'''
+
+[[question.partie.piege]]
+reponse = '140'
+erreur = 'notion:dotation_oubliee'
+retour = '''C'est la hausse visible. Qu'est-ce qui a tiré ce poste vers le bas ?'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'signe:dotation_soustraite'
+retour = '''Sans l'usure, le poste aurait-il fini plus haut ou plus bas ?'''

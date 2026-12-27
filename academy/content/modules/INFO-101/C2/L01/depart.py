@@ -1,0 +1,13 @@
+# Lab INFO-101.C2.L01 : complète les quatre lignes marquées "...".
+# Exemple fictif : prix en euros, frais ignorés.
+nb_actions = 30
+prix_achat = 48.50
+prix_vente = 52.38
+
+plus_value = ...
+rendement = ...
+message = ...
+message_gain = ...
+
+print(message)
+print(message_gain)

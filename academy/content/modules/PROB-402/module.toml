@@ -1,0 +1,136 @@
+# Fiche PROB-402 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Prérequis de l'analyse des régimes de marché (QUANT-603).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : matrice de transition valide, probabilité d'une trajectoire, transition en n étapes, classes
+#             communicantes, état récurrent ou transitoire, période, loi stationnaire d'une chaîne à deux états,
+#             probabilité d'absorption, temps moyen d'atteinte, une étape de l'algorithme forward.
+#   P1 (niveau 3) : chaîne à trois états (régimes de marché fictifs) : loi stationnaire, durée moyenne d'un régime.
+#   P2 (niveau 3) : matrice de migration de notations de crédit fictive avec état de défaut absorbant : probabilité de
+#                   défaut à trois ans et probabilité d'absorption.
+#   P3 (niveau 4) : chaîne de Markov cachée à deux régimes : filtrage de la probabilité du régime sur quelques
+#                   observations ; partie ouverte (8 points au plus) : limites d'un modèle à régimes estimé sur le passé.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-301, MATH-302, MATH-201 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre.
+# Python : puissances de matrices de transition, loi stationnaire par np.linalg.eig, simulation de trajectoires,
+#   algorithme forward écrit avec NumPy.
+# Références (ce que couvre chaque source) :
+#   mit-6-041 : chaînes de Markov en temps discret, classification des états, comportement en temps long,
+#     probabilités d'absorption et temps moyens (en anglais) ;
+#   bertsekas-tsitsiklis : manuel du cours précédent, mêmes chapitres.
+id = 'PROB-402'
+titre = '''Chaînes de Markov'''
+departement = 'PROB'
+matiere = 'PROB.processus'
+niveau = 'avance'
+semestre = 4
+mois_debut = 72
+mois_fin = 74
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-301', 'MATH-302']
+prerequis_critiques = ['PROB-301:esperance_conditionnelle', 'PROB-301:lois_conditionnelles', 'MATH-302:theoreme_spectral', 'MATH-201:valeurs_propres']
+objectifs = [
+  '''Modéliser un système par une chaîne de Markov en temps discret et calculer des probabilités de transition en plusieurs étapes.''',
+  '''Classer les états d'une chaîne : classes communicantes, états récurrents et transitoires, périodicité.''',
+  '''Calculer une loi stationnaire et énoncer les conditions de convergence vers elle.''',
+  '''Calculer des probabilités d'absorption et des temps moyens d'atteinte par l'analyse à un pas.''',
+  '''Décrire une chaîne de Markov cachée à régimes et filtrer la probabilité du régime courant.''',
+]
+theorie = [
+  '''Chaînes de Markov en temps discret : propriété de Markov, matrice de transition stochastique, loi initiale, équations de Chapman-Kolmogorov $P^{(n)} = P^n$.''',
+  '''Classification : accessibilité, classes communicantes, irréductibilité, récurrence et transience, périodicité.''',
+  '''Loi stationnaire $\pi P = \pi$ : vecteur propre à gauche de valeur propre 1, existence et unicité pour une chaîne finie irréductible, convergence pour une chaîne apériodique (énoncés admis), théorème ergodique et proportion de temps passé dans chaque état.''',
+  '''Absorption : états absorbants, analyse à un pas, système linéaire des probabilités d'absorption et des temps moyens, application aux matrices de migration de crédit.''',
+  '''Chaînes de Markov cachées : états non observés, lois d'émission, algorithme forward de filtrage, idée de l'estimation des paramètres ; modèles à changement de régime en finance.''',
+]
+demonstrations = [
+  '''Équations de Chapman-Kolmogorov et $P^{(n)} = P^n$ par la formule des probabilités totales.''',
+  '''Chaîne à deux états : calcul explicite de $P^n$ par diagonalisation et convergence vers la loi stationnaire à vitesse géométrique.''',
+  '''Système des probabilités d'absorption obtenu par l'analyse à un pas, et sa résolution dans un cas à quatre états.''',
+  '''Durée moyenne de séjour dans un état : loi géométrique de paramètre $1 - p_{ii}$, d'espérance $\frac{1}{1 - p_{ii}}$.''',
+]
+references = ['mit-6-041', 'bertsekas-tsitsiklis']
+
+[projet]
+titre = '''Matrice de migration de notations de crédit (exemple fictif) : probabilités de défaut à plusieurs horizons et loi stationnaire, puis modèle à deux régimes de marché'''
+
+[master]
+recoupe = 'aucun'
+note = '''Les chaînes de Markov ne sont en général pas enseignées dans un master de finance généraliste ; les matrices de migration de crédit y sont parfois montrées sans la théorie. Garde le module complet.'''
+
+[[competence]]
+id = 'PROB-402:matrice_transition'
+titre = '''Modéliser par une chaîne de Markov et calculer des transitions en plusieurs étapes'''
+critique = true
+
+[[competence]]
+id = 'PROB-402:classification_etats'
+titre = '''Classer les états d'une chaîne de Markov'''
+critique = false
+
+[[competence]]
+id = 'PROB-402:loi_stationnaire'
+titre = '''Calculer une loi stationnaire et énoncer les conditions de convergence'''
+critique = true
+
+[[competence]]
+id = 'PROB-402:absorption'
+titre = '''Calculer probabilités d'absorption et temps moyens d'atteinte'''
+critique = true
+
+[[competence]]
+id = 'PROB-402:markov_cache'
+titre = '''Décrire une chaîne de Markov cachée et filtrer le régime courant'''
+critique = false
+
+[[chapitre]]
+id = 'PROB-402.C1'
+titre = '''Matrice de transition et équations de Chapman-Kolmogorov'''
+duree_min = 150
+objectifs = [
+  '''Écrire la matrice de transition d'un système et vérifier qu'elle est stochastique.''',
+  '''Calculer la loi après $n$ étapes et la probabilité d'une trajectoire.''',
+]
+competences = ['PROB-402:matrice_transition']
+
+[[chapitre]]
+id = 'PROB-402.C2'
+titre = '''Classification des états'''
+duree_min = 120
+objectifs = [
+  '''Déterminer les classes communicantes d'une chaîne.''',
+  '''Reconnaître un état récurrent, transitoire ou périodique.''',
+]
+competences = ['PROB-402:classification_etats']
+
+[[chapitre]]
+id = 'PROB-402.C3'
+titre = '''Loi stationnaire et convergence'''
+duree_min = 180
+objectifs = [
+  '''Calculer une loi stationnaire par un système linéaire ou un vecteur propre.''',
+  '''Dire si la chaîne converge vers cette loi et interpréter la proportion de temps passé dans chaque état.''',
+]
+competences = ['PROB-402:loi_stationnaire']
+
+[[chapitre]]
+id = 'PROB-402.C4'
+titre = '''Absorption et temps d'atteinte'''
+duree_min = 150
+objectifs = [
+  '''Écrire et résoudre le système des probabilités d'absorption.''',
+  '''Calculer un temps moyen d'atteinte, par exemple le temps moyen avant défaut.''',
+]
+competences = ['PROB-402:absorption']
+
+[[chapitre]]
+id = 'PROB-402.C5'
+titre = '''Chaînes de Markov cachées et régimes de marché'''
+duree_min = 120
+objectifs = [
+  '''Décrire un modèle à deux régimes avec lois d'émission normales.''',
+  '''Filtrer la probabilité du régime courant par l'algorithme forward.''',
+]
+competences = ['PROB-402:markov_cache']

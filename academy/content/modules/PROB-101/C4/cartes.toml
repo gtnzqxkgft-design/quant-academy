@@ -1,0 +1,1485 @@
+# PROB-101 C4 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Les fréquences du S&P 500 viennent de academy/content/data/faits.toml (cours de clôture de 2007 à 2013).
+# Alertes, tests, prêts, stratégies et entreprises : exemples fictifs. Toutes les valeurs sont recalculées avec Python,
+# en fractions exactes, et les probabilités de dés, de portes, de cartes et d'enfants par énumération complète.
+
+[[notion]]
+id = 'PROB-101.C4:sachant'
+titre = '''Calculer P(A | B) sur un tableau ou par la formule'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['P1', 'E01', 'Q05', 'Q06', 'Q07', 'Q12']
+
+[[notion]]
+id = 'PROB-101.C4:arbre'
+titre = '''Construire un arbre et multiplier le long d'un chemin'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['Q04', 'Q09', 'Q16']
+
+[[notion]]
+id = 'PROB-101.C4:totales'
+titre = '''Additionner les chemins qui mènent au même résultat'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['P2', 'E02', 'Q03', 'Q13']
+
+[[notion]]
+id = 'PROB-101.C4:taux-de-base'
+titre = '''Remonter d'un résultat à sa cause en comptant sur 1 000 cas'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['P3', 'E05', 'E08', 'Q01', 'Q08', 'Q11']
+
+[[notion]]
+id = 'PROB-101.C4:bayes'
+titre = '''Utiliser la formule de Bayes et la mettre à jour deux fois'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['E06', 'Q02', 'Q17']
+
+[[notion]]
+id = 'PROB-101.C4:independance'
+titre = '''Tester si deux événements sont indépendants'''
+competence = 'PROB-101:conditionnelle_intro'
+questions = ['P4', 'E03', 'E04', 'E07', 'Q10', 'Q14', 'Q15']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PROB-101.C4.P1'
+indices = ['''Le mot « sachant » dit quelle part devient le nouveau total. Laquelle est-ce ici ?''']
+solution = '''$P(\text{allemand} \mid \text{Python}) = \dfrac{0{,}1}{0{,}4} = 0{,}25$ : parmi ceux qui programment, un sur quatre parle allemand.'''
+
+[[point.piege]]
+reponse = '0.1'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la part de ceux qui font les deux, parmi tous les employés. Parmi qui la question demande-t-elle de compter ?'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'calcul:quotient_inverse'
+retour = '''Une probabilité ne dépasse jamais $1$. Quel nombre va au dénominateur ?'''
+
+[[point.piege]]
+reponse = '0.04'
+erreur = 'calcul:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié. La part des deux est déjà donnée : que faut-il en faire pour se limiter à ceux qui programment ?'''
+
+[[point]]
+id = 'PROB-101.C4.P2'
+indices = ['''Deux chemins mènent à une victoire : à domicile, à l'extérieur. Calcule chacun, puis additionne.''']
+solution = '''À domicile : $0{,}6 \times 0{,}7 = 0{,}42$. À l'extérieur : $0{,}4 \times 0{,}4 = 0{,}16$. Total : $0{,}58$.'''
+
+[[point.piege]]
+reponse = '0.42'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est la part des matchs gagnés à domicile. L'équipe ne gagne-t-elle jamais ailleurs ?'''
+
+[[point.piege]]
+reponse = '0.55'
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne de $0{,}7$ et $0{,}4$. L'équipe joue-t-elle aussi souvent à domicile qu'à l'extérieur ?'''
+
+[[point.piege]]
+reponse = '1.1'
+erreur = 'methode:poids_oublies'
+retour = '''Tu as additionné les deux taux de victoire. Par quoi faut-il multiplier chacun avant d'additionner ?'''
+
+[[point]]
+id = 'PROB-101.C4.P3'
+indices = ['''Imagine 1 000 candidats. Combien savent coder ? Combien réussissent le test, dans chaque groupe ?''', '''Ne garde ensuite que ceux qui ont réussi : c'est ton nouveau total.''']
+solution = '''Sur $1\,000$ candidats, $100$ savent coder et $90$ d'entre eux réussissent ; $900$ ne savent pas et $180$ réussissent quand même. Parmi les $270$ qui ont réussi : $\dfrac{90}{270} = \dfrac{1}{3} \approx 0{,}33$.'''
+
+[[point.piege]]
+reponse = '0.9'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité de réussir quand on sait coder. Quelle information as-tu, et que cherches-tu ?'''
+
+[[point.piege]]
+reponse = '0.09'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la part des candidats qui savent coder et qui ont réussi, parmi tous. Qui faut-il garder au dénominateur ?'''
+
+[[point.piege]]
+reponse = '0.1'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la proportion avant le test. Le résultat du test n'apporte-t-il rien ?'''
+
+[[point.piege]]
+reponse = '0.8182'
+erreur = 'methode:taille_des_groupes_oubliee'
+retour = '''Tu as comparé $0{,}9$ et $0{,}2$ comme si les deux groupes étaient de la même taille. Combien de candidats y a-t-il dans chacun ?'''
+
+[[point]]
+id = 'PROB-101.C4.P4'
+indices = ['''Si les deux événements sont indépendants, $P(A \cap B)$ est un produit. Quel facteur manque ?''']
+solution = '''$P(A \cap B) = P(A) \times P(B)$, donc $P(B) = \dfrac{0{,}07}{0{,}2} = 0{,}35$.'''
+
+[[point.piege]]
+reponse = '0.014'
+erreur = 'calcul:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié les deux nombres de l'énoncé. $0{,}07$ est déjà un produit : de quoi ?'''
+
+[[point.piege]]
+reponse = '0.27'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné. Quelle opération relie $P(A \cap B)$ à $P(A)$ et $P(B)$ quand les événements sont indépendants ?'''
+
+[[point.piege]]
+reponse = '0.13'
+erreur = 'methode:difference_au_lieu_de_quotient'
+retour = '''Tu as soustrait. Quelle opération défait une multiplication ?'''
+
+# ---------------- mission du chapitre
+
+[[question]]
+id = 'PROB-101.C4.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Exemple fictif : un krach a lieu $1$ jour sur $100$. Un modèle d'alerte sonne $90$ % des jours de krach, et sonne aussi, à tort, $9$ % des autres jours. Il vient de sonner. Quelle est la probabilité que ce soit un jour de krach ?'''
+solution = '''Sur $1\,000$ jours : $10$ krachs, dont $9$ signalés, et $990$ jours sans krach, dont $990 \times 0{,}09 \approx 89$ fausses alertes. Parmi les $98$ alertes, $9$ sont vraies : $\dfrac{9}{98} \approx 9$ %.'''
+
+[[question.choix]]
+texte = '''Environ $9$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''$90$ %'''
+erreur = 'logique:conditionnement_inverse'
+retour = '''$90$ %, c'est la probabilité que le modèle sonne quand il y a un krach. Tu cherches l'inverse : la probabilité d'un krach quand le modèle sonne.'''
+
+[[question.choix]]
+texte = '''$81$ %'''
+erreur = 'methode:difference_au_lieu_de_quotient'
+retour = '''Tu as retranché les fausses alertes des vraies, comme si les deux portaient sur les mêmes jours. Sur $1\,000$ jours, combien ont un krach ? Combien n'en ont pas ?'''
+
+[[question.choix]]
+texte = '''$50$ %'''
+erreur = 'methode:taux_de_base_oublie'
+retour = '''L'alerte ne met pas les deux cas à égalité. Sur $1\,000$ jours, combien d'alertes sont justes, et combien sont fausses ?'''
+
+# ---------------- S1 : une information réduit l'univers
+
+[[question]]
+id = 'PROB-101.C4.K02'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''On lance deux dés équilibrés. La probabilité d'un double est $\dfrac{1}{6}$. On t'apprend que la somme vaut au moins $10$. Que devient la probabilité d'avoir fait un double ?'''
+solution = '''Il reste six couples : $(4 ; 6)$, $(5 ; 5)$, $(5 ; 6)$, $(6 ; 4)$, $(6 ; 5)$ et $(6 ; 6)$. Deux sont des doubles : $\dfrac{2}{6} = \dfrac{1}{3}$.'''
+
+[[question.choix]]
+texte = '''Elle augmente.'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle ne change pas.'''
+erreur = 'methode:information_ignoree'
+retour = '''Les dés sont lancés, mais ton information a changé. Combien de couples ont une somme d'au moins $10$ ? Combien sont des doubles ?'''
+
+[[question.choix]]
+texte = '''Elle diminue.'''
+erreur = 'calcul:issues_mal_comptees'
+retour = '''Écris les couples dont la somme vaut au moins $10$. Quelle part d'entre eux est un double ?'''
+
+[[question]]
+id = 'PROB-101.C4.K03'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un carnet d'opérations (exemple fictif) :
+
+| | Gagnante | Perdante |
+|---|---|---|
+| Avec le signal | $<<a>>$ | $<<b>>$ |
+| Sans le signal | $<<c>>$ | $<<d>>$ |
+
+On tire une opération au hasard. Quelle est la probabilité qu'elle soit gagnante, sachant que le signal était présent ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>/(<<a>>+<<b>>)' }
+indices = ['''Le signal était présent : quelle ligne du tableau reste ?''']
+solution = '''Seule la ligne « avec le signal » compte : $<<a>> + <<b>> = <<n>>$ opérations, dont $<<a>>$ gagnantes. $\dfrac{<<a>>}{<<n>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:total_general'
+tolerance = '0.005'
+retour = '''Tu as divisé par toutes les opérations du carnet. Lesquelles restent possibles une fois l'information connue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:conditionnement_inverse'
+tolerance = '0.005'
+retour = '''Tu as divisé par le nombre de gagnantes : c'est la probabilité d'avoir eu le signal, sachant que l'opération a gagné. Quelle est l'information connue ici ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '60', c = '140', d = '210', n = '150', r = '0.6', w1 = '0.18', w2 = '0.391' }
+
+[[question.jeu]]
+valeurs = { a = '84', b = '36', c = '126', d = '154', n = '120', r = '0.7', w1 = '0.21', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '66', b = '54', c = '84', d = '96', n = '120', r = '0.55', w1 = '0.22', w2 = '0.44' }
+
+[[question]]
+id = 'PROB-101.C4.K04'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''L'indice monte $60$ % des jours ; $45$ % des jours, l'indice et ton action montent tous les deux (exemple fictif). Tu veux la probabilité que ton action monte, sachant que l'indice monte. Par quoi divises-tu $0{,}45$ ?'''
+solution = '''Par la probabilité de ce qu'on sait : l'indice monte, $0{,}6$. Le résultat est $\dfrac{0{,}45}{0{,}6} = 0{,}75$.'''
+
+[[question.choix]]
+texte = '''Par $0{,}6$'''
+correct = true
+
+[[question.choix]]
+texte = '''Par rien : $0{,}45$ est la réponse.'''
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''$0{,}45$ compte parmi tous les jours. Parmi quels jours veux-tu compter maintenant ?'''
+
+[[question.choix]]
+texte = '''Par la probabilité que ton action monte'''
+erreur = 'logique:conditionnement_inverse'
+retour = '''Cela répondrait à une autre question : l'indice monte-t-il, sachant que ton action monte ? Quelle est l'information connue ?'''
+
+[[question]]
+id = 'PROB-101.C4.K05'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une banque (exemple fictif) étudie ses prêts : $20$ % sont à taux variable, $10$ % sont en retard de paiement, et $6$ % sont les deux à la fois.'''
+solution = '''$P(\text{retard} \mid \text{variable}) = \dfrac{0{,}06}{0{,}2} = 0{,}3$ et $P(\text{variable} \mid \text{retard}) = \dfrac{0{,}06}{0{,}1} = 0{,}6$. Même numérateur, deux dénominateurs : ce ne sont pas les mêmes nombres.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Un prêt est à taux variable. Quelle est la probabilité qu'il soit en retard ?'''
+reponse = '0.3'
+forme = 'probabilite'
+verif = { calcul = '0.06/0.2' }
+solution = '''$\dfrac{0{,}06}{0{,}2} = 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'logique:conditionnement_inverse'
+retour = '''Tu as divisé par la part des prêts en retard. Que sait-on de ce prêt ?'''
+
+[[question.partie.piege]]
+reponse = '0.06'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''$0{,}06$ compte parmi tous les prêts. Parmi lesquels faut-il compter ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'calcul:mauvais_numerateur'
+retour = '''Tu as divisé $0{,}1$ par $0{,}2$. Les prêts en retard sont-ils tous à taux variable ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un prêt est en retard. Quelle est la probabilité qu'il soit à taux variable ?'''
+reponse = '0.6'
+forme = 'probabilite'
+verif = { calcul = '0.06/0.1' }
+solution = '''$\dfrac{0{,}06}{0{,}1} = 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la réponse à la question précédente. L'information connue a changé : laquelle est-ce maintenant ?'''
+
+[[question.partie.piege]]
+reponse = '0.06'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''$0{,}06$ compte parmi tous les prêts. Parmi lesquels faut-il compter ?'''
+
+[[question]]
+id = 'PROB-101.C4.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un article affirme : « $80$ % des grands gérants de fonds se lèvent avant six heures » (exemple fictif). Tu te lèves avant six heures. Quelle est la probabilité que tu deviennes un grand gérant ?'''
+solution = '''$80$ % est la probabilité d'être lève-tôt sachant qu'on est grand gérant. L'autre sens demande la part des grands gérants dans la population et la part des lève-tôt qui n'en sont pas : elle est minuscule, car les lève-tôt sont des millions.'''
+
+[[question.choix]]
+texte = '''L'article ne permet pas de la calculer.'''
+correct = true
+
+[[question.choix]]
+texte = '''$80$ %'''
+erreur = 'logique:conditionnement_inverse'
+retour = '''Dans $80$ %, l'information connue est « c'est un grand gérant ». Et toi, que sais-tu ?'''
+
+[[question.choix]]
+texte = '''$20$ %'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''$20$ %, c'est la part des grands gérants qui se lèvent plus tard. Parmi quel groupe la question demande-t-elle de compter ?'''
+
+[[question.choix]]
+texte = '''Au moins $50$ %'''
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Combien de personnes se lèvent avant six heures ? Combien d'entre elles gèrent un grand fonds ?'''
+
+[[question]]
+id = 'PROB-101.C4.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''On connaît $P(A) = <<a>>$, $P(B) = <<b>>$ et $P(A \cap B) = <<i>>$. Calcule $P(B \mid A)$.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<i>>/<<a>>' }
+indices = ['''La barre se lit « sachant ». Qu'est-ce qui est connu : $A$ ou $B$ ?''']
+solution = '''On sait que $A$ est réalisé, donc on divise par $P(A)$ : $P(B \mid A) = \dfrac{<<i>>}{<<a>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:conditionnement_inverse'
+tolerance = '0.005'
+retour = '''Tu as divisé par $P(B)$ : c'est $P(A \mid B)$. Que lit-on après la barre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:donnee_ignoree'
+retour = '''Tu as multiplié $P(A)$ par $P(B)$. L'énoncé donne déjà $P(A \cap B)$ : par quoi le diviser ?'''
+
+[[question.piege]]
+reponse = '<<i>>'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la probabilité que les deux se réalisent. Que devient-elle quand on sait que $A$ est réalisé ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.3', i = '0.2', r = '0.25', w1 = '0.667', w2 = '0.24' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.45', i = '0.3', r = '0.5', w1 = '0.667', w2 = '0.27' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '0.3', i = '0.12', r = '0.24', w1 = '0.4', w2 = '0.15' }
+
+[[question.jeu]]
+valeurs = { a = '0.4', b = '0.7', i = '0.36', r = '0.9', w1 = '0.514', w2 = '0.28' }
+
+# ---------------- S2 : multiplier le long d'un chemin, additionner les chemins
+
+[[question]]
+id = 'PROB-101.C4.K08'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un premier contrôle accepte $80$ % des ordres. Un second contrôle ne relit que les ordres acceptés et en garde la moitié. Quelle part de tous les ordres passe les deux contrôles ?'''
+solution = '''La moitié de $80$ % : $0{,}8 \times 0{,}5 = 0{,}4$, soit $40$ %.'''
+
+[[question.choix]]
+texte = '''$40$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''$50$ %'''
+erreur = 'methode:chemin_oublie'
+retour = '''$50$ % compte parmi les ordres déjà acceptés. Quelle part de tous les ordres est arrivée jusque-là ?'''
+
+[[question.choix]]
+texte = '''$30$ %'''
+erreur = 'methode:difference_au_lieu_de_produit'
+retour = '''Tu as retiré $50$ points à $80$. La moitié de quoi le second contrôle garde-t-il ?'''
+
+[[question.choix]]
+texte = '''$65$ %'''
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne des deux taux. Le second contrôle peut-il laisser passer plus d'ordres que $50$ % de ceux qu'il reçoit ?'''
+
+[[question]]
+id = 'PROB-101.C4.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un ordre part vers la place A avec une probabilité de $<<p>>$, sinon vers la place B. Il est rejeté $<<a>>$ fois sur $100$ sur A et $<<b>>$ fois sur $100$ sur B (exemple fictif). Quelle est la probabilité qu'il parte vers B **et** soit rejeté ? Donne la valeur exacte.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(1-<<p>>)*<<b>>/100' }
+indices = ['''Deux branches forment ce chemin. La première n'est pas donnée : elle complète celle de A.''']
+solution = '''Branche vers B : $1 - <<p>> = <<q>>$. Rejet sachant B : $<<fb>>$. Le long du chemin, on multiplie : $<<q>> \times <<fb>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné les deux branches du chemin. Cette probabilité peut-elle dépasser celle de partir vers B ?'''
+
+[[question.piege]]
+reponse = '<<fb>>'
+erreur = 'methode:premiere_branche_oubliee'
+retour = '''C'est la probabilité d'un rejet sachant que l'ordre est sur B. L'ordre va-t-il toujours vers B ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mauvaise_branche'
+retour = '''Tu as pris la branche de A au départ. Quelle est la probabilité de partir vers B ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.7', a = '1', b = '5', q = '0.3', fb = '0.05', r = '0.015', w1 = '0.35', w2 = '0.035' }
+
+[[question.jeu]]
+valeurs = { p = '0.6', a = '2', b = '10', q = '0.4', fb = '0.1', r = '0.04', w1 = '0.5', w2 = '0.06' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', a = '4', b = '15', q = '0.2', fb = '0.15', r = '0.03', w1 = '0.35', w2 = '0.12' }
+
+[[question]]
+id = 'PROB-101.C4.K10'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un détecteur sonne $80$ % des jours dangereux et $10$ % des autres jours. Sur une longue période, il a sonné $24$ % des jours (exemple fictif). Quelle était la part des jours dangereux ?'''
+reponse = '0.2'
+forme = 'probabilite'
+verif = { equation = '0.8*x + 0.1*(1-x) = 0.24' }
+indices = ['''Appelle $x$ la part des jours dangereux. Les alertes viennent de deux groupes : $0{,}8x$ d'un côté, $0{,}1(1-x)$ de l'autre.''']
+solution = '''$0{,}8x + 0{,}1(1-x) = 0{,}24$, soit $0{,}1 + 0{,}7x = 0{,}24$ : $x = \dfrac{0{,}14}{0{,}7} = 0{,}2$, donc $20$ % des jours.'''
+
+[[question.piege]]
+reponse = '0.24'
+erreur = 'methode:information_prise_pour_la_cause'
+retour = '''C'est la part des jours où il a sonné. Sonne-t-il seulement les jours dangereux ?'''
+
+[[question.piege]]
+reponse = '0.3'
+erreur = 'methode:fausses_alertes_oubliees'
+retour = '''Tu as divisé $0{,}24$ par $0{,}8$. D'où viennent les alertes des autres jours ?'''
+
+[[question.piege]]
+reponse = '0.34'
+erreur = 'calcul:signe_du_terme_constant'
+retour = '''Vérifie ta réponse : avec cette part de jours dangereux, quelle part des jours sonnerait ?'''
+
+[[question]]
+id = 'PROB-101.C4.K11'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un événement $A$ peut se produire avec $B$ ou sans $B$. On cherche $P(A)$ à partir de l'arbre qui commence par $B$ ou $\overline{B}$.'''
+solution = '''$P(A) = P(A \cap B) + P(A \cap \overline{B}) = P(B)\,P(A \mid B) + P(\overline{B})\,P(A \mid \overline{B})$ : une somme de chemins, chaque chemin étant un produit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Pourquoi a-t-on le droit d'écrire $P(A) = P(A \cap B) + P(A \cap \overline{B})$ ?'''
+solution = '''$B$ et $\overline{B}$ ne peuvent pas être réalisés ensemble : les deux morceaux de $A$ ne se recouvrent pas, et rien n'est compté deux fois.'''
+
+[[question.partie.choix]]
+texte = '''Les deux morceaux ne peuvent pas arriver ensemble.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$A$ et $B$ sont incompatibles.'''
+erreur = 'notion:incompatibles_mal_places'
+retour = '''Si $A$ et $B$ étaient incompatibles, le premier morceau serait vide. Quels sont les deux événements qu'on additionne ?'''
+
+[[question.partie.choix]]
+texte = '''On additionne toujours des probabilités.'''
+erreur = 'methode:somme_sans_condition'
+retour = '''Pour « A ou B » en général, la somme compte deux fois ce qui est commun. Qu'ont les deux morceaux de particulier ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Par quoi remplace-t-on $P(A \cap B)$, le premier chemin de l'arbre ?'''
+solution = '''Le long du chemin, on multiplie : $P(B) \times P(A \mid B)$.'''
+
+[[question.partie.choix]]
+texte = '''$P(B) \times P(A \mid B)$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$P(A) \times P(B)$'''
+erreur = 'notion:independance_supposee'
+retour = '''Ce produit suppose que $B$ ne change rien à $A$. Quelle est la probabilité de $A$ une fois passé par $B$ ?'''
+
+[[question.partie.choix]]
+texte = '''$P(B) + P(A \mid B)$'''
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Une somme pourrait dépasser $1$. Que fait-on le long d'un chemin ?'''
+
+[[question.partie.choix]]
+texte = '''$P(A \mid B)$'''
+erreur = 'methode:premiere_branche_oubliee'
+retour = '''C'est la seconde branche seule. Quelle probabilité a-t-on de passer par $B$ ?'''
+
+[[question]]
+id = 'PROB-101.C4.K12'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un gérant utilise deux modèles (exemple fictif). Le rapide décide $75$ % des opérations et gagne $56$ % du temps ; le lent décide les autres et gagne $64$ % du temps. Sans calculer, où se trouve le taux de gain global ?'''
+solution = '''Un mélange reste entre ses deux ingrédients, et plus près du plus abondant. Le calcul donne $0{,}75 \times 0{,}56 + 0{,}25 \times 0{,}64 = 0{,}42 + 0{,}16 = 0{,}58$.'''
+
+[[question.choix]]
+texte = '''Entre $56$ % et $60$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''À $60$ % exactement'''
+erreur = 'methode:moyenne_simple'
+retour = '''$60$ % est le milieu. Les deux modèles décident-ils autant d'opérations l'un que l'autre ?'''
+
+[[question.choix]]
+texte = '''Entre $60$ % et $64$ %'''
+erreur = 'methode:poids_inverses'
+retour = '''Tu te rapproches du modèle lent. Lequel des deux décide le plus souvent ?'''
+
+[[question.choix]]
+texte = '''À $120$ %'''
+erreur = 'methode:poids_oublies'
+retour = '''Une probabilité dépasse-t-elle $100$ % ? Par quoi multiplie-t-on chaque taux avant d'additionner ?'''
+
+[[question]]
+id = 'PROB-101.C4.K13'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Quand une entreprise publie ses résultats, ils dépassent les attentes $60$ % du temps. L'action monte alors dans $70$ % des cas ; sinon, elle ne monte que dans $20$ % des cas (exemple fictif).'''
+solution = '''$0{,}6 \times 0{,}7 = 0{,}42$ ; $0{,}4 \times 0{,}2 = 0{,}08$ ; total $0{,}42 + 0{,}08 = 0{,}5$ : l'action monte une fois sur deux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que les résultats dépassent les attentes et que l'action monte ?'''
+reponse = '0.42'
+forme = 'probabilite'
+verif = { calcul = '0.6*0.7' }
+solution = '''$0{,}6 \times 0{,}7 = 0{,}42$.'''
+
+[[question.partie.piege]]
+reponse = '0.7'
+erreur = 'methode:premiere_branche_oubliee'
+retour = '''C'est une probabilité sachant que les résultats sont bons. Le sont-ils toujours ?'''
+
+[[question.partie.piege]]
+reponse = '1.3'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné les branches d'un même chemin. Une probabilité peut-elle dépasser $1$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que les résultats ne dépassent pas les attentes et que l'action monte quand même ?'''
+reponse = '0.08'
+forme = 'probabilite'
+verif = { calcul = '0.4*0.2' }
+solution = '''$(1 - 0{,}6) \times 0{,}2 = 0{,}08$.'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:premiere_branche_oubliee'
+retour = '''C'est une probabilité sachant que les résultats déçoivent. Avec quelle probabilité déçoivent-ils ?'''
+
+[[question.partie.piege]]
+reponse = '0.12'
+erreur = 'enonce:mauvaise_branche'
+retour = '''Tu as multiplié par $0{,}6$. Quelle est la probabilité du cas contraire ?'''
+
+[[question.partie.piege]]
+reponse = '0.32'
+erreur = 'enonce:mauvaise_branche'
+retour = '''Tu as pris $0{,}8$ à la seconde branche : c'est la probabilité que l'action ne monte pas.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que l'action monte ?'''
+reponse = '0.5'
+forme = 'probabilite'
+verif = { calcul = '0.6*0.7 + 0.4*0.2' }
+solution = '''Deux chemins : $0{,}42 + 0{,}08 = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '0.45'
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne de $0{,}7$ et $0{,}2$. Les deux cas sont-ils aussi fréquents ?'''
+
+[[question.partie.piege]]
+reponse = '0.9'
+erreur = 'methode:poids_oublies'
+retour = '''Tu as additionné les deux taux sans leurs poids. Quels sont les deux chemins ?'''
+
+[[question.partie.piege]]
+reponse = '0.42'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est un seul des deux chemins. Lequel manque ?'''
+
+[[question]]
+id = 'PROB-101.C4.K14'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''La stratégie A gagne plus souvent que la stratégie B les jours calmes, et plus souvent que B les jours agités. Peut-elle quand même gagner moins souvent que B au total ?'''
+solution = '''Oui. Exemple : A gagne $60$ % des jours calmes et $40$ % des jours agités, mais joue $80$ % du temps les jours agités : $0{,}2 \times 0{,}6 + 0{,}8 \times 0{,}4 = 0{,}44$. B gagne $55$ % et $35$ %, mais joue $80$ % du temps les jours calmes : $0{,}8 \times 0{,}55 + 0{,}2 \times 0{,}35 = 0{,}51$.'''
+
+[[question.choix]]
+texte = '''Oui, si A joue surtout les jours difficiles.'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : meilleure partout, donc meilleure au total.'''
+erreur = 'logique:poids_supposes_egaux'
+retour = '''Un taux global est un mélange. Que se passe-t-il si A et B ne jouent pas les mêmes jours ?'''
+
+[[question.choix]]
+texte = '''Non, sauf si quelqu'un s'est trompé dans les comptes.'''
+erreur = 'logique:poids_supposes_egaux'
+retour = '''Essaie avec A presque toujours les jours agités et B presque toujours les jours calmes. Quels poids obtiens-tu ?'''
+
+[[question.choix]]
+texte = '''Oui, mais seulement sur une période très courte.'''
+erreur = 'notion:hasard_invoque'
+retour = '''La durée n'y est pour rien : ce peut être vrai avec des millions de jours. Que doit-on comparer entre A et B, en plus de leurs taux ?'''
+
+[[question]]
+id = 'PROB-101.C4.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un cours monte demain avec une probabilité de $<<p>>$. S'il monte, il remonte le jour suivant avec une probabilité de $<<h>>$ ; sinon, il monte le jour suivant avec une probabilité de $<<b>>$ (exemple fictif). Quelle est la probabilité d'avoir **exactement une** hausse sur ces deux jours ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<p>>*(1-<<h>>) + (1-<<p>>)*<<b>>' }
+indices = ['''Écris les quatre chemins de l'arbre. Lesquels contiennent une seule hausse ?''']
+solution = '''Hausse puis pas de hausse : $<<p>> \times <<nh>> = <<x>>$. Pas de hausse puis hausse : $<<q>> \times <<b>> = <<y>>$. Total : $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvais_chemin'
+retour = '''C'est la probabilité de deux hausses. Quels chemins n'en ont qu'une ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mauvais_chemin'
+retour = '''C'est la probabilité d'une hausse le second jour. Le chemin « hausse, hausse » en a deux : convient-il ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est un des chemins. Une seule hausse peut-elle arriver autrement ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.6', h = '0.65', b = '0.7', q = '0.4', nh = '0.35', x = '0.21', y = '0.28', r = '0.49', w1 = '0.39', w2 = '0.67', w3 = '0.21' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', h = '0.6', b = '0.7', q = '0.5', nh = '0.4', x = '0.2', y = '0.35', r = '0.55', w1 = '0.3', w2 = '0.65', w3 = '0.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', h = '0.7', b = '0.5', q = '0.2', nh = '0.3', x = '0.24', y = '0.1', r = '0.34', w1 = '0.56', w2 = '0.66', w3 = '0.24' }
+
+[[question]]
+id = 'PROB-101.C4.K16'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un prêt fait défaut avec une probabilité de $5$ %, toutes années confondues. Une année sur dix est une récession ; les autres années, le défaut n'arrive que dans $3$ % des cas (exemple fictif). Quelle est la probabilité de défaut une année de récession ?'''
+reponse = '0.23'
+forme = 'probabilite'
+verif = { equation = '0.1*x + 0.9*0.03 = 0.05' }
+indices = ['''Le total de $5$ % est la somme de deux chemins. L'un est connu : lequel ?''']
+solution = '''$0{,}05 = 0{,}1 \times x + 0{,}9 \times 0{,}03$, donc $0{,}1x = 0{,}05 - 0{,}027 = 0{,}023$ et $x = 0{,}23$, soit $23$ %.'''
+
+[[question.piege]]
+reponse = '0.07'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as cherché le nombre dont la moyenne avec $3$ % donne $5$ %. Les récessions sont-elles aussi fréquentes que les autres années ?'''
+
+[[question.piege]]
+reponse = '0.023'
+erreur = 'calcul:division_oubliee'
+retour = '''C'est la part du chemin « récession et défaut ». Que faut-il en faire pour se limiter aux années de récession ?'''
+
+[[question.piege]]
+reponse = '0.2'
+erreur = 'methode:poids_oublies'
+retour = '''Tu as calculé $\dfrac{0{,}05-0{,}03}{0{,}1}$. Les $3$ % valent-ils pour toutes les années ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'methode:chemin_oublie'
+retour = '''Tu as attribué tous les défauts aux récessions. Combien viennent des autres années ?'''
+
+# ---------------- S3 : remonter l'arbre
+
+[[question]]
+id = 'PROB-101.C4.K17'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une maladie touche $2$ % des gens. Un test (fictif) est positif chez $95$ % des malades, et chez $5$ % des personnes en bonne santé. Une personne prise au hasard a un test positif. Qu'est-ce qui est le plus probable ?'''
+solution = '''Sur $100$ personnes, environ $2$ sont malades, et le test les repère presque toujours. Les $98$ autres ont rarement un test positif, mais cela en fait encore environ $5$. Au total, environ $2$ malades pour $7$ tests positifs : cette personne a moins d'une chance sur trois d'être malade.'''
+
+[[question.choix]]
+texte = '''Elle est en bonne santé.'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est malade.'''
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Le test se trompe rarement, mais combien de personnes sont en bonne santé, sur $1\,000$ ? Et combien d'entre elles sont positives à tort ?'''
+
+[[question.choix]]
+texte = '''Les deux sont aussi probables.'''
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Compte les tests positifs dans chaque groupe, sur $1\,000$ personnes. Trouves-tu le même nombre ?'''
+
+[[question]]
+id = 'PROB-101.C4.K18'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Sur $1\,000$ personnes, $20$ sont malades. Un test (fictif) est positif, à tort, chez $5$ % des personnes en bonne santé. Combien de personnes en bonne santé ont un test positif ?'''
+reponse = '49'
+unite = 'personnes'
+verif = { calcul = '(1000-20)*0.05' }
+indices = ['''Combien de personnes sont en bonne santé ?''']
+solution = '''$1\,000 - 20 = 980$ personnes en bonne santé, et $5$ % de $980$ font $49$.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'methode:total_general'
+retour = '''Tu as pris $5$ % de tout le monde. Les malades peuvent-ils être positifs « à tort » ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'enonce:mauvais_groupe'
+retour = '''Tu as pris $5$ % des malades. De quel groupe parle la question ?'''
+
+[[question.piege]]
+reponse = '931'
+erreur = 'logique:contraire_mal_pris'
+retour = '''C'est le nombre de personnes en bonne santé dont le test est négatif. Lesquelles cherche-t-on ?'''
+
+[[question]]
+id = 'PROB-101.C4.K19'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un signal cherche des prix anormaux (exemple fictif). Une vraie anomalie existe à $5$ % des séances, et le signal en repère $90$ %. L'équipe veut qu'**au moins trois signaux sur quatre** soient justes. Raisonne sur $1\,000$ séances.'''
+solution = '''$50$ séances ont une anomalie, $45$ sont signalées. Pour au moins trois signaux justes sur quatre, il faut $45 \div 3 = 15$ fausses alertes au plus. Elles viennent des $950$ séances normales : $\dfrac{15}{950} \approx 1{,}6$ %. Sur un événement rare, la qualité d'un signal se joue d'abord dans ses fausses alertes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de signaux justes ?'''
+reponse = '45'
+unite = 'signaux'
+verif = { calcul = '1000*0.05*0.9' }
+solution = '''$1\,000 \times 0{,}05 = 50$ anomalies, dont $90$ % signalées : $45$.'''
+
+[[question.partie.piege]]
+reponse = '900'
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Tu as pris $90$ % de toutes les séances. Combien ont une vraie anomalie ?'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'enonce:etape_oubliee'
+retour = '''C'est le nombre d'anomalies. Le signal les voit-il toutes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fausses alertes au plus ?'''
+reponse = '15'
+unite = 'alertes'
+verif = { equation = '45/(45 + x) = 3/4' }
+solution = '''Au moins trois justes pour une fausse : $45 \div 3 = 15$. Contrôle : $\dfrac{45}{45 + 15} = \dfrac{3}{4}$.'''
+
+[[question.partie.piege]]
+reponse = '11.25'
+erreur = 'methode:quart_des_justes'
+retour = '''Tu as pris un quart des signaux justes. Le quart porte sur quel total ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:total_au_lieu_de_la_partie'
+retour = '''C'est le nombre total de signaux. Combien d'entre eux sont faux ?'''
+
+[[question.partie.piege]]
+reponse = '135'
+erreur = 'calcul:rapport_inverse'
+retour = '''Tu as multiplié par trois. Lesquels doivent être trois fois plus nombreux : les justes ou les faux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Dans quelle part des séances **normales** le signal peut-il donc se tromper, au plus ? Donne-la en %, arrondie au dixième.'''
+reponse = '1.6'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '15/950*100' }
+solution = '''$1\,000 - 50 = 950$ séances normales, donc $\dfrac{15}{950} \approx 1{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '1.5'
+erreur = 'methode:total_general'
+retour = '''Tu as divisé par les $1\,000$ séances. Lesquelles peuvent donner une fausse alerte ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'logique:conditionnement_inverse'
+tolerance = '0.06'
+retour = '''C'est la part des faux parmi les signaux. On cherche la part des signaux parmi les séances normales : quel est le total ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:total_general'
+tolerance = '0.06'
+retour = '''Tu as divisé par les $50$ séances à anomalie. Où se produisent les fausses alertes ?'''
+
+[[question]]
+id = 'PROB-101.C4.K20'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un même chemin peut se lire dans les deux sens. En partant de $B$, $P(A \cap B) = P(B) \times P(A \mid B)$. Que donne la lecture qui part de $A$ ?'''
+solution = '''On passe d'abord par $A$, puis par $B$ sachant $A$ : $P(A \cap B) = P(A) \times P(B \mid A)$. En égalant les deux lectures et en divisant par $P(A)$, on obtient la formule de Bayes.'''
+
+[[question.choix]]
+texte = '''$P(A) \times P(B \mid A)$'''
+correct = true
+
+[[question.choix]]
+texte = '''$P(A) \times P(A \mid B)$'''
+erreur = 'notion:sachant_mal_place'
+retour = '''Une fois $A$ réalisé, quelle probabilité reste-t-il à connaître ?'''
+
+[[question.choix]]
+texte = '''$P(A) \times P(B)$'''
+erreur = 'notion:independance_supposee'
+retour = '''Ce produit suppose que $A$ ne change rien à $B$. Que faut-il écrire dans le cas général ?'''
+
+[[question.choix]]
+texte = '''$P(B \mid A)$'''
+erreur = 'methode:premiere_branche_oubliee'
+retour = '''C'est la seconde branche seule. Quelle est la première ?'''
+
+[[question]]
+id = 'PROB-101.C4.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Dans un service d'analyse (exemple fictif), l'équipe A écrit $<<p>>$ % des recommandations et l'équipe B les autres. A se trompe $<<a>>$ % du temps, B $<<b>>$ % du temps. Une recommandation est fausse. Quelle est la probabilité qu'elle vienne de A ? Arrondis au centième.'''
+reponse = '<<r>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '<<p>>*<<a>>/(<<p>>*<<a>> + (100-<<p>>)*<<b>>)' }
+indices = [
+  '''Quels chemins mènent à « la recommandation est fausse » ? Il y en a deux.''',
+  '''Divise le chemin qui passe par A par la somme des deux.''',
+]
+solution = '''Fausse et de A : $<<n1>>$. Fausse et de B : $<<n2>>$. Total des fausses : $<<t>>$. $\dfrac{<<n1>>}{<<t>>} \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la part des recommandations qui viennent de A et sont fausses, parmi toutes. Quelles recommandations restent, une fois l'erreur connue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité que A se trompe. Tu sais qu'il y a une erreur : que cherches-tu ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:taille_des_groupes_oubliee'
+retour = '''Tu as comparé les deux taux d'erreur comme si les équipes écrivaient autant l'une que l'autre. Qu'est-ce que cela change ?'''
+
+[[question.jeu]]
+valeurs = { p = '30', a = '10', b = '20', n1 = '0.03', n2 = '0.14', t = '0.17', r = '0.18', w1 = '0.03', w2 = '0.1', w3 = '0.333' }
+
+[[question.jeu]]
+valeurs = { p = '40', a = '10', b = '15', n1 = '0.04', n2 = '0.09', t = '0.13', r = '0.31', w1 = '0.04', w2 = '0.1', w3 = '0.4' }
+
+[[question.jeu]]
+valeurs = { p = '70', a = '10', b = '30', n1 = '0.07', n2 = '0.09', t = '0.16', r = '0.44', w1 = '0.07', w2 = '0.1', w3 = '0.25' }
+
+[[question.jeu]]
+valeurs = { p = '25', a = '20', b = '40', n1 = '0.05', n2 = '0.3', t = '0.35', r = '0.14', w1 = '0.05', w2 = '0.2', w3 = '0.333' }
+
+[[question]]
+id = 'PROB-101.C4.K22'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un détecteur de fraude se trompe $1$ fois sur $100$, dans les deux sens. Une opération sur $10\,000$ est frauduleuse (exemple fictif). Le détecteur sonne. Quelle est la probabilité que ce soit une fraude ?'''
+solution = '''Sur un million d'opérations : $100$ fraudes, dont $99$ signalées, et $999\,900$ opérations honnêtes, dont $9\,999$ signalées à tort. $\dfrac{99}{99 + 9\,999} \approx 1$ %.'''
+
+[[question.choix]]
+texte = '''Environ $1$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''$99$ %'''
+erreur = 'logique:conditionnement_inverse'
+retour = '''$99$ %, c'est la probabilité de sonner quand il y a fraude. Sur un million d'opérations, combien de fois sonne-t-il à tort ?'''
+
+[[question.choix]]
+texte = '''Environ $50$ %'''
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Ce serait vrai si une opération sur $100$ était frauduleuse. Combien le sont ?'''
+
+[[question.choix]]
+texte = '''Environ $0{,}01$ %'''
+erreur = 'methode:information_ignoree'
+retour = '''C'est la proportion de fraudes avant l'alerte. L'alerte ne fait-elle rien gagner ?'''
+
+[[question]]
+id = 'PROB-101.C4.K23'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une forte hausse a $1$ chance contre $4$ de se produire. Un signal est $3$ fois plus fréquent les jours de forte hausse que les autres jours. Deux signaux de ce type apparaissent. Jour de forte hausse ou non, l'un ne change pas les chances de l'autre. Où en sont les chances d'une forte hausse ?'''
+solution = '''Chaque signal multiplie le rapport par $3$ : $1$ contre $4$, puis $3$ contre $4$, puis $9$ contre $4$. La probabilité vaut $\dfrac{9}{9 + 4} \approx 69$ %.'''
+
+[[question.choix]]
+texte = '''$9$ contre $4$'''
+correct = true
+
+[[question.choix]]
+texte = '''$6$ contre $4$'''
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné les deux effets. Chaque signal multiplie le rapport : combien de fois ?'''
+
+[[question.choix]]
+texte = '''$3$ contre $4$'''
+erreur = 'methode:information_ignoree'
+retour = '''C'est la situation après un seul signal. Que fait le second ?'''
+
+[[question.choix]]
+texte = '''$9$ contre $36$'''
+erreur = 'calcul:rapport_multiplie_des_deux_cotes'
+retour = '''Tu as multiplié les deux côtés : le rapport n'a pas bougé. Quel côté le signal renforce-t-il ?'''
+
+[[question]]
+id = 'PROB-101.C4.K24'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Au départ, un courrier a autant de chances d'être indésirable que normal. Il contient deux mots : le premier est $6$ fois plus fréquent dans les indésirables, le second y est $2$ fois plus rare (exemple fictif). Dans un indésirable comme dans un courrier normal, la présence de l'un ne change pas les chances de l'autre. Quelle est la probabilité qu'il soit indésirable ?'''
+reponse = '0.75'
+forme = 'probabilite'
+verif = { calcul = '(1*6/2)/(1*6/2 + 1)' }
+indices = ['''Pars de $1$ contre $1$. Multiplie par $6$, puis divise par $2$. Il restera à passer du rapport à la probabilité.''']
+solution = '''$1$ contre $1$, puis $6$ contre $1$, puis $3$ contre $1$ : $\dfrac{3}{3 + 1} = 0{,}75$.'''
+
+[[question.piege]]
+reponse = '0.857'
+erreur = 'methode:information_ignoree'
+tolerance = '0.005'
+retour = '''C'est la probabilité après le premier mot. Que fait le second ?'''
+
+[[question.piege]]
+reponse = '0.923'
+erreur = 'calcul:sens_du_second_indice'
+tolerance = '0.005'
+retour = '''Tu as multiplié par $2$. Un mot plus rare dans les indésirables pousse-t-il vers « indésirable » ?'''
+
+[[question.piege]]
+reponse = '0.33'
+erreur = 'calcul:rapport_inverse'
+tolerance = '0.005'
+retour = '''Ton rapport est à l'envers, ou tu l'as pris pour une probabilité. $3$ contre $1$ : combien de chances sur combien ?'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'notion:rapport_pris_pour_probabilite'
+retour = '''$3$ est le rapport des chances. Une probabilité est une part du total : $3$ chances sur combien ?'''
+
+# ---------------- S4 : sans lien, vraiment ?
+
+[[question]]
+id = 'PROB-101.C4.K25'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''De 2007 à 2013, le S&P 500 a monté environ $55$ % des séances. Que valait cette part parmi les séances qui suivaient une séance de hausse ?'''
+solution = '''$52{,}65$ % : presque la même chose, et même un peu moins. Après une séance sans hausse, la part était de $57{,}21$ %. La veille ne dit presque rien du sens du lendemain.'''
+
+[[question.choix]]
+texte = '''À peu près la même chose, un peu plus de $50$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $75$ % : une hausse en entraîne une autre.'''
+erreur = 'donnees:tendance_supposee'
+retour = '''Si c'était vrai, il suffirait d'acheter chaque soir de hausse. Que ferait un marché où tout le monde le sait ?'''
+
+[[question.choix]]
+texte = '''Environ $30$ % : après une hausse, le marché se corrige.'''
+erreur = 'donnees:retour_suppose'
+retour = '''Si c'était vrai, il suffirait de vendre chaque soir de hausse. Que ferait un marché où tout le monde le sait ?'''
+
+[[question]]
+id = 'PROB-101.C4.K26'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Deux événements $A$ et $B$ sont indépendants, avec $P(A) = <<a>>$ et $P(B) = <<b>>$. Calcule $P(A \cup B)$, la probabilité que l'un au moins se réalise.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>> + <<b>> - <<a>>*<<b>>' }
+indices = ['''Il te faut d'abord $P(A \cap B)$. Que devient-elle quand $A$ et $B$ sont indépendants ?''']
+solution = '''Indépendants : $P(A \cap B) = <<a>> \times <<b>> = <<i>>$. Puis $P(A \cup B) = <<a>> + <<b>> - <<i>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<i>>'
+erreur = 'enonce:et_au_lieu_de_ou'
+retour = '''C'est la probabilité que les deux se réalisent. La question demande « l'un au moins ».'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:intersection_oubliee'
+retour = '''En additionnant, on compte deux fois le cas où les deux se réalisent. Combien vaut-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.5', i = '0.3', r = '0.8', w2 = '1.1' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', b = '0.4', i = '0.28', r = '0.82', w2 = '1.1' }
+
+[[question.jeu]]
+valeurs = { a = '0.3', b = '0.2', i = '0.06', r = '0.44', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.5', i = '0.4', r = '0.9', w2 = '1.3' }
+
+[[question]]
+id = 'PROB-101.C4.K27'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Pour chaque paire d'événements, dis si le premier renseigne sur le second.'''
+solution = '''Le test est toujours le même : $P(A \cap B)$ est-il égal à $P(A) \times P(B)$ ? L'intuition ne suffit pas, surtout quand les deux événements viennent du même lancer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''On lance une pièce deux fois. « Pile au premier lancer » et « pile au second ».'''
+solution = '''La pièce n'a pas de mémoire : indépendants.'''
+
+[[question.partie.choix]]
+texte = '''Indépendants'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Liés'''
+erreur = 'notion:lien_suppose'
+retour = '''Le premier résultat change-t-il quelque chose à la pièce ?'''
+
+[[question.partie.choix]]
+texte = '''Incompatibles'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Incompatibles veut dire : jamais ensemble. Peuvent-ils se produire tous les deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On tire deux cartes sans remettre la première. « La première est un as » et « la seconde est un as ».'''
+solution = '''Après un as, il en reste $3$ sur $51$ cartes ; sinon, $4$ sur $51$. Ils sont liés.'''
+
+[[question.partie.choix]]
+texte = '''Indépendants'''
+erreur = 'notion:independance_supposee'
+retour = '''Combien d'as reste-t-il dans le jeu si la première carte en est un ? Et sinon ?'''
+
+[[question.partie.choix]]
+texte = '''Liés'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Incompatibles'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Incompatibles veut dire : jamais ensemble. Peuvent-ils se produire tous les deux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On lance un dé. « Le résultat est pair » et « le résultat vaut au moins 5 ».'''
+solution = '''Pair : $\dfrac12$. Au moins $5$ : $\dfrac13$. Les deux : seul le $6$ convient, $\dfrac16 = \dfrac12 \times \dfrac13$. Indépendants.'''
+
+[[question.partie.choix]]
+texte = '''Indépendants'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Liés'''
+erreur = 'notion:lien_suppose'
+retour = '''Fais le calcul : combien vaut la probabilité des deux à la fois, et combien vaut le produit ?'''
+
+[[question.partie.choix]]
+texte = '''Incompatibles'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Incompatibles veut dire : jamais ensemble. Peuvent-ils se produire tous les deux ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''On lance un dé. « Le résultat est impair » et « le résultat vaut au plus 3 ».'''
+solution = '''Les deux à la fois : $1$ et $3$, soit $\dfrac13$. Le produit vaut $\dfrac12 \times \dfrac12 = \dfrac14$. Ils sont liés.'''
+
+[[question.partie.choix]]
+texte = '''Indépendants'''
+erreur = 'notion:independance_supposee'
+retour = '''Fais le calcul : combien vaut la probabilité des deux à la fois, et combien vaut le produit ?'''
+
+[[question.partie.choix]]
+texte = '''Liés'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Incompatibles'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Incompatibles veut dire : jamais ensemble. Peuvent-ils se produire tous les deux ?'''
+
+[[question]]
+id = 'PROB-101.C4.K28'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Deux événements $A$ et $B$ ont chacun une probabilité non nulle et ne peuvent pas se produire ensemble. Sont-ils indépendants ?'''
+solution = '''Non. Si $A$ est réalisé, $B$ devient impossible : $P(B \mid A) = 0$, alors que $P(B) > 0$. C'est même le lien le plus fort qui soit.'''
+
+[[question.choix]]
+texte = '''Non, jamais.'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : ils n'ont rien en commun.'''
+erreur = 'notion:incompatible_et_independant_confondus'
+retour = '''Si l'on t'apprend que $A$ s'est produit, que sais-tu de $B$ ?'''
+
+[[question.choix]]
+texte = '''Cela dépend de leurs probabilités.'''
+erreur = 'logique:test_non_applique'
+retour = '''Leur probabilité commune vaut $0$. Le produit de deux nombres non nuls peut-il valoir $0$ ?'''
+
+[[question]]
+id = 'PROB-101.C4.K29'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''De 2007 à 2013, une séance où le S&P 500 bougeait de plus de $2$ % était suivie d'une autre dans $24{,}64$ % des cas. Après une séance plus calme, cela n'arrivait que dans $10{,}26$ % des cas. Combien de fois plus souvent ? Arrondis au dixième.'''
+reponse = '2.4'
+tolerance = '0.05'
+unite = 'fois'
+verif = { calcul = '24.64/10.26' }
+solution = '''$\dfrac{24{,}64}{10{,}26} \approx 2{,}4$ : l'agitation d'une séance renseigne sur la suivante. Les deux événements sont liés.'''
+
+[[question.piege]]
+reponse = '0.4'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé le plus petit par le plus grand. Le résultat doit-il être plus grand ou plus petit que $1$ ?'''
+
+[[question.piege]]
+reponse = '14.4'
+erreur = 'methode:difference_au_lieu_de_quotient'
+retour = '''Tu as calculé un écart en points. « Combien de fois » demande une autre opération.'''
+
+[[question]]
+id = 'PROB-101.C4.K30'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une année sur dix est une récession : un prêt fait alors défaut avec une probabilité de $23$ %, contre $3$ % les autres années. Une fois l'année connue, deux prêts ne s'influencent pas (exemple fictif). Quelle est la probabilité que les deux fassent défaut la même année ? Arrondis au centième de pour cent.'''
+reponse = '0.0061'
+tolerance = '0.00005'
+forme = 'probabilite'
+verif = { calcul = '0.1*0.23^2 + 0.9*0.03^2' }
+indices = ['''Commence l'arbre par le type d'année. Dans chaque cas, les deux défauts se multiplient.''']
+solution = '''Récession : $0{,}1 \times 0{,}23^2 = 0{,}00529$. Autre année : $0{,}9 \times 0{,}03^2 = 0{,}00081$. Total : $0{,}0061$, soit $0{,}61$ %.'''
+
+[[question.piege]]
+reponse = '0.0025'
+erreur = 'notion:independance_supposee'
+retour = '''Tu as élevé au carré la probabilité moyenne de $5$ %. Cela suppose que le premier défaut n'apprend rien : que suggère-t-il sur l'année ?'''
+
+[[question.piege]]
+reponse = '0.00529'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est le chemin des récessions. Les autres années ne comptent-elles pas ?'''
+
+[[question.piege]]
+reponse = '0.05'
+erreur = 'enonce:un_seul_defaut'
+retour = '''C'est la probabilité de défaut d'un seul prêt. Ici, les deux doivent échouer la même année.'''
+
+[[question.piege]]
+reponse = '0.0538'
+erreur = 'calcul:poids_oublies'
+retour = '''Tu as additionné les deux carrés sans tenir compte de la fréquence des récessions.'''
+
+[[question]]
+id = 'PROB-101.C4.K31'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Trois contrôles laissent passer une erreur dans $<<a>>$ %, $<<b>>$ % et $<<c>>$ % des cas. On les suppose indépendants. Quelle est la probabilité qu'une erreur échappe aux trois ? Donne la valeur exacte.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>*<<b>>*<<c>>/10^6' }
+indices = ['''Elle doit passer le premier, et le deuxième, et le troisième.''']
+solution = '''Indépendants, donc on multiplie : $<<x>> \times <<y>> \times <<z>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné : l'erreur passerait plus souvent trois contrôles qu'un seul. Quelle opération traduit « et » ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:au_moins_un_au_lieu_de_tous'
+tolerance = '0.0005'
+retour = '''C'est la probabilité d'échapper à au moins un contrôle. Il faut échapper aux trois.'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '20', c = '5', x = '0.1', y = '0.2', z = '0.05', r = '0.001', w1 = '0.35', w2 = '0.316' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '30', c = '10', x = '0.2', y = '0.3', z = '0.1', r = '0.006', w1 = '0.6', w2 = '0.496' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '20', c = '10', x = '0.5', y = '0.2', z = '0.1', r = '0.01', w1 = '0.8', w2 = '0.64' }
+
+[[question]]
+id = 'PROB-101.C4.K32'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''On lance six fois une pièce équilibrée. Les cinq premiers lancers ont donné pile. Quelle est la probabilité que les six lancers donnent pile ?'''
+reponse = '0.5'
+forme = 'probabilite'
+verif = { calcul = '1/2' }
+indices = ['''Qu'est-ce qui est déjà joué ? Que reste-t-il à jouer ?''']
+solution = '''Cinq piles sont acquises. Il ne manque que le sixième lancer, et la pièce n'a pas de mémoire : $\dfrac12$. Sans l'information, la probabilité de six piles serait $\dfrac{1}{64}$.'''
+
+[[question.piege]]
+reponse = '0.016'
+erreur = 'methode:information_ignoree'
+tolerance = '0.0005'
+retour = '''C'est la probabilité de six piles avant le premier lancer. Que sait-on déjà ?'''
+
+[[question.piege]]
+reponse = '1/64'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la probabilité de six piles avant le premier lancer. Que sait-on déjà ?'''
+
+[[question.piege]]
+reponse = '1/6'
+erreur = 'notion:face_est_due'
+retour = '''Un lancer sur six n'a rien de particulier. Quelle probabilité la pièce donne-t-elle à pile, à chaque lancer ?'''
+
+# ---------------- S5 : comme en entretien
+
+[[question]]
+id = 'PROB-101.C4.K33'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une voiture est cachée derrière l'une de trois portes. Tu en choisis une. L'animateur, qui sait où est la voiture, ouvre toujours une des deux autres, vide, et te propose de changer. Tu changes. Quelle est la probabilité de gagner la voiture ? Donne une fraction.'''
+reponse = '2/3'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '2/3' }
+indices = [
+  '''Que se passe-t-il quand ton premier choix était le bon ? Et quand il était mauvais ?''',
+  '''Changer gagne exactement quand ton premier choix était mauvais. Quelle est cette probabilité ?''',
+]
+solution = '''**Comment y penser** : ne suis pas la porte, suis ton premier choix. Changer gagne si et seulement si ce premier choix était mauvais, ce qui arrive $2$ fois sur $3$. L'animateur ne t'apprend rien sur ta porte : il en ouvre une vide de toute façon. Il t'apprend laquelle des deux autres est vide. **Contrôle** : avec $100$ portes dont $98$ ouvertes, garderais-tu la tienne ?'''
+
+[[question.piege]]
+reponse = '1/2'
+erreur = 'notion:deux_issues_donc_une_sur_deux'
+retour = '''Il reste deux portes, mais ont-elles la même histoire ? Quand ton premier choix est mauvais, que fait l'animateur ?'''
+
+[[question.piege]]
+reponse = '0.33'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la probabilité de gagner en gardant ta porte. Et l'autre stratégie ?'''
+
+[[question]]
+id = 'PROB-101.C4.K34'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une famille a deux enfants. On suppose que chaque naissance donne une fille ou un garçon avec une chance sur deux, sans lien entre les deux. Donne des fractions.'''
+indices = ['''Écris les quatre couples possibles (aîné, cadet). Lesquels l'information élimine-t-elle ?''']
+solution = '''**Comment y penser** : écris les couples (aîné, cadet) encore possibles, et compte. « L'un au moins » en laisse trois, « l'aîné » en laisse deux. Deux informations qui se ressemblent n'éliminent pas les mêmes issues : la façon dont tu as appris quelque chose compte autant que ce que tu as appris.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Tu apprends que l'un au moins est un garçon. Quelle est la probabilité que les deux le soient ?'''
+reponse = '1/3'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '1/3' }
+solution = '''Restent GG, GF et FG, équiprobables : $\dfrac13$.'''
+
+[[question.partie.piege]]
+reponse = '1/2'
+erreur = 'calcul:issues_mal_comptees'
+retour = '''Tu raisonnes comme si l'on parlait d'un enfant précis. Combien de couples (aîné, cadet) contiennent au moins un garçon ?'''
+
+[[question.partie.piege]]
+reponse = '1/4'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la probabilité avant l'information. Quel couple devient impossible ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Une autre famille : tu apprends que l'aîné est un garçon. Quelle est la probabilité que les deux le soient ?'''
+reponse = '1/2'
+forme = 'probabilite'
+verif = { calcul = '1/2' }
+solution = '''Restent GG et GF : $\dfrac12$. Le cadet n'a pas été renseigné.'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+erreur = 'enonce:information_mal_lue'
+tolerance = '0.005'
+retour = '''Cette fois, l'information porte sur un enfant précis. Quels couples restent possibles ?'''
+
+[[question.partie.piege]]
+reponse = '1/4'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la probabilité avant l'information. Quels couples deviennent impossibles ?'''
+
+[[question]]
+id = 'PROB-101.C4.K35'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Trois cartes dans un sac : l'une est rouge des deux côtés, une autre noire des deux côtés, la dernière rouge d'un côté et noire de l'autre. Tu en poses une au hasard : la face visible est rouge. Quelle est la probabilité que la face cachée soit rouge ?'''
+indices = ['''Compte des faces, pas des cartes : combien de faces rouges as-tu pu voir ?''']
+solution = '''**Comment y penser** : les issues équiprobables sont les six faces, pas les trois cartes. Trois faces rouges sont possibles ; deux appartiennent à la carte entièrement rouge. Probabilité : $\dfrac23$. **Contrôle** : la carte entièrement rouge montre du rouge deux fois plus souvent que la carte mixte, elle doit donc être deux fois plus probable.'''
+
+[[question.choix]]
+texte = '''$\dfrac23$'''
+correct = true
+
+[[question.choix]]
+texte = '''$\dfrac12$'''
+erreur = 'notion:deux_issues_donc_une_sur_deux'
+retour = '''Il reste deux cartes possibles, mais montrent-elles du rouge aussi souvent l'une que l'autre ?'''
+
+[[question.choix]]
+texte = '''$\dfrac13$'''
+erreur = 'methode:information_ignoree'
+retour = '''C'est la probabilité d'avoir tiré la carte entièrement rouge, avant de regarder. Que t'apprend la face visible ?'''
+
+[[question.choix]]
+texte = '''$\dfrac34$'''
+erreur = 'calcul:issues_mal_comptees'
+retour = '''Compte les faces rouges : combien y en a-t-il en tout, et combien ont du rouge de l'autre côté ?'''
+
+[[question]]
+id = 'PROB-101.C4.K36'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Deux joueurs lancent une pièce équilibrée à tour de rôle. Le premier qui fait pile gagne. Quelle est la probabilité que celui qui commence gagne ? Donne une fraction.'''
+reponse = '2/3'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { equation = 'x = 1/2 + 1/2*(1-x)' }
+indices = [
+  '''Que se passe-t-il si le premier joueur rate son lancer ?''',
+  '''S'il rate, il se retrouve à la place du second. Appelle $p$ la probabilité cherchée et écris une équation.''',
+]
+solution = '''**Comment y penser** : après un échec, la partie recommence, rôles échangés. Si $p$ est la probabilité que le premier gagne, alors $p = \dfrac12 + \dfrac12(1 - p)$, donc $\dfrac32 p = 1$ et $p = \dfrac23$. **Contrôle** : à chaque tour, le premier joue avant l'autre ; il doit avoir plus d'une chance sur deux.'''
+
+[[question.piege]]
+reponse = '1/2'
+erreur = 'notion:symetrie_supposee'
+retour = '''Les deux joueurs seraient à égalité s'ils lançaient en même temps. Qui a la première occasion de gagner ?'''
+
+[[question.piege]]
+reponse = '3/4'
+erreur = 'calcul:issues_mal_comptees'
+retour = '''Au second tour, la partie n'est pas finie pour autant. Que se passe-t-il quand tout le monde a raté ?'''
+
+[[question.piege]]
+reponse = '5/8'
+erreur = 'methode:serie_coupee'
+retour = '''Tu t'es arrêté au deuxième lancer du premier joueur. La partie peut-elle durer plus longtemps ?'''
+
+[[question]]
+id = 'PROB-101.C4.K37'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une panne grave a $2$ % de chances de se produire aujourd'hui. Chacune de tes deux alertes sonne $8$ fois sur $10$ quand la panne arrive, et $1$ fois sur $10$ sinon (exemple fictif). Qu'il y ait une panne ou non, le fait que l'une sonne ne change pas les chances de l'autre. Les deux sonnent. Quelle est la probabilité de la panne ? Arrondis au centième.'''
+reponse = '0.57'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '(0.02*0.8^2)/(0.02*0.8^2 + 0.98*0.1^2)' }
+indices = [
+  '''Raisonne en rapports : combien de chances contre combien au départ ?''',
+  '''Chaque alerte est $8$ fois plus fréquente en cas de panne. Multiplie le rapport, puis reviens à une probabilité.''',
+]
+solution = '''**Comment y penser** : en rapports, tout se fait de tête. Au départ, $2$ contre $98$, soit $1$ contre $49$. Une alerte multiplie par $8$ : $8$ contre $49$, seulement $14$ %. La seconde encore par $8$ : $64$ contre $49$, soit $\dfrac{64}{113} \approx 0{,}57$.'''
+
+[[question.piege]]
+reponse = '0.14'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la situation après une seule alerte. Que fait la seconde ?'''
+
+[[question.piege]]
+reponse = '0.8'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité qu'une alerte sonne quand la panne arrive. Que cherche-t-on ?'''
+
+[[question.piege]]
+reponse = '0.64'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité que les deux sonnent quand la panne arrive. Il reste à tenir compte de sa rareté.'''
+
+[[question.piege]]
+reponse = '0.98'
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Tu as comparé les deux cas comme s'ils étaient aussi fréquents. Combien de jours sur $100$ ont une panne ?'''
+
+[[question.piege]]
+reponse = '0.0128'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la probabilité d'avoir la panne et les deux alertes. Quels sont tous les cas où les deux alertes sonnent ?'''
+
+[[question]]
+id = 'PROB-101.C4.K38'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Cent pièces dans un sac : $99$ sont équilibrées, une a deux côtés pile. Tu en prends une au hasard et tu la lances. Combien de piles de suite te faut-il, au moins, pour que « c'est la pièce truquée » devienne plus probable que « c'est une pièce équilibrée » ?'''
+reponse = '7'
+unite = 'piles'
+verif = { equation = '2^x = 128' }
+indices = [
+  '''Au départ, combien de chances contre combien ?''',
+  '''Chaque pile est deux fois plus fréquent avec la pièce truquée. Combien de fois faut-il doubler $1$ pour dépasser $99$ ?''',
+]
+solution = '''**Comment y penser** : $1$ contre $99$ au départ, et chaque pile double le rapport. $2^6 = 64 < 99$, $2^7 = 128 > 99$ : il faut $7$ piles, et la pièce truquée a alors $\dfrac{128}{227} \approx 56$ % de chances.'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'calcul:puissance_mal_comptee'
+retour = '''Vérifie : combien vaut $2^6$, et contre combien faut-il gagner ?'''
+
+[[question.piege]]
+reponse = '99'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Chaque pile n'ajoute pas une chance : il double le rapport. Combien de doublements faut-il ?'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Le rapport ne grandit pas de façon régulière : il double à chaque pile. Combien de doublements faut-il ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Une pièce équilibrée fait pile une fois sur deux, et il y en a $99$. Une seule observation suffit-elle ?'''

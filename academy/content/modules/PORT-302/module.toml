@@ -1,0 +1,158 @@
+# Fiche PORT-302 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : VaR paramétrique d'une position, passage de un jour à dix jours, VaR historique sur une liste de pertes
+#             fictives, ES historique, propriétés d'une mesure cohérente, nombre attendu d'exceptions, zone du test
+#             « feu tricolore », contribution au risque, choix d'un scénario de stress.
+#   P1 (niveau 3) : portefeuille de deux actifs fictifs : VaR et ES paramétriques à 99 %, contributions de chaque actif,
+#                   effet de la corrélation.
+#   P2 (niveau 3) : backtest d'une VaR sur 250 jours : nombre d'exceptions, probabilité binomiale, conclusion.
+#   P3 (niveau 4) : stress test d'un portefeuille actions-obligations sous un scénario historique et un scénario
+#                   hypothétique ; une partie ouverte (8 points au plus) : quelles limites de risque proposer au
+#                   comité de risque d'un petit fonds.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-301:parite_risque, PORT-201:rendement_risque
+#                         et PROB-101:variable_esperance.
+# Python : VaR paramétrique, historique et Monte-Carlo sur les données figées, backtest des exceptions, tableau de
+#   contributions (base du module de risque de PRJ-09).
+# Références (ce que couvre chaque source) :
+#   hull-options : valeur en risque et expected shortfall, estimation des volatilités et des corrélations (cité par
+#     auteur et titre seulement) ;
+#   mit-18-s096 : modèles de valeur en risque et modélisation de la volatilité (cours avancé, en anglais) ;
+#   cfa-programme : thème Portfolio Management, partie gestion des risques (vue d'ensemble ; la page vérifiée décrit
+#     les thèmes, pas leur contenu).
+id = 'PORT-302'
+titre = '''Gestion des risques'''
+departement = 'PORT'
+matiere = 'PORT.risque'
+niveau = 'intermediaire'
+semestre = 3
+mois_debut = 47
+mois_fin = 49
+heures = 50
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-301', 'PROB-203']
+prerequis_critiques = ['PORT-301:parite_risque', 'PORT-201:rendement_risque', 'PROB-101:variable_esperance']
+objectifs = [
+  '''Définir et comparer volatilité, Value at Risk (VaR) et Expected Shortfall (ES), et dire ce qu'est une mesure de risque cohérente.''',
+  '''Calculer une VaR et une ES par les méthodes paramétrique, historique et de Monte-Carlo, et choisir l'horizon et le niveau de confiance.''',
+  '''Backtester une VaR : compter les exceptions, les comparer à la loi binomiale, appliquer le test « feu tricolore ».''',
+  '''Décomposer le risque d'un portefeuille par position et par facteur pour savoir d'où vient le risque.''',
+  '''Concevoir des stress tests historiques et hypothétiques et en tirer des décisions.''',
+  '''Décrire l'organisation de la gestion des risques d'une société de gestion : limites, fonction indépendante, comité, reporting.''',
+]
+theorie = [
+  '''Mesures de risque : volatilité, VaR, ES, propriétés d'une mesure cohérente (monotonie, invariance par translation, homogénéité, sous-additivité) ; la VaR n'est pas sous-additive en général.''',
+  '''Méthodes de calcul : paramétrique (loi normale, matrice de covariance), simulation historique, Monte-Carlo ; choix de la fenêtre, horizon et règle de la racine du temps, pondération exponentielle de la volatilité.''',
+  '''Backtest : exceptions, loi binomiale sous l'hypothèse d'un modèle correct, test de proportion de Kupiec présenté sans démonstration, test « feu tricolore » du Comité de Bâle sur 250 jours à 99 %.''',
+  '''Décomposition du risque : VaR marginale, contributions d'Euler (vues en PORT-301 pour la volatilité), VaR incrémentale, risque par facteur.''',
+  '''Stress tests : scénarios historiques (krach de 1987, crise de 2008, mars 2020), scénarios hypothétiques, chocs de facteurs, stress inverse.''',
+  '''Gouvernance : limites de risque, fonction permanente de gestion des risques séparée de la gestion exigée par le cadre AIFM, comité des risques, reporting ; le Comité de Bâle a remplacé la VaR à 99 % par l'ES à 97,5 % dans la revue fondamentale du portefeuille de négociation (FRTB).''',
+]
+demonstrations = [
+  '''VaR et ES d'une perte normale $L$ d'espérance $\mu$ et d'écart-type $\sigma$ : $\text{VaR}_\alpha = \mu + \sigma z_\alpha$ et $\text{ES}_\alpha = \mu + \sigma \frac{\varphi(z_\alpha)}{1 - \alpha}$, où $z_\alpha$ est le quantile d'ordre $\alpha$ de la loi normale centrée réduite et $\varphi$ sa densité.''',
+  '''Contre-exemple à la sous-additivité de la VaR : deux obligations indépendantes qui font chacune défaut avec probabilité $0{,}04$ ont chacune une VaR à 95 % nulle, alors que leur somme a une VaR à 95 % positive, car $1 - 0{,}96^2 = 0{,}0784 > 0{,}05$.''',
+  '''Sous l'hypothèse d'un modèle correct et d'exceptions indépendantes, le nombre d'exceptions sur $n$ jours suit la loi binomiale $\mathcal{B}(n, 1 - \alpha)$ ; espérance $2{,}5$ pour $n = 250$ et $\alpha = 0{,}99$.''',
+  '''Règle de la racine du temps : si les rendements quotidiens sont indépendants et de même loi, la volatilité sur $T$ jours vaut $\sigma\sqrt{T}$ ; contre-exemple quand les rendements sont autocorrélés.''',
+  '''Décomposition d'Euler de la VaR paramétrique : $\text{VaR} = \sum_i w_i \frac{\partial \text{VaR}}{\partial w_i}$, par homogénéité de degré 1.''',
+]
+references = ['hull-options', 'mit-18-s096', 'cfa-programme']
+
+[projet]
+titre = '''Hedge Fund Risk & Reporting System : module de mesure du risque (VaR, ES, contributions, stress tests)'''
+id = 'PRJ-09'
+
+[master]
+recoupe = 'partiel'
+note = '''Le master définit la VaR et parfois l'ES. Le backtest, la décomposition du risque, les stress tests et l'organisation de la fonction de risque d'une société de gestion sont traités ici avec du code sur données réelles.'''
+
+[[competence]]
+id = 'PORT-302:mesures_risque'
+titre = '''Définir et comparer volatilité, VaR et ES ; reconnaître une mesure cohérente'''
+critique = true
+
+[[competence]]
+id = 'PORT-302:var_methodes'
+titre = '''Calculer une VaR et une ES par les méthodes paramétrique, historique et de Monte-Carlo'''
+critique = true
+
+[[competence]]
+id = 'PORT-302:backtest_var'
+titre = '''Backtester une VaR par le comptage des exceptions'''
+critique = true
+
+[[competence]]
+id = 'PORT-302:decomposition_risque'
+titre = '''Décomposer le risque d'un portefeuille par position et par facteur'''
+critique = true
+
+[[competence]]
+id = 'PORT-302:stress_tests'
+titre = '''Concevoir des stress tests historiques et hypothétiques'''
+critique = false
+
+[[competence]]
+id = 'PORT-302:gouvernance_risque'
+titre = '''Décrire les limites, la fonction de gestion des risques et le reporting d'une société de gestion'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-302.C1'
+titre = '''Mesures de risque : volatilité, VaR, Expected Shortfall'''
+duree_min = 180
+objectifs = [
+  '''Interpréter une VaR et une ES à un horizon et un niveau de confiance donnés.''',
+  '''Vérifier les propriétés d'une mesure cohérente et construire le contre-exemple de la VaR.''',
+]
+competences = ['PORT-302:mesures_risque']
+
+[[chapitre]]
+id = 'PORT-302.C2'
+titre = '''Calculer une VaR : méthodes paramétrique, historique et de Monte-Carlo'''
+duree_min = 210
+objectifs = [
+  '''Calculer la VaR et l'ES d'un portefeuille par les trois méthodes et expliquer leurs écarts.''',
+  '''Passer d'un horizon à un autre et estimer une volatilité à pondération exponentielle.''',
+]
+competences = ['PORT-302:var_methodes']
+
+[[chapitre]]
+id = 'PORT-302.C3'
+titre = '''Backtester une VaR'''
+duree_min = 150
+objectifs = [
+  '''Compter les exceptions et calculer leur probabilité sous la loi binomiale.''',
+  '''Classer un modèle dans le test « feu tricolore » et conclure sur sa validité.''',
+]
+competences = ['PORT-302:backtest_var']
+
+[[chapitre]]
+id = 'PORT-302.C4'
+titre = '''D'où vient le risque : contributions et facteurs'''
+duree_min = 150
+objectifs = [
+  '''Calculer VaR marginale, contributions et VaR incrémentale de chaque position.''',
+  '''Répartir le risque d'un portefeuille entre quelques facteurs.''',
+]
+competences = ['PORT-302:decomposition_risque']
+
+[[chapitre]]
+id = 'PORT-302.C5'
+titre = '''Stress tests et scénarios'''
+duree_min = 150
+objectifs = [
+  '''Rejouer un scénario historique sur un portefeuille actuel.''',
+  '''Construire un scénario hypothétique cohérent et un stress inverse.''',
+]
+competences = ['PORT-302:stress_tests']
+
+[[chapitre]]
+id = 'PORT-302.C6'
+titre = '''Organiser la gestion des risques d'un fonds'''
+duree_min = 120
+objectifs = [
+  '''Rédiger un jeu de limites de risque et leur procédure de dépassement.''',
+  '''Décrire le rôle de la fonction de gestion des risques, du comité et du reporting dans une société de gestion.''',
+]
+competences = ['PORT-302:gouvernance_risque']
+sans_propriete = '''Chapitre d'organisation : limites, rôles et procédures, sans relation chiffrée à démontrer.'''

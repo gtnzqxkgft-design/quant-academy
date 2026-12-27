@@ -1,0 +1,154 @@
+# Fiche PORT-501 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : levier brut et levier net d'un portefeuille long-short, rendement et volatilité d'un portefeuille levier,
+#             fraction de Kelly, nombre de jours de liquidation, drawdown maximal d'une série, hausse nécessaire après
+#             une perte, appel de marge, effet d'une queue épaisse sur une VaR.
+#   P1 (niveau 3) : portefeuille long-short fictif : expositions brute et nette, levier, perte en cas de choc, appel de
+#                   marge et ventes forcées.
+#   P2 (niveau 3) : dimensionnement : volatilité cible, fraction de Kelly et demi-Kelly, simulation de la richesse.
+#   P3 (niveau 4) : liquidité et drawdown : profil de liquidation d'un portefeuille selon les volumes, coût de sortie,
+#                   drawdown sous un scénario de crise ; une partie ouverte (8 points au plus) : règles de levier et
+#                   de liquidité d'un futur fonds, en tirant les leçons d'un épisode étudié.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-302:mesures_risque et PORT-302:stress_tests.
+# Python : simulation de stratégies avec levier, courbes de drawdown, profil de liquidation, ajustement d'une loi de
+#   Student sur les données figées.
+# Références (ce que couvre chaque source) :
+#   bkm-investments : hedge funds (levier, liquidité, risques propres) et mesures de performance (cité par auteurs et
+#     titre seulement) ;
+#   cfa-programme : thème Alternative Investments (vue d'ensemble ; la page vérifiée décrit les thèmes, pas leur
+#     contenu).
+id = 'PORT-501'
+titre = '''Levier, liquidité, drawdown et risque extrême'''
+departement = 'PORT'
+matiere = 'PORT.risque'
+niveau = 'avance'
+semestre = 5
+mois_debut = 51
+mois_fin = 51
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-302']
+prerequis_critiques = ['PORT-302:mesures_risque', 'PORT-302:stress_tests']
+objectifs = [
+  '''Mesurer le levier et l'exposition d'un portefeuille long-short (brute, nette, par la méthode de l'engagement) et leur effet sur le rendement et le risque.''',
+  '''Dimensionner des positions par volatilité cible, budget de risque et critère de Kelly, en sachant pourquoi on réduit la fraction de Kelly.''',
+  '''Évaluer la liquidité d'un portefeuille et d'un fonds : temps de liquidation, coût de sortie, adéquation entre actifs et conditions de rachat.''',
+  '''Mesurer et piloter le drawdown : drawdown maximal, durée de récupération, règles de réduction du risque.''',
+  '''Modéliser les queues épaisses et lire les épisodes de crise et de désendettement forcé (LTCM en 1998, août 2007, mars 2020).''',
+]
+theorie = [
+  '''Levier et exposition : exposition brute et nette, levier financier par emprunt, marge, dérivés ; méthodes de calcul de l'exposition brute et de l'engagement prévues par le cadre AIFM ; les OPCVM (UCITS) encadrent plus strictement l'effet de levier.''',
+  '''Dimensionnement : volatilité cible, parité de risque au niveau des stratégies, critère de Kelly, croissance du logarithme de la richesse, demi-Kelly face à l'erreur d'estimation.''',
+  '''Liquidité : volume quotidien, part du volume, temps et coût de liquidation, liquidité de financement (appels de marge, décotes) ; liquidité d'un fonds : conditions de rachat, préavis, plafonnement des rachats (gates), outils de gestion de la liquidité.''',
+  '''Drawdown : définition, drawdown maximal, durée, asymétrie des pertes et des gains, règles d'arrêt et de réduction du risque, lien avec la survie d'un fonds.''',
+  '''Risque extrême : lois à queue épaisse (Student), excès au-delà d'un seuil présentés sans démonstration, corrélations qui montent en crise.''',
+  '''Crises et désendettement : spirales de marge et ventes forcées, encombrement des positions ; LTCM (1998), le « quant quake » d'août 2007, mars 2020.''',
+]
+demonstrations = [
+  '''Rendement d'un portefeuille levier $L$ financé au taux $r$ : $L\mu - (L - 1)\,r$ en espérance et $L\sigma$ en volatilité ; le ratio de Sharpe ne change pas.''',
+  '''Critère de Kelly pour un pari gagné avec probabilité $p$ au gain $b$ et perdu sinon : la fraction qui maximise $E[\ln W]$ vaut $f^* = p - \frac{1 - p}{b}$, par annulation de la dérivée.''',
+  '''Approximation continue : pour un actif de rendement excédentaire $\mu - r$ et de volatilité $\sigma$, la fraction de Kelly vaut $\frac{\mu - r}{\sigma^2}$.''',
+  '''Après une perte de fraction $x$, il faut une hausse de $\frac{x}{1 - x}$ pour revenir au point de départ (100 % après une perte de 50 %).''',
+]
+references = ['bkm-investments', 'cfa-programme']
+
+[projet]
+titre = '''Hedge Fund Risk & Reporting System : levier, liquidité et drawdown du fonds fictif'''
+id = 'PRJ-09'
+
+[master]
+recoupe = 'aucun'
+note = '''Un master généraliste traite rarement le levier, la liquidité de financement, le drawdown et les épisodes de désendettement ; ce module est propre au cursus de gestion alternative.'''
+
+[[competence]]
+id = 'PORT-501:levier_exposition'
+titre = '''Mesurer le levier et l'exposition d'un portefeuille long-short'''
+critique = true
+
+[[competence]]
+id = 'PORT-501:taille_positions'
+titre = '''Dimensionner des positions par volatilité cible et critère de Kelly'''
+critique = true
+
+[[competence]]
+id = 'PORT-501:liquidite'
+titre = '''Évaluer la liquidité d'un portefeuille et l'adéquation aux conditions de rachat'''
+critique = true
+
+[[competence]]
+id = 'PORT-501:drawdown'
+titre = '''Mesurer et piloter le drawdown'''
+critique = true
+
+[[competence]]
+id = 'PORT-501:queues_epaisses'
+titre = '''Modéliser les queues épaisses et le risque extrême'''
+critique = false
+
+[[competence]]
+id = 'PORT-501:crises_desendettement'
+titre = '''Analyser un épisode de crise et de désendettement forcé'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-501.C1'
+titre = '''Levier et exposition'''
+duree_min = 120
+objectifs = [
+  '''Calculer expositions brute et nette et levier d'un portefeuille long-short avec dérivés.''',
+  '''Chiffrer l'effet du levier sur le rendement, la volatilité et le risque d'appel de marge.''',
+]
+competences = ['PORT-501:levier_exposition']
+
+[[chapitre]]
+id = 'PORT-501.C2'
+titre = '''Dimensionner les positions'''
+duree_min = 120
+objectifs = [
+  '''Calculer des tailles de positions par volatilité cible et par budget de risque.''',
+  '''Démontrer le critère de Kelly et simuler l'effet d'une fraction trop forte.''',
+]
+competences = ['PORT-501:taille_positions']
+
+[[chapitre]]
+id = 'PORT-501.C3'
+titre = '''Liquidité des positions et du fonds'''
+duree_min = 120
+objectifs = [
+  '''Estimer le temps et le coût de liquidation d'un portefeuille à partir des volumes.''',
+  '''Vérifier l'adéquation entre la liquidité des actifs et les conditions de rachat d'un fonds.''',
+]
+competences = ['PORT-501:liquidite']
+
+[[chapitre]]
+id = 'PORT-501.C4'
+titre = '''Drawdown'''
+duree_min = 90
+objectifs = [
+  '''Calculer drawdown maximal et durée de récupération d'une série de valeurs liquidatives.''',
+  '''Écrire une règle de réduction du risque déclenchée par le drawdown et la tester.''',
+]
+competences = ['PORT-501:drawdown']
+
+[[chapitre]]
+id = 'PORT-501.C5'
+titre = '''Queues épaisses et risque extrême'''
+duree_min = 90
+objectifs = [
+  '''Comparer les quantiles extrêmes d'une loi normale et d'une loi de Student ajustée.''',
+  '''Mesurer la hausse des corrélations dans les périodes de crise.''',
+]
+competences = ['PORT-501:queues_epaisses']
+
+[[chapitre]]
+id = 'PORT-501.C6'
+titre = '''Crises et désendettement forcé'''
+duree_min = 60
+objectifs = [
+  '''Décrire le mécanisme d'une spirale de marge et de ventes forcées.''',
+  '''Tirer des règles de gestion de LTCM, d'août 2007 et de mars 2020.''',
+]
+competences = ['PORT-501:crises_desendettement']
+sans_propriete = '''Chapitre d'études de cas : récits d'épisodes de marché et mécanismes, sans relation chiffrée nouvelle à démontrer.'''

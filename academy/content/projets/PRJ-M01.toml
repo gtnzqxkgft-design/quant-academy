@@ -1,0 +1,312 @@
+# Mini-projet du mois 1 (statut 'redige', SPEC §3.6, Appendix A.4) : livrable de PROJET §12.
+# Contrôles a à g : valeurs affichées par la cellule « Récapitulatif » du notebook, chacune vérifiée par un fait
+#   de content/data/faits.toml. Aucune n'est imprimée par une leçon, un exercice, un diagnostic ou un autre projet
+#   (AUTHORING §6.3) : elles portent sur le second semestre 2025 et sur des dénombrements de séances. Les valeurs de
+#   l'année entière, imprimées par FIN-101.C3, servent d'auto-vérification dans le notebook, sans être notées.
+#   Notebook de départ : PRJ-M01/depart.ipynb (cellules de chargement et de tracé fournies et commentées ligne par
+#   ligne ; tous les calculs écrits par l'étudiant avec les outils de INFO-101.C4).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'PRJ-M01'
+titre = '''Rendements historiques d'un actif'''
+type = 'mini_projet'
+statut = 'redige'
+mois_debut = 1
+mois_fin = 1
+heures = 4
+modules = ['INFO-101', 'FIN-101', 'MATH-101']
+description = '''Livrable du premier mois : un notebook Python documenté qui importe les cours de clôture ajustés de SPY, l'ETF qui réplique le S&P 500, du 2024-12-31 au 2025-12-31 (fichier `spy_2025.csv`, dividendes réinvestis, en dollars), calcule les rendements journaliers, produit des statistiques descriptives (moyenne, écart-type empirique avec division par $n - 1$, volatilité annualisée, séances extrêmes, nombre de séances de baisse et de séances de plus de 2 %), construit une série en base 100 et l'affiche sur un graphique, puis compare la somme des rendements journaliers au rendement composé.
+
+L'analyse se fait sur deux périodes. Sur l'année entière, tu retrouves les valeurs que la leçon FIN-101.C3 imprime pour ce fichier : des cellules d'auto-vérification fournies te disent si tes fonctions sont justes. Sur le second semestre 2025 (les séances du 2025-07-01 au 2025-12-31), qu'aucune leçon ne traite, tu appliques les mêmes fonctions : ce sont ces résultats, deux dénombrements de séances de l'année et la valeur de ta série en base 100 au 2025-06-30 que l'application note. Seul ton code peut les donner.
+
+Le notebook de départ `depart.ipynb` te guide en neuf étapes, numérotées de 0 à 8. Les cellules de chargement (pandas) et de tracé (matplotlib) sont fournies et commentées ligne par ligne : ces bibliothèques sont étudiées en INFO-104 et INFO-106, tu n'as pas à les maîtriser maintenant. Tous les calculs sont écrits par toi, avec les listes, les boucles `for`, les conditions et les fonctions des chapitres INFO-101.C3 et INFO-101.C4 et les formules du chapitre FIN-101.C3, sans `statistics`, `numpy` ni méthode de calcul de pandas ; après chaque fonction, une cellule fournie la teste sur un exemple fictif que tu peux calculer à la main.
+
+Avant de commencer : lis les chapitres INFO-101.C4 et FIN-101.C3 et réussis le lab INFO-101.C4.L02 (lecture de ce même fichier avec le module `csv`). Il te faut Python 3.11 ou plus récent avec pandas, matplotlib et notebook (`docs/quant_academy/INSTALLATION.md`). Copie `depart.ipynb` et `spy_2025.csv` dans un même dossier de travail, hors du dépôt, et travaille sur une copie du notebook.
+
+Validation : les sept contrôles automatiques, saisis dans l'application à partir de la sortie de ton notebook ; la grille de critères, appliquée par un correcteur externe (une IA à qui tu fournis ton notebook, ou une personne), dont les critères de documentation et de reproductibilité sont obligatoires ; une soutenance orale d'au moins trois questions.
+
+Des bibliothèques comme pandas font déjà ces calculs en une ligne (`pct_change` pour les rendements). Tu ne t'en sers pas : le but est de savoir refaire ces calculs toi-même, avec des boucles, et de pouvoir ensuite vérifier ce qu'une bibliothèque calcule à ta place. Limites assumées du projet : un seul actif, une seule année, des cours en dollars ; l'effet de la devise pour un investisseur en euros est étudié en FIN-101.C3 et n'est pas calculé ici.'''
+livrables = [
+  '''Le notebook `.ipynb` complété (tes cellules à la place des `...`), qui s'exécute de haut en bas sans erreur après « Redémarrer et tout exécuter », avec `spy_2025.csv` placé dans le même dossier, et dont chaque cellule de test et d'auto-vérification affiche OK.''',
+  '''Une cellule de texte avant chaque calcul, qui dit ce qu'il calcule et pourquoi, avec la formule utilisée et le sens de chaque symbole.''',
+  '''Le graphique de SPY en base 100 sur l'année 2025, affiché dans le notebook et enregistré dans le fichier `spy_2025_base100.png`.''',
+  '''Une section « Conclusions » de 10 à 20 lignes qui interprète les résultats chiffrés, compare l'année entière et le second semestre, explique l'écart entre la somme des rendements et le rendement composé sur chacune des deux périodes, énonce au moins deux limites de l'analyse et cite ses sources avec leur date.''',
+  '''Les sept valeurs de contrôle saisies dans l'écran Projet de l'application, telles que la cellule « Récapitulatif » de ton notebook les affiche.''',
+]
+donnees = ['spy_2025.csv']
+depart = ['depart.ipynb']
+
+[[controle]]
+id = 'a'
+type = 'nombre'
+enonce = '''Étape 2 du notebook. Parmi les rendements journaliers de SPY que tu calcules à partir du fichier `spy_2025.csv` (cours de clôture ajustés du 2024-12-31 au 2025-12-31), combien sont strictement négatifs, c'est-à-dire combien de séances de 2025 ont clôturé en baisse par rapport à la veille ? Réponds par un nombre entier.'''
+reponse = '107'
+verif = { fait = 'spy_2025_nb_baisses' }
+solution = '''Une séance est en baisse quand son rendement $r_i = \dfrac{P_i}{P_{i-1}} - 1$ est strictement négatif, c'est-à-dire quand $P_i < P_{i-1}$ : on compare chaque cours à celui de la veille, pas au premier cours du fichier. La fonction `nombre_de_baisses` part d'un compteur à $0$, parcourt la liste des rendements et ajoute $1$ chaque fois que la condition `r < 0` est vraie ; la valeur à saisir est `nb_baisses`, calculée sur la liste `rendements` de toute l'année.'''
+
+[[controle.piege]]
+reponse = '143'
+erreur = 'signe:hausses_comptees'
+retour = '''Quel est le signe du rendement d'une séance où le cours baisse, et quelle comparaison avec 0 ta fonction fait-elle ?'''
+
+[[controle.piege]]
+reponse = '58'
+erreur = 'notion:perte_cumulee_au_lieu_de_baisse_du_jour'
+retour = '''Par rapport à quelle clôture mesure-t-on la baisse d'une séance, et à quel cours ta condition compare-t-elle chaque cours ?'''
+
+[[controle]]
+id = 'b'
+type = 'nombre'
+enonce = '''Étape 4 du notebook. Moyenne arithmétique des rendements journaliers simples de SPY au second semestre 2025 : les rendements des séances du 2025-07-01 au 2025-12-31, calculés à partir des cours de clôture ajustés du 2025-06-30 au 2025-12-31. Donne-la en %, arrondie à quatre décimales.'''
+reponse = '0.0839'
+tolerance = '0.00005'
+unite = '%'
+verif = { fait = 'spy_2025_s2_moyenne_pct' }
+solution = '''Le premier rendement du semestre, celui de la séance du 2025-07-01, se calcule avec la clôture de la veille, le 2025-06-30 : la sous-liste des cours commence donc au cours du 2025-06-30, et la fonction `rendements_simples` appliquée à cette sous-liste donne un rendement de moins qu'elle n'a de cours. La moyenne est $\bar r = \dfrac{1}{n} \sum_{i=1}^{n} r_i$, où $n$ est le nombre de rendements du semestre ; la fonction `moyenne` appliquée à `rendements_s2` la calcule, et on multiplie par $100$ pour l'exprimer en %, puis on arrondit à quatre décimales. La cellule fournie de l'étape 3 vérifie que cette liste coïncide avec la fin de la liste `rendements` de l'année.'''
+
+[[controle.piege]]
+reponse = '0.0832'
+erreur = 'methode:division_par_nombre_de_cours'
+retour = '''Par quel nombre as-tu divisé la somme des rendements du semestre : le nombre de cours de ta sous-liste, ou le nombre de rendements ?'''
+
+[[controle.piege]]
+reponse = '0.0869'
+erreur = 'methode:rendement_de_trop_au_debut'
+retour = '''Quelle est la date de la séance de ton premier rendement du semestre, et à quelle date le semestre commence-t-il ?'''
+
+[[controle.piege]]
+reponse = '0.0848'
+erreur = 'methode:premier_rendement_oublie'
+retour = '''Quelle est la date de la séance de ton premier rendement du semestre ? Avec quel cours calcules-tu le rendement de la séance du 2025-07-01 ?'''
+
+[[controle.piege]]
+reponse = '0.0727'
+erreur = 'enonce:annee_entiere_au_lieu_du_semestre'
+retour = '''Sur quelle période porte la question, et quelle liste de rendements as-tu passée à ta fonction ?'''
+
+[[controle.piege]]
+reponse = '0.0860'
+erreur = 'methode:moyenne_tiree_du_rendement_du_semestre'
+retour = '''As-tu fait la moyenne des rendements journaliers eux-mêmes, ou divisé le rendement du semestre par le nombre de séances ? Des rendements successifs s'additionnent-ils ?'''
+
+[[controle]]
+id = 'c'
+type = 'nombre'
+enonce = '''Étape 4 du notebook. Écart-type empirique des rendements journaliers simples de SPY au second semestre 2025 (les mêmes rendements qu'au contrôle b), avec division par $n - 1$, en %, arrondi à quatre décimales.'''
+reponse = '0.6812'
+tolerance = '0.00005'
+unite = '%'
+verif = { fait = 'spy_2025_s2_ecart_type_pct' }
+solution = '''On calcule la moyenne $\bar r$ des rendements du semestre, puis la somme des carrés des écarts $\sum_{i=1}^{n} (r_i - \bar r)^2$ ; on la divise par $n - 1$, où $n$ est le nombre de rendements du semestre, pour obtenir la variance empirique $s^2$, et on prend la racine carrée $s = \sqrt{s^2}$, écrite `variance ** 0.5` en Python. La fonction `ecart_type` appliquée à `rendements_s2` fait ce calcul ; on multiplie enfin par $100$ pour l'exprimer en %. Diviser par $n$ donnerait un nombre un peu plus petit ; oublier la racine donnerait la variance, qui n'est pas dans l'unité des rendements.'''
+
+[[controle.piege]]
+reponse = '0.6785'
+erreur = 'methode:division_par_n'
+retour = '''Par quoi as-tu divisé la somme des carrés des écarts à la moyenne : par le nombre de rendements, ou par ce nombre diminué de 1 ?'''
+
+[[controle.piege]]
+reponse = '0.4640'
+erreur = 'methode:racine_carree_oubliee'
+retour = '''Ce nombre est-il un écart-type ou son carré ? Quelle opération transforme une variance en écart-type ?'''
+
+[[controle.piege]]
+reponse = '0.0046'
+erreur = 'methode:racine_carree_oubliee'
+retour = '''As-tu pris la racine carrée de la variance avant de multiplier par 100 ?'''
+
+[[controle.piege]]
+reponse = '0.6794'
+erreur = 'methode:rendement_de_trop_au_debut'
+retour = '''Quelle est la date de la séance de ton premier rendement du semestre, et à quelle date le semestre commence-t-il ?'''
+
+[[controle.piege]]
+reponse = '0.6838'
+erreur = 'methode:premier_rendement_oublie'
+retour = '''Quelle est la date de la séance de ton premier rendement du semestre ? Avec quel cours calcules-tu le rendement de la séance du 2025-07-01 ?'''
+
+[[controle.piege]]
+reponse = '1.2275'
+erreur = 'enonce:annee_entiere_au_lieu_du_semestre'
+retour = '''Sur quelle période porte la question, et quelle liste de rendements as-tu passée à ta fonction ?'''
+
+[[controle]]
+id = 'd'
+type = 'nombre'
+enonce = '''Étape 5 du notebook. Volatilité annualisée de SPY au second semestre 2025 : écart-type empirique des rendements journaliers du semestre (contrôle c, non arrondi, division par $n - 1$) multiplié par $\sqrt{252}$, en %, arrondie au centième.'''
+reponse = '10.81'
+tolerance = '0.005'
+unite = '%'
+verif = { fait = 'spy_2025_s2_vol_annualisee_pct' }
+solution = '''$\sigma_a = s \sqrt{252}$, où $s$ est l'écart-type empirique des rendements journaliers du semestre (contrôle c) et $252$ le nombre conventionnel de séances de bourse dans une année, quel que soit le nombre de séances de la période étudiée : on ramène à l'année un écart-type journalier, on ne mesure pas la dispersion du rendement cumulé sur le seul semestre. En Python : `ecart_type_s2 * 252 ** 0.5`, car `**` passe avant `*` ; l'expression `252 ** 1/2` vaut $126$, et non $\sqrt{252}$. On multiplie par $100$ pour exprimer le résultat en %.'''
+
+[[controle.piege]]
+reponse = '171.66'
+erreur = 'methode:annualisation_lineaire'
+retour = '''Par quel facteur as-tu multiplié l'écart-type journalier : par $252$, ou par la racine carrée de $252$ ?'''
+
+[[controle.piege]]
+reponse = '85.83'
+erreur = 'priorite:puissance_avant_division'
+retour = '''Comment Python lit-il `252 ** 1/2` : la puissance d'abord, ou la division d'abord ? Calcule cette expression seule.'''
+
+[[controle.piege]]
+reponse = '7.71'
+erreur = 'methode:annualisation_nombre_de_seances'
+retour = '''Quel nombre de séances par an la convention d'annualisation retient-elle, quel que soit le nombre de rendements de la période étudiée ?'''
+
+[[controle.piege]]
+reponse = '10.77'
+erreur = 'methode:division_par_n'
+retour = '''Dans l'écart-type que tu annualises, par quel nombre as-tu divisé la somme des carrés des écarts, et que dit la formule de l'écart-type empirique ?'''
+
+[[controle.piege]]
+reponse = '19.49'
+erreur = 'enonce:annee_entiere_au_lieu_du_semestre'
+retour = '''Sur quelle période porte la question, et de quelle liste de rendements vient l'écart-type que tu as annualisé ?'''
+
+[[controle]]
+id = 'e'
+type = 'nombre'
+enonce = '''Étape 5 du notebook. Sur toute l'année 2025 (les rendements journaliers de SPY du fichier `spy_2025.csv`, du 2024-12-31 au 2025-12-31), combien de séances ont un rendement supérieur à 2 % en valeur absolue, c'est-à-dire une hausse de plus de 2 % ou une baisse de plus de 2 % ? Réponds par un nombre entier.'''
+reponse = '14'
+verif = { fait = 'spy_2025_nb_hors_2pct' }
+solution = '''Un rendement $r$ dépasse 2 % en valeur absolue quand $|r| > 0{,}02$ : les rendements de la liste sont des nombres décimaux, donc le seuil de 2 % s'écrit $0{,}02$ et non $2$. La valeur absolue compte ensemble les hausses ($r > 0{,}02$) et les baisses ($r < -0{,}02$). La fonction `nombre_au_dela` part d'un compteur à $0$, parcourt la liste et ajoute $1$ chaque fois que `abs(v) > seuil` ; on l'appelle avec la liste `rendements` de toute l'année et le seuil `0.02`.'''
+
+[[controle.piege]]
+reponse = '8'
+erreur = 'enonce:baisses_seulement'
+retour = '''Quelles séances la question compte-t-elle ? Quelle fonction de Python mesure l'écart d'un nombre à 0 sans tenir compte de son signe ?'''
+
+[[controle.piege]]
+reponse = '6'
+erreur = 'methode:valeur_absolue_oubliee'
+retour = '''Quel est le signe du rendement d'une baisse de plus de 2 %, et ta condition le retient-elle ? Comment écrire une condition qui ne tient pas compte du signe du rendement ?'''
+
+[[controle.piege]]
+reponse = '0'
+erreur = 'unite:seuil_en_pourcentage_compare_a_un_decimal'
+retour = '''Tes rendements sont des nombres décimaux : comment le seuil de 2 % s'écrit-il dans la même unité qu'eux ?'''
+
+[[controle.piege]]
+reponse = '1'
+erreur = 'enonce:semestre_au_lieu_de_l_annee'
+retour = '''Sur quelle période porte la question, et quelle liste de rendements as-tu passée à ta fonction ?'''
+
+[[controle]]
+id = 'f'
+type = 'nombre'
+enonce = '''Étape 6 du notebook. Valeur de la série de SPY en base 100 (100 = clôture du 2024-12-31) à la séance du 2025-06-30, lue sur ta série `serie_base_100`, arrondie au centième.'''
+reponse = '106.05'
+tolerance = '0.005'
+verif = { fait = 'spy_base100_2025_06_30' }
+solution = '''La série en base 100 vaut $B_t = 100 \times \dfrac{P_t}{P_0}$, où $P_0$ est le cours du 2024-12-31 : c'est la valeur, à la séance $t$, de $100$ dollars investis à la date de base, dividendes réinvestis. La série a autant de valeurs que de cours, sans décalage d'indice : la valeur du 2025-06-30 est `serie_base_100[k_debut]`, où `k_debut` est l'indice de cette date dans la liste `dates`, trouvé à l'étape 3. On lit un niveau, pas un rendement : $B_t - 100$ serait le rendement cumulé depuis la date de base, en %.'''
+
+[[controle.piege]]
+reponse = '6.05'
+erreur = 'notion:rendement_cumule_au_lieu_du_niveau'
+retour = '''Ta série vaut 100 à la date de base : quelle grandeur la question demande-t-elle de lire à la séance du 2025-06-30 ?'''
+
+[[controle.piege]]
+reponse = '106.02'
+erreur = 'methode:decalage_d_indice'
+retour = '''La série en base 100 a autant de valeurs que de cours : à quelle date correspond l'indice que tu as lu dans `serie_base_100` ?'''
+
+[[controle.piege]]
+reponse = '107.44'
+erreur = 'methode:rendements_additionnes'
+retour = '''Comment as-tu construit ta série à partir des cours ? Des rendements successifs s'additionnent-ils ?'''
+
+[[controle]]
+id = 'g'
+type = 'nombre'
+enonce = '''Étape 7 du notebook. Rendement composé de SPY sur le second semestre 2025, de la clôture du 2025-06-30 à celle du 2025-12-31, en %, arrondi au centième. Calcule-le avec ta fonction `rendement_compose` appliquée aux rendements du semestre, et vérifie-le sur ta série en base 100.'''
+reponse = '11.00'
+tolerance = '0.005'
+unite = '%'
+verif = { fait = 'spy_var_s2_2025_pct' }
+solution = '''Le rendement composé est $R = (1 + r_1)(1 + r_2) \cdots (1 + r_n) - 1$, où $r_1, \dots, r_n$ sont les rendements du semestre : la fonction `rendement_compose` multiplie un accumulateur parti de $1$ par chaque $1 + r_i$, puis retranche $1$. Le produit se simplifie en $\dfrac{P_{\text{fin}}}{P_{\text{début}}}$, où $P_{\text{début}}$ est le cours du 2025-06-30 et $P_{\text{fin}}$ celui du 2025-12-31. Sur la série en base 100, le rendement entre deux dates $u$ et $t$ est donc $\dfrac{B_t}{B_u} - 1$, un rapport, jamais la différence $B_t - B_u$ ; on multiplie par $100$ pour l'exprimer en %.'''
+
+[[controle.piege]]
+reponse = '11.67'
+erreur = 'notion:difference_de_niveaux_au_lieu_du_rapport'
+retour = '''Quelle opération entre deux valeurs de la série en base 100 donne le rendement entre ces deux dates ?'''
+
+[[controle.piege]]
+reponse = '10.74'
+erreur = 'methode:rendements_additionnes'
+retour = '''Comment as-tu combiné les rendements du semestre ? Des rendements successifs s'additionnent-ils ?'''
+
+[[controle.piege]]
+reponse = '17.72'
+erreur = 'enonce:annee_entiere_au_lieu_du_semestre'
+retour = '''Sur quelle période porte la question : à partir de quelle date ton rendement est-il calculé ?'''
+
+[[controle.piege]]
+reponse = '111.00'
+erreur = 'notion:rapport_lu_comme_rendement'
+retour = '''Le rapport de deux valeurs de la série vaut $1 + r$ : que reste-t-il à faire pour obtenir le rendement $r$, en % ?'''
+
+[[controle.piege]]
+reponse = '11.53'
+erreur = 'methode:rendement_de_trop_au_debut'
+retour = '''De quelle clôture part ton calcul, et quelle est la dernière clôture avant le semestre ?'''
+
+[[controle.piege]]
+reponse = '11.04'
+erreur = 'methode:premier_rendement_oublie'
+retour = '''De quelle clôture part ton calcul, et avec quel cours se calcule le rendement de la séance du 2025-07-01, la première du semestre ?'''
+
+[[critere]]
+texte = '''Chaque calcul est précédé d'une cellule de texte qui dit ce qu'il calcule et pourquoi, avec la formule utilisée et le sens de chaque symbole.'''
+points = 2
+cle = 'documentation'
+
+[[critere]]
+texte = '''« Redémarrer et tout exécuter » produit les mêmes chiffres, sans erreur, avec `spy_2025.csv` placé dans le dossier du notebook.'''
+points = 2
+cle = 'reproductible'
+
+[[critere]]
+texte = '''Aucun résultat n'est tapé à la main dans le code : chaque nombre affiché est calculé à partir du fichier `spy_2025.csv` ; seules les cellules fournies d'auto-vérification contiennent des valeurs de la leçon FIN-101.C3.'''
+points = 2
+
+[[critere]]
+texte = '''Les rendements, les dénombrements, l'extraction du second semestre, la somme, la moyenne, l'écart-type (division par $n - 1$), les indices des extrêmes, la base 100 et le rendement composé sont calculés par des fonctions écrites avec des boucles `for`, sans `statistics`, `numpy` ni méthode de calcul de pandas ; chaque cellule de test fournie et chaque cellule d'auto-vérification sur l'année entière affichent OK.'''
+points = 3
+
+[[critere]]
+texte = '''Le graphique en base 100 a un titre, des axes nommés et une ligne de référence à 100, et le texte en tire au moins une lecture chiffrée : un rendement entre deux dates calculé par un rapport, pas par une différence de niveaux.'''
+points = 2
+
+[[critere]]
+texte = '''L'écart entre la somme des rendements journaliers et le rendement composé est chiffré sur l'année entière et sur le second semestre, et le changement de signe de cet écart d'une période à l'autre est expliqué par les termes croisés de la composition.'''
+points = 3
+
+[[critere]]
+texte = '''L'écart-type et la volatilité annualisée sont interprétés et comparés entre l'année entière et le second semestre (ce qu'ils mesurent et ce qu'ils ne mesurent pas, en s'appuyant sur les séances extrêmes et sur le nombre de séances de plus de 2 %), et au moins deux limites de l'analyse sont écrites.'''
+points = 2
+
+[[critere]]
+texte = '''Chaque chiffre cité dans le texte est daté et sa source est nommée : fichier, fournisseur, cours ajustés.'''
+points = 2
+
+[[oral]]
+question = '''Pourquoi la somme des rendements journaliers n'est-elle pas le rendement de la période ? Sur l'année entière, la somme dépasse le rendement composé ; sur le second semestre, elle lui est inférieure. Explique ce changement avec le terme croisé $r_1 r_2$ de la composition de deux rendements.'''
+
+[[oral]]
+question = '''Que mesure l'écart-type que tu as calculé, et que ne mesure-t-il pas ? Pourquoi la volatilité annualisée du second semestre est-elle si différente de celle de l'année entière, et que s'est-il passé au premier semestre ?'''
+
+[[oral]]
+question = '''Pourquoi divises-tu par $n - 1$ et non par $n$ dans l'écart-type ? Sur les rendements du second semestre, la différence change-t-elle ta conclusion ?'''
+
+[[oral]]
+question = '''Pourquoi annualise-t-on un écart-type journalier en le multipliant par $\sqrt{252}$, même sur un semestre, et non par $252$ ou par la racine du nombre de séances de la période ? Quelle hypothèse sur les rendements cette règle suppose-t-elle, et quand est-elle fausse ?'''
+
+[[oral]]
+question = '''Combien de séances de 2025 ont dépassé 2 % en valeur absolue, et quand ont-elles eu lieu ? À combien d'écarts-types de l'année ce seuil de 2 % correspond-il, et à combien d'écarts-types de la moyenne se trouvent les deux séances extrêmes ? Qu'en conclus-tu sur la fréquence des très grands mouvements ?'''
+
+[[oral]]
+question = '''Ton fichier contient des cours ajustés, en dollars. Quel rendement ta série en base 100 mesure-t-elle exactement, et un investisseur en euros a-t-il obtenu le même ?'''
+
+[[oral]]
+question = '''Quelle ligne de ton code changerais-tu pour étudier une autre période ou un autre actif, et quelles limites de ton analyse resteraient les mêmes ?'''

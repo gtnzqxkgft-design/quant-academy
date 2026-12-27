@@ -1,0 +1,367 @@
+# Exercices de PHYS-101.C2 : puissances de dix et notation scientifique.
+# Valeurs exactes : c = 299 792 458 m/s (bipm-constantes-si), 1 ua = 149 597 870 700 m (uai-2012-b2),
+# 1 al = c × 31 557 600 s = 9 460 730 472 580 800 m (uai-mesurer-univers). Demi-grand axe de l'orbite lunaire,
+# 384 400 km : nasa-fiche-lune. Rayons nominaux du Soleil et de la Terre : uai-2015-b3.
+# Les orbites, les sondes et leurs vitesses sont fictives et signalées comme telles.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'PHYS-101.C2.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''Exemple fictif. Une sonde se trouve à $<<v>>$ km de la Terre. On écrit cette distance en mètres, en notation scientifique $a \times 10^{n}$ m.'''
+indices = [
+  '''Convertis d'abord en mètres : $1$ km $= 10^{3}$ m.''',
+  '''Écris $<<v>>$ en notation scientifique, puis ajoute $3$ à l'exposant.''',
+]
+solution = '''$<<v>>$ km $= <<a>> \times 10^{<<k>>}$ km $= <<a>> \times 10^{<<k>>} \times 10^{3}$ m $= <<a>> \times 10^{<<n>>}$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $a$ ?'''
+reponse = '<<a>>'
+verif = { calcul = '<<v>>*1000/10^<<n>>' }
+solution = '''La virgule se place après le premier chiffre : $a = <<a>>$, compris entre $1$ et $10$.'''
+
+[[question.partie.piege]]
+reponse = '<<wa>>'
+erreur = 'notion:mantisse_hors_intervalle'
+retour = '''La mantisse doit être comprise entre $1$ et $10$. Où placer la virgule ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $n$ ?'''
+reponse = '<<n>>'
+verif = { calcul = '<<k>> + 3' }
+solution = '''En kilomètres, l'exposant vaut $<<k>>$. Un kilomètre vaut $10^{3}$ m : $n = <<k>> + 3 = <<n>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<k>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Ton exposant correspond à des kilomètres. Combien de mètres contient un kilomètre ?'''
+
+[[question.partie.piege]]
+reponse = '<<nc>>'
+erreur = 'puissance:exposant_egal_au_nombre_de_chiffres'
+retour = '''Tu as compté tous les chiffres de la distance en mètres. Après le premier chiffre, combien de rangs faut-il pour atteindre la fin ?'''
+
+[[question.jeu]]
+valeurs = { v = '2500000', a = '2.5', wa = '25', k = '6', n = '9', nc = '10' }
+
+[[question.jeu]]
+valeurs = { v = '56000', a = '5.6', wa = '56', k = '4', n = '7', nc = '8' }
+
+[[question.jeu]]
+valeurs = { v = '720000', a = '7.2', wa = '72', k = '5', n = '8', nc = '9' }
+
+[[question.jeu]]
+valeurs = { v = '1500000', a = '1.5', wa = '15', k = '6', n = '9', nc = '10' }
+
+[[question]]
+id = 'PHYS-101.C2.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''L'unité astronomique vaut $149\,597\,870\,700$ m exactement. Le demi-grand axe de l'orbite de la Lune vaut $384\,400$ km. Combien de fois la distance Terre-Lune tient-elle dans une unité astronomique ?'''
+indices = [
+  '''Exprime les deux longueurs dans la même unité, par exemple en kilomètres.''',
+  '''Écris-les en notation scientifique, puis divise les mantisses et soustrais les exposants.''',
+]
+solution = '''En kilomètres : $1$ ua $= 1{,}495\,978\,707 \times 10^{8}$ km et $384\,400$ km $= 3{,}844 \times 10^{5}$ km. Le quotient vaut $\dfrac{1{,}495\,978\,707}{3{,}844} \times 10^{8 - 5} \approx 0{,}389\,17 \times 10^{3} = 3{,}891\,7 \times 10^{2}$. La distance Terre-Lune tient environ $389$ fois dans une unité astronomique.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''En notation scientifique, le quotient s'écrit $a \times 10^{n}$. Que vaut $n$ ?'''
+reponse = '2'
+verif = { calcul = '8 - 5 - 1' }
+solution = '''Les exposants donnent $8 - 5 = 3$. La mantisse $\dfrac{1{,}495\,978\,707}{3{,}844} \approx 0{,}389$ est plus petite que $1$ : on la multiplie par $10$ et l'exposant diminue de $1$, d'où $n = 2$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'puissance:renormalisation_oubliee'
+retour = '''La mantisse $\dfrac{1{,}495\,978\,707}{3{,}844}$ est-elle entre $1$ et $10$ ? Si non, que devient l'exposant quand tu la corriges ?'''
+
+[[question.partie.piege]]
+reponse = '-3'
+erreur = 'fraction:quotient_inverse'
+retour = '''As-tu divisé la distance Terre-Lune par l'unité astronomique ? Laquelle des deux longueurs est la plus grande ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fois la distance Terre-Lune tient-elle dans une unité astronomique ? Arrondis à l'unité.'''
+reponse = '389'
+tolerance = '0.5'
+verif = { calcul = '149597870700/(384400*1000)' }
+solution = '''$\dfrac{149\,597\,870\,700}{384\,400\,000} \approx 389{,}17$, soit $389$ à l'unité.'''
+
+[[question.partie.piege]]
+reponse = '389172'
+erreur = 'unite:conversion_oubliee'
+retour = '''As-tu divisé des mètres par des kilomètres ? Mets les deux longueurs dans la même unité.'''
+
+[[question.partie.piege]]
+reponse = '0.0026'
+erreur = 'fraction:quotient_inverse'
+retour = '''As-tu divisé la distance Terre-Lune par l'unité astronomique ? Le résultat doit compter combien de fois la petite longueur tient dans la grande.'''
+
+[[question]]
+id = 'PHYS-101.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''Trois longueurs de l'espace : le rayon équatorial nominal de la Terre, $6{,}3781 \times 10^{6}$ m ; l'unité astronomique, $1{,}495\,978\,707 \times 10^{11}$ m ; l'année-lumière, $9{,}460\,730\,472\,580\,8 \times 10^{15}$ m. Chaque ordre de grandeur s'écrit $10^{k}$ m.'''
+indices = ['''Compare chaque mantisse à $\sqrt{10} \approx 3{,}16$.''']
+solution = '''Terre : $6{,}3781 \geq 3{,}16$, ordre de grandeur $10^{7}$ m. Unité astronomique : $1{,}496 < 3{,}16$, ordre de grandeur $10^{11}$ m. Année-lumière : $9{,}46 \geq 3{,}16$, ordre de grandeur $10^{16}$ m. De l'unité astronomique à l'année-lumière, il y a $16 - 11 = 5$ puissances de dix ; le quotient exact, $\dfrac{9{,}460\,7 \times 10^{15}}{1{,}496 \times 10^{11}} \approx 6{,}3 \times 10^{4}$, a bien pour ordre de grandeur $10^{5}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $k$ pour le rayon de la Terre ?'''
+reponse = '7'
+verif = { calcul = '6 + 1' }
+solution = '''La mantisse $6{,}3781$ dépasse $\sqrt{10}$ : l'ordre de grandeur est $10^{6 + 1} = 10^{7}$ m.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'notion:exposant_pris_pour_ordre_de_grandeur'
+retour = '''Tu as pris l'exposant. La mantisse $6{,}3781$ est-elle plus proche de $1$ ou de $10$ en rapport ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $k$ pour l'unité astronomique ?'''
+reponse = '11'
+verif = { calcul = '11' }
+solution = '''La mantisse $1{,}496$ est plus petite que $\sqrt{10}$ : l'ordre de grandeur est $10^{11}$ m.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'notion:arrondi_toujours_au_dessus'
+retour = '''As-tu arrondi vers la puissance de dix du dessus ? La mantisse $1{,}496$ est-elle plus proche de $1$ ou de $10$ en rapport ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de puissances de dix séparent l'ordre de grandeur de l'unité astronomique de celui de l'année-lumière ?'''
+reponse = '5'
+verif = { calcul = '(15 + 1) - 11' }
+solution = '''L'ordre de grandeur de l'année-lumière est $10^{16}$ m, car $9{,}46 \geq \sqrt{10}$. Il y a donc $16 - 11 = 5$ puissances de dix.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:exposant_pris_pour_ordre_de_grandeur'
+retour = '''As-tu soustrait les exposants $15 - 11$ ? Quel est l'ordre de grandeur de $9{,}46 \times 10^{15}$ m ?'''
+
+[[question]]
+id = 'PHYS-101.C2.E04'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''Exemple fictif. Un satellite parcourt son orbite, longue de $<<l>> \times 10^{<<e>>}$ km, en $<<t>>$ min. Ces deux valeurs sont mesurées. On écrit sa vitesse moyenne en notation scientifique $a \times 10^{n}$ m/s, avec le bon nombre de chiffres significatifs.'''
+indices = [
+  '''Convertis la longueur en mètres et la durée en secondes avant de diviser.''',
+  '''Le résultat garde le plus petit nombre de chiffres significatifs des valeurs mesurées ; le facteur $60$ est exact.''',
+]
+solution = '''$v = \dfrac{<<l>> \times 10^{<<e>> + 3}\ \text{m}}{<<t>> \times 60\ \text{s}} \approx <<x>>$ m/s. La longueur a deux chiffres significatifs, la durée $<<c>>$ ; le facteur $60$ est exact. On garde deux chiffres : $v \approx <<a>> \times 10^{3}$ m/s.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec combien de chiffres significatifs faut-il donner la vitesse ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''La longueur, $<<l>> \times 10^{<<e>>}$ km, a deux chiffres significatifs ; la durée, $<<t>>$ min, en a $<<c>>$. Le résultat garde le plus petit des deux nombres : deux.'''
+
+[[question.partie.piege]]
+reponse = '<<c>>'
+erreur = 'notion:precision_surestimee'
+retour = '''Tu as pris la valeur la plus précise. Le résultat peut-il être plus précis que la moins précise des mesures ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $a$ ?'''
+reponse = '<<a>>'
+verif = { manuel = '<<l>>*10^(<<e>>+3)/(<<t>>*60)/10^3 (Python : 7,731 ; 7,426 ; 3,946 ; 3,018), arrondi à deux chiffres significatifs. Sans tolérance : arrondir est la compétence testée.' }
+solution = '''$\dfrac{<<l>> \times 10^{<<e>> + 3}}{<<t>> \times 60} \approx <<x>>$, soit $<<a>> \times 10^{3}$ avec deux chiffres significatifs.'''
+
+[[question.partie.piege]]
+reponse = '<<wm>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''As-tu divisé par des minutes ? Une vitesse en m/s demande une durée en secondes.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut $n$ ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$v \approx <<x>>$ m/s, un nombre de quatre chiffres avant la virgule : $n = 3$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'unite:conversion_oubliee'
+retour = '''As-tu divisé par des minutes ? Une vitesse en m/s demande une durée en secondes.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'unite:prefixe_oublie'
+retour = '''As-tu laissé la longueur en kilomètres ? Une vitesse en m/s demande une longueur en mètres.'''
+
+[[question.jeu]]
+valeurs = { l = '4.3', e = '4', t = '92.7', c = '3', x = '7731', a = '7.7', wm = '4.64' }
+
+[[question.jeu]]
+valeurs = { l = '4.5', e = '4', t = '101', c = '3', x = '7426', a = '7.4', wm = '4.46' }
+
+[[question.jeu]]
+valeurs = { l = '1.7', e = '5', t = '718', c = '3', x = '3946', a = '3.9', wm = '2.37' }
+
+[[question.jeu]]
+valeurs = { l = '2.6', e = '5', t = '1436', c = '4', x = '3018', a = '3.0', wm = '1.81' }
+
+[[question]]
+id = 'PHYS-101.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''On assimile le Soleil et la Terre à des boules de rayons $6{,}957 \times 10^{8}$ m et $6{,}3781 \times 10^{6}$ m : ce sont les rayons nominaux de l'UAI, celui de la Terre étant pris à l'équateur. Le volume d'une boule de rayon $r$ vaut $\dfrac{4}{3} \pi r^{3}$.'''
+indices = [
+  '''Le rapport des volumes est le cube du rapport des rayons : les facteurs $\dfrac{4}{3} \pi$ se simplifient.''',
+  '''$(a \times 10^{m})^{3} = a^{3} \times 10^{3m}$.''',
+]
+solution = '''Rapport des rayons : $\dfrac{6{,}957 \times 10^{8}}{6{,}3781 \times 10^{6}} \approx 1{,}090\,8 \times 10^{2} \approx 109$. Rapport des volumes : $\dfrac{\frac{4}{3} \pi R^{3}}{\frac{4}{3} \pi r^{3}} = \left(\dfrac{R}{r}\right)^{3} \approx (1{,}090\,8)^{3} \times 10^{6} \approx 1{,}3 \times 10^{6}$. Il faudrait environ $1{,}3$ million de volumes terrestres pour faire le volume du Soleil.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut le rapport du rayon du Soleil à celui de la Terre, arrondi à l'unité ?'''
+reponse = '109'
+tolerance = '0.5'
+verif = { calcul = '6.957*10^8/(6.3781*10^6)' }
+solution = '''$\dfrac{6{,}957}{6{,}3781} \times 10^{8 - 6} \approx 1{,}090\,8 \times 10^{2} \approx 109$.'''
+
+[[question.partie.piege]]
+reponse = '1.09'
+erreur = 'puissance:exposant_oublie'
+retour = '''Tu as gardé le quotient des mantisses. Que vaut-il une fois multiplié par $10^{8 - 6}$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le rapport des volumes s'écrit $a \times 10^{n}$ en notation scientifique. Que vaut $n$ ?'''
+reponse = '6'
+verif = { calcul = '3*2' }
+solution = '''$(1{,}090\,8 \times 10^{2})^{3} = (1{,}090\,8)^{3} \times 10^{2 \times 3} \approx 1{,}298 \times 10^{6}$. La mantisse reste entre $1$ et $10$ : $n = 6$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'puissance:exposants_additionnes'
+retour = '''As-tu calculé $2 + 3$ ? Élever $10^{2}$ au cube, c'est multiplier $10^{2}$ par lui-même trois fois.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'puissance:puissance_oubliee'
+retour = '''Tu as gardé le rapport des rayons. Le volume dépend du cube du rayon : que devient l'exposant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut $a$, arrondi au dixième ?'''
+reponse = '1.3'
+tolerance = '0.05'
+verif = { calcul = '(6.957/6.3781)^3' }
+solution = '''$\left(\dfrac{6{,}957}{6{,}3781}\right)^{3} \approx 1{,}298$, soit $1{,}3$ au dixième.'''
+
+[[question.partie.piege]]
+reponse = '3.27'
+erreur = 'puissance:puissance_prise_pour_produit'
+retour = '''As-tu multiplié la mantisse par $3$ ? Élever au cube, c'est multiplier le nombre par lui-même trois fois.'''
+
+[[question]]
+id = 'PHYS-101.C2.E06'
+type = 'probleme'
+niveau = 4
+competences = ['PHYS-101:notation_scientifique']
+enonce = '''Exemple fictif. Une sonde file à $<<v>>$ km/s, vitesse connue à deux chiffres significatifs, en ligne droite. Combien de temps lui faudrait-il pour parcourir une année-lumière, $9{,}460\,730\,472\,580\,8 \times 10^{15}$ m ? Une année julienne dure $31\,557\,600$ s exactement.'''
+indices = [
+  '''Convertis la vitesse en m/s, puis divise la distance par la vitesse.''',
+  '''Pour passer aux années, divise par $31\,557\,600$ s. Compare ensuite ton résultat au quotient $\dfrac{c}{v}$, avec $c = 299\,792{,}458$ km/s.''',
+]
+solution = '''$t = \dfrac{9{,}460\,7 \times 10^{15}\ \text{m}}{<<vm>> \times 10^{4}\ \text{m/s}} \approx <<ts>> \times 10^{11}$ s. En années : $\dfrac{<<ts>> \times 10^{11}}{3{,}155\,76 \times 10^{7}} \approx <<ty>>$ ans. Une année-lumière est la distance que la lumière parcourt en une année : à la vitesse $v$, il faut $\dfrac{c}{v}$ années, et $\dfrac{299\,792{,}458}{<<v>>} \approx <<ty>>$. Avec deux chiffres significatifs : environ $<<a>> \times 10^{<<n>>}$ ans.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La durée s'écrit $<<ts>> \times 10^{p}$ s. Que vaut $p$ ?'''
+reponse = '11'
+verif = { calcul = '15 - 4' }
+solution = '''$<<v>>$ km/s $= <<vm>> \times 10^{4}$ m/s. Mantisses : $\dfrac{9{,}460\,7}{<<vm>>} \approx <<ts>>$, entre $1$ et $10$. Exposants : $15 - 4 = 11$.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'unite:conversion_oubliee'
+retour = '''As-tu divisé des mètres par des kilomètres par seconde ? Convertis d'abord la vitesse en m/s.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'puissance:exposant_oublie'
+retour = '''As-tu écrit la vitesse $<<v>> \times 10^{3}$ m/s sans la mettre en notation scientifique ? $<<v>> = <<vm>> \times 10^{1}$ : que devient l'exposant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''En années, avec deux chiffres significatifs, la durée s'écrit $a \times 10^{n}$ ans. Que vaut $a$ ?'''
+reponse = '<<a>>'
+verif = { manuel = '9460730472580800/(<<v>>*1000)/31557600/10^<<n>> (Python : 1,7635 ; 2,3061 ; 1,5779 ; 8,5655), arrondi à deux chiffres significatifs. Sans tolérance : arrondir est la compétence testée.' }
+solution = '''$\dfrac{<<ts>> \times 10^{11}}{31\,557\,600} \approx <<ty>>$ ans, soit $<<a>> \times 10^{<<n>>}$ ans avec deux chiffres significatifs.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut $n$ ?'''
+reponse = '<<n>>'
+verif = { calcul = '<<n>>' }
+solution = '''$<<ty>>$ ans $\approx <<a>> \times 10^{<<n>>}$ ans.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'unite:conversion_oubliee'
+retour = '''Ton exposant est celui de la durée en secondes. Combien de secondes dure une année ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Pourquoi la durée, en années, est-elle égale à $\dfrac{c}{v}$ ?'''
+solution = '''Une année-lumière est la distance $c \times 1$ an. À la vitesse $v$, il faut une durée $\dfrac{c \times 1\ \text{an}}{v} = \dfrac{c}{v}$ années.'''
+
+[[question.partie.choix]]
+texte = '''Parce qu'une année-lumière est la distance parcourue par la lumière en un an : à la vitesse $v$, il faut $\dfrac{c}{v}$ fois plus de temps.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Parce qu'une année-lumière est une durée d'un an.'''
+erreur = 'notion:annee_et_distance_confondues'
+retour = '''L'année-lumière se mesure en mètres. Est-ce une durée ou une distance ?'''
+
+[[question.partie.choix]]
+texte = '''C'est une coïncidence liée à la valeur choisie pour $v$.'''
+erreur = 'notion:regle_hors_contexte'
+retour = '''Refais le calcul avec une autre vitesse. Le résultat vaut-il encore $\dfrac{c}{v}$ ?'''
+
+[[question.jeu]]
+valeurs = { v = '17', vm = '1.7', ts = '5.565', ty = '17635', a = '1.8', n = '4' }
+
+[[question.jeu]]
+valeurs = { v = '13', vm = '1.3', ts = '7.277', ty = '23061', a = '2.3', n = '4' }
+
+[[question.jeu]]
+valeurs = { v = '19', vm = '1.9', ts = '4.979', ty = '15779', a = '1.6', n = '4' }
+
+[[question.jeu]]
+valeurs = { v = '35', vm = '3.5', ts = '2.703', ty = '8565', a = '8.6', n = '3' }

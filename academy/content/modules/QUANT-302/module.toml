@@ -1,0 +1,141 @@
+# Fiche QUANT-302 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : delta, gamma, vega, thêta d'une option européenne, nombre d'actions pour être neutre en delta,
+#             variation de prix approchée par delta et gamma, signe d'une grecque, résultat d'un pas de couverture.
+#   P1 (niveau 3) : grecques d'un call et d'un put fictifs ; variation de prix estimée par delta-gamma comparée au
+#                   recalcul exact.
+#   P2 (niveau 3) : livre de trois options : neutraliser gamma et vega avec deux options (système linéaire 2 x 2),
+#                   puis le delta avec le sous-jacent.
+#   P3 (niveau 4) : résultat d'une option vendue et couverte en delta sur cinq pas fictifs ; décomposition entre
+#                   gamma et thêta ; une partie ouverte (8 points au plus) : fréquence de couverture et coûts.
+#   Calculatrice autorisée ; fonction de répartition et densité de la loi normale fournies.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-301:formule_black_scholes,
+#                         QUANT-301:valorisation_risque_neutre et MATH-202:derivees_partielles (les grecques).
+# Python : simulation d'une couverture discrète avec NumPy, histogramme de l'erreur de couverture selon la fréquence
+#   de rééquilibrage et le niveau des coûts (module grecques de PRJ-05).
+# Références (ce que couvre chaque source) :
+#   hull-options : grecques et couverture dynamique : delta, gamma, thêta, vega (cité par auteur et titre seulement).
+id = 'QUANT-302'
+titre = '''Sensibilités et couverture'''
+departement = 'QUANT'
+matiere = 'QUANT.pricing'
+niveau = 'avance'
+semestre = 3
+mois_debut = 56
+mois_fin = 56
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['QUANT-301']
+prerequis_critiques = ['QUANT-301:formule_black_scholes', 'QUANT-301:valorisation_risque_neutre', 'MATH-202:derivees_partielles']
+objectifs = [
+  '''Calculer et interpréter les grecques d'une option européenne (delta, gamma, vega, thêta, rho) dans le modèle de Black-Scholes.''',
+  '''Construire un portefeuille neutre en delta et le rééquilibrer dans le temps.''',
+  '''Décomposer le résultat d'une option couverte en delta entre gamma et thêta, et le relier à l'écart entre volatilité réalisée et volatilité implicite.''',
+  '''Neutraliser simultanément gamma et vega d'un portefeuille avec d'autres options en résolvant un système linéaire.''',
+  '''Mesurer par simulation l'erreur d'une couverture discrète et l'effet des coûts de transaction.''',
+  '''Agréger les grecques d'un livre d'options et produire une grille de scénarios prix et volatilité.''',
+]
+theorie = [
+  '''Grecques : définitions comme dérivées partielles du prix (MATH-202), formules dans le modèle de Black-Scholes, évolution en fonction du prix du sous-jacent et du temps restant.''',
+  '''Couverture en delta : portefeuille autofinancé en temps discret, fréquence de rééquilibrage, couverture d'une position vendeuse d'option.''',
+  '''Résultat d'une option couverte sur un pas : $\Delta \Pi \approx \frac{1}{2}\,\Gamma S^2 \left(\sigma_r^2 - \sigma_i^2\right)\Delta t$, avec $\sigma_r$ la volatilité réalisée et $\sigma_i$ la volatilité implicite ; le vendeur couvert gagne quand la volatilité réalisée est inférieure à l'implicite.''',
+  '''Couverture gamma et vega : choix des instruments, résolution d'un système linéaire (MATH-105, MATH-201), ordre des opérations.''',
+  '''Couverture discrète : erreur de couverture, effet du nombre de rééquilibrages, coûts de transaction, arbitrage entre risque résiduel et coût.''',
+  '''Gestion d'un livre : agrégation des grecques, limites par grecque, grilles de scénarios, risque de modèle.''',
+]
+demonstrations = [
+  '''Delta d'un call : $\frac{\partial C}{\partial S} = N(d_1)$, grâce à l'identité $S\,N'(d_1) = K e^{-rT} N'(d_2)$ démontrée au préalable.''',
+  '''Relation entre thêta et gamma pour un portefeuille neutre en delta : $\theta + \frac{1}{2}\sigma^2 S^2 \Gamma = r\,\Pi$ (où $\theta$ désigne le thêta du portefeuille), déduite de l'équation de Black-Scholes admise ici (démontrée en QUANT-408) et vérifiée numériquement.''',
+  '''Décomposition du résultat d'une option couverte sur un pas par un développement de Taylor à l'ordre 2 en $S$ et à l'ordre 1 en $t$.''',
+]
+references = ['hull-options']
+
+[projet]
+titre = '''Derivatives Pricing Engine : valorisation des options et simulation des grecques'''
+id = 'PRJ-05'
+
+[master]
+recoupe = 'aucun'
+note = '''Les grecques au-delà du delta et la couverture dynamique dépassent en général le programme d'un master généraliste.'''
+
+[[competence]]
+id = 'QUANT-302:grecques'
+titre = '''Calculer et interpréter delta, gamma, vega, thêta et rho'''
+critique = true
+
+[[competence]]
+id = 'QUANT-302:couverture_delta'
+titre = '''Construire et rééquilibrer un portefeuille neutre en delta'''
+critique = true
+
+[[competence]]
+id = 'QUANT-302:pnl_gamma_theta'
+titre = '''Décomposer le résultat d'une option couverte entre gamma et thêta'''
+critique = true
+
+[[competence]]
+id = 'QUANT-302:couverture_gamma_vega'
+titre = '''Neutraliser gamma et vega d'un portefeuille avec d'autres options'''
+critique = true
+
+[[competence]]
+id = 'QUANT-302:erreur_couverture'
+titre = '''Mesurer par simulation l'erreur d'une couverture discrète et l'effet des coûts'''
+critique = false
+
+[[competence]]
+id = 'QUANT-302:livre_options'
+titre = '''Agréger les grecques d'un livre d'options et construire une grille de scénarios'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-302.C1'
+titre = '''Les grecques'''
+duree_min = 150
+objectifs = [
+  '''Calculer les grecques d'un call et d'un put par les formules et par différences finies.''',
+  '''Tracer delta et gamma en fonction du prix du sous-jacent et du temps restant et les interpréter.''',
+]
+competences = ['QUANT-302:grecques']
+
+[[chapitre]]
+id = 'QUANT-302.C2'
+titre = '''Couverture en delta'''
+duree_min = 120
+objectifs = [
+  '''Calculer la position en sous-jacent qui neutralise le delta d'une position d'options.''',
+  '''Suivre une couverture en delta sur plusieurs pas et calculer le résultat à chaque pas.''',
+]
+competences = ['QUANT-302:couverture_delta']
+
+[[chapitre]]
+id = 'QUANT-302.C3'
+titre = '''Gamma, thêta et résultat d'une option couverte'''
+duree_min = 120
+objectifs = [
+  '''Décomposer le résultat d'un pas entre gamma et thêta.''',
+  '''Relier le résultat cumulé à l'écart entre volatilité réalisée et volatilité implicite.''',
+]
+competences = ['QUANT-302:pnl_gamma_theta']
+
+[[chapitre]]
+id = 'QUANT-302.C4'
+titre = '''Couverture gamma et vega'''
+duree_min = 90
+objectifs = [
+  '''Choisir deux options de couverture et résoudre le système qui annule gamma et vega.''',
+  '''Neutraliser ensuite le delta et vérifier la couverture par une grille de scénarios.''',
+]
+competences = ['QUANT-302:couverture_gamma_vega']
+
+[[chapitre]]
+id = 'QUANT-302.C5'
+titre = '''Couverture discrète, coûts et livre d'options'''
+duree_min = 120
+objectifs = [
+  '''Simuler l'erreur de couverture selon la fréquence de rééquilibrage et le niveau des coûts.''',
+  '''Agréger les grecques d'un livre et proposer des limites par grecque.''',
+]
+competences = ['QUANT-302:erreur_couverture', 'QUANT-302:livre_options']

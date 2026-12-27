@@ -1,0 +1,161 @@
+# Fiche PORT-503 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : rendement pondéré par le temps et rendement pondéré par les capitaux, ratios de Sharpe, Sortino et
+#             Treynor, alpha de Jensen, M², écart de suivi, ratio d'information, qualités d'un indice de référence,
+#             biais des indices de hedge funds.
+#   P1 (niveau 3) : un fonds fictif avec souscriptions et rachats : rendement pondéré par le temps, rendement pondéré
+#                   par les capitaux, explication de l'écart.
+#   P2 (niveau 3) : attribution de Brinson-Fachler sur trois secteurs : effets d'allocation, de sélection et
+#                   d'interaction, vérification que la somme égale le rendement actif.
+#   P3 (niveau 4) : attribution factorielle : rendements d'un fonds régressés sur des facteurs donnés, part expliquée
+#                   par les expositions, alpha et son erreur type ; une partie ouverte (8 points au plus) : le
+#                   gérant a-t-il de la compétence, et quel indice de référence proposer.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-201:medaf et PORT-301:budget_risque.
+# Le cadre formel ne contient pas QUANT-401 (prérequis : PORT-301 seul) : l'attribution factorielle utilise des
+#   facteurs donnés et une régression simple déjà vue en PORT-201 ; les frais de gestion et de performance sont
+#   traités en HF-505.
+# Python : calcul des rendements et ratios sur les données figées, tableau d'attribution, rapport de performance
+#   (base du reporting de PRJ-09).
+# Références (ce que couvre chaque source) :
+#   bkm-investments : évaluation de la performance : ratios de Sharpe, de Treynor et d'information, attribution de
+#     performance (cité par auteurs et titre seulement) ;
+#   cfa-programme : thèmes Portfolio Management et Ethical and Professional Standards (vue d'ensemble ; la page
+#     vérifiée décrit les thèmes, pas leur contenu).
+id = 'PORT-503'
+titre = '''Benchmarking et attribution de performance'''
+departement = 'PORT'
+matiere = 'PORT.performance'
+niveau = 'avance'
+semestre = 5
+mois_debut = 45
+mois_fin = 46
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-301']
+prerequis_critiques = ['PORT-201:medaf', 'PORT-301:budget_risque']
+objectifs = [
+  '''Mesurer correctement la performance d'un fonds : rendement pondéré par le temps, rendement pondéré par les capitaux, ratios ajustés du risque.''',
+  '''Choisir et critiquer un indice de référence, y compris pour une stratégie alternative.''',
+  '''Mesurer le risque actif : écart de suivi, ratio d'information, alpha.''',
+  '''Décomposer un rendement actif par la méthode de Brinson (allocation, sélection, interaction).''',
+  '''Décomposer un rendement par facteurs et isoler la part qui relève de la compétence du gérant.''',
+  '''Présenter une performance de façon exacte et non trompeuse, selon les principes des normes GIPS.''',
+]
+theorie = [
+  '''Mesure du rendement : rendement pondéré par le temps (indépendant des flux), rendement pondéré par les capitaux (taux de rendement interne), chaînage des périodes, rendements bruts et nets de frais.''',
+  '''Ratios ajustés du risque : Sharpe, Sortino, Treynor, alpha de Jensen, M², ratio de Calmar ; incertitude d'un ratio estimé sur peu d'années.''',
+  '''Indices de référence : qualités attendues (investissable, défini à l'avance, mesurable, cohérent avec le style), indices de hedge funds et leurs biais (survivant, remplissage rétroactif), référence monétaire plus une marge.''',
+  '''Risque actif : poids actifs, écart de suivi, ratio d'information, lien avec le budget de risque de PORT-301.''',
+  '''Attribution de Brinson-Fachler : effets d'allocation, de sélection et d'interaction ; difficulté du chaînage sur plusieurs périodes.''',
+  '''Attribution factorielle : régression du rendement sur des facteurs donnés, part due aux expositions, alpha résiduel et sa significativité.''',
+  '''Présentation : normes GIPS publiées par le CFA Institute (composites, historique, présentation complète), principe d'une communication claire, exacte et non trompeuse rappelé par l'AMF.''',
+]
+demonstrations = [
+  '''Brinson-Fachler : avec $A_i = (w_i^P - w_i^B)(R_i^B - R^B)$, $S_i = w_i^B (R_i^P - R_i^B)$ et $I_i = (w_i^P - w_i^B)(R_i^P - R_i^B)$, on a $\sum_i (A_i + S_i + I_i) = R^P - R^B$, car les poids du portefeuille et de l'indice somment chacun à 1.''',
+  '''Le rendement pondéré par le temps ne dépend pas des souscriptions et des rachats ; contre-exemple chiffré pour le rendement pondéré par les capitaux.''',
+  '''Ratio d'information : $IR = \frac{R^P - R^B}{TE}$ ; un alpha de régression non nul est un rendement actif à risque factoriel nul.''',
+  '''$M^2 = r_f + S_P\,\sigma_B$ : rendement du portefeuille ramené à la volatilité de l'indice par levier ou désendettement.''',
+]
+references = ['bkm-investments', 'cfa-programme']
+
+[projet]
+titre = '''Hedge Fund Risk & Reporting System : mesure de performance et attribution du fonds fictif'''
+id = 'PRJ-09'
+
+[master]
+recoupe = 'partiel'
+note = '''Le master présente les ratios de performance. Le rendement pondéré par le temps, l'attribution de Brinson, l'attribution factorielle et la présentation conforme aux normes GIPS sont traités ici en détail et en code.'''
+
+[[competence]]
+id = 'PORT-503:mesure_performance'
+titre = '''Mesurer la performance : rendements pondérés par le temps et par les capitaux, ratios ajustés du risque'''
+critique = true
+
+[[competence]]
+id = 'PORT-503:benchmark'
+titre = '''Choisir et critiquer un indice de référence'''
+critique = false
+
+[[competence]]
+id = 'PORT-503:risque_actif'
+titre = '''Mesurer écart de suivi, ratio d'information et alpha'''
+critique = true
+
+[[competence]]
+id = 'PORT-503:attribution_brinson'
+titre = '''Décomposer un rendement actif par la méthode de Brinson'''
+critique = true
+
+[[competence]]
+id = 'PORT-503:attribution_facteurs'
+titre = '''Décomposer un rendement par facteurs et isoler l'alpha'''
+critique = false
+
+[[competence]]
+id = 'PORT-503:presentation_performance'
+titre = '''Présenter une performance de façon exacte et non trompeuse'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-503.C1'
+titre = '''Mesurer le rendement et la performance ajustée du risque'''
+duree_min = 90
+objectifs = [
+  '''Calculer rendement pondéré par le temps et rendement pondéré par les capitaux d'un fonds avec flux.''',
+  '''Calculer et interpréter Sharpe, Sortino, Treynor, alpha de Jensen et M².''',
+]
+competences = ['PORT-503:mesure_performance']
+
+[[chapitre]]
+id = 'PORT-503.C2'
+titre = '''Choisir un indice de référence'''
+duree_min = 60
+objectifs = [
+  '''Vérifier les qualités d'un indice de référence pour un mandat donné.''',
+  '''Repérer les biais des indices de hedge funds et proposer une référence pour une stratégie alternative.''',
+]
+competences = ['PORT-503:benchmark']
+sans_propriete = '''Chapitre de méthode : critères de choix et biais de construction, sans relation chiffrée à démontrer.'''
+
+[[chapitre]]
+id = 'PORT-503.C3'
+titre = '''Risque actif : écart de suivi et ratio d'information'''
+duree_min = 90
+objectifs = [
+  '''Calculer écart de suivi et ratio d'information à partir de rendements mensuels.''',
+  '''Relier ratio d'information, alpha et budget de risque actif.''',
+]
+competences = ['PORT-503:risque_actif']
+
+[[chapitre]]
+id = 'PORT-503.C4'
+titre = '''Attribution de Brinson'''
+duree_min = 120
+objectifs = [
+  '''Calculer les effets d'allocation, de sélection et d'interaction par secteur.''',
+  '''Démontrer que les effets somment au rendement actif et discuter le chaînage multi-périodes.''',
+]
+competences = ['PORT-503:attribution_brinson']
+
+[[chapitre]]
+id = 'PORT-503.C5'
+titre = '''Attribution factorielle'''
+duree_min = 60
+objectifs = [
+  '''Régresser les rendements d'un fonds sur des facteurs donnés et séparer expositions et alpha.''',
+  '''Juger la significativité d'un alpha à partir de son erreur type.''',
+]
+competences = ['PORT-503:attribution_facteurs']
+
+[[chapitre]]
+id = 'PORT-503.C6'
+titre = '''Présenter une performance'''
+duree_min = 60
+objectifs = [
+  '''Construire un tableau de performance conforme aux principes des normes GIPS.''',
+  '''Repérer une présentation trompeuse (période choisie, rendement brut affiché seul, composite sélectif).''',
+]
+competences = ['PORT-503:presentation_performance']
+sans_propriete = '''Chapitre de normes de présentation, sans relation chiffrée à démontrer.'''

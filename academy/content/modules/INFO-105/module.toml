@@ -1,0 +1,133 @@
+# Fiche INFO-105 (statut 'fiche' : seul ce fichier existe ; leçons, exercices, labs et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : effet de dropna et fillna, doublons, resample mensuel (dernier cours), shift et pct_change,
+#             rendement logarithmique, rendement cumulé, rolling, alignement de deux séries, biais du survivant,
+#             biais d'anticipation (look-ahead).
+#   P1 (niveau 3) : prévoir le résultat d'un enchaînement resample, pct_change et cumprod sur une petite série.
+#   P2 (niveau 3, lab d'examen) : nettoyer un fichier de cours comportant des trous et des doublons, puis
+#                   calculer rendements mensuels et performance annualisée.
+#   P3 (niveau 4, lab d'examen) : comparer deux actifs cotés dans des devises différentes sur des dates
+#                   communes ; partie ouverte (8 points au plus) : liste des biais possibles de l'analyse.
+#   Au moins 30 points viennent d'items de trace, de prédiction ou de débogage répondus dans l'application (C170).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de INFO-104 listées ci-dessous.
+# Labs : au moins un lab par chapitre à partir de C2 ; fichiers gelés de content/data uniquement.
+# Références (ce que couvre chaque source) :
+#   openstax-finance : mesures de rendement et de risque d'un actif (notions financières calculées ici) ;
+#   python-tutoriel-fr : rappels de Python ; la documentation pandas doit être vérifiée et ajoutée au registre avant
+#     la rédaction des leçons.
+id = 'INFO-105'
+titre = '''Analyse de données'''
+departement = 'INFO'
+matiere = 'INFO.donnees'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 9
+mois_fin = 10
+heures = 20
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-104']
+prerequis_critiques = ['INFO-104:pandas_lecture', 'INFO-104:pandas_operations', 'INFO-104:numpy_tableaux', 'INFO-104:pandas_series_dataframe']
+objectifs = [
+  '''Nettoyer un jeu de données : valeurs manquantes, doublons, types, valeurs aberrantes, en justifiant chaque choix.''',
+  '''Travailler sur des séries temporelles avec pandas : index de dates, changement de fréquence, décalages, fenêtres glissantes, alignement de dates.''',
+  '''Calculer avec pandas des rendements simples et logarithmiques, des rendements cumulés et une performance annualisée.''',
+  '''Regrouper, pivoter et fusionner des tableaux de données de marché et de données comptables.''',
+  '''Contrôler la qualité d'un jeu de données et reconnaître les biais classiques : survivant, anticipation, données révisées, devise.''',
+]
+theorie = [
+  '''Données manquantes et aberrantes : `isna`, `dropna`, `fillna`, `ffill` et le risque d'utiliser une information future ; doublons ; conversion de types ; règle : documenter chaque correction.''',
+  '''Séries temporelles : `DatetimeIndex`, jours ouvrés, `resample` (par exemple dernier cours du mois), `shift`, `rolling`, `pct_change`, alignement de deux séries et jours fériés différents.''',
+  '''Rendements : rendement simple $r_t = P_t / P_{t-1} - 1$, rendement logarithmique $\ln(P_t / P_{t-1})$, cumul par produit ou par somme des logarithmes, annualisation.''',
+  '''Regroupements : `groupby` sur plusieurs clés, `pivot_table`, `merge` sur des dates ou des identifiants, tables longues et larges.''',
+  '''Qualité et biais : biais du survivant, biais d'anticipation, données révisées, ajustements pour dividendes et divisions d'actions, effet de change ; traçabilité de la source et de la date d'extraction.''',
+]
+demonstrations = [
+  '''La somme des rendements logarithmiques est le logarithme du rendement cumulé : $\sum_t \ln(1 + r_t) = \ln \prod_t (1 + r_t)$.''',
+  '''Pourquoi remplir un trou avec une valeur future introduit un biais d'anticipation : exemple chiffré fictif.''',
+]
+references = ['openstax-finance', 'python-tutoriel-fr']
+
+[projet]
+titre = '''Prix d'une obligation et sensibilité au taux'''
+id = 'PRJ-M05'
+
+[master]
+recoupe = 'partiel'
+note = '''Certains masters de finance proposent un cours d'outils informatiques ou de traitement de données. Si le tien traite pandas, passe le diagnostic de chaque chapitre ; garde le chapitre C5 sur les biais dans tous les cas.'''
+
+[[competence]]
+id = 'INFO-105:nettoyage'
+titre = '''Nettoyer un jeu de données et documenter chaque correction'''
+critique = true
+
+[[competence]]
+id = 'INFO-105:series_temporelles_pandas'
+titre = '''Manipuler une série temporelle avec pandas : fréquence, décalage, fenêtre glissante, alignement'''
+critique = true
+
+[[competence]]
+id = 'INFO-105:rendements_pandas'
+titre = '''Calculer rendements simples et logarithmiques, cumuls et performance annualisée avec pandas'''
+critique = true
+
+[[competence]]
+id = 'INFO-105:agregation_pivot'
+titre = '''Regrouper, pivoter et fusionner des tableaux de données'''
+critique = false
+
+[[competence]]
+id = 'INFO-105:qualite_donnees'
+titre = '''Contrôler la qualité des données et reconnaître les biais classiques'''
+critique = true
+
+[[chapitre]]
+id = 'INFO-105.C1'
+titre = '''Nettoyer un jeu de données'''
+duree_min = 120
+objectifs = [
+  '''Repérer et traiter valeurs manquantes, doublons et types mal lus.''',
+  '''Justifier par écrit chaque correction apportée aux données.''',
+]
+competences = ['INFO-105:nettoyage']
+
+[[chapitre]]
+id = 'INFO-105.C2'
+titre = '''Séries temporelles avec pandas'''
+duree_min = 150
+objectifs = [
+  '''Changer la fréquence d'une série et calculer des statistiques glissantes.''',
+  '''Aligner deux séries de dates différentes sans introduire d'information future.''',
+]
+competences = ['INFO-105:series_temporelles_pandas']
+
+[[chapitre]]
+id = 'INFO-105.C3'
+titre = '''Rendements, cumuls et annualisation avec pandas'''
+duree_min = 120
+objectifs = [
+  '''Calculer rendements simples et logarithmiques et passer de l'un à l'autre.''',
+  '''Calculer un rendement cumulé, une série en base 100 et une performance annualisée.''',
+]
+competences = ['INFO-105:rendements_pandas', 'INFO-105:series_temporelles_pandas']
+
+[[chapitre]]
+id = 'INFO-105.C4'
+titre = '''Regrouper, pivoter et fusionner'''
+duree_min = 90
+objectifs = [
+  '''Produire un tableau croisé de rendements par année et par actif.''',
+  '''Fusionner des données de marché et des données comptables sur une clé commune.''',
+]
+competences = ['INFO-105:agregation_pivot']
+
+[[chapitre]]
+id = 'INFO-105.C5'
+titre = '''Qualité des données et biais'''
+duree_min = 120
+objectifs = [
+  '''Écrire une liste de contrôles de qualité pour un jeu de données de marché.''',
+  '''Reconnaître sur un exemple les biais du survivant et d'anticipation et en estimer l'effet.''',
+]
+competences = ['INFO-105:qualite_donnees']

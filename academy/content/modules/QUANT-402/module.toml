@@ -1,0 +1,155 @@
+# Fiche QUANT-402 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Ce module précède toute stratégie (garde E016 : QUANT-403, QUANT-404, QUANT-405 et PRJ-06 viennent après).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : nommer le biais d'un protocole décrit, décalage entre signal et exécution, coût d'une rotation,
+#             rendement et volatilité annualisés, ratio de Sharpe et son erreur type, drawdown maximal, nombre
+#             d'essais et probabilité d'un faux positif.
+#   P1 (niveau 3) : pseudo-code d'un backtest fourni : trouver les biais (QCM et texte), chiffrer sur un exemple
+#                   l'effet d'un décalage d'un jour entre signal et exécution.
+#   P2 (niveau 3) : coûts : rendement net d'une stratégie de rotation donnée, coût d'impact, coût d'emprunt des
+#                   titres vendus à découvert, niveau de coût qui annule le rendement.
+#   P3 (niveau 4) : statistiques d'une série de rendements fictive (Sharpe annualisé, erreur type, intervalle,
+#                   drawdown maximal) et découpage walk-forward à compléter ; une partie (code) en lab : compléter
+#                   un moteur minimal contre des tests fournis ; une partie ouverte (8 points au plus) : verdict.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-201:sharpe_tangent et FIN-101:composition.
+# Lien avec PRJ-06 : le test naïf de ce projet porte sur un univers survivant de cinq actions ; le module explique ce
+#   qu'un tel test ne permet pas de conclure.
+# Références (ce que couvre chaque source) :
+#   mit-18-05 : inférence statistique (tests, intervalles de confiance, bootstrap) pour mesurer l'incertitude d'une
+#     statistique de performance (cours en anglais) ;
+#   stanford-cs229 : sélection de modèle, validation croisée et compromis biais-variance (cours avancé, en anglais).
+id = 'QUANT-402'
+titre = '''Backtesting et validation hors échantillon'''
+departement = 'QUANT'
+matiere = 'QUANT.recherche'
+niveau = 'avance'
+semestre = 4
+mois_debut = 48
+mois_fin = 49
+heures = 50
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-206', 'PROB-203', 'PORT-201', 'MATH-201']
+prerequis_critiques = ['PORT-201:sharpe_tangent', 'FIN-101:composition']
+objectifs = [
+  '''Concevoir l'architecture d'un backtest reproductible : données datées, signal, construction du portefeuille, exécution, comptabilité des positions et des coûts.''',
+  '''Identifier et corriger les biais : anticipation, survivant, sélection de l'univers, fouille de données, données révisées, opérations sur titres.''',
+  '''Modéliser les coûts : commissions, fourchette, glissement, impact de marché, coût d'emprunt des titres vendus à découvert, financement.''',
+  '''Calculer les statistiques de performance (rendement et volatilité annualisés, ratio de Sharpe, drawdown, rotation) et leur incertitude.''',
+  '''Valider hors échantillon : découpage dans le temps, validation glissante (walk-forward), échantillon de test réservé et utilisé une seule fois.''',
+  '''Tester la robustesse : sensibilité aux paramètres, sous-périodes, autres univers, coûts majorés, signaux aléatoires de contrôle.''',
+]
+theorie = [
+  '''Architecture : backtest vectorisé ou événementiel, horodatage, décalage entre la date du signal et la date d'exécution, séparation des composants, journal des essais, reproductibilité (graine, versions, données figées).''',
+  '''Biais : anticipation, survivant, sélection de l'univers, fouille de données, données point-in-time et révisions, ajustement des cours pour les dividendes et les divisions.''',
+  '''Coûts et exécution : modèles de coût fixe, proportionnel et d'impact, prix d'exécution réaliste, contraintes de liquidité et d'emprunt de titres.''',
+  '''Statistiques de performance : annualisation, ratio de Sharpe et son erreur type, drawdown, rotation, taux de réussite, significativité statistique (PROB-203).''',
+  '''Validation : périodes d'apprentissage, de validation et de test dans le temps, walk-forward, discipline de l'échantillon réservé, déclaration du nombre d'essais (approfondi en QUANT-407).''',
+  '''Robustesse : sensibilité aux paramètres, sous-périodes, univers alternatifs, placebo, majoration des coûts.''',
+]
+demonstrations = [
+  '''Erreur type approchée du ratio de Sharpe estimé sur $T$ périodes de rendements indépendants et normaux : $\sqrt{\frac{1 + \frac{1}{2}SR^2}{T}}$, où $SR$ est le ratio par période.''',
+  '''Probabilité qu'au moins une de $N$ stratégies sans valeur passe un test au seuil $p$ par hasard, sous indépendance : $1 - (1-p)^N$.''',
+  '''Annualisation sous rendements indépendants et de même loi : la volatilité journalière est multipliée par $\sqrt{252}$ ; contre-exemple quand les rendements sont autocorrélés.''',
+  '''Biais d'anticipation : sur un exemple construit, un signal calculé avec le cours de clôture et exécuté à cette même clôture produit un rendement fictif positif même sur des rendements aléatoires.''',
+]
+references = ['mit-18-05', 'stanford-cs229']
+
+[projet]
+titre = '''Backtesting Engine : tests historiques, coûts de transaction, biais statistiques et validation hors échantillon'''
+id = 'PRJ-06'
+
+[master]
+recoupe = 'aucun'
+note = '''Le backtesting et la validation hors échantillon ne font pas partie d'un master de finance généraliste.'''
+
+[[competence]]
+id = 'QUANT-402:architecture_backtest'
+titre = '''Concevoir l'architecture d'un backtest reproductible'''
+critique = false
+
+[[competence]]
+id = 'QUANT-402:biais_backtest'
+titre = '''Identifier et corriger les biais d'un backtest'''
+critique = true
+
+[[competence]]
+id = 'QUANT-402:couts_execution'
+titre = '''Modéliser les coûts d'exécution, d'emprunt et de financement'''
+critique = true
+
+[[competence]]
+id = 'QUANT-402:statistiques_performance'
+titre = '''Calculer les statistiques de performance et leur incertitude'''
+critique = true
+
+[[competence]]
+id = 'QUANT-402:validation_hors_echantillon'
+titre = '''Valider une stratégie hors échantillon par découpage temporel et walk-forward'''
+critique = true
+
+[[competence]]
+id = 'QUANT-402:robustesse'
+titre = '''Tester la robustesse d'un résultat de backtest'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-402.C1'
+titre = '''Architecture d'un backtest'''
+duree_min = 180
+objectifs = [
+  '''Écrire un backtest vectorisé qui sépare données, signal, portefeuille, exécution et comptabilité.''',
+  '''Garantir la reproductibilité : données figées, graine, versions, journal des essais.''',
+]
+competences = ['QUANT-402:architecture_backtest']
+
+[[chapitre]]
+id = 'QUANT-402.C2'
+titre = '''Les biais d'un backtest'''
+duree_min = 180
+objectifs = [
+  '''Reconnaître dans un protocole les biais d'anticipation, du survivant, de sélection et de fouille de données.''',
+  '''Corriger un backtest biaisé et mesurer l'écart de résultat.''',
+]
+competences = ['QUANT-402:biais_backtest']
+
+[[chapitre]]
+id = 'QUANT-402.C3'
+titre = '''Coûts et exécution'''
+duree_min = 150
+objectifs = [
+  '''Intégrer commissions, fourchette, glissement et impact dans un backtest.''',
+  '''Calculer le niveau de coût qui annule le rendement d'une stratégie.''',
+]
+competences = ['QUANT-402:couts_execution']
+
+[[chapitre]]
+id = 'QUANT-402.C4'
+titre = '''Statistiques de performance et leur incertitude'''
+duree_min = 150
+objectifs = [
+  '''Calculer rendement et volatilité annualisés, ratio de Sharpe, drawdown et rotation.''',
+  '''Donner un intervalle de confiance du ratio de Sharpe et dire s'il est distinct de zéro.''',
+]
+competences = ['QUANT-402:statistiques_performance']
+
+[[chapitre]]
+id = 'QUANT-402.C5'
+titre = '''Validation hors échantillon et walk-forward'''
+duree_min = 180
+objectifs = [
+  '''Découper un historique en périodes d'apprentissage, de validation et de test et mettre en place un walk-forward.''',
+  '''Mesurer l'écart entre performance dans l'échantillon et hors échantillon.''',
+]
+competences = ['QUANT-402:validation_hors_echantillon']
+
+[[chapitre]]
+id = 'QUANT-402.C6'
+titre = '''Robustesse'''
+duree_min = 120
+objectifs = [
+  '''Mesurer la sensibilité d'un résultat aux paramètres, aux sous-périodes et aux coûts.''',
+  '''Comparer une stratégie à des signaux aléatoires de contrôle.''',
+]
+competences = ['QUANT-402:robustesse']

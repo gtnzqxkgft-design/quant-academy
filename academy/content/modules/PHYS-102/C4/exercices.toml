@@ -1,0 +1,566 @@
+# Exercices de PHYS-102.C4 : mouvement uniformément accéléré.
+# Sources (constantes_physiques.csv, date 2026-12-22) : distances de réaction et de freinage à 50, 90 et 130 km/h sur
+# route sèche (securite-routiere-vitesse-2008). Unité astronomique : 149 597 870 700 m (uai-2012-b2). Les voitures,
+# l'avion, le téléphérique, l'entreprise, la sonde, la minifusée et le camion sont fictifs, avec des valeurs plausibles.
+# Toutes les valeurs, les jeux et les pièges ont été recalculés avec Python.
+
+[[question]]
+id = 'PHYS-102.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Une voiture passe de $0$ à $100$ km/h en $<<t>>$ s. Quelle est son accélération moyenne, en m/s² ? Arrondis au dixième.'''
+indices = [
+  '''Quelle vitesse, en m/s, a-t-elle gagnée ?''',
+  '''Divise cette vitesse par la durée. Garde plusieurs décimales jusqu'à la fin.''',
+]
+reponse = '<<a>>'
+tolerance = '0.05'
+unite = 'm/s²'
+verif = { calcul = '100/3.6/<<t>>' }
+solution = '''$\dfrac{100}{3{,}6} \approx 27{,}78$ m/s gagnés en $<<t>>$ s : $\dfrac{27{,}78}{<<t>>} \approx <<a>>$ m/s².'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as divisé des km/h par des secondes. Que vaut $100$ km/h en m/s ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion_inversee'
+retour = '''Tu as multiplié par $3{,}6$ au lieu de diviser. Le nombre de m/s est-il plus grand ou plus petit que le nombre de km/h ?'''
+
+[[question.jeu]]
+valeurs = { t = '8', a = '3.5', w1 = '12.5', w2 = '45.0' }
+
+[[question.jeu]]
+valeurs = { t = '10', a = '2.8', w1 = '10.0', w2 = '36.0' }
+
+[[question.jeu]]
+valeurs = { t = '12', a = '2.3', w1 = '8.3', w2 = '30.0' }
+
+[[question]]
+id = 'PHYS-102.C4.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Un avion part de l'arrêt en bout de piste et accélère régulièrement. Il décolle à $80$ m/s, au bout de $32$ s.'''
+indices = [
+  '''L'accélération est la vitesse gagnée par seconde.''',
+  '''Avec un départ arrêté, la surface sous la vitesse est un triangle.''',
+]
+solution = '''Accélération : $\dfrac{80}{32} = 2{,}5$ m/s². À $t = 20$ s : $2{,}5 \times 20 = 50$ m/s. Longueur de piste : $\dfrac{1}{2} \times 2{,}5 \times 32^2 = 1\,280$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est son accélération, en m/s² ?'''
+reponse = '2.5'
+unite = 'm/s²'
+verif = { calcul = '80/32' }
+solution = '''$\dfrac{80}{32} = 2{,}5$ m/s².'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé la durée par la vitesse. Une accélération compte des m/s gagnés par seconde : que faut-il mettre en haut ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quelle vitesse roule-t-il à $t = 20$ s, en m/s ?'''
+reponse = '50'
+unite = 'm/s'
+verif = { calcul = '80/32*20' }
+solution = '''$v(20) = 2{,}5 \times 20 = 50$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:moitie_supposee'
+retour = '''$40$ m/s est la moitié de la vitesse de décollage. L'instant $20$ s est-il au milieu des $32$ s ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle longueur de piste a-t-il utilisée au décollage, en mètres ?'''
+reponse = '1280'
+unite = 'm'
+verif = { calcul = '80/32*32^2/2' }
+solution = '''$\dfrac{1}{2} \times 2{,}5 \times 32^2 = 1\,280$ m. Contrôle par l'aire du triangle : $\dfrac{1}{2} \times 32 \times 80 = 1\,280$ m.'''
+
+[[question.partie.piege]]
+reponse = '2560'
+erreur = 'methode:un_demi_oublie'
+retour = '''C'est la distance qu'il parcourrait à $80$ m/s pendant les $32$ s. Roule-t-il à cette vitesse dès le départ ?'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'puissance:carre_oublie'
+retour = '''Tu as multiplié par $32$ une seule fois : ton résultat est une vitesse. Que dit l'exposant de $t$ ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''La cabine d'un téléphérique démarre : sa vitesse monte régulièrement de $0$ à $8$ m/s en $16$ s. Elle garde cette vitesse pendant $150$ s, puis ralentit régulièrement et s'arrête en $20$ s.'''
+indices = [
+  '''Dessine le graphe de la vitesse : une montée, un palier, une descente. Calcule l'aire de chaque morceau.''',
+  '''La vitesse moyenne est la distance totale divisée par la durée totale.''',
+]
+solution = '''Démarrage : $\dfrac{1}{2} \times 16 \times 8 = 64$ m. Palier : $150 \times 8 = 1\,200$ m. Arrivée : $\dfrac{1}{2} \times 20 \times 8 = 80$ m. Total : $1\,344$ m en $186$ s, soit environ $7{,}2$ m/s en moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle distance parcourt-elle pendant le démarrage, en mètres ?'''
+reponse = '64'
+unite = 'm'
+verif = { calcul = '16*8/2' }
+solution = '''L'aire d'un triangle : $\dfrac{1}{2} \times 16 \times 8 = 64$ m.'''
+
+[[question.partie.piege]]
+reponse = '128'
+erreur = 'methode:un_demi_oublie'
+retour = '''$16 \times 8$ est l'aire d'un rectangle. La vitesse vaut-elle $8$ m/s dès le départ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle distance sépare les deux stations, en mètres, le long du câble ?'''
+reponse = '1344'
+unite = 'm'
+verif = { calcul = '16*8/2 + 150*8 + 20*8/2' }
+solution = '''$64 + 1\,200 + 80 = 1\,344$ m.'''
+
+[[question.partie.piege]]
+reponse = '1488'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as compté $8$ m/s pendant toute la durée. Que vaut l'aire pendant le démarrage et le ralentissement ?'''
+
+[[question.partie.piege]]
+reponse = '1264'
+erreur = 'methode:phase_oubliee'
+retour = '''Il manque le ralentissement de l'arrivée. Quelle est l'aire de ce dernier morceau ?'''
+
+[[question.partie.piege]]
+reponse = '1200'
+erreur = 'methode:phase_oubliee'
+retour = '''C'est le palier seul. La cabine avance aussi pendant le démarrage et le ralentissement.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est sa vitesse moyenne sur tout le trajet, en m/s ? Arrondis au dixième.'''
+reponse = '7.2'
+tolerance = '0.05'
+unite = 'm/s'
+verif = { calcul = '1344/186' }
+solution = '''Durée totale : $16 + 150 + 20 = 186$ s. Vitesse moyenne : $\dfrac{1\,344}{186} \approx 7{,}2$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'enonce:duree_partielle'
+retour = '''Tu as divisé par la durée du palier. Combien de temps le trajet entier dure-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '5.3'
+erreur = 'methode:moyenne_des_vitesses'
+retour = '''Tu as fait la moyenne des vitesses moyennes des trois phases. Durent-elles aussi longtemps l'une que l'autre ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Exemple fictif. Une jeune entreprise encaisse de l'argent chaque jour, comme un robinet qui coule. Son débit d'encaissement monte régulièrement de $2\,000$ € par jour à $5\,000$ € par jour en $30$ jours.'''
+indices = [
+  '''Un débit en euros par jour joue le rôle d'une vitesse. Quel rôle joue la somme encaissée ?''',
+  '''Trace le débit en fonction du temps : la somme encaissée est l'aire d'un trapèze.''',
+]
+solution = '''Le débit gagne $\dfrac{5\,000 - 2\,000}{30} = 100$ € par jour, chaque jour. Au bout de $12$ jours : $2\,000 + 100 \times 12 = 3\,200$ € par jour. Somme encaissée : $\dfrac{2\,000 + 5\,000}{2} \times 30 = 105\,000$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien d'euros par jour le débit augmente-t-il chaque jour ?'''
+reponse = '100'
+verif = { calcul = '(5000 - 2000)/30' }
+solution = '''$\dfrac{5\,000 - 2\,000}{30} = 100$ : c'est l'« accélération » des encaissements.'''
+
+[[question.partie.piege]]
+reponse = '3000'
+erreur = 'methode:duree_oubliee'
+retour = '''C'est la hausse sur les trente jours. Combien cela fait-il pour un seul jour ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le débit au bout de $12$ jours, en euros par jour ?'''
+reponse = '3200'
+unite = '€/jour'
+verif = { calcul = '2000 + (5000 - 2000)/30*12' }
+solution = '''$2\,000 + 100 \times 12 = 3\,200$ € par jour, comme $v_0 + a t$.'''
+
+[[question.partie.piege]]
+reponse = '1200'
+erreur = 'enonce:vitesse_de_depart_oubliee'
+retour = '''C'est la hausse en $12$ jours. Quel était le débit au départ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle somme a-t-elle encaissée pendant les $30$ jours, en euros ?'''
+reponse = '105000'
+unite = 'EUR'
+verif = { calcul = '(2000 + 5000)/2*30' }
+solution = '''L'aire du trapèze : $\dfrac{2\,000 + 5\,000}{2} \times 30 = 105\,000$ €. Passer d'un débit à un total, c'est toujours calculer une aire.'''
+
+[[question.partie.piege]]
+reponse = '150000'
+erreur = 'notion:aire_du_rectangle_entier'
+retour = '''Tu as compté $5\,000$ € par jour dès le premier jour. Quel est le débit moyen sur la période ?'''
+
+[[question.partie.piege]]
+reponse = '60000'
+erreur = 'methode:triangle_oublie'
+retour = '''Tu as compté $2\,000$ € par jour jusqu'au bout. Qu'apporte la hausse du débit ?'''
+
+[[question.partie.piege]]
+reponse = '210000'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as multiplié la somme des deux débits par la durée. L'aire d'un trapèze utilise-t-elle la somme ou la moyenne ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Enquête. Sur route sèche, un dépliant de la Sécurité routière donne $45$ m de freinage à $90$ km/h, et compte une seconde de réaction. Retrouve par le calcul la décélération que supposent ces chiffres, puis prévois une ligne qui n'est pas dans le tableau.'''
+indices = [
+  '''Pars de $d = \dfrac{v_0^{2}}{2 \lvert a \rvert}$ et isole $\lvert a \rvert$. La vitesse est-elle dans la bonne unité ?''',
+  '''Pour $80$ km/h, utilise la décélération arrondie que tu viens de trouver. Attends la fin pour arrondir les distances.''',
+]
+solution = '''$90$ km/h $= 25$ m/s : $\lvert a \rvert = \dfrac{25^2}{2 \times 45} = \dfrac{625}{90} \approx 7$ m/s². À $80$ km/h, soit $22{,}2$ m/s : freinage $\dfrac{22{,}2^2}{14} \approx 35$ m, réaction $22$ m, arrêt en $57$ m environ.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle décélération le tableau suppose-t-il, en m/s² ? Arrondis à l'unité.'''
+reponse = '7'
+tolerance = '0.5'
+unite = 'm/s²'
+verif = { calcul = '25^2/(2*45)' }
+solution = '''$\lvert a \rvert = \dfrac{v_0^{2}}{2d} = \dfrac{625}{90} \approx 6{,}9$, soit $7$ m/s² à l'unité.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as mis des km/h dans la formule. Que vaut $90$ km/h en m/s ?'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as divisé $v_0^{2}$ par $45$. Quel facteur accompagne $\lvert a \rvert$ dans la formule ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec cette décélération, quelle est la distance de freinage à $80$ km/h, en mètres ? Une réponse à $1$ m près est acceptée.'''
+reponse = '35'
+tolerance = '1'
+unite = 'm'
+verif = { calcul = '(80/3.6)^2/14' }
+solution = '''$\dfrac{80}{3{,}6} \approx 22{,}2$ m/s, puis $\dfrac{22{,}2^2}{2 \times 7} \approx 35$ m.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Tu as réduit $45$ m dans le rapport des vitesses. La distance de freinage suit-elle la vitesse ou son carré ?'''
+
+[[question.partie.piege]]
+reponse = '71'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quel facteur accompagne $\lvert a \rvert$ dans la formule ?'''
+
+[[question.partie.piege]]
+reponse = '457'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as élevé $80$ au carré : ce sont des km/h. Quelle vitesse la formule attend-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et la distance d'arrêt à $80$ km/h, en mètres, avec une seconde de réaction ? Une réponse à $1$ m près est acceptée.'''
+reponse = '57'
+tolerance = '1'
+unite = 'm'
+verif = { calcul = '80/3.6 + (80/3.6)^2/14' }
+solution = '''Réaction : $22{,}2 \times 1 \approx 22$ m. Arrêt : $22 + 35 = 57$ m. Entre $50$ et $90$ km/h, le tableau donne $28$ et $70$ m : ta prévision tombe entre les deux.'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'methode:reaction_oubliee'
+retour = '''C'est la distance de freinage. Que parcourt la voiture pendant la seconde de réaction ?'''
+
+[[question.partie.piege]]
+reponse = '115'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as compté $80$ m pendant la réaction : ce sont des km/h. Combien de mètres parcourt-elle en une seconde ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Exemple fictif. Le moteur électrique d'une sonde pousse à peine plus fort que le poids d'une feuille de papier : il lui donne une accélération constante de $0{,}0001$ m/s², soit $10^{-4}$ m/s². Mais il ne s'arrête pas. On compte $1$ an $= 3{,}156 \times 10^{7}$ s et $1$ jour $= 86\,400$ s.'''
+indices = [
+  '''Convertis d'abord $100$ km/h en m/s, puis demande-toi combien de secondes il faut pour les gagner.''',
+  '''Pour la distance, élève la durée d'un an au carré : $(3{,}156 \times 10^{7})^2 \approx 9{,}96 \times 10^{14}$.''',
+]
+solution = '''$100$ km/h $\approx 27{,}8$ m/s, gagnés en $\dfrac{27{,}8}{10^{-4}} \approx 278\,000$ s, soit $3{,}2$ jours. En un an : $10^{-4} \times 3{,}156 \times 10^{7} = 3\,156$ m/s, environ $3{,}2$ km/s. Distance : $\dfrac{1}{2} \times 10^{-4} \times 9{,}96 \times 10^{14} \approx 4{,}98 \times 10^{10}$ m, soit $49{,}8$ millions de km.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''En combien de jours la sonde gagne-t-elle $100$ km/h ? Arrondis au dixième.'''
+reponse = '3.2'
+tolerance = '0.05'
+unite = 'jours'
+verif = { calcul = '100/3.6/0.0001/86400' }
+solution = '''$\dfrac{100}{3{,}6} \approx 27{,}78$ m/s, puis $\dfrac{27{,}78}{0{,}0001} = 277\,800$ s, soit $\dfrac{277\,800}{86\,400} \approx 3{,}2$ jours. Une voiture le fait en dix secondes.'''
+
+[[question.partie.piege]]
+reponse = '11.6'
+erreur = 'unite:conversion_oubliee'
+retour = '''Tu as divisé $100$ par l'accélération. Que vaut $100$ km/h en m/s ?'''
+
+[[question.partie.piege]]
+reponse = '277778'
+erreur = 'unite:secondes_non_converties'
+retour = '''C'est la durée en secondes. Combien de jours cela fait-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle vitesse a-t-elle gagnée en un an, en km/s ? Arrondis au dixième.'''
+reponse = '3.2'
+tolerance = '0.05'
+unite = 'km/s'
+verif = { calcul = '0.0001*3.156*10^7/1000' }
+solution = '''$10^{-4} \times 3{,}156 \times 10^{7} = 3\,156$ m/s, environ $3{,}2$ km/s : plus de $11\,000$ km/h.'''
+
+[[question.partie.piege]]
+reponse = '3156'
+erreur = 'unite:conversion_oubliee'
+retour = '''C'est la vitesse en m/s. Quelle unité la question demande-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '1.6'
+erreur = 'notion:vitesse_et_distance_confondues'
+retour = '''Tu as pris la moitié : le facteur $\dfrac{1}{2}$ appartient à la formule de la position. Que dit celle de la vitesse ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Partie sans vitesse, quelle distance a-t-elle parcourue en un an, en millions de kilomètres ? Arrondis à l'unité.'''
+reponse = '50'
+tolerance = '0.5'
+verif = { calcul = '0.0001*(3.156*10^7)^2/2/10^9' }
+solution = '''$\dfrac{1}{2} \times 10^{-4} \times (3{,}156 \times 10^{7})^2 \approx 4{,}98 \times 10^{10}$ m, soit $49{,}8$ millions de km : un tiers de la distance de la Terre au Soleil, avec une poussée imperceptible.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quel facteur accompagne $a t^2$ ?'''
+
+[[question.partie.piege]]
+reponse = '99.6'
+erreur = 'methode:un_demi_oublie'
+retour = '''Ton résultat est deux fois trop grand. Quel facteur accompagne $a t^2$ ?'''
+
+[[question.partie.piege]]
+reponse = '49800'
+erreur = 'unite:metres_et_kilometres'
+retour = '''Tu as compté des millions de mètres. Combien de kilomètres cela fait-il ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Exemple fictif. Une minifusée d'étudiants enregistre sa vitesse verticale à chaque seconde :
+
+| $t$ (s) | $0$ | $1$ | $2$ | $3$ | $4$ |
+|---|---|---|---|---|---|
+| $v$ (m/s) | $0$ | $30$ | $70$ | $100$ | $80$ |
+
+Son accélération n'est pas constante sur tout le vol. On suppose que, entre deux relevés, la vitesse varie régulièrement : la surface se découpe en quatre tranches.'''
+indices = [
+  '''Entre $1$ s et $2$ s, la surface est un trapèze : multiplie la moyenne des deux vitesses par la durée.''',
+  '''Recommence pour chaque tranche, puis additionne les quatre aires.''',
+]
+solution = '''Tranches : $15$, $50$, $85$ et $90$ m. Altitude à $t = 4$ s : $15 + 50 + 85 + 90 = 240$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien de mètres monte-t-elle entre $t = 1$ s et $t = 2$ s ?'''
+reponse = '50'
+unite = 'm'
+verif = { calcul = '(30 + 70)/2*1' }
+solution = '''$\dfrac{30 + 70}{2} \times 1 = 50$ m.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:variation_au_lieu_de_l_aire'
+retour = '''$70 - 30$ est la vitesse gagnée. Quelle est l'aire sous la vitesse pendant cette seconde ?'''
+
+[[question.partie.piege]]
+reponse = '70'
+erreur = 'notion:aire_du_rectangle_entier'
+retour = '''Tu as compté $70$ m/s dès le début de la tranche. Quelle était la vitesse à $t = 1$ s ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as additionné les deux vitesses. L'aire d'un trapèze utilise-t-elle la somme ou la moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quelle altitude est-elle à $t = 4$ s, en mètres ?'''
+reponse = '240'
+unite = 'm'
+verif = { calcul = '(0+30)/2 + (30+70)/2 + (70+100)/2 + (100+80)/2' }
+solution = '''$15 + 50 + 85 + 90 = 240$ m. Même si sa vitesse baisse à la fin, la minifusée monte encore : l'aire de la dernière tranche s'ajoute.'''
+
+[[question.partie.piege]]
+reponse = '280'
+erreur = 'notion:aire_du_rectangle_entier'
+retour = '''Tu as additionné les vitesses relevées à la fin de chaque seconde. Que valait la vitesse au début de chaque tranche ?'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'notion:aire_du_rectangle_entier'
+retour = '''Tu as additionné les vitesses relevées au début de chaque seconde. Que vaut l'aire d'un trapèze ?'''
+
+[[question.partie.piege]]
+reponse = '160'
+erreur = 'notion:acceleration_supposee_constante'
+retour = '''Tu as fait comme si la vitesse montait régulièrement de $0$ à $80$ m/s. Le tableau dit-il cela ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''En Python, `v = [0, 30, 70, 100, 80]` et `h = 0`. Dans la boucle `for k in range(4):`, par quoi compléter `h = h + ...` pour ajouter l'aire de la tranche `k`, large d'une seconde ?'''
+solution = '''`v[k]` est la vitesse au début de la tranche et `v[k+1]` à la fin : leur moyenne, multipliée par une seconde, est l'aire du trapèze.'''
+
+[[question.partie.choix]]
+texte = '''`(v[k] + v[k+1]) / 2`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`v[k] + v[k+1] / 2`'''
+erreur = 'priorite:parentheses_oubliees'
+retour = '''Sans parenthèses, seule `v[k+1]` est divisée par $2$. Que faut-il diviser ?'''
+
+[[question.partie.choix]]
+texte = '''`v[k]`'''
+erreur = 'notion:aire_du_rectangle_entier'
+retour = '''C'est un rectangle à la hauteur du début de la tranche. La vitesse reste-t-elle la même pendant la seconde ?'''
+
+[[question.partie.choix]]
+texte = '''`(v[k+1] - v[k]) / 2`'''
+erreur = 'notion:variation_au_lieu_de_l_aire'
+retour = '''Une différence de vitesses, c'est ce qui est gagné. Quelle opération donne une moyenne ?'''
+
+[[question]]
+id = 'PHYS-102.C4.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PHYS-102:mouvement_accelere']
+enonce = '''Une voiture est arrêtée au feu. Il passe au vert à l'instant exact où un camion la dépasse à la vitesse constante de $12$ m/s. La voiture démarre aussitôt avec une accélération constante de $1{,}5$ m/s². On prend l'origine au feu et $t = 0$ à cet instant.'''
+indices = [
+  '''Écris la position de chaque véhicule : $12t$ pour le camion, $\dfrac{1}{2} a t^2$ pour la voiture. Elle le rejoint quand les deux positions sont égales.''',
+  '''Tu obtiens $0{,}75\,t^2 = 12t$. Passe tout du même côté et mets $t$ en facteur : un produit est nul quand l'un de ses facteurs est nul.''',
+  '''Pour la dernière question, compare la vitesse moyenne de la voiture et celle du camion : ils parcourent la même distance pendant la même durée.''',
+]
+solution = '''Rencontre : $0{,}75\,t^2 = 12t$, donc $t(0{,}75\,t - 12) = 0$. Soit $t = 0$, le départ, soit $t = \dfrac{12}{0{,}75} = 16$ s. Position : $12 \times 16 = 192$ m. Vitesse de la voiture : $1{,}5 \times 16 = 24$ m/s, le double de celle du camion. Ce facteur $2$ ne dépend pas des nombres : partie de l'arrêt, la voiture a une vitesse moyenne égale à la moitié de sa vitesse finale, et cette moyenne est la vitesse du camion.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Au bout de combien de secondes la voiture rejoint-elle le camion ?'''
+reponse = '16'
+unite = 's'
+verif = { calcul = '12/0.75' }
+solution = '''$t(0{,}75\,t - 12) = 0$ : la solution $t = 0$ est le départ ; l'autre est $t = \dfrac{12}{0{,}75} = 16$ s.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:vitesses_egales_au_lieu_des_positions'
+retour = '''À $t = 8$ s, les deux vitesses sont égales. La voiture a-t-elle pour autant rattrapé son retard ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:solution_triviale'
+retour = '''$t = 0$ est bien une solution : c'est l'instant du départ, où ils sont côte à côte. L'équation en a une autre.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quelle distance du feu, en mètres ?'''
+reponse = '192'
+unite = 'm'
+verif = { calcul = '12*12/0.75' }
+solution = '''Avec le camion : $12 \times 16 = 192$ m. Contrôle avec la voiture : $0{,}75 \times 16^2 = 192$ m.'''
+
+[[question.partie.piege]]
+reponse = '384'
+erreur = 'methode:un_demi_oublie'
+retour = '''Tu as oublié le facteur $\dfrac{1}{2}$ dans la position de la voiture. Contrôle ton résultat avec le camion : que donne $12t$ ?'''
+
+[[question.partie.piege]]
+reponse = '96'
+erreur = 'notion:vitesses_egales_au_lieu_des_positions'
+retour = '''C'est la position du camion à $t = 8$ s, quand les vitesses sont égales. Où est la voiture à cet instant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À quelle vitesse la voiture roule-t-elle à cet instant, en m/s ?'''
+reponse = '24'
+unite = 'm/s'
+verif = { calcul = '1.5*12/0.75' }
+solution = '''$v(16) = 1{,}5 \times 16 = 24$ m/s, environ $86$ km/h : elle dépasse le camion deux fois plus vite que lui.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'notion:vitesses_egales_au_lieu_des_positions'
+retour = '''$12$ m/s est la vitesse du camion. Pour l'avoir rattrapé, la voiture a dû rouler plus vite que lui : combien vaut $a t$ ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Un ami affirme : « Avec un autre camion et une autre accélération, la voiture roulerait toujours deux fois plus vite que le camion au moment où elle le rejoint. » Quel argument est juste ?'''
+solution = '''Même distance, même durée, donc même vitesse moyenne. Celle du camion est sa vitesse ; celle de la voiture, partie de l'arrêt, est la moitié de sa vitesse finale. La vitesse finale est donc le double de celle du camion, quels que soient les nombres.'''
+
+[[question.partie.choix]]
+texte = '''Il a raison : leurs vitesses moyennes sont égales, et celle de la voiture est la moitié de sa vitesse finale.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il a tort : avec une accélération plus forte, la voiture roulerait plus vite au moment de le rejoindre.'''
+erreur = 'logique:effets_non_compenses'
+retour = '''Avec une accélération plus forte, elle le rejoint aussi plus tôt. Les deux effets se compensent-ils ? Calcule avec $3$ m/s².'''
+
+[[question.partie.choix]]
+texte = '''Il a tort : cela ne marche que si le camion roule à $12$ m/s.'''
+erreur = 'logique:exemple_pris_pour_condition'
+retour = '''Refais le calcul avec une vitesse de camion notée $V$. Que devient la vitesse de la voiture ?'''
+
+[[question.partie.choix]]
+texte = '''Il a raison : leurs vitesses finales sont égales.'''
+erreur = 'notion:vitesses_egales_au_lieu_des_positions'
+retour = '''Le camion garde sa vitesse, et tu viens de calculer celle de la voiture. Sont-elles égales ?'''

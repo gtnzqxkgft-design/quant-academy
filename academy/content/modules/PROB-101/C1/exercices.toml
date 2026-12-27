@@ -1,0 +1,514 @@
+# Exercices de PROB-101.C1 : univers, événements, contraire, cotes, réunion, encadrement ; niveaux croissants.
+# Tous les effectifs, probabilités et cotes sont fictifs, avec des valeurs plausibles.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python, par énumération quand c'est possible.
+
+[[question]]
+id = 'PROB-101.C1.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-101:evenements']
+enonce = '''On lance une pièce, puis on tire au hasard un jeton numéroté de $1$ à $<<n>>$. Une issue est le couple (côté de la pièce ; numéro).'''
+indices = ['''Commence par écrire toutes les issues qui commencent par pile. Combien y en a-t-il ?''']
+solution = '''$2$ côtés et $<<n>>$ numéros : $2 \times <<n>> = <<u>>$ issues. Pile et un numéro pair : un seul côté, et $<<e>>$ numéros pairs, soit $<<e>>$ issues.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'issues compte l'univers ?'''
+reponse = '<<u>>'
+unite = 'issues'
+verif = { calcul = '2*<<n>>' }
+solution = '''Pour pile, $<<n>>$ issues ; pour face, autant : $2 \times <<n>> = <<u>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Tu as additionné. Écris les issues qui commencent par pile, puis celles qui commencent par face.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'issues réalisent l'événement « pile et un numéro pair » ?'''
+reponse = '<<e>>'
+unite = 'issues'
+verif = { calcul = '<<n>>/2' }
+solution = '''La pièce est fixée ; il reste les $<<e>>$ numéros pairs.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'enonce:condition_oubliee'
+retour = '''Tu as gardé une seule des deux conditions. Laquelle as-tu oubliée ?'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'logique:et_ou_confondus'
+retour = '''Tu as compté « pile **ou** un numéro pair ». La phrase dit « et ».'''
+
+[[question.jeu]]
+valeurs = { n = '8', u = '16', e = '4', w = '10', v = '12' }
+
+[[question.jeu]]
+valeurs = { n = '12', u = '24', e = '6', w = '14', v = '18' }
+
+[[question.jeu]]
+valeurs = { n = '6', u = '12', e = '3', w = '8', v = '9' }
+
+[[question]]
+id = 'PROB-101.C1.E02'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-101:probabilite']
+enonce = '''Exemple fictif. Pour un vol donné, une compagnie estime : à l'heure, $<<a>>$ ; en retard de moins d'une heure, $<<b>>$ ; en retard d'une heure ou plus, $<<c>>$ ; sinon, le vol est annulé.'''
+indices = ['''Que vaut le total des quatre probabilités ?''']
+solution = '''Annulé : $1 - <<a>> - <<b>> - <<c>> = <<d>>$. « Le vol part, mais pas à l'heure » réunit deux issues : $<<b>> + <<c>> = <<e>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que le vol soit annulé ?'''
+reponse = '<<d>>'
+forme = 'probabilite'
+verif = { calcul = '1 - <<a>> - <<b>> - <<c>>' }
+solution = '''Le total vaut $1$ : $1 - <<a>> - <<b>> - <<c>> = <<d>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité que le vol parte. Quel est l'événement contraire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que le vol parte, mais pas à l'heure ?'''
+reponse = '<<e>>'
+forme = 'probabilite'
+verif = { calcul = '<<b>> + <<c>>' }
+solution = '''On additionne les deux sortes de retard : $<<b>> + <<c>> = <<e>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:annulation_comptee'
+retour = '''Tu as pris le contraire de « à l'heure ». Un vol annulé part-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.72', b = '0.15', c = '0.1', d = '0.03', e = '0.25', w = '0.97', v = '0.28' }
+
+[[question.jeu]]
+valeurs = { a = '0.68', b = '0.2', c = '0.08', d = '0.04', e = '0.28', w = '0.96', v = '0.32' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.12', c = '0.06', d = '0.02', e = '0.18', w = '0.98', v = '0.2' }
+
+[[question]]
+id = 'PROB-101.C1.E03'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-101:evenements']
+enonce = '''« Cette semaine, **plus de** $<<n>>$ clients ont annulé leur abonnement. » Quel est le contraire de cette phrase ?'''
+indices = ['''Fais un test avec exactement $<<n>>$ annulations : la phrase de départ est-elle vraie ou fausse ?''']
+solution = '''« Plus de $<<n>>$ » commence à $<<m>>$. Le contraire va de $0$ à $<<n>>$ compris : « au plus $<<n>>$ ».'''
+
+[[question.choix]]
+texte = '''Au plus $<<n>>$ clients ont annulé'''
+correct = true
+
+[[question.choix]]
+texte = '''Moins de $<<n>>$ clients ont annulé'''
+erreur = 'inegalite:frontiere_oubliee'
+retour = '''Avec exactement $<<n>>$ annulations, aucune des deux phrases ne serait vraie. Est-ce possible pour deux contraires ?'''
+
+[[question.choix]]
+texte = '''Aucun client n'a annulé'''
+erreur = 'logique:contraire_trop_fort'
+retour = '''Avec une seule annulation, laquelle des deux phrases serait vraie ?'''
+
+[[question.choix]]
+texte = '''Au moins $<<n>>$ clients ont annulé'''
+erreur = 'inegalite:sens_garde'
+retour = '''Avec beaucoup d'annulations, les deux phrases seraient vraies ensemble. Est-ce possible pour deux contraires ?'''
+
+[[question.jeu]]
+valeurs = { n = '3', m = '4' }
+
+[[question.jeu]]
+valeurs = { n = '5', m = '6' }
+
+[[question.jeu]]
+valeurs = { n = '8', m = '9' }
+
+[[question]]
+id = 'PROB-101.C1.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:evenements', 'PROB-101:probabilite']
+enonce = '''Exemple fictif. Une banque en ligne compte $<<n>>$ clients. $<<a>>$ utilisent l'application mobile, $<<b>>$ utilisent le site, et $<<i>>$ utilisent les deux. On tire un client au hasard.'''
+indices = ['''Dessine un tableau : application oui ou non en lignes, site oui ou non en colonnes. Quelle case l'énoncé remplit-il directement ?''']
+solution = '''Site sans application : $<<b>> - <<i>> = <<s>>$. Au moins un des deux : $<<a>> + <<b>> - <<i>> = <<u>>$. Ni l'un ni l'autre : $<<n>> - <<u>> = <<z>>$, soit $<<p>>\ \%$ des clients.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de clients utilisent le site **sans** l'application ?'''
+reponse = '<<s>>'
+unite = 'clients'
+verif = { calcul = '<<b>> - <<i>>' }
+solution = '''$<<b>> - <<i>> = <<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<b>>'
+erreur = 'notion:intersection_oubliee'
+retour = '''Ces clients comprennent ceux qui ont aussi l'application. Combien sont-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien utilisent **au moins un** des deux services ?'''
+reponse = '<<u>>'
+unite = 'clients'
+verif = { calcul = '<<a>> + <<b>> - <<i>>' }
+solution = '''$<<a>> + <<b>> - <<i>> = <<u>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:double_compte'
+retour = '''Tu as additionné les deux groupes. Qui se trouve dans les deux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que le client tiré n'utilise ni l'un ni l'autre ?'''
+reponse = '<<q>>'
+forme = 'probabilite'
+verif = { calcul = '(<<n>> - <<u>>)/<<n>>' }
+solution = '''$<<n>> - <<u>> = <<z>>$ clients, donc $\dfrac{<<z>>}{<<n>>} = <<p>>\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité d'utiliser au moins un des deux services. Quel est l'événement contraire ?'''
+
+[[question.partie.piege]]
+reponse = '<<z>>'
+erreur = 'enonce:effectif_au_lieu_de_la_probabilite'
+retour = '''C'est un nombre de clients. Quelle part du total cela fait-il ?'''
+
+[[question.jeu]]
+valeurs = { n = '2000', a = '1400', b = '900', i = '500', s = '400', u = '1800', w = '2300', z = '200', q = '0.1', p = '10', v = '0.9' }
+
+[[question.jeu]]
+valeurs = { n = '5000', a = '3500', b = '1800', i = '700', s = '1100', u = '4600', w = '5300', z = '400', q = '0.08', p = '8', v = '0.92' }
+
+[[question]]
+id = 'PROB-101.C1.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:evenements']
+enonce = '''On lance ensemble un dé à $4$ faces (numérotées de $1$ à $4$) et un dé à $8$ faces (numérotées de $1$ à $8$), tous deux équilibrés. On additionne.'''
+indices = [
+  '''Fais un tableau de $4$ lignes et $8$ colonnes. Sur quelle ligne oblique se trouvent les totaux égaux ?''',
+  '''Pour un total donné, chaque résultat du petit dé impose celui du grand. Lequel est possible ?''',
+]
+solution = '''L'univers compte $4 \times 8 = 32$ issues. Total de $9$ : (1 ; 8), (2 ; 7), (3 ; 6), (4 ; 5), soit $4$ issues. Au moins $10$ : $3$ pour $10$, $2$ pour $11$, $1$ pour $12$, soit $6$ issues et une probabilité de $\dfrac{6}{32} = \dfrac{3}{16}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'issues compte l'univers ?'''
+reponse = '32'
+unite = 'issues'
+verif = { calcul = '4*8' }
+solution = '''$4 \times 8 = 32$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Tu as additionné les faces. Pour un $1$ au petit dé, combien de résultats au grand ?'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'notion:totaux_pris_pour_issues'
+retour = '''Tu as compté les totaux possibles, de $2$ à $12$. Un même total peut-il venir de plusieurs issues ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'issues donnent un total de $9$ ?'''
+reponse = '4'
+unite = 'issues'
+verif = { calcul = '4' }
+solution = '''Chaque résultat du petit dé convient, avec $8$, $7$, $6$ ou $5$ au grand.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:des_echanges'
+retour = '''Tu as peut-être échangé les deux dés. Le petit peut-il donner $5$ ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:cas_oublies'
+retour = '''Prends tour à tour $1$, $2$, $3$ et $4$ au petit dé. Le grand peut-il compléter à chaque fois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la probabilité d'obtenir un total d'au moins $10$ ? Donne une fraction.'''
+reponse = '6/32'
+forme = 'probabilite'
+verif = { calcul = '(3 + 2 + 1)/32' }
+solution = '''$3 + 2 + 1 = 6$ issues sur $32$ : $\dfrac{3}{16} = 0{,}1875$.'''
+
+[[question.partie.piege]]
+reponse = '3/32'
+erreur = 'enonce:exactement_au_lieu_d_au_moins'
+retour = '''C'est « exactement $10$ ». « Au moins $10$ » accepte aussi quels totaux ?'''
+
+[[question.partie.piege]]
+reponse = '10/32'
+erreur = 'inegalite:frontiere_deplacee'
+retour = '''Tu as compté à partir de $9$. Où commence « au moins $10$ » ?'''
+
+[[question.partie.piege]]
+reponse = '3/11'
+erreur = 'notion:totaux_supposes_equiprobables'
+retour = '''Tu as compté $3$ totaux sur $11$. Tous les totaux ont-ils la même chance ?'''
+
+[[question]]
+id = 'PROB-101.C1.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:probabilite', 'PROB-101:evenements']
+enonce = '''Exemple fictif. Pour un match, un site affiche les cotes suivantes, mise comprise : victoire de A, $<<x>>$ ; match nul, $<<y>>$ ; victoire de B, $<<z>>$.'''
+indices = [
+  '''Transforme chaque cote en probabilité implicite, en %. Garde au moins deux décimales.''',
+  '''Pour retirer la marge, on garde les proportions : divise chaque probabilité implicite par leur somme.''',
+]
+solution = '''Probabilités implicites : $<<p>>\ \%$, $<<q>>\ \%$ et $<<r>>\ \%$ environ. Somme : $<<t>>\ \%$, donc $<<m>>$ points de marge. Sans la marge, A garde sa part du total : $\dfrac{<<p>>}{<<t>>} \approx <<k>>\ \%$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité implicite de la victoire de A ? Arrondis au dixième de pour cent.'''
+reponse = '<<pp>>'
+forme = 'probabilite'
+tolerance = '0.0005'
+verif = { calcul = '1/<<x>>' }
+solution = '''$\dfrac{1}{<<x>>} \approx <<p>>\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+tolerance = '0.002'
+erreur = 'notion:cote_anglaise'
+retour = '''Tu as divisé par la cote plus un. Une cote décimale comprend-elle déjà la mise ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la marge du site, en points de pourcentage ? Arrondis au dixième.'''
+reponse = '<<m>>'
+tolerance = '0.05'
+unite = 'points'
+verif = { calcul = '(1/<<x>> + 1/<<y>> + 1/<<z>> - 1)*100' }
+solution = '''$<<p>> + <<q>> + <<r>> \approx <<t>>$ : il y a $<<m>>$ points de trop.'''
+
+[[question.partie.piege]]
+reponse = '<<t>>'
+tolerance = '0.06'
+erreur = 'enonce:somme_au_lieu_de_la_marge'
+retour = '''C'est la somme des trois probabilités implicites. De combien dépasse-t-elle $100$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''On retire la marge en divisant chaque probabilité implicite par leur somme. Quelle probabilité reste-t-il pour la victoire de A ? Arrondis au dixième de pour cent.'''
+reponse = '<<kk>>'
+forme = 'probabilite'
+tolerance = '0.0006'
+verif = { calcul = '1/<<x>>/(1/<<x>> + 1/<<y>> + 1/<<z>>)' }
+solution = '''$\dfrac{<<p>>}{<<t>>} \approx <<k>>\ \%$. Les trois nouvelles probabilités font bien $100\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+tolerance = '0.0007'
+erreur = 'methode:marge_retiree_en_entier'
+retour = '''Tu as retiré toute la marge à A. Que devient le total des trois probabilités ? Il faut garder les proportions.'''
+
+[[question.partie.piege]]
+reponse = '<<pp>>'
+erreur = 'methode:marge_non_retiree'
+retour = '''C'est la probabilité implicite, marge comprise. Par quoi faut-il la diviser ?'''
+
+[[question.jeu]]
+valeurs = { x = '1.7', y = '3.6', z = '5.2', p = '58.8', q = '27.8', r = '19.2', t = '105.8', m = '5.8', k = '55.6', pp = '0.588', kk = '0.556', w = '0.37', v = '0.53' }
+
+[[question.jeu]]
+valeurs = { x = '2.1', y = '3.4', z = '3.6', p = '47.6', q = '29.4', r = '27.8', t = '104.8', m = '4.8', k = '45.4', pp = '0.476', kk = '0.454', w = '0.323', v = '0.428' }
+
+[[question]]
+id = 'PROB-101.C1.E07'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:probabilite', 'PROB-101:evenements']
+enonce = '''Exemple fictif. Une salle de marché a trois contrôles automatiques contre les erreurs de saisie. Le premier est en panne $1\ \%$ du temps, le deuxième $2\ \%$, le troisième $3\ \%$. Personne ne sait si leurs pannes sont liées. On note $p$ la probabilité qu'**au moins un** des trois soit en panne.'''
+indices = [
+  '''Écris $P(A \cup B)$ avec la formule de la réunion. Que devient-elle si les pannes ne tombent jamais ensemble ? Et si l'une entraîne toujours l'autre ?''',
+  '''Pour la plus petite valeur, demande-toi si « au moins un en panne » peut être plus rare que la panne du troisième seul.''',
+  '''Pour la dernière question, cherche ce qui sépare les deux cas extrêmes que tu viens de décrire.''',
+]
+solution = '''Au plus : les pannes ne se recouvrent jamais, et $p = 1 + 2 + 3 = 6\ \%$. Au moins : les pannes s'emboîtent, celle du troisième contrôle contient les deux autres, et $p = 3\ \%$. Donc $3\ \% \leq p \leq 6\ \%$. Pour trancher, il faut savoir à quelle fréquence plusieurs contrôles sont en panne **ensemble**. C'est la donnée qu'on oublie le plus souvent de mesurer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la plus grande valeur possible de $p$ ?'''
+reponse = '0.06'
+forme = 'probabilite'
+verif = { calcul = '0.01 + 0.02 + 0.03' }
+solution = '''Pannes jamais simultanées : $1 + 2 + 3 = 6\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '0.03'
+erreur = 'enonce:borne_basse_au_lieu_de_haute'
+retour = '''C'est la valeur quand les pannes tombent ensemble. Que se passe-t-il si elles s'évitent ?'''
+
+[[question.partie.piege]]
+reponse = '0.0589'
+tolerance = '0.0002'
+erreur = 'notion:lien_suppose'
+retour = '''Ce calcul suppose que les pannes s'ignorent. L'énoncé le dit-il ? Cherche le cas le plus défavorable.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la plus petite valeur possible de $p$ ?'''
+reponse = '0.03'
+forme = 'probabilite'
+verif = { calcul = '0.03' }
+solution = '''« Au moins un en panne » contient « le troisième en panne » : $p \geq 3\ \%$. L'égalité a lieu quand les autres pannes tombent toujours pendant celle du troisième.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'inegalite:borne_trop_basse'
+retour = '''Quand le troisième est en panne, y a-t-il au moins un contrôle en panne ?'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'inegalite:borne_trop_basse'
+retour = '''Le troisième contrôle est en panne $3\ \%$ du temps. « Au moins un en panne » peut-il être plus rare ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu peux demander une seule information de plus. Laquelle permet de calculer $p$ exactement ?'''
+solution = '''La formule de la réunion a besoin des intersections : la fréquence des pannes simultanées, pour chaque groupe de contrôles.'''
+
+[[question.partie.choix]]
+texte = '''La fréquence des pannes simultanées, pour chaque groupe de contrôles'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La durée moyenne d'une panne'''
+erreur = 'methode:donnee_inutile'
+retour = '''Les pourcentages comptent déjà le temps passé en panne. Quel terme de la formule de la réunion te manque ?'''
+
+[[question.partie.choix]]
+texte = '''La fréquence des pannes du premier contrôle l'an dernier'''
+erreur = 'methode:donnee_inutile'
+retour = '''Tu connais déjà la probabilité de chaque panne prise seule. Que manque-t-il pour les réunir ?'''
+
+[[question.partie.choix]]
+texte = '''La probabilité que les trois contrôles marchent bien, chacun de son côté'''
+erreur = 'methode:donnee_deja_connue'
+retour = '''Elle se déduit de l'énoncé : $99$, $98$ et $97\ \%$. Que sait-on des moments où ils tombent en panne ensemble ?'''
+
+[[question]]
+id = 'PROB-101.C1.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:evenements', 'PROB-101:probabilite']
+enonce = '''Exemple fictif. Pour un poste, on reçoit $100$ candidats. $55$ savent programmer, $45$ ont fait des statistiques, $30$ connaissent la finance. $25$ ont les deux premières compétences, $15$ la première et la troisième, $12$ la deuxième et la troisième. $8$ ont les trois.'''
+indices = [
+  '''Additionne les trois groupes. Une personne qui a deux compétences est comptée combien de fois ? Et une personne qui en a trois ?''',
+  '''Après avoir retiré les trois intersections deux à deux, combien de fois comptes-tu encore quelqu'un qui a les trois compétences ?''',
+  '''Pour « une seule compétence », pars d'un groupe et retire ceux qui sont aussi dans l'un des deux autres.''',
+]
+solution = '''Somme des groupes : $55 + 45 + 30 = 130$. On retire les paires : $130 - 25 - 15 - 12 = 78$. Ceux qui ont les trois ont été comptés $3$ fois, puis retirés $3$ fois : on les remet, $78 + 8 = 86$. Aucune compétence : $100 - 86 = 14$. Programmer seulement : $55 - 25 - 15 + 8 = 23$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien ont **au moins une** des trois compétences ?'''
+reponse = '86'
+verif = { calcul = '55 + 45 + 30 - 25 - 15 - 12 + 8' }
+solution = '''$55 + 45 + 30 - 25 - 15 - 12 + 8 = 86$.'''
+
+[[question.partie.piege]]
+reponse = '78'
+erreur = 'calcul:triple_oublie'
+retour = '''Quelqu'un qui a les trois compétences : combien de fois l'as-tu ajouté, puis retiré ?'''
+
+[[question.partie.piege]]
+reponse = '130'
+erreur = 'calcul:double_compte'
+retour = '''$130$ dépasse le nombre de candidats. Qui as-tu compté plusieurs fois ?'''
+
+[[question.partie.piege]]
+reponse = '70'
+erreur = 'signe:triple_retire'
+retour = '''Tu as retiré ceux qui ont les trois. Après les trois soustractions, combien de fois étaient-ils encore comptés ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On tire un candidat au hasard. Quelle est la probabilité qu'il n'ait **aucune** de ces compétences ?'''
+reponse = '0.14'
+forme = 'probabilite'
+verif = { calcul = '(100 - 86)/100' }
+solution = '''$100 - 86 = 14$ candidats sur $100$.'''
+
+[[question.partie.piege]]
+reponse = '0.86'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité d'en avoir au moins une. Quel est l'événement contraire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien savent programmer et n'ont **aucune** des deux autres compétences ?'''
+reponse = '23'
+verif = { calcul = '55 - 25 - 15 + 8' }
+solution = '''Parmi les $55$, on retire ceux qui ont aussi les statistiques ($25$) ou la finance ($15$), et on remet les $8$ retirés deux fois : $55 - 25 - 15 + 8 = 23$.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'calcul:correction_double'
+retour = '''Tu as retiré $25$ et $15$. Ceux qui ont les trois compétences ont été retirés combien de fois ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'signe:triple_retire'
+retour = '''Tu as encore retiré ceux qui ont les trois. Ils l'avaient déjà été deux fois : que faut-il corriger ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Quelle formule donne $P(A \cup B \cup C)$ ?'''
+solution = '''On ajoute les événements, on retire les paires, on remet le triple : chaque issue est alors comptée une fois exactement.'''
+
+[[question.partie.choix]]
+texte = '''$P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$P(A) + P(B) + P(C) - P(A \cap B \cap C)$'''
+erreur = 'calcul:double_compte'
+retour = '''Une issue qui est dans $A$ et $B$ mais pas dans $C$ : combien de fois ta formule la compte-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''$P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C)$'''
+erreur = 'calcul:triple_oublie'
+retour = '''Une issue qui est dans les trois : combien de fois ta formule la compte-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''$P(A) \times P(B) \times P(C)$'''
+erreur = 'logique:et_ou_confondus'
+retour = '''Multiplier peut-il donner un résultat plus grand que $P(A)$ ? La réunion doit l'être.'''

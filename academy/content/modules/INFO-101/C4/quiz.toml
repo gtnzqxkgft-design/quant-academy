@@ -1,0 +1,454 @@
+[quiz]
+duree_min = 20
+n_questions = 8
+
+[[question]]
+id = 'INFO-101.C4.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-101:iteration_intro']
+enonce = '''La liste `cours` contient exactement trois éléments. Quelle expression donne son **dernier** élément sans provoquer d'erreur ?'''
+solution = '''Les indices d'une liste de trois éléments vont de 0 à 2, et l'indice $-1$ désigne toujours le dernier élément. `cours[-1]` convient donc. `cours[3]` et `cours[len(cours)]` demandent l'indice 3, qui n'existe pas : `IndexError`. `cours[-3]` désigne le premier élément, pas le dernier.'''
+
+[[question.choix]]
+texte = '''`cours[-1]`'''
+correct = true
+
+[[question.choix]]
+texte = '''`cours[3]`'''
+erreur = 'notion:indice_commence_a_un'
+retour = '''Si le premier élément porte l'indice 0, quel indice porte le troisième ?'''
+
+[[question.choix]]
+texte = '''`cours[len(cours)]`'''
+erreur = 'notion:indice_commence_a_un'
+retour = '''Que vaut `len(cours)` ici, et un élément porte-t-il cet indice dans une liste de trois éléments ?'''
+
+[[question.choix]]
+texte = '''`cours[-3]`'''
+erreur = 'notion:indice_negatif'
+retour = '''En partant de la fin d'une liste de trois éléments, sur quel élément tombe-t-on en reculant de trois crans ?'''
+
+[[question]]
+id = 'INFO-101.C4.Q02'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-101:lecture_csv']
+enonce = '''Un programme parcourt un fichier CSV avec `for ligne in csv.reader(fichier):`. Que contient la variable `ligne` à chaque tour ?'''
+solution = '''`csv.reader` découpe chaque ligne du fichier aux virgules et donne une liste avec une chaîne par colonne. Il ne convertit rien : un nombre écrit dans le fichier reste une chaîne, qu'il faut convertir avec `float` ou `int` avant de calculer.'''
+
+[[question.choix]]
+texte = '''Une liste de chaînes de caractères, une par colonne.'''
+correct = true
+
+[[question.choix]]
+texte = '''Une liste dont les nombres sont déjà convertis en `float`.'''
+erreur = 'type:csv_valeurs_supposees_converties'
+retour = '''Que contient réellement un fichier CSV ? Comment le module `csv` saurait-il quelle colonne contient des nombres ?'''
+
+[[question.choix]]
+texte = '''Une seule chaîne qui contient toute la ligne, virgules comprises.'''
+erreur = 'notion:ligne_csv_lue_comme_texte'
+retour = '''Quel travail fait `csv.reader` sur chaque ligne avant de te la donner ?'''
+
+[[question]]
+id = 'INFO-101.C4.Q03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-101:iteration_intro']
+enonce = '''La liste `prix` contient $<<n>>$ éléments. On exécute deux fois de suite l'instruction `prix.append(100.0)`. Que vaut ensuite `len(prix)` ? Donne un entier.'''
+reponse = '<<k>>'
+verif = { calcul = '<<n>> + 2' }
+solution = '''Chaque appel de `append` ajoute un élément à la fin de la liste `prix` elle-même : la longueur augmente de 1 à chaque fois. Après deux appels, `len(prix)` vaut $<<n>> + 2 = <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'notion:append_sans_effet'
+retour = '''Que fait `append` à la liste `prix` ? Que vaut `len(prix)` après un seul appel ?'''
+
+[[question.piege]]
+reponse = '<<u>>'
+erreur = 'notion:append_compte_une_fois'
+retour = '''Combien de fois l'instruction est-elle exécutée, et combien d'éléments ajoute-t-elle à chaque fois ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', k = '7', u = '6' }
+
+[[question.jeu]]
+valeurs = { n = '12', k = '14', u = '13' }
+
+[[question.jeu]]
+valeurs = { n = '20', k = '22', u = '21' }
+
+[[question]]
+id = 'INFO-101.C4.Q04'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-101:lecture_csv']
+enonce = '''Dans une ligne d'un fichier CSV simple (aucune valeur ne contient de virgule ni de guillemet), le nombre de virgules vaut exactement $<<k>>$. Combien d'éléments contient la liste que `csv.reader` produit pour cette ligne ? Donne un entier.'''
+reponse = '<<c>>'
+verif = { calcul = '<<k>> + 1' }
+solution = '''Les virgules séparent les valeurs : il y a une valeur avant la première virgule, puis une valeur après chaque virgule. Le nombre de valeurs est donc le nombre de virgules plus 1 : $<<k>> + 1 = <<c>>$, et la liste a $<<c>>$ éléments.'''
+
+[[question.piege]]
+reponse = '<<k>>'
+erreur = 'donnees:separateurs_comptes_comme_colonnes'
+retour = '''Dans la ligne `2025-03-03,101.5`, combien y a-t-il de virgules, et combien de valeurs ?'''
+
+[[question.jeu]]
+valeurs = { k = '1', c = '2' }
+
+[[question.jeu]]
+valeurs = { k = '3', c = '4' }
+
+[[question.jeu]]
+valeurs = { k = '6', c = '7' }
+
+[[question]]
+id = 'INFO-101.C4.Q05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-101:iteration_intro']
+enonce = '''La variable `capital` vaut $<<k>>$ et la liste `rdts` contient, dans cet ordre, les deux rendements $<<r1>>$ puis $<<r2>>$ (exemple fictif). On exécute :
+
+```python
+for r in rdts:
+    capital = capital * (1 + r)
+```
+
+Que vaut `capital` après la boucle ? Arrondis au centième.'''
+reponse = '<<c>>'
+tolerance = '0.005'
+verif = { calcul = '<<k>> * (1 + <<r1>>) * (1 + <<r2>>)' }
+solution = '''Tableau de trace :
+
+1. Premier tour : `r` vaut $<<r1>>$ ; le côté droit vaut $<<k>> \times <<f1>> = <<c1>>$, rangé dans `capital`.
+2. Deuxième tour : `r` vaut $<<r2>>$ ; le côté droit utilise la **nouvelle** valeur de `capital` : $<<c1>> \times <<f2>> = <<c>>$.
+
+Après la boucle, `capital` vaut $<<c>>$. Chaque tour multiplie le capital du moment : les rendements se composent.'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'methode:rendements_additionnes'
+retour = '''Au deuxième tour, `capital` vaut-il encore sa valeur de départ ?'''
+
+[[question.jeu]]
+valeurs = { k = '1000', r1 = '0.1', r2 = '-0.05', f1 = '1.1', f2 = '0.95', c1 = '1100', c = '1045', a = '1050' }
+
+[[question.jeu]]
+valeurs = { k = '2000', r1 = '0.2', r2 = '-0.1', f1 = '1.2', f2 = '0.9', c1 = '2400', c = '2160', a = '2200' }
+
+[[question.jeu]]
+valeurs = { k = '500', r1 = '-0.2', r2 = '0.3', f1 = '0.8', f2 = '1.3', c1 = '400', c = '520', a = '550' }
+
+[[question]]
+id = 'INFO-101.C4.Q06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-101:iteration_intro']
+enonce = '''On définit la fonction :
+
+```python
+def variation_pct(debut, fin):
+    return (fin - debut) / debut * 100
+```
+
+puis on exécute `v = variation_pct(prix_initial, prix_final)`, où `prix_initial` vaut $<<a>>$ et `prix_final` vaut $<<b>>$. Que vaut `v` ? Arrondis au centième.'''
+reponse = '<<v>>'
+tolerance = '0.005'
+verif = { calcul = '(<<b>> - <<a>>) / <<a>> * 100' }
+solution = '''1. À l'appel, les paramètres reçoivent les arguments dans l'ordre : `debut` reçoit $<<a>>$ et `fin` reçoit $<<b>>$.
+2. Le corps calcule $\dfrac{<<b>> - <<a>>}{<<a>>} \times 100 = <<v>>$ et le renvoie.
+3. La valeur renvoyée est rangée dans `v`.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'methode:base_finale'
+retour = '''Quel paramètre reçoit $<<a>>$, et par quel paramètre le corps de la fonction divise-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '46', v = '15', w = '13.04' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '68', v = '-15', w = '-17.65' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '27', v = '8', w = '7.41' }
+
+[[question]]
+id = 'INFO-101.C4.Q07'
+type = 'texte'
+niveau = 2
+competences = ['INFO-101:iteration_intro']
+enonce = '''La liste `prix` contient, dans cet ordre, les trois valeurs $<<a>>$, $<<b>>$ et $<<c>>$ (des `int`). On exécute :
+
+```python
+ecarts = []
+for i in range(1, len(prix)):
+    ecarts.append(prix[i] - prix[i - 1])
+print(ecarts)
+```
+
+Qu'affiche ce programme ? Recopie exactement la sortie.'''
+acceptees = ['[<<d1>>, <<d2>>]', '[<<d1>>,<<d2>>]']
+strict = true
+solution = '''1. `len(prix)` vaut 3, donc `i` prend les valeurs 1 puis 2 : deux tours.
+2. Tour `i = 1` : `prix[1] - prix[0]` vaut $<<b>> - <<a>> = <<d1>>$, ajouté à `ecarts`.
+3. Tour `i = 2` : `prix[2] - prix[1]` vaut $<<c>> - <<b>> = <<d2>>$, ajouté à la fin.
+4. `print` affiche la liste avec ses crochets et une espace après la virgule.'''
+
+[[question.piege]]
+reponse = '[<<m1>>, <<m2>>]'
+erreur = 'methode:ecart_inverse'
+retour = '''Dans `prix[i] - prix[i - 1]`, quel prix est écrit en premier ? Calcule le premier écart, pour `i = 1` : qu'obtiens-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '103', c = '101', d1 = '3', d2 = '-2', m1 = '-3', m2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '48', c = '53', d1 = '-2', d2 = '5', m1 = '2', m2 = '-5' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '26', c = '25', d1 = '6', d2 = '-1', m1 = '-6', m2 = '1' }
+
+[[question]]
+id = 'INFO-101.C4.Q08'
+type = 'texte'
+niveau = 2
+competences = ['INFO-101:iteration_intro']
+enonce = '''On exécute :
+
+```python
+def double(x):
+    print(x * 2)
+
+
+resultat = double(5)
+```
+
+Que vaut la variable `resultat` après la dernière ligne ? Réponds par la valeur Python, écrite comme `print(resultat)` l'afficherait.'''
+acceptees = ['None']
+solution = '''1. L'appel `double(5)` exécute le corps : `print(x * 2)` **affiche** `10` à l'écran.
+2. Le corps se termine sans instruction `return` : la fonction renvoie alors la valeur spéciale `None`.
+3. C'est cette valeur renvoyée, et non ce qui a été affiché, qui est rangée dans `resultat`. Donc `resultat` vaut `None`.'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'notion:print_confondu_avec_return'
+retour = '''Le nombre que tu donnes a été affiché à l'écran. La fonction contient-elle une instruction `return` ?'''
+
+[[question]]
+id = 'INFO-101.C4.Q09'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-101:lecture_csv']
+enonce = '''Le fichier `cours.csv` (exemple fictif) contient une ligne d'en-tête `date,prix` puis $<<n>>$ lignes de données. On exécute :
+
+```python
+import csv
+
+lignes = []
+with open("cours.csv", encoding="utf-8", newline="") as fichier:
+    for ligne in csv.reader(fichier):
+        lignes.append(ligne)
+```
+
+Que vaut `len(lignes)` ? Donne un entier.'''
+reponse = '<<k>>'
+verif = { calcul = '<<n>> + 1' }
+solution = '''1. Aucune instruction `next` ne consomme l'en-tête avant la boucle : `csv.reader` donne toutes les lignes du fichier, en-tête compris.
+2. La boucle fait donc un tour pour l'en-tête et un tour par ligne de données, soit $<<n>> + 1 = <<k>>$ tours, et ajoute une liste à chaque tour.
+
+`len(lignes)` vaut $<<k>>$. Si l'on veut ensuite convertir la deuxième colonne en nombres, il faudra écarter le premier élément, `['date', 'prix']`.'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'donnees:entete_oubliee'
+retour = '''Quelle instruction, dans ce programme, empêcherait la ligne d'en-tête d'arriver dans la boucle ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', k = '6' }
+
+[[question.jeu]]
+valeurs = { n = '20', k = '21' }
+
+[[question.jeu]]
+valeurs = { n = '63', k = '64' }
+
+[[question]]
+id = 'INFO-101.C4.Q10'
+type = 'texte'
+niveau = 2
+competences = ['INFO-101:lecture_csv']
+enonce = '''La ligne `2025-03-03,101.5` d'un fichier CSV a été lue par `csv.reader` et rangée dans la variable `ligne`. Qu'affiche l'instruction `print(ligne[1] * 2)` ? Recopie exactement la sortie.'''
+acceptees = ['101.5101.5']
+strict = true
+solution = '''1. `ligne` vaut `['2025-03-03', '101.5']` : `csv.reader` donne des chaînes.
+2. `ligne[1]` est donc la chaîne `'101.5'`, pas le nombre 101,5.
+3. Une chaîne multipliée par un entier est répétée : `'101.5' * 2` vaut `'101.5101.5'`.
+
+Pour doubler le prix, il faut d'abord le convertir : `float(ligne[1]) * 2` vaut `203.0`.'''
+
+[[question.piege]]
+reponse = '203.0'
+erreur = 'type:csv_valeurs_supposees_converties'
+retour = '''Quel est le type de `ligne[1]` ? Que fait l'opérateur `*` entre une valeur de ce type et un entier ?'''
+
+[[question.piege]]
+reponse = '203'
+erreur = 'type:csv_valeurs_supposees_converties'
+retour = '''Quel est le type de `ligne[1]` ? Que fait l'opérateur `*` entre une valeur de ce type et un entier ?'''
+
+[[question]]
+id = 'INFO-101.C4.Q11'
+type = 'texte'
+niveau = 2
+competences = ['INFO-101:lecture_csv']
+enonce = '''Le fichier `cours.csv` (exemple fictif) commence par l'en-tête `date,prix`. Ce programme s'arrête dès le premier tour de boucle :
+
+```python
+import csv
+
+cours = []
+with open("cours.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    for ligne in lecteur:
+        cours.append(float(ligne[1]))
+```
+
+Quel est le type de l'exception levée ? Recopie le nom exact de l'exception.'''
+acceptees = ['ValueError']
+solution = '''1. Aucune instruction `next(lecteur)` ne consomme l'en-tête : le premier tour reçoit `['date', 'prix']`.
+2. `float(ligne[1])` reçoit donc la chaîne `'prix'`. C'est bien une chaîne, le type attendu par `float`, mais son contenu n'est pas un nombre.
+3. Python lève une `ValueError`, avec le message `could not convert string to float: 'prix'`.
+
+Correction : ajouter `next(lecteur)` avant la boucle.'''
+
+[[question.piege]]
+reponse = 'TypeError'
+erreur = 'type:exception_confondue'
+retour = '''Qu'a reçu `float` au premier tour : quel est le type de cette valeur, et que contient-elle ?'''
+
+[[question]]
+id = 'INFO-101.C4.Q12'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-101:iteration_intro']
+enonce = '''La liste `gains` contient, dans cet ordre, les quatre valeurs $<<a>>$, $<<b>>$, $<<c>>$ et $<<d>>$ (des `int`). On a écrit cette fonction, puis on exécute `s = somme(gains)` :
+
+```python
+def somme(valeurs):
+    total = 0
+    for v in valeurs:
+        total = total + v
+        return total
+```
+
+Que vaut `s` ? Donne un entier.'''
+reponse = '<<a>>'
+verif = { calcul = '0 + <<a>>' }
+solution = '''Regarde l'indentation : `return total` est dans le corps de la boucle, au même niveau que `total = total + v`.
+
+1. Premier tour : `v` vaut $<<a>>$, `total` devient $0 + <<a>> = <<a>>$.
+2. Toujours dans ce premier tour, `return total` s'exécute : l'appel se termine immédiatement et renvoie $<<a>>$. Les tours suivants n'ont jamais lieu.
+
+Donc `s` vaut $<<a>>$. Pour obtenir la somme $<<t>>$, il faut décaler `return total` de quatre espaces vers la gauche, au niveau de `for`.'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'logique:return_dans_la_boucle'
+retour = '''À quel niveau d'indentation se trouve `return` ? Que fait `return` à l'appel en cours dès qu'il s'exécute ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '7', c = '9', d = '4', t = '32' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '15', c = '10', d = '20', t = '50' }
+
+[[question.jeu]]
+valeurs = { a = '30', b = '25', c = '40', d = '35', t = '130' }
+
+[[question]]
+id = 'INFO-101.C4.Q13'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-101:lecture_csv', 'INFO-101:iteration_intro']
+enonce = '''Le fichier `cours.csv` (exemple fictif) contient l'en-tête `date,prix` puis quatre lignes de données dont les prix sont, dans l'ordre, $<<a>>$, $<<b>>$, $<<c>>$ et $<<d>>$. On exécute :
+
+```python
+import csv
+
+
+def rendement(p0, p1):
+    return p1 / p0 - 1
+
+
+cours = []
+with open("cours.csv", encoding="utf-8", newline="") as fichier:
+    lecteur = csv.reader(fichier)
+    next(lecteur)
+    for ligne in lecteur:
+        cours.append(float(ligne[1]))
+
+nb_hausses = 0
+for i in range(1, len(cours)):
+    if rendement(cours[i - 1], cours[i]) > 0:
+        nb_hausses = nb_hausses + 1
+print(nb_hausses)
+```
+
+Quel nombre le programme affiche-t-il ? Donne un entier.'''
+reponse = '<<h>>'
+verif = { calcul = '((<<b>> - <<a>>) + abs(<<b>> - <<a>>)) / (2 * abs(<<b>> - <<a>>)) + ((<<c>> - <<b>>) + abs(<<c>> - <<b>>)) / (2 * abs(<<c>> - <<b>>)) + ((<<d>> - <<c>>) + abs(<<d>> - <<c>>)) / (2 * abs(<<d>> - <<c>>))' }
+solution = '''1. La lecture saute l'en-tête et range les quatre prix, convertis en `float`, dans `cours`.
+2. `range(1, 4)` donne `i = 1, 2, 3` : trois rendements sont calculés, chacun entre un prix et le prix **précédent**.
+3. Un rendement est positif exactement quand le prix du jour dépasse celui de la veille. On compare donc $<<b>>$ à $<<a>>$, puis $<<c>>$ à $<<b>>$, puis $<<d>>$ à $<<c>>$.
+4. Le compteur n'augmente que lorsque la condition du `if` est vraie : sur les trois comparaisons, le nombre de hausses est $<<h>>$.
+
+Le programme affiche $<<h>>$.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'logique:condition_ignoree'
+retour = '''Quand le compteur augmente-t-il ? Combien de fois la condition du `if` est-elle vraie ?'''
+
+[[question.piege]]
+reponse = '<<g>>'
+erreur = 'methode:comparaison_au_premier_prix'
+retour = '''Dans `rendement(cours[i - 1], cours[i])`, à quel prix chaque prix est-il comparé ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '96', c = '98', d = '103', h = '2', g = '1' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '47', c = '49', d = '46', h = '1', g = '0' }
+
+[[question.jeu]]
+valeurs = { a = '60', b = '66', c = '64', d = '58', h = '1', g = '2' }
+
+[[question]]
+id = 'INFO-101.C4.Q14'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-101:lecture_csv']
+enonce = '''La variable `ligne` contient une ligne de données lue par `csv.reader` dans un fichier dont l'en-tête est `date,prix`. Quelle instruction ajoute correctement le prix de cette ligne, sous forme de nombre décimal, à la liste `cours` ?'''
+solution = '''La ligne a deux colonnes : `ligne[0]` est la date et `ligne[1]` le prix, sous forme de chaîne. Il faut convertir cette chaîne avec `float` avant de l'ajouter : `cours.append(float(ligne[1]))`. `ligne[2]` n'existe pas (`IndexError`), `float(ligne)` essaie de convertir une liste entière (`TypeError`), et `cours.append(ligne[1])` ajoute une chaîne, avec laquelle aucun calcul de rendement n'est possible.'''
+
+[[question.choix]]
+texte = '''`cours.append(float(ligne[1]))`'''
+correct = true
+
+[[question.choix]]
+texte = '''`cours.append(ligne[1])`'''
+erreur = 'type:conversion_oubliee'
+retour = '''Quel est le type de `ligne[1]` ? Pourras-tu diviser deux valeurs de ce type pour calculer un rendement ?'''
+
+[[question.choix]]
+texte = '''`cours.append(float(ligne[2]))`'''
+erreur = 'notion:indice_commence_a_un'
+retour = '''La ligne contient deux valeurs : quels indices portent-elles ?'''
+
+[[question.choix]]
+texte = '''`cours.append(float(ligne))`'''
+erreur = 'type:conversion_liste'
+retour = '''Quel est le type de `ligne` ? Quelle sorte de valeur `float` sait-il convertir ?'''

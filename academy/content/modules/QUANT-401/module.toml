@@ -1,0 +1,155 @@
+# Fiche QUANT-401 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : bêta par la covariance, alpha annualisé, t-statistique d'un alpha, rendement d'un facteur long-short,
+#             part de variance expliquée par une composante principale, risque spécifique, covariance factorielle.
+#   P1 (niveau 3) : régression à trois facteurs fournie (sortie de logiciel fictive) : alpha, expositions,
+#                   t-statistiques, R2 ; conclusion sur l'alpha.
+#   P2 (niveau 3) : construction d'un facteur sur dix titres fictifs (tri, portefeuilles extrêmes, rendement
+#                   long-short) puis Fama-MacBeth sur six coefficients mensuels : moyenne, erreur type, t-statistique.
+#   P3 (niveau 4) : modèle de risque à deux facteurs : covariance de deux actifs, risque d'un portefeuille, part
+#                   factorielle et part spécifique ; une partie ouverte (8 points au plus) : pourquoi un alpha peut
+#                   disparaître quand on ajoute un facteur.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-201:medaf, PORT-301:erreur_estimation et
+#                         MATH-201:projections (la régression comme projection, l'ACP).
+# Python : régressions avec statsmodels ou NumPy, tris en portefeuilles avec pandas, ACP par numpy.linalg.eigh, sur
+#   l'univers figé de content/data (biais du survivant signalé).
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : analyse de régression et modélisation par facteurs (cours avancé, en anglais) ;
+#   bkm-investments : modèle indiciel, modèles multifacteurs et théorie de l'arbitrage, tests empiriques (cité par
+#     auteurs et titre seulement) ;
+#   mit-18-06 : moindres carrés, valeurs propres et décomposition en valeurs singulières, outils de l'analyse en
+#     composantes principales (cours en anglais).
+id = 'QUANT-401'
+titre = '''Modèles de facteurs'''
+departement = 'QUANT'
+matiere = 'QUANT.facteurs'
+niveau = 'avance'
+semestre = 4
+mois_debut = 59
+mois_fin = 60
+heures = 40
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-302', 'PORT-301']
+prerequis_critiques = ['PORT-201:medaf', 'PORT-301:erreur_estimation', 'MATH-201:projections']
+objectifs = [
+  '''Estimer un modèle de marché (bêta, alpha, risque spécifique) et tester si l'alpha est significativement différent de zéro.''',
+  '''Estimer les expositions d'un actif ou d'un fonds à plusieurs facteurs par régression en séries temporelles et interpréter alpha et coefficients.''',
+  '''Construire un facteur à partir d'une caractéristique (tri en portefeuilles, portefeuille long-short) et mesurer sa prime et son risque.''',
+  '''Estimer des primes de risque par régressions transversales et par la procédure de Fama-MacBeth.''',
+  '''Extraire des facteurs statistiques par analyse en composantes principales et dire ce qu'ils représentent et ce qu'ils ne représentent pas.''',
+  '''Assembler un modèle de risque factoriel et décomposer le risque d'un portefeuille en risque factoriel et risque spécifique.''',
+]
+theorie = [
+  '''Modèle de marché et MEDAF (PORT-201) : régression des rendements excédentaires, alpha, bêta, $R^2$, risque spécifique ; fondement des modèles multifactoriels par la théorie de l'arbitrage (APT).''',
+  '''Modèles multifactoriels en séries temporelles : modèle à trois facteurs de Fama et French (marché, taille, valeur) et extensions publiées (momentum, rentabilité, investissement), présentés comme des modèles à vérifier sur les données ; tests sur l'alpha.''',
+  '''Construction de facteurs : tris simples et doubles, portefeuilles long-short, pondération, fréquence de rééquilibrage, données disponibles à la date de décision (point-in-time).''',
+  '''Régressions transversales : rendements expliqués par des caractéristiques ou des bêtas ; procédure de Fama-MacBeth et ses erreurs types ; problème des variables explicatives estimées.''',
+  '''Facteurs statistiques : analyse en composantes principales de la covariance des rendements, part de variance expliquée, instabilité des composantes dans le temps.''',
+  '''Modèles de risque : $\Sigma = B F B^\top + D$, expositions, covariance des facteurs, risque spécifique, usage en construction de portefeuille (PORT-602).''',
+]
+demonstrations = [
+  '''Bêta des moindres carrés : $\hat\beta = \frac{\text{Cov}(R_i, R_m)}{\text{Var}(R_m)}$ (moments empiriques), à partir des équations normales.''',
+  '''Si les résidus ne sont corrélés ni entre eux ni avec les facteurs, la covariance des actifs s'écrit $\Sigma = B F B^\top + D$ avec $D$ diagonale.''',
+  '''La première composante principale maximise $v^\top \Sigma v$ sous la contrainte $v^\top v = 1$ : c'est un vecteur propre associé à la plus grande valeur propre (méthode de Lagrange).''',
+  '''Erreur type de Fama-MacBeth : écart-type de la série des coefficients estimés à chaque date, divisé par $\sqrt{T}$, sous l'hypothèse de coefficients indépendants dans le temps.''',
+]
+references = ['mit-18-s096', 'bkm-investments', 'mit-18-06']
+
+[projet]
+titre = '''Construire trois facteurs (valeur, momentum, qualité) sur l'univers d'actions figé, mesurer leurs primes, leurs corrélations et leurs expositions, et documenter les biais de données (repris dans PRJ-07)'''
+
+[master]
+recoupe = 'partiel'
+note = '''Le master présente parfois le MEDAF et le modèle de Fama et French ; la construction des facteurs, Fama-MacBeth, l'analyse en composantes principales et les modèles de risque sont propres à ce module.'''
+
+[[competence]]
+id = 'QUANT-401:modele_marche'
+titre = '''Estimer un modèle de marché et tester l'alpha'''
+critique = false
+
+[[competence]]
+id = 'QUANT-401:regression_series_temporelles'
+titre = '''Estimer des expositions factorielles par régression en séries temporelles et interpréter alpha et coefficients'''
+critique = true
+
+[[competence]]
+id = 'QUANT-401:construction_facteurs'
+titre = '''Construire un facteur long-short à partir d'une caractéristique et mesurer sa prime'''
+critique = true
+
+[[competence]]
+id = 'QUANT-401:regression_transversale'
+titre = '''Estimer des primes de risque par régressions transversales et Fama-MacBeth'''
+critique = true
+
+[[competence]]
+id = 'QUANT-401:facteurs_statistiques'
+titre = '''Extraire et interpréter des facteurs statistiques par analyse en composantes principales'''
+critique = false
+
+[[competence]]
+id = 'QUANT-401:modele_risque'
+titre = '''Assembler un modèle de risque factoriel et décomposer le risque d'un portefeuille'''
+critique = true
+
+[[chapitre]]
+id = 'QUANT-401.C1'
+titre = '''Le modèle de marché et le bêta'''
+duree_min = 120
+objectifs = [
+  '''Estimer bêta, alpha et risque spécifique d'une action par régression.''',
+  '''Calculer la t-statistique d'un alpha et dire ce qu'elle permet de conclure.''',
+]
+competences = ['QUANT-401:modele_marche']
+
+[[chapitre]]
+id = 'QUANT-401.C2'
+titre = '''Régressions en séries temporelles : alpha et expositions'''
+duree_min = 150
+objectifs = [
+  '''Estimer les expositions d'un fonds aux facteurs de marché, de taille et de valeur.''',
+  '''Interpréter un alpha qui disparaît quand on ajoute un facteur.''',
+]
+competences = ['QUANT-401:regression_series_temporelles']
+
+[[chapitre]]
+id = 'QUANT-401.C3'
+titre = '''Construire un facteur : tris et portefeuilles long-short'''
+duree_min = 150
+objectifs = [
+  '''Construire un facteur par tri sur une caractéristique avec des données disponibles à la date de décision.''',
+  '''Mesurer prime, volatilité et corrélation des facteurs construits.''',
+]
+competences = ['QUANT-401:construction_facteurs']
+
+[[chapitre]]
+id = 'QUANT-401.C4'
+titre = '''Régressions transversales et Fama-MacBeth'''
+duree_min = 150
+objectifs = [
+  '''Mener la procédure de Fama-MacBeth sur un panel de rendements.''',
+  '''Calculer erreur type et t-statistique d'une prime de risque estimée.''',
+]
+competences = ['QUANT-401:regression_transversale']
+
+[[chapitre]]
+id = 'QUANT-401.C5'
+titre = '''Facteurs statistiques : analyse en composantes principales'''
+duree_min = 120
+objectifs = [
+  '''Calculer les composantes principales d'une matrice de covariance de rendements et leur part de variance.''',
+  '''Interpréter la première composante et mesurer la stabilité des composantes entre deux périodes.''',
+]
+competences = ['QUANT-401:facteurs_statistiques']
+
+[[chapitre]]
+id = 'QUANT-401.C6'
+titre = '''Modèle de risque factoriel'''
+duree_min = 150
+objectifs = [
+  '''Construire la covariance des actifs à partir des expositions, de la covariance des facteurs et du risque spécifique.''',
+  '''Décomposer le risque d'un portefeuille en risque factoriel et risque spécifique.''',
+]
+competences = ['QUANT-401:modele_risque']

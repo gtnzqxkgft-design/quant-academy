@@ -1,0 +1,137 @@
+# Fiche QUANT-603 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : régime défini par un seuil, retard d'une statistique glissante, durée moyenne d'un régime, probabilités
+#             stationnaires, probabilité de rester k mois, une étape du filtre, filtré ou lissé, coût de changement.
+#   P1 (niveau 3) : matrice de transition fictive : durées moyennes, probabilités stationnaires, probabilité de rester
+#                   trois mois dans le régime agité.
+#   P2 (niveau 3) : une étape du filtre de Hamilton à partir des densités conditionnelles fournies.
+#   P3 (niveau 4) : backtest d'une allocation par régime avec probabilités filtrées et avec probabilités lissées
+#                   (résultats fournis) : chiffrer le biais d'anticipation et l'effet des coûts de changement ; une
+#                   partie ouverte (8 points au plus) : la règle est-elle exploitable.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PROB-101:conditionnelle_intro et
+#                         PROB-101:probabilite. Les compétences de PROB-402 (chaînes de Markov) pourront s'y ajouter
+#                         quand sa fiche sera figée.
+# Python : filtre de Hamilton programmé à la main pour deux états, comparé à une estimation par statsmodels.
+# Références (ce que couvre chaque source) :
+#   mit-6-041 : chaînes de Markov et inférence bayésienne (cours en anglais) ;
+#   bertsekas-tsitsiklis : chaînes de Markov et inférence, manuel du cours précédent (cité par auteurs et titre
+#     seulement).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'QUANT-603'
+titre = '''Analyse des régimes de marché'''
+departement = 'QUANT'
+matiere = 'QUANT.recherche'
+niveau = 'avance'
+semestre = 6
+mois_debut = 74
+mois_fin = 74
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-402', 'PROB-303']
+prerequis_critiques = ['PROB-101:conditionnelle_intro', 'PROB-101:probabilite']
+objectifs = [
+  '''Définir un régime de marché (volatilité, tendance, croissance et inflation) et distinguer régime observé et régime latent.''',
+  '''Détecter des ruptures par des statistiques glissantes et des tests de rupture, en mesurant leur retard de détection.''',
+  '''Estimer un modèle markovien à changement de régime à deux états et interpréter matrice de transition et durées moyennes.''',
+  '''Calculer des probabilités de régime filtrées par récurrence et expliquer pourquoi les probabilités lissées créent un biais d'anticipation dans un backtest.''',
+  '''Tester hors échantillon une allocation conditionnelle aux régimes, coûts de changement compris.''',
+]
+theorie = [
+  '''Régimes : définitions observables (seuils de volatilité, moyennes mobiles, indicateurs macroéconomiques de FIN-204) et régimes latents.''',
+  '''Ruptures : statistiques glissantes, test de Chow, sommes cumulées, retard de détection.''',
+  '''Modèles markoviens à changement de régime : chaîne de Markov cachée à deux états (PROB-402), lois conditionnelles gaussiennes, matrice de transition, durée moyenne, probabilités stationnaires, estimation par maximum de vraisemblance (algorithme EM présenté par son principe).''',
+  '''Filtrage : récurrence de Hamilton (algorithme avant), probabilités filtrées et lissées, prévision du régime suivant.''',
+  '''Allocation : règles conditionnelles au régime, coûts de changement, risque de surapprentissage (QUANT-407), évaluation hors échantillon.''',
+]
+demonstrations = [
+  '''Durée moyenne d'un séjour dans le régime $i$ : $\frac{1}{1 - p_{ii}}$, espérance d'une loi géométrique.''',
+  '''Probabilités stationnaires d'une chaîne à deux états : $\pi_1 = \frac{1 - p_{22}}{2 - p_{11} - p_{22}}$, par l'équation d'équilibre.''',
+  '''Récurrence du filtre (algorithme avant) obtenue par la formule de Bayes et la propriété de Markov.''',
+]
+references = ['mit-6-041', 'bertsekas-tsitsiklis']
+
+[projet]
+titre = '''Détecter deux régimes de volatilité sur un indice figé et tester hors échantillon une allocation qui n'utilise que les probabilités filtrées (nourrit le risk management de PRJ-10)'''
+
+[master]
+recoupe = 'aucun'
+note = '''Les modèles à changement de régime ne sont pas au programme d'un master de finance généraliste.'''
+
+[[competence]]
+id = 'QUANT-603:definition_regimes'
+titre = '''Définir un régime de marché observé ou latent'''
+critique = false
+
+[[competence]]
+id = 'QUANT-603:ruptures'
+titre = '''Détecter des ruptures et mesurer le retard de détection'''
+critique = false
+
+[[competence]]
+id = 'QUANT-603:modele_markov_cache'
+titre = '''Estimer et interpréter un modèle markovien à changement de régime à deux états'''
+critique = true
+
+[[competence]]
+id = 'QUANT-603:filtrage'
+titre = '''Calculer des probabilités filtrées et distinguer filtrage et lissage'''
+critique = true
+
+[[competence]]
+id = 'QUANT-603:allocation_regimes'
+titre = '''Tester hors échantillon une allocation conditionnelle aux régimes'''
+critique = true
+
+[[chapitre]]
+id = 'QUANT-603.C1'
+titre = '''Qu'est-ce qu'un régime de marché'''
+duree_min = 60
+objectifs = [
+  '''Définir un régime par un seuil observable et étiqueter un historique.''',
+  '''Expliquer ce qu'apporte un régime latent par rapport à un régime observé.''',
+]
+competences = ['QUANT-603:definition_regimes']
+sans_propriete = '''Chapitre de définitions ; les relations chiffrées sont aux chapitres C2 à C5.'''
+
+[[chapitre]]
+id = 'QUANT-603.C2'
+titre = '''Ruptures structurelles et statistiques glissantes'''
+duree_min = 90
+objectifs = [
+  '''Calculer des statistiques glissantes et mesurer leur retard sur une rupture simulée.''',
+  '''Conduire un test de Chow sur une date de rupture candidate.''',
+]
+competences = ['QUANT-603:ruptures']
+
+[[chapitre]]
+id = 'QUANT-603.C3'
+titre = '''Modèles markoviens à changement de régime'''
+duree_min = 150
+objectifs = [
+  '''Écrire un modèle à deux régimes gaussiens et calculer durées moyennes et probabilités stationnaires.''',
+  '''Estimer le modèle sur un historique et interpréter les paramètres.''',
+]
+competences = ['QUANT-603:modele_markov_cache']
+
+[[chapitre]]
+id = 'QUANT-603.C4'
+titre = '''Probabilités filtrées et lissées'''
+duree_min = 90
+objectifs = [
+  '''Programmer la récurrence du filtre pour deux états.''',
+  '''Montrer sur un backtest que les probabilités lissées utilisent l'information future.''',
+]
+competences = ['QUANT-603:filtrage']
+
+[[chapitre]]
+id = 'QUANT-603.C5'
+titre = '''Allocation conditionnelle aux régimes'''
+duree_min = 90
+objectifs = [
+  '''Définir une règle d'allocation qui n'utilise que les probabilités filtrées.''',
+  '''L'évaluer hors échantillon, coûts de changement compris, et la comparer à une allocation fixe.''',
+]
+competences = ['QUANT-603:allocation_regimes']

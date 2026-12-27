@@ -1,0 +1,551 @@
+# FIN-103 C3 : exercices de niveau croissant. Sociétés fictives, sauf E06 : comptes publiés de L'Oréal (comptes_loreal.csv).
+
+[[question]]
+id = 'FIN-103.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif, en M€. Ventes $<<v>>$, achats $<<a>>$, charges externes $<<e>>$, personnel $<<p>>$, amortissements $<<d>>$.'''
+indices = [
+  '''Descends ligne par ligne, sans sauter de marche.''',
+]
+solution = '''EBITDA : $<<x>>$ M€. Moins l'usure : $<<r>>$ M€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'EBITDA, en M€ ?'''
+reponse = '<<x>>'
+unite = 'M€'
+verif = { calcul = '<<v>>-<<a>>-<<e>>-<<p>>' }
+solution = '''$<<v>> - <<a>> - <<e>> - <<p>> = <<x>>$ M€.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'notion:amortissement_dans_l_ebitda'
+retour = '''Tu as aussi retiré l'usure. L'EBITDA s'arrête avant.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Il manque ceux qui fabriquent et vendent.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le résultat d'exploitation, en M€ ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<v>>-<<a>>-<<e>>-<<p>>-<<d>>' }
+solution = '''$<<x>> - <<d>> = <<r>>$ M€.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:usure_ajoutee'
+retour = '''L'usure des machines est-elle une charge ou un gain ?'''
+
+[[question.jeu]]
+valeurs = { v = '240', a = '96', e = '44', p = '62', d = '15', x = '38', r = '23', w1 = '100', w2 = '53' }
+
+[[question.jeu]]
+valeurs = { v = '380', a = '171', e = '58', p = '94', d = '26', x = '57', r = '31', w1 = '151', w2 = '83' }
+
+[[question.jeu]]
+valeurs = { v = '150', a = '54', e = '27', p = '41', d = '9', x = '28', r = '19', w1 = '69', w2 = '37' }
+
+[[question]]
+id = 'FIN-103.C3.E02'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Voici dix lignes d'un fabricant de meubles (exemple fictif), avec ce qu'en disent les notes.
+
+1. Bois et colle
+2. Vente d'une scierie, la seule du groupe
+3. Fermeture d'un atelier, la première en dix ans
+4. Catalogue envoyé chaque automne
+5. Restructuration, troisième année de suite
+6. Salaires
+7. Frais d'achat d'un concurrent, seul achat depuis 2015
+8. Dépréciation de l'écart d'acquisition
+9. Litiges avec des clients, « comme l'an dernier »
+10. Usure des machines'''
+indices = [
+  '''Cherche dans chaque note un mot qui parle du temps.''',
+]
+solution = '''Non récurrents : 2, 3, 7, 8. À vérifier : 5, 9. Courants : 1, 4, 6, 10.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Lesquelles sont non récurrentes ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 3 ; 7 ; 8}'
+verif = { equation = '(x-2)*(x-3)*(x-7)*(x-8)=0' }
+solution = '''Scierie, atelier, achat d'un concurrent, dépréciation.'''
+
+[[question.partie.piege]]
+reponse = '{3 ; 7 ; 8}'
+erreur = 'notion:gain_non_recurrent_oublie'
+retour = '''Il manque un gain.'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 3 ; 5 ; 7 ; 8}'
+erreur = 'notion:exceptionnel_cru_sur_parole'
+retour = '''L'une de tes lignes revient depuis trois ans.'''
+
+[[question.partie]]
+id = 'b'
+type = 'ensemble'
+enonce = '''Lesquelles demandent d'ouvrir les rapports précédents ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{5 ; 9}'
+verif = { equation = '(x-5)*(x-9)=0' }
+solution = '''Ce qui revient sous une étiquette inhabituelle : restructuration et litiges.'''
+
+[[question.partie.piege]]
+reponse = '{5}'
+erreur = 'notion:recurrence_a_verifier'
+retour = '''Une autre note parle aussi du passé.'''
+
+[[question.partie]]
+id = 'c'
+type = 'ensemble'
+enonce = '''Lesquelles sont courantes, sans aucun doute ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 4 ; 6 ; 10}'
+verif = { equation = '(x-1)*(x-4)*(x-6)*(x-10)=0' }
+solution = '''Matières, catalogue, salaires, usure.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 6 ; 10}'
+erreur = 'notion:gros_n_est_pas_rare'
+retour = '''« Chaque automne » : qu'en déduis-tu ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 4 ; 6}'
+erreur = 'notion:usure_oubliee'
+retour = '''Les machines s'usent-elles une seule fois ?'''
+
+[[question]]
+id = 'FIN-103.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif. Un groupe publie un bénéfice net de $<<b>>$ M€. Il contient, avant impôt, une plus-value de $<<g>>$ M€ et une restructuration de $<<c>>$ M€. Impôt : $25$ %. Quel est son bénéfice comparable, en M€ ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<b>>-0.75*<<g>>+0.75*<<c>>' }
+indices = [
+  '''Un gain se retire, une charge se rajoute.''',
+  '''Chaque montant après impôt.''',
+]
+solution = '''Plus-value : on retire $0{,}75 \times <<g>> = <<x>>$. Restructuration : on rajoute $0{,}75 \times <<c>> = <<y>>$. $<<b>> - <<x>> + <<y>> = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:impot_oublie'
+retour = '''Tu as corrigé avec les montants entiers. L'impôt n'a-t-il pas bougé lui aussi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:correction_inversee'
+retour = '''Reprends chaque signe : que fait un gain au bénéfice, et que fait une charge ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'signe:plus_value_ajoutee'
+retour = '''Tu as rajouté les deux. L'un des deux avait gonflé le bénéfice.'''
+
+[[question.jeu]]
+valeurs = { b = '26', g = '8', c = '4', x = '6', y = '3', r = '23', w1 = '22', w2 = '29', w3 = '35' }
+
+[[question.jeu]]
+valeurs = { b = '41', g = '12', c = '8', x = '9', y = '6', r = '38', w1 = '37', w2 = '44', w3 = '56' }
+
+[[question.jeu]]
+valeurs = { b = '33', g = '4', c = '16', x = '3', y = '12', r = '42', w1 = '45', w2 = '24', w3 = '48' }
+
+[[question]]
+id = 'FIN-103.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif. Un groupe gagne $<<b>>$ M€, part du groupe. Il a $<<a>>$ millions d'actions toute l'année et $<<p>>$ millions d'actions promises.'''
+indices = [
+  '''Deux fois le même bénéfice, deux nombres d'actions.''',
+]
+solution = '''Simple : $<<r>>$ €. Dilué : $<<s>>$ €. Le second est plus petit : même bénéfice, plus de parts.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le résultat par action, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '<<b>>/<<a>>' }
+solution = '''$\dfrac{<<b>>}{<<a>>} = <<r>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'notion:dilue_pris_pour_simple'
+retour = '''Tu as compté les actions promises. Le résultat simple les compte-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le résultat dilué par action, en € ?'''
+reponse = '<<s>>'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '<<b>>/(<<a>>+<<p>>)' }
+solution = '''$\dfrac{<<b>>}{<<n>>} = <<s>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'enonce:actions_promises_oubliees'
+retour = '''C'est le résultat simple. Quelles actions ajoutes-tu ?'''
+
+[[question.jeu]]
+valeurs = { b = '45', a = '18', p = '2', n = '20', r = '2.5', s = '2.25' }
+
+[[question.jeu]]
+valeurs = { b = '56', a = '20', p = '5', n = '25', r = '2.8', s = '2.24' }
+
+[[question.jeu]]
+valeurs = { b = '39', a = '12', p = '3', n = '15', r = '3.25', s = '2.6' }
+
+[[question]]
+id = 'FIN-103.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif. Un groupe coté publie un EBITDA de $<<e>>$ M€. Dans l'année, il a payé $<<l>>$ M€ de loyers longs, que la norme remplace par $<<d>>$ M€ d'amortissement et $<<i>>$ M€ d'intérêts. Écris un nombre négatif pour une baisse.'''
+indices = [
+  '''Une charge disparaît, deux apparaissent plus bas.''',
+]
+solution = '''Avant la norme : EBITDA de $<<x>>$ M€. Effet de la norme : $+<<y>>$ sur le résultat opérationnel, $<<z>>$ sur le résultat avant impôt.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel aurait été l'EBITDA avant la norme, en M€ ?'''
+reponse = '<<x>>'
+unite = 'M€'
+verif = { calcul = '<<e>>-<<l>>' }
+solution = '''$<<e>> - <<l>> = <<x>>$ M€.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:loyer_ajoute'
+retour = '''Une charge de plus fait-elle monter l'EBITDA ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est l'effet de la norme sur le résultat opérationnel, en M€ ?'''
+reponse = '<<y>>'
+unite = 'M€'
+verif = { calcul = '<<l>>-<<d>>' }
+solution = '''$+<<l>> - <<d>> = <<y>>$ M€.'''
+
+[[question.partie.piege]]
+reponse = '<<l>>'
+erreur = 'enonce:amortissement_oublie'
+retour = '''C'est l'effet sur l'EBITDA. Quelle charge arrive juste en dessous ?'''
+
+[[question.partie.piege]]
+reponse = '<<z>>'
+erreur = 'notion:interets_dans_l_activite'
+retour = '''Tu as compté les intérêts. Sont-ils avant ou après cette ligne ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est l'effet de la norme sur le résultat avant impôt, en M€ ?'''
+reponse = '<<z>>'
+unite = 'M€'
+verif = { calcul = '<<l>>-<<d>>-<<i>>' }
+solution = '''$+<<l>> - <<d>> - <<i>> = <<z>>$ M€.'''
+
+[[question.partie.piege]]
+reponse = '<<y>>'
+erreur = 'enonce:interets_oublies'
+retour = '''Tu t'es arrêté au résultat opérationnel. Que manque-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:loyer_non_remis'
+retour = '''Tu as compté les charges nouvelles. Laquelle a disparu ?'''
+
+[[question.jeu]]
+valeurs = { e = '64', l = '9', d = '8', i = '2', x = '55', y = '1', z = '-1', w1 = '73', w2 = '-10' }
+
+[[question.jeu]]
+valeurs = { e = '52', l = '14', d = '12', i = '3', x = '38', y = '2', z = '-1', w1 = '66', w2 = '-15' }
+
+[[question.jeu]]
+valeurs = { e = '87', l = '11', d = '9', i = '4', x = '76', y = '2', z = '-2', w1 = '98', w2 = '-13' }
+
+[[question]]
+id = 'FIN-103.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Comptes publiés de L'Oréal. En 2025 : ventes $44\,052{,}0$ M€, résultat d'exploitation $8\,891{,}9$ M€. Résultat net par action : $11{,}99$ € en 2024, $11{,}48$ € en 2025. Le même, sans les éléments non récurrents : $12{,}70$ € puis $12{,}75$ €.'''
+indices = [
+  '''Une variation se rapporte toujours au point de départ.''',
+]
+solution = '''Marge : $20{,}2$ %. Résultat par action : $-4{,}3$ % publié, $+0{,}4$ % sans les éléments non récurrents.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la marge d'exploitation de 2025, en pourcentage ? Arrondis au dixième.'''
+reponse = '20.2'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*8891.9/44052.0' }
+solution = '''$\dfrac{8\,891{,}9}{44\,052{,}0} \approx 20{,}2$ %.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:rapport_inverse'
+tolerance = '0.1'
+retour = '''Tu as divisé dans l'autre sens. Que veut-on pour $100$ € de ventes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien de pour cent le résultat par action publié change-t-il ? Arrondis au dixième, signe compris.'''
+reponse = '-4.3'
+unite = '%'
+tolerance = '0.049'
+verif = { calcul = '100*(11.48/11.99-1)' }
+solution = '''$\dfrac{11{,}48}{11{,}99} - 1 \approx -4{,}3$ %.'''
+
+[[question.partie.piege]]
+reponse = '4.3'
+erreur = 'signe:sens_inverse'
+retour = '''Compare les deux années. Dans quel sens va-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '-4.4'
+erreur = 'methode:mauvais_point_de_depart'
+retour = '''Tu as divisé par la valeur d'arrivée. D'où part-on ?'''
+
+[[question.partie.piege]]
+reponse = '-0.5'
+erreur = 'unite:euros_et_pour_cent'
+retour = '''C'est une différence en euros. À quoi la rapportes-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et sans les éléments non récurrents, en pourcentage ? Arrondis au dixième.'''
+reponse = '0.4'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*(12.75/12.70-1)' }
+solution = '''$\dfrac{12{,}75}{12{,}70} - 1 \approx 0{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '-0.4'
+erreur = 'signe:sens_inverse'
+retour = '''Compare les deux années. Dans quel sens va-t-on ?'''
+
+[[question]]
+id = 'FIN-103.C3.E07'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif. Une société a $24$ millions d'actions le 1er janvier. Le 1er juillet, elle en émet $6$ millions. Son bénéfice de l'année, part du groupe, est de $54$ M€, dont $4$ M€ gagnés grâce à l'argent levé.'''
+indices = [
+  '''Les actions de juillet ont servi la moitié de l'année.''',
+  '''Même bénéfice, bon nombre d'actions.''',
+  '''Sans l'émission : ni les actions nouvelles, ni les $4$ M€.''',
+]
+solution = '''Moyenne : $24 + 3 = 27$ millions. Avec l'émission, $2{,}00$ € par action ; sans elle, $\dfrac{50}{24} \approx 2{,}08$ €. Cette année, l'opération a coûté un peu à chaque action.
+
+**À voix haute** : « L'argent levé a rapporté quatre millions, mais il a fallu partager avec trois millions d'actions de plus. L'an prochain dira si le projet valait la peine. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le nombre moyen d'actions, en millions ?'''
+reponse = '27'
+verif = { calcul = '24+6*6/12' }
+solution = '''$24 + 6 \times \dfrac{6}{12} = 27$ millions.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'notion:nombre_de_fin_d_annee'
+retour = '''C'est le nombre de décembre. Ces actions existaient-elles en janvier ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'enonce:actions_nouvelles_oubliees'
+retour = '''C'est le nombre de janvier. Que se passe-t-il en juillet ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le résultat par action, en € ?'''
+reponse = '2'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '54/27' }
+solution = '''$\dfrac{54}{27} = 2$ €.'''
+
+[[question.partie.piege]]
+reponse = '1.8'
+erreur = 'notion:nombre_de_fin_d_annee'
+retour = '''Tu as divisé par le nombre de décembre.'''
+
+[[question.partie.piege]]
+reponse = '2.25'
+erreur = 'enonce:actions_nouvelles_oubliees'
+retour = '''Tu as divisé par le nombre de janvier.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel aurait été le résultat par action sans l'émission, en € ? Arrondis au centime.'''
+reponse = '2.08'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '50/24' }
+solution = '''$\dfrac{54 - 4}{24} \approx 2{,}08$ €.'''
+
+[[question.partie.piege]]
+reponse = '2.25'
+erreur = 'enonce:gain_du_projet_garde'
+retour = '''Sans l'émission, le projet aurait-il rapporté ses $4$ M€ ?'''
+
+[[question.partie.piege]]
+reponse = '1.85'
+erreur = 'methode:actions_nouvelles_gardees'
+retour = '''Sans l'émission, combien d'actions y aurait-il ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''L'émission a-t-elle profité à chaque action cette année ?'''
+solution = '''Non : $2{,}00$ € avec l'émission, contre $2{,}08$ € sans elle.'''
+
+[[question.partie.choix]]
+texte = '''Non : le bénéfice a monté, mais moins vite que le nombre d'actions.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : le bénéfice total a augmenté.'''
+erreur = 'notion:total_et_par_action'
+retour = '''Compare plutôt tes deux derniers résultats.'''
+
+[[question.partie.choix]]
+texte = '''Oui : une émission apporte de l'argent, elle profite toujours aux actionnaires.'''
+erreur = 'notion:regle_inventee'
+retour = '''Compare plutôt tes deux derniers résultats.'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas comparer.'''
+erreur = 'enonce:donnees_suffisantes'
+retour = '''Tu viens de calculer deux nombres dans la même unité. Lesquels ?'''
+
+[[question]]
+id = 'FIN-103.C3.E08'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-103:lecture_resultat']
+enonce = '''Exemple fictif, présenté comme à partir de 2027, en M€. Ventes $300$. Charges d'exploitation $255$, restructuration comprise. Intérêts et dividendes **reçus** de placements $4$. Intérêts versés $9$. Impôt $10$. La société publiait jusqu'ici un « résultat opérationnel courant » de $52$, de sa propre recette.'''
+indices = [
+  '''Trois totaux, de haut en bas.''',
+  '''Les intérêts reçus viennent d'un placement, les intérêts versés d'un emprunt.''',
+  '''Le deuxième total s'arrête avant les intérêts versés.''',
+]
+solution = '''Exploitation : $45$. Avant financement et impôts : $45 + 4 = 49$. Net : $49 - 9 - 10 = 30$ M€.
+
+**À voix haute** : « L'activité rapporte quarante-cinq, pas cinquante-deux : la recette de la société oubliait sept millions de charges. Il faut lire la note qui relie les deux. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le résultat d'exploitation, en M€ ?'''
+reponse = '45'
+unite = 'M€'
+verif = { calcul = '300-255' }
+solution = '''$300 - 255 = 45$ M€.'''
+
+[[question.partie.piege]]
+reponse = '52'
+erreur = 'notion:liste_officielle'
+retour = '''C'est le chiffre maison. Refais la soustraction avec toutes les charges.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le résultat avant financement et impôts, en M€ ?'''
+reponse = '49'
+unite = 'M€'
+verif = { calcul = '300-255+4' }
+solution = '''$45 + 4 = 49$ M€.'''
+
+[[question.partie.piege]]
+reponse = '36'
+erreur = 'enonce:interets_retires'
+retour = '''Tu as retiré les intérêts versés. Relis le nom du total.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:totaux_de_2027'
+retour = '''Les intérêts versés sont du financement. Le total s'arrête avant eux.'''
+
+[[question.partie.piege]]
+reponse = '41'
+erreur = 'signe:produits_retires'
+retour = '''Les intérêts reçus sont-ils un gain ou une charge ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le résultat net, en M€ ?'''
+reponse = '30'
+unite = 'M€'
+verif = { calcul = '300-255+4-9-10' }
+solution = '''$49 - 9 - 10 = 30$ M€.'''
+
+[[question.partie.piege]]
+reponse = '26'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Il manque un gain, plus haut dans la descente.'''
+
+[[question.partie.piege]]
+reponse = '39'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Il reste une charge à retirer.'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Que devient le « résultat opérationnel courant » de $52$ ?'''
+solution = '''Il peut rester, dans une note, avec le chemin qui le relie à un total officiel.'''
+
+[[question.partie.choix]]
+texte = '''La société peut le publier dans une note, en le reliant à un total officiel.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il est interdit.'''
+erreur = 'notion:mesures_de_la_direction'
+retour = '''La règle interdit-elle ces mesures, ou demande-t-elle de les expliquer ?'''
+
+[[question.partie.choix]]
+texte = '''Il remplace le résultat d'exploitation.'''
+erreur = 'notion:mesures_de_la_direction'
+retour = '''Un total défini pour tous peut-il être remplacé par une recette maison ?'''
+
+[[question.partie.choix]]
+texte = '''L'administration le recalcule pour elle avant de le publier dans ses comptes.'''
+erreur = 'notion:mesures_de_la_direction'
+retour = '''Qui rédige les comptes d'une société cotée ?'''

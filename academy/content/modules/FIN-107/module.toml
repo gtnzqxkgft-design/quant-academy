@@ -1,0 +1,160 @@
+# Fiche FIN-107 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Parcours de banque (docs/quant_academy/recherche/07_banque_marches.md) : module optionnel, hors du budget mensuel du
+# cursus commun ; ses mois donnent un rang après ses prérequis, pas une date.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : argent disponible pour la dette, taux de couverture, dette brute et dette nette sur EBITDA, EBITDA et
+#             résultat d'exploitation sur intérêts, seuil d'une clause, part récupérée par un créancier, perte attendue.
+#   P1 (niveau 3) : capacité de remboursement d'une société fictive, puis scénario plus dur avec et sans économie d'impôt.
+#   P2 (niveau 3) : partage d'une valeur insuffisante entre dette garantie, dette subordonnée et actionnaires ; clause
+#                   cassée ou non.
+#   P3 (niveau 4) : dossier complet d'une PME fictive et décision ; une partie ouverte (8 points au plus) : accord,
+#                   accord sous condition ou refus, avec trois risques.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-104:structure_financiere, FIN-104:bfr_tresorerie et
+#                         FIN-103:flux_tresorerie.
+# Partage avec FIN-104 : FIN-104 C5 donne les définitions et les calculs ; ici, les seuils, les clauses et la décision.
+# Énoncés fictifs à garder, avec leurs clés (déjà recalculées) :
+#   C1 : EBITDA 100, amortissements 16, intérêts 36, impôt 25 %, hausse du BFR 25, investissements 5, remboursement 20 :
+#        impôt 12, reste 58, à payer 56, soit 1,04 fois ; avec 20 d'EBITDA en moins (15 après impôt) 43/56 = 0,77 ; sans
+#        cette économie d'impôt 38/56 = 0,68.
+#   C2 : dette 450, trésorerie 50 : 4,5 fois en brut, 4,0 en net ; EBITDA sur intérêts 2,8 ; résultat d'exploitation sur
+#        intérêts 84/36 = 2,3. Le seuil de 6 du guide de la BCE porte sur la dette totale, sans retirer la trésorerie.
+#   C3 : valeur 300, dette garantie 250, dette subordonnée 200 : 100 %, puis 50 sur 200, soit 25 %, puis rien.
+#   C4 : plafond de 5 fois, dette 450 : EBITDA minimal 90, soit 10 % de marge depuis 100.
+#   C5 : 2 % de défaut, 40 % de perte, 5 millions prêtés : 40 000 € par an, soit 0,80 % du prêt.
+#   C6 (milliers d'euros) : ventes 6 000, EBE 480, amortissements 180, intérêts 40, impôt 25 %, stocks 500, clients
+#        1 000, fournisseurs 600, dette 400 remboursée 100 par an, trésorerie 150 ; demande de 600 sur cinq ans à 4,5 % ;
+#        hausse du BFR 50, investissement courant 60. Résultat net 195, capacité d'autofinancement 375, BFR 900 (54
+#        jours de ventes), dette après prêt 1 000, soit 2,1 fois l'EBE ; disponible 311,75 pour 287, soit 1,09 fois ;
+#        0,82 si l'EBE baisse de 100 ; sur sept ans 1,23 et 0,94 ; EBE minimal sur cinq ans 447. Simplification à dire :
+#        l'amortissement de la nouvelle machine est ignoré.
+# Références (ce que couvre chaque source) :
+#   bce-leveraged-2017 : dette totale sur EBITDA et opérations à fort levier, en anglais ;
+#   damodaran-ratings : table entre couverture des intérêts et note, grandes sociétés américaines, en anglais ;
+#   mi-corporate-banking : métier de la banque de financement, site qui vend des formations, en anglais ;
+#   thermador-annuel-2025, thermador-s1-2026 : chiffres publiés d'une société cotée simple et peu endettée ;
+#   openstax-finance : ratios de solvabilité, en anglais.
+id = 'FIN-107'
+titre = '''La note de crédit'''
+departement = 'FIN'
+matiere = 'FIN.analyse_financiere'
+niveau = 'intermediaire'
+semestre = 1
+mois_debut = 3
+mois_fin = 4
+heures = 18
+statut = 'brouillon'
+evaluation = 'examen'
+optionnel = true
+prerequis = ['FIN-104']
+prerequis_critiques = ['FIN-104:structure_financiere', 'FIN-104:bfr_tresorerie', 'FIN-103:flux_tresorerie']
+objectifs = [
+  '''Calculer si l'activité d'une entreprise couvre ses intérêts et ses remboursements, puis tester un scénario plus dur.''',
+  '''Calculer levier et couverture avec la bonne définition et ne comparer que des ratios de même définition.''',
+  '''Dire quelle créance est payée en premier et ce que récupère chacune.''',
+  '''Rédiger une décision de prêt : accord, accord sous condition ou refus.''',
+]
+theorie = [
+  '''Argent disponible pour la dette : EBITDA, moins l'impôt payé, moins la hausse du BFR, moins les investissements ; on le compare aux intérêts et au capital à rembourser.''',
+  '''Levier et couverture : dette brute ou nette sur EBITDA, EBITDA ou résultat d'exploitation sur intérêts ; deux ratios de définition différente ne se comparent pas.''',
+  '''Rang des créances : dette garantie, dette senior, dette subordonnée, actionnaires ; une valeur insuffisante se partage dans cet ordre.''',
+  '''Clause bancaire (covenant) : ratio promis, seuil, marge restante ; ce qui suit une clause cassée : renégociation, coût, remboursement anticipé possible.''',
+  '''Perte attendue = probabilité de défaut × part perdue × montant prêté ; la marge demandée couvre aussi la gestion et le capital de la banque.''',
+  '''Note de crédit : la demande, les chiffres, trois risques, la décision et ses conditions ; ce que l'on ne sait pas est écrit.''',
+]
+demonstrations = [
+  '''Effet d'une baisse de l'EBITDA de $x$ sur l'argent disponible : $x(1 - t)$ si la société paie l'impôt au taux $t$, $x$ sinon.''',
+  '''EBITDA minimal qui respecte un plafond : dette divisée par le plafond ; marge = $1 - \frac{\text{minimum}}{\text{EBITDA}}$.''',
+]
+references = ['bce-leveraged-2017', 'damodaran-ratings', 'mi-corporate-banking', 'thermador-annuel-2025', 'thermador-s1-2026', 'openstax-finance']
+
+[projet]
+titre = '''Note de crédit de deux pages sur une société cotée simple et peu endettée, puis dossier complet d'une PME fictive ; en exercice avancé, une société cotée plus endettée au choix.'''
+
+[master]
+recoupe = 'partiel'
+note = '''Un master traite l'analyse financière et parfois le risque de crédit ; il fait rarement écrire une note de crédit complète avec une décision. Garde C1 et C6 dans tous les cas.'''
+
+[[competence]]
+id = 'FIN-107:remboursement'
+titre = '''Calculer la capacité de remboursement et la tester'''
+critique = true
+
+[[competence]]
+id = 'FIN-107:ratios'
+titre = '''Calculer et comparer levier et couverture sans mélanger les définitions'''
+critique = true
+
+[[competence]]
+id = 'FIN-107:rang'
+titre = '''Partager une valeur insuffisante entre créanciers'''
+critique = false
+
+[[competence]]
+id = 'FIN-107:clause'
+titre = '''Calculer le seuil et la marge d'une clause bancaire'''
+critique = false
+
+[[competence]]
+id = 'FIN-107:decision'
+titre = '''Décider et justifier un prêt à partir d'un dossier chiffré'''
+critique = true
+
+[[chapitre]]
+id = 'FIN-107.C1'
+titre = '''Rembourser avec quoi ?'''
+duree_min = 100
+objectifs = [
+  '''Passer de l'EBITDA à l'argent disponible pour la dette.''',
+  '''Recalculer après une baisse de l'EBITDA, avec puis sans économie d'impôt.''',
+]
+competences = ['FIN-107:remboursement']
+
+[[chapitre]]
+id = 'FIN-107.C2'
+titre = '''4,5 fois l'EBITDA, est-ce beaucoup ?'''
+duree_min = 100
+objectifs = [
+  '''Calculer dette brute et dette nette sur EBITDA, EBITDA sur intérêts et résultat d'exploitation sur intérêts.''',
+  '''Refuser une comparaison quand les définitions diffèrent.''',
+]
+competences = ['FIN-107:ratios']
+
+[[chapitre]]
+id = 'FIN-107.C3'
+titre = '''Qui est payé en premier ?'''
+duree_min = 80
+objectifs = [
+  '''Partager une valeur entre une dette garantie et une dette subordonnée.''',
+  '''Dire qui a intérêt à négocier.''',
+]
+competences = ['FIN-107:rang']
+
+[[chapitre]]
+id = 'FIN-107.C4'
+titre = '''Quand la banque peut-elle intervenir ?'''
+duree_min = 80
+objectifs = [
+  '''Calculer l'EBITDA minimal qui respecte une clause.''',
+  '''Dire ce qui se passe si la clause est cassée : renégociation, coût, remboursement anticipé possible.''',
+]
+competences = ['FIN-107:clause']
+
+[[chapitre]]
+id = 'FIN-107.C5'
+titre = '''Combien coûte le risque ?'''
+duree_min = 60
+objectifs = [
+  '''Calculer une perte attendue.''',
+  '''Expliquer pourquoi la marge demandée doit être plus haute que cette perte.''',
+]
+competences = ['FIN-107:decision']
+
+[[chapitre]]
+id = 'FIN-107.C6'
+titre = '''Prêter ou refuser ?'''
+duree_min = 170
+objectifs = [
+  '''Remplir un dossier de PME : soldes de gestion, BFR, dette, remboursement, décision.''',
+  '''Écrire deux pages : la demande, les chiffres, trois risques, la décision et ses conditions.''',
+]
+competences = ['FIN-107:decision', 'FIN-107:remboursement']

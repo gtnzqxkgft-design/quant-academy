@@ -1,0 +1,162 @@
+# Fiche PORT-201 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : rendement espéré et volatilité d'un portefeuille, covariance à partir d'une corrélation, variance d'un
+#             portefeuille équipondéré, poids de variance minimale, ratio de Sharpe, rendement requis par le MEDAF,
+#             alpha de Jensen, coût des frais sur vingt ans.
+#   P1 (niveau 3) : deux actifs fictifs : portefeuille de variance minimale, son rendement et sa volatilité, effet
+#                   d'une corrélation plus forte.
+#   P2 (niveau 3) : trois actifs : variance par l'écriture matricielle, ratios de Sharpe de deux portefeuilles,
+#                   portefeuille tangent parmi des candidats.
+#   P3 (niveau 4) : MEDAF : bêta par régression sur douze rendements fictifs, rendement requis, alpha ; une partie
+#                   ouverte (8 points au plus) : un alpha positif sur cinq ans prouve-t-il une compétence.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-101:statistiques_rendements,
+#                         PROB-101:variable_esperance, PROB-101:variance_discrete et MATH-105:matrices (écriture
+#                         matricielle de la variance).
+# Covariance et corrélation : une page au début de C1, à partir de la variance de PROB-101 (covariance de deux
+#   variables discrètes, corrélation, variance d'une somme), pour que le module se suive sans PROB-202 ni MATH-201. Les
+#   formes quadratiques et la covariance empirique sont approfondies dans ces deux modules, que PORT-301 demande.
+# Outils : tableur pour deux et trois actifs, le bêta par régression (fonctions PENTE et DROITEREG) et la frontière par
+#   essais ; Python au choix : matrice de covariance avec NumPy et pandas sur les données figées de content/data, nuage
+#   de portefeuilles aléatoires, frontière, droite de marché des capitaux.
+# Références (ce que couvre chaque source) :
+#   bkm-investments : risque et rendement, diversification, frontière efficiente, MEDAF, efficience des marchés (cité
+#     par auteurs et titre seulement) ;
+#   mit-15-401 : risque et rendement, théorie du portefeuille, MEDAF, efficience des marchés (cours en anglais) ;
+#   cfa-programme : thème Portfolio Management (vue d'ensemble ; la page vérifiée décrit les thèmes, pas leur
+#     contenu).
+id = 'PORT-201'
+titre = '''Gestion de portefeuille'''
+departement = 'PORT'
+matiere = 'PORT.allocation'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 37
+mois_fin = 37
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-105', 'PROB-101', 'MATH-105']
+prerequis_critiques = ['FIN-101:statistiques_rendements', 'PROB-101:variable_esperance', 'PROB-101:variance_discrete', 'MATH-105:matrices']
+objectifs = [
+  '''Calculer rendement espéré, variance et volatilité d'un portefeuille de deux puis de $n$ actifs, en écriture matricielle.''',
+  '''Expliquer la diversification : risque spécifique et risque systématique, effet du nombre d'actifs et des corrélations.''',
+  '''Construire la frontière efficiente de deux actifs par une formule fermée et de $n$ actifs par un calcul numérique.''',
+  '''Ajouter un actif sans risque : droite de marché des capitaux, portefeuille tangent, ratio de Sharpe.''',
+  '''Énoncer le MEDAF, estimer un bêta par régression et interpréter un alpha.''',
+  '''Discuter l'efficience des marchés et le choix entre gestion active et gestion passive, frais compris.''',
+]
+theorie = [
+  '''Rendement et risque d'un portefeuille : espérance, variance ; covariance et corrélation, introduites ici ; $\sigma_p^2 = w^\top \Sigma w$ (écriture reprise en MATH-201).''',
+  '''Diversification : variance d'un portefeuille équipondéré, covariance moyenne comme plancher, risque systématique et risque spécifique.''',
+  '''Frontière de Markowitz : portefeuille de variance minimale à deux actifs, frontière à $n$ actifs par calcul numérique ; l'optimisation sous contraintes vient en PORT-301, après MATH-203.''',
+  '''Actif sans risque : droite de marché des capitaux, portefeuille tangent, séparation en deux fonds, ratio de Sharpe.''',
+  '''MEDAF : droite de marché des titres, bêta, alpha de Jensen ; estimation du bêta par la droite de régression des rendements excédentaires, au tableur (incertitude approfondie en PROB-202 et INFO-201) ; limites empiriques du modèle.''',
+  '''Efficience et gestion : formes de l'efficience, gestion passive (fonds indiciels, ETF), gestion active, poids des frais, profil de l'investisseur et politique d'investissement écrite, rééquilibrage.''',
+]
+demonstrations = [
+  '''$\sigma_p^2 = w^\top \Sigma w$ à partir de la bilinéarité de la covariance.''',
+  '''Portefeuille de variance minimale à deux actifs : $w_1^* = \frac{\sigma_2^2 - \sigma_{12}}{\sigma_1^2 + \sigma_2^2 - 2\sigma_{12}}$, par annulation de la dérivée d'un polynôme du second degré.''',
+  '''Variance d'un portefeuille équipondéré de $n$ actifs : $\frac{1}{n}\,\bar v + \left(1 - \frac{1}{n}\right)\bar c$, où $\bar v$ est la variance moyenne et $\bar c$ la covariance moyenne ; limite $\bar c$ quand $n$ grandit.''',
+  '''Une combinaison de l'actif sans risque et d'un portefeuille risqué décrit une droite dans le plan risque-rendement ; la meilleure droite est celle de pente maximale, le ratio de Sharpe du portefeuille tangent.''',
+  '''MEDAF, esquisse : si tous les investisseurs détiennent le portefeuille tangent, c'est le portefeuille de marché et $E[R_i] - r_f = \beta_i\,(E[R_m] - r_f)$.''',
+]
+references = ['bkm-investments', 'mit-15-401', 'cfa-programme']
+
+[projet]
+titre = '''Examen pratique de finance de la phase 2 : modèle d'analyse d'un portefeuille composé d'actions et d'obligations'''
+id = 'EXA-A1'
+
+[master]
+recoupe = 'large'
+note = '''La théorie du portefeuille et le MEDAF sont au programme du master. Ce module ajoute l'écriture matricielle, les calculs au tableur ou en Python sur les données figées et l'estimation du bêta par régression.'''
+
+[[competence]]
+id = 'PORT-201:rendement_risque'
+titre = '''Calculer rendement espéré et volatilité d'un portefeuille, en écriture matricielle'''
+critique = true
+
+[[competence]]
+id = 'PORT-201:diversification'
+titre = '''Expliquer et chiffrer la diversification : risque systématique et risque spécifique'''
+critique = false
+
+[[competence]]
+id = 'PORT-201:frontiere_efficiente'
+titre = '''Construire la frontière efficiente et le portefeuille de variance minimale'''
+critique = true
+
+[[competence]]
+id = 'PORT-201:sharpe_tangent'
+titre = '''Utiliser l'actif sans risque : droite de marché des capitaux, portefeuille tangent, ratio de Sharpe'''
+critique = true
+
+[[competence]]
+id = 'PORT-201:medaf'
+titre = '''Énoncer le MEDAF, estimer un bêta et interpréter un alpha'''
+critique = true
+
+[[competence]]
+id = 'PORT-201:efficience_gestion'
+titre = '''Discuter l'efficience des marchés et choisir entre gestion active et passive'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-201.C1'
+titre = '''Rendement et risque d'un portefeuille'''
+duree_min = 120
+objectifs = [
+  '''Calculer la covariance de deux rendements, puis le rendement espéré et la volatilité d'un portefeuille de deux actifs.''',
+  '''Passer à $n$ actifs avec le vecteur des poids et la matrice de covariance.''',
+]
+competences = ['PORT-201:rendement_risque']
+
+[[chapitre]]
+id = 'PORT-201.C2'
+titre = '''Diversification'''
+duree_min = 90
+objectifs = [
+  '''Calculer la variance d'un portefeuille équipondéré en fonction du nombre d'actifs.''',
+  '''Séparer risque systématique et risque spécifique d'une action.''',
+]
+competences = ['PORT-201:diversification']
+
+[[chapitre]]
+id = 'PORT-201.C3'
+titre = '''Frontière efficiente de Markowitz'''
+duree_min = 150
+objectifs = [
+  '''Calculer le portefeuille de variance minimale de deux actifs.''',
+  '''Tracer numériquement la frontière efficiente de plusieurs actifs.''',
+]
+competences = ['PORT-201:frontiere_efficiente']
+
+[[chapitre]]
+id = 'PORT-201.C4'
+titre = '''Actif sans risque, portefeuille tangent et ratio de Sharpe'''
+duree_min = 90
+objectifs = [
+  '''Calculer le ratio de Sharpe et tracer la droite de marché des capitaux.''',
+  '''Trouver le portefeuille tangent et répartir un capital entre lui et l'actif sans risque.''',
+]
+competences = ['PORT-201:sharpe_tangent']
+
+[[chapitre]]
+id = 'PORT-201.C5'
+titre = '''MEDAF et bêta'''
+duree_min = 120
+objectifs = [
+  '''Calculer un rendement requis par le MEDAF et un alpha de Jensen.''',
+  '''Estimer un bêta par régression au tableur et dire, à partir de l'erreur affichée, à quel point il est incertain.''',
+]
+competences = ['PORT-201:medaf']
+
+[[chapitre]]
+id = 'PORT-201.C6'
+titre = '''Efficience des marchés, gestion active et passive'''
+duree_min = 90
+objectifs = [
+  '''Énoncer les formes de l'efficience et ce que chacune implique pour un investisseur.''',
+  '''Chiffrer l'effet des frais sur un placement de long terme et rédiger une politique d'investissement simple.''',
+]
+competences = ['PORT-201:efficience_gestion']

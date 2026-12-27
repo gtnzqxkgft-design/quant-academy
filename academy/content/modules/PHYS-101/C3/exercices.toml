@@ -1,0 +1,431 @@
+# Exercices de PHYS-101.C3 : conversions et analyse dimensionnelle.
+# Valeurs exactes : c = 299 792 458 m/s (bipm-constantes-si), année julienne 31 557 600 s (uai-mesurer-univers),
+# 1 ua = 149 597 870 700 m (uai-2012-b2), 1 pc = 648 000/pi ua (uai-2015-b2). Rayon équatorial nominal de la Terre
+# 6 378,1 km (uai-2015-b3), arrondi à 6 378 km. Station spatiale : 7,6 à 7,7 km/s et 370 à 460 km d'altitude
+# (esa-fiche-iss) ; l'exercice prend 400 km dans cette fourchette. Les trains, sondes et étoiles sont fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'PHYS-101.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Un train roule à $<<v>>$ km/h, à vitesse constante.'''
+indices = [
+  '''Écris la vitesse comme un quotient $\dfrac{<<v>> \text{ km}}{1 \text{ h}}$, puis multiplie par $\dfrac{1\,000 \text{ m}}{1 \text{ km}}$ et par $\dfrac{1 \text{ h}}{3\,600 \text{ s}}$.''',
+  '''Une distance, c'est une vitesse multipliée par une durée, dans des unités qui se simplifient.''',
+]
+solution = '''$<<v>>$ km/h $= \dfrac{<<v>>}{3{,}6}$ m/s $= <<r>>$ m/s. En $<<t>>$ s, le train parcourt $<<r>> \times <<t>> = <<d>>$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est sa vitesse en m/s ?'''
+reponse = '<<r>>'
+unite = 'm/s'
+verif = { calcul = '<<v>>*1000/3600' }
+solution = '''$\dfrac{<<v>> \times 1\,000}{3\,600} = <<r>>$ m/s.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:facteur_inverse'
+retour = '''Tu as multiplié par $3{,}6$ : ton résultat est plus grand que la vitesse en km/h. Un mètre par seconde est-il une vitesse plus grande ou plus petite qu'un kilomètre par heure ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle distance parcourt-il en $<<t>>$ secondes, en mètres ?'''
+reponse = '<<d>>'
+unite = 'm'
+verif = { calcul = '<<v>>*1000/3600*<<t>>' }
+solution = '''$<<r>> \, \dfrac{\text{m}}{\text{s}} \times <<t>> \text{ s} = <<d>>$ m.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:unites_melangees'
+retour = '''Tu as multiplié des kilomètres par heure par des secondes : les unités ne se simplifient pas. Quelle vitesse faut-il utiliser ?'''
+
+[[question.jeu]]
+valeurs = { v = '288', r = '80', t = '30', d = '2400', w1 = '1036.8', w2 = '8640' }
+
+[[question.jeu]]
+valeurs = { v = '216', r = '60', t = '45', d = '2700', w1 = '777.6', w2 = '9720' }
+
+[[question.jeu]]
+valeurs = { v = '324', r = '90', t = '20', d = '1800', w1 = '1166.4', w2 = '6480' }
+
+[[question]]
+id = 'PHYS-101.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Une sonde s'éloigne du Soleil à $<<v>>$ km/s, à vitesse constante. Une année julienne compte $31\,557\,600$ s, et la lumière parcourt $299\,792{,}458$ km chaque seconde.'''
+indices = [
+  '''Distance en un an : multiplie la vitesse par le nombre de secondes d'une année.''',
+  '''La lumière parcourt une année-lumière en un an. Combien de fois la lumière est-elle plus rapide que la sonde ?''',
+]
+solution = '''En un an : $<<v>> \times 31\,557\,600 \approx <<a>>$ millions de km. Une année-lumière est la distance parcourue en un an par la lumière, $\dfrac{299\,792{,}458}{<<v>>} \approx <<n>>$ fois plus rapide que la sonde : il faut donc à la sonde environ $<<n>>$ ans pour la parcourir.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle distance parcourt-elle en un an ? Donne le résultat en millions de kilomètres, à l'unité près.'''
+reponse = '<<a>>'
+tolerance = '0.5'
+verif = { calcul = '<<v>>*31557600/10^6' }
+solution = '''$<<v>> \, \dfrac{\text{km}}{\text{s}} \times 31\,557\,600 \text{ s} \approx <<a>>$ millions de km.'''
+
+[[question.partie.piege]]
+reponse = '<<wa>>'
+erreur = 'unite:jour_au_lieu_d_annee'
+retour = '''Tu as multiplié par $86\,400$, le nombre de secondes d'un jour. La question porte sur une année : combien de secondes compte-t-elle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'années lui faudrait-il pour parcourir une année-lumière ? Donne le résultat à l'unité près.'''
+reponse = '<<n>>'
+tolerance = '0.5'
+verif = { calcul = '299792.458/<<v>>' }
+solution = '''En un an, la lumière parcourt $1$ al et la sonde $\dfrac{<<v>>}{299\,792{,}458}$ al. Il lui faut $\dfrac{299\,792{,}458}{<<v>>} \approx <<n>>$ ans.'''
+
+[[question.partie.piege]]
+reponse = '<<wb>>'
+erreur = 'unite:km_et_m_melanges'
+retour = '''Ton résultat est mille fois trop grand. La vitesse de la lumière et celle de la sonde sont-elles dans la même unité de longueur ?'''
+
+[[question.jeu]]
+valeurs = { v = '17', a = '536', n = '17635', wa = '1.5', wb = '17634850' }
+
+[[question.jeu]]
+valeurs = { v = '10', a = '316', n = '29979', wa = '0.9', wb = '29979246' }
+
+[[question.jeu]]
+valeurs = { v = '25', a = '789', n = '11992', wa = '2.2', wb = '11991698' }
+
+[[question]]
+id = 'PHYS-101.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PHYS-101:conversions']
+enonce = '''Exemple fictif. Un catalogue place une étoile à $<<p>>$ pc. On rappelle que $1$ pc $\approx 3{,}2616$ al $\approx 3{,}0857 \times 10^{13}$ km.'''
+indices = [
+  '''Multiplie par le facteur $\dfrac{3{,}2616 \text{ al}}{1 \text{ pc}}$ pour faire disparaître les parsecs.''',
+  '''En kilomètres : $<<p>> \times 3{,}0857 \times 10^{13}$ km ; divise par $10^{12}$ pour compter en milliers de milliards.''',
+]
+solution = '''$<<p>> \times 3{,}2616 \approx <<a>>$ al. En kilomètres : $<<p>> \times 3{,}0857 \times 10^{13} \approx <<b>> \times 10^{12}$ km.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est sa distance en années-lumière ? Donne le résultat au dixième près.'''
+reponse = '<<a>>'
+tolerance = '0.05'
+unite = 'al'
+verif = { calcul = '<<p>>*648000/pi*149597870700/9460730472580800' }
+solution = '''$<<p>> \, \text{pc} \times \dfrac{3{,}2616 \text{ al}}{1 \text{ pc}} \approx <<a>>$ al.'''
+
+[[question.partie.piege]]
+reponse = '<<wa>>'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé par $3{,}2616$. Le parsec est-il plus grand ou plus petit que l'année-lumière ? Le nombre d'années-lumière doit-il être plus grand ou plus petit ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est sa distance en milliers de milliards de kilomètres, c'est-à-dire en unités de $10^{12}$ km ? Donne le résultat à l'unité près.'''
+reponse = '<<b>>'
+tolerance = '0.5'
+verif = { calcul = '<<p>>*648000/pi*149597870.7/10^12' }
+solution = '''$<<p>> \times 3{,}0857 \times 10^{13} \text{ km} \approx <<b>> \times 10^{12}$ km.'''
+
+[[question.partie.piege]]
+reponse = '<<wb>>'
+erreur = 'unite:metres_au_lieu_de_km'
+retour = '''Ton résultat est mille fois trop grand : il compte des mètres. Combien de mètres un kilomètre contient-il ?'''
+
+[[question.jeu]]
+valeurs = { p = '5', a = '16.3', b = '154', wa = '1.53', wb = '154284' }
+
+[[question.jeu]]
+valeurs = { p = '7', a = '22.8', b = '216', wa = '2.15', wb = '215997' }
+
+[[question.jeu]]
+valeurs = { p = '12', a = '39.1', b = '370', wa = '3.68', wb = '370281' }
+
+[[question.jeu]]
+valeurs = { p = '20', a = '65.2', b = '617', wa = '6.13', wb = '617136' }
+
+[[question]]
+id = 'PHYS-101.C3.E04'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:analyse_dimensionnelle']
+enonce = '''Dans un liquide au repos, la pression due au liquide à la profondeur $h$ vaut $p = \rho\,g\,h$, où $\rho$ est la masse volumique du liquide, de dimension $\mathrm{M}\,\mathrm{L}^{-3}$, et $g$ l'accélération de la pesanteur. On écrit $\operatorname{dim}(p) = \mathrm{M}\,\mathrm{L}^{x}\,\mathrm{T}^{y}$.'''
+indices = [
+  '''Multiplie les trois dimensions : $\mathrm{M}\,\mathrm{L}^{-3}$, $\mathrm{L}\,\mathrm{T}^{-2}$ et $\mathrm{L}$. Additionne les exposants de chaque dimension.''',
+  '''Une pression est une force divisée par une aire. Calcule $\dfrac{\mathrm{M}\,\mathrm{L}\,\mathrm{T}^{-2}}{\mathrm{L}^{2}}$ et compare.''',
+]
+solution = '''$\operatorname{dim}(\rho\,g\,h) = \mathrm{M}\,\mathrm{L}^{-3} \times \mathrm{L}\,\mathrm{T}^{-2} \times \mathrm{L} = \mathrm{M}\,\mathrm{L}^{-1}\,\mathrm{T}^{-2}$ : $x = -1$, $y = -2$. Une force par unité d'aire a la même dimension, $\dfrac{\mathrm{M}\,\mathrm{L}\,\mathrm{T}^{-2}}{\mathrm{L}^{2}} = \mathrm{M}\,\mathrm{L}^{-1}\,\mathrm{T}^{-2}$ : la formule est homogène.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $x$ ?'''
+reponse = '-1'
+verif = { calcul = '-3 + 1 + 1' }
+solution = '''$-3 + 1 + 1 = -1$.'''
+
+[[question.partie.piege]]
+reponse = '-3'
+erreur = 'calcul:facteurs_oublies'
+retour = '''Tu as gardé l'exposant de $\rho$. Les longueurs de $g$ et de $h$ comptent-elles aussi ?'''
+
+[[question.partie.piege]]
+reponse = '-2'
+erreur = 'calcul:facteurs_oublies'
+retour = '''Il y a trois facteurs qui contiennent une longueur : $\rho$, $g$ et $h$. As-tu compté les trois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $y$ ?'''
+reponse = '-2'
+verif = { calcul = '-2' }
+solution = '''Seule $g$ contient du temps, $\mathrm{T}^{-2}$ : $y = -2$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:exposant_negatif_perdu'
+retour = '''Dans une accélération, le temps est au dénominateur. Son exposant est-il positif ou négatif ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une pression est une force divisée par une aire. La formule $p = \rho\,g\,h$ est-elle homogène ?'''
+solution = '''Oui : $\dfrac{\mathrm{M}\,\mathrm{L}\,\mathrm{T}^{-2}}{\mathrm{L}^{2}} = \mathrm{M}\,\mathrm{L}^{-1}\,\mathrm{T}^{-2}$, la même dimension que $\rho\,g\,h$.'''
+
+[[question.partie.choix]]
+texte = '''Oui : les deux membres ont la dimension $\mathrm{M}\,\mathrm{L}^{-1}\,\mathrm{T}^{-2}$.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : une pression n'a pas de masse, il ne doit pas y avoir de $\mathrm{M}$.'''
+erreur = 'notion:dimension_de_la_force_oubliee'
+retour = '''Une force contient-elle une masse ? Écris $\operatorname{dim}(F)$, puis divise par une aire.'''
+
+[[question.partie.choix]]
+texte = '''Non : une pression a la dimension $\mathrm{M}\,\mathrm{L}\,\mathrm{T}^{-2}$.'''
+erreur = 'calcul:division_oubliee'
+retour = '''$\mathrm{M}\,\mathrm{L}\,\mathrm{T}^{-2}$ est la dimension d'une force. Que devient-elle quand on la divise par une aire, $\mathrm{L}^{2}$ ?'''
+
+[[question]]
+id = 'PHYS-101.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:conversions']
+enonce = '''D'après la fiche de l'Agence spatiale européenne, la Station spatiale internationale vole entre $370$ et $460$ km d'altitude, à une vitesse de $7{,}6$ à $7{,}7$ km/s. On prend une orbite circulaire à $400$ km d'altitude, parcourue à $7{,}7$ km/s. Le rayon équatorial de la Terre vaut $6\,378$ km.'''
+indices = [
+  '''Le rayon de l'orbite est le rayon de la Terre plus l'altitude. La longueur d'un tour est $2\pi$ fois ce rayon.''',
+  '''Durée d'un tour : la longueur divisée par la vitesse donne des secondes ; divise par $60$ pour avoir des minutes. Puis compte combien de tours tiennent dans les $1\,440$ minutes d'un jour.''',
+]
+solution = '''Rayon de l'orbite : $6\,378 + 400 = 6\,778$ km. Un tour : $2\pi \times 6\,778 \approx 42\,587$ km, environ $42\,600$ km. Durée : $\dfrac{42\,587}{7{,}7} \approx 5\,531$ s, soit environ $92$ min. Par jour : $\dfrac{1\,440}{92{,}18} \approx 15{,}6$ tours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la longueur d'un tour, en kilomètres ? Donne le résultat à la centaine près.'''
+reponse = '42600'
+tolerance = '50'
+unite = 'km'
+verif = { calcul = '2*pi*(6378 + 400)' }
+solution = '''$2\pi \times (6\,378 + 400) = 2\pi \times 6\,778 \approx 42\,587$ km, soit environ $42\,600$ km.'''
+
+[[question.partie.piege]]
+reponse = '40100'
+erreur = 'donnees:altitude_oubliee'
+retour = '''Tu as pris le tour de la Terre. La station vole-t-elle au ras du sol ?'''
+
+[[question.partie.piege]]
+reponse = '21300'
+erreur = 'calcul:demi_perimetre'
+retour = '''La longueur d'un cercle de rayon $R$ vaut $2\pi R$. As-tu oublié le facteur $2$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de minutes dure un tour ? Donne le résultat à l'unité près.'''
+reponse = '92'
+tolerance = '0.5'
+unite = 'min'
+verif = { calcul = '2*pi*(6378 + 400)/7.7/60' }
+solution = '''$\dfrac{42\,587 \text{ km}}{7{,}7 \text{ km/s}} \approx 5\,531$ s, et $\dfrac{5\,531}{60} \approx 92$ min.'''
+
+[[question.partie.piege]]
+reponse = '5531'
+erreur = 'unite:secondes_au_lieu_de_minutes'
+retour = '''Ton résultat est en secondes. Combien de secondes compte une minute ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de tours fait-elle en un jour ? Donne le résultat au dixième près.'''
+reponse = '15.6'
+tolerance = '0.1'
+verif = { calcul = '1440/(2*pi*(6378 + 400)/7.7/60)' }
+solution = '''Un jour compte $24 \times 60 = 1\,440$ min : $\dfrac{1\,440}{92{,}18} \approx 15{,}6$ tours.'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'unite:heures_au_lieu_de_minutes'
+retour = '''Tu as divisé $24$ heures par une durée en minutes. Les deux durées sont-elles dans la même unité ?'''
+
+[[question]]
+id = 'PHYS-101.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PHYS-101:analyse_dimensionnelle']
+enonce = '''En eau profonde, on suppose que la vitesse $v$ d'une vague ne dépend que de sa longueur d'onde $\lambda$, la distance entre deux crêtes, et de l'accélération de la pesanteur $g$ : $v = k\,\lambda^{a}\,g^{b}$, avec $k$ sans dimension. Donne les exposants en écriture décimale.'''
+indices = [
+  '''Écris $\mathrm{L}\,\mathrm{T}^{-1} = \mathrm{L}^{a}\,(\mathrm{L}\,\mathrm{T}^{-2})^{b}$, puis développe le membre de droite.''',
+  '''Égale les exposants de $\mathrm{T}$ d'abord : cela donne $b$. Puis ceux de $\mathrm{L}$ donnent $a$.''',
+]
+solution = '''$\mathrm{L}\,\mathrm{T}^{-1} = \mathrm{L}^{a + b}\,\mathrm{T}^{-2b}$. Pour $\mathrm{T}$ : $-2b = -1$, donc $b = 0{,}5$. Pour $\mathrm{L}$ : $a + b = 1$, donc $a = 0{,}5$. Ainsi $v = k\sqrt{g\,\lambda}$ : une vague quatre fois plus longue va deux fois plus vite.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $b$ ?'''
+reponse = '0.5'
+verif = { calcul = '1/2' }
+solution = '''Exposants de $\mathrm{T}$ : $-2b = -1$, donc $b = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '-0.5'
+erreur = 'signe:signe_de_l_exposant'
+retour = '''Égale les exposants de $\mathrm{T}$ : à gauche $-1$, à droite $-2b$. Quel signe doit avoir $b$ ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:equation_mal_resolue'
+retour = '''Tu as trouvé l'inverse. Pour résoudre $-2b = -1$, par quoi faut-il diviser les deux membres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $a$ ?'''
+reponse = '0.5'
+verif = { calcul = '1 - 1/2' }
+solution = '''Exposants de $\mathrm{L}$ : $a + b = 1$, donc $a = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:dimension_de_g_oubliee'
+retour = '''$g$ contient aussi une longueur. Quel est l'exposant de $\mathrm{L}$ à droite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Par combien la vitesse est-elle multipliée si la longueur d'onde est multipliée par $9$ ?'''
+reponse = '3'
+verif = { calcul = 'sqrt(9)' }
+solution = '''$v$ est proportionnelle à $\sqrt{\lambda}$ : $\sqrt{9} = 3$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Avec l'exposant de $\lambda$ que tu as trouvé, la vitesse suit-elle la longueur d'onde, ou sa racine carrée ?'''
+
+[[question.partie.piege]]
+reponse = '81'
+erreur = 'puissance:carre_au_lieu_de_racine'
+retour = '''Tu as élevé au carré. Un exposant $0{,}5$, est-ce un carré ou une racine carrée ?'''
+
+[[question]]
+id = 'PHYS-101.C3.E07'
+type = 'probleme'
+niveau = 4
+competences = ['PHYS-101:analyse_dimensionnelle']
+enonce = '''Une planète tourne autour d'une étoile de masse $M$ sur une orbite circulaire de rayon $a$. On suppose que sa période $\tau$ ne dépend que de $a$, de $M$ et de la constante de gravitation $G$, de dimension $\mathrm{M}^{-1}\,\mathrm{L}^{3}\,\mathrm{T}^{-2}$ : $\tau = k\,a^{x}\,M^{y}\,G^{z}$, avec $k$ sans dimension. Donne les exposants en écriture décimale.'''
+indices = [
+  '''Développe $\mathrm{L}^{x}\,\mathrm{M}^{y}\,(\mathrm{M}^{-1}\,\mathrm{L}^{3}\,\mathrm{T}^{-2})^{z}$ : l'exposant de $\mathrm{M}$ est $y - z$, celui de $\mathrm{L}$ est $x + 3z$, celui de $\mathrm{T}$ est $-2z$.''',
+  '''Commence par $\mathrm{T}$, qui ne fait intervenir que $z$. Puis $\mathrm{M}$ donne $y$, et $\mathrm{L}$ donne $x$. Pour la dernière question, calcule $4^{x}$.''',
+]
+solution = '''$\mathrm{T} = \mathrm{M}^{y - z}\,\mathrm{L}^{x + 3z}\,\mathrm{T}^{-2z}$. Pour $\mathrm{T}$ : $-2z = 1$, donc $z = -0{,}5$. Pour $\mathrm{M}$ : $y - z = 0$, donc $y = -0{,}5$. Pour $\mathrm{L}$ : $x + 3z = 0$, donc $x = 1{,}5$. Ainsi $\tau = k\sqrt{\dfrac{a^{3}}{G\,M}}$ : c'est la troisième loi de Kepler, et le calcul complet donne $k = 2\pi$. Une orbite quatre fois plus grande a une période $4^{1{,}5} = 8$ fois plus longue.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $z$ ?'''
+reponse = '-0.5'
+verif = { calcul = '-1/2' }
+solution = '''Exposants de $\mathrm{T}$ : $-2z = 1$, donc $z = -0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'signe:signe_de_l_exposant'
+retour = '''Égale les exposants de $\mathrm{T}$ : à gauche $1$, à droite $-2z$. Quel signe doit avoir $z$ ?'''
+
+[[question.partie.piege]]
+reponse = '-2'
+erreur = 'calcul:equation_mal_resolue'
+retour = '''Tu as trouvé l'inverse. Pour résoudre $-2z = 1$, par quoi faut-il diviser les deux membres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $y$ ?'''
+reponse = '-0.5'
+verif = { calcul = '-1/2' }
+solution = '''Exposants de $\mathrm{M}$ : $y - z = 0$, donc $y = z = -0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'signe:soustraction_inversee'
+retour = '''$G$ apporte $\mathrm{M}^{-z}$, et la masse $M$ apporte $\mathrm{M}^{y}$. Résous $y - z = 0$ avec ta valeur de $z$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:dimension_de_g_oubliee'
+retour = '''La constante $G$ contient aussi une masse, avec l'exposant $-1$. Quel est l'exposant de $\mathrm{M}$ à droite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut $x$ ?'''
+reponse = '1.5'
+verif = { calcul = '3/2' }
+solution = '''Exposants de $\mathrm{L}$ : $x + 3z = 0$, donc $x = -3 \times (-0{,}5) = 1{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '-1.5'
+erreur = 'signe:soustraction_inversee'
+retour = '''Résous $x + 3z = 0$ avec $z$ négatif. Le signe de $x$ est-il celui de $z$, ou l'opposé ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:dimension_de_g_oubliee'
+retour = '''$G$ contient aussi des longueurs, avec l'exposant $3$. Quel est l'exposant de $\mathrm{L}$ à droite ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Par combien la période est-elle multipliée si le rayon de l'orbite est multiplié par $4$ ?'''
+reponse = '8'
+verif = { calcul = '4^(3/2)' }
+solution = '''$\tau$ est proportionnelle à $a^{1{,}5}$ : $4^{1{,}5} = 4 \times \sqrt{4} = 8$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Avec l'exposant de $a$ que tu as trouvé, la période suit-elle le rayon, ou une autre puissance du rayon ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'puissance:racine_au_lieu_de_puissance'
+retour = '''$\sqrt{4} = 2$ correspond à l'exposant $0{,}5$. Quel exposant as-tu trouvé pour $a$ ?'''
+
+[[question.partie.piege]]
+reponse = '64'
+erreur = 'puissance:cube_au_lieu_de_puissance'
+retour = '''$4^{3} = 64$ correspond à l'exposant $3$. Quel exposant as-tu trouvé pour $a$ ?'''

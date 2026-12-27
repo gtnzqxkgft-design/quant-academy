@@ -1,0 +1,94 @@
+// Routes (hash, docs/quant_academy/V2.md §6): #/ Aujourd'hui, #/lecon/:chapitre (cards),
+// #/lecon/:chapitre/texte (reading), #/pratique/:chapitre, #/quiz/:chapitre, #/test/:module, #/carte, #/revision, #/cloture,
+// #/cours (the library), #/cours/matiere/:domaine, #/cours/:module, #/travaux and #/travaux/:carte (work done outside the app), #/moi. Languages (docs/quant_academy/LANGUES.md): #/langues,
+// #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
+
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Route, Router, Switch, useLocation } from 'wouter';
+import { useHashLocation } from 'wouter/use-hash-location';
+import { Broken } from './ui/Broken';
+import { Shell } from './ui/Shell';
+import { Today } from './screens/Today';
+import { NotFound } from './screens/Soon';
+import { Me } from './screens/Me';
+
+const Lesson = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
+const Reading = lazy(() => import('./screens/Reading').then((m) => ({ default: m.Reading })));
+const Review = lazy(() => import('./screens/work/Review').then((m) => ({ default: m.Review })));
+const Practice = lazy(() => import('./screens/work/Practice').then((m) => ({ default: m.Practice })));
+const Quiz = lazy(() => import('./screens/work/Quiz').then((m) => ({ default: m.Quiz })));
+const ModuleTest = lazy(() => import('./screens/work/ModuleTest').then((m) => ({ default: m.ModuleTest })));
+const Cloture = lazy(() => import('./screens/work/Cloture').then((m) => ({ default: m.Cloture })));
+const Works = lazy(() => import('./screens/Works').then((m) => ({ default: m.Works })));
+const WorkAlone = lazy(() => import('./screens/Works').then((m) => ({ default: m.WorkAlone })));
+const Langues = lazy(() => import('./screens/langues/Langues').then((m) => ({ default: m.Langues })));
+const Seance = lazy(() => import('./screens/langues/Seance').then((m) => ({ default: m.Seance })));
+const Oreille = lazy(() => import('./screens/langues/Oreille').then((m) => ({ default: m.Oreille })));
+const MesMots = lazy(() => import('./screens/langues/MesMots').then((m) => ({ default: m.MesMots })));
+const Library = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Library })));
+const Shelf = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Shelf })));
+const ModulePage = lazy(() => import('./screens/library/ModulePage').then((m) => ({ default: m.ModulePage })));
+const Sky = lazy(() => import('./screens/Sky').then((m) => ({ default: m.Sky })));
+
+/** A screen that breaks says so, and the others still open. */
+function Screens({ children }: { children: ReactNode }) {
+  const [path] = useLocation();
+  return <Broken path={path}>{children}</Broken>;
+}
+
+function Pending() {
+  return <div className="qa-stage pt-20" aria-busy="true"><div className="qa-skeleton h-72" /></div>;
+}
+
+export function App() {
+  return (
+    <Router hook={useHashLocation}>
+      <Screens><Switch>
+        <Route path="/lecon/:chapitre/texte">
+          {(params) => (
+            <Shell focus><Suspense fallback={<Pending />}><Reading id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>
+          )}
+        </Route>
+        <Route path="/lecon/:chapitre">
+          {(params) => (
+            <Shell focus><Suspense fallback={<Pending />}><Lesson id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>
+          )}
+        </Route>
+        <Route path="/pratique/:chapitre">
+          {(params) => <Shell><Suspense fallback={<Pending />}><Practice key={params.chapitre} id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/quiz/:chapitre">
+          {(params) => <Shell><Suspense fallback={<Pending />}><Quiz key={params.chapitre} id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/test/:module">
+          {(params) => <Shell><Suspense fallback={<Pending />}><ModuleTest key={params.module} id={decodeURIComponent(params.module)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/cours/matiere/:domaine">
+          {(params) => <Shell><Suspense fallback={<Pending />}><Shelf key={params.domaine} id={decodeURIComponent(params.domaine)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/cours/:module">
+          {(params) => <Shell><Suspense fallback={<Pending />}><ModulePage key={params.module} id={decodeURIComponent(params.module)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/cours"><Shell><Suspense fallback={<Pending />}><Library /></Suspense></Shell></Route>
+        <Route path="/carte"><Shell><Suspense fallback={<Pending />}><Sky /></Suspense></Shell></Route>
+        <Route path="/revision"><Shell><Suspense fallback={<Pending />}><Review /></Suspense></Shell></Route>
+        <Route path="/cloture"><Shell><Suspense fallback={<Pending />}><Cloture /></Suspense></Shell></Route>
+        <Route path="/travaux/:carte">
+          {(params) => (
+            <Shell focus><Suspense fallback={<Pending />}><WorkAlone key={params.carte} id={decodeURIComponent(params.carte)} /></Suspense></Shell>
+          )}
+        </Route>
+        <Route path="/travaux"><Shell><Suspense fallback={<Pending />}><Works /></Suspense></Shell></Route>
+        <Route path="/langues/zh/oreille"><Shell><Suspense fallback={<Pending />}><Oreille /></Suspense></Shell></Route>
+        <Route path="/langues/zh/mots"><Shell><Suspense fallback={<Pending />}><MesMots /></Suspense></Shell></Route>
+        <Route path="/langues/zh/:jour">
+          {(params) => <Shell focus><Suspense fallback={<Pending />}><Seance key={params.jour} jour={decodeURIComponent(params.jour)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/langues"><Shell><Suspense fallback={<Pending />}><Langues /></Suspense></Shell></Route>
+        <Route path="/moi"><Shell><Me /></Shell></Route>
+        <Route path="/"><Shell><Today /></Shell></Route>
+        <Route><Shell><NotFound /></Shell></Route>
+      </Switch></Screens>
+    </Router>
+  );
+}

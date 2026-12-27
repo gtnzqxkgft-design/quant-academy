@@ -1,0 +1,68 @@
+# Fiche de projet (statut 'fiche', SPEC §3.6) : contrôles auto-corrigés, critères détaillés et fichiers de départ écrits
+#   avant l'ouverture. Contrôles prévus : rendement d'une stratégie fournie sur un petit jeu de données à solution
+#   connue ; frais totaux d'un rééquilibrage ; ratio de Sharpe avec taux sans risque ; perte maximale sur séries
+#   quotidiennes ; écart entre performance dans l'échantillon et hors échantillon.
+# Données : aucun univers d'actions sans biais du survivant n'existe dans le dépôt. Avant l'ouverture, le projet fige des
+#   séries quotidiennes de plusieurs indices et fonds indiciels (stratégies d'allocation et de tendance) ; à défaut,
+#   l'étudiant télécharge les séries et enregistre leur source et leur date dans le projet.
+id = 'PRJ-06'
+titre = '''Backtesting Engine'''
+type = 'projet'
+statut = 'fiche'
+mois_debut = 50
+mois_fin = 52
+heures = 50
+modules = ['QUANT-402']
+description = '''Moteur de tests historiques écrit comme une bibliothèque Python testée (QUANT-402) : signaux calculés uniquement avec l'information disponible à chaque date (décalage de publication explicite), univers défini à chaque date, exécution au prix suivant le signal, coûts de transaction et de rotation, rééquilibrage partiel, statistiques de performance sur séries quotidiennes (rendement, volatilité, ratio de Sharpe avec taux sans risque, perte maximale, rotation), comparaison à un indice de référence dividendes réinvestis, séparation stricte entre période de conception et période de validation, et rapport de robustesse (paramètres voisins, sous-périodes, coûts doublés). Contre-exemple à écrire avant ton moteur : un test historique naïf, en une centaine de lignes, sur cinq séries d'actions que tu simules ou que tu télécharges, avec quatre règles d'achat simples au choix. Il réunit huit défauts courants, à reproduire un par un : un univers de cinq titres choisis aujourd'hui parce qu'ils ont survécu ; un signal calculé avec le cours de clôture et exécuté à ce même cours ; des frais de vente appliqués à la valeur entière du portefeuille autant de fois qu'il y a de lignes vendues ; un portefeuille entièrement vendu puis racheté à chaque date ; volatilité et perte maximale calculées aux seules dates de rééquilibrage ; un ratio de Sharpe qui ignore le taux sans risque ; un indice de prix, sans dividendes, comparé à des cours ajustés ; la meilleure des quatre règles choisie dans l'échantillon, sans validation.'''
+livrables = [
+  '''Une bibliothèque Python de tests historiques avec tests unitaires, dont des cas à résultat connu calculé à la main.''',
+  '''Une note d'audit du test naïf : chaque défaut reproduit par un exemple et son effet chiffré sur le résultat affiché.''',
+  '''Une étude de deux stratégies simples avec période de conception, période de validation ouverte une seule fois et rapport de robustesse.''',
+  '''Un rapport de huit à dix pages et un journal daté de tous les essais réalisés.''',
+]
+donnees = ['sp500_2007_2013.csv', 'spy_fin_annee.csv']
+
+[[critere]]
+texte = '''Aucune information future n'entre dans les signaux : décalages explicites et test qui échoue si un signal lit une donnée postérieure.'''
+points = 3
+
+[[critere]]
+texte = '''Les coûts, la rotation et l'exécution sont modélisés et testés sur des cas à résultat connu.'''
+points = 3
+
+[[critere]]
+texte = '''Les statistiques sont calculées sur séries quotidiennes avec taux sans risque, et l'indice de référence est dividendes réinvestis ou l'écart est dit.'''
+points = 2
+
+[[critere]]
+texte = '''La période de validation n'est ouverte qu'une fois, après la conception, et le journal des essais le prouve.'''
+points = 3
+
+[[critere]]
+texte = '''Chaque défaut du test naïf est reproduit et son effet est chiffré.'''
+points = 2
+
+[[critere]]
+texte = '''La bibliothèque a un README, des docstrings, un registre des données et un journal daté des essais.'''
+points = 2
+cle = 'documentation'
+
+[[critere]]
+texte = '''Une commande unique relance les tests et l'étude sans accès réseau et redonne les chiffres du rapport.'''
+points = 2
+cle = 'reproductible'
+
+[[oral]]
+question = '''Pourquoi un univers de cinq titres choisis aujourd'hui rend-il le test naïf optimiste ?'''
+
+[[oral]]
+question = '''Comment ton moteur garantit-il qu'un signal n'utilise pas une donnée publiée après la date de décision ?'''
+
+[[oral]]
+question = '''Combien de variantes as-tu essayées avant de retenir ta stratégie, et comment en tiens-tu compte dans tes conclusions ?'''
+
+[[oral]]
+question = '''Ta stratégie résiste-t-elle à des coûts doublés ? Sinon, qu'en conclus-tu ?'''
+
+[[oral]]
+question = '''Pourquoi une perte maximale mesurée aux seules dates de rééquilibrage est-elle trop faible ?'''

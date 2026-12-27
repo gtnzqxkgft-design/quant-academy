@@ -1,0 +1,157 @@
+# Fiche PROB-301 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Module de deux mois (M13-M14, 24 h) ; prérequis du modèle de Black-Scholes (QUANT-301) et des processus stochastiques
+# (PROB-401) selon les garde-fous de la SPEC (E016).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : densité conditionnelle, espérance conditionnelle discrète, espérance totale, variance totale, loi de
+#             g(X) pour g monotone, jacobien d'un changement de variables, fonction génératrice des moments d'une
+#             somme, loi conditionnelle d'un vecteur gaussien, inégalité de Jensen, mode de convergence.
+#   P1 (niveau 3) : espérance et variance d'un rendement sachant le régime de marché (mélange de deux lois normales,
+#                   paramètres fictifs) par l'espérance et la variance totales.
+#   P2 (niveau 3) : loi d'un prix log-normal : densité par changement de variable, espérance par la fonction
+#                   génératrice des moments de la loi normale.
+#   P3 (niveau 4) : meilleure prévision d'un rendement sachant un autre dans un vecteur gaussien (régression
+#                   théorique) ; partie ouverte (8 points au plus) : traînée de volatilité expliquée par Jensen.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-201 et MATH-202 listées.
+# Exercices : 30 au moins ; un problème de niveau 4 par chapitre (dont deux démonstrations).
+# Python : vérifier par simulation la formule de la variance totale et la loi conditionnelle gaussienne.
+# Références (ce que couvre chaque source) :
+#   mit-6-041 : lois conditionnelles, espérance conditionnelle, transformées, sommes de variables indépendantes,
+#     théorèmes limites (en anglais) ;
+#   bertsekas-tsitsiklis : manuel du cours précédent, mêmes chapitres ;
+#   mit-18-s096 : rappels de probabilités orientés vers la finance (cours avancé).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'PROB-301'
+titre = '''Probabilités conditionnelles et variables aléatoires'''
+departement = 'PROB'
+matiere = 'PROB.probabilites'
+niveau = 'avance'
+semestre = 3
+mois_debut = 35
+mois_fin = 36
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PROB-201', 'MATH-202']
+prerequis_critiques = ['PROB-201:lois_jointes', 'PROB-201:covariance_correlation', 'PROB-201:variables_continues', 'MATH-202:integrales_doubles', 'MATH-202:regle_chaine']
+objectifs = [
+  '''Calculer des lois conditionnelles discrètes et continues et des mélanges de lois.''',
+  '''Calculer et utiliser l'espérance conditionnelle, les formules de l'espérance totale et de la variance totale, et interpréter $E(X \mid Y)$ comme meilleure prévision.''',
+  '''Déterminer la loi d'une fonction d'une ou de deux variables aléatoires par changement de variables et jacobien.''',
+  '''Utiliser la fonction génératrice des moments pour identifier une loi et étudier une somme de variables indépendantes.''',
+  '''Manipuler un vecteur gaussien (matrice de covariance, transformations affines, lois conditionnelles) et appliquer les inégalités de Markov, Tchebychev et Jensen et les modes de convergence.''',
+]
+theorie = [
+  '''Lois conditionnelles : cas discret, densité conditionnelle $f_{X \mid Y}(x \mid y) = f_{X,Y}(x, y) / f_Y(y)$, formule de Bayes pour les densités, mélanges de lois.''',
+  '''Espérance conditionnelle : $E(X \mid Y)$ comme variable aléatoire, propriétés (linéarité, tour, sortir ce qui est connu), espérance totale, variance totale $V(X) = E(V(X \mid Y)) + V(E(X \mid Y))$, meilleure prévision au sens des moindres carrés.''',
+  '''Transformations : loi de $g(X)$ pour $g$ monotone, changement de variables en dimension 2 avec le jacobien (MATH-202), loi d'une somme par convolution, loi log-normale.''',
+  '''Fonctions génératrices des moments : définition, calcul des moments, unicité (admise), produit pour une somme indépendante, cas binomial, Poisson, normal ; fonction caractéristique mentionnée.''',
+  '''Vecteurs gaussiens : définition, matrice de covariance, transformation affine $AX + b$, indépendance et covariance nulle, loi conditionnelle d'un vecteur gaussien.''',
+  '''Inégalités et convergences : Markov, Bienaymé-Tchebychev, Jensen, convergence en probabilité, presque sûre (énoncé), en loi ; loi des grands nombres et théorème central limite (preuve par les fonctions génératrices).''',
+]
+demonstrations = [
+  '''Formule de l'espérance totale $E(E(X \mid Y)) = E(X)$ dans le cas discret, puis formule de la variance totale.''',
+  '''$E(X \mid Y)$ minimise $E\left((X - h(Y))^2\right)$ parmi les fonctions $h$.''',
+  '''Densité de $g(X)$ pour $g$ strictement monotone et dérivable : $f_{g(X)}(y) = f_X(g^{-1}(y)) \left\lvert (g^{-1})'(y) \right\rvert$ ; application à la loi log-normale.''',
+  '''La fonction génératrice d'une somme de variables indépendantes est le produit des fonctions génératrices ; somme de normales indépendantes.''',
+  '''Inégalité de Jensen pour une fonction convexe et conséquence $E(\ln(1 + R)) \leq \ln(1 + E(R))$ : la traînée de volatilité.''',
+]
+references = ['mit-6-041', 'bertsekas-tsitsiklis', 'mit-18-s096']
+
+[projet]
+titre = '''Espérance conditionnelle d'un rendement sachant le régime de marché et traînée de volatilité (Jensen), calculées puis simulées en Python'''
+
+[master]
+recoupe = 'aucun'
+note = '''Ce niveau de probabilités n'est pas enseigné dans un master de finance généraliste. Garde le module complet.'''
+
+[[competence]]
+id = 'PROB-301:lois_conditionnelles'
+titre = '''Calculer des lois conditionnelles discrètes et continues et des mélanges'''
+critique = false
+
+[[competence]]
+id = 'PROB-301:esperance_conditionnelle'
+titre = '''Calculer une espérance conditionnelle et utiliser espérance et variance totales'''
+critique = true
+
+[[competence]]
+id = 'PROB-301:transformations'
+titre = '''Déterminer la loi d'une fonction de variables aléatoires par changement de variables'''
+critique = true
+
+[[competence]]
+id = 'PROB-301:fonctions_generatrices'
+titre = '''Utiliser la fonction génératrice des moments, notamment pour une somme indépendante'''
+critique = false
+
+[[competence]]
+id = 'PROB-301:normale_multivariee'
+titre = '''Manipuler un vecteur gaussien et ses lois conditionnelles'''
+critique = true
+
+[[competence]]
+id = 'PROB-301:inegalites_convergence'
+titre = '''Appliquer les inégalités de Markov, Tchebychev et Jensen et les modes de convergence'''
+critique = true
+
+[[chapitre]]
+id = 'PROB-301.C1'
+titre = '''Lois conditionnelles discrètes et continues'''
+duree_min = 210
+objectifs = [
+  '''Calculer une densité conditionnelle à partir d'une densité jointe.''',
+  '''Écrire la loi d'un mélange de deux lois et calculer ses moments.''',
+]
+competences = ['PROB-301:lois_conditionnelles']
+
+[[chapitre]]
+id = 'PROB-301.C2'
+titre = '''Espérance conditionnelle, espérance et variance totales'''
+duree_min = 270
+objectifs = [
+  '''Calculer $E(X \mid Y)$ et l'utiliser comme prévision.''',
+  '''Appliquer les formules de l'espérance totale et de la variance totale.''',
+]
+competences = ['PROB-301:esperance_conditionnelle']
+
+[[chapitre]]
+id = 'PROB-301.C3'
+titre = '''Transformations de variables aléatoires et jacobien'''
+duree_min = 210
+objectifs = [
+  '''Déterminer la loi de $g(X)$ pour une transformation monotone.''',
+  '''Déterminer la loi jointe de deux fonctions d'un couple par le jacobien.''',
+]
+competences = ['PROB-301:transformations']
+
+[[chapitre]]
+id = 'PROB-301.C4'
+titre = '''Fonctions génératrices et sommes de variables indépendantes'''
+duree_min = 180
+objectifs = [
+  '''Calculer la fonction génératrice des moments d'une loi usuelle et en déduire ses moments.''',
+  '''Identifier la loi d'une somme de variables indépendantes.''',
+]
+competences = ['PROB-301:fonctions_generatrices']
+
+[[chapitre]]
+id = 'PROB-301.C5'
+titre = '''Vecteurs gaussiens'''
+duree_min = 240
+objectifs = [
+  '''Calculer la loi d'une transformation affine d'un vecteur gaussien.''',
+  '''Calculer la loi conditionnelle d'une composante sachant l'autre.''',
+]
+competences = ['PROB-301:normale_multivariee']
+
+[[chapitre]]
+id = 'PROB-301.C6'
+titre = '''Inégalités et convergences'''
+duree_min = 210
+objectifs = [
+  '''Appliquer les inégalités de Markov, Bienaymé-Tchebychev et Jensen.''',
+  '''Distinguer les modes de convergence et démontrer le théorème central limite par les fonctions génératrices.''',
+]
+competences = ['PROB-301:inegalites_convergence']

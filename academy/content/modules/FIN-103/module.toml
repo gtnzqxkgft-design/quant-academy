@@ -1,0 +1,160 @@
+# FIN-103 (statut 'brouillon' depuis le 2026-12-23 : chapitres C1 à C5 ouverts à la rédaction ; restent avant le statut
+#   'redige' : l'examen (C150), les secondes clés aveugles (E037, C180) et les labs).
+# Module partagé par les parcours de banque, « Quant » et « Diriger des opérations » : on y apprend à LIRE les comptes d'un
+#   groupe coté, pas à les tenir (aucun débit ni crédit).
+# Calendrier : mois 2 du plan de référence à 25 h par semaine ; l'accès aux cours est libre.
+# À supposer connu : FIN-102 (bilan, cascade du résultat, BFR, dette nette, amortissement, provision, cession, impôt).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : situer un poste dans le bon état, calculer BFR, dette financière nette, EBITDA ou BPA, classer un flux
+#             (exploitation, investissement, financement), dire l'effet d'une opération sur les trois états.
+#   P1 (niveau 3) : bilan consolidé simplifié d'une société fictive : BFR, dette financière nette, gearing,
+#                   capitaux propres part du groupe et intérêts minoritaires.
+#   P2 (niveau 3) : tableau des flux par la méthode indirecte à partir d'un résultat, des amortissements et de deux
+#                   bilans : flux opérationnel, flux d'investissement, flux de trésorerie disponible.
+#   P3 (niveau 4) : jeu complet de trois états fictifs contenant une erreur volontaire à trouver et à chiffrer ; une
+#                   partie ouverte (8 points au plus) : ce que l'EBITDA ne montre pas.
+#   Ces trois problèmes sont réservés à l'examen : aucun chapitre ne les pose sous cette forme complète.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-102:engagement et FIN-102:amortissements.
+# Exercices : comptes fictifs annoncés comme tels ; tout chiffre d'une société réelle vient de content/data
+#   (comptes_loreal.csv, comptes consolidés publiés de 2023 à 2025) et sert à apprendre à lire, jamais à recommander un achat.
+# Vocabulaire : part du groupe et intérêts minoritaires (en IFRS : participations ne donnant pas le contrôle) ; EBE et
+#   EBITDA sont proches, pas égaux : la différence promise par FIN-102 (loyers et IFRS 16) est chiffrée en C3.
+# Python (INFO-103 au même mois) : lire un fichier CSV d'états financiers dans des dictionnaires, contrôler l'égalité
+#   du bilan et la réconciliation de trésorerie (prépare PRJ-M03).
+# Références (ce que couvre chaque source) :
+#   vernimmen : lecture du bilan, du compte de résultat et du tableau des flux de trésorerie d'un groupe, présentation
+#     française ;
+#   cfa-programme : thème Financial Statement Analysis : états consolidés et normes IFRS (vue d'ensemble ; la page
+#     vérifiée décrit les thèmes, pas leur contenu) ;
+#   openstax-finance : états financiers et liens entre eux, en anglais ;
+#   loreal-urd-2025 : comptes consolidés audités d'un groupe coté, en français : bilan, compte de résultat, flux, notes ;
+#   reglement-ue-2026-338 : texte français d'IFRS 18, dont les trois totaux imposés au compte de résultat et les
+#     modifications du tableau des flux (IAS 7).
+id = 'FIN-103'
+titre = '''États financiers'''
+departement = 'FIN'
+matiere = 'FIN.comptabilite'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 2
+mois_fin = 2
+heures = 20
+statut = 'brouillon'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-102']
+prerequis_critiques = ['FIN-102:engagement', 'FIN-102:amortissements']
+objectifs = [
+  '''Trouver dans le rapport financier annuel d'une société cotée les trois états financiers, les annexes et le rapport des commissaires aux comptes, et dire ce que chacun apporte.''',
+  '''Dire quelles sociétés entrent dans les comptes d'un groupe, éliminer une opération interne et partager résultat et capitaux propres entre le groupe et les minoritaires.''',
+  '''Lire un bilan consolidé publié : immobilisations, besoin en fonds de roulement, trésorerie, dette financière nette, capitaux propres part du groupe et intérêts minoritaires.''',
+  '''Lire un compte de résultat consolidé : chiffre d'affaires, EBITDA, résultat opérationnel, coût de l'endettement, impôt, résultat net part du groupe, bénéfice par action de base et dilué.''',
+  '''Reconstituer un tableau des flux de trésorerie par la méthode indirecte et calculer un flux de trésorerie disponible.''',
+  '''Relier les trois états : du résultat net à la variation de trésorerie, des investissements aux immobilisations, du résultat aux capitaux propres.''',
+]
+theorie = [
+  '''Documents publiés par une société cotée en France : rapport financier annuel, document d'enregistrement universel, comptes consolidés et comptes sociaux, annexes, rapport des commissaires aux comptes.''',
+  '''Comptes consolidés en IFRS : périmètre de consolidation (contrôle, influence notable), élimination des opérations internes, écart d'acquisition, part du groupe et participations ne donnant pas le contrôle (intérêts minoritaires), présentation courant et non courant. La norme IFRS 18, publiée par l'IASB en 2024 pour remplacer IAS 1, s'applique aux exercices ouverts à partir du 1er janvier 2027 (adoptée par l'Union européenne en février 2026) : vérifie toujours quelle norme la société applique à l'exercice étudié.''',
+  '''Bilan publié : écarts d'acquisition, immobilisations incorporelles et corporelles, droits d'utilisation des contrats de location (IFRS 16), stocks, créances, dettes d'exploitation, dette financière nette.''',
+  '''Compte de résultat publié : présentation par nature ou par fonction, résultat opérationnel courant, éléments non récurrents, résultat financier, impôt, bénéfice par action de base et dilué.''',
+  '''Tableau des flux de trésorerie : flux opérationnels, d'investissement et de financement ; méthode indirecte ; flux de trésorerie disponible ; le classement des intérêts et des dividendes versés peut varier selon la norme appliquée.''',
+  '''Indicateurs alternatifs de performance (EBITDA, résultat ajusté, flux disponible) : non définis de la même façon par toutes les sociétés, toujours à rapprocher des agrégats comptables publiés.''',
+]
+demonstrations = [
+  '''Variation de trésorerie = flux opérationnels + flux d'investissement + flux de financement : identité vérifiée sur un exemple complet à deux bilans.''',
+  '''Passage du résultat net au flux opérationnel par la méthode indirecte : on ajoute les charges sans décaissement et on retranche la hausse du BFR.''',
+  '''Capitaux propres de clôture = capitaux propres d'ouverture + résultat - dividendes + augmentations de capital, plus les autres éléments du résultat global.''',
+  '''Écart d'acquisition = prix payé moins la part acquise des actifs nets évalués à leur juste valeur, et égalité du bilan juste après l'achat.''',
+]
+references = ['vernimmen', 'cfa-programme', 'openstax-finance', 'loreal-urd-2025', 'reglement-ue-2026-338']
+
+[projet]
+titre = '''Lire des états financiers depuis un fichier et calculer des ratios'''
+id = 'PRJ-M03'
+
+[master]
+recoupe = 'large'
+note = '''Le master couvre la lecture des états financiers. Appuie-toi sur son cours pour les normes ; garde ici les exercices de liaison entre les trois états, qui préparent FIN-104 et la valorisation de FIN-201.'''
+
+[[competence]]
+id = 'FIN-103:documents_publies'
+titre = '''Trouver et situer les documents publiés : rapport annuel, comptes consolidés, annexes, rapport des commissaires aux comptes'''
+critique = false
+
+[[competence]]
+id = 'FIN-103:lecture_bilan'
+titre = '''Lire un bilan consolidé publié et en tirer BFR, dette financière nette et capitaux propres part du groupe'''
+critique = true
+
+[[competence]]
+id = 'FIN-103:lecture_resultat'
+titre = '''Lire un compte de résultat consolidé et séparer le courant du non récurrent'''
+critique = true
+
+[[competence]]
+id = 'FIN-103:flux_tresorerie'
+titre = '''Lire et reconstituer un tableau des flux de trésorerie ; calculer un flux de trésorerie disponible'''
+critique = true
+
+[[competence]]
+id = 'FIN-103:liens_etats'
+titre = '''Relier bilan, compte de résultat et tableau des flux et contrôler leur cohérence'''
+critique = true
+
+[[competence]]
+id = 'FIN-103:consolidation'
+titre = '''Délimiter un groupe, éliminer les opérations internes et partager entre groupe et minoritaires'''
+critique = false
+
+[[chapitre]]
+id = 'FIN-103.C1'
+titre = '''Le rapport annuel, les comptes consolidés et les normes'''
+duree_min = 120
+objectifs = [
+  '''Repérer dans un rapport financier annuel les états financiers, les annexes utiles et l'opinion des commissaires aux comptes.''',
+  '''Expliquer la différence entre comptes sociaux et comptes consolidés et le rôle des normes IFRS.''',
+  '''Délimiter le périmètre d'un groupe, éliminer une vente interne et calculer la part des minoritaires dans un résultat.''',
+]
+competences = ['FIN-103:documents_publies', 'FIN-103:consolidation']
+sans_propriete = '''Chapitre descriptif : documents, normes et règles de périmètre ; les calculs y sont des applications directes, sans propriété à démontrer.'''
+
+[[chapitre]]
+id = 'FIN-103.C2'
+titre = '''Lire un bilan consolidé'''
+duree_min = 150
+objectifs = [
+  '''Regrouper les postes d'un bilan publié en actif économique, BFR, dette financière nette et capitaux propres.''',
+  '''Calculer le gearing et la part des intérêts minoritaires et dire ce qu'ils signifient.''',
+  '''Calculer un écart d'acquisition et dire ce qu'il devient dans les comptes.''',
+]
+competences = ['FIN-103:lecture_bilan', 'FIN-103:consolidation']
+
+[[chapitre]]
+id = 'FIN-103.C3'
+titre = '''Lire un compte de résultat consolidé'''
+duree_min = 120
+objectifs = [
+  '''Calculer EBITDA, résultat opérationnel courant, résultat net part du groupe et bénéfice par action.''',
+  '''Isoler les éléments non récurrents et calculer un résultat courant comparable d'un exercice à l'autre.''',
+]
+competences = ['FIN-103:lecture_resultat']
+
+[[chapitre]]
+id = 'FIN-103.C4'
+titre = '''Le tableau des flux de trésorerie'''
+duree_min = 180
+objectifs = [
+  '''Reconstituer les flux opérationnels par la méthode indirecte à partir du résultat et de deux bilans.''',
+  '''Calculer un flux de trésorerie disponible et expliquer pourquoi il diffère du résultat net.''',
+]
+competences = ['FIN-103:flux_tresorerie']
+
+[[chapitre]]
+id = 'FIN-103.C5'
+titre = '''Les liens entre les trois états'''
+duree_min = 120
+objectifs = [
+  '''Suivre une opération (investissement, emprunt, dividende) à travers les trois états.''',
+  '''Contrôler la cohérence d'un jeu d'états financiers et localiser une incohérence.''',
+]
+competences = ['FIN-103:liens_etats']

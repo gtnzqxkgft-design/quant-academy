@@ -1,0 +1,155 @@
+# Fiche FIN-301 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : prix à terme en composition continue (dividendes, devises, stockage), base, ratio de couverture,
+#             nombre de contrats, valeur d'un swap, borne d'arbitrage, gain d'une stratégie d'options, nœud d'arbre.
+#   P1 (niveau 3) : prix à terme d'une devise et d'un indice avec rendement de dividende ; arbitrage quand le prix
+#                   coté diffère.
+#   P2 (niveau 3) : couverture : ratio de variance minimale, nombre de contrats, couverture par le bêta d'un
+#                   portefeuille d'actions fictif.
+#   P3 (niveau 4) : arbre binomial à trois périodes : put américain, nœuds d'exercice anticipé ; une partie ouverte
+#                   (8 points au plus) : pourquoi le put américain peut être exercé avant l'échéance et pas le call
+#                   sans dividende.
+#   Calculatrice autorisée sur les problèmes.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-205:parite_call_put,
+#                         FIN-205:binomial_une_periode et FIN-205:forwards_futures.
+# Python : arbre binomial générique (européen et américain) vérifié contre la parité call-put ; base de PRJ-05.
+# Références (ce que couvre chaque source) :
+#   hull-options : prix à terme, couverture par futures, swaps, propriétés et bornes des options, stratégies, arbres
+#     binomiaux et options américaines (cité par auteur et titre seulement) ;
+#   cfa-programme : thème Derivatives (vue d'ensemble ; la page vérifiée décrit les thèmes, pas leur contenu).
+id = 'FIN-301'
+titre = '''Produits dérivés, options et futures'''
+departement = 'FIN'
+matiere = 'FIN.derives'
+niveau = 'intermediaire'
+semestre = 3
+mois_debut = 14
+mois_fin = 16
+heures = 50
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-205']
+prerequis_critiques = ['FIN-205:parite_call_put', 'FIN-205:binomial_une_periode', 'FIN-205:forwards_futures']
+objectifs = [
+  '''Calculer le prix à terme d'actifs avec revenu ou coût de portage (actions à dividende, devises, matières premières) en composition continue.''',
+  '''Couvrir une exposition par des futures : ratio de couverture de variance minimale, risque de base, couverture d'un portefeuille d'actions par le bêta.''',
+  '''Valoriser un swap de taux et un swap de devises comme des portefeuilles d'obligations ou de contrats à terme.''',
+  '''Établir les bornes d'arbitrage des options européennes et américaines et en déduire quand l'exercice anticipé peut être optimal.''',
+  '''Construire et analyser les stratégies d'options (écarts, straddle, strangle, papillon, tunnel) et dire ce qu'elles parient sur le prix et la volatilité.''',
+  '''Valoriser options européennes et américaines dans un arbre binomial à plusieurs périodes par récurrence arrière.''',
+]
+theorie = [
+  '''Coût de portage : composition continue, actifs à revenu connu ou à rendement continu, devises (parité des taux couverte de FIN-204), matières premières (coût de stockage, rendement d'opportunité), report et déport.''',
+  '''Couverture par futures : base, risque de base, ratio de couverture de variance minimale, couverture croisée, couverture d'un portefeuille par des contrats sur indice, ajustement du bêta.''',
+  '''Swaps : valorisation comme différence de deux obligations ou comme portefeuille de contrats à terme de taux, swaps de devises, usages par les trésoriers et les gérants.''',
+  '''Options : facteurs qui influencent le prix, bornes d'arbitrage, parité call-put avec dividendes, exercice anticipé des options américaines.''',
+  '''Stratégies : combinaisons d'options et de sous-jacent, profils de gain et pari implicite sur la direction et la volatilité.''',
+  '''Arbres binomiaux à $n$ périodes : récurrence arrière, options américaines, sous-jacent versant un dividende, convergence quand le pas diminue (annonce de QUANT-301).''',
+  '''Organisation et risques : marges initiales et de variation, risque de contrepartie des dérivés de gré à gré, swap de défaut (CDS) présenté comme une protection contre le défaut d'un émetteur.''',
+]
+demonstrations = [
+  '''Prix à terme $F_0 = S_0\,e^{(r-q)T}$ pour un actif de rendement continu $q$, par l'achat financé (cash and carry) et la stratégie inverse.''',
+  '''Ratio de couverture de variance minimale $h^* = \rho\,\frac{\sigma_S}{\sigma_F}$, par minimisation de la variance du portefeuille couvert (polynôme du second degré en $h$).''',
+  '''Un call américain sur une action sans dividende n'est jamais exercé avant l'échéance : comparaison avec la borne inférieure du call européen.''',
+  '''Valeur d'un swap pour le receveur du taux fixe : $V = B_{fixe} - B_{var}$, et l'obligation à taux variable vaut son nominal à chaque date de refixation.''',
+]
+references = ['hull-options', 'cfa-programme']
+
+[projet]
+titre = '''Derivatives Pricing Engine : valorisation des options et simulation des grecques'''
+id = 'PRJ-05'
+
+[master]
+recoupe = 'partiel'
+note = '''Le master peut contenir un cours de produits dérivés ; ce module va plus loin sur la couverture, les arbres à plusieurs périodes et les options américaines, programmés en Python pour PRJ-05.'''
+
+[[competence]]
+id = 'FIN-301:prix_terme_portage'
+titre = '''Calculer un prix à terme avec revenu ou coût de portage en composition continue'''
+critique = true
+
+[[competence]]
+id = 'FIN-301:couverture_futures'
+titre = '''Couvrir une exposition par des futures : ratio de variance minimale, risque de base, bêta'''
+critique = true
+
+[[competence]]
+id = 'FIN-301:swaps_valorisation'
+titre = '''Valoriser un swap de taux ou de devises'''
+critique = false
+
+[[competence]]
+id = 'FIN-301:bornes_arbitrage'
+titre = '''Établir les bornes d'arbitrage des options et leurs conséquences sur l'exercice anticipé'''
+critique = true
+
+[[competence]]
+id = 'FIN-301:strategies_options'
+titre = '''Construire une stratégie d'options et dire sur quoi elle parie'''
+critique = false
+
+[[competence]]
+id = 'FIN-301:arbre_binomial'
+titre = '''Valoriser options européennes et américaines dans un arbre binomial à plusieurs périodes'''
+critique = true
+
+[[chapitre]]
+id = 'FIN-301.C1'
+titre = '''Prix à terme et coût de portage'''
+duree_min = 180
+objectifs = [
+  '''Calculer le prix à terme d'une action à dividende, d'une devise et d'une matière première stockable.''',
+  '''Construire l'arbitrage quand un prix à terme coté s'écarte du prix théorique.''',
+]
+competences = ['FIN-301:prix_terme_portage']
+
+[[chapitre]]
+id = 'FIN-301.C2'
+titre = '''Couverture par futures'''
+duree_min = 180
+objectifs = [
+  '''Calculer le ratio de couverture de variance minimale et le nombre de contrats.''',
+  '''Modifier le bêta d'un portefeuille d'actions avec des contrats sur indice et mesurer le risque de base.''',
+]
+competences = ['FIN-301:couverture_futures']
+
+[[chapitre]]
+id = 'FIN-301.C3'
+titre = '''Swaps : valorisation et usages'''
+duree_min = 150
+objectifs = [
+  '''Valoriser un swap de taux en cours de vie par la méthode des obligations et par celle des contrats à terme.''',
+  '''Décrire et valoriser un swap de devises simple.''',
+]
+competences = ['FIN-301:swaps_valorisation']
+
+[[chapitre]]
+id = 'FIN-301.C4'
+titre = '''Bornes d'arbitrage et exercice anticipé'''
+duree_min = 150
+objectifs = [
+  '''Démontrer les bornes des prix des calls et des puts européens et américains.''',
+  '''Dire quand l'exercice anticipé d'une option américaine peut être optimal et pourquoi.''',
+]
+competences = ['FIN-301:bornes_arbitrage']
+
+[[chapitre]]
+id = 'FIN-301.C5'
+titre = '''Stratégies d'options'''
+duree_min = 150
+objectifs = [
+  '''Construire écarts, straddle, strangle, papillon et tunnel et tracer leurs profils.''',
+  '''Dire sur quel mouvement de prix ou de volatilité chaque stratégie gagne ou perd.''',
+]
+competences = ['FIN-301:strategies_options']
+
+[[chapitre]]
+id = 'FIN-301.C6'
+titre = '''Arbres binomiaux à plusieurs périodes et options américaines'''
+duree_min = 270
+objectifs = [
+  '''Valoriser une option européenne dans un arbre à plusieurs périodes par récurrence arrière.''',
+  '''Valoriser une option américaine en comparant à chaque nœud valeur de continuation et valeur d'exercice.''',
+]
+competences = ['FIN-301:arbre_binomial']

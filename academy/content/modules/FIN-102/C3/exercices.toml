@@ -1,0 +1,517 @@
+# FIN-102 C3 : exercices « Résultat et trésorerie ». Entreprises fictives, montants plausibles, valeurs recalculées avec Python.
+
+[[question]]
+id = 'FIN-102.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-102:engagement']
+enonce = '''Un cabinet de conseil (exemple fictif) numérote six opérations de la journée. On laisse la TVA et l'impôt de côté.
+
+1. il rend une étude à un client, qui paiera dans un mois ;
+2. il reçoit le paiement d'une étude rendue en mars ;
+3. il verse les salaires du mois ;
+4. il rembourse une partie d'un emprunt, hors intérêts ;
+5. il compte l'usure de ses ordinateurs ;
+6. il commande un bureau, livré et payé le mois prochain.'''
+indices = [
+  '''Le résultat compte ce qui est livré ou consommé. Le compte en banque compte ce qui entre ou sort.''',
+  '''Une seule opération touche les deux à la fois, et une autre ne touche rien.''',
+]
+solution = '''Résultat : l'étude rendue, les salaires et l'usure, soit 1, 3 et 5. Compte en banque : le paiement reçu, les salaires et le remboursement, soit 2, 3 et 4. Les salaires sont dans les deux ; la commande du bureau n'est encore nulle part.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+forme = 'numeros'
+enonce = '''Lesquelles touchent le **résultat** ?'''
+reponse = '{1 ; 3 ; 5}'
+verif = { equation = '(x-1)*(x-3)*(x-5)=0' }
+solution = '''1, 3 et 5 : étude rendue, salaires, usure.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3}'
+erreur = 'notion:dotation_oubliee'
+retour = '''Les ordinateurs perdent de la valeur. Est-ce une charge, même sans facture ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 4 ; 5}'
+erreur = 'notion:remboursement_pris_pour_une_charge'
+retour = '''Rendre de l'argent emprunté, est-ce s'appauvrir ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 2 ; 3 ; 5}'
+erreur = 'notion:vente_comptee_deux_fois'
+retour = '''L'étude de mars a déjà compté en mars. Faut-il la compter encore ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'ensemble'
+forme = 'numeros'
+enonce = '''Lesquelles touchent le **compte en banque** ?'''
+reponse = '{2 ; 3 ; 4}'
+verif = { equation = '(x-2)*(x-3)*(x-4)=0' }
+solution = '''2, 3 et 4 : paiement reçu, salaires, remboursement.'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 3}'
+erreur = 'notion:decaissement_oublie'
+retour = '''L'argent rendu à la banque est-il sorti ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 2 ; 3 ; 4}'
+erreur = 'notion:produit_et_encaissement_confondus'
+retour = '''L'étude vient d'être rendue. Le client a-t-il payé ?'''
+
+[[question.partie.piege]]
+reponse = '{2 ; 3 ; 4 ; 5}'
+erreur = 'notion:dotation_payee'
+retour = '''À qui l'usure des ordinateurs est-elle versée ?'''
+
+[[question]]
+id = 'FIN-102.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-102:engagement']
+enonce = '''Au bilan d'un négociant en céréales (exemple fictif, en k€) : stock $<<a>>$ ; créances clients $<<b>>$ ; dettes fournisseurs $<<c>>$ ; dettes fiscales et sociales $<<d>>$. Quel est son BFR, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<a>>+<<b>>-<<c>>-<<d>>' }
+indices = [
+  '''Où l'argent est-il coincé ? Qui accepte d'attendre ?''',
+  '''Les deux dettes se retranchent.''',
+]
+solution = '''$<<a>> + <<b>> - <<c>> - <<d>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:fournisseurs_ajoutes'
+retour = '''Les fournisseurs attendent. Prennent-ils de l'argent au négociant, ou lui en laissent-ils ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:dettes_fiscales_oubliees'
+retour = '''Qui d'autre que les fournisseurs attend d'être payé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:stock_oublie'
+retour = '''Le grain dort dans les silos. Où est l'argent qui l'a payé ?'''
+
+[[question.jeu]]
+valeurs = { a = '320', b = '410', c = '290', d = '60', r = '380', w1 = '960', w2 = '440', w3 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '780', b = '265', c = '430', d = '85', r = '530', w1 = '1390', w2 = '615', w3 = '-250' }
+
+[[question.jeu]]
+valeurs = { a = '145', b = '190', c = '128', d = '31', r = '176', w1 = '432', w2 = '207', w3 = '31' }
+
+[[question]]
+id = 'FIN-102.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-102:engagement']
+enonce = '''Le 1er septembre, une salle d'escalade (exemple fictif) encaisse $48\,000$ € d'abonnements annuels. Ses comptes s'arrêtent le 31 décembre. On laisse la TVA de côté.'''
+indices = [
+  '''Combien de mois de séances a-t-elle déjà donnés au 31 décembre ?''',
+  '''Ce qui est encaissé et pas encore donné est une dette envers les abonnés.''',
+]
+solution = '''Quatre mois sur douze ont été donnés : $\dfrac{4}{12} \times 48\,000 = 16\,000$ € de produit. Les $32\,000$ € restants sont une dette : la salle doit encore huit mois de séances. Le compte, lui, a reçu tout l'argent d'un coup.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel produit compte-t-elle pour cette année, en euros ?'''
+reponse = '16000'
+unite = '€'
+verif = { calcul = '48000*4/12' }
+solution = '''$\dfrac{4}{12} \times 48\,000 = 16\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '48000'
+erreur = 'notion:produit_et_encaissement_confondus'
+retour = '''C'est l'argent reçu. Toutes les séances ont-elles déjà eu lieu ?'''
+
+[[question.partie.piege]]
+reponse = '12000'
+erreur = 'calcul:nombre_de_mois'
+retour = '''Compte les mois, du 1er septembre au 31 décembre.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle dette envers ses abonnés a-t-elle au 31 décembre, en euros ?'''
+reponse = '32000'
+unite = '€'
+verif = { calcul = '48000*8/12' }
+solution = '''$48\,000 - 16\,000 = 32\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:dette_oubliee'
+retour = '''Les abonnés ont payé une année. Combien de mois leur doit-elle encore ?'''
+
+[[question.partie.piege]]
+reponse = '36000'
+erreur = 'calcul:nombre_de_mois'
+retour = '''Recompte les mois qui restent après le 31 décembre.'''
+
+[[question]]
+id = 'FIN-102.C3.E04'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-102:engagement']
+enonce = '''Un atelier de maintenance (exemple fictif, en k€) : résultat net $<<a>>$ ; dotations $<<b>>$ ; hausse du BFR $<<c>>$ ; investissement $<<d>>$ ; emprunt nouveau $<<e>>$. Ni remboursement, ni dividende. De combien sa trésorerie varie-t-elle, en k€ ? Écris un nombre négatif si elle baisse.'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<a>>+<<b>>-<<c>>-<<d>>+<<e>>' }
+indices = [
+  '''Combien d'argent l'année a-t-elle produit, avant tout le reste ?''',
+  '''Une hausse du BFR prend de l'argent, comme un achat de matériel.''',
+]
+solution = '''$<<a>> + <<b>> - <<c>> - <<d>> + <<e>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:bfr_ajoute'
+retour = '''Une hausse du BFR prend-elle de l'argent, ou en rend-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:dotation_retranchee'
+retour = '''La dotation est déjà retirée du résultat. Faut-il la retirer encore ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:emprunt_oublie'
+retour = '''Une ligne apporte de l'argent sans être une vente. Laquelle ?'''
+
+[[question.piege]]
+reponse = '<<w4>>'
+erreur = 'notion:dotation_oubliee'
+retour = '''L'usure n'a été versée à personne. L'as-tu remise ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '25', c = '40', d = '60', e = '30', r = '45', w1 = '125', w2 = '-5', w3 = '15', w4 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '34', b = '18', c = '47', d = '55', e = '20', r = '-30', w1 = '64', w2 = '-66', w3 = '-50', w4 = '-48' }
+
+[[question.jeu]]
+valeurs = { a = '210', b = '85', c = '66', d = '240', e = '100', r = '89', w1 = '221', w2 = '-81', w3 = '-11', w4 = '4' }
+
+[[question]]
+id = 'FIN-102.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-102:engagement']
+enonce = '''Une société (exemple fictif) facture $<<a>>$ k€ par an, toutes taxes comprises. Ses clients paient en moyenne à $<<i>>$ jours ; elle obtient qu'ils paient à $<<f>>$ jours. Combien d'argent cela rend-il, en k€ ? On compte $360$ jours par an.'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<a>>*(<<i>>-<<f>>)/360' }
+indices = [
+  '''Combien facture-t-elle par jour ?''',
+  '''Combien de jours gagne-t-elle ?''',
+]
+solution = '''Un jour de factures : $\dfrac{<<a>>}{360} = <<q>>$ k€. Jours gagnés : $<<i>> - <<f>> = <<n>>$. Argent rendu : $<<n>> \times <<q>> = <<r>>$ k€, une seule fois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:stock_et_variation'
+retour = '''C'est tout ce que les clients doivent encore après l'effort. Combien a été rendu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:stock_et_variation'
+retour = '''C'est ce qu'ils devaient avant l'effort. De combien cette somme a-t-elle baissé ?'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'unite:jours_au_lieu_d_euros'
+retour = '''C'est le nombre de jours gagnés. Combien vaut un jour ?'''
+
+[[question.jeu]]
+valeurs = { a = '3600', i = '60', f = '45', q = '10', n = '15', r = '150', w1 = '450', w2 = '600' }
+
+[[question.jeu]]
+valeurs = { a = '5400', i = '52', f = '40', q = '15', n = '12', r = '180', w1 = '600', w2 = '780' }
+
+[[question.jeu]]
+valeurs = { a = '1800', i = '75', f = '55', q = '5', n = '20', r = '100', w1 = '275', w2 = '375' }
+
+[[question]]
+id = 'FIN-102.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-102:bilan']
+enonce = '''Tu reçois le bilan d'un distributeur de matériel médical (exemple fictif, en k€), mais la ligne « banque » et la ligne « découvert » sont illisibles. On lit : immobilisations $620$ ; stock $210$ ; créances clients $330$ ; capitaux propres $480$ ; emprunts $290$ ; dettes fournisseurs $260$ ; dettes fiscales et sociales $95$.'''
+indices = [
+  '''Deux regroupements suffisent : l'argent long, et le besoin de l'activité.''',
+  '''Trésorerie nette = fonds de roulement − BFR.''',
+]
+solution = '''Fonds de roulement : $480 + 290 - 620 = 150$ k€. BFR : $210 + 330 - 260 - 95 = 185$ k€. Trésorerie nette : $150 - 185 = -35$ k€. L'entreprise est à découvert, et tu l'as su sans voir son compte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le fonds de roulement, en k€ ?'''
+reponse = '150'
+unite = 'k€'
+verif = { calcul = '480+290-620' }
+solution = '''$480 + 290 - 620 = 150$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-140'
+erreur = 'notion:emprunts_oublies'
+retour = '''Un emprunt sur plusieurs années est-il de l'argent patient ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le BFR, en k€ ?'''
+reponse = '185'
+unite = 'k€'
+verif = { calcul = '210+330-260-95' }
+solution = '''$210 + 330 - 260 - 95 = 185$ k€.'''
+
+[[question.partie.piege]]
+reponse = '280'
+erreur = 'notion:dettes_fiscales_oubliees'
+retour = '''Qui d'autre que les fournisseurs attend d'être payé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la trésorerie nette, en k€ ? Écris un nombre négatif si besoin.'''
+reponse = '-35'
+unite = 'k€'
+verif = { calcul = '480+290-620-(210+330-260-95)' }
+solution = '''$150 - 185 = -35$ k€.'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'signe:signe_oublie'
+retour = '''L'argent long couvre-t-il le besoin de l'activité ?'''
+
+[[question.partie.piege]]
+reponse = '335'
+erreur = 'signe:bfr_ajoute'
+retour = '''Le BFR est un besoin. Faut-il l'ajouter ?'''
+
+[[question]]
+id = 'FIN-102.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-102:bilan']
+enonce = '''Deux sociétés demandent un prêt (exemple fictif, en k€). Chacune a $900$ de dette nette et $450$ d'EBE. La première : résultat net $120$, dotations $180$. La seconde : résultat net $35$, dotations $115$.'''
+indices = [
+  '''Que faut-il payer avec l'EBE avant de pouvoir rembourser ?''',
+  '''Argent produit par an = résultat net + dotations.''',
+]
+solution = '''La première produit $120 + 180 = 300$ k€ par an : trois ans. La seconde, $35 + 115 = 150$ k€ : six ans. Rapportée à l'EBE, leur dette est la même, deux fois. La différence est partie en intérêts et en impôt : regarde toujours les deux rapports.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''En combien d'années la première rembourserait-elle tout, si tout l'argent produit y passait ?'''
+reponse = '3'
+unite = 'ans'
+verif = { calcul = '900/(120+180)' }
+solution = '''$\dfrac{900}{300} = 3$ ans.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:ebe_pris_pour_l_argent_disponible'
+retour = '''Tu as divisé par l'EBE. Les intérêts et l'impôt sont-ils déjà payés à cet étage ?'''
+
+[[question.partie.piege]]
+reponse = '7.5'
+erreur = 'notion:dotation_oubliee'
+retour = '''Tu as divisé par le résultat seul. Quelle charge n'est sortie d'aucun compte ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la seconde, en années ?'''
+reponse = '6'
+unite = 'ans'
+verif = { calcul = '900/(35+115)' }
+solution = '''$\dfrac{900}{150} = 6$ ans.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:ebe_pris_pour_l_argent_disponible'
+retour = '''Tu as divisé par l'EBE. Que reste-t-il une fois les intérêts et l'impôt payés ?'''
+
+[[question.partie.piege]]
+reponse = '25.7'
+erreur = 'notion:dotation_oubliee'
+tolerance = '0.1'
+retour = '''Tu as divisé par le résultat seul. Quelle charge n'est sortie d'aucun compte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un collègue dit : « Même dette, même EBE, même risque. » Que réponds-tu ?'''
+solution = '''L'EBE s'arrête trop haut : il ignore les intérêts et l'impôt.'''
+
+[[question.partie.choix]]
+texte = '''Non : la seconde mettrait deux fois plus de temps à rembourser.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : le rapport entre la dette et l'EBE dit tout.'''
+erreur = 'notion:ebe_pris_pour_l_argent_disponible'
+retour = '''Qui est payé avant le banquier, avec cet EBE ?'''
+
+[[question.partie.choix]]
+texte = '''Non : la première est plus risquée, elle a plus de dotations.'''
+erreur = 'signe:dotation_retranchee'
+retour = '''Une dotation est-elle de l'argent qui sort ?'''
+
+[[question]]
+id = 'FIN-102.C3.E08'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-102:engagement']
+enonce = '''Une entreprise (exemple fictif, en k€) prévoit de passer de $4\,320$ à $5\,400$ de ventes. Son BFR vaut $45$ jours de ventes et ne changera pas. L'année produira $100$ d'argent : résultat net plus dotations. Rien d'autre n'est prévu. On compte $360$ jours par an.'''
+indices = [
+  '''Le BFR suit les ventes. Quelle fraction de l'année font $45$ jours ?''',
+  '''Compare l'argent que la croissance demande à l'argent que l'année produit.''',
+  '''Ventes supplémentaires : $1\,080$, dont un huitième restera coincé.''',
+]
+solution = '''Hausse du BFR : $\dfrac{45}{360} \times 1\,080 = 135$ k€. L'année en produit $100$ : il manque $35$ k€. **À voix haute** : « Le plan est bénéficiaire, et pourtant il manque trente-cinq mille euros, parce que mille quatre-vingts de ventes en plus en immobilisent cent trente-cinq. Soit on trouve ce financement avant de signer, soit on gagne un peu plus de deux jours sur les délais. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien le BFR va-t-il monter, en k€ ?'''
+reponse = '135'
+unite = 'k€'
+verif = { calcul = '(5400-4320)*45/360' }
+solution = '''$1\,080 \times \dfrac{45}{360} = 135$ k€.'''
+
+[[question.partie.piege]]
+reponse = '675'
+erreur = 'enonce:stock_et_variation'
+retour = '''C'est tout le BFR de l'an prochain. Une partie n'est-elle pas déjà financée ?'''
+
+[[question.partie.piege]]
+reponse = '1080'
+erreur = 'notion:ventes_prises_pour_le_bfr'
+retour = '''C'est la hausse des ventes. Quelle part reste coincée ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien la trésorerie variera-t-elle, en k€ ? Écris un nombre négatif si elle baisse.'''
+reponse = '-35'
+unite = 'k€'
+verif = { calcul = '100-(5400-4320)*45/360' }
+solution = '''$100 - 135 = -35$ k€.'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'signe:signe_oublie'
+retour = '''L'année produit-elle plus, ou moins, que ce que la croissance demande ?'''
+
+[[question.partie.piege]]
+reponse = '235'
+erreur = 'signe:bfr_ajoute'
+retour = '''La hausse du BFR rend-elle de l'argent, ou en prend-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À combien de jours faudrait-il ramener le BFR pour que la trésorerie ne baisse pas ? Arrondis au dixième.'''
+reponse = '42.7'
+unite = 'jours'
+tolerance = '0.05'
+verif = { calcul = '(4320*45/360+100)/5400*360' }
+solution = '''Le BFR d'aujourd'hui vaut $540$ k€. Il peut monter de $100$ au plus : $640$ k€, soit $\dfrac{640}{5\,400} \times 360 \approx 42{,}7$ jours.'''
+
+[[question.partie.piege]]
+reponse = '53.3'
+erreur = 'methode:anciennes_ventes'
+retour = '''Tu as divisé par les anciennes ventes. Sur quelles ventes ce BFR portera-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '6.7'
+erreur = 'methode:base_de_bfr_oubliee'
+retour = '''Tu n'as compté que les $100$ k€. Quel BFR l'entreprise a-t-elle déjà ?'''
+
+[[question.partie.piege]]
+reponse = '2.3'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est le nombre de jours à gagner. À combien de jours arrive-t-on ?'''
+
+[[question]]
+id = 'FIN-102.C3.E09'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-102:engagement']
+enonce = '''Une société (exemple fictif) est à découvert de $110$ k€. Elle facture $5\,400$ k€ par an, toutes taxes comprises, et achète pour $3\,240$ k€ par an. Trois idées sont sur la table : **A**, faire payer les clients $8$ jours plus tôt ; **B**, réduire le stock de $5$ jours d'achats ; **C**, vendre $10$ % de plus aux mêmes délais. On compte $360$ jours par an.'''
+indices = [
+  '''Combien vaut un jour de factures ? Et un jour d'achats ?''',
+  '''Vendre plus aux mêmes délais : le BFR monte-t-il ou baisse-t-il ?''',
+  '''Un jour de factures : $\dfrac{5\,400}{360} = 15$ k€.''',
+]
+solution = '''**A** rend $8 \times 15 = 120$ k€ : assez pour effacer le découvert. **B** rend $5 \times 9 = 45$ k€. **C** demande de l'argent avant d'en rapporter. **À voix haute** : « Je commence par les clients : huit jours gagnés rendent cent vingt mille euros, de quoi sortir du découvert sans emprunter. Vendre davantage aux mêmes délais creuserait d'abord le trou. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien l'idée A rend-elle, en k€ ?'''
+reponse = '120'
+unite = 'k€'
+verif = { calcul = '5400/360*8' }
+solution = '''$\dfrac{5\,400}{360} \times 8 = 120$ k€.'''
+
+[[question.partie.piege]]
+reponse = '675'
+erreur = 'calcul:division_par_les_jours'
+retour = '''Tu as divisé les factures de l'année par $8$. Combien facture-t-on en **un** jour ?'''
+
+[[question.partie.piege]]
+reponse = '72'
+erreur = 'enonce:mauvaise_base'
+retour = '''Tu as utilisé les achats. Que paient les clients ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien l'idée B rend-elle, en k€ ?'''
+reponse = '45'
+unite = 'k€'
+verif = { calcul = '3240/360*5' }
+solution = '''$\dfrac{3\,240}{360} \times 5 = 45$ k€.'''
+
+[[question.partie.piege]]
+reponse = '75'
+erreur = 'enonce:mauvaise_base'
+retour = '''Tu as utilisé les factures des clients. À quel prix le stock est-il compté ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle idée suffit, à elle seule, pour sortir du découvert cette année ?'''
+solution = '''Seule A rend plus que le découvert.'''
+
+[[question.partie.choix]]
+texte = '''A seulement'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''A et B, chacune'''
+erreur = 'methode:comparaison_oubliee'
+retour = '''Compare chaque montant au découvert. Les deux le dépassent-ils ?'''
+
+[[question.partie.choix]]
+texte = '''C seulement'''
+erreur = 'notion:croissance_qui_finance'
+retour = '''Que font le stock et les créances quand les ventes montent aux mêmes délais ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune'''
+erreur = 'methode:comparaison_oubliee'
+retour = '''Compare chaque montant au découvert. L'un d'eux le dépasse-t-il ?'''

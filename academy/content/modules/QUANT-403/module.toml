@@ -1,0 +1,153 @@
+# Fiche QUANT-403 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : autocorrélation d'ordre 1, ratio de variance, décision d'un test de Ljung-Box (quantile fourni),
+#             classement de momentum, signal de tendance, demi-vie d'un AR(1), espérance conditionnelle, rotation.
+#   P1 (niveau 3) : autocorrélations fournies : ratio de variance à l'horizon 4, statistique de Ljung-Box et décision.
+#   P2 (niveau 3) : momentum transversal sur huit titres fictifs : classement sur la fenêtre de formation (dernier
+#                   mois exclu), portefeuille gagnants moins perdants, rendement du mois suivant, coût de rotation.
+#   P3 (niveau 4) : AR(1) estimé par régression sur des données fournies : demi-vie, seuils d'entrée et de sortie,
+#                   résultat net de coûts ; une partie ouverte (8 points au plus) : risque de retournement brutal du
+#                   momentum et parade.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur QUANT-402:validation_hors_echantillon,
+#                         QUANT-402:couts_execution et QUANT-402:biais_backtest.
+# Python : stratégies codées dans le moteur de PRJ-06, évaluées selon le protocole de QUANT-402 sur données figées.
+# Références (ce que couvre chaque source) :
+#   mit-18-s096 : analyse des séries temporelles (cours avancé, en anglais) ;
+#   bkm-investments : efficience des marchés et anomalies documentées, dont le momentum et le retournement (cité par
+#     auteurs et titre seulement).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'QUANT-403'
+titre = '''Momentum et mean reversion'''
+departement = 'QUANT'
+matiere = 'QUANT.strategies'
+niveau = 'avance'
+semestre = 4
+mois_debut = 64
+mois_fin = 64
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['QUANT-402', 'PROB-303']
+prerequis_critiques = ['QUANT-402:validation_hors_echantillon', 'QUANT-402:couts_execution', 'QUANT-402:biais_backtest']
+objectifs = [
+  '''Tester la prévisibilité des rendements par les autocorrélations, le test de Ljung-Box et le ratio de variance.''',
+  '''Construire une stratégie de momentum transversal (classement sur les rendements passés, portefeuille gagnants moins perdants) et l'évaluer selon le protocole de QUANT-402.''',
+  '''Construire une stratégie de suivi de tendance (momentum en séries temporelles) avec ciblage de volatilité.''',
+  '''Modéliser un retour à la moyenne par un AR(1), estimer sa demi-vie et en tirer une règle de négociation.''',
+  '''Identifier les risques propres au momentum : retournements brutaux, dépendance au régime de marché, rotation et coûts.''',
+  '''Rédiger l'évaluation complète d'une stratégie : hypothèse, données, résultats hors échantillon nets de coûts, limites.''',
+]
+theorie = [
+  '''Prévisibilité : marche aléatoire, autocorrélation, test de Ljung-Box (PROB-303), ratio de variance et son interprétation.''',
+  '''Momentum transversal : fenêtres de formation et de détention, exclusion du dernier mois, pondération, neutralité au marché ; les résultats publiés sont présentés comme des hypothèses à vérifier hors échantillon.''',
+  '''Momentum en séries temporelles : signe du rendement passé, croisement de moyennes mobiles, ciblage de volatilité, diversification entre classes d'actifs par les contrats à terme.''',
+  '''Retour à la moyenne : retournement de court terme, processus AR(1) et Ornstein-Uhlenbeck en temps discret, demi-vie, seuils d'entrée et de sortie.''',
+  '''Risques : retournements brutaux du momentum lors des rebonds de marché, encombrement, coûts liés à la rotation.''',
+  '''Évaluation : application stricte du protocole de QUANT-402 (biais, coûts, échantillon réservé), comparaison avec un indice de référence et un placebo.''',
+]
+demonstrations = [
+  '''Ratio de variance : $VR(q) = 1 + 2\sum_{k=1}^{q-1}\left(1 - \frac{k}{q}\right)\rho_k$, à partir de la variance d'une somme de rendements stationnaires ; $VR(q) = 1$ sous marche aléatoire.''',
+  '''Demi-vie d'un AR(1) de coefficient $\phi$ avec $0 < \phi < 1$ : $h = \frac{\ln 0{,}5}{\ln \phi}$.''',
+  '''Espérance conditionnelle d'un AR(1) à $k$ pas : $E[x_{t+k} \mid x_t] = \mu + \phi^k (x_t - \mu)$.''',
+]
+references = ['mit-18-s096', 'bkm-investments']
+
+[projet]
+titre = '''Quant Research Paper : recherche originale sur une hypothèse de marché, avec méthodologie reproductible'''
+id = 'PRJ-07'
+
+[master]
+recoupe = 'aucun'
+note = '''Le master peut citer l'anomalie de momentum ; il ne fait pas construire ni évaluer de stratégie avec un protocole hors échantillon.'''
+
+[[competence]]
+id = 'QUANT-403:tests_predictibilite'
+titre = '''Tester la prévisibilité des rendements : autocorrélations, Ljung-Box, ratio de variance'''
+critique = true
+
+[[competence]]
+id = 'QUANT-403:momentum_transversal'
+titre = '''Construire et évaluer une stratégie de momentum transversal'''
+critique = true
+
+[[competence]]
+id = 'QUANT-403:momentum_series_temporelles'
+titre = '''Construire et évaluer une stratégie de suivi de tendance avec ciblage de volatilité'''
+critique = true
+
+[[competence]]
+id = 'QUANT-403:retour_moyenne'
+titre = '''Modéliser un retour à la moyenne par un AR(1) et en tirer une règle de négociation'''
+critique = true
+
+[[competence]]
+id = 'QUANT-403:risques_momentum'
+titre = '''Identifier les risques propres aux stratégies de momentum'''
+critique = false
+
+[[competence]]
+id = 'QUANT-403:evaluation_strategie'
+titre = '''Rédiger l'évaluation complète d'une stratégie selon le protocole de QUANT-402'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-403.C1'
+titre = '''Prévisibilité des rendements : autocorrélation et ratio de variance'''
+duree_min = 150
+objectifs = [
+  '''Calculer des autocorrélations et un ratio de variance sur une série de rendements.''',
+  '''Conclure un test de Ljung-Box et dire ce qu'un rejet implique et n'implique pas pour une stratégie.''',
+]
+competences = ['QUANT-403:tests_predictibilite']
+
+[[chapitre]]
+id = 'QUANT-403.C2'
+titre = '''Momentum transversal'''
+duree_min = 120
+objectifs = [
+  '''Construire un portefeuille gagnants moins perdants avec fenêtres de formation et de détention.''',
+  '''Mesurer son rendement net de coûts hors échantillon et son exposition au marché.''',
+]
+competences = ['QUANT-403:momentum_transversal']
+
+[[chapitre]]
+id = 'QUANT-403.C3'
+titre = '''Momentum en séries temporelles et suivi de tendance'''
+duree_min = 120
+objectifs = [
+  '''Construire un signal de tendance et dimensionner chaque position par ciblage de volatilité.''',
+  '''Comparer la stratégie sur plusieurs classes d'actifs et sous-périodes.''',
+]
+competences = ['QUANT-403:momentum_series_temporelles']
+
+[[chapitre]]
+id = 'QUANT-403.C4'
+titre = '''Retour à la moyenne et demi-vie'''
+duree_min = 150
+objectifs = [
+  '''Estimer un AR(1) par régression et calculer sa demi-vie.''',
+  '''Définir des seuils d'entrée et de sortie et évaluer la règle hors échantillon.''',
+]
+competences = ['QUANT-403:retour_moyenne']
+
+[[chapitre]]
+id = 'QUANT-403.C5'
+titre = '''Risques des stratégies de momentum'''
+duree_min = 90
+objectifs = [
+  '''Repérer dans un historique les épisodes de retournement brutal et mesurer leurs pertes.''',
+  '''Proposer et tester une règle de réduction du risque sans regarder l'échantillon de test.''',
+]
+competences = ['QUANT-403:risques_momentum']
+
+[[chapitre]]
+id = 'QUANT-403.C6'
+titre = '''Évaluer une stratégie de bout en bout'''
+duree_min = 90
+objectifs = [
+  '''Appliquer le protocole complet de QUANT-402 à une stratégie de ce module.''',
+  '''Rédiger une évaluation de deux pages qui sépare résultats, hypothèses et limites.''',
+]
+competences = ['QUANT-403:evaluation_strategie']

@@ -1,0 +1,500 @@
+# PROB-101 C4 : exercices « Probabilité conditionnelle et indépendance ». Exemples fictifs, valeurs plausibles.
+# Toutes les valeurs sont recalculées avec Python en fractions exactes.
+
+[[question]]
+id = 'PROB-101.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une boutique (exemple fictif) relève ses ventes d'une journée :
+
+| | Payées par carte | Payées autrement |
+|---|---|---|
+| En ligne | $<<a>>$ | $<<b>>$ |
+| En magasin | $<<c>>$ | $<<d>>$ |
+
+On prend un ticket au hasard : la vente a eu lieu en ligne. Quelle est la probabilité qu'elle ait été payée par carte ? Donne la valeur exacte.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>/(<<a>>+<<b>>)' }
+indices = [
+  '''Quelle ligne du tableau l'information laisse-t-elle ?''',
+  '''Divise le nombre cherché par le total de cette ligne seulement.''',
+]
+solution = '''Il reste la ligne « en ligne » : $<<a>> + <<b>> = <<n>>$ ventes. $\dfrac{<<a>>}{<<n>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:conditionnement_inverse'
+tolerance = '0.005'
+retour = '''Tu as divisé par le total des ventes payées par carte. Quelle est l'information donnée : le mode de paiement, ou le lieu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:total_general'
+tolerance = '0.005'
+retour = '''Tu as divisé par toutes les ventes de la journée. Lesquelles restent possibles ?'''
+
+[[question.jeu]]
+valeurs = { a = '72', b = '8', c = '54', d = '66', n = '80', r = '0.9', w1 = '0.571', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { a = '57', b = '3', c = '63', d = '77', n = '60', r = '0.95', w1 = '0.475', w2 = '0.285' }
+
+[[question.jeu]]
+valeurs = { a = '105', b = '15', c = '70', d = '60', n = '120', r = '0.875', w1 = '0.6', w2 = '0.42' }
+
+[[question]]
+id = 'PROB-101.C4.E02'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une usine (exemple fictif) achète ses pièces à trois fournisseurs : $<<p1>>$ % au premier, $<<p2>>$ % au deuxième, le reste au troisième. Leurs livraisons arrivent en retard dans $<<a>>$ %, $<<b>>$ % et $<<c>>$ % des cas. Quelle part des livraisons arrive en retard, en % ? On suppose que toutes les livraisons ont la même taille.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<p1>>*<<a>> + <<p2>>*<<b>> + (100-<<p1>>-<<p2>>)*<<c>>)/100' }
+indices = [
+  '''Quelle est la part du troisième fournisseur ?''',
+  '''Trois chemins mènent à un retard : multiplie le long de chacun, puis additionne.''',
+]
+solution = '''Troisième fournisseur : $<<p3>>$ %. Retards : $<<x>> + <<y>> + <<z>>$, soit $<<r>>$ % des livraisons.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_simple'
+tolerance = '0.05'
+retour = '''C'est la moyenne des trois taux. Les trois fournisseurs livrent-ils autant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:poids_oublies'
+retour = '''Tu as additionné les trois taux. Par quoi faut-il multiplier chacun ?'''
+
+[[question.jeu]]
+valeurs = { p1 = '50', p2 = '30', p3 = '20', a = '2', b = '5', c = '10', x = '0.01', y = '0.015', z = '0.02', r = '4.5', w1 = '5.67', w2 = '17' }
+
+[[question.jeu]]
+valeurs = { p1 = '60', p2 = '30', p3 = '10', a = '5', b = '10', c = '4', x = '0.03', y = '0.03', z = '0.004', r = '6.4', w1 = '6.33', w2 = '19' }
+
+[[question.jeu]]
+valeurs = { p1 = '20', p2 = '50', p3 = '30', a = '15', b = '6', c = '10', x = '0.03', y = '0.03', z = '0.03', r = '9', w1 = '10.33', w2 = '31' }
+
+[[question]]
+id = 'PROB-101.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Pour deux événements $A$ et $B$, on connaît $P(A) = <<a>>$, $P(B) = <<b>>$ et $P(A \cup B) = <<u>>$.'''
+indices = [
+  '''$P(A \cup B) = P(A) + P(B) - P(A \cap B)$ : une seule inconnue.''',
+  '''Pour l'indépendance, compare $P(A \cap B)$ au produit $P(A) \times P(B)$.''',
+]
+solution = '''$P(A \cap B) = <<a>> + <<b>> - <<u>> = <<i>>$. Indépendants, ils auraient $<<a>> \times <<b>> = <<p>>$ : ils sont liés. $P(A \mid B) = \dfrac{<<i>>}{<<b>>} = <<c>>$, plus que $P(A) = <<a>>$ : $B$ rend $A$ plus probable.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Calcule $P(A \cap B)$.'''
+reponse = '<<i>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>> + <<b>> - <<u>>' }
+solution = '''$<<a>> + <<b>> - <<u>> = <<i>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<p>>'
+erreur = 'notion:independance_supposee'
+retour = '''Tu as multiplié $P(A)$ par $P(B)$. L'énoncé dit-il que $A$ et $B$ sont indépendants ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaudrait $P(A \cap B)$ si $A$ et $B$ étaient indépendants ? Donne la valeur exacte.'''
+reponse = '<<p>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>*<<b>>' }
+solution = '''$<<a>> \times <<b>> = <<p>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<i>>'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est la valeur réelle. Laquelle aurait-on si $A$ et $B$ étaient indépendants ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Calcule $P(A \mid B)$.'''
+reponse = '<<c>>'
+forme = 'probabilite'
+verif = { calcul = '(<<a>> + <<b>> - <<u>>)/<<b>>' }
+solution = '''$\dfrac{<<i>>}{<<b>>} = <<c>>$, à comparer à $P(A) = <<a>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<a>>'
+erreur = 'notion:independance_supposee'
+retour = '''Ce serait vrai si $B$ ne changeait rien à $A$. Que dit la comparaison des deux premières réponses ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '0.4', u = '0.6', i = '0.3', p = '0.2', c = '0.75' }
+
+[[question.jeu]]
+valeurs = { a = '0.3', b = '0.25', u = '0.4', i = '0.15', p = '0.075', c = '0.6' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.5', u = '0.7', i = '0.4', p = '0.3', c = '0.8' }
+
+[[question]]
+id = 'PROB-101.C4.E04'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Un site tient sur deux serveurs (exemple fictif). Le premier fonctionne $80$ % du temps, le second $75$ % du temps. On suppose leurs pannes indépendantes.'''
+indices = [
+  '''Pour « l'un au moins fonctionne », passe par le contraire : les deux sont en panne.''',
+  '''Pour la dernière question, l'information « l'un au moins fonctionne » devient le dénominateur.''',
+]
+solution = '''Les deux : $0{,}8 \times 0{,}75 = 0{,}6$. L'un au moins : $1 - 0{,}2 \times 0{,}25 = 0{,}95$. Les deux sachant l'un au moins : $\dfrac{0{,}6}{0{,}95} \approx 0{,}63$. Tout repose sur l'indépendance : si les deux serveurs partagent la même alimentation électrique, une seule coupure les arrête ensemble et le $0{,}95$ ne vaut plus rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le site a besoin des deux serveurs. Quelle est la probabilité qu'il fonctionne ? Donne la valeur exacte.'''
+reponse = '0.6'
+forme = 'probabilite'
+verif = { calcul = '0.8*0.75' }
+solution = '''$0{,}8 \times 0{,}75 = 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '0.75'
+erreur = 'notion:maillon_le_plus_faible'
+retour = '''Le site ne fait pas mieux que le serveur le plus faible, mais fait-il aussi bien ? Que se passe-t-il quand le premier tombe seul ?'''
+
+[[question.partie.piege]]
+reponse = '0.775'
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne des deux. Que faut-il pour que le site fonctionne : l'un, ou les deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un seul serveur suffit. Quelle est la probabilité que le site fonctionne ? Donne la valeur exacte.'''
+reponse = '0.95'
+forme = 'probabilite'
+verif = { calcul = '1 - 0.2*0.25' }
+solution = '''Panne totale : $0{,}2 \times 0{,}25 = 0{,}05$. Donc $1 - 0{,}05 = 0{,}95$.'''
+
+[[question.partie.piege]]
+reponse = '0.05'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité que les deux tombent. La question porte sur le cas contraire.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est le premier serveur seul. Que se passe-t-il quand il tombe et que l'autre tient ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Un seul serveur suffit et le site fonctionne. Quelle est la probabilité que les deux serveurs fonctionnent ? Arrondis au centième.'''
+reponse = '0.63'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '0.8*0.75/(1 - 0.2*0.25)' }
+solution = '''$\dfrac{0{,}6}{0{,}95} \approx 0{,}63$.'''
+
+[[question.partie.piege]]
+reponse = '0.57'
+erreur = 'methode:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié par $0{,}95$. L'information réduit les cas possibles : cela fait-il monter ou baisser la probabilité ?'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la probabilité que les deux fonctionnent, sans tenir compte de l'information. Quel est le nouveau total ?'''
+
+[[question]]
+id = 'PROB-101.C4.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Dans une boîte de réception (exemple fictif), $<<s>>$ % des courriers sont indésirables. Le mot « gratuit » apparaît dans $<<m>>$ % des indésirables et dans $<<n>>$ % des autres.'''
+indices = [
+  '''Sur $1\,000$ courriers, combien contiennent le mot, dans chaque groupe ?''',
+  '''Quand le mot est absent, refais le même compte avec les courriers qui ne le contiennent pas.''',
+]
+solution = '''Sur $1\,000$ courriers : $<<S>>$ indésirables, dont $<<x>>$ avec le mot ; $<<N>>$ normaux, dont $<<y>>$ avec le mot. Avec le mot : $\dfrac{<<x>>}{<<t>>} \approx <<r>>$. Sans le mot : $\dfrac{<<x2>>}{<<x2>> + <<y2>>} \approx <<r2>>$. La présence du mot en dit long ; son absence, beaucoup moins.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Un courrier contient le mot. Quelle est la probabilité qu'il soit indésirable ? Arrondis au centième.'''
+reponse = '<<r>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '<<s>>*<<m>>/(<<s>>*<<m>> + (100-<<s>>)*<<n>>)' }
+solution = '''$\dfrac{<<x>>}{<<x>> + <<y>>} \approx <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<a1>>'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité du mot sachant que le courrier est indésirable. Que sait-on ici ?'''
+
+[[question.partie.piege]]
+reponse = '<<a2>>'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la part des courriers indésirables avec le mot, parmi tous. Lesquels restent possibles ?'''
+
+[[question.partie.piege]]
+reponse = '<<a3>>'
+erreur = 'methode:taille_des_groupes_oubliee'
+retour = '''Tu as comparé les deux fréquences du mot comme si les deux groupes étaient de la même taille. Le sont-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un autre courrier ne contient pas le mot. Quelle est la probabilité qu'il soit indésirable ? Arrondis au centième.'''
+reponse = '<<r2>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '<<s>>*(100-<<m>>)/(<<s>>*(100-<<m>>) + (100-<<s>>)*(100-<<n>>))' }
+solution = '''$\dfrac{<<x2>>}{<<x2>> + <<y2>>} \approx <<r2>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<b1>>'
+erreur = 'logique:contraire_mal_pris'
+retour = '''Tu as retranché la première réponse de $1$. Le contraire porte sur « indésirable », pas sur « contient le mot » : refais le compte sans le mot.'''
+
+[[question.partie.piege]]
+reponse = '<<b2>>'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité que le mot manque dans un courrier indésirable. Que cherche-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '<<b3>>'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la part des courriers indésirables sans le mot, parmi tous. Lesquels restent possibles ?'''
+
+[[question.jeu]]
+valeurs = { s = '40', m = '30', n = '2', S = '400', N = '600', x = '120', y = '12', t = '132', x2 = '280', y2 = '588', r = '0.91', r2 = '0.32', a1 = '0.3', a2 = '0.12', a3 = '0.938', b1 = '0.091', b2 = '0.7', b3 = '0.28' }
+
+[[question.jeu]]
+valeurs = { s = '30', m = '60', n = '5', S = '300', N = '700', x = '180', y = '35', t = '215', x2 = '120', y2 = '665', r = '0.84', r2 = '0.15', a1 = '0.6', a2 = '0.18', a3 = '0.923', b1 = '0.163', b2 = '0.4', b3 = '0.12' }
+
+[[question.jeu]]
+valeurs = { s = '20', m = '40', n = '3', S = '200', N = '800', x = '80', y = '24', t = '104', x2 = '120', y2 = '776', r = '0.77', r2 = '0.13', a1 = '0.4', a2 = '0.08', a3 = '0.93', b1 = '0.231', b2 = '0.6', b3 = '0.12' }
+
+[[question]]
+id = 'PROB-101.C4.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Dans une ville (exemple fictif), $85$ % des taxis sont verts et $15$ % sont bleus. Un témoin a vu un taxi, la nuit, et le dit bleu. On l'a testé : il reconnaît la bonne couleur $8$ fois sur $10$, quelle que soit la couleur.'''
+indices = [
+  '''Deux chemins mènent à « le témoin dit bleu » : lesquels ?''',
+  '''Avec deux témoins qui ne se sont pas parlé, chaque chemin est multiplié deux fois par la probabilité du témoignage.''',
+]
+solution = '''Un témoin : $\dfrac{0{,}15 \times 0{,}8}{0{,}15 \times 0{,}8 + 0{,}85 \times 0{,}2} = \dfrac{0{,}12}{0{,}29} \approx 0{,}41$. Deux témoins : $\dfrac{0{,}15 \times 0{,}64}{0{,}15 \times 0{,}64 + 0{,}85 \times 0{,}04} = \dfrac{0{,}096}{0{,}13} \approx 0{,}74$. Un témoin fiable à $80$ % ne suffit pas quand il annonce quelque chose de rare.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que le taxi soit vraiment bleu ? Arrondis au centième.'''
+reponse = '0.41'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '0.15*0.8/(0.15*0.8 + 0.85*0.2)' }
+solution = '''$\dfrac{0{,}12}{0{,}12 + 0{,}17} \approx 0{,}41$.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la fiabilité du témoin. Combien de taxis verts prend-il pour des bleus, sur $100$ taxis ?'''
+
+[[question.partie.piege]]
+reponse = '0.12'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la probabilité que le taxi soit bleu et que le témoin le dise. Quels sont tous les cas où il dit « bleu » ?'''
+
+[[question.partie.piege]]
+reponse = '0.71'
+erreur = 'methode:rapport_au_lieu_de_part'
+retour = '''Tu as divisé un chemin par l'autre. Quel est le total des cas où il dit « bleu » ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un second témoin, tout aussi fiable et qui n'a pas parlé au premier, dit bleu lui aussi. Quelle est maintenant la probabilité que le taxi soit bleu ? Arrondis au centième.'''
+reponse = '0.74'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '0.15*0.8^2/(0.15*0.8^2 + 0.85*0.2^2)' }
+solution = '''$\dfrac{0{,}096}{0{,}096 + 0{,}034} \approx 0{,}74$.'''
+
+[[question.partie.piege]]
+reponse = '0.41'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la réponse avec un seul témoin. Que change le second ?'''
+
+[[question.partie.piege]]
+reponse = '0.94'
+erreur = 'methode:taux_de_base_oublie'
+retour = '''Tu as oublié que les taxis bleus sont rares. Par quoi commencer l'arbre ?'''
+
+[[question.partie.piege]]
+reponse = '0.96'
+erreur = 'notion:au_moins_un_temoin_fiable'
+retour = '''C'est la probabilité que l'un au moins ait raison. Ici, les deux disent la même chose : ont-ils raison ensemble, ou tort ensemble ?'''
+
+[[question]]
+id = 'PROB-101.C4.E07'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Deux entreprises ont emprunté à la même banque (exemple fictif). Une année sur cinq est une année de crise : chacune fait alors défaut avec une probabilité de $40$ %. Les autres années, cette probabilité est de $5$ %. Une fois l'année connue, les deux défauts sont indépendants.'''
+indices = [
+  '''Premier niveau de l'arbre : crise ou pas crise.''',
+  '''Pour les deux défauts, multiplie deux fois la probabilité de défaut à l'intérieur de chaque type d'année.''',
+  '''La dernière question est un « sachant » : divise la deuxième réponse par la première.''',
+]
+solution = '''Un défaut : $0{,}2 \times 0{,}4 + 0{,}8 \times 0{,}05 = 0{,}12$. Deux défauts : $0{,}2 \times 0{,}4^2 + 0{,}8 \times 0{,}05^2 = 0{,}032 + 0{,}002 = 0{,}034$. Le second sachant le premier : $\dfrac{0{,}034}{0{,}12} \approx 28$ %. Le premier défaut ne cause pas le second : il révèle que l'année est probablement mauvaise. Une banque qui multiplierait $0{,}12 \times 0{,}12 = 0{,}0144$ sous-estimerait plus de deux fois le risque de tout perdre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que la première entreprise fasse défaut ?'''
+reponse = '0.12'
+forme = 'probabilite'
+verif = { calcul = '0.2*0.4 + 0.8*0.05' }
+solution = '''$0{,}2 \times 0{,}4 + 0{,}8 \times 0{,}05 = 0{,}08 + 0{,}04 = 0{,}12$.'''
+
+[[question.partie.piege]]
+reponse = '0.225'
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne de $40$ % et $5$ %. Les années de crise sont-elles aussi fréquentes que les autres ?'''
+
+[[question.partie.piege]]
+reponse = '0.08'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est le chemin des années de crise. Et les autres années ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que les deux fassent défaut la même année ? Donne la valeur exacte.'''
+reponse = '0.034'
+forme = 'probabilite'
+verif = { calcul = '0.2*0.4^2 + 0.8*0.05^2' }
+solution = '''$0{,}2 \times 0{,}16 + 0{,}8 \times 0{,}0025 = 0{,}034$.'''
+
+[[question.partie.piege]]
+reponse = '0.0144'
+erreur = 'notion:independance_supposee'
+retour = '''Tu as élevé $0{,}12$ au carré. Les défauts sont indépendants une fois l'année connue : le sont-ils quand on ne la connaît pas ?'''
+
+[[question.partie.piege]]
+reponse = '0.032'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est le chemin des années de crise. Les deux peuvent-elles faire défaut une année ordinaire ?'''
+
+[[question.partie.piege]]
+reponse = '0.24'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as additionné. « Les deux » demande-t-il une somme ou un produit, à l'intérieur de chaque type d'année ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La première vient de faire défaut. Quelle est la probabilité que la seconde fasse défaut la même année, au pour cent près ?'''
+reponse = '0.28'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '(0.2*0.4^2 + 0.8*0.05^2)/(0.2*0.4 + 0.8*0.05)' }
+solution = '''$\dfrac{0{,}034}{0{,}12} \approx 0{,}28$.'''
+
+[[question.partie.piege]]
+reponse = '0.12'
+erreur = 'notion:independance_supposee'
+retour = '''Ce serait vrai si le premier défaut n'apprenait rien. Que suggère-t-il sur l'année en cours ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'methode:certitude_supposee'
+retour = '''Ce serait vrai si l'on était sûr d'être en crise. Le premier défaut le prouve-t-il ?'''
+
+[[question]]
+id = 'PROB-101.C4.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une équipe teste des idées de stratégies sur des données passées (exemple fictif). Une idée sur dix a une vraie valeur. Le test valide $80$ % des vraies bonnes idées, et aussi $5$ % des idées sans valeur.'''
+indices = [
+  '''Sur $1\,000$ idées testées, combien sont validées dans chaque groupe ?''',
+  '''À la question b, seule la proportion de bonnes idées au départ change.''',
+  '''À la question c, appelle $f$ la part d'idées sans valeur validées, et écris que $90$ % des idées validées sont bonnes.''',
+]
+solution = '''Sur $1\,000$ idées : $100$ bonnes, dont $80$ validées ; $900$ sans valeur, dont $45$ validées. Une idée validée est bonne dans $\dfrac{80}{125} = 64$ % des cas. Avec une bonne idée sur cent, ce nombre tombe à $\dfrac{8}{8 + 49{,}5} \approx 14$ % : le test n'a pas changé, c'est la recette à idées qui a changé. Pour atteindre $90$ %, il faut $\dfrac{0{,}08}{0{,}08 + 0{,}9f} = 0{,}9$, soit $0{,}9f = \dfrac{0{,}08}{0{,}9} - 0{,}08 \approx 0{,}0089$ et $f \approx 1$ % : un test cinq fois plus sévère.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Une idée vient d'être validée. Quelle est la probabilité qu'elle ait une vraie valeur ?'''
+reponse = '0.64'
+forme = 'probabilite'
+verif = { calcul = '0.1*0.8/(0.1*0.8 + 0.9*0.05)' }
+solution = '''$\dfrac{80}{80 + 45} = 0{,}64$.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité d'être validée quand l'idée est bonne. Que sait-on ici ?'''
+
+[[question.partie.piege]]
+reponse = '0.95'
+erreur = 'logique:contraire_mal_pris'
+retour = '''Tu as pris le contraire de $5$ %. Ces $5$ % comptent parmi les idées sans valeur, pas parmi les idées validées.'''
+
+[[question.partie.piege]]
+reponse = '0.941'
+erreur = 'methode:taille_des_groupes_oubliee'
+tolerance = '0.005'
+retour = '''Tu as comparé $80$ % et $5$ % comme si les deux groupes étaient de la même taille. Combien d'idées y a-t-il dans chacun ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''L'équipe se met à tester tout ce qui lui passe par la tête : seule une idée sur cent a une vraie valeur. Que devient cette probabilité, au pour cent près ?'''
+reponse = '0.14'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '0.01*0.8/(0.01*0.8 + 0.99*0.05)' }
+solution = '''$\dfrac{0{,}01 \times 0{,}8}{0{,}01 \times 0{,}8 + 0{,}99 \times 0{,}05} = \dfrac{0{,}008}{0{,}0575} \approx 0{,}14$.'''
+
+[[question.partie.piege]]
+reponse = '0.64'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la réponse précédente. Combien d'idées sans valeur sont testées maintenant, sur $1\,000$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.064'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Tu as divisé la réponse précédente par $10$. Refais plutôt le compte sur $1\,000$ idées.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''On revient à une bonne idée sur dix. À quelle part d'idées sans valeur validées, en %, faudrait-il descendre pour qu'une idée validée soit bonne $9$ fois sur $10$ ? Arrondis à l'unité.'''
+reponse = '1'
+tolerance = '0.5'
+unite = '%'
+verif = { calcul = '(0.08/0.9 - 0.08)/0.9*100' }
+solution = '''$\dfrac{0{,}08}{0{,}08 + 0{,}9f} = 0{,}9$ donne $f \approx 0{,}0099$, soit environ $1$ %.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'logique:contraire_mal_pris'
+retour = '''Une idée validée sur dix serait sans valeur, mais parmi les idées validées. Combien cela fait-il parmi les $900$ idées sans valeur ?'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Diviser les fausses validations par deux ne suffit pas. Combien doit-il en rester pour $80$ bonnes idées validées ?'''

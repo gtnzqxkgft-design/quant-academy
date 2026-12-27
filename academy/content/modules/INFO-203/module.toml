@@ -1,0 +1,136 @@
+# Fiche INFO-203 (statut 'fiche' : seul ce fichier existe ; leçons, exercices, labs et examen sont écrits avant l'ouverture du module).
+# Garde-fou de la SPEC (E016) : la clôture des prérequis contient PROB-201.
+# Lecture critique à prévoir : une simulation courte et imparfaite, écrite pour le module (hypothèses, graine, nombre de
+#   tirages), pas un modèle à recopier.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : effet d'une graine, tirage par inversion de la fonction de répartition, estimateur Monte Carlo d'une
+#             probabilité, erreur standard, nombre de tirages pour diviser l'erreur par 10, intervalle de confiance,
+#             marche aléatoire, rendement log-normal, VaR empirique, vectorisation d'une boucle.
+#   P1 (niveau 3) : estimer une intégrale ou une probabilité par simulation et donner l'intervalle de confiance.
+#   P2 (niveau 3, lab d'examen) : simuler 10 000 trajectoires d'un prix log-normal (paramètres fictifs) et estimer la
+#                   probabilité de finir sous un seuil.
+#   P3 (niveau 4, lab d'examen) : portefeuille de deux actifs corrélés, distribution de la valeur à un an, VaR et
+#                   perte moyenne au-delà ; partie ouverte (8 points au plus) : ce que la simulation suppose.
+#   Au moins 30 points viennent d'items de trace, de prédiction ou de débogage répondus dans l'application (C170).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de PROB-201, PROB-101, INFO-106 listées.
+# Labs : au moins un lab par chapitre à partir de C2 ; NumPy et `np.random.default_rng(graine)` ; résultats reproductibles.
+# Références (ce que couvre chaque source) :
+#   mit-6-041 : loi des grands nombres et théorème central limite, fondement de l'erreur Monte Carlo (en anglais) ;
+#   hull-options : chapitre sur les procédures numériques, dont la simulation de Monte Carlo de trajectoires de prix
+#     (ouvrage non vérifié en ligne).
+id = 'INFO-203'
+titre = '''Simulation Monte Carlo'''
+departement = 'INFO'
+matiere = 'INFO.simulation'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 34
+mois_fin = 35
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-106', 'PROB-101', 'PROB-201']
+prerequis_critiques = ['PROB-201:lois_usuelles', 'PROB-201:theoremes_limites', 'PROB-201:covariance_correlation', 'PROB-101:variable_esperance', 'INFO-106:statistiques_descriptives']
+objectifs = [
+  '''Générer des nombres pseudo-aléatoires reproductibles et simuler les lois usuelles, y compris par inversion de la fonction de répartition.''',
+  '''Estimer une espérance ou une probabilité par simulation, avec son erreur standard et un intervalle de confiance.''',
+  '''Simuler des trajectoires de prix : marche aléatoire et prix log-normal en temps discret.''',
+  '''Simuler un portefeuille de deux actifs corrélés et estimer la distribution de sa valeur future, sa VaR et sa perte moyenne au-delà de la VaR.''',
+  '''Écrire une simulation vectorisée, mesurer son temps d'exécution et garantir sa reproductibilité.''',
+]
+theorie = [
+  '''Générateurs pseudo-aléatoires : graine, `np.random.default_rng`, lois uniforme et normale, méthode d'inversion $X = F^{-1}(U)$, tirages indépendants.''',
+  '''Estimateur Monte Carlo $\hat{\mu}_n = \frac{1}{n}\sum_{i=1}^n g(X_i)$ : sans biais, erreur standard $\hat{\sigma} / \sqrt{n}$, intervalle de confiance par le théorème central limite, vitesse en $1 / \sqrt{n}$.''',
+  '''Trajectoires : marche aléatoire, rendements logarithmiques normaux indépendants, prix $S_t = S_0 \exp\left(\sum_{k \leq t} r_k\right)$, choix du pas de temps.''',
+  '''Portefeuille : deux rendements normaux corrélés construits à partir de deux normales indépendantes, valeur finale, quantile empirique (VaR) et perte moyenne au-delà (expected shortfall).''',
+  '''Pratique : vectoriser plutôt que boucler, mesurer le temps, fixer et noter la graine, vérifier un résultat simulé contre une formule exacte quand elle existe.''',
+]
+demonstrations = [
+  '''Si $U$ suit la loi uniforme sur $[0, 1]$ et $F$ est continue et strictement croissante, alors $F^{-1}(U)$ a pour fonction de répartition $F$.''',
+  '''L'erreur standard de l'estimateur Monte Carlo est $\sigma / \sqrt{n}$ : il faut 100 fois plus de tirages pour une précision 10 fois meilleure.''',
+  '''Si $Z_1, Z_2$ sont normales centrées réduites indépendantes, $X = \rho Z_1 + \sqrt{1 - \rho^2}\, Z_2$ est normale centrée réduite de corrélation $\rho$ avec $Z_1$.''',
+]
+references = ['mit-6-041', 'hull-options']
+
+[projet]
+titre = '''Simuler la valeur à un an d'un portefeuille de deux actifs corrélés (paramètres fictifs) et estimer sa probabilité de perte et sa VaR'''
+
+[master]
+recoupe = 'aucun'
+note = '''La simulation de Monte Carlo est parfois montrée dans un cours de gestion des risques du master, rarement programmée. Garde le module complet.'''
+
+[[competence]]
+id = 'INFO-203:generation_aleatoire'
+titre = '''Générer des tirages reproductibles et simuler les lois usuelles'''
+critique = true
+
+[[competence]]
+id = 'INFO-203:estimation_monte_carlo'
+titre = '''Estimer une espérance ou une probabilité par simulation avec son erreur standard'''
+critique = true
+
+[[competence]]
+id = 'INFO-203:simulation_trajectoires'
+titre = '''Simuler des trajectoires de prix en temps discret'''
+critique = true
+
+[[competence]]
+id = 'INFO-203:simulation_portefeuille'
+titre = '''Simuler un portefeuille d'actifs corrélés et estimer VaR et perte moyenne au-delà'''
+critique = false
+
+[[competence]]
+id = 'INFO-203:vectorisation_simulation'
+titre = '''Écrire une simulation vectorisée, mesurée et reproductible'''
+critique = false
+
+[[chapitre]]
+id = 'INFO-203.C1'
+titre = '''Nombres pseudo-aléatoires et graines'''
+duree_min = 120
+objectifs = [
+  '''Produire des tirages reproductibles avec un générateur à graine fixée.''',
+  '''Simuler une loi par inversion de sa fonction de répartition.''',
+]
+competences = ['INFO-203:generation_aleatoire']
+
+[[chapitre]]
+id = 'INFO-203.C2'
+titre = '''Estimer une espérance par simulation'''
+duree_min = 150
+objectifs = [
+  '''Estimer une espérance ou une probabilité et calculer l'erreur standard.''',
+  '''Construire un intervalle de confiance et choisir le nombre de tirages pour une précision donnée.''',
+]
+competences = ['INFO-203:estimation_monte_carlo']
+
+[[chapitre]]
+id = 'INFO-203.C3'
+titre = '''Simuler des trajectoires de prix'''
+duree_min = 120
+objectifs = [
+  '''Simuler une marche aléatoire et un prix log-normal en temps discret.''',
+  '''Vérifier une moyenne simulée contre la formule exacte.''',
+]
+competences = ['INFO-203:simulation_trajectoires']
+
+[[chapitre]]
+id = 'INFO-203.C4'
+titre = '''Simuler un portefeuille et estimer un risque'''
+duree_min = 120
+objectifs = [
+  '''Simuler deux rendements corrélés et la valeur d'un portefeuille.''',
+  '''Estimer la VaR et la perte moyenne au-delà, et dire ce qu'elles ne mesurent pas.''',
+]
+competences = ['INFO-203:simulation_portefeuille']
+
+[[chapitre]]
+id = 'INFO-203.C5'
+titre = '''Simulation vectorisée et reproductible'''
+duree_min = 90
+objectifs = [
+  '''Remplacer une boucle de simulation par un calcul vectorisé et mesurer le gain.''',
+  '''Documenter graine, paramètres et hypothèses d'une simulation.''',
+]
+competences = ['INFO-203:vectorisation_simulation', 'INFO-203:generation_aleatoire']

@@ -1,0 +1,157 @@
+# Fiche QUANT-301 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Choix du catalogue (Annexe A) : le modèle est enseigné par l'arbre binomial et sa limite ; la démonstration en
+#   temps continu (lemme d'Itô, équation aux dérivées partielles) est en QUANT-408, après PROB-401.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : probabilité risque-neutre, portefeuille de réplication, paramètres u et d d'un arbre CRR, moyenne et
+#             variance du log-rendement, d1 et d2, prix d'un call ou d'un put par la formule, parité, volatilité
+#             historique annualisée.
+#   P1 (niveau 3) : arbre CRR à trois pas : paramètres, prix d'un call européen, comparaison avec Black-Scholes.
+#   P2 (niveau 3) : formule de Black-Scholes avec rendement de dividende continu : call, put, contrôle par la parité.
+#   P3 (niveau 4) : volatilité implicite par dichotomie à partir d'un prix fictif ; résultat d'un vendeur d'option
+#                   non couvert quand la volatilité réalisée diffère (simulation fournie) ; une partie ouverte
+#                   (8 points au plus) : l'hypothèse la plus fragile pour l'option étudiée.
+#   Calculatrice autorisée ; table ou fonction de répartition de la loi normale fournie.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-301:arbre_binomial, FIN-301:prix_terme_portage
+#                         et FIN-301:bornes_arbitrage.
+# Python : arbre CRR vectorisé, graphique de convergence vers Black-Scholes, inversion de la volatilité
+#   (fonction de répartition normale par math.erf ou scipy.stats.norm) ; base de PRJ-05.
+# Références (ce que couvre chaque source) :
+#   hull-options : arbres binomiaux, modèle de Black-Scholes-Merton, volatilité implicite et smile (cité par auteur et
+#     titre seulement) ;
+#   mit-18-s096 : formule de Black-Scholes et valorisation risque-neutre (cours avancé, en anglais).
+id = 'QUANT-301'
+titre = '''Modèle de Black-Scholes'''
+departement = 'QUANT'
+matiere = 'QUANT.pricing'
+niveau = 'avance'
+semestre = 3
+mois_debut = 53
+mois_fin = 55
+heures = 40
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-301', 'PROB-301', 'MATH-202']
+prerequis_critiques = ['FIN-301:arbre_binomial', 'FIN-301:prix_terme_portage', 'FIN-301:bornes_arbitrage']
+objectifs = [
+  '''Valoriser un dérivé par réplication et par espérance actualisée sous la probabilité risque-neutre, et expliquer pourquoi les deux méthodes donnent le même prix.''',
+  '''Paramétrer un arbre de Cox-Ross-Rubinstein à partir d'une volatilité, d'un taux et d'un pas de temps.''',
+  '''Montrer que, quand le pas tend vers zéro, le logarithme du prix final de l'arbre suit approximativement une loi normale, donc le prix une loi lognormale.''',
+  '''Appliquer la formule de Black-Scholes, avec ou sans rendement de dividende continu, et interpréter $N(d_1)$ et $N(d_2)$.''',
+  '''Estimer une volatilité historique et calculer une volatilité implicite par une méthode numérique ; lire un smile de volatilité.''',
+  '''Énoncer les hypothèses du modèle, dire lesquelles sont violées sur les marchés et avec quelles conséquences pour le prix et la couverture.''',
+]
+theorie = [
+  '''Réplication et absence d'arbitrage dans l'arbre binomial à une et plusieurs périodes ; probabilité risque-neutre ; prix égal à l'espérance actualisée du gain.''',
+  '''Modèle de Cox-Ross-Rubinstein : $u = e^{\sigma\sqrt{\Delta t}}$, $d = 1/u$, $q = \frac{e^{r\Delta t} - d}{u - d}$ ; moyenne et variance du log-rendement par pas.''',
+  '''Limite continue : somme de log-rendements indépendants, théorème central limite (PROB-201, PROB-301), loi lognormale du prix final sous la probabilité risque-neutre.''',
+  '''Formule de Black-Scholes pour un call et un put européens, version avec rendement de dividende continu, interprétation probabiliste des deux termes.''',
+  '''Volatilité historique (estimation à partir des log-rendements, annualisation) et volatilité implicite (inversion de la formule) ; smile et pente de la volatilité implicite selon le prix d'exercice.''',
+  '''Hypothèses : volatilité et taux constants, trajectoires continues, négociation continue sans coût ni contrainte ; sauts, volatilité variable et coûts de transaction comme principales violations.''',
+]
+demonstrations = [
+  '''Dans l'arbre à une période, le portefeuille de réplication donne $V_0 = e^{-r\Delta t}\left(q\,V_u + (1-q)\,V_d\right)$ avec $q = \frac{e^{r\Delta t} - d}{u - d}$.''',
+  '''Avec $u = e^{\sigma\sqrt{\Delta t}}$ et $d = 1/u$, la variance du log-rendement sur un pas vaut $\sigma^2 \Delta t$ au premier ordre en $\Delta t$.''',
+  '''Convergence du prix binomial vers le prix de Black-Scholes par le théorème central limite appliqué à la somme des log-rendements (preuve guidée, théorème admis).''',
+  '''Calcul de $E\left[(S_T - K)^+\right]$ pour $S_T$ lognormal, qui donne $C = S_0 N(d_1) - K e^{-rT} N(d_2)$.''',
+  '''Les prix de Black-Scholes d'un call et d'un put de mêmes caractéristiques vérifient la parité call-put.''',
+]
+references = ['hull-options', 'mit-18-s096']
+
+[projet]
+titre = '''Derivatives Pricing Engine : valorisation des options et simulation des grecques'''
+id = 'PRJ-05'
+
+[master]
+recoupe = 'partiel'
+note = '''Un cours de produits dérivés du master peut donner la formule ; ce module la démontre par l'arbre binomial et sa limite, et la programme. La démonstration en temps continu vient en QUANT-408.'''
+
+[[competence]]
+id = 'QUANT-301:valorisation_risque_neutre'
+titre = '''Valoriser par réplication et par espérance actualisée sous la probabilité risque-neutre'''
+critique = true
+
+[[competence]]
+id = 'QUANT-301:modele_crr'
+titre = '''Paramétrer et utiliser un arbre de Cox-Ross-Rubinstein'''
+critique = true
+
+[[competence]]
+id = 'QUANT-301:limite_lognormale'
+titre = '''Relier la limite de l'arbre binomial à la loi lognormale du prix'''
+critique = false
+
+[[competence]]
+id = 'QUANT-301:formule_black_scholes'
+titre = '''Appliquer et interpréter la formule de Black-Scholes, avec ou sans dividende'''
+critique = true
+
+[[competence]]
+id = 'QUANT-301:volatilite_implicite'
+titre = '''Estimer une volatilité historique et calculer une volatilité implicite'''
+critique = true
+
+[[competence]]
+id = 'QUANT-301:hypotheses_limites'
+titre = '''Énoncer les hypothèses du modèle et les conséquences de leurs violations'''
+critique = false
+
+[[chapitre]]
+id = 'QUANT-301.C1'
+titre = '''Réplication et valorisation risque-neutre'''
+duree_min = 180
+objectifs = [
+  '''Construire le portefeuille de réplication d'un dérivé quelconque dans un arbre à une et deux périodes.''',
+  '''Écrire le prix comme espérance actualisée sous la probabilité risque-neutre et vérifier l'égalité avec la réplication.''',
+]
+competences = ['QUANT-301:valorisation_risque_neutre']
+
+[[chapitre]]
+id = 'QUANT-301.C2'
+titre = '''Le modèle de Cox-Ross-Rubinstein'''
+duree_min = 210
+objectifs = [
+  '''Calculer u, d et q à partir de la volatilité, du taux et du pas de temps.''',
+  '''Valoriser des options européennes et américaines dans un arbre CRR à plusieurs pas.''',
+]
+competences = ['QUANT-301:modele_crr']
+
+[[chapitre]]
+id = 'QUANT-301.C3'
+titre = '''De l'arbre à la loi lognormale'''
+duree_min = 240
+objectifs = [
+  '''Calculer moyenne et variance du logarithme du prix final de l'arbre.''',
+  '''Appliquer le théorème central limite pour obtenir la loi limite du prix final et la vérifier par simulation.''',
+]
+competences = ['QUANT-301:limite_lognormale']
+
+[[chapitre]]
+id = 'QUANT-301.C4'
+titre = '''La formule de Black-Scholes'''
+duree_min = 240
+objectifs = [
+  '''Calculer le prix d'un call et d'un put européens, avec ou sans rendement de dividende continu.''',
+  '''Interpréter $N(d_2)$ comme une probabilité d'exercice sous la probabilité risque-neutre et $S_0 N(d_1)$ comme la valeur actuelle de l'action reçue en cas d'exercice.''',
+]
+competences = ['QUANT-301:formule_black_scholes']
+
+[[chapitre]]
+id = 'QUANT-301.C5'
+titre = '''Volatilité historique et implicite'''
+duree_min = 180
+objectifs = [
+  '''Estimer et annualiser une volatilité historique à partir de log-rendements.''',
+  '''Calculer une volatilité implicite par dichotomie ou par la méthode de Newton et tracer un smile.''',
+]
+competences = ['QUANT-301:volatilite_implicite']
+
+[[chapitre]]
+id = 'QUANT-301.C6'
+titre = '''Hypothèses et limites du modèle'''
+duree_min = 150
+objectifs = [
+  '''Énoncer chaque hypothèse du modèle et un fait de marché qui la contredit.''',
+  '''Mesurer par simulation l'effet d'un saut ou d'une volatilité variable sur le prix d'une option.''',
+]
+competences = ['QUANT-301:hypotheses_limites']

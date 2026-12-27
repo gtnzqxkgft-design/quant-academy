@@ -1,0 +1,567 @@
+# PROB-101 C6 : exercices « Loi binomiale ». Exemples fictifs, valeurs plausibles.
+# Toutes les valeurs sont recalculées avec Python en fractions exactes.
+
+[[question]]
+id = 'PROB-101.C6.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Un distributeur rend la monnaie exacte avec une probabilité de $<<p>>$, sans lien d'une fois à l'autre. On l'utilise $<<n>>$ fois. Quelle est la probabilité qu'il la rende exactement $<<k>>$ fois ? Arrondis au millième.'''
+reponse = '<<r>>'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '<<c>>*<<p>>^<<k>>*(1-<<p>>)^<<m>>' }
+indices = [
+  '''Un trajet contient $<<k>>$ succès. Combien d'échecs ?''',
+  '''Combien de façons de placer les succès parmi les $<<n>>$ essais ?''',
+]
+solution = '''$\binom{<<n>>}{<<k>>} \times <<p>>^{<<k>>} \times <<q>>^{<<m>>} = <<c>> \times <<one>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<one>>'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité d'un seul ordre. Combien d'ordres donnent le même nombre de succès ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:echecs_oublies'
+retour = '''Tu as compté les succès. Que valent les branches des échecs ?'''
+
+[[question.jeu]]
+valeurs = { n = '3', p = '0.8', k = '2', m = '1', q = '0.2', c = '3', r = '0.384', one = '0.128', w2 = '1.92' }
+
+[[question.jeu]]
+valeurs = { n = '4', p = '0.5', k = '1', m = '3', q = '0.5', c = '4', r = '0.25', one = '0.0625', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '3', p = '0.6', k = '1', m = '2', q = '0.4', c = '3', r = '0.288', one = '0.096', w2 = '1.8' }
+
+[[question]]
+id = 'PROB-101.C6.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Une boutique envoie $<<n>>$ colis fragiles. Chacun arrive abîmé avec une probabilité de $<<p>>$, sans lien avec les autres (exemple fictif).'''
+indices = [
+  '''« Au moins un » : passe par le contraire, aucun colis abîmé.''',
+  '''« Au plus un » : zéro ou un. Deux termes à additionner.''',
+]
+solution = '''Aucun colis abîmé : $<<q>>^{<<n>>} \approx <<z>>$. Au moins un : $1 - <<z>> \approx <<a>>$. Exactement un : $<<n>> \times <<p>> \times <<q>>^{<<m>>} \approx <<o>>$. Au plus un : $<<z>> + <<o>> \approx <<b>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité qu'au moins un colis arrive abîmé ? Arrondis au centième.'''
+reponse = '<<a>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '1 - (1-<<p>>)^<<n>>' }
+solution = '''$1 - <<q>>^{<<n>>} \approx <<a>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Tu as multiplié la probabilité par le nombre de colis. Avec beaucoup de colis, dépasserais-tu $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '<<wb>>'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité qu'aucun colis ne soit abîmé.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité qu'au plus un colis arrive abîmé ? Arrondis au centième.'''
+reponse = '<<b>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '(1-<<p>>)^<<n>> + <<n>>*<<p>>*(1-<<p>>)^<<m>>' }
+solution = '''$<<z>> + <<o>> \approx <<b>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<wo>>'
+erreur = 'enonce:au_plus_au_lieu_de_exactement'
+retour = '''C'est la probabilité d'exactement un colis abîmé. « Au plus un » contient un autre cas.'''
+
+[[question.partie.piege]]
+reponse = '<<wb>>'
+erreur = 'enonce:un_cas_oublie'
+retour = '''C'est la probabilité qu'aucun ne soit abîmé. Un seul colis abîmé convient-il aussi ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', p = '0.1', q = '0.9', m = '4', z = '0.59', a = '0.41', o = '0.328', b = '0.92', w = '0.5', wb = '0.59', wo = '0.328' }
+
+[[question.jeu]]
+valeurs = { n = '8', p = '0.05', q = '0.95', m = '7', z = '0.663', a = '0.34', o = '0.279', b = '0.94', w = '0.4', wb = '0.663', wo = '0.279' }
+
+[[question.jeu]]
+valeurs = { n = '6', p = '0.15', q = '0.85', m = '5', z = '0.377', a = '0.62', o = '0.399', b = '0.78', w = '0.9', wb = '0.377', wo = '0.399' }
+
+[[question]]
+id = 'PROB-101.C6.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:variable_esperance', 'PROB-101:loi_binomiale']
+enonce = '''Une entreprise envoie une enquête à $<<n>>$ clients. D'habitude, $<<p>>$ % répondent, sans lien entre eux (exemple fictif). $X$ est le nombre de réponses.'''
+indices = [
+  '''Le centre : $np$.''',
+  '''La largeur : la racine carrée de $np(1-p)$.''',
+  '''Pour le seuil, pars du centre et descends de deux écarts-types.''',
+]
+solution = '''$E(X) = <<n>> \times <<P>> = <<m>>$ réponses. $\sigma = \sqrt{<<m>> \times <<q>>} = \sqrt{<<v>>} = <<s>>$. Deux écarts-types sous la moyenne : $<<m>> - 2 \times <<s>> = <<b>>$. En dessous de ce nombre, le hasard seul devient une mauvaise explication : l'enquête a peut-être un problème.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Combien de réponses attend-elle en moyenne ?'''
+reponse = '<<m>>'
+unite = 'réponses'
+verif = { calcul = '<<n>>*<<p>>/100' }
+solution = '''$<<n>> \times <<P>> = <<m>>$.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Quel est l'écart-type du nombre de réponses ?'''
+reponse = '<<s>>'
+verif = { calcul = 'racine(<<n>>*<<p>>/100*(1-<<p>>/100))' }
+solution = '''$\sqrt{<<v>>} = <<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''C'est la variance. Que reste-t-il à faire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Quel nombre de réponses se trouve à deux écarts-types **sous** la moyenne ?'''
+reponse = '<<b>>'
+verif = { calcul = '<<n>>*<<p>>/100 - 2*racine(<<n>>*<<p>>/100*(1-<<p>>/100))' }
+solution = '''$<<m>> - 2 \times <<s>> = <<b>>$.'''
+
+[[question.jeu]]
+valeurs = { n = '400', p = '10', P = '0.1', q = '0.9', m = '40', v = '36', s = '6', b = '28' }
+
+[[question.jeu]]
+valeurs = { n = '625', p = '20', P = '0.2', q = '0.8', m = '125', v = '100', s = '10', b = '105' }
+
+[[question.jeu]]
+valeurs = { n = '100', p = '36', P = '0.36', q = '0.64', m = '36', v = '23.04', s = '4.8', b = '26.4' }
+
+[[question]]
+id = 'PROB-101.C6.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Des œufs sont vendus par boîtes de $<<m>>$. Chaque œuf arrive cassé avec une probabilité de $<<p>>$ %, sans lien avec les autres (exemple fictif). Une boîte est refusée si elle contient **au moins un** œuf cassé. Un magasin en reçoit $<<n>>$.'''
+indices = [
+  '''Une boîte est acceptée si tous ses œufs sont intacts.''',
+  '''Avant de donner $n$, demande-toi ce qui est répété : des boîtes, ou des œufs ?''',
+]
+solution = '''Une boîte est refusée avec une probabilité de $1 - <<q>>^{<<m>>} \approx <<r>>$. Pour les boîtes refusées, l'épreuve est « ouvrir une boîte » : loi $B(<<n>> ; <<r>>)$. Pour les œufs cassés, l'épreuve est « regarder un œuf » : loi $B(<<t>> ; <<P>>)$. Même livraison, deux lois : tout dépend de ce que l'on compte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité qu'une boîte soit refusée ? Arrondis au centième.'''
+reponse = '<<r>>'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '1 - (1-<<p>>/100)^<<m>>' }
+solution = '''$1 - <<q>>^{<<m>>} \approx <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:proportionnalite_supposee'
+tolerance = '0.0051'
+retour = '''Tu as multiplié la probabilité par le nombre d'œufs. Avec une très grande boîte, dépasserais-tu $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité que la boîte soit acceptée.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le nombre de **boîtes refusées** suit une loi $B(n ; p)$. Que vaut $n$ ?'''
+reponse = '<<n>>'
+verif = { calcul = '<<n>>' }
+solution = '''On ouvre $<<n>>$ boîtes : $n = <<n>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<m>>'
+erreur = 'enonce:taille_de_la_boite'
+retour = '''C'est le nombre d'œufs dans une boîte. Quelle épreuve répète-t-on ici ?'''
+
+[[question.partie.piege]]
+reponse = '<<t>>'
+erreur = 'enonce:mauvaise_epreuve'
+retour = '''C'est le nombre d'œufs. Ici, on compte des boîtes.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le nombre **total d'œufs cassés** suit une autre loi binomiale. Que vaut son $n$ ?'''
+reponse = '<<t>>'
+verif = { calcul = '<<n>>*<<m>>' }
+solution = '''$<<n>> \times <<m>> = <<t>>$ œufs.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'enonce:mauvaise_epreuve'
+retour = '''C'est le nombre de boîtes. Cette fois, on compte des œufs.'''
+
+[[question.jeu]]
+valeurs = { m = '12', p = '3', P = '0.03', q = '0.97', n = '40', r = '0.31', t = '480', w = '0.36', w2 = '0.694' }
+
+[[question.jeu]]
+valeurs = { m = '6', p = '4', P = '0.04', q = '0.96', n = '30', r = '0.22', t = '180', w = '0.24', w2 = '0.783' }
+
+[[question.jeu]]
+valeurs = { m = '10', p = '2', P = '0.02', q = '0.98', n = '50', r = '0.18', t = '500', w = '0.2', w2 = '0.817' }
+
+[[question]]
+id = 'PROB-101.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Tu passes des entretiens. Chacun débouche sur une offre avec une probabilité de $0{,}2$, sans lien entre eux (exemple fictif). Combien d'entretiens faut-il, au minimum, pour avoir au moins $90$ % de chances de recevoir **au moins une** offre ?'''
+reponse = '11'
+unite = 'entretiens'
+verif = { calcul = '11' }
+indices = [
+  '''Le contraire de « au moins une offre » s'écrit en une puissance.''',
+  '''Il faut $0{,}8^n \leq 0{,}1$. Essaie plusieurs valeurs de $n$, ou utilise un logarithme.''',
+]
+solution = '''**Comment y penser** : aucune offre en $n$ entretiens a une probabilité de $0{,}8^n$. On veut $0{,}8^n \leq 0{,}1$. $0{,}8^{10} \approx 0{,}107$ est encore trop grand, $0{,}8^{11} \approx 0{,}086$ convient : il en faut $11$. En moyenne, la première offre arrive pourtant au cinquième entretien : la moyenne et la quasi-certitude sont deux questions différentes.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'notion:moyenne_prise_pour_certitude'
+retour = '''Cinq entretiens, c'est l'attente moyenne. Quelle est la probabilité de n'avoir aucune offre après cinq essais ?'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'calcul:seuil_non_verifie'
+retour = '''Vérifie : que vaut $0{,}8^{10}$ ? Est-ce sous $0{,}1$ ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:proportionnalite_supposee'
+retour = '''Les probabilités ne s'ajoutent pas d'un entretien à l'autre. Que vaut $1 - 0{,}8^4$ ?'''
+
+[[question.piege]]
+reponse = '10.3'
+erreur = 'enonce:nombre_entier'
+tolerance = '0.05'
+retour = '''C'est la solution exacte de l'équation. On demande un nombre entier d'entretiens.'''
+
+[[question]]
+id = 'PROB-101.C6.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:loi_binomiale', 'PROB-101:variable_esperance']
+enonce = '''Un avion a $100$ places. La compagnie vend $102$ billets, car chaque passager se présente avec une probabilité de $0{,}95$ seulement (exemple fictif). Tu peux utiliser une calculatrice ou Python.'''
+indices = [
+  '''Combien de passagers présents faut-il pour qu'il manque une place ?''',
+  '''Deux cas : $101$ présents, ou $102$.''',
+  '''Si les passagers voyagent en couples inséparables, il n'y a plus $102$ épreuves. Combien ?''',
+]
+solution = '''En moyenne, $102 \times 0{,}95 = 96{,}9$ passagers se présentent. Il manque une place si $101$ ou $102$ sont là : $102 \times 0{,}95^{101} \times 0{,}05 + 0{,}95^{102} \approx 0{,}029 + 0{,}005 = 0{,}034$. Avec $51$ couples, il en faut $51$ présents sur $51$ : $0{,}95^{51} \approx 0{,}073$. Le risque a plus que doublé, avec la même moyenne. **À retenir** : avant d'utiliser une loi binomiale, demande-toi toujours ce qui pourrait lier les épreuves.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Combien de passagers se présentent en moyenne ?'''
+reponse = '96.9'
+unite = 'passagers'
+verif = { calcul = '102*0.95' }
+solution = '''$102 \times 0{,}95 = 96{,}9$.'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'enonce:places_au_lieu_de_billets'
+retour = '''Tu as compté les places. Combien de billets sont vendus ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''On suppose les passagers sans lien. Quelle est la probabilité qu'il manque au moins une place ? Arrondis au millième.'''
+reponse = '0.034'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '102*0.95^101*0.05 + 0.95^102' }
+solution = '''$0{,}029 + 0{,}005 = 0{,}034$.'''
+
+[[question.partie.piege]]
+reponse = '0.029'
+erreur = 'enonce:un_cas_oublie'
+tolerance = '0.0006'
+retour = '''C'est la probabilité d'avoir exactement $101$ présents. Et $102$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.005'
+erreur = 'enonce:un_cas_oublie'
+tolerance = '0.0006'
+retour = '''C'est la probabilité que tout le monde vienne. Avec $101$ présents, y a-t-il assez de places ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''En réalité, les $102$ billets sont vendus à $51$ couples : chaque couple vient au complet avec une probabilité de $0{,}95$, ou ne vient pas. Que devient cette probabilité ? Arrondis au millième.'''
+reponse = '0.073'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '0.95^51' }
+solution = '''Il faut que les $51$ couples soient là : $0{,}95^{51} \approx 0{,}073$.'''
+
+[[question.partie.piege]]
+reponse = '0.034'
+erreur = 'notion:independance_supposee'
+retour = '''C'est la réponse avec des passagers sans lien. Combien d'épreuves y a-t-il maintenant ?'''
+
+[[question.partie.piege]]
+reponse = '0.005'
+erreur = 'enonce:nombre_d_epreuves'
+tolerance = '0.0006'
+retour = '''Tu as gardé $102$ épreuves. Combien de décisions sont prises, quand on voyage à deux ?'''
+
+[[question]]
+id = 'PROB-101.C6.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-101:variable_esperance', 'PROB-101:loi_binomiale']
+enonce = '''Une stratégie fait $<<n>>$ opérations sans lien. Chacune rapporte $10$ € avec une probabilité de $<<p>>$ et fait perdre $10$ € sinon (exemple fictif). $X$ est le nombre d'opérations gagnantes et $G$ le gain total.'''
+indices = [
+  '''$X$ gains de $10$ € et $<<n>> - X$ pertes de $10$ € : écris $G$ en fonction de $X$.''',
+  '''$G = 20X - <<w3>>$. Comment l'espérance et l'écart-type passent-ils de $X$ à $G$ ?''',
+]
+solution = '''$G = 10X - 10(<<n>> - X) = 20X - <<w3>>$. $E(X) = <<m>>$ et $\sigma(X) = <<s>>$. Donc $E(G) = 20 \times <<m>> - <<w3>> = <<e>>$ € et $\sigma(G) = 20 \times <<s>> = <<g>>$ €. Le gain attendu vaut $<<k>>$ fois le risque. Ce rapport, gain attendu divisé par écart-type, est la façon dont un quant compare deux stratégies.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Quelle est l'espérance de $G$ ?'''
+reponse = '<<e>>'
+unite = '€'
+verif = { calcul = '10*(2*<<n>>*<<p>> - <<n>>)' }
+solution = '''$20 \times <<m>> - <<w3>> = <<e>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'methode:pertes_oubliees'
+retour = '''Tu as compté les gains. Combien d'opérations perdent, en moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Quel est l'écart-type de $G$ ?'''
+reponse = '<<g>>'
+unite = '€'
+verif = { calcul = '20*racine(<<n>>*<<p>>*(1-<<p>>))' }
+solution = '''$20 \times <<s>> = <<g>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:ecart_entre_gain_et_perte'
+retour = '''Tu as multiplié par $10$. Quand une opération perdante devient gagnante, de combien change le total ?'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'enonce:x_au_lieu_de_g'
+retour = '''C'est l'écart-type du nombre d'opérations gagnantes. Que devient-il en euros ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Combien de fois le gain attendu dépasse-t-il l'écart-type ?'''
+reponse = '<<k>>'
+unite = 'fois'
+verif = { calcul = '10*(2*<<n>>*<<p>> - <<n>>)/(20*racine(<<n>>*<<p>>*(1-<<p>>)))' }
+solution = '''$\dfrac{<<e>>}{<<g>>} = <<k>>$.'''
+
+[[question.jeu]]
+valeurs = { n = '150', p = '0.6', m = '90', s = '6', e = '300', g = '120', k = '2.5', w = '900', w2 = '60', w3 = '1500' }
+
+[[question.jeu]]
+valeurs = { n = '216', p = '0.6', m = '129.6', s = '7.2', e = '432', g = '144', k = '3', w = '1296', w2 = '72', w3 = '2160' }
+
+[[question.jeu]]
+valeurs = { n = '96', p = '0.6', m = '57.6', s = '4.8', e = '192', g = '96', k = '2', w = '576', w2 = '48', w3 = '960' }
+
+[[question]]
+id = 'PROB-101.C6.E08'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:loi_binomiale', 'PROB-101:variable_esperance', 'PROB-101:conditionnelle_intro']
+enonce = '''Un gérant teste $100$ stratégies sur $20$ opérations chacune, et garde celles qui gagnent **au moins $15$ fois** (exemple fictif). En réalité, $90$ n'ont aucune valeur et gagnent une fois sur deux ; les $10$ autres gagnent $70$ % du temps, et l'une d'elles passe le test avec une probabilité de $0{,}416$. Les nombres de trajets à $15$, $16$, …, $20$ succès sur $20$ totalisent $21\,700$.'''
+indices = [
+  '''Pour une stratégie sans valeur, tous les trajets ont la même probabilité : $\dfrac{1}{2^{20}}$, et $2^{20} = 1\,048\,576$.''',
+  '''Le nombre moyen de stratégies gardées est une somme de deux espérances $np$.''',
+  '''La dernière question est un « sachant » : parmi les stratégies gardées, quelle part est bonne ?''',
+]
+solution = '''Sans valeur : $\dfrac{21\,700}{1\,048\,576} \approx 2{,}1$ %. Stratégies gardées en moyenne : $90 \times 0{,}0207 + 10 \times 0{,}416 \approx 1{,}86 + 4{,}16 = 6{,}02$, environ $6$. Parmi elles, environ $\dfrac{4{,}16}{6{,}02} \approx 69$ % sont bonnes : près d'une sur trois est un coup de chance. Et la règle a rejeté six bonnes stratégies sur dix. Un seuil plus bas en garderait plus, mais laisserait passer plus de hasard : il n'y a pas de réglage sans regret, il faut choisir quelle erreur coûte le plus cher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Quelle est la probabilité qu'une stratégie **sans valeur** passe le test ? Arrondis au millième.'''
+reponse = '0.021'
+tolerance = '0.0005'
+forme = 'probabilite'
+verif = { calcul = '21700/2^20' }
+solution = '''$\dfrac{21\,700}{2^{20}} \approx 0{,}021$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'methode:part_des_resultats'
+tolerance = '0.06'
+retour = '''Tu as compté les nombres de succès, de $15$ à $20$. Ils n'arrivent pas tous aussi souvent.'''
+
+[[question.partie.piege]]
+reponse = '0.015'
+erreur = 'enonce:exactement_au_lieu_de_au_moins'
+tolerance = '0.0006'
+retour = '''C'est la probabilité de gagner exactement $15$ fois. Et davantage ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Combien de stratégies garde-t-il en moyenne ? Arrondis à l'unité.'''
+reponse = '6'
+tolerance = '0.5'
+unite = 'stratégies'
+verif = { calcul = '90*21700/2^20 + 10*0.416' }
+solution = '''$90 \times 0{,}0207 + 10 \times 0{,}416 \approx 6$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:groupe_oublie'
+retour = '''Ce sont les bonnes stratégies gardées. Combien de mauvaises passent par chance ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:groupe_oublie'
+retour = '''Ce sont les stratégies sans valeur qui passent. Et les bonnes ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'notion:test_suppose_parfait'
+retour = '''Il y a dix bonnes stratégies. Le test les garde-t-il toutes, et seulement elles ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+competences = ['PROB-101:conditionnelle_intro']
+enonce = '''Une stratégie a passé le test. Quelle est la probabilité qu'elle soit vraiment bonne ? Arrondis au centième.'''
+reponse = '0.69'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '10*0.416/(90*21700/2^20 + 10*0.416)' }
+solution = '''$\dfrac{10 \times 0{,}416}{90 \times 0{,}0207 + 10 \times 0{,}416} \approx 0{,}69$.'''
+
+[[question.partie.piege]]
+reponse = '0.42'
+erreur = 'logique:conditionnement_inverse'
+retour = '''C'est la probabilité de passer le test quand on est bonne. Que sait-on, et que cherche-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '0.98'
+erreur = 'logique:contraire_mal_pris'
+retour = '''Tu as retranché la première réponse de $1$. Ces $2$ % comptent parmi les stratégies sans valeur, pas parmi les stratégies gardées.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'methode:information_ignoree'
+retour = '''C'est la proportion avant le test. Le passage du test n'apprend-il rien ?'''
+
+[[question]]
+id = 'PROB-101.C6.E09'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-101:loi_binomiale', 'PROB-101:variable_esperance']
+enonce = '''Une action vaut $100$ €. À chacune des **trois** prochaines étapes, elle monte de $20$ % ou baisse de $20$ %, une fois sur deux, sans mémoire. Une option d'achat (*call*) te donne le droit de l'acheter $100$ € à la fin : tu gagnes la différence si le cours final dépasse $100$ €, et rien sinon (exemple fictif, sans taux d'intérêt).'''
+indices = [
+  '''Le cours final ne dépend que du nombre de hausses : quatre valeurs possibles.''',
+  '''$1{,}2 \times 1{,}2 \times 0{,}8 = 1{,}152$ : deux hausses et une baisse laissent un cours au-dessus de $100$ €.''',
+  '''Le prix juste est l'espérance de ce que l'option rapporte. Pèse chaque gain par le nombre de trajets qui y mènent.''',
+]
+solution = '''Cours finaux : $172{,}80$, $115{,}20$, $76{,}80$ et $51{,}20$ €. L'option rapporte $72{,}80$ €, $15{,}20$ €, $0$ et $0$. Il y a $1$, $3$, $3$ et $1$ trajets sur $8$ : $\dfrac{72{,}80 + 3 \times 15{,}20}{8} = \dfrac{118{,}40}{8} = 14{,}80$ €. Tu viens d'évaluer une option par un **arbre binomial**, l'une des méthodes de référence du métier. Ici, l'action ne monte ni ne baisse en moyenne : c'est ce qui permet d'utiliser une chance sur deux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Combien l'option rapporte-t-elle après **trois hausses** ?'''
+reponse = '72.8'
+unite = '€'
+verif = { calcul = '100*1.2^3 - 100' }
+solution = '''$100 \times 1{,}2^3 = 172{,}80$ €, donc $72{,}80$ €.'''
+
+[[question.partie.piege]]
+reponse = '172.8'
+erreur = 'enonce:cours_au_lieu_du_gain'
+retour = '''C'est le cours final. Combien paies-tu l'action grâce à l'option ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'calcul:hausses_additionnees'
+retour = '''Tu as additionné trois hausses de $20$ %. Sur quoi s'applique la deuxième ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+competences = ['PROB-101:loi_binomiale']
+enonce = '''Quelle est la probabilité que l'option rapporte quelque chose ?'''
+reponse = '0.5'
+forme = 'probabilite'
+verif = { calcul = '(1+3)/8' }
+solution = '''Trois hausses ($1$ trajet) ou deux ($3$ trajets) : $\dfrac48 = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '0.125'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''C'est la probabilité de trois hausses. Avec deux hausses et une baisse, où finit le cours ?'''
+
+[[question.partie.piege]]
+reponse = '0.375'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est la probabilité de deux hausses exactement. Et trois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+competences = ['PROB-101:variable_esperance']
+enonce = '''Quel est le prix juste de cette option ?'''
+reponse = '14.8'
+unite = '€'
+verif = { calcul = '(72.8 + 3*15.2)/8' }
+solution = '''$\dfrac{72{,}80 + 3 \times 15{,}20}{8} = 14{,}80$ €.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'methode:nombre_de_chemins_oublie'
+retour = '''Tu as compté un seul trajet pour deux hausses. Combien y en a-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '22'
+erreur = 'methode:moyenne_simple'
+retour = '''C'est la moyenne des quatre gains possibles. Arrivent-ils aussi souvent ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:gain_moyen_de_l_action'
+retour = '''L'action ne gagne rien en moyenne. L'option, elle, efface les pertes : que vaut alors la moyenne ?'''

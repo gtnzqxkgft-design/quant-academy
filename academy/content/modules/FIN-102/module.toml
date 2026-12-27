@@ -1,0 +1,135 @@
+# Fiche FIN-102 (statut 'brouillon' : les quatre chapitres sont en cours de rédaction ; l'examen reste à écrire avant
+# l'ouverture du module).
+# Module partagé par les parcours de banque (docs/quant_academy/recherche/07_banque_marches.md), « Diriger »
+# (06_diriger.md) et « Quant » : chaque chapitre montre un cas de prêt à côté d'un cas d'atelier ou d'entrepôt.
+# On y apprend à LIRE des comptes, pas à les tenir : aucune écriture au journal, aucun débit ni crédit. La partie double
+# est dans FIN-109, facultatif, hors de tout parcours.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : classer un poste, retrouver un poste manquant, calculer un solde intermédiaire ou une marge, dire l'effet
+#             d'une opération sur le résultat et sur la trésorerie, calculer un BFR ou une dotation.
+#   P1 (niveau 3) : bilan d'une entreprise fictive avant et après cinq opérations : quel poste bouge, de combien, et
+#                   avec quel argent la machine a été payée.
+#   P2 (niveau 3) : compte de résultat d'une entreprise de négoce avec variation de stock : marge brute, EBE,
+#                   résultat d'exploitation, résultat net, marge nette.
+#   P3 (niveau 4) : écart entre résultat et variation de trésorerie sur un exercice (clients, stocks, fournisseurs,
+#                   amortissement, provision, investissement, emprunt), chaque écart chiffré ; une partie ouverte
+#                   (8 points au plus) : pourquoi une entreprise rentable peut manquer de trésorerie.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-101:etats_financiers_intro.
+# À respecter à la rédaction :
+# - Chaque notion arrive par une décision (prêter, acheter, livrer à crédit, refuser), jamais par une définition.
+# - Données fictives annoncées comme telles ; les chiffres d'une société réelle viennent de content/data (faits.toml)
+#   et servent à apprendre à lire, jamais à recommander un achat.
+# - Vocabulaire : le passif contient les capitaux propres ; l'égalité s'écrit actif = capitaux propres + dettes, comme
+#   dans FIN-101 C4. EBE et EBITDA sont proches, pas égaux : l'écart est dit une fois en C2 et repris en FIN-103.
+# - Trésorerie nette = fonds de roulement - BFR : égalité posée et vérifiée en C3.
+# Références (ce que couvre chaque source) :
+#   vernimmen : manuel français de finance d'entreprise ; sa présentation des comptes (bilan, compte de résultat,
+#     soldes intermédiaires de gestion) sert de lecture en français (cité par auteur et titre seulement) ;
+#   openstax-finance : comptabilité d'engagement et états financiers, en anglais : vocabulaire anglo-saxon des
+#     chapitres C2 et C3 ;
+#   damodaran-comptabilite : mini-cours vidéo du point de vue de celui qui lit les comptes, en anglais ;
+#   service-public-taux-is : taux de l'impôt sur les sociétés utilisés en C2 et C4, avec leur date ;
+#   thermador-annuel-2025 : chiffres publiés d'une société cotée simple, pour une lecture réelle en fin de chapitre.
+id = 'FIN-102'
+titre = '''Lire les comptes d'une entreprise'''
+departement = 'FIN'
+matiere = 'FIN.comptabilite'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 2
+mois_fin = 2
+heures = 15
+statut = 'brouillon'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-101']
+prerequis_critiques = ['FIN-101:etats_financiers_intro']
+objectifs = [
+  '''Dire avec quel argent une entreprise a payé ce qu'elle possède, retrouver un poste manquant et vérifier que le bilan s'équilibre.''',
+  '''Suivre une opération (achat, vente, emprunt, remboursement) dans le bilan et dire quels postes bougent, de combien et dans quel sens.''',
+  '''Calculer les soldes intermédiaires de gestion (marge brute, EBE, résultat d'exploitation, résultat net) et les marges correspondantes.''',
+  '''Distinguer un produit d'un encaissement et une charge d'un décaissement, calculer un BFR et passer du résultat à la variation de trésorerie.''',
+  '''Calculer un amortissement linéaire, une dépréciation et une provision, et dire ce que chacun change au résultat, au bilan et à la trésorerie, impôt compris.''',
+]
+theorie = [
+  '''Le bilan : ce que l'entreprise possède (immobilisations, stocks, créances clients, trésorerie) et d'où vient l'argent (capitaux propres, emprunts, dettes fournisseurs) ; l'égalité actif = capitaux propres + dettes.''',
+  '''Une opération déplace toujours deux postes au moins : c'est pourquoi le bilan reste équilibré. On le vérifie, sans tenir de journal.''',
+  '''Le compte de résultat : produits et charges d'exploitation, financiers et exceptionnels ; soldes intermédiaires de gestion de la présentation française et leurs équivalents anglo-saxons (gross margin, EBITDA, EBIT, net income) ; EBE et EBITDA, proches mais pas égaux.''',
+  '''Résultat et trésorerie : vente à crédit, achat à crédit, charge payée d'avance, variation de stock ; BFR = stocks + créances clients - dettes d'exploitation (fournisseurs, taxes et salaires à payer) ; trésorerie nette = fonds de roulement - BFR.''',
+  '''Amortissements, dépréciations et provisions : des charges sans sortie d'argent, qui répartissent un coût sur la durée d'utilisation ou constatent une perte probable ; leur effet sur l'impôt quand la société est imposable.''',
+  '''Le cadre : en France, le Plan comptable général pour les comptes individuels ; dans l'Union européenne, les normes IFRS pour les comptes consolidés des sociétés cotées. Le module enseigne la logique commune aux deux, pas le détail des normes (vu en FIN-103).''',
+]
+demonstrations = [
+  '''Une opération qui ne change pas le résultat laisse vraie l'égalité actif = capitaux propres + dettes : examen des quatre cas (deux postes d'actif, deux postes de passif, hausse des deux côtés, baisse des deux côtés).''',
+  '''Le résultat de l'exercice égale la variation des capitaux propres hors apports des associés et hors dividendes versés.''',
+  '''Trésorerie nette = fonds de roulement - BFR : on range autrement les postes du même bilan.''',
+  '''Sur la durée d'utilisation d'un bien, la somme des dotations aux amortissements linéaires égale le coût d'acquisition diminué de la valeur résiduelle.''',
+]
+references = ['vernimmen', 'openstax-finance', 'damodaran-comptabilite', 'service-public-taux-is', 'thermador-annuel-2025']
+
+[projet]
+titre = '''Passer d'un résultat à une trésorerie : partir des comptes d'une entreprise fictive sur deux ans et expliquer sur une page, chiffres à l'appui, pourquoi le bénéfice n'est pas sur le compte en banque.'''
+
+[master]
+recoupe = 'large'
+note = '''Le master de finance enseigne la comptabilité financière, le plus souvent par les écritures. Ce module prend l'autre bout : lire et décider. Si ton cours a déjà traité un chapitre, passe son test puis va aux questions d'entretien.'''
+
+[[competence]]
+id = 'FIN-102:bilan'
+titre = '''Lire et construire un bilan : actif, passif, capitaux propres et leur égalité'''
+critique = true
+
+[[competence]]
+id = 'FIN-102:compte_resultat'
+titre = '''Construire un compte de résultat, calculer les soldes intermédiaires de gestion et les marges'''
+critique = true
+
+[[competence]]
+id = 'FIN-102:engagement'
+titre = '''Rattacher produits et charges à l'exercice (comptabilité d'engagement) et distinguer résultat et trésorerie'''
+critique = true
+
+[[competence]]
+id = 'FIN-102:amortissements'
+titre = '''Calculer amortissements, dépréciations et provisions et suivre leurs effets sur les états'''
+critique = false
+
+[[chapitre]]
+id = 'FIN-102.C1'
+titre = '''Le bilan : ce que l'entreprise possède et ce qu'elle doit'''
+duree_min = 120
+objectifs = [
+  '''Classer un poste en actif immobilisé, actif circulant, trésorerie, capitaux propres, dette financière ou dette d'exploitation.''',
+  '''Dire avec quel argent un achat a été payé, et trouver un poste manquant par l'égalité actif = capitaux propres + dettes.''',
+]
+competences = ['FIN-102:bilan']
+
+[[chapitre]]
+id = 'FIN-102.C2'
+titre = '''Le compte de résultat : où part chaque euro de vente'''
+duree_min = 140
+objectifs = [
+  '''Classer produits et charges par nature (exploitation, financier, exceptionnel) et calculer le résultat net.''',
+  '''Calculer marge brute, EBE, résultat d'exploitation et les marges rapportées au chiffre d'affaires.''',
+]
+competences = ['FIN-102:compte_resultat']
+
+[[chapitre]]
+id = 'FIN-102.C3'
+titre = '''Résultat et trésorerie : pourquoi le bénéfice n'est pas en banque'''
+duree_min = 150
+objectifs = [
+  '''Dire l'effet d'une vente à crédit, d'un achat à crédit et d'une charge payée d'avance sur le résultat et sur la trésorerie.''',
+  '''Calculer un BFR et une trésorerie nette, puis expliquer, chiffres à l'appui, l'écart entre le résultat et la variation de trésorerie.''',
+]
+competences = ['FIN-102:engagement', 'FIN-102:bilan']
+
+[[chapitre]]
+id = 'FIN-102.C4'
+titre = '''Amortissements et provisions : des charges sans sortie d'argent'''
+duree_min = 90
+objectifs = [
+  '''Calculer un plan d'amortissement linéaire et la valeur nette comptable d'un bien à chaque date.''',
+  '''Chiffrer l'effet d'une dotation ou d'une provision sur le résultat, l'impôt, le bilan et la trésorerie, pour une société imposable puis pour une société en perte.''',
+]
+competences = ['FIN-102:amortissements', 'FIN-102:engagement']

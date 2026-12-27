@@ -1,0 +1,433 @@
+/* Sky map (#/carte), synthèse §2.9 and §3.2 rule 4: always on the dark « sky » panel (--qa-sky, #0B0D14),
+   even in the light theme; domain colours only here and on the chips. On the dark sky, the domain colours
+   are the light ones of the dark theme (contrast above 8.6:1 on #111216, synthèse §3.2).
+   Loaded with the sky screen only (lazy chunk). */
+
+.qa-sky-page {
+  --qa-sky-maths: #A5B4FC;
+  --qa-sky-physique: #7DD3FC;
+  --qa-sky-info: #D8B4FE;
+  --qa-sky-finance: #FCD34D;
+  --qa-sky-pro: #CBD5E1;
+  --qa-sky-ink: #E8E8EC;
+}
+/* A page of the app (.qa-page), wider for the sky. */
+.qa-page.qa-sky-page { max-width: 1240px; padding: 20px 16px 48px; }
+@media (min-width: 768px) { .qa-page.qa-sky-page { padding: 40px 32px 64px; } }
+.qa-sky-head { max-width: 44em; }
+
+.qa-sky-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(56 66 120 / 0.22), transparent 70%),
+    var(--qa-sky);
+  color: var(--qa-sky-ink);
+  overflow: hidden;
+}
+.qa-sky-loading { aspect-ratio: var(--ar); max-height: 74dvh; }
+
+/* Phone: the sky goes from edge to edge. */
+.qa-sky-stage { position: relative; margin: 18px -16px 0; }
+@media (min-width: 768px) {
+  .qa-sky-stage { margin: 24px 0 0; }
+  .qa-sky-panel { border-radius: var(--qa-r-xl); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 20px 50px -28px rgb(11 13 20 / 0.55); }
+}
+
+.qa-skymap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  max-height: 74dvh;
+  min-height: 300px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+.qa-skymap[data-dragging='true'] { cursor: grabbing; }
+.qa-skymap:focus-visible { box-shadow: inset 0 0 0 2px #00C896; }
+@media (min-width: 768px) {
+  .qa-skymap { aspect-ratio: auto; height: clamp(500px, calc(100dvh - 250px), 980px); max-height: none; }
+}
+.qa-skymap-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
+
+/* ---- background ---- */
+.qa-sky-field { fill: none; stroke: #FFFFFF; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.qa-sky-field[data-b='0'] { stroke-width: 1; stroke-opacity: 0.2; }
+.qa-sky-field[data-b='1'] { stroke-width: 1.5; stroke-opacity: 0.28; }
+.qa-sky-field[data-b='2'] { stroke-width: 2; stroke-opacity: 0.42; }
+.qa-sky-bands line { stroke: #FFFFFF; stroke-opacity: 0.07; stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* ---- lines: the figure of each constellation; other prerequisites and bridges when they help ---- */
+.qa-sky-edges, .qa-sky-edges-more, .qa-sky-edges-lit, .qa-sky-bridges, .qa-sky-bridges-more, .qa-sky-focus-in, .qa-sky-focus-out {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  transition: stroke-opacity var(--qa-dur-2) ease;
+}
+.qa-sky-edges { stroke: var(--c); stroke-opacity: 0.3; stroke-width: 1; }
+/* A learning path: its stars and the lines between them come forward, the others stand back. */
+.qa-skymap-svg[data-path='true'] .qa-sky-edges { stroke-opacity: 0.14; }
+.qa-skymap-svg[data-path='true'] .qa-sky-edges-path { stroke-opacity: 0.6; stroke-width: 1.3; }
+.qa-sky-edges-more { stroke: var(--c); stroke-opacity: 0; stroke-width: 0.8; }
+.qa-skymap-svg[data-zoom='near'] .qa-sky-edges-more { stroke-opacity: 0.16; }
+.qa-sky-edges-lit { stroke: var(--c); stroke-opacity: 0.85; stroke-width: 1.5; }
+.qa-sky-bridges { stroke: #D6DAEE; stroke-opacity: 0.26; stroke-width: 0.8; stroke-dasharray: 2 3; }
+.qa-sky-bridges-more { stroke: #C9CEE6; stroke-opacity: 0; stroke-width: 0.7; }
+.qa-skymap-svg[data-zoom='near'] .qa-sky-bridges-more { stroke-opacity: 0.08; }
+.qa-skymap-svg[data-focus='true'] .qa-sky-edges, .qa-skymap-svg[data-focus='true'] .qa-sky-edges-path { stroke-opacity: 0.12; }
+.qa-skymap-svg[data-focus='true'] .qa-sky-edges-more,
+.qa-skymap-svg[data-focus='true'] .qa-sky-bridges-more { stroke-opacity: 0.04; }
+.qa-sky-focus-in { stroke: #FFFFFF; stroke-opacity: 0.8; stroke-width: 1.5; }
+.qa-sky-focus-out { stroke: #FFFFFF; stroke-opacity: 0.42; stroke-width: 1.2; stroke-dasharray: 3 4; }
+
+/* ---- stars ---- */
+.qa-star-s { transform: scale(var(--sz, 1)); }
+.qa-star-l { transform: scale(var(--inv, 1)); display: none; }
+.qa-star-core { fill: var(--c); }
+.qa-star-glow { opacity: 0.3; }
+.qa-star[data-level='redaction'] .qa-star-glow { opacity: 0.16; }
+.qa-star[data-level='redaction'] .qa-star-core { fill-opacity: 0.55; }
+.qa-star[data-level='eteinte'] .qa-star-core { fill-opacity: 0.75; }
+.qa-star[data-level='commencee'] .qa-star-core { fill-opacity: 0.9; }
+.qa-star[data-level='partielle'] .qa-star-core,
+.qa-star[data-level='allumee'] .qa-star-core,
+.qa-star[data-level='brillante'] .qa-star-core { fill: #FFFFFF; }
+.qa-star[data-path='out']:not([data-selected='true'], [data-current='true']) .qa-star-s { opacity: 0.4; }
+.qa-star[data-path='out']:not([data-selected='true'], [data-current='true']) .qa-star-label { fill: rgb(232 232 236 / 0.6); }
+.qa-star-spark { fill: var(--c); }
+.qa-star-ring { fill: none; stroke: var(--c); stroke-opacity: 0.55; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.qa-star-sel { fill: none; stroke: #FFFFFF; stroke-opacity: 0.95; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.qa-star-here {
+  fill: none;
+  stroke: #00C896;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qa-star-here 2.6s ease-in-out infinite;
+}
+@keyframes qa-star-here {
+  0%, 100% { stroke-opacity: 0.95; transform: scale(1); }
+  50% { stroke-opacity: 0.35; transform: scale(1.22); }
+}
+@keyframes qa-star-on {
+  from { opacity: 0; transform: scale(0.2); }
+}
+.qa-star[data-fresh='true'] .qa-star-light { transform-box: fill-box; transform-origin: center; animation: qa-star-on 400ms var(--qa-ease) backwards; }
+
+.qa-star-label {
+  fill: var(--qa-sky-ink);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  paint-order: stroke;
+  stroke: var(--qa-sky);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.qa-star[data-level='redaction'] .qa-star-label { fill: rgb(232 232 236 / 0.72); }
+.qa-skymap-svg[data-zoom='near'] .qa-star-l,
+.qa-skymap-svg[data-zoom='mid'] .qa-star[data-featured='true'] .qa-star-l,
+.qa-skymap-svg .qa-star[data-selected='true'] .qa-star-l,
+.qa-skymap-svg .qa-star[data-current='true'] .qa-star-l { display: inline; }
+.qa-star[data-selected='true'] .qa-star-label { fill: #FFFFFF; font-weight: 650; }
+
+/* ---- names of the constellations (top) and of the phases (left) ---- */
+.qa-sky-const text {
+  fill: var(--c);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--qa-sky);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.qa-sky-phase text {
+  fill: rgb(232 232 236 / 0.62);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  paint-order: stroke;
+  stroke: var(--qa-sky);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.qa-sky-const-short, .qa-sky-phase-short { display: none; }
+.qa-skymap-svg[data-zoom='far'] .qa-sky-const-full,
+.qa-skymap-svg[data-zoom='far'] .qa-sky-phase-full { display: none; }
+.qa-skymap-svg[data-zoom='far'] .qa-sky-const-short,
+.qa-skymap-svg[data-zoom='far'] .qa-sky-phase-short { display: inline; }
+/* A narrow sky seen whole: the phase number alone, in the left margin. */
+.qa-sky-phase-num { display: none; }
+.qa-sky-phase-num circle { fill: var(--qa-sky); stroke: rgb(232 232 236 / 0.3); stroke-width: 1px; }
+.qa-sky-phase-num text { font-size: 10px; stroke-width: 0; fill: rgb(232 232 236 / 0.75); }
+.qa-skymap-svg[data-zoom='far'][data-narrow='true'] .qa-sky-phase-short { display: none; }
+.qa-skymap-svg[data-zoom='far'][data-narrow='true'] .qa-sky-phase-num { display: inline; }
+
+/* ---- tools, tooltip, legend ---- */
+.qa-skymap-box { position: relative; }
+.qa-skymap-tools { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.qa-skymap-hint { display: none; }
+/* A narrow sky: the tools in a strip above it, so that they hide no star. */
+@media (max-width: 559px) {
+  .qa-skymap-box { padding-top: 46px; }
+  .qa-skymap-tools { top: 6px; bottom: auto; right: 10px; flex-direction: row; }
+  .qa-skymap-tools .qa-skymap-tool { width: 36px; height: 36px; }
+  .qa-skymap-hint {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 140px;
+    height: 46px;
+    line-height: 46px;
+    font-size: 12.5px;
+    color: rgb(232 232 236 / 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.qa-skymap-tool {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--qa-sky-ink);
+  background: rgb(20 23 36 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(8px);
+  transition: background-color var(--qa-dur-1) ease, border-color var(--qa-dur-1) ease;
+}
+@media (hover: hover) { .qa-skymap-tool:hover { background: rgb(40 44 62 / 0.9); border-color: rgb(255 255 255 / 0.25); } }
+.qa-skymap-tool:focus-visible { outline: 2px solid #00C896; outline-offset: 2px; }
+
+.qa-skymap-tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgb(18 20 30 / 0.94);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.qa-skymap-tip-title { font-weight: 650; color: #FFFFFF; }
+.qa-skymap-tip-state { color: rgb(232 232 236 / 0.72); }
+
+.qa-sky-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  font-size: 12.5px;
+  color: rgb(232 232 236 / 0.74);
+}
+.qa-sky-legend li { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 559px) {
+  .qa-sky-legend { gap: 6px 12px; padding: 10px 14px 12px; font-size: 12px; }
+  .qa-sky-legend li { gap: 5px; }
+}
+
+/* ---- star glyph (legend, sheet, list) ---- */
+.qa-glyph { flex: none; overflow: visible; }
+.qa-glyph-core { fill: var(--c, #E8E8EC); fill-opacity: 0.8; }
+.qa-glyph[data-level='redaction'] .qa-glyph-core { fill-opacity: 0.42; }
+.qa-glyph-ring { fill: none; stroke: var(--c, #E8E8EC); stroke-opacity: 0.6; stroke-width: 1.2; }
+.qa-glyph-off { fill-opacity: 0.3; }
+.qa-glyph-line { stroke: #E8E8EC; stroke-opacity: 0.6; stroke-width: 1.5; }
+.qa-glyph-spark { fill: var(--c, #F2F2F6); transform-box: fill-box; transform-origin: center; }
+.qa-glyph-halo { fill: var(--c, #FFFFFF); fill-opacity: 0.22; }
+.qa-glyph[data-level='brillante'] .qa-glyph-halo { fill-opacity: 0.4; }
+.qa-glyph-here { fill: none; stroke: #00C896; stroke-width: 1.6; }
+
+/* ---- layout: the sky, then the goals; from 1 024 px, the goals (or the sheet) beside the sky ---- */
+.qa-sky-side { position: relative; }
+@media (min-width: 1024px) {
+  .qa-sky-layout { display: grid; grid-template-columns: minmax(0, 1fr) 344px; gap: 20px; align-items: stretch; margin-top: 24px; }
+  .qa-sky-layout .qa-sky-stage { margin: 0; }
+  .qa-sky-layout .qa-sky-goals { margin-top: 0; }
+}
+
+/* ---- sheet: bottom sheet on a phone (and a tablet), in the side column from 1 024 px ---- */
+.qa-starsheet {
+  position: fixed;
+  z-index: 35;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--qa-tabbar-h) + env(safe-area-inset-bottom));
+  max-height: min(60dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--qa-surface);
+  color: var(--qa-ink);
+  border-top: 1px solid var(--qa-line);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--qa-shadow-pop);
+  animation: qa-sheet var(--qa-dur-2) var(--qa-ease) both;
+}
+.qa-starsheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 999px;
+  background: var(--qa-line-strong);
+}
+@media (min-width: 768px) {
+  .qa-starsheet { left: var(--qa-rail-w); bottom: 0; }
+}
+@media (min-width: 1024px) {
+  .qa-starsheet {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+    border: 1px solid var(--qa-line);
+    border-radius: var(--qa-r-lg);
+    box-shadow: var(--qa-shadow-2);
+  }
+  .qa-starsheet::before { display: none; }
+  .qa-sky-side[data-sheet='true'] .qa-sky-goals { visibility: hidden; }
+}
+.qa-starsheet-in { padding: 8px 20px 22px; }
+@media (min-width: 768px) { .qa-starsheet-in { padding: 18px 22px 22px; } }
+.qa-starsheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.qa-starsheet-close { margin-right: -10px; }
+.qa-starsheet-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  outline: none;
+}
+.qa-starsheet-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: var(--qa-fs-ui);
+  font-weight: 560;
+  line-height: 1.35;
+}
+.qa-starsheet-state .qa-glyph, .qa-sky-words-glyph {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--qa-sky);
+}
+.qa-starsheet-goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--qa-fs-sm);
+  color: var(--qa-ink);
+}
+.qa-starsheet-goal svg { flex: none; margin-top: 2px; color: var(--qa-ink-2); }
+.qa-starsheet-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--qa-r-md);
+  background: var(--qa-surface-2);
+  font-size: var(--qa-fs-sm);
+  line-height: 1.45;
+}
+.qa-starsheet-note svg { flex: none; margin-top: 1px; color: var(--qa-ink-2); }
+.qa-starsheet-h { font-size: var(--qa-fs-sm); font-weight: 650; color: var(--qa-ink-2); letter-spacing: 0.01em; }
+.qa-starsheet-row { min-height: 60px; padding: 10px 12px; }
+.qa-starsheet-goals { list-style: disc; padding-left: 1.2em; font-size: var(--qa-fs-sm); line-height: 1.5; }
+.qa-starsheet-goals li + li { margin-top: 6px; }
+.qa-starsheet-goals li::marker { color: var(--qa-ink-2); }
+.qa-starsheet-goals .katex { font-size: 1.02em; }
+
+.qa-starchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qa-starchips li { max-width: 100%; }
+.qa-starchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--qa-line-strong);
+  background: var(--qa-surface);
+  font-size: var(--qa-fs-sm);
+  font-weight: 520;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--qa-ink);
+  transition: border-color var(--qa-dur-1) ease, background-color var(--qa-dur-1) ease;
+}
+@media (hover: hover) { .qa-starchip:hover { border-color: var(--qa-ink-2); background: var(--qa-surface-2); } }
+.qa-starchip-dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--c); }
+
+/* ---- goals and the list in words ---- */
+.qa-sky-goals { margin-top: 28px; max-width: 720px; }
+.qa-sky-words { margin-top: 36px; max-width: 720px; }
+.qa-sky-domain {
+  background: var(--qa-surface);
+  border: 1px solid var(--qa-line);
+  border-radius: var(--qa-r-lg);
+  overflow: hidden;
+}
+.qa-sky-domain summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 12px 44px 12px 16px;
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+}
+.qa-sky-domain summary::-webkit-details-marker { display: none; }
+.qa-sky-domain summary .qa-chip { color: var(--qa-ink); font-size: var(--qa-fs-ui); font-weight: 600; }
+.qa-sky-domain-chev { position: absolute; right: 16px; top: 50%; translate: 0 -50%; color: var(--qa-ink-2); transition: rotate var(--qa-dur-2) var(--qa-ease); }
+.qa-sky-domain[open] .qa-sky-domain-chev { rotate: 90deg; }
+.qa-sky-domain ul { padding: 0 8px 10px; border-top: 1px solid var(--qa-line); }
+.qa-sky-words-phase { padding: 14px 8px 4px; font-size: var(--qa-fs-xs); font-weight: 650; color: var(--qa-ink-2); letter-spacing: 0.04em; text-transform: uppercase; }
+.qa-sky-words-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background-color var(--qa-dur-1) ease;
+}
+@media (hover: hover) { .qa-sky-words-row:hover { background: var(--qa-surface-2); } }
+.qa-sky-words-row[aria-current='true'] { background: var(--qa-accent-soft); }
+.qa-sky-words-glyph { display: grid; place-items: center; flex: none; padding: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-star-here { animation: none; }
+  .qa-star[data-fresh='true'] .qa-star-light { animation: none; }
+  .qa-starsheet { animation: none; }
+}

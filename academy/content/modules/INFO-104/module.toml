@@ -1,0 +1,136 @@
+# Fiche INFO-104 (statut 'fiche' : seul ce fichier existe ; leçons, exercices, labs et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : forme (shape) d'un tableau, résultat d'une opération vectorisée, broadcasting, masque booléen,
+#             agrégation selon un axe, sélection loc et iloc, colonne calculée, filtrage, tri, groupby.
+#   P1 (niveau 3) : prévoir la sortie d'une suite d'opérations pandas sur un petit DataFrame donné.
+#   P2 (niveau 3, lab d'examen) : charger un CSV de cours (fichier gelé de content/data) avec parse_dates et
+#                   index de dates, calculer des rendements journaliers et la performance par année.
+#   P3 (niveau 4, lab d'examen) : fusionner des données comptables fictives de trois entreprises et calculer des
+#                   ratios par entreprise ; partie ouverte (8 points au plus) : quelles vérifications avant de croire
+#                   un ratio calculé par programme ?
+#   Au moins 30 points viennent d'items de trace, de prédiction ou de débogage répondus dans l'application (C170).
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur les compétences de INFO-103 listées ci-dessous.
+# Labs : au moins un lab par chapitre à partir de C2 ; NumPy et pandas (déjà dans requirements.txt) ;
+#   graine fixée pour tout tirage aléatoire ; données lues dans content/data, jamais dans data/ de l'application.
+# Références (ce que couvre chaque source) :
+#   python-tutoriel-fr : rappels de Python (listes, boucles, modules) sur lesquels reposent NumPy et pandas ; il ne
+#     couvre ni NumPy ni pandas : la documentation officielle de ces deux bibliothèques doit être vérifiée et ajoutée
+#     au registre avant la rédaction des leçons ;
+#   mit-6-0001 : bases de programmation réutilisées (cours en anglais).
+id = 'INFO-104'
+titre = '''NumPy et pandas'''
+departement = 'INFO'
+matiere = 'INFO.donnees'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 7
+mois_fin = 8
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['INFO-103']
+prerequis_critiques = ['INFO-103:listes', 'INFO-103:dictionnaires', 'INFO-103:fichiers', 'INFO-102:fonctions_def']
+objectifs = [
+  '''Créer et manipuler des tableaux NumPy, calculer sans boucle (vectorisation) et prévoir la forme d'un résultat (broadcasting).''',
+  '''Calculer des agrégats selon un axe et tirer des nombres aléatoires reproductibles avec un générateur à graine fixée.''',
+  '''Construire et interroger une `Series` et un `DataFrame` : index, colonnes, sélection par étiquette (`loc`) et par position (`iloc`).''',
+  '''Charger un fichier CSV de données financières avec des dates comme index et vérifier les types obtenus.''',
+  '''Transformer un tableau de données : colonnes calculées, filtres, tri, regroupement (`groupby`) et fusion (`merge`).''',
+]
+theorie = [
+  '''Tableaux NumPy : `ndarray`, type homogène (`dtype`), forme, création (`array`, `arange`, `linspace`, `zeros`), indexation et tranches, vue contre copie.''',
+  '''Vectorisation et broadcasting : opérations élément par élément, règles de compatibilité des formes, masques booléens ; pourquoi c'est plus rapide qu'une boucle Python.''',
+  '''Agrégations (`sum`, `mean`, `std` avec `ddof`, `cumprod`) selon un axe ; générateur `np.random.default_rng(graine)` et reproductibilité.''',
+  '''pandas : `Series` et `DataFrame`, index et alignement automatique sur l'index, `loc` et `iloc`, valeurs manquantes `NaN`.''',
+  '''Lecture de données : `read_csv` avec `parse_dates` et `index_col`, inspection (`head`, `info`, `describe`, `dtypes`), écriture (`to_csv`).''',
+  '''Transformations : colonnes calculées, filtres booléens, `sort_values`, `groupby` avec agrégation, `merge` et `concat` ; enchaînement lisible des opérations.''',
+]
+demonstrations = [
+  '''Règle du broadcasting sur un exemple : pourquoi un tableau de forme (3, 1) combiné à un tableau de forme (4,) donne un tableau de forme (3, 4).''',
+  '''Alignement sur l'index : pourquoi l'addition de deux `Series` aux dates différentes produit des `NaN`, et comment le vérifier.''',
+]
+references = ['python-tutoriel-fr', 'mit-6-0001']
+
+[projet]
+titre = '''Analyse financière d'une entreprise avec pandas'''
+id = 'PRJ-M04'
+
+[master]
+recoupe = 'partiel'
+note = '''Certains masters de finance proposent un cours de Python ou d'outils informatiques (souvent Excel ou VBA). Si ton master enseigne pandas, passe le diagnostic de chaque chapitre ; l'examen direct reste possible une fois.'''
+
+[[competence]]
+id = 'INFO-104:numpy_tableaux'
+titre = '''Créer et manipuler des tableaux NumPy, vectoriser un calcul et prévoir la forme d'un résultat'''
+critique = true
+
+[[competence]]
+id = 'INFO-104:numpy_calcul'
+titre = '''Calculer des agrégats selon un axe et tirer des nombres aléatoires reproductibles'''
+critique = false
+
+[[competence]]
+id = 'INFO-104:pandas_series_dataframe'
+titre = '''Construire et interroger une Series et un DataFrame avec loc et iloc'''
+critique = true
+
+[[competence]]
+id = 'INFO-104:pandas_lecture'
+titre = '''Charger un CSV de données financières avec un index de dates et vérifier les types'''
+critique = true
+
+[[competence]]
+id = 'INFO-104:pandas_operations'
+titre = '''Transformer un DataFrame : colonnes calculées, filtres, tri, groupby et merge'''
+critique = true
+
+[[chapitre]]
+id = 'INFO-104.C1'
+titre = '''Tableaux NumPy et vectorisation'''
+duree_min = 150
+objectifs = [
+  '''Créer, indexer et découper un tableau NumPy.''',
+  '''Remplacer une boucle par une opération vectorisée et prévoir la forme du résultat.''',
+]
+competences = ['INFO-104:numpy_tableaux']
+
+[[chapitre]]
+id = 'INFO-104.C2'
+titre = '''Calculs, agrégations et nombres aléatoires avec NumPy'''
+duree_min = 90
+objectifs = [
+  '''Calculer moyenne, écart-type et produit cumulé selon un axe.''',
+  '''Tirer des échantillons reproductibles avec `np.random.default_rng`.''',
+]
+competences = ['INFO-104:numpy_calcul', 'INFO-104:numpy_tableaux']
+
+[[chapitre]]
+id = 'INFO-104.C3'
+titre = '''Series et DataFrame'''
+duree_min = 120
+objectifs = [
+  '''Construire une `Series` et un `DataFrame` et sélectionner des lignes et des colonnes.''',
+  '''Expliquer l'alignement sur l'index et repérer les `NaN` qu'il produit.''',
+]
+competences = ['INFO-104:pandas_series_dataframe']
+
+[[chapitre]]
+id = 'INFO-104.C4'
+titre = '''Lire des données financières avec pandas'''
+duree_min = 90
+objectifs = [
+  '''Charger un CSV de cours avec un index de dates.''',
+  '''Inspecter un jeu de données et corriger un type mal lu.''',
+]
+competences = ['INFO-104:pandas_lecture']
+
+[[chapitre]]
+id = 'INFO-104.C5'
+titre = '''Transformer, filtrer, regrouper et fusionner'''
+duree_min = 150
+objectifs = [
+  '''Ajouter des colonnes calculées, filtrer et trier un tableau.''',
+  '''Regrouper par catégorie et fusionner deux tableaux sur une clé.''',
+]
+competences = ['INFO-104:pandas_operations']

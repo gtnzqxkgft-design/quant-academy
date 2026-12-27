@@ -1,0 +1,675 @@
+# FIN-107 C1 : exercices de niveau croissant. Sociétés fictives. Valeurs recalculées avec Python.
+
+[[question]]
+id = 'FIN-107.C1.E01'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-107:remboursement']
+enonce = '''Neuf lignes dans l'année d'un fabricant de guitares (exemple fictif). Tu pars de son EBITDA.
+
+1. Impôt payé
+2. Amortissement des machines
+3. Scie neuve, payée comptant
+4. Salaires des luthiers
+5. Des magasins qui paient plus tard
+6. Intérêts de l'emprunt
+7. Dividende versé
+8. Un stock de bois plus gros
+9. Capital remboursé à la banque'''
+indices = [
+  '''L'EBITDA a déjà retiré une de ces lignes.''',
+  '''Deux lignes différentes font monter le BFR.''',
+]
+solution = '''Pour le disponible : 1, 3, 5, 8. Le dû : 6 et 9. Les salaires sont déjà dans l'EBITDA. L'amortissement ne sert qu'à l'impôt. Le dividende vient en dernier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Lesquelles faut-il retirer de l'EBITDA pour trouver l'argent disponible pour la dette ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 3 ; 5 ; 8}'
+verif = { equation = '(x-1)*(x-3)*(x-5)*(x-8)=0' }
+solution = '''Impôt, scie, et deux raisons d'un BFR qui monte : clients en retard, stock plus gros.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 2 ; 3 ; 5 ; 8}'
+erreur = 'notion:amortissement_pris_pour_une_sortie'
+retour = '''Une de tes lignes n'a aucun destinataire. Laquelle ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 4 ; 5 ; 8}'
+erreur = 'notion:charge_deja_dans_ebitda'
+retour = '''Un luthier est-il payé avant ou après l'EBITDA ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 5}'
+erreur = 'enonce:stock_oublie'
+retour = '''Où est l'argent transformé en planches ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3}'
+erreur = 'enonce:bfr_oublie'
+retour = '''Tu n'as gardé que l'impôt et la scie. Rien ne s'est passé chez les clients ni dans l'entrepôt ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'ensemble'
+enonce = '''Lesquelles forment la dette à payer cette année ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{6 ; 9}'
+verif = { equation = '(x-6)*(x-9)=0' }
+solution = '''Intérêts et capital.'''
+
+[[question.partie.piege]]
+reponse = '{9}'
+erreur = 'enonce:interets_oublies'
+retour = '''Emprunter a un prix. Qui le reçoit ?'''
+
+[[question.partie.piege]]
+reponse = '{6 ; 7 ; 9}'
+erreur = 'notion:actionnaire_pris_pour_un_preteur'
+retour = '''L'un de ces trois paiements n'a été promis à personne. Lequel ?'''
+
+[[question]]
+id = 'FIN-107.C1.E02'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un fabricant de guitares : EBITDA $14$, amortissements $5$, intérêts $1$, impôt de $25$ % du bénéfice, hausse du BFR $1{,}5$, investissements $3$.'''
+indices = [
+  '''Deux lignes de l'énoncé servent à l'impôt.''',
+  '''Deux autres se retirent directement.''',
+]
+solution = '''Impôt : $0{,}25 \times (14 - 5 - 1) = 2$. Disponible : $14 - 2 - 1{,}5 - 3 = 7{,}5$ M€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel impôt paie-t-il, en M€ ?'''
+reponse = '2'
+unite = 'M€'
+verif = { calcul = '25/100*(14-5-1)' }
+solution = '''$0{,}25 \times 8 = 2$ M€.'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'notion:impot_sur_ebitda'
+retour = '''Avant de taxer, l'État laisse retirer deux charges. Lesquelles ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est l'argent disponible pour la dette, en M€ ?'''
+reponse = '7.5'
+unite = 'M€'
+verif = { calcul = '14-25/100*(14-5-1)-1.5-3' }
+solution = '''$14 - 2 - 1{,}5 - 3 = 7{,}5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '10.5'
+erreur = 'signe:hausse_du_bfr'
+retour = '''Le bois acheté en plus a-t-il rempli le compte ?'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'notion:amortissement_pris_pour_une_sortie'
+retour = '''L'usure des scies a déjà joué son rôle, dans l'impôt. Et ici ?'''
+
+[[question.partie.piege]]
+reponse = '6.5'
+erreur = 'notion:interets_retires_du_disponible'
+retour = '''Qui as-tu payé trop tôt ?'''
+
+[[question]]
+id = 'FIN-107.C1.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un groupe de transport ne publie pas son EBITDA. Tu lis : résultat net $240$, impôt $80$ (payé dans l'année), intérêts $60$, amortissements $90$. Dans le tableau des flux : hausse du BFR $35$, investissements $110$.'''
+indices = [
+  '''Remonte le compte de résultat : rends au résultat net ce qui lui a été retiré.''',
+  '''Puis redescends, mais sans payer les prêteurs.''',
+]
+solution = '''EBITDA : $240 + 80 + 60 + 90 = 470$. Disponible : $470 - 80 - 35 - 110 = 245$ M€. En partant du résultat net : $240 + 90 + 60 - 35 - 110 = 245$. Les intérêts sont à **remettre**, puisque l'on mesure l'argent avant les prêteurs.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'EBITDA, en M€ ?'''
+reponse = '470'
+unite = 'M€'
+verif = { calcul = '240+80+60+90' }
+solution = '''$240 + 80 + 60 + 90 = 470$ M€.'''
+
+[[question.partie.piege]]
+reponse = '330'
+erreur = 'enonce:remontee_incomplete'
+retour = '''Tu as rendu l'usure. Quelles autres lignes ont diminué le résultat net ?'''
+
+[[question.partie.piege]]
+reponse = '390'
+erreur = 'enonce:impot_oublie'
+retour = '''L'EBITDA est avant impôt. L'as-tu rendu ?'''
+
+[[question.partie.piege]]
+reponse = '410'
+erreur = 'enonce:interets_oublies'
+retour = '''L'EBITDA est avant intérêts. Et le tien ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est l'argent disponible pour la dette, en M€ ?'''
+reponse = '245'
+unite = 'M€'
+verif = { calcul = '(240+80+60+90)-80-35-110' }
+solution = '''$470 - 80 - 35 - 110 = 245$ M€.'''
+
+[[question.partie.piege]]
+reponse = '185'
+erreur = 'notion:interets_retires_du_disponible'
+retour = '''Le résultat net a déjà payé les intérêts. Est-ce ce que tu veux mesurer ?'''
+
+[[question.partie.piege]]
+reponse = '325'
+erreur = 'enonce:impot_oublie'
+retour = '''Tu as rendu l'impôt pour trouver l'EBITDA. L'État, lui, l'a-t-il rendu ?'''
+
+[[question]]
+id = 'FIN-107.C1.E04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Une compagnie de ferries : EBITDA $320$, argent disponible pour la dette $150$, impôt de $25$ %. Le carburant coûte plus cher : l'EBITDA perdra $8$ %. La compagnie restera bénéficiaire, rien d'autre ne bougera.'''
+indices = [
+  '''Un pourcentage de quoi ?''',
+  '''Ensuite seulement, l'impôt.''',
+]
+solution = '''Baisse de l'EBITDA : $0{,}08 \times 320 = 25{,}6$. Baisse du disponible : $25{,}6 \times 0{,}75 = 19{,}2$. Reste $150 - 19{,}2 = 130{,}8$ M€, soit près de $13$ % de moins : le disponible, plus petit au départ, chute plus fort en pourcentage que l'EBITDA.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien baisse l'EBITDA, en M€ ?'''
+reponse = '25.6'
+unite = 'M€'
+verif = { calcul = '8/100*320' }
+solution = '''$0{,}08 \times 320 = 25{,}6$ M€.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:mauvaise_base'
+retour = '''Tu as pris $8$ % de l'argent disponible. Qu'est-ce qui perd $8$ % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien reste-t-il d'argent disponible, en M€ ?'''
+reponse = '130.8'
+unite = 'M€'
+verif = { calcul = '150-8/100*320*(1-25/100)' }
+solution = '''$150 - 25{,}6 \times 0{,}75 = 130{,}8$ M€.'''
+
+[[question.partie.piege]]
+reponse = '124.4'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Un bénéfice plus petit : l'État réclame-t-il autant ?'''
+
+[[question.partie.piege]]
+reponse = '138'
+erreur = 'methode:pourcentage_transporte'
+retour = '''Tu as fait baisser le disponible de $8$ %. Les deux montants ont-ils la même taille ?'''
+
+[[question.partie.piege]]
+reponse = '143.6'
+erreur = 'enonce:economie_prise_pour_la_perte'
+retour = '''Tu as retiré ce que l'État perd. Et la compagnie, combien perd-elle ?'''
+
+[[question]]
+id = 'FIN-107.C1.E05'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un groupe de presse a emprunté $300$ à taux variable. EBITDA $240$, amortissements $48$, hausse du BFR $15$, investissements $100$, capital à rembourser $28$, impôt de $25$ % du bénéfice. À $4$ %, il paie $12$ d'intérêts et sa couverture de la dette est de $2$ fois. Le taux passe à $7$ %.'''
+indices = [
+  '''Les intérêts changent deux choses : l'impôt et le dû.''',
+  '''Nouveaux intérêts : $7$ % de $300$.''',
+]
+solution = '''Intérêts : $21$. Impôt : $0{,}25 \times (240 - 48 - 21) = 42{,}75$. Disponible : $240 - 42{,}75 - 15 - 100 = 82{,}25$, un peu **plus** qu'avant. Mais le dû passe de $40$ à $21 + 28 = 49$. Couverture : $82{,}25 / 49 \approx 1{,}68$ fois.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le nouvel argent disponible pour la dette, en M€ ?'''
+reponse = '82.25'
+unite = 'M€'
+verif = { calcul = '240-25/100*(240-48-7/100*300)-15-100' }
+solution = '''$240 - 42{,}75 - 15 - 100 = 82{,}25$ M€.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'notion:interets_sans_effet_sur_impot'
+retour = '''Les intérêts sont une charge. L'impôt peut-il rester le même ?'''
+
+[[question.partie.piege]]
+reponse = '71'
+erreur = 'notion:interets_retires_du_disponible'
+retour = '''Tu as retiré la hausse des intérêts ici. De quel côté du quotient sont-ils ?'''
+
+[[question.partie.piege]]
+reponse = '61.25'
+erreur = 'notion:interets_retires_du_disponible'
+retour = '''Où les intérêts doivent-ils apparaître : ici, ou dans le dû ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la nouvelle couverture de la dette, en fois ? Arrondis au centième.'''
+reponse = '1.68'
+unite = 'fois'
+tolerance = '0.005'
+verif = { calcul = '(240-25/100*(240-48-7/100*300)-15-100)/(7/100*300+28)' }
+solution = '''$82{,}25 / (21 + 28) \approx 1{,}68$ fois.'''
+
+[[question.partie.piege]]
+reponse = '2.06'
+erreur = 'enonce:ancien_du'
+retour = '''Le haut a changé. Et le bas ?'''
+tolerance = '0.01'
+
+[[question.partie.piege]]
+reponse = '1.63'
+erreur = 'notion:interets_sans_effet_sur_impot'
+retour = '''Le dû est à jour. L'impôt l'est-il ?'''
+tolerance = '0.01'
+
+[[question]]
+id = 'FIN-107.C1.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un distributeur coté publie ses comptes aux normes internationales : EBITDA $260$, calculé **sans** retirer ses loyers longs. Il a payé $45$ de loyers longs dans l'année. Impôt payé $30$, hausse du BFR $10$, investissements $70$. Banques : intérêts $25$, capital $55$.'''
+indices = [
+  '''Qui attend le loyer, et quand ?''',
+  '''Si l'EBITDA ne l'a pas retiré, il faut le compter quelque part.''',
+]
+solution = '''Disponible : $260 - 30 - 10 - 70 = 150$. Le dû : $25 + 55 + 45 = 125$. Couverture : $1{,}2$ fois. Sans les loyers, on lirait $150 / 80 \approx 1{,}88$ : un bailleur attend pourtant son argent comme un banquier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien doit-il payer en tout cette année, loyers longs compris, en M€ ?'''
+reponse = '125'
+unite = 'M€'
+verif = { calcul = '25+55+45' }
+solution = '''$25 + 55 + 45 = 125$ M€.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:loyers_oublies'
+retour = '''Un magasin sans loyer payé, cela dure combien de temps ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'enonce:interets_oublies'
+retour = '''Les banques reçoivent leur argent. Et son prix ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est sa couverture, loyers compris dans le dû, en fois ?'''
+reponse = '1.2'
+unite = 'fois'
+verif = { calcul = '(260-30-10-70)/(25+55+45)' }
+solution = '''$150 / 125 = 1{,}2$ fois.'''
+
+[[question.partie.piege]]
+reponse = '1.88'
+erreur = 'enonce:loyers_oublies'
+retour = '''Ce ratio-là est celui de la plaquette. Qui a-t-il oublié ?'''
+tolerance = '0.01'
+
+[[question.partie.piege]]
+reponse = '0.84'
+erreur = 'notion:loyers_comptes_deux_fois'
+retour = '''Les loyers sont retirés en haut et ajoutés en bas. Combien de fois sont-ils payés ?'''
+tolerance = '0.01'
+
+[[question]]
+id = 'FIN-107.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un loueur de vélos : EBITDA $16$, amortissements $8$, intérêts $4$, hausse du BFR $1$, investissements $2$. Impôt : $25$ % du bénéfice, nul en cas de perte. Une ville ne renouvelle pas son contrat : l'EBITDA perd $6$. Rien d'autre ne bouge.'''
+indices = [
+  '''Compare la perte au bénéfice imposable de départ.''',
+  '''Tu peux aussi refaire toute la descente avec le nouvel EBITDA.''',
+]
+solution = '''Bénéfice imposable de départ : $16 - 8 - 4 = 4$. Premier morceau : $4 \times 0{,}75 = 3$. Second : $6 - 4 = 2$, sans économie. Le disponible perd $5$. Contrôle : avant, $16 - 1 - 1 - 2 = 12$ ; après, $10 - 0 - 1 - 2 = 7$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel était l'argent disponible avant la perte du contrat, en M€ ?'''
+reponse = '12'
+unite = 'M€'
+verif = { calcul = '16-25/100*(16-8-4)-1-2' }
+solution = '''$16 - 1 - 1 - 2 = 12$ M€.'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'enonce:impot_oublie'
+retour = '''Le bénéfice est petit, mais il existe. Et l'impôt ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien l'argent disponible baisse-t-il, en M€ ?'''
+reponse = '5'
+unite = 'M€'
+verif = { calcul = '(16-25/100*(16-8-4)-1-2)-(16-6-0-1-2)' }
+solution = '''$3 + 2 = 5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '4.5'
+erreur = 'notion:impot_negatif'
+retour = '''Combien d'impôt ta réponse fait-elle économiser ? Combien le loueur en payait-il ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'enonce:niveau_pris_pour_une_variation'
+retour = '''C'est ce qui reste après la perte du contrat. Et la baisse ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Le loueur payait un peu d'impôt. Il n'en paie plus : où est passée cette somme ?'''
+
+[[question]]
+id = 'FIN-107.C1.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Un opérateur de parkings : EBITDA $250$, amortissements $150$, intérêts $80$, hausse du BFR $15$, investissements $40$, capital à rembourser $86$. Impôt : $25$ % du bénéfice, nul en cas de perte.'''
+indices = [
+  '''Calcule l'excédent, puis regarde le bénéfice imposable avant d'utiliser une formule.''',
+  '''Une baisse de $20$ consomme déjà une part de l'excédent. Laquelle ?''',
+]
+solution = '''Impôt : $0{,}25 \times 20 = 5$. Disponible : $250 - 5 - 15 - 40 = 190$. Dû : $166$. Excédent : $24$. La formule donnerait $32$, plus que les $20$ de bénéfice imposable : interdite. Les $20$ premiers euros de baisse coûtent $15$ ; il reste $9$ d'excédent, consommés euro par euro. Baisse supportable : $20 + 9 = 29$ M€. Contrôle : $221 - 0 - 15 - 40 = 166$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'excédent après les prêteurs, en M€ ?'''
+reponse = '24'
+unite = 'M€'
+verif = { calcul = '250-25/100*(250-150-80)-15-40-(80+86)' }
+solution = '''$190 - 166 = 24$ M€.'''
+
+[[question.partie.piege]]
+reponse = '29'
+erreur = 'enonce:impot_oublie'
+retour = '''Il reste un petit bénéfice. Qui en prend un quart ?'''
+
+[[question.partie.piege]]
+reponse = '104'
+erreur = 'enonce:interets_oublies'
+retour = '''De combien de paiements ton dû est-il fait ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle baisse de l'EBITDA ramène la couverture à $1$, en M€ ?'''
+reponse = '29'
+unite = 'M€'
+verif = { calcul = '20+((250-25/100*(250-150-80)-15-40-(80+86))-(1-25/100)*20)' }
+solution = '''$20 + (24 - 15) = 29$ M€.'''
+
+[[question.partie.piege]]
+reponse = '32'
+erreur = 'notion:formule_sans_condition'
+retour = '''Refais la descente avec ta baisse. L'impôt est-il devenu négatif ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Avec $24$ de moins, l'impôt aussi disparaît. Reste-t-il un peu d'argent ?'''
+
+[[question]]
+id = 'FIN-107.C1.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. EBITDA $210$, amortissements $50$, intérêts $30$, capital à rembourser $20$, hausse du BFR $14$, investissements $36$, impôt de $25$ %. Un collègue te rend cette copie :
+
+1. Bénéfice imposable : $210 - 50 - 30 - 20 = 110$
+2. Impôt : $0{,}25 \times 110 = 27{,}5$
+3. Disponible : $210 - 27{,}5 - 14 - 36 - 30 = 102{,}5$
+4. À payer aux prêteurs : $30 + 20 = 50$
+5. Couverture : $102{,}5 / 50 = 2{,}05$'''
+indices = [
+  '''Une ligne peut être fausse à cause d'une autre : cherche celles où naît une erreur.''',
+  '''Où est passé le capital ? Combien de fois comptes-tu les intérêts ?''',
+]
+solution = '''Ligne 1 : le capital n'est pas une charge. Ligne 3 : les intérêts sont retirés alors qu'ils figurent déjà dans le dû. Copie corrigée : bénéfice imposable $130$, impôt $32{,}5$, disponible $210 - 32{,}5 - 14 - 36 = 127{,}5$, couverture $127{,}5 / 50 = 2{,}55$ fois.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Dans quelles lignes naît une erreur de raisonnement ? Ne compte pas celles qui recopient une erreur précédente. Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 3}'
+verif = { equation = '(x-1)*(x-3)=0' }
+solution = '''Le capital en ligne 1, les intérêts en ligne 3.'''
+
+[[question.partie.piege]]
+reponse = '{1}'
+erreur = 'enonce:seconde_erreur_oubliee'
+retour = '''La première est trouvée. Suis maintenant les intérêts : combien de fois passent-ils ?'''
+
+[[question.partie.piege]]
+reponse = '{3}'
+erreur = 'enonce:premiere_erreur_oubliee'
+retour = '''Tu tiens les intérêts. Et avant de taxer, tout ce qui est retiré est-il une charge ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 2 ; 3 ; 5}'
+erreur = 'enonce:erreurs_recopiees'
+retour = '''Deux de ces lignes calculent juste, avec un nombre faux venu d'ailleurs. Lesquelles ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le bon argent disponible, en M€ ?'''
+reponse = '127.5'
+unite = 'M€'
+verif = { calcul = '210-25/100*(210-50-30)-14-36' }
+solution = '''$210 - 32{,}5 - 14 - 36 = 127{,}5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '132.5'
+erreur = 'notion:capital_deduit_du_benefice'
+retour = '''Les intérêts sont corrigés. L'impôt du collègue aussi ?'''
+
+[[question.partie.piege]]
+reponse = '97.5'
+erreur = 'notion:interets_retires_du_disponible'
+retour = '''L'impôt est corrigé. Et l'autre erreur ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la bonne couverture de la dette, en fois ?'''
+reponse = '2.55'
+unite = 'fois'
+verif = { calcul = '(210-25/100*(210-50-30)-14-36)/(30+20)' }
+solution = '''$127{,}5 / 50 = 2{,}55$ fois.'''
+
+[[question.partie.piege]]
+reponse = '4.25'
+erreur = 'enonce:capital_oublie'
+retour = '''Tu as divisé par les intérêts seuls. La ligne 4 du collègue était-elle fausse ?'''
+
+[[question.partie.piege]]
+reponse = '6.38'
+erreur = 'enonce:interets_oublies'
+retour = '''Tu as divisé par le capital seul. Que demande encore la banque ?'''
+tolerance = '0.01'
+
+[[question]]
+id = 'FIN-107.C1.E10'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-107:remboursement']
+enonce = '''Un fabricant de skis (exemple fictif) traverse deux hivers sans neige. Montants en M€. Il commence avec $6$ sur son compte. L'impôt est de $25$ % du bénéfice. Aucun dividende, aucun nouvel emprunt.
+
+| | Année 1 | Année 2 |
+|---|---|---|
+| EBITDA | $11$ | $8{,}4$ |
+| Amortissements | $4$ | $4$ |
+| Intérêts | $3$ | $2{,}4$ |
+| BFR | hausse $0{,}8$ | baisse $0{,}5$ |
+| Investissements | $2$ | $1{,}5$ |
+| Capital à rembourser | $7$ | $7$ |'''
+indices = [
+  '''Une année à la fois : disponible, dû, puis ce que la caisse doit boucher.''',
+  '''L'année 2 commence avec la caisse que l'année 1 a laissée.''',
+]
+solution = '''**Comment y penser** : la caisse relie les deux années. Année 1 : impôt $1$, disponible $11 - 1 - 0{,}8 - 2 = 7{,}2$, dû $10$, il manque $2{,}8$ : la caisse tombe à $3{,}2$. Année 2 : impôt $0{,}5$, disponible $8{,}4 - 0{,}5 + 0{,}5 - 1{,}5 = 6{,}9$, dû $9{,}4$, il manque $2{,}5$ : caisse $0{,}7$.
+
+**À voix haute** : « L'activité n'a payé la dette aucune des deux années. La caisse a bouché le trou, et elle est presque vide. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien reste-t-il sur le compte à la fin de l'année 1, en M€ ?'''
+reponse = '3.2'
+unite = 'M€'
+verif = { calcul = '6+(11-25/100*(11-4-3)-0.8-2)-(3+7)' }
+solution = '''$6 + 7{,}2 - 10 = 3{,}2$ M€.'''
+
+[[question.partie.piege]]
+reponse = '4.2'
+erreur = 'enonce:impot_oublie'
+retour = '''Le bénéfice de l'année 1 est de quatre. Et l'impôt ?'''
+
+[[question.partie.piege]]
+reponse = '6.2'
+erreur = 'enonce:interets_oublies'
+retour = '''La banque a pris le capital. Et quoi d'autre ?'''
+
+[[question.partie.piege]]
+reponse = '4.8'
+erreur = 'signe:hausse_du_bfr'
+retour = '''Des skis invendus dans l'entrepôt : est-ce de l'argent sur le compte ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et à la fin de l'année 2, en M€ ?'''
+reponse = '0.7'
+unite = 'M€'
+verif = { calcul = '6+(11-25/100*(11-4-3)-0.8-2)-(3+7)+(8.4-25/100*(8.4-4-2.4)+0.5-1.5)-(2.4+7)' }
+solution = '''$3{,}2 + 6{,}9 - 9{,}4 = 0{,}7$ M€.'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'temps:caisse_de_depart_oubliee'
+retour = '''L'année 2 commence-t-elle avec six ?'''
+
+[[question.partie.piege]]
+reponse = '-0.3'
+erreur = 'signe:baisse_du_bfr'
+retour = '''Cette fois, le stock se vide. Dans quel sens va l'argent ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'année 3 ressemblera à l'année 2. Que dis-tu à la banque ?'''
+solution = '''Il manquerait encore environ $2{,}5$ et la caisse n'a plus que $0{,}7$. Mieux vaut en parler avant l'échéance qu'après.'''
+
+[[question.partie.choix]]
+texte = '''La caisse ne suffira plus : il faut en parler avant l'échéance.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Tout va bien : elle a payé ses deux années à l'heure.'''
+erreur = 'temps:passe_pris_pour_avenir'
+retour = '''Avec quel argent les a-t-elle payées ? En reste-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''Il suffit d'attendre la neige : l'EBITDA reste positif.'''
+erreur = 'notion:ebitda_pris_pour_le_disponible'
+retour = '''Un EBITDA positif a-t-il suffi, ces deux années ?'''
+
+[[question]]
+id = 'FIN-107.C1.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-107:remboursement']
+enonce = '''Exemple fictif, en M€. Une cimenterie cherche un prêt. EBITDA $230$, amortissements $55$, intérêts $35$, capital à rembourser $90$, hausse du BFR $20$, impôt de $25$ % du bénéfice. D'habitude, elle remplace pour $65$ de matériel usé chaque année. Cette année, elle n'a dépensé que $15$ et a repoussé le reste.'''
+indices = [
+  '''Calcule deux disponibles : celui qu'elle affiche, celui d'une année normale.''',
+  '''Le matériel repoussé s'use-t-il moins ?''',
+]
+solution = '''**Comment y penser** : une dépense repoussée embellit l'année, pas la société. Impôt $0{,}25 \times 140 = 35$, dû $125$. Affiché : $230 - 35 - 20 - 15 = 160$, soit $1{,}28$ fois. Année normale : $110$, soit $0{,}88$ fois. L'an prochain, avec le retard à rattraper : $230 - 35 - 20 - 115 = 60$, soit $0{,}48$ fois, à résultat égal.
+
+**À voix haute** : « Votre ratio dépasse un parce que vous n'avez pas remplacé votre matériel. Combien faut-il dépenser chaque année pour continuer à produire ? »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle couverture de la dette affiche-t-elle cette année, en fois ?'''
+reponse = '1.28'
+unite = 'fois'
+verif = { calcul = '(230-25/100*(230-55-35)-20-15)/(35+90)' }
+solution = '''$160 / 125 = 1{,}28$ fois.'''
+
+[[question.partie.piege]]
+reponse = '1.56'
+erreur = 'enonce:impot_oublie'
+retour = '''Combien l'État a-t-il pris avant les prêteurs ?'''
+
+[[question.partie.piege]]
+reponse = '1.78'
+erreur = 'enonce:interets_oublies'
+retour = '''Et le prix de l'emprunt ?'''
+tolerance = '0.01'
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle serait-elle une année normale, en fois ?'''
+reponse = '0.88'
+unite = 'fois'
+verif = { calcul = '(230-25/100*(230-55-35)-20-65)/(35+90)' }
+solution = '''$110 / 125 = 0{,}88$ fois.'''
+
+[[question.partie.piege]]
+reponse = '0.48'
+erreur = 'temps:rattrapage_compte'
+retour = '''Tu as compté le retard en plus. Que dépense-t-elle une année normale ?'''
+
+[[question.partie.piege]]
+reponse = '1.68'
+erreur = 'signe:investissement_ajoute'
+retour = '''Dépenser davantage en matériel laisse-t-il plus d'argent ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''L'an prochain, elle dépense ses $65$ habituels et rattrape tout le retard. Rien d'autre ne change. Combien aura-t-elle de disponible, en M€ ?'''
+reponse = '60'
+unite = 'M€'
+verif = { calcul = '230-25/100*(230-55-35)-20-(65+(65-15))' }
+solution = '''$65 + 50 = 115$ de matériel, puis $230 - 35 - 20 - 115 = 60$ M€.'''
+
+[[question.partie.piege]]
+reponse = '110'
+erreur = 'enonce:rattrapage_oublie'
+retour = '''C'est une année normale. Où est le retard de l'année passée ?'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'enonce:retard_mal_mesure'
+retour = '''Combien aurait-elle dû dépenser, et combien a-t-elle dépensé ? Le retard est l'écart.'''

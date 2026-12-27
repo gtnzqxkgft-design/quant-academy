@@ -1,0 +1,155 @@
+# Fiche PORT-301 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : condition du premier ordre d'un lagrangien, poids de variance minimale, contribution au risque, poids à
+#             inverse de la volatilité, écart de suivi, rendement implicite d'équilibre, rotation, coût de rééquilibrage.
+#   P1 (niveau 3) : variance minimale à trois actifs par la méthode de Lagrange (matrice de covariance fictive et son
+#                   inverse fournies) : poids et volatilité.
+#   P2 (niveau 3) : contributions au risque d'un portefeuille fictif ; poids à parité de risque pour deux actifs ;
+#                   écart de suivi par rapport à un indice.
+#   P3 (niveau 4) : erreur d'estimation : poids optimaux sous deux jeux de rendements espérés proches, puis
+#                   Black-Litterman simplifié (rendements implicites, effet d'une vue relative) ; une partie ouverte
+#                   (8 points au plus) : méthode retenue pour un fonds et pourquoi.
+#   Calculatrice autorisée sur les problèmes.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur PORT-201:frontiere_efficiente,
+#                         PORT-201:rendement_risque, PORT-201:sharpe_tangent et MATH-203:lagrange.
+# Python : scipy.optimize.minimize sous contraintes, rétrécissement de la covariance, backtest simple de
+#   rééquilibrage avec coûts (base de PRJ-04).
+# Références (ce que couvre chaque source) :
+#   bkm-investments : construction de portefeuille moyenne-variance et gestion active de portefeuille (cité par
+#     auteurs et titre seulement) ;
+#   mit-18-s096 : théorie du portefeuille, modèles de facteurs et gestion de portefeuille (cours avancé, en anglais).
+id = 'PORT-301'
+titre = '''Construction de portefeuilles'''
+departement = 'PORT'
+matiere = 'PORT.allocation'
+niveau = 'intermediaire'
+semestre = 3
+mois_debut = 37
+mois_fin = 39
+heures = 50
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['PORT-201', 'MATH-203', 'MATH-201', 'PROB-202']
+prerequis_critiques = ['PORT-201:frontiere_efficiente', 'PORT-201:rendement_risque', 'PORT-201:sharpe_tangent', 'MATH-203:lagrange']
+objectifs = [
+  '''Formuler et résoudre une optimisation moyenne-variance sous contraintes (budget, interdiction de vente à découvert, bornes, contraintes sectorielles) par la méthode de Lagrange et numériquement.''',
+  '''Mesurer l'erreur d'estimation des rendements espérés et des covariances, et la réduire (rétrécissement de la covariance, contraintes, validation hors échantillon).''',
+  '''Construire des portefeuilles de variance minimale, à inverse de la volatilité et à parité de risque, et calculer les contributions au risque.''',
+  '''Allouer un budget de risque et respecter une contrainte d'écart de suivi par rapport à un indice de référence.''',
+  '''Combiner un équilibre de marché et des vues d'investissement par le modèle de Black-Litterman.''',
+  '''Choisir une règle de rééquilibrage en tenant compte des coûts de transaction et de la rotation.''',
+]
+theorie = [
+  '''Optimisation sous contraintes (MATH-203) : lagrangien, conditions du premier ordre, solutions fermées sous contrainte de budget, programmation quadratique numérique.''',
+  '''Erreur d'estimation : instabilité des poids optimaux, sensibilité aux rendements espérés, covariance empirique mal conditionnée, rétrécissement vers une cible structurée, comparaison hors échantillon.''',
+  '''Portefeuilles fondés sur le risque : variance minimale, inverse de la volatilité, contributions au risque (décomposition d'Euler), égalisation des contributions.''',
+  '''Budgets de risque et gestion par rapport à un indice : poids actifs, écart de suivi, optimisation sous contrainte d'écart de suivi.''',
+  '''Black-Litterman : rendements implicites d'équilibre par optimisation inverse, vues absolues et relatives, niveau de confiance, combinaison présentée par sa formule.''',
+  '''Mise en œuvre : rotation, coûts de transaction dans l'objectif, rééquilibrage calendaire ou par seuils.''',
+]
+demonstrations = [
+  '''Portefeuille de variance minimale sous la seule contrainte de budget : $w^* = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top \Sigma^{-1} \mathbf{1}}$, par la méthode de Lagrange.''',
+  '''Décomposition d'Euler : $\sigma_p = \sum_i w_i \frac{(\Sigma w)_i}{\sigma_p}$, car $\sigma_p$ est une fonction homogène de degré 1 des poids.''',
+  '''Rendements implicites d'équilibre $\Pi = \lambda \Sigma w_{mkt}$, par les conditions du premier ordre d'un investisseur moyenne-variance qui détient le portefeuille de marché.''',
+  '''Écart de suivi : $TE^2 = (w - w_b)^\top \Sigma (w - w_b)$, à partir de la variance du rendement actif.''',
+]
+references = ['bkm-investments', 'mit-18-s096']
+
+[projet]
+titre = '''Portfolio Optimizer : allocation du capital et optimisation du portefeuille sous contraintes'''
+id = 'PRJ-04'
+
+[master]
+recoupe = 'partiel'
+note = '''Le master présente Markowitz et parfois Black-Litterman ; il traite rarement l'erreur d'estimation, la parité de risque et les coûts de rééquilibrage sur données réelles. Ces chapitres sont la valeur ajoutée du module.'''
+
+[[competence]]
+id = 'PORT-301:optimisation_contraintes'
+titre = '''Formuler et résoudre une optimisation moyenne-variance sous contraintes'''
+critique = true
+
+[[competence]]
+id = 'PORT-301:erreur_estimation'
+titre = '''Mesurer et réduire l'erreur d'estimation des rendements et des covariances'''
+critique = true
+
+[[competence]]
+id = 'PORT-301:parite_risque'
+titre = '''Calculer des contributions au risque et construire un portefeuille à parité de risque'''
+critique = true
+
+[[competence]]
+id = 'PORT-301:budget_risque'
+titre = '''Allouer un budget de risque et gérer un écart de suivi'''
+critique = false
+
+[[competence]]
+id = 'PORT-301:black_litterman'
+titre = '''Combiner équilibre de marché et vues par le modèle de Black-Litterman'''
+critique = false
+
+[[competence]]
+id = 'PORT-301:couts_rebalancement'
+titre = '''Choisir une règle de rééquilibrage en tenant compte des coûts et de la rotation'''
+critique = false
+
+[[chapitre]]
+id = 'PORT-301.C1'
+titre = '''Optimisation moyenne-variance sous contraintes'''
+duree_min = 240
+objectifs = [
+  '''Résoudre par la méthode de Lagrange le portefeuille de variance minimale et le portefeuille efficient de rendement cible.''',
+  '''Résoudre numériquement le problème avec interdiction de vente à découvert et bornes sur les poids.''',
+]
+competences = ['PORT-301:optimisation_contraintes']
+
+[[chapitre]]
+id = 'PORT-301.C2'
+titre = '''Erreur d'estimation et covariances robustes'''
+duree_min = 210
+objectifs = [
+  '''Mesurer la sensibilité des poids optimaux à une petite erreur sur les rendements espérés.''',
+  '''Appliquer un rétrécissement de la covariance et comparer les portefeuilles hors échantillon.''',
+]
+competences = ['PORT-301:erreur_estimation']
+
+[[chapitre]]
+id = 'PORT-301.C3'
+titre = '''Variance minimale, inverse de la volatilité et parité de risque'''
+duree_min = 180
+objectifs = [
+  '''Calculer les contributions au risque de chaque position.''',
+  '''Construire un portefeuille à contributions égales et le comparer aux autres méthodes.''',
+]
+competences = ['PORT-301:parite_risque']
+
+[[chapitre]]
+id = 'PORT-301.C4'
+titre = '''Budgets de risque et écart de suivi'''
+duree_min = 150
+objectifs = [
+  '''Calculer l'écart de suivi d'un portefeuille par rapport à son indice.''',
+  '''Optimiser un portefeuille sous contrainte d'écart de suivi et de budget de risque par poste.''',
+]
+competences = ['PORT-301:budget_risque']
+
+[[chapitre]]
+id = 'PORT-301.C5'
+titre = '''Le modèle de Black-Litterman'''
+duree_min = 150
+objectifs = [
+  '''Calculer des rendements implicites d'équilibre par optimisation inverse.''',
+  '''Intégrer une vue relative et mesurer son effet sur les poids.''',
+]
+competences = ['PORT-301:black_litterman']
+
+[[chapitre]]
+id = 'PORT-301.C6'
+titre = '''Rééquilibrage et coûts de transaction'''
+duree_min = 150
+objectifs = [
+  '''Comparer un rééquilibrage calendaire et un rééquilibrage par seuils sur la rotation et les coûts.''',
+  '''Intégrer un coût de transaction dans l'objectif d'optimisation.''',
+]
+competences = ['PORT-301:couts_rebalancement']

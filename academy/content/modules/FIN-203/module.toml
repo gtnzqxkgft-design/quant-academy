@@ -1,0 +1,155 @@
+# Fiche FIN-203 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : facteur d'actualisation, taux forward, duration modifiée, DV01, variation de prix approchée, spread et
+#             probabilité de défaut, taux réel par la relation de Fisher, prix d'un zéro-coupon risqué.
+#   P1 (niveau 3) : bootstrap à partir de trois obligations fictives : taux zéro-coupon à 1, 2 et 3 ans, taux forward
+#                   à un an dans deux ans.
+#   P2 (niveau 3) : duration, convexité, variation de prix estimée et exacte pour une hausse de 150 points de base.
+#   P3 (niveau 4) : couverture en DV01 d'un portefeuille obligataire fictif et effet d'une pentification de la
+#                   courbe ; une partie ouverte (8 points au plus) : limite d'une couverture en duration.
+#   Calculatrice autorisée sur les problèmes.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-105:prix_obligation, FIN-105:rendement_actuariel
+#                         et MATH-103:regles_derivation (duration et convexité comme dérivées du prix).
+# Python : bootstrap de la courbe, duration et convexité numériques comparées aux formules, graphique de la courbe.
+# Références (ce que couvre chaque source) :
+#   bkm-investments : marchés obligataires, structure par terme des taux, duration, convexité et immunisation (cité
+#     par auteurs et titre seulement) ;
+#   mit-15-401 : valorisation des titres à revenu fixe et structure par terme des taux (cours en anglais) ;
+#   cfa-programme : thème Fixed Income (vue d'ensemble ; la page vérifiée décrit les thèmes, pas leur contenu) ;
+#   hull-options : taux d'intérêt : taux zéro-coupon, taux forward, conventions, duration, en préparation de FIN-205
+#     (cité par auteur et titre seulement).
+id = 'FIN-203'
+titre = '''Obligations et taux'''
+departement = 'FIN'
+matiere = 'FIN.taux'
+niveau = 'intermediaire'
+semestre = 2
+mois_debut = 8
+mois_fin = 8
+heures = 30
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-105', 'MATH-103']
+prerequis_critiques = ['FIN-105:prix_obligation', 'FIN-105:rendement_actuariel', 'MATH-103:regles_derivation']
+objectifs = [
+  '''Décrire le fonctionnement des marchés obligataires (émetteurs, adjudications des titres d'État, marché secondaire de gré à gré) et les conventions de cotation.''',
+  '''Construire une courbe des taux zéro-coupon par bootstrap et en déduire des taux forward.''',
+  '''Calculer duration de Macaulay, duration modifiée, DV01 et convexité, et approcher une variation de prix par un développement à l'ordre 2.''',
+  '''Immuniser un passif et couvrir un portefeuille obligataire en DV01.''',
+  '''Relier spread de crédit, probabilité de défaut et taux de recouvrement, et lire une notation.''',
+  '''Distinguer taux nominal et taux réel et décrire une obligation indexée sur l'inflation et une obligation à taux variable.''',
+]
+theorie = [
+  '''Marchés : obligations d'État (en France, OAT émises par adjudication par l'Agence France Trésor), obligations d'entreprises, marché primaire et secondaire, prix pied et plein coupon, conventions de décompte des jours.''',
+  '''Courbe des taux : taux zéro-coupon, facteurs d'actualisation, bootstrap, taux forward, formes de la courbe et explications (anticipations, prime de terme, préférence pour la liquidité).''',
+  '''Risque de taux : duration de Macaulay et modifiée, DV01, convexité, approximation de Taylor à l'ordre 2 (MATH-103), limites pour les grands chocs et les déformations non parallèles de la courbe.''',
+  '''Gestion du risque de taux : immunisation d'un passif, portefeuilles concentrés ou répartis aux deux extrémités de la courbe, couverture par une autre obligation.''',
+  '''Risque de crédit : défaut, taux de recouvrement, notations des agences, spread, relation approchée entre spread, probabilité de défaut et perte en cas de défaut, rang de séniorité.''',
+  '''Taux réels et taux variables : relation de Fisher, OATi (indexées sur l'inflation française) et OAT€i (indexées sur l'inflation de la zone euro), obligations à taux variable et leur faible sensibilité au taux.''',
+]
+demonstrations = [
+  '''Duration modifiée $D_{mod} = -\frac{1}{P}\frac{dP}{dy}$ et relation $D_{mod} = \frac{D_{Mac}}{1+y}$, par dérivation de la formule de prix.''',
+  '''Approximation $\frac{\Delta P}{P} \approx -D_{mod}\,\Delta y + \frac{1}{2}\,C\,(\Delta y)^2$ par le développement de Taylor à l'ordre 2.''',
+  '''Absence d'arbitrage entre placements successifs : $(1+r_2)^2 = (1+r_1)(1+f_{1,2})$, d'où le taux forward.''',
+  '''Zéro-coupon risqué à une période, valorisé en neutre au risque : $(1-p) + p\,R = \frac{1+r}{1+r+s}$, d'où $s \approx p\,(1-R)$ pour de petites valeurs de $p$ et de $s$.''',
+]
+references = ['bkm-investments', 'mit-15-401', 'cfa-programme', 'hull-options']
+
+[projet]
+titre = '''Examen pratique de finance de la phase 2 : modèle d'analyse d'un portefeuille composé d'actions et d'obligations'''
+id = 'EXA-A1'
+
+[master]
+recoupe = 'large'
+note = '''Le master traite les obligations et la courbe des taux. Ce module ajoute la construction effective de la courbe par bootstrap et les calculs de couverture en Python.'''
+
+[[competence]]
+id = 'FIN-203:marches_obligataires'
+titre = '''Décrire les marchés obligataires et leurs conventions de cotation'''
+critique = false
+
+[[competence]]
+id = 'FIN-203:courbe_taux'
+titre = '''Construire une courbe zéro-coupon par bootstrap et calculer des taux forward'''
+critique = true
+
+[[competence]]
+id = 'FIN-203:duration_convexite'
+titre = '''Calculer duration, DV01 et convexité et approcher une variation de prix'''
+critique = true
+
+[[competence]]
+id = 'FIN-203:gestion_taux'
+titre = '''Immuniser un passif et couvrir un portefeuille obligataire'''
+critique = false
+
+[[competence]]
+id = 'FIN-203:risque_credit'
+titre = '''Relier spread, probabilité de défaut et recouvrement ; lire une notation'''
+critique = true
+
+[[competence]]
+id = 'FIN-203:taux_reels'
+titre = '''Distinguer taux nominal et taux réel ; décrire une obligation indexée ou à taux variable'''
+critique = false
+
+[[chapitre]]
+id = 'FIN-203.C1'
+titre = '''Marchés obligataires et conventions'''
+duree_min = 90
+objectifs = [
+  '''Décrire l'émission d'une OAT par adjudication et la négociation d'une obligation sur le marché secondaire.''',
+  '''Calculer un coupon couru avec une convention de décompte donnée.''',
+]
+competences = ['FIN-203:marches_obligataires']
+
+[[chapitre]]
+id = 'FIN-203.C2'
+titre = '''Courbe des taux zéro-coupon et taux forward'''
+duree_min = 150
+objectifs = [
+  '''Extraire des taux zéro-coupon de prix d'obligations à coupons par bootstrap.''',
+  '''Calculer des taux forward et interpréter la forme de la courbe.''',
+]
+competences = ['FIN-203:courbe_taux']
+
+[[chapitre]]
+id = 'FIN-203.C3'
+titre = '''Duration et convexité'''
+duree_min = 150
+objectifs = [
+  '''Calculer duration de Macaulay, duration modifiée, DV01 et convexité d'une obligation et d'un portefeuille.''',
+  '''Comparer la variation de prix approchée à l'ordre 1 et 2 avec la variation exacte.''',
+]
+competences = ['FIN-203:duration_convexite']
+
+[[chapitre]]
+id = 'FIN-203.C4'
+titre = '''Immunisation et couverture'''
+duree_min = 90
+objectifs = [
+  '''Construire un portefeuille qui immunise un passif unique.''',
+  '''Calculer la quantité d'une obligation de couverture qui annule le DV01 d'un portefeuille.''',
+]
+competences = ['FIN-203:gestion_taux']
+
+[[chapitre]]
+id = 'FIN-203.C5'
+titre = '''Risque de crédit et spreads'''
+duree_min = 120
+objectifs = [
+  '''Calculer le prix d'une obligation risquée à partir d'une probabilité de défaut et d'un taux de recouvrement.''',
+  '''Déduire d'un spread une probabilité de défaut implicite et lire une échelle de notation.''',
+]
+competences = ['FIN-203:risque_credit']
+
+[[chapitre]]
+id = 'FIN-203.C6'
+titre = '''Inflation, taux réels et taux variables'''
+duree_min = 60
+objectifs = [
+  '''Passer d'un taux nominal à un taux réel par la relation de Fisher et calculer un point mort d'inflation.''',
+  '''Décrire les flux d'une obligation indexée et d'une obligation à taux variable.''',
+]
+competences = ['FIN-203:taux_reels']

@@ -1,0 +1,144 @@
+# Fiche HF-505 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Prérequis formel : HF-301. Le profil d'option de la commission de performance rappelle les fonctions de gain des
+#   options (FIN-205, M12), étudiées avant dans le calendrier sans être dans la fermeture des prérequis de ce module.
+#   Les orientations de l'ESMA sur les commissions de surperformance sont citées par leur nom ; leur contenu exact est à
+#   vérifier dans le texte officiel avant l'écriture de la leçon, et aucune règle n'en est tirée sans cette vérification.
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : frais de gestion sur un an ; rendement net d'une année avec frais de gestion et commission de performance ;
+#             effet d'un taux de rendement minimal ; plus haut historique après une perte ; commission d'une année de
+#             reprise ; écart entre investisseurs entrés à des dates différentes ; profil de gain du gérant ; point mort
+#             d'une société de gestion ; QCM : mécanisme d'égalisation adapté, incitation créée par une clause donnée.
+#   P1 (niveau 3) : trois années de valeur liquidative fictive : frais, commissions, plus haut historique, rendement net
+#                   annuel et cumulé, comparaison au rendement brut.
+#   P2 (niveau 3) : deux investisseurs entrés à des dates différentes : commission due par chacun avec et sans
+#                   égalisation (séries d'actions).
+#   P3 (niveau 4) : compte de résultat d'une société de gestion fictive : point mort en encours, sensibilité à la
+#                   performance ; une partie ouverte (8 points au plus) sur les incitations d'une grille de frais.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-101:composition, PORT-201:sharpe_tangent et
+#     HF-301:alpha_beta_fonds.
+# Python : simulateur de frais (gestion, performance, taux minimal, plus haut historique, fréquence de prélèvement) sur
+#   une série de valeurs liquidatives ; séries d'actions ; compte de résultat d'une société de gestion.
+# Références (ce que couvre chaque source) :
+#   bkm-investments : chapitre sur les hedge funds (structure de frais, plus haut historique, profil d'option), cité par
+#     auteurs et titre seulement ;
+#   cfa-programme : thème Alternative Investments, calcul des frais d'un fonds (vue d'ensemble ; non relu en détail).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'HF-505'
+titre = '''Frais de gestion et performance fees'''
+departement = 'HF'
+matiere = 'HF.fonds'
+niveau = 'avance'
+semestre = 5
+mois_debut = 45
+mois_fin = 46
+heures = 10
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['HF-301']
+prerequis_critiques = ['FIN-101:composition', 'PORT-201:sharpe_tangent', 'HF-301:alpha_beta_fonds']
+objectifs = [
+  '''Calculer les frais de gestion, les frais du fonds et leur effet composé sur le rendement net d'un investisseur.''',
+  '''Calculer une commission de performance avec taux de rendement minimal, plus haut historique et fréquence de prélèvement donnés, et le rendement net qui en résulte.''',
+  '''Expliquer pourquoi des investisseurs entrés à des dates différentes doivent payer une commission juste, et comparer les méthodes d'égalisation (séries d'actions, égalisation par ajustement).''',
+  '''Analyser les incitations créées par une grille de frais : profil d'option du gérant, prise de risque après une perte, frais sur un rendement qui n'est que du bêta.''',
+  '''Construire le compte de résultat simplifié d'une société de gestion et calculer l'encours qui couvre ses coûts fixes.''',
+]
+theorie = [
+  '''Frais de gestion et frais du fonds : pourcentage annuel de l'actif prélevé au fil de l'année, frais d'administration, de dépositaire, d'audit et de transaction supportés par le fonds ; effet composé sur plusieurs années (FIN-101) ; la grille historique dite « 2 et 20 » et la baisse des niveaux observée, présentée à partir de sources datées.''',
+  '''Commission de performance : part du gain au-dessus d'un taux de rendement minimal, simple ou avec rattrapage ; plus haut historique (aucune commission tant que la perte passée n'est pas reprise) ; fréquence de prélèvement ; mesure par rapport à un indice de référence ; orientations de l'ESMA sur les commissions de surperformance citées par leur nom.''',
+  '''Égalisation : sans mécanisme, un investisseur entré après une perte ou un gain paie une commission qui ne correspond pas à son propre gain ; méthodes par séries d'actions et par ajustement individuel, avec leurs avantages et leurs coûts administratifs.''',
+  '''Incitations : le gain du gérant ressemble à une option d'achat sur la performance du fonds de prix d'exercice égal au plus haut historique (rappel de FIN-205) ; incitation à augmenter le risque loin du plus haut historique ; frais payés sur un rendement expliqué par le bêta (HF-301:alpha_beta_fonds) ; alignement par investissement du gérant dans son fonds et par périodes de blocage.''',
+  '''Économie d'une société de gestion : revenus de frais de gestion (stables) et de performance (variables), coûts fixes (équipe, données, informatique, conformité, contrôle des risques), point mort en encours, dépendance à la performance pour survivre ; lien avec le plan d'affaires de HF-403.''',
+]
+demonstrations = [
+  '''Rendement net d'une année : avec un rendement brut $r$, des frais de gestion $m$, un taux minimal $h$ et une commission $f$, partant du plus haut historique, $r_{net} = (r - m) - f \max(0, r - m - h)$.''',
+  '''Plus haut historique : après chaque prélèvement, $\text{HWM}_{t+1} = \max(\text{HWM}_t, V_{t+1})$ et la commission de la période vaut $f \max(0, V_{t+1} - \text{HWM}_t)$ par part.''',
+  '''Profil d'option : la commission de la période $f \max(0, V_T - K)$ avec $K = \text{HWM}$ est $f$ fois le gain d'une option d'achat sur la valeur de la part, d'où une valeur qui augmente avec la volatilité.''',
+  '''Point mort : avec des coûts fixes annuels $C$ et un taux de frais de gestion $m$, l'encours qui couvre les coûts sans commission de performance est $A^{*} = \frac{C}{m}$.''',
+]
+references = ['bkm-investments', 'cfa-programme']
+
+[projet]
+titre = '''Simulateur de frais et compte de résultat de la future société de gestion, repris dans le dossier final de PRJ-10'''
+id = 'PRJ-10'
+
+[master]
+recoupe = 'aucun'
+note = '''Un master généraliste mentionne les frais des fonds sans entrer dans le calcul des commissions de performance, l'égalisation et l'économie d'une société de gestion.'''
+
+[[competence]]
+id = 'HF-505:frais_gestion'
+titre = '''Calculer les frais de gestion et du fonds et leur effet composé sur le rendement net'''
+critique = true
+
+[[competence]]
+id = 'HF-505:commission_performance'
+titre = '''Calculer une commission de performance avec taux minimal et plus haut historique'''
+critique = true
+
+[[competence]]
+id = 'HF-505:egalisation'
+titre = '''Appliquer une méthode d'égalisation entre investisseurs entrés à des dates différentes'''
+critique = false
+
+[[competence]]
+id = 'HF-505:incitations_frais'
+titre = '''Analyser les incitations créées par une grille de frais'''
+critique = false
+
+[[competence]]
+id = 'HF-505:economie_societe_gestion'
+titre = '''Construire le compte de résultat d'une société de gestion et calculer son point mort'''
+critique = true
+
+[[chapitre]]
+id = 'HF-505.C1'
+titre = '''Frais de gestion et frais du fonds'''
+duree_min = 60
+objectifs = [
+  '''Calculer les frais prélevés sur une année et leur effet composé sur dix ans.''',
+  '''Classer les frais d'un fonds selon qui les paie et qui les reçoit.''',
+]
+competences = ['HF-505:frais_gestion']
+
+[[chapitre]]
+id = 'HF-505.C2'
+titre = '''Commission de performance, taux minimal et plus haut historique'''
+duree_min = 120
+objectifs = [
+  '''Calculer la commission et le rendement net d'une série de valeurs liquidatives avec plus haut historique.''',
+  '''Mesurer l'effet du taux minimal et de la fréquence de prélèvement sur le rendement net.''',
+]
+competences = ['HF-505:commission_performance']
+
+[[chapitre]]
+id = 'HF-505.C3'
+titre = '''Égalisation et séries d'actions'''
+duree_min = 60
+objectifs = [
+  '''Montrer sur un exemple chiffré l'injustice entre deux investisseurs sans égalisation.''',
+  '''Appliquer la méthode des séries d'actions et dire ce qu'elle coûte en administration.''',
+]
+competences = ['HF-505:egalisation']
+
+[[chapitre]]
+id = 'HF-505.C4'
+titre = '''Incitations et alignement d'intérêts'''
+duree_min = 60
+objectifs = [
+  '''Représenter le gain du gérant comme une option et en déduire l'effet d'une hausse de volatilité.''',
+  '''Proposer une grille de frais qui limite les incitations nuisibles et justifier chaque clause.''',
+]
+competences = ['HF-505:incitations_frais']
+
+[[chapitre]]
+id = 'HF-505.C5'
+titre = '''Économie d'une société de gestion'''
+duree_min = 60
+objectifs = [
+  '''Construire le compte de résultat simplifié d'une société de gestion sur trois ans.''',
+  '''Calculer le point mort en encours et sa sensibilité aux frais et aux coûts.''',
+]
+competences = ['HF-505:economie_societe_gestion']

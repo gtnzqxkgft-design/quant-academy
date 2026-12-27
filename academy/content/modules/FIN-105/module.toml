@@ -1,0 +1,148 @@
+# Fiche FIN-105 (statut 'fiche' : seul ce fichier existe ; leçons, exercices et examen sont écrits avant l'ouverture du module).
+# Plan d'évaluation (examen de 100 points : 10 questions de 4 points, 3 problèmes de 20 points ; constantes de rules.py) :
+#   Q01-Q10 : valeur future et valeur actuelle, taux équivalents, rente, prix d'un zéro-coupon, coupon couru,
+#             effet d'une opération sur titres sur le cours, dividende et croissance implicite.
+#   P1 (niveau 3) : obligation à taux fixe fictive : prix pour un taux donné, prix pied et plein coupon entre deux
+#                   dates de coupon, variation du prix pour une hausse de 100 points de base.
+#   P2 (niveau 3) : rendement actuariel par encadrement à 0,01 point près, duration de Macaulay, comparaison de deux
+#                   obligations de même échéance et de coupons différents.
+#   P3 (niveau 4) : modèle de Gordon-Shapiro sur une société fictive : croissance implicite dans le cours, effet
+#                   d'une hausse d'un point du taux exigé ; une partie ouverte (8 points au plus) : limites du modèle.
+#   Calculatrice autorisée sur P1 à P3.
+#   Prérequis critiques : au moins 5 parties auto-corrigées sur FIN-101:composition, MATH-102:exponentielles et
+#                         MATH-102:logarithmes (durée de placement, taux équivalents).
+# Python (INFO-105 au même mois) : fonction prix(taux), dichotomie pour le rendement actuariel, courbe prix-taux
+#   (prépare PRJ-M05).
+# Références (ce que couvre chaque source) :
+#   openstax-finance : valeur temps de l'argent, obligations et actions et leur valorisation (manuel gratuit, en
+#     anglais) ;
+#   mit-15-401 : valeur actuelle, valorisation des obligations et des actions (cours en anglais) ;
+#   bkm-investments : obligations (prix, rendement actuariel, duration) et modèle d'actualisation des dividendes (cité
+#     par auteurs et titre seulement).
+# Calendrier : les mois et les simultanéités cités dans ces commentaires viennent de l'ancien calendrier de
+#   30 mois ; les mois valables sont mois_debut et mois_fin (plan de référence à 25 h).
+id = 'FIN-105'
+titre = '''Actions et obligations'''
+departement = 'FIN'
+matiere = 'FIN.marches'
+niveau = 'fondamental'
+semestre = 1
+mois_debut = 4
+mois_fin = 4
+heures = 25
+statut = 'fiche'
+evaluation = 'examen'
+optionnel = false
+prerequis = ['FIN-101', 'MATH-102']
+prerequis_critiques = ['FIN-101:composition', 'MATH-102:exponentielles', 'MATH-102:logarithmes']
+objectifs = [
+  '''Capitaliser et actualiser un flux ou une suite de flux (rente constante, rente perpétuelle, rente croissante) et convertir un taux d'une période à une autre.''',
+  '''Décrire une obligation (nominal, coupon, échéance, remboursement, émetteur) et calculer son prix à partir d'un taux d'actualisation.''',
+  '''Calculer le rendement actuariel d'une obligation par une méthode numérique et expliquer la relation inverse entre prix et taux.''',
+  '''Mesurer la sensibilité du prix d'une obligation à une variation de taux, d'abord par recalcul du prix, puis par la duration de Macaulay.''',
+  '''Décrire les droits attachés à une action et les opérations sur titres (dividende, division du nominal, augmentation de capital, rachat d'actions) et leur effet sur le cours.''',
+  '''Valoriser une action par l'actualisation des dividendes (modèle de Gordon-Shapiro) et dire quelles hypothèses portent le résultat.''',
+]
+theorie = [
+  '''Valeur temps de l'argent : capitalisation et actualisation, taux périodique et taux annuel équivalent, rentes de durée finie et perpétuelles, constantes ou croissantes.''',
+  '''Obligations : flux d'une obligation à taux fixe et d'une obligation zéro-coupon, cotation en pourcentage du nominal, coupon couru, prix pied de coupon et plein coupon.''',
+  '''Rendement actuariel : taux unique qui égalise le prix et la valeur actuelle des flux ; calcul par dichotomie ; relation inverse entre prix et taux et courbure de la relation observée sur un graphique.''',
+  '''Sensibilité au taux : variation de prix pour un point de base calculée par recalcul, duration de Macaulay comme maturité moyenne des flux pondérée par leurs valeurs actuelles.''',
+  '''Actions : droits de vote et droits financiers, dividende et date de détachement, opérations sur titres et ajustement des cours historiques (lien avec les rendements de FIN-101).''',
+  '''Valorisation par les dividendes : modèle à croissance constante, taux de distribution, croissance soutenable $g = ROE \times (1 - d)$ où $d$ est le taux de distribution, limites du modèle.''',
+]
+demonstrations = [
+  '''Somme géométrique $1 + q + \dots + q^{n-1} = \frac{1 - q^n}{1 - q}$ pour $q \neq 1$, puis formule de la valeur actuelle d'une rente constante.''',
+  '''Formule de Gordon-Shapiro $P_0 = \frac{D_1}{k - g}$ pour $g < k$ : somme géométrique finie calculée exactement, puis limite quand l'horizon grandit (la limite de $q^n$ pour $0 < q < 1$ est montrée numériquement si MATH-103 n'est pas encore validé).''',
+  '''Le prix d'une obligation à taux fixe est une fonction décroissante du taux d'actualisation : chaque terme de la somme est décroissant.''',
+  '''À une date de paiement de coupon, une obligation dont le taux de coupon égale le rendement actuariel cote exactement au pair.''',
+]
+references = ['openstax-finance', 'mit-15-401', 'bkm-investments']
+
+[projet]
+titre = '''Prix d'une obligation et sensibilité au taux'''
+id = 'PRJ-M05'
+
+[master]
+recoupe = 'large'
+note = '''Le master couvre l'actualisation, les obligations et la valorisation par les dividendes. Ce module insiste sur le calcul numérique (rendement actuariel par dichotomie, sensibilité par recalcul) qui sert ensuite en FIN-203 et dans PRJ-M05.'''
+
+[[competence]]
+id = 'FIN-105:valeur_temps'
+titre = '''Capitaliser et actualiser des flux, des rentes et des rentes perpétuelles ; convertir des taux'''
+critique = true
+
+[[competence]]
+id = 'FIN-105:prix_obligation'
+titre = '''Calculer le prix d'une obligation (zéro-coupon, taux fixe) et lire sa cotation'''
+critique = true
+
+[[competence]]
+id = 'FIN-105:rendement_actuariel'
+titre = '''Calculer un rendement actuariel par une méthode numérique et interpréter la relation prix-taux'''
+critique = true
+
+[[competence]]
+id = 'FIN-105:sensibilite_taux'
+titre = '''Mesurer la sensibilité du prix au taux par recalcul et par la duration de Macaulay'''
+critique = false
+
+[[competence]]
+id = 'FIN-105:droits_actionnaires'
+titre = '''Décrire les droits d'un actionnaire et l'effet des opérations sur titres sur le cours'''
+critique = false
+
+[[competence]]
+id = 'FIN-105:valorisation_actions'
+titre = '''Valoriser une action par l'actualisation des dividendes et critiquer les hypothèses'''
+critique = true
+
+[[chapitre]]
+id = 'FIN-105.C1'
+titre = '''Valeur temps de l'argent'''
+duree_min = 150
+objectifs = [
+  '''Calculer valeur future et valeur actuelle d'un flux et d'une rente, constante ou croissante.''',
+  '''Convertir un taux mensuel en taux annuel équivalent et calculer une durée de placement avec un logarithme.''',
+]
+competences = ['FIN-105:valeur_temps']
+
+[[chapitre]]
+id = 'FIN-105.C2'
+titre = '''Obligations : flux, prix et cotation'''
+duree_min = 120
+objectifs = [
+  '''Écrire l'échéancier des flux d'une obligation à taux fixe et d'un zéro-coupon.''',
+  '''Calculer un prix en pourcentage du nominal, le coupon couru et le prix plein coupon.''',
+]
+competences = ['FIN-105:prix_obligation']
+
+[[chapitre]]
+id = 'FIN-105.C3'
+titre = '''Rendement actuariel et sensibilité au taux'''
+duree_min = 150
+objectifs = [
+  '''Trouver un rendement actuariel par dichotomie, à la main puis en Python.''',
+  '''Calculer la variation de prix pour un choc de taux par recalcul et par la duration de Macaulay, et comparer.''',
+]
+competences = ['FIN-105:rendement_actuariel', 'FIN-105:sensibilite_taux']
+
+[[chapitre]]
+id = 'FIN-105.C4'
+titre = '''Actions : droits et opérations sur titres'''
+duree_min = 90
+objectifs = [
+  '''Décrire les droits d'un actionnaire et le déroulement d'un versement de dividende.''',
+  '''Calculer le cours ajusté après une division du nominal, une augmentation de capital ou un dividende.''',
+]
+competences = ['FIN-105:droits_actionnaires']
+
+[[chapitre]]
+id = 'FIN-105.C5'
+titre = '''Valoriser une action par les dividendes'''
+duree_min = 150
+objectifs = [
+  '''Appliquer le modèle de Gordon-Shapiro et un modèle à deux phases de croissance.''',
+  '''Retrouver la croissance implicite dans un cours et discuter sa vraisemblance.''',
+]
+competences = ['FIN-105:valorisation_actions']
