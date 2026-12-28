@@ -9,6 +9,7 @@ import type { ChapterInfo, ChapterPractice, Manifest, ModuleInfo, Question } fro
 import { loadPractice } from '../../content/loader';
 import { pickVariant } from '../../engine/review/queue';
 import { solutionHtml } from '../../engine/lesson/attempt';
+import { chosen } from '../../engine/lesson/surLeChamp';
 import { append, exerciseAnswered, solutionRevealed } from '../../store/events';
 import type { LearnerState } from '../../store/learner';
 import { useLearner } from '../../store/useLearner';
@@ -162,9 +163,9 @@ function SelfChecked({ question, kp, onClosed }: { question: Question; kp: strin
   );
 }
 
-function Exercise({ practice, index, learner, notions, onNext, onList }: {
+function Exercise({ practice, index, learner, notions, endLabel, onNext, onList }: {
   practice: ChapterPractice; index: number; learner: LearnerState | undefined; notions: Map<string, string>;
-  onNext: () => void; onList: () => void;
+  endLabel: string; onNext: () => void; onList: () => void;
 }) {
   const firstId = practice.exercices[index]!;
   const first = practice.questions[firstId]!;
@@ -181,7 +182,7 @@ function Exercise({ practice, index, learner, notions, onNext, onList }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemId]);
   const last = index + 1 >= practice.exercices.length;
-  const nextAction = { label: last ? 'Retour à la liste' : 'Exercice suivant', onClick: last ? onList : onNext, arrow: true };
+  const nextAction = { label: last ? endLabel : 'Exercice suivant', onClick: last ? onList : onNext, arrow: true };
   const twinOffer = closed === false && twinId !== null && !twinUsed;
 
   const head = (
@@ -256,23 +257,31 @@ function GradedCard({ question, kp, twin, head, onClosed, onLater, primaryWhenCl
   );
 }
 
-export function Practice({ id }: { id: string }) {
+/** `choix` : « E01,E04 », the exercises asked for from the end of a section; none: the whole list. */
+export function Practice({ id, choix = '' }: { id: string; choix?: string }) {
   const { manifest, error, retry } = useManifest();
   const { learner } = useLearner();
-  const [practice, setPractice] = useState<ChapterPractice | null>(null);
+  const [whole, setWhole] = useState<ChapterPractice | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
-  useShellFocus(open !== null);
+  // Asked from the end of a section: these exercises only, one after the other, then back to the lesson.
+  const few = useMemo(() => (whole ? chosen(whole.exercices, choix) : []), [whole, choix]);
+  const fromLesson = few.length > 0;
+  const practice = useMemo(() => (whole && fromLesson ? { ...whole, exercices: few } : whole), [whole, few, fromLesson]);
+  const at = open ?? (fromLesson ? 0 : null);
+  const leave = () => { if (fromLesson) location.hash = `#/lecon/${id}`; else setOpen(null); };
+  useShellFocus(at !== null);
 
   useEffect(() => {
     let alive = true;
     setLoadError(null);
-    loadPractice(id).then((p) => { if (alive) setPractice(p); })
+    loadPractice(id).then((p) => { if (alive) setWhole(p); })
       .catch((e: unknown) => { if (alive) setLoadError(e instanceof Error ? e.message : 'Ce chapitre est introuvable.'); });
     return () => { alive = false; };
   }, [id, attempt]);
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [open]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [at]);
+  useEffect(() => { setOpen(null); }, [choix]);
 
   const reviewable = useMemo(() => {
     const out = new Set<string>();
@@ -293,18 +302,19 @@ export function Practice({ id }: { id: string }) {
   if (!info || practice.exercices.length === 0) {
     return <LoadError message="Ce chapitre n'a pas encore d'exercices." onRetry={() => { location.hash = '#/'; }} />;
   }
-  if (open === null) return <Overview practice={practice} learner={learner} info={info} onOpen={setOpen} />;
+  if (at === null) return <Overview practice={practice} learner={learner} info={info} onOpen={setOpen} />;
 
   const total = practice.exercices.length;
   return (
     <div className="qa-lesson" data-screen="pratique">
-      <WorkBar onClose={() => setOpen(null)} closeLabel="Revenir à la liste des exercices" value={(open + 1) / total}
+      <WorkBar onClose={leave} closeLabel={fromLesson ? 'Revenir à la leçon' : 'Revenir à la liste des exercices'} value={(at + 1) / total}
         progressLabel="Avancement de la pratique" sub={`Pratique · ${info.chapter.titre}`}
-        end={<span className="qa-num">{open + 1} / {total}</span>} />
+        end={<span className="qa-num">{at + 1} / {total}</span>} />
       <div className="qa-stage">
         <ReviewableContext.Provider value={reviewable}>
-          <Exercise key={open} practice={practice} index={open} learner={learner} notions={notions}
-            onNext={() => setOpen((k) => (k === null ? 0 : Math.min(total - 1, k + 1)))} onList={() => setOpen(null)} />
+          <Exercise key={practice.exercices[at]} practice={practice} index={at} learner={learner} notions={notions}
+            endLabel={fromLesson ? 'Revenir à la leçon' : 'Retour à la liste'}
+            onNext={() => setOpen(Math.min(total - 1, at + 1))} onList={leave} />
         </ReviewableContext.Provider>
       </div>
     </div>

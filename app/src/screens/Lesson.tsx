@@ -369,7 +369,7 @@ export function Lesson({ id }: { id: string }) {
         setTestedElsewhere(test.section);
       }} />;
   } else if (slot.kind === 'section_end') {
-    body = <SectionEnd key={slot.key} chapter={chapter} section={slot.section} quiz={entry?.chapter.has_quiz ?? false} progress={progress} onNext={() => advance()} onOpen={openCard} />;
+    body = <SectionEnd key={slot.key} chapter={chapter} entry={entry} section={slot.section} quiz={entry?.chapter.has_quiz ?? false} progress={progress} onNext={() => advance()} onOpen={openCard} />;
   } else if (slot.kind === 'chapter_end') {
     body = (
       <ChapterEnd key={slot.key} chapter={chapter} progress={progress} next={nextOf(work, chapter.id)}

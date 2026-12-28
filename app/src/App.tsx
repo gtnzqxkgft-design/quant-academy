@@ -58,6 +58,9 @@ export function App() {
         <Route path="/pratique/:chapitre">
           {(params) => <Shell><Suspense fallback={<Pending />}><Practice key={params.chapitre} id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>}
         </Route>
+        <Route path="/pratique/:chapitre/:choix">
+          {(params) => <Shell><Suspense fallback={<Pending />}><Practice key={params.chapitre} id={decodeURIComponent(params.chapitre)} choix={decodeURIComponent(params.choix)} /></Suspense></Shell>}
+        </Route>
         <Route path="/quiz/:chapitre">
           {(params) => <Shell><Suspense fallback={<Pending />}><Quiz key={params.chapitre} id={decodeURIComponent(params.chapitre)} /></Suspense></Shell>}
         </Route>

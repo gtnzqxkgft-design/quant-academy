@@ -1,14 +1,15 @@
 // End of a section and end of the chapter: what was right the first time, the notions to review (in
 // words), what comes next. Facts only.
 
-import { useContext, useEffect, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Link } from 'wouter';
 import type { ChapterContent } from '../../content/types';
 import type { ChapterEntry } from '../../content/loader';
 import { coursesState, lookAgain, onCourses } from '../../offline/courses';
 import { allCardIds, notionTitle, sectionCardIds } from '../../engine/lesson/plan';
+import { choiceQuery, exerciseOf, sectionExercises } from '../../engine/lesson/surLeChamp';
 import { notionsToReview, type ChapterProgress } from '../../store/derive';
-import { useEvents } from '../../store/useLearner';
+import { useEvents, useLearner } from '../../store/useLearner';
 import { deriveWorks } from '../../store/works';
 import { ActionBar } from '../../ui/ActionBar';
 import { PauseOffer } from '../../ui/Pause';
@@ -120,14 +121,20 @@ function PutOffPrograms({ chapter, cardIds, progress, onOpen }:
   );
 }
 
-export function SectionEnd({ chapter, section, quiz, progress, onNext, onOpen }:
-  { chapter: ChapterContent; section: number; quiz: boolean; progress: ChapterProgress | undefined; onNext: () => void; onOpen: (cardId: string) => void }) {
+export function SectionEnd({ chapter, entry, section, quiz, progress, onNext, onOpen }:
+  { chapter: ChapterContent; entry: ChapterEntry | null; section: number; quiz: boolean; progress: ChapterProgress | undefined; onNext: () => void; onOpen: (cardId: string) => void }) {
   const current = chapter.sections[section]!;
   const next = chapter.sections[section + 1];
   const ids = sectionCardIds(chapter, section);
   const dots = firstTryDots(progress, ids);
   const first = dots.filter(Boolean).length;
   const after = next?.cards.filter((card) => !card.only_if_error).length ?? 0;
+  // Doing at once: up to three exercises on the ideas of this section (docs, revue de l'interface, point 2).
+  const { learner } = useLearner();
+  const few = useMemo(() => {
+    const closed = new Set([...(learner?.exercises ?? [])].filter(([, record]) => record.closed).map(([id]) => exerciseOf(id)));
+    return sectionExercises(chapter, entry?.chapter.notions ?? [], section, (id) => closed.has(id));
+  }, [chapter, entry, section, learner]);
   useNightBar(true);
   return (
     <>
@@ -146,7 +153,8 @@ export function SectionEnd({ chapter, section, quiz, progress, onNext, onOpen }:
         <PauseOffer />
         {next && <p className="qa-fin-suite">Ensuite{'\u202f'}: {next.titre}</p>}
       </article>
-      <ActionBar primary={{ label: after > 0 ? `Section suivante, ${plural(after, 'carte')}` : 'Section suivante', onClick: onNext, arrow: true }} />
+      <ActionBar secondary={few.length > 0 ? { label: few.length > 1 ? `Essayer ${few.length} exercices` : 'Essayer un exercice', onClick: () => { location.hash = `#/pratique/${chapter.id}/${choiceQuery(few)}`; } } : undefined}
+        primary={{ label: after > 0 ? `Section suivante, ${plural(after, 'carte')}` : 'Section suivante', onClick: onNext, arrow: true }} />
     </>
   );
 }
