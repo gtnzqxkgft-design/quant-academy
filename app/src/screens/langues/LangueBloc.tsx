@@ -33,19 +33,15 @@ export function useLangueDuJour(events: readonly QaEvent[] | undefined, learner:
 const DIT = { nouveau: '', repris: ', encore', fait: ' fait', fini: '' } as const;
 
 const texte = ({ today, split }: LangueDuJour): string => (today.day === null || today.kind === 'fini' ? 'Tes mots, puis l\'oreille'
-  : today.kind === 'fait' ? `Jour ${today.day.n} fait` : `Jour ${today.day.n}${DIT[today.kind]}\u202f: ${today.day.titre} · ${hoursText(split.jour)}`);
+  : today.kind === 'fait' ? `Jour ${today.day.n} fait` : `Jour ${today.day.n}${DIT[today.kind]}, ${hoursText(split.jour)}`);
 
-/** Just under the main card, like « Réviser ». */
-export function LangueRow({ jour, className = '' }: { jour: LangueDuJour; className?: string }) {
-  const done = jour.today.kind === 'fait';
+/** One of the two gestures of « Aujourd'hui ». */
+export function LangueGeste({ jour }: { jour: LangueDuJour }) {
   return (
-    <Link href="/langues" className={`qa-review-row ${className}`} data-langue={jour.today.kind}>
-      <span className="qa-block-icon" aria-hidden="true">{done ? <Icon name="check" size={20} strokeWidth={2.4} /> : <Picto name="langue" />}</span>
-      <span className="flex-1 min-w-0">
-        <span className="qa-row-title block">{jour.titre}</span>
-        <span className="qa-row-meta block">{texte(jour)}{jour.reprise ? ', commencé' : ''}</span>
-      </span>
-      <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
+    <Link href="/langues" className="qa-geste" data-langue={jour.today.kind}>
+      <span className="qa-geste-objet qa-signe" lang="zh-Hans" aria-hidden="true">文</span>
+      <b>{jour.titre}</b>
+      <span className="qa-geste-sous">{texte(jour)}{jour.reprise ? ', commencé' : ''}</span>
     </Link>
   );
 }

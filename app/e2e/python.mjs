@@ -256,7 +256,7 @@ async function lesson(name) {
   await audit(page, 'Lancer');
 
   const right = await verdict(it, 'juste');
-  check(right.sheet === 'Juste.' && right.ticks[0] === 'true' && right.tries === 2, 'programme juste', JSON.stringify(right));
+  check(right.sheet === 'Juste' && right.ticks[0] === 'true' && right.tries === 2, 'programme juste', JSON.stringify(right));
   check(await page.locator('.qa-program .qa-code').count() === 1, 'un autre programme juste est montré');
   await shoot(page, 'juste');
   await audit(page, 'programme juste');
@@ -320,7 +320,7 @@ async function lesson(name) {
   await write(page, (text) => text.replace('___', "somme = somme + float(ligne.split(',')[1])"));
   await shoot(page, 'fichier');
   await audit(page, 'fichier à lire');
-  check((await verdict(it, 'juste')).sheet === 'Juste.', 'programme qui lit un fichier');
+  check((await verdict(it, 'juste')).sheet === 'Juste', 'programme qui lit un fichier');
   await context.close();
 }
 
@@ -450,7 +450,7 @@ async function practice(name) {
   const wrong = await verdict(it, 'faux');
   check(wrong.sheet.includes('double(4) donne 16, pas 8.'), 'exercice : mauvais résultat', wrong.sheet);
   await write(page, (text) => text.replace('x * x', '2 * x'));
-  check((await verdict(it, 'juste')).sheet === 'Juste.', 'exercice : juste');
+  check((await verdict(it, 'juste')).sheet === 'Juste', 'exercice : juste');
   const log = (await events(page)).filter((e) => e.kind === 'exercise_answered').map((e) => [e.payload.statut, e.payload.essai, e.payload.final]);
   check(JSON.stringify(log) === JSON.stringify([['incorrect', 1, false], ['correct', 2, true]]), 'exercice : le journal', JSON.stringify(log));
   await shoot(page, 'exercice-juste');
@@ -516,7 +516,7 @@ async function offline(name) {
   await write(page, TOTAL('somme = d'));
   await verdict(it, 'faux');
   await write(page, RIGHT);
-  check((await verdict(it, 'juste')).sheet === 'Juste.', 'sans réseau : programme vérifié, jamais ouvert avant');
+  check((await verdict(it, 'juste')).sheet === 'Juste', 'sans réseau : programme vérifié, jamais ouvert avant');
   await shoot(page, 'juste');
   await page.reload();
   await page.waitForSelector('article[data-card]');

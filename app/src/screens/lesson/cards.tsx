@@ -3,6 +3,7 @@
 // component of a card.
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { plainText } from '../../ui/format';
 import type { Card, ChapterContent, Domain, DomainInfo, Question } from '../../content/types';
 import { figureUrl, loadPractice } from '../../content/loader';
 import { ORDER_TYPE } from '../../engine/grading';
@@ -63,7 +64,7 @@ function CardHead({ card, domains, extra }: { card: Card; domains: readonly Doma
   const chipLabel = domain ? domainLabel(domain, domains) : '';
   const sameWord = domain && chipLabel.toLocaleLowerCase('fr') === card.label.toLocaleLowerCase('fr');
   return (
-    <header className="flex items-center justify-between gap-3 flex-wrap">
+    <header className="qa-tete-carte" data-kind={card.kind}>
       <CardTag label={card.label} kind={card.kind} />
       {domain && !sameWord && <DomainChip domain={domain} label={chipLabel} />}
       {domain && sameWord && <span className="qa-chip-dot" style={{ ['--qa-dot' as string]: `var(--qa-d-${domain})` }} aria-hidden="true" />}
@@ -102,7 +103,7 @@ export function Figure({ path, alt }: { path: string; alt?: string }) {
 export function CardFrame({ card, domains, children, hero = false, headExtra, still = false }:
   { card: Card; domains: readonly DomainInfo[]; children?: ReactNode; hero?: boolean; headExtra?: ReactNode; still?: boolean }) {
   return (
-    <article className={still ? 'qa-card' : 'qa-card qa-enter'} data-kind={card.kind} data-card={card.id}>
+    <article className={still ? 'qa-card' : 'qa-card qa-enter'} data-kind={card.kind} data-card={card.id} data-nom={card.titre_html && !hero ? 'true' : undefined}>
       <CardHead card={card} domains={domains} extra={headExtra} />
       {card.titre_html && <Html as="h2" html={card.titre_html} className={hero ? 'qa-card-hero-title' : 'qa-card-title'} />}
       {card.body_html && <Html html={card.body_html} className="qa-prose qa-card-body" />}
@@ -146,14 +147,24 @@ function putOff(chapter: ChapterContent, card: Card, onNext: (info?: NextInfo) =
   onNext();
 }
 
+/** Why the answer is right, short enough for the panel: the whole text, or its first paragraph and the way to the rest. */
+function whyOf(html: string | null | undefined): { text: string | null; more: boolean } {
+  if (!html) return { text: null, more: false };
+  const whole = plainText(html);
+  if (whole.length <= 230 && !/<(img|table|svg class="qa)/.test(html)) return { text: html, more: false };
+  const first = /^\s*<p>[\s\S]*?<\/p>/.exec(html)?.[0] ?? null;
+  return first !== null && plainText(first).length <= 230 ? { text: first, more: true } : { text: null, more: true };
+}
+
 // ---- one question (question, explication + question, predire, manipuler, piege, memo, pont, serie, classer) ---
 
 export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
   const q = findQuestion(chapter, card.ref) ?? EMPTY_QUESTION;
+  const why = useMemo(() => whyOf(card.apres_html), [card]);
   const run = useQuestionRun(q, {
     card: refOf(chapter, card), kp: card.kp, confiance: !!card.confiance, closesCard: true,
     layout: card.kind === 'classer' ? 'sort' : 'default', carte: card.kind, autoFocus: !card.manip,
-    onLater: () => putOff(chapter, card, onNext),
+    onLater: () => putOff(chapter, card, onNext), pourquoi: why.text, suite: why.more,
   });
   const reviewable = useReviewable(card.kp);
   const twin = useTwin(chapter, q, run.solutionShown && card.kind !== 'predire');
@@ -168,7 +179,7 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
       <CardFrame card={card} domains={domains}>
         {card.manip && <ManipSlot spec={card.manip} open={run.closed} />}
         <div className={card.manip ? 'qa-manip-question' : card.body_html || card.titre_html ? 'mt-5' : 'mt-3'}>{run.view}</div>
-        {run.closed && <After label={afterLabel} html={card.apres_html} />}
+        {run.closed && !(run.right && why.text && !why.more) && <After label={afterLabel} html={card.apres_html} />}
         {run.closed && card.kind === 'memo' && reviewable && (
           <p className="qa-hint mt-4 flex items-center gap-2"><Icon name="review" size={16} />Cette carte reviendra dans tes révisions.</p>
         )}

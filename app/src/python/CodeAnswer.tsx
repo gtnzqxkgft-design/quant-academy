@@ -349,6 +349,6 @@ export function useCodeRun(question: Question, options: RunOptions, reviewable: 
   }
 
   return {
-    view, sheet, primary, secondary, closed, firstTry, hadError: firstTry === false, solutionShown: ended === 'lu', methodShown: false, confidence, answers,
+    view, sheet, primary, secondary, closed, right: ended === 'juste', firstTry, hadError: firstTry === false, solutionShown: ended === 'lu', methodShown: false, confidence, answers,
   };
 }

@@ -232,7 +232,7 @@ async function measure(page, where) {
     const card = document.querySelector('.qm').getBoundingClientRect();
     const beyond = [...document.querySelectorAll('.qm dt, .qm dd, .qm th, .qm td, .qm p:not(.sr-only), .qm-formula, .qm-matrix')]
       .filter((el) => el.getBoundingClientRect().right > card.right + 1).map((el) => el.textContent);
-    const button = [...document.querySelectorAll('[data-primary="true"]')].at(-1).getBoundingClientRect();
+    const button = [...document.querySelectorAll('[data-primary="true"], .qa-confiance button')].at(-1).getBoundingClientRect();
     return { small, tiny, outside, over, cut, beyond, visible: button.top >= 0 && button.bottom <= innerHeight + 1,
       block: Math.round(document.querySelector('.qm').getBoundingClientRect().height), window: innerHeight };
   });
@@ -311,7 +311,8 @@ async function lesson(browser, chapter, name, scheme) {
   await answerQuestion(page, q(one), touch ? 'wrong-right' : 'wrong-wrong', shoot, 'position');
   await setSlider(page, 'v', 5, touch);
   check(await valueOf(page, 'v') === '5,0 m/s', 'les curseurs restent libres après la réponse');
-  if (touch) check(await page.locator('.qa-after', { hasText: 'Ce que montre la figure' }).count() === 1, 'explication après la réponse : « Ce que montre la figure »');
+  // Right: a short explanation is in the green panel, a long one stays on the card.
+  if (touch) check(await page.locator('.qa-after', { hasText: 'Ce que montre la figure' }).count() + await page.locator('.qa-sheet[data-tone="ok"] .qa-sheet-body').count() === 1, 'explication après la réponse, dite une fois');
   await auditText(page, `${where} position`);
   await next(page, chapter);
 

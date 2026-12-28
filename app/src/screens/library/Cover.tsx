@@ -1,9 +1,9 @@
-// The covers of the library: one flat colour per domain, one line drawing per module (100 × 100 grid), the title.
+// The covers of the library: one plate per domain, one line drawing per module (100 × 100 grid), the title.
 // A module without its own drawing takes the one of its department. The drawings say nothing by themselves: aria-hidden.
 
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import type { Domain } from '../../content/types';
+import type { Domain, ModuleInfo } from '../../content/types';
 import { plural, shortTitle } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import type { Book } from './library';
@@ -56,7 +56,16 @@ export function Drawing({ names, className }: { names: readonly string[]; classN
   );
 }
 
-export const inkOf = (domain: Domain | 'langues') => ({ ['--qa-cover' as string]: `var(--qa-c-${domain})` });
+export const inkOf = (domain: Domain | 'langues') => ({ ['--qa-cover' as string]: `var(--qa-c-${domain})`, ['--qa-trait' as string]: `var(--qa-t-${domain})` });
+
+/** The plate of a module alone, at the start of a row. */
+export function Plaque({ module, grande = false }: { module: ModuleInfo; grande?: boolean }) {
+  return (
+    <span className="qa-plaque" data-grande={grande || undefined} style={inkOf(module.domain)} aria-hidden="true">
+      <Drawing names={[module.id, module.departement, module.domain]} className="qa-plaque-art" />
+    </span>
+  );
+}
 
 /** « 1 h 50 », without « environ »: a cover has no room for it. */
 export function short(minutes: number): string {

@@ -126,7 +126,7 @@ async function inspect(page, where) {
       + `${Math.round(rect.left)}→${Math.round(rect.right)} « ${(el.textContent ?? '').trim().slice(0, 40)} »`;
     for (const el of document.body.querySelectorAll('*')) {
       const inMath = el.parentElement?.closest('.katex');
-      if (inMath) continue;
+      if (inMath || el.closest('.qa-ciel')) continue;                    // the drawn sky runs past its band on purpose
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) continue;
       let clipper = null;
@@ -194,11 +194,21 @@ function shooter(page, prefix) {
 
 const PRIMARY = '[data-primary="true"]';
 
+// « Valide avec ta confiance » stands in the place of the button: the touch that says how sure one is checks the answer.
+let sureness = 'Hésitant';
+const confiance = (page) => page.locator('.qa-confiance button', { hasText: sureness });
 async function primaryLabel(page) {
+  if (await confiance(page).count()) return 'Vérifier';
   return (await page.locator(PRIMARY).last().textContent())?.trim() ?? '';
 }
 
 async function clickPrimary(page, expected, keyboard = false) {
+  if (await confiance(page).count()) {
+    if (expected && !expected.some((one) => ['Vérifier', 'Enregistrer ma réponse'].includes(one))) throw new Error(`la confiance est demandée, attendu ${expected.join(' / ')}`);
+    if (keyboard) await confiance(page).first().press('Enter'); else await confiance(page).first().click();
+    await page.waitForTimeout(80);
+    return;
+  }
   const button = page.locator(PRIMARY).last();
   const label = (await button.textContent())?.trim();
   if (expected && !expected.includes(label)) throw new Error(`bouton principal « ${label} », attendu ${expected.join(' / ')}`);
@@ -293,7 +303,8 @@ async function answer(page, question, plan, shoot, tag, { layout = 'default', ke
   const steps = { right: ['right'], 'wrong-right': ['wrong', 'right'], 'wrong-wrong': ['wrong', 'wrong'],
     'invalid-right': ['invalid', 'right'] }[flow];
   if (!steps) throw new Error(`plan inconnu ${plan}`);
-  const confidence = page.locator('.qa-stage .qa-seg-control button', { hasText: CONF[conf] });
+  sureness = CONF[conf];
+  const confidence = page.locator('.qa-stage .qa-seg-control button', { hasText: CONF[conf] });      // a program asks it on its card
   if (await confidence.count() && await confidence.first().isEnabled()) await confidence.first().click();
   for (const [k, step] of steps.entries()) {
     await fill(page, question, step, layout, keyboard);
@@ -307,7 +318,7 @@ async function answer(page, question, plan, shoot, tag, { layout = 'default', ke
       continue;
     }
     const verdict = (await page.locator('.qa-sheet-verdict').last().textContent())?.trim();
-    if (step === 'right' && verdict !== 'Juste.') fail(`${tag} : verdict « ${verdict} » au lieu de « Juste. »`);
+    if (step === 'right' && verdict !== 'Juste') fail(`${tag} : verdict « ${verdict} » au lieu de « Juste »`);
     if (step === 'wrong' && verdict !== 'Pas encore') fail(`${tag} : verdict « ${verdict} » au lieu de « Pas encore »`);
     if (step === 'wrong') {
       await shoot(`${tag}-erreur-${k + 1}`);
@@ -381,7 +392,7 @@ async function playCard(page, chapter, here, plans, shoot, keyboard) {
 
   if (here.slot === 'mission') {
     await fill(page, q, 'wrong', 'default', false);
-    await page.locator('.qa-stage .qa-seg-control button', { hasText: 'Sûr' }).first().click();
+    sureness = 'Sûr';
     await clickPrimary(page, ['Enregistrer ma réponse']);
     await settle(page);
     await shoot(`${tag}-enregistree`);
@@ -515,7 +526,7 @@ async function wholeChapter(browser, name) {
   await page.goto(BASE + '#/');
   await page.waitForSelector('.qa-goal');             // first opening: the weekly goal, asked once
   await page.locator('.qa-goal', { hasText: '20 h' }).click();
-  await page.waitForSelector('.qa-hero .qa-segs');
+  await page.waitForSelector('.qa-hero .qa-constellation');
   await settle(page);
   await shoot('accueil');
   await inspect(page, `${name} accueil`);
@@ -539,7 +550,7 @@ async function wholeChapter(browser, name) {
       await shoot(`fin-de-section-${sectionEnds}`);
       await inspect(page, `${name} fin de section ${sectionEnds}`);
       const before = here;
-      await clickPrimary(page, ['Section suivante'], keyboard);
+      await clickPrimary(page, [await primaryLabel(page)].filter((one) => one.startsWith('Section suivante')), keyboard);
       here = await waitForChange(page, before);
       continue;
     }
@@ -611,12 +622,12 @@ async function wholeChapter(browser, name) {
 
   // The home screen now offers the next chapter.
   await page.goto(BASE + '#/');
-  await page.waitForSelector('.qa-hero .qa-segs');
+  await page.waitForSelector('.qa-hero .qa-constellation');
   await settle(page);
   await shoot('accueil-apres-chapitre');
   await inspect(page, `${name} accueil après le chapitre`);
-  const tag = (await page.locator('.qa-hero .qa-tag').textContent())?.trim();
-  if (tag !== 'Chapitre suivant') fail(`${name} : l'accueil devrait proposer « Chapitre suivant » (« ${tag} »)`);
+  const mode = await page.getAttribute('.qa-hero', 'data-mode');
+  if (mode !== 'suivant') fail(`${name} : l'accueil devrait proposer le chapitre suivant (« ${mode} »)`);
   await context.close();
   return manifest;
 }

@@ -179,11 +179,21 @@ async function axeCheck(page, where) {
 
 const PRIMARY = '[data-primary="true"]';
 
+// « Valide avec ta confiance » stands in the place of the button: the touch that says how sure one is checks the answer.
+let sureness = 'Hésitant';
+const confiance = (page) => page.locator('.qa-confiance button', { hasText: sureness });
 async function primaryLabel(page) {
+  if (await confiance(page).count()) return 'Vérifier';
   return (await page.locator(PRIMARY).last().textContent())?.trim() ?? '';
 }
 
 async function clickPrimary(page, expected) {
+  if (await confiance(page).count()) {
+    if (expected && !expected.some((one) => ['Vérifier', 'Enregistrer ma réponse'].includes(one))) throw new Error(`la confiance est demandée, attendu ${expected.join(' / ')}`);
+    await confiance(page).first().click();
+    await page.waitForTimeout(80);
+    return;
+  }
   const button = page.locator(PRIMARY).last();
   if (expected) {
     const label = (await button.textContent())?.trim();
@@ -269,7 +279,8 @@ async function fillParts(page, question, mode, layout) {
 async function answerQuestion(page, question, plan, shoot, tag, layout = 'default') {
   const steps = { right: ['right'], 'wrong-right': ['wrong', 'right'], 'wrong-wrong': ['wrong', 'wrong'],
     'invalid-right': ['invalid', 'right'], 'sure-wrong-right': ['wrong', 'right'] }[plan] ?? ['right'];
-  const confidence = page.locator('.qa-seg-control button', { hasText: plan.startsWith('sure') ? 'Sûr' : 'Hésitant' });
+  sureness = plan.startsWith('sure') ? 'Sûr' : 'Hésitant';
+  const confidence = page.locator('.qa-stage .qa-seg-control button', { hasText: plan.startsWith('sure') ? 'Sûr' : 'Hésitant' });
   if (await confidence.count() && await confidence.first().isEnabled()) await confidence.first().click();
   for (const [k, step] of steps.entries()) {
     await fillParts(page, question, step, layout);
@@ -284,7 +295,7 @@ async function answerQuestion(page, question, plan, shoot, tag, layout = 'defaul
     }
     await shoot(`${tag}-${step === 'right' ? 'juste' : 'erreur'}-${k + 1}`);
     const verdict = (await page.locator('.qa-sheet-verdict').last().textContent())?.trim();
-    if (step === 'right' && verdict !== 'Juste.') fail(`${tag} : verdict « ${verdict} » au lieu de « Juste. »`);
+    if (step === 'right' && verdict !== 'Juste') fail(`${tag} : verdict « ${verdict} » au lieu de « Juste »`);
     if (step === 'wrong' && verdict !== 'Pas encore') fail(`${tag} : verdict « ${verdict} » au lieu de « Pas encore »`);
     if (step === 'wrong' && k === 0 && steps.length > 1) {
       if (plan.startsWith('sure')) {
@@ -346,7 +357,7 @@ async function playCard(page, chapter, here, plans, shoot) {
 
   if (here.slot === 'mission') {
     await fillParts(page, q, 'wrong');
-    await page.locator('.qa-seg-control button', { hasText: 'Sûr' }).first().click();
+    sureness = 'Sûr';
     await clickPrimary(page, ['Enregistrer ma réponse']);
     await settle(page);
     await shoot('mission-enregistree');
@@ -487,7 +498,7 @@ async function scenarioReal(browser, name, scheme, manifest) {
   await page.waitForSelector('.qa-goal');
   await shoot('premiere-ouverture');
   await page.locator('.qa-goal', { hasText: '20 h' }).click();
-  await page.waitForSelector('.qa-hero .qa-segs');
+  await page.waitForSelector('.qa-hero .qa-constellation');
   await settle(page);
   await shoot('accueil');
   await auditText(page, `${where} accueil`);
@@ -586,10 +597,10 @@ async function scenarioReal(browser, name, scheme, manifest) {
   await page.waitForSelector('.qa-stage article.qa-card');
 
   await page.goto(BASE + '#/');
-  await page.waitForSelector('.qa-hero .qa-segs');
+  await page.waitForSelector('.qa-hero .qa-constellation');
   await settle(page);
   await shoot('accueil-reprise');
-  const resume = (await page.locator('.qa-hero .qa-tag').textContent())?.trim();
+  const resume = (await page.locator('.qa-hero [data-action="continuer"]').textContent())?.trim();
   if (!resume?.startsWith('Continuer')) fail(`${where} : l'accueil devrait proposer de continuer le chapitre (« ${resume} »)`);
 
   for (const tab of [['Carte', 'carte'], ['Réviser', 'reviser'], ['Moi', 'moi']]) {

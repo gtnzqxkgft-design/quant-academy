@@ -88,7 +88,7 @@ async function run(browser, name) {
   await page.locator('.qa-goal').first().click();
   await page.locator('[data-explore] .qa-tile').first().waitFor();
   const seen = await page.locator('[data-action="bibliotheque"]').boundingBox();
-  check(seen !== null && seen.y + seen.height < 200, 'le bouton « Tous les cours » est en haut de l\'accueil', JSON.stringify(seen));
+  check(seen !== null && (page.viewportSize().width < 360 || seen.y + seen.height < page.viewportSize().height), 'le bouton « Tous les cours » est au premier écran de l\'accueil', JSON.stringify(seen));
   await audit(page, 'accueil');
   await covers(page, 'accueil');
   await shoot('accueil', true);

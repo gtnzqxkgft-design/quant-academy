@@ -26,7 +26,8 @@ import type { Action } from '../../ui/ActionBar';
 import { Sheet } from '../../ui/ActionBar';
 import { Choices, type ChoiceState } from '../../ui/Choices';
 import { CodeBlock } from '../../ui/CodeBlock';
-import { Confidence } from '../../ui/Confidence';
+import { LEVELS } from '../../ui/Confidence';
+import { withQuestion } from '../../ui/demande';
 import { useUnsaved } from '../../store/unsaved';
 import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
@@ -78,6 +79,8 @@ export interface RunOptions {
   initial?: Answers;            // collect: answers already given (back to an earlier question)
   onCollect?: (answers: Answers) => void;   // collect: the answer is readable, go on
   onAnswers?: (answers: Answers) => void;   // collect: every change
+  pourquoi?: string | null;     // said in the panel of a right answer: why it is right, in a few lines
+  suite?: boolean;              // the page says more under the answer: the panel leads to it
   onLater?: () => void;         // a program, and Python is not on the device: « Plus tard »
 }
 
@@ -87,6 +90,7 @@ export interface QuestionRun {
   primary: Action;
   secondary: Action | null;     // « Indice » when hints are on demand
   closed: boolean;
+  right: boolean;               // closed on a right answer
   firstTry: boolean | null;
   hadError: boolean;
   solutionShown: boolean;       // closed after a second wrong try: the solution is on screen
@@ -155,8 +159,7 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
 
   const closed = phase === 'closed';
   const hadError = tries > 0 && firstTry === false;
-  const ready = question.parts.every((part) => lockedParts[part.id] || isFilled(answers[part.id]))
-    && (!confiance || confidence !== null);
+  const ready = question.parts.every((part) => lockedParts[part.id] || isFilled(answers[part.id]));
 
   useEffect(() => { onAnswersRef.current?.(answers); }, [answers]);
 
@@ -225,11 +228,12 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
     return () => cancelAnimationFrame(frame);
   }, [last]);
 
-  const check = () => {
+  const check = (level: Level | null = confidence) => {
     const elapsed = Math.round(performance.now() - since.current);
     if (mode === 'mission') {
       setPhase('closed');
-      if (card !== null) void append(missionAnswered(card, question.id, answers, confidence, elapsed));
+      setConfidence(level);
+      if (card !== null) void append(missionAnswered(card, question.id, answers, level, elapsed));
       return;
     }
     const outcome = checkAnswers(question, answers);
@@ -242,6 +246,7 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
       return;
     }
     since.current = performance.now();
+    setConfidence(level);
     const attempt = tries + 1;
     const right = outcome.verdict === 'correct';
     const partStatus: LastCheck['partStatus'] = {};
@@ -264,13 +269,13 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
     if (context === 'lecon' && card !== null) {
       void append(cardAnswered({
         card_id: card.id, edition: card.edition, question_id: question.id, raw: answers, statut: right ? 'correct' : 'incorrect', essai: attempt,
-        confiance: confidence, error_tag: firstErrorTag(outcome.result), duree_ms: elapsed, final: closesCard && willClose,
+        confiance: level, error_tag: firstErrorTag(outcome.result), duree_ms: elapsed, final: closesCard && willClose,
         kp, ...(retourMission ? { retour_mission: true } : {}), ...(options.carte ? { carte: options.carte } : {}),
         ...(hints > 0 ? { indices: hints } : {}), ...(card.hors_lecon ? { hors_lecon: true as const } : {}),
       }));
     } else {
       options.onTry?.({
-        attempt, statut: right ? 'correct' : 'incorrect', right, final: willClose, raw: answers, confidence, errorTag: firstErrorTag(outcome.result), hints,
+        attempt, statut: right ? 'correct' : 'incorrect', right, final: willClose, raw: answers, confidence: level, errorTag: firstErrorTag(outcome.result), hints,
         elapsed, solution: !right && willClose,
       });
     }
@@ -397,6 +402,7 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
   };
 
   const single = sameStatement(question);
+  const statement = useMemo(() => withQuestion(question.enonce_html, question.parts.some((part) => part.enonce_html)), [question]);
   const showStatement = options.showStatement !== false;
   const keys = keyLines(question);
   const showSolution = closed && mode === 'graded' && last?.verdict === 'incorrect';
@@ -406,7 +412,7 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
       {(options.number || showStatement) && (
         <div className="qa-q-lire">
           {options.number && <p className="qa-section-label">{options.number}</p>}
-          {showStatement && <Html html={question.enonce_html} className="qa-prose" />}
+          {showStatement && <Html html={statement} className="qa-prose" />}
         </div>
       )}
       <div className="qa-q-faire">
@@ -433,9 +439,6 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
             </div>
           ))}
         </div>
-      )}
-      {confiance && (
-        <Confidence value={confidence} onChange={setConfidence} locked={phase !== 'answer' || tries > 0} />
       )}
       {options.hintButton && hintsShown > 0 && (
         <div className="qa-hints">
@@ -481,7 +484,17 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
       </Sheet>
     );
   } else if (closed && last?.verdict === 'correct') {
-    sheet = <Sheet tone="ok" verdict="Juste." />;
+    sheet = (
+      <Sheet tone="ok" verdict="Juste.">
+        {options.pourquoi ? <Html html={options.pourquoi} className="qa-prose" /> : null}
+        {(showMethod || options.suite) && (
+          <button type="button" className="qa-sheet-plus" onClick={() => {
+            const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            document.querySelector('.qa-stage .qa-after')?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+          }}>{showMethod ? 'Voir le calcul' : 'Lire la suite'}</button>
+        )}
+      </Sheet>
+    );
   } else if (closed && last?.verdict === 'incorrect') {
     sheet = (
       <Sheet tone="retry" verdict="Pas encore" note={sure ? hyper : undefined}>
@@ -492,13 +505,20 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
 
   let primary: Action;
   if (phase === 'feedback') primary = { label: 'Réessayer', onClick: retry };
-  else if (mode === 'mission') primary = { label: 'Enregistrer ma réponse', onClick: check, disabled: !ready };
-  else if (mode === 'collect') primary = { label: 'Valider', onClick: check, disabled: !ready };
-  else primary = { label: 'Vérifier', onClick: check, disabled: !ready };
+  else if (mode === 'mission') primary = { label: 'Enregistrer ma réponse', onClick: () => check(), disabled: !ready };
+  else if (mode === 'collect') primary = { label: 'Valider', onClick: () => check(), disabled: !ready };
+  else primary = { label: 'Vérifier', onClick: () => check(), disabled: !ready };
+  if (phase === 'answer' && confiance && confidence === null) {
+    // Said with the answer, in one gesture (hypercorrection, synthèse §2.4). Entrée: the first of the three takes the focus.
+    primary = {
+      label: primary.label, disabled: !ready, onClick: () => document.querySelector<HTMLElement>('.qa-confiance button')?.focus(),
+      choix: { titre: mode === 'mission' ? 'Réponds avec ta confiance' : 'Valide avec ta confiance', options: LEVELS.map(({ id, label }) => ({ id, label, onClick: () => check(id) })) },
+    };
+  }
 
   const secondary: Action | null = options.hintButton && !closed && hintsShown < hintsHtml.length
     ? { label: hintsShown === 0 ? 'Un indice' : 'Indice suivant', onClick: showHint }
     : null;
 
-  return { view, sheet, primary, secondary, closed, firstTry, hadError, solutionShown: showSolution, methodShown: showMethod, confidence, answers };
+  return { view, sheet, primary, secondary, closed, right: closed && last?.verdict === 'correct', firstTry, hadError, solutionShown: showSolution, methodShown: showMethod, confidence, answers };
 }

@@ -817,7 +817,7 @@ async function sansPlace() {
   await shoot(page, 'sans-place-lecon');
   await checkOverflow(page, 'sans place');
   // A whole module set aside in one gesture: on screen at once, kept together with the rest.
-  await page.evaluate(() => { location.hash = '#/'; });
+  await chemin(page);
   const module = page.locator('[data-module="INFO-101"]');
   await module.locator('[data-action="connais-module"]').click();
   await module.locator('[data-action="passer-module"]').click();
@@ -878,16 +878,27 @@ async function home(page) {
   await settle(page);
   await wait(300);
 }
-/** What the home screen says is done and what comes next, word for word. */
+/** « Mon parcours »: the path, its chapters and the blocks of the day, every step open. */
+async function chemin(page) {
+  await page.evaluate(() => { location.hash = '#/cours/parcours'; });
+  await page.waitForSelector('[data-parcours] [data-module]');
+  await page.evaluate(() => { for (const one of document.querySelectorAll('details.qa-etape')) one.open = true; });
+}
+/** What the home screen and the path say is done and what comes next, word for word. */
 async function suite(page) {
   await home(page);
-  return page.evaluate(() => {
+  const today = await page.evaluate(() => {
+    const said = (node) => (node?.textContent ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+    return { hero: document.querySelector('.qa-hero').getAttribute('data-hero'), dit: said(document.querySelector('.qa-hero')), revisions: document.querySelector('.qa-geste[data-due]').getAttribute('data-due') };
+  });
+  await chemin(page);
+  return page.evaluate((home) => {
     const said = (node) => (node?.textContent ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
     return JSON.stringify({
-      hero: document.querySelector('.qa-hero').getAttribute('data-hero'), dit: said(document.querySelector('.qa-hero')), revisions: document.querySelector('.qa-review-row[data-due]').getAttribute('data-due'),
+      ...home,
       parcours: said(document.querySelector('[data-path]')), chapitres: [...document.querySelectorAll('.qa-row[data-chapter]')].map((row) => [row.dataset.chapter, row.dataset.state ?? '', said(row)]),
     });
-  });
+  }, today);
 }
 const kv = (page, key) => page.evaluate((k) => new Promise((resolve) => {
   const ask = indexedDB.open('quant-academy-v2');
@@ -923,13 +934,15 @@ async function connaissances() {
   const module = (page, id) => page.locator(`[data-module="${id}"]`);
 
   // 1. The computer: a module set aside without a test. Work of the student: the line about the account appears.
+  await chemin(pc);
   await module(pc, 'INFO-101').locator('[data-action="connais-module"]').click();
   await module(pc, 'INFO-101').locator('[data-action="passer-module"]').click();
   await pc.waitForFunction(() => document.querySelectorAll('[data-module="INFO-101"] .qa-row[data-state="passe"]').length === 4);
+  await home(pc);
   await pc.locator('[data-account="aucun"]').waitFor({ timeout: 4000 }).catch(() => undefined);
-  const order = await pc.evaluate(() => ['.qa-hero [data-action="continuer"]', '.qa-hero [data-action="connais-chapitre"]', '.qa-review-row[data-due]', '[data-account="aucun"]', '[data-path]']
+  const order = await pc.evaluate(() => ['.qa-hero [data-action="continuer"]', '.qa-hero [data-action="connais-chapitre"]', '[data-explore]']
     .map((s) => (document.querySelector(s)?.getBoundingClientRect().top ?? -1e6) + scrollY));
-  check(order.every((y, k) => k === 0 || y > order[k - 1]) && order[0] > 0, 'accueil : bouton principal, « Je connais déjà », révisions, ligne du compte, parcours, dans cet ordre', JSON.stringify(order));
+  check(order.every((y, k) => k === 0 || y > order[k - 1]) && order[0] > 0, 'accueil : bouton principal, « Je connais déjà », tous les cours, dans cet ordre', JSON.stringify(order));
   await pc.evaluate(() => scrollTo(0, 0));
   await shoot(pc, 'connaissances-accueil-ordinateur');
   await auditText(pc, 'accueil, module passé');
@@ -992,7 +1005,7 @@ async function connaissances() {
   await paper(phone, practice, 3, () => 'right');
   await phone.locator('.qa-actionbar').getByRole('button', { name: 'Section suivante' }).click();
   await settle(phone);
-  await home(phone);
+  await chemin(phone);
   await module(phone, 'INFO-101').locator('[data-action="reprendre-module"]').click();
   await phone.waitForFunction(() => document.querySelectorAll('[data-module="INFO-101"] .qa-row[data-state="passe"]').length === 0);
   await phone.evaluate(() => { location.hash = '#/test/PHYS-101'; });

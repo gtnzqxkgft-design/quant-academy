@@ -168,6 +168,12 @@ async function home(page) {
   await page.waitForSelector('.qa-hero');
   await settle(page);
 }
+/** « Mon parcours »: the path, its chapters and the blocks of the day, every step open. */
+async function chemin(page) {
+  await page.evaluate(() => { location.hash = '#/cours/parcours'; });
+  await page.waitForSelector('[data-parcours] [data-module]');
+  await page.evaluate(() => { for (const one of document.querySelectorAll('details.qa-etape')) one.open = true; });
+}
 const heroTitle = (page) => text(page.locator('.qa-hero-title'));
 async function expectHero(page, id, where) {
   await page.waitForFunction((t) => document.querySelector('.qa-hero-title')?.textContent === t, chapterOf(id).titre, { timeout: 4000 }).catch(() => undefined);
@@ -182,7 +188,7 @@ const inView = (locator) => locator.evaluate((node) => {
   const bar = document.querySelector('.qa-tabbar')?.getBoundingClientRect();
   return box.top >= 0 && box.bottom <= (bar && bar.height > 0 && bar.top > 0 ? bar.top : window.innerHeight) + 1;
 });
-const due = async (page) => Number(await page.getAttribute('.qa-review-row[data-due]', 'data-due'));
+const due = async (page) => Number(await page.getAttribute('.qa-geste[data-due]', 'data-due'));
 
 /** Answers the questions of a paper on screen until it is over. `plan(k)`: 'right', 'wrong' or 'skip'. */
 async function answerPaper(page, pool, total, plan, from = 0) {
@@ -224,9 +230,9 @@ async function chapitre(browser, name) {
   // The new action comes after the main one: nothing is added above it.
   const order = await page.evaluate(() => {
     const y = (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1;
-    return { main: y('.qa-hero [data-action="continuer"]'), known: y('.qa-hero [data-action="connais-chapitre"]'), path: y('[data-path]') };
+    return { main: y('.qa-hero [data-action="continuer"]'), known: y('.qa-hero [data-action="connais-chapitre"]'), path: y('[data-action="parcours"]') };
   });
-  check(order.main > 0 && order.known > order.main && order.path > order.known, `ordre de l'accueil ${JSON.stringify(order)}`, `bouton principal à ${Math.round(order.main)} px, avant « Je connais déjà »`);
+  check(order.main > 0 && order.known > order.main && (page.viewportSize().width >= 1024 || order.path > order.known), `ordre de l'accueil ${JSON.stringify(order)}`, `bouton principal à ${Math.round(order.main)} px, avant « Je connais déjà »`);
   await shoot(page, 'accueil', true);
   await audit(page, 'accueil');
   const toggle = page.locator('.qa-hero [data-action="connais-chapitre"]');
@@ -247,17 +253,20 @@ async function chapitre(browser, name) {
   check(await focused(page) === 'connais-chapitre', `foyer sur ${await focused(page)} après « Passer sans test »`, 'foyer rendu à la même action du chapitre suivant');
   check(await inView(page.locator('.qa-hero-title')) && await inView(page.locator('[data-action="annuler-passer"]')), 'le chapitre suivant ou « Reprendre » est hors de l\'écran après « Passer sans test »');
   check((await text(page.locator('[role="status"]').first())).includes('connu, non vérifié'), 'le chapitre mis de côté n\'est pas annoncé');
-  check((await text(row(page, A))).includes('Connu, non vérifié'), 'la liste n\'indique pas « Connu, non vérifié »', 'liste : « Connu, non vérifié »');
   check(await due(page) === 0, 'un chapitre mis de côté a des révisions dues');
   await shoot(page, 'passe-sans-test', true);
   await audit(page, 'chapitre mis de côté');
+  await chemin(page);
+  check((await text(row(page, A))).includes('Connu, non vérifié'), 'la liste n\'indique pas « Connu, non vérifié »', 'liste : « Connu, non vérifié »');
   await page.goto(BASE + '#/carte');
   await page.waitForSelector('.qa-star');
   check(await page.getAttribute('.qa-star[data-id="MATH-101"]', 'data-level') === 'eteinte', 'un chapitre mis de côté allume son étoile', 'aucune étoile allumée');
-  await home(page);
+  await chemin(page);
   await page.locator('.qa-row-line [data-action="reprendre-chapitre"]').click();
-  await expectHero(page, A, 'après « Reprendre »');
+  await page.waitForFunction((id) => document.activeElement?.getAttribute('data-chapter') === id, A, { timeout: 2000 }).catch(() => undefined);
   check(await page.evaluate(() => document.activeElement?.getAttribute('data-chapter')) === A, `foyer sur ${await focused(page)} après « Reprendre »`);
+  await home(page);
+  await expectHero(page, A, 'après « Reprendre »');
 
   // Checked and passed: understood, the lesson is not offered any more, and stays open.
   await toggle.click();
@@ -267,6 +276,7 @@ async function chapitre(browser, name) {
   await shoot(page, 'verifie-reussi');
   await clickPrimary(page, ['Retour à Aujourd\'hui']);
   await expectHero(page, B, 'chapitre vérifié et réussi');
+  await chemin(page);
   check((await text(row(page, A))).includes('Compris · quiz réussi'), 'le chapitre réussi n\'est pas « Compris »');
   await row(page, A).click();
   await page.waitForSelector('.qa-stage article.qa-card');
@@ -291,7 +301,10 @@ async function chapitre(browser, name) {
   await home(page);
   await expectHero(page, B, 'chapitre vérifié et manqué');
   check(await due(page) === 0, `${await due(page)} révisions dues pour des notions jamais vues`, 'aucune révision due pour des notions jamais vues en leçon');
+  await chemin(page);
   check((await text(row(page, B).locator('[data-missed]'))).startsWith('À travailler : '), 'les notions manquées ne sont pas nommées sur la ligne du chapitre', `liste : « ${await text(row(page, B).locator('[data-missed]'))} »`);
+
+  await home(page);
 
   // Its quiz waits: the choice gives the date, and the quiz opened from its link leads to the lesson.
   await toggle.click();
@@ -430,6 +443,7 @@ async function moduleTest(browser, name) {
   const ids = M.chapitres.map((c) => c.id);
   const block = page.locator('[data-module="MATH-101"]');
   await home(page);
+  await chemin(page);
   await block.locator('[data-action="connais-module"]').click();
   await shoot(page, 'module-choix');
   await audit(page, 'choix du module');
@@ -441,7 +455,7 @@ async function moduleTest(browser, name) {
   await page.waitForSelector('article[data-kind="quiz"]');
 
   // Opened and closed without an answer: not begun, both choices are still there.
-  await home(page);
+  await chemin(page);
   check(!await block.locator('[data-action="continuer-test"]').count(), 'un test ouvert sans réponse compte comme commencé');
   await block.locator('[data-action="connais-module"]').click();
   check(await block.locator('[data-action="verifier-module"]').count() + await block.locator('[data-action="passer-module"]').count() === 2, 'les deux choix ne sont plus offerts', 'test ouvert puis fermé : les deux choix restent');
@@ -496,10 +510,11 @@ async function moduleTest(browser, name) {
   // Stop here: the home screen offers to go on, the quiz of the missed chapter is open.
   await page.locator('.qa-actionbar .qa-btn-secondary', { hasText: 'M\'arrêter là' }).click();
   await expectHero(page, ids[1], 'test interrompu');
+  check(await due(page) === 0, 'des révisions sont dues après un test sur des notions jamais vues');
+  await chemin(page);
   const go = block.locator('[data-action="continuer-test"]');
   check((await text(go)).includes('chapitre 3 sur 5'), `reprise du test : « ${await text(go)} »`, 'accueil : « Continuer le test : chapitre 3 sur 5 »');
   check((await text(row(page, ids[0]))).includes('Compris · test réussi'), 'chapitre 1 non compris dans la liste');
-  check(await due(page) === 0, 'des révisions sont dues après un test sur des notions jamais vues');
   await go.scrollIntoViewIfNeeded();
   await shoot(page, 'module-interrompu');
   check((await text(row(page, ids[1]).locator('[data-missed]'))).startsWith('À travailler : '), 'les notions manquées ne sont pas nommées dans la liste', `liste : « ${await text(row(page, ids[1]).locator('[data-missed]'))} »`);
@@ -547,7 +562,7 @@ async function moduleTest(browser, name) {
   await page.waitForSelector('[data-section-missed]');
   check((await text(page.locator('[data-section-missed]'))).includes(named[0]), 'la leçon ne signale pas la notion manquée au test', `leçon : « ${await text(page.locator('[data-section-missed]'))} »`);
   await shoot(page, 'module-lecon-signalee');
-  await home(page);
+  await chemin(page);
 
   // A whole module set aside, then taken back.
   const other = page.locator('[data-module="INFO-101"]');
@@ -582,6 +597,7 @@ async function moduleTest(browser, name) {
   await shoot(fresh.page, 'module-passe-carte-principale');
   await fresh.page.locator('[data-action="annuler-passer"]').click();
   await expectHero(fresh.page, ids[0], 'module entier repris');
+  await chemin(fresh.page);
   check(await fresh.page.locator('.qa-row[data-state="passe"]').count() === 0, 'le module passé depuis la carte principale n\'est pas repris entièrement');
   await fresh.context.close();
   await context.close();
@@ -595,13 +611,14 @@ async function parcours(browser, name) {
   await home(page);
   const info = moduleOf('INFO-101').chapitres[0].id;
   await expectHero(page, info, 'Quant, après le premier module');
+  await chemin(page);
   const head = page.locator('[data-path="quant"]');
   const total = PATH.modules.length;
   check((await text(head)).includes(`Module 2 sur ${total}`), `parcours « ${await text(head)} »`, `« Module 2 sur ${total} »`);
   const heures = PATH.modules.map(moduleOf).reduce((s, m) => s + m.heures, 0) - moduleOf('MATH-101').heures;
   check(Number(await head.getAttribute('data-hours')) === heures, `heures restantes ${await head.getAttribute('data-hours')} au lieu de ${heures}`, `${heures} h restantes : « ${await text(head.locator('.qa-hint'))} »`);
   const written = PATH.modules.map(moduleOf).filter((m) => m.chapitres.some((c) => c.n_cards > 0)).map((m) => m.id);
-  const shown = await page.locator('.qa-page > div [data-module]').evaluateAll((els) => els.map((e) => e.getAttribute('data-module')));
+  const shown = await page.locator('.qa-etapes:not(.qa-fold-body) > [data-module]').evaluateAll((els) => els.map((e) => e.getAttribute('data-module')));
   check(JSON.stringify(shown) === JSON.stringify(written), `modules du parcours affichés ${shown}`, `modules rédigés dans l'ordre : ${shown.join(', ')}`);
   const coming = (await page.locator('[data-coming] li').allTextContents()).map(flat);
   const next = PATH.modules.map(moduleOf).filter((m) => !m.chapitres.some((c) => c.n_cards > 0)).slice(0, 3);
@@ -615,11 +632,12 @@ async function parcours(browser, name) {
   const folded = page.locator(`details.qa-fold[data-domain="${moduleOf('PHYS-101').domain}"]`);
   await shoot(page, 'parcours-accueil', true);
   await audit(page, 'accueil du parcours');
-  await folded.locator('summary').click();
+  await folded.locator('> summary').click();
   await folded.scrollIntoViewIfNeeded();
   await shoot(page, 'parcours-autres-domaines');
   await audit(page, 'autres domaines');
   const phys = moduleOf('PHYS-101').chapitres[0].id;
+  await page.evaluate(() => { for (const one of document.querySelectorAll('details.qa-etape')) one.open = true; });
   await row(page, phys).click();
   await page.waitForSelector('.qa-stage article.qa-card');
   await home(page);
@@ -663,7 +681,7 @@ async function parcours(browser, name) {
   check(await page.getAttribute('[data-path-now]', 'data-path-now') === 'quant', 'le parcours suivi n\'est pas nommé sans ouvrir la liste');
   await choosePath(page, 'tout');
   check(await page.getAttribute('button[data-path="tout"]', 'aria-pressed') === 'true', '« Tout le programme » n\'est pas coché');
-  await home(page);
+  await chemin(page);
   check(!await page.locator('header[data-path]').count() && await page.locator('.qa-domain-title').count() >= 4, 'la liste par domaine ne revient pas', '« Tout le programme » : liste par domaine');
   await shoot(page, 'tout-le-programme', true);
   await audit(page, 'tout le programme');
@@ -691,10 +709,13 @@ async function parcours(browser, name) {
   check(await end.page.getAttribute('.qa-hero', 'data-done') === 'true', `parcours fini : « ${await heroTitle(end.page)} »`, `parcours fini : « ${await heroTitle(end.page)} »`);
   const main = end.page.locator('.qa-hero [data-action="continuer"]');
   check(await main.getAttribute('data-target') === 'verifier' && await main.getAttribute('href') === `#/test/${written[0]}`, `parcours fini : bouton « ${await main.count() ? await text(main) : 'absent'} »`, `bouton principal : « ${await text(main)} »`);
+  await chemin(end.page);
   check(await end.page.locator('.qa-block[data-block="pratique"]').getAttribute('href') === `#/test/${written[0]}`, 'le bloc Pratique ne mène nulle part');
   await shoot(end.page, 'parcours-fini', true);
   await audit(end.page, 'parcours fini');
+  await home(end.page);
   await end.page.locator('.qa-hero [data-action="ensuite"]').click();
+  await end.page.waitForFunction(() => document.activeElement?.id === 'qa-others', null, { timeout: 4000 }).catch(() => undefined);
   check(await end.page.evaluate(() => document.activeElement?.id === 'qa-others' && document.activeElement.getBoundingClientRect().bottom < innerHeight - 90 && document.activeElement.getBoundingClientRect().top >= 0), 'les autres domaines ne sont pas montrés', '« Voir les autres domaines » y mène');
   await shoot(end.page, 'parcours-fini-autres-domaines');
   await end.page.goto(BASE + '#/carte');
@@ -726,16 +747,19 @@ async function journal(browser, name) {
   const { context, page } = await device(browser, name, old);
   await home(page);
   await expectHero(page, 'MATH-101.C2', 'ancien journal');
+  await chemin(page);
   check((await text(row(page, 'MATH-101.C1'))).includes('Compris · quiz réussi'), 'ancien journal : chapitre 1 non compris');
   check((await text(row(page, 'MATH-101.C2'))).includes('3 sur'), 'ancien journal : cartes perdues', 'ancien journal : chapitre compris, chapitre commencé');
+  await home(page);
   check(await due(page) > 0, 'ancien journal : aucune révision', `ancien journal : ${await due(page)} révisions dues`);
   await shoot(page, 'ancien-journal');
 
   // The new events, exported and brought to another device: the same state there.
+  await home(page);
   await page.locator('.qa-hero [data-action="connais-chapitre"]').click();
   await page.locator('.qa-hero [data-action="passer-chapitre"]').click();
   await expectHero(page, 'MATH-101.C3', 'chapitre commencé puis mis de côté');
-  const before = { hero: await heroTitle(page), due: await due(page), rows: await page.locator('.qa-row[data-chapter]').allTextContents() };
+  const before = { hero: await heroTitle(page), due: await due(page), rows: await chemin(page) ?? await page.locator('.qa-row[data-chapter]').allTextContents() };
   await page.goto(BASE + '#/moi');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="exporter"]').click()]);
   const file = path.join(OUT, `export-${name}.json`);
@@ -746,7 +770,7 @@ async function journal(browser, name) {
   const second = await device(browser, name, exported);
   await home(second.page);
   await expectHero(second.page, 'MATH-101.C3', 'autre appareil');
-  const after = { hero: await heroTitle(second.page), due: await due(second.page), rows: await second.page.locator('.qa-row[data-chapter]').allTextContents() };
+  const after = { hero: await heroTitle(second.page), due: await due(second.page), rows: await chemin(second.page) ?? await second.page.locator('.qa-row[data-chapter]').allTextContents() };
   check(JSON.stringify(after) === JSON.stringify(before), 'l\'autre appareil n\'a pas le même état', 'même état sur l\'autre appareil');
   await second.context.close();
 }

@@ -15,7 +15,11 @@ import { PauseOffer } from '../../ui/Pause';
 import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
 import { plural } from '../../ui/format';
+import { Ciel, Constellation, Nuit } from '../../ui/Nuit';
+import { useNightBar } from '../../ui/theme';
+import { pointsOf } from './points';
 import { ReviewableContext } from './useQuestionRun';
+import '../../ui/accueil.css';
 
 function firstTryDots(progress: ChapterProgress | undefined, cardIds: readonly string[]): boolean[] {
   const out: boolean[] = [];
@@ -116,31 +120,33 @@ function PutOffPrograms({ chapter, cardIds, progress, onOpen }:
   );
 }
 
-export function SectionEnd({ chapter, section, progress, onNext, onOpen }:
-  { chapter: ChapterContent; section: number; progress: ChapterProgress | undefined; onNext: () => void; onOpen: (cardId: string) => void }) {
+export function SectionEnd({ chapter, section, quiz, progress, onNext, onOpen }:
+  { chapter: ChapterContent; section: number; quiz: boolean; progress: ChapterProgress | undefined; onNext: () => void; onOpen: (cardId: string) => void }) {
   const current = chapter.sections[section]!;
   const next = chapter.sections[section + 1];
   const ids = sectionCardIds(chapter, section);
   const dots = firstTryDots(progress, ids);
+  const first = dots.filter(Boolean).length;
+  const after = next?.cards.filter((card) => !card.only_if_error).length ?? 0;
+  useNightBar(true);
   return (
     <>
-      <article className="qa-card qa-enter" data-kind="fin-section">
-        <span className="qa-tag"><Icon name="flag-check" size={17} strokeWidth={2} />Section {section + 1} terminée</span>
-        <h2 className="qa-card-title">{current.titre}</h2>
-        <Tally dots={dots} />
-        <ToReview chapter={chapter} kps={notionsToReview(progress, ids)} />
-        <Entering chapter={chapter} cardIds={ids} />
-        <PutOffPrograms chapter={chapter} cardIds={ids} progress={progress} onOpen={onOpen} />
+      <div className="qa-fin-fond" aria-hidden="true"><Ciel graine={chapter.id} /></div>
+      <article className="qa-card qa-enter qa-fin" data-kind="fin-section">
+        <Constellation points={pointsOf(chapter, progress, section)} quiz={quiz ? 'a-faire' : undefined} graine={chapter.id} haut={190} className="qa-fin-ciel" />
+        <h2 className="qa-fin-titre">Section {section + 1} reliée</h2>
+        <p className="qa-fin-dit">
+          {dots.length === 0 ? current.titre : `${first} ${first > 1 ? 'réponses' : 'réponse'} sur ${dots.length} ${first > 1 ? 'justes' : 'juste'} du premier coup.`}
+        </p>
+        <div className="qa-fin-boite">
+          <ToReview chapter={chapter} kps={notionsToReview(progress, ids)} />
+          <Entering chapter={chapter} cardIds={ids} />
+          <PutOffPrograms chapter={chapter} cardIds={ids} progress={progress} onOpen={onOpen} />
+        </div>
         <PauseOffer />
-        {next && (
-          <div className="qa-after">
-            <p className="qa-section-label">Ensuite</p>
-            <p className="mt-1 font-semibold">{next.titre}</p>
-            <p className="qa-hint mt-0.5">{plural(next.cards.length, 'carte')}</p>
-          </div>
-        )}
+        {next && <p className="qa-fin-suite">Ensuite{'\u202f'}: {next.titre}</p>}
       </article>
-      <ActionBar primary={{ label: 'Section suivante', onClick: onNext, arrow: true }} />
+      <ActionBar primary={{ label: after > 0 ? `Section suivante, ${plural(after, 'carte')}` : 'Section suivante', onClick: onNext, arrow: true }} />
     </>
   );
 }
@@ -207,9 +213,12 @@ export function ChapterEnd({ chapter, progress, next, entry, onRestart, onOpen }
   return (
     <>
       <article className="qa-card qa-enter" data-kind="fin-chapitre">
-        <span className="qa-tag"><Icon name="flag-check" size={17} strokeWidth={2} />Fin du chapitre</span>
-        <h2 className="qa-card-hero-title">{chapter.titre}</h2>
-        <p className="qa-hint mt-3">
+        <Nuit graine={chapter.id} className="qa-fin-bande">
+          <Constellation points={pointsOf(chapter, progress, null)} quiz={quiz ? 'a-faire' : undefined} graine={chapter.id} haut={132} className="qa-fin-ciel" />
+          <p className="qa-nuit-matiere">Fin du chapitre</p>
+          <h2 className="qa-card-hero-title">{chapter.titre}</h2>
+        </Nuit>
+        <p className="qa-hint mt-5">
           {plural(total - passed, 'carte parcourue', 'cartes parcourues')} en {plural(chapter.sections.length, 'section')}{passed > 0 ? `, ${plural(passed, 'carte passée', 'cartes passées')} après un test` : ''}.
         </p>
         <Tally dots={dots} />

@@ -227,7 +227,7 @@ async function lecon(browser, name) {
   await putInOrder(page.locator('.qa-stage'), orderOf(first, false), fail);
   await clickPrimary(page, ['Vérifier']);
   await settle(page);
-  check((await text(page.locator('.qa-sheet-verdict').last())) === 'Juste.', 'ordre juste refusé');
+  check((await text(page.locator('.qa-sheet-verdict').last())) === 'Juste', 'ordre juste refusé');
   await shoot(page, 'ordre-juste', true);
   await audit(page, 'mise en ordre, juste');
 
@@ -568,6 +568,7 @@ async function choix(browser, name) {
   await early.page.goto(BASE + '#/');
   await early.page.waitForSelector('.qa-hero');
   await settle(early.page);
+  await early.page.goto(BASE + '#/cours/parcours');
   const place = await text(early.page.locator('header[data-path]'));
   const wanted = finance.modules.findIndex((id) => id !== m1 && chapters(module(id)).length > 0) + 1;
   check(place.includes(`Module ${wanted} sur ${finance.modules.length}`), `premier module non rédigé : « ${place} »`, `premier module non rédigé (${m1}) : « Module ${wanted} sur ${finance.modules.length} » (${m2})`);

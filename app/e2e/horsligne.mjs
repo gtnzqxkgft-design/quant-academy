@@ -606,7 +606,7 @@ async function depart(name) {
     await reopen(it, at(day));
     await it.page.goto(`${BASE}#/`);
     await it.page.waitForSelector('.qa-hero');
-    const due = Number(await it.page.getAttribute('.qa-review-row[data-due]', 'data-due') ?? 0);
+    const due = Number(await it.page.getAttribute('.qa-geste[data-due]', 'data-due') ?? 0);
     if (due > 0) {
       await it.page.goto(`${BASE}#/revision`);
       check(await it.page.waitForSelector('article[data-kind="revision"]', { timeout: 6000 }).then(() => true).catch(() => false), `jour ${day} : ${due} révisions, la première s'affiche`);
@@ -1026,6 +1026,8 @@ async function nouveau(name) {
   await reopen(it, new Date(START.getTime() + DAY));
   await it.page.goto(`${BASE}#/`);
   await it.page.waitForSelector('.qa-hero');
+  await it.page.goto(`${BASE}#/cours/${module.id}`);                                  // the list of chapters left the home for the library
+  await it.page.getByText('Chapitre tout neuf').first().waitFor({ timeout: 8000 }).catch(() => undefined);
   check((await it.page.locator('body').textContent()).includes('Chapitre tout neuf'), 'réseau coupé, app rouverte : le nouveau chapitre est affiché');
   await timed(it.page, `#/lecon/${id}`, '.qa-stage article.qa-card', 3000, 'le nouveau chapitre');
   await me(it.page);

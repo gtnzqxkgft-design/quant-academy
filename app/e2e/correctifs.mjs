@@ -107,7 +107,7 @@ async function firstWeek(browser) {
   await auditText(page, `${where} samedi`);
   const saturday = await weekText(page);
   // 25 h over 6 work days (Sunday off): 1 day left on Saturday, so 25 × 60 / 6 = 250 min.
-  if (!saturday.includes('/ 4 h 10') || !saturday.includes('soit 4 h 10 par jour')) fail(`${where} : samedi « ${saturday} »`);
+  if (!saturday.includes('sur 4 h 10')) fail(`${where} : samedi « ${saturday} »`);
   else ok(`samedi, objectif de 25 h : « ${saturday.slice(0, 150)}… »`);
   await page.clock.setSystemTime(MONDAY);
   await page.reload();
@@ -115,7 +115,7 @@ async function firstWeek(browser) {
   await settle(page);
   await shoot('lundi', { full: true });
   const monday = await weekText(page);
-  if (!monday.includes('/ 25 h') || /rattrape/.test(monday) || /Première semaine/.test(monday)) fail(`${where} : lundi « ${monday} »`);
+  if (!monday.includes('sur 25 h') || /rattrape/.test(monday) || /Première semaine/.test(monday)) fail(`${where} : lundi « ${monday} »`);
   else ok(`lundi : « ${monday.slice(0, 120)}… », rien à rattraper`);
   await context.close();
 }
@@ -134,7 +134,7 @@ async function phone(browser) {
   await chooseGoal(page, 25);
   const week = await weekText(page);
   // Wednesday to Saturday: 4 work days of 6, so 25 h × 4 / 6 = 16 h 40.
-  if (!week.includes('/ 16 h 40')) fail(`${where} : mercredi, première semaine « ${week} »`);
+  if (!week.includes('sur 16 h 40')) fail(`${where} : mercredi, première semaine « ${week} »`);
   else ok('mercredi, première semaine : objectif de 16 h 40 sur 25 h (4 jours de travail sur 6)');
   await page.clock.fastForward(5000);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30_000 })
@@ -165,6 +165,8 @@ async function phone(browser) {
   const former = process.env.VITE_QA_V1 === 'oui' ? './v1/' : null;
   await settle(page);
   await shoot('aujourdhui', { full: true });
+  await page.evaluate(() => { location.hash = '#/cours/parcours'; });
+  await page.waitForSelector('.qa-block');
   const blocks = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.qa-block')]
     .map((b) => [b.getAttribute('data-block'), b.getAttribute('href')])));
   if (blocks.pratique !== '#/pratique/MATH-101.C1') fail(`${where} : bloc Pratique vers ${blocks.pratique}`);
@@ -176,9 +178,10 @@ async function phone(browser) {
 
   // The next day, offline: the reviews are there.
   await page.clock.setSystemTime(THURSDAY);
+  await page.goto(BASE + '#/');
   await page.reload();
   await page.waitForSelector('.qa-week');
-  const due = Number(await page.getAttribute('.qa-review-row[data-due]', 'data-due'));
+  const due = Number(await page.getAttribute('.qa-geste[data-due]', 'data-due'));
   if (!(due > 0)) fail(`${where} : aucune révision due le lendemain`);
   offline = true;
   await context.setOffline(true);

@@ -104,8 +104,11 @@ async function shoot(what, full = false) {
   shots += 1;
   await page.screenshot({ path: path.join(OUT, `${String(shots).padStart(3, '0')}-${what}.png`), fullPage: full });
 }
-const label = async () => flat(await page.locator(PRIMARY).last().textContent());
+const label = async () => (await page.locator('.qa-confiance').count() ? 'Vérifier' : flat(await page.locator(PRIMARY).last().textContent()));
 async function press(expected) {
+  // « Valide avec ta confiance » stands in the place of the button: the touch that says how sure one is checks the answer.
+  const sure = page.locator('.qa-confiance button:enabled', { hasText: 'Hésitant' });
+  if (await sure.count() && expected.some((one) => ['Vérifier', 'Enregistrer ma réponse'].includes(one))) { await wait(420); await sure.click(); await wait(80); return; }
   for (let k = 0; k < 40; k += 1) {
     if (expected.includes(await label()) && await page.locator(PRIMARY).last().isEnabled()) break;
     await wait(100);
@@ -198,7 +201,7 @@ async function answer(question, tag, layout = 'default') {
   await fill(question, false, layout);
   await press(['Vérifier']);
   await page.waitForSelector('.qa-sheet');
-  if (flat(await page.locator('.qa-sheet-verdict').last().textContent()) !== 'Juste.') fail(`${tag} : la bonne réponse n'est pas acceptée`);
+  if (flat(await page.locator('.qa-sheet-verdict').last().textContent()) !== 'Juste') fail(`${tag} : la bonne réponse n'est pas acceptée`);
   await shoot(`${tag}-juste`);
 }
 
@@ -212,7 +215,6 @@ async function play(at) {
   if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 4)) await shoot(`${tag}-entiere`, true);
   if (at.slot === 'mission') {
     await fill(question, true, 'default');
-    await page.locator('.qa-seg-control button', { hasText: 'Sûr' }).first().click();
     count('seconds', 20);
     await press(['Enregistrer ma réponse']);
   } else if (at.slot === 'mission_return') await answer(question, tag);

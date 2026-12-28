@@ -539,6 +539,9 @@ async function jour(name) {
   const data = week();
   const days = index().semaines.flatMap((one) => one.jours);
   await first(page);
+  await page.locator('a.qa-geste[data-langue]').waitFor();
+  await shoot(page, `${name}-accueil`, true);
+  await page.goto(`${BASE}#/cours/parcours`);
   await page.locator('[data-block="langue"]').waitFor();
   check(await page.locator('.qa-tabbar a').count() === 5 && await page.locator('.qa-rail .qa-tab').count() === 5, 'cinq onglets');
   const minutes = Number(await page.locator('[data-block="langue"]').getAttribute('data-minutes'));
@@ -551,7 +554,8 @@ async function jour(name) {
   await shoot(page, `${name}-aujourdhui`, true);
   await audit(page, 'Aujourd\'hui');
 
-  await page.locator('a.qa-review-row[data-langue]').click();
+  await page.goto(`${BASE}#/`);
+  await page.locator('a.qa-geste[data-langue]').click();
   await page.locator('[data-ecran="questions"]').waitFor();
   await page.locator('[autocomplete="given-name"]').fill('Alix');
   await page.locator('[data-motif="stage"]').click().catch(() => undefined);
@@ -602,9 +606,11 @@ async function jour(name) {
   check(played.filter((one) => one.ended).length > 10 && wrongly.length === 0, `${played.filter((one) => one.ended).length} sons joués jusqu'au bout par la balise audio`, wrongly.map((one) => one.error).join(', '));
 
   await it.page.goto(`${BASE}#/`);
+  const dit = clean(await it.page.locator('a.qa-geste[data-langue]').textContent());
+  await it.page.goto(`${BASE}#/cours/parcours`);
   await it.page.locator('[data-block="langue"]').waitFor();
   const row = clean(await it.page.locator('[data-block="langue"]').textContent());
-  check(/Jour 1 fait/.test(clean(await it.page.locator('a.qa-review-row[data-langue]').textContent())) && !/ 0 min \//.test(row), `« ${row} »`);
+  check(/Jour 1 fait/.test(dit) && !/ 0 min \//.test(row), `« ${row} »`);
   await shoot(it.page, `${name}-aujourdhui-apres`, true);
   await it.page.goto(`${BASE}#/langues`);
   await it.page.locator('[data-etat="fait"]').first().waitFor();
@@ -1057,7 +1063,7 @@ async function ancienne(name) {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await reloaded;
-  const updated = await it.page.locator('[data-block="langue"]').waitFor({ timeout: 15_000 }).then(() => true).catch(() => false);
+  const updated = await it.page.locator('a.qa-geste[data-langue]').waitFor({ timeout: 15_000 }).then(() => true).catch(() => false);
   check(updated, 'mise à jour sur le même appareil : le chinois arrive');
   check(site.log.every((rel) => !/^content\/(?:chapters|figures)\//.test(rel)), 'aucun cours n\'est téléchargé une deuxième fois', site.log.filter((rel) => /^content\/(?:chapters|figures)\//.test(rel)).slice(0, 5).join(', '));
   await it.context.close();

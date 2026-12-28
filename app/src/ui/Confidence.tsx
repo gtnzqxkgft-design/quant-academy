@@ -2,7 +2,7 @@
 
 import type { Confidence as Level } from '../store/events';
 
-const LEVELS: { id: Level; label: string }[] = [
+export const LEVELS: { id: Level; label: string }[] = [
   { id: 'sur', label: 'Sûr' },
   { id: 'hesitant', label: 'Hésitant' },
   { id: 'hasard', label: 'Au hasard' },

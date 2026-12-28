@@ -13,15 +13,20 @@ const SHORT: Record<string, string> = {
   maths: 'Maths et probabilités', physique: 'Physique et espace', info: 'Informatique et IA', finance: 'Finance', pro: 'Métier et entretiens',
 };
 
-export function Tiles({ manifest, langue }: { manifest: Manifest; langue: LangueInfo | null | undefined }) {
+const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info et IA' };
+const ORDER = ['maths', 'finance', 'physique', 'info', 'pro'];
+const place = (id: string): number => { const k = ORDER.indexOf(id); return k < 0 ? ORDER.length : k; };
+
+/** `serre`: the name alone, three by three (Aujourd'hui). */
+export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest; langue: LangueInfo | null | undefined; serre?: boolean }) {
   return (
-    <ul className="qa-tiles">
-      {shelves(manifest).map(({ id, label, modules }) => (
+    <ul className="qa-tiles" data-serre={serre || undefined}>
+      {shelves(manifest).sort((a, b) => place(a.id) - place(b.id)).map(({ id, label, modules }) => (
         <li key={id}>
           <Link href={`/cours/matiere/${id}`} className="qa-tile" style={inkOf(id)} data-domain={id}>
             <Drawing names={[id]} className="qa-tile-art" />
-            <span className="qa-tile-name">{SHORT[id] ?? label}</span>
-            <span className="qa-tile-meta">{modules.length > 0 ? plural(modules.length, 'module prêt', 'modules prêts') : 'En préparation'}</span>
+            <span className="qa-tile-name">{(serre ? TIGHT[id] : undefined) ?? SHORT[id] ?? label}</span>
+            {!serre && <span className="qa-tile-meta">{modules.length > 0 ? plural(modules.length, 'module prêt', 'modules prêts') : 'En préparation'}</span>}
           </Link>
         </li>
       ))}
@@ -30,7 +35,7 @@ export function Tiles({ manifest, langue }: { manifest: Manifest; langue: Langue
           <Link href="/langues" className="qa-tile" style={inkOf('langues')} data-domain="langues">
             <span className="qa-tile-art qa-tile-sign" lang="zh-Hans" aria-hidden="true">文</span>
             <span className="qa-tile-name">Langues</span>
-            <span className="qa-tile-meta">{langue.titre}, {plural(langue.semaines.length, 'semaine')}</span>
+            {!serre && <span className="qa-tile-meta">{langue.titre}, {plural(langue.semaines.length, 'semaine')}</span>}
           </Link>
         </li>
       )}

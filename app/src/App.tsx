@@ -26,6 +26,7 @@ const Seance = lazy(() => import('./screens/langues/Seance').then((m) => ({ defa
 const Oreille = lazy(() => import('./screens/langues/Oreille').then((m) => ({ default: m.Oreille })));
 const MesMots = lazy(() => import('./screens/langues/MesMots').then((m) => ({ default: m.MesMots })));
 const Library = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Library })));
+const Parcours = lazy(async () => ({ default: (await import('./screens/library/Parcours')).Parcours }));
 const Shelf = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Shelf })));
 const ModulePage = lazy(() => import('./screens/library/ModulePage').then((m) => ({ default: m.ModulePage })));
 const Sky = lazy(() => import('./screens/Sky').then((m) => ({ default: m.Sky })));
@@ -66,6 +67,7 @@ export function App() {
         <Route path="/cours/matiere/:domaine">
           {(params) => <Shell><Suspense fallback={<Pending />}><Shelf key={params.domaine} id={decodeURIComponent(params.domaine)} /></Suspense></Shell>}
         </Route>
+        <Route path="/cours/parcours"><Shell><Suspense fallback={<Pending />}><Parcours /></Suspense></Shell></Route>
         <Route path="/cours/:module">
           {(params) => <Shell><Suspense fallback={<Pending />}><ModulePage key={params.module} id={decodeURIComponent(params.module)} /></Suspense></Shell>}
         </Route>

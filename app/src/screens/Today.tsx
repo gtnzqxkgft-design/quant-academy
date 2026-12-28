@@ -1,38 +1,36 @@
-// #/ — Aujourd'hui (synthèse §3.5): the day and the week, the ring of active hours against the weekly
-// goal, ONE main action « Continuer », « Réviser » with the reviews due and their estimated time, the
-// mission of the current chapter, the day's suggested blocks (template §5.5 scaled to the goal), the
-// content ready, then the learning path and the chapters (today/Chapters.tsx). What comes next follows the path
-// chosen in Moi (store/next.ts). No identifier on screen. The first opening asks one question: the weekly goal.
+// #/ — Aujourd'hui, in four parts: the night with the chapter drawn as a constellation and ONE main action, two gestures
+// (Réviser, Chinois), the subjects, the week. The path, its chapters and the blocks of the day are in « Mon parcours »
+// (library/Parcours.tsx). No identifier on screen. The first opening asks one question: the weekly goal.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
-import type { ChapterContent, Manifest, ModuleInfo } from '../content/types';
+import type { ChapterContent, Manifest } from '../content/types';
 import { findChapter, loadChapter, loadManifest, keepChapters, type ChapterEntry } from '../content/loader';
-import { weekday, WEEKDAYS } from '../engine/time/calendar';
-import { dayPlan, type BlockKind } from '../engine/time/plan';
-import { minutesByWeek, todayByType, weekNumber, weeklyStreak } from '../engine/time/week';
+import { pathStatus } from '../engine/path';
+import { addDays, dayKey, startOfWeek, weekday, WEEKDAYS } from '../engine/time/calendar';
+import { minutesByDay, minutesByWeek, weeklyStreak } from '../engine/time/week';
 import { chapterShare, type ChapterProgress } from '../store/derive';
 import { appendAll, append, changeSettings, chapterResumed, chapterSetAside } from '../store/events';
 import { quizOpensAt, understood, type LearnerState } from '../store/learner';
 import { passModule, useDrafts } from '../store/moduleTest';
-import { keptOffline, nextOf, practiceTarget, readyMinutes, toVerify, type ContinueMode, type Work } from '../store/next';
+import { keptOffline, leftOf, nextOf, practiceTarget, toVerify, type ContinueMode, type Work } from '../store/next';
 import { todayQueue } from '../store/review';
 import { useLearner, useNow } from '../store/useLearner';
 import { useNext } from '../store/useNext';
-import { DomainChip, ProgressBar } from '../ui/bits';
 import { aboutDuration, hoursText, longDate, plural, shortTitle } from '../ui/format';
-import { Html } from '../ui/Html';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { chapterChoices, Known, useFocusNext, type KnownChoice } from '../ui/Known';
+import { Constellation, Nuit } from '../ui/Nuit';
 import { PauseOffer } from '../ui/Pause';
+import '../ui/accueil.css';
 import type { Position } from './Lesson';
-import { Chapters, moduleChoices, openChapters } from './today/Chapters';
-import { LangueBloc, LangueRow, useLangueDuJour, type LangueDuJour } from './langues/LangueBloc';
+import { pointsOf, seen } from './lesson/points';
+import { moduleChoices, openChapters } from './today/Chapters';
+import { LangueGeste, useLangueDuJour } from './langues/LangueBloc';
 import { AccountHint, AlreadyHere } from '../account/AccountHint';
 import { useLangue } from './langues/donnees';
 import { Tiles } from './library/Tiles';
 import { WorksRow } from './me/WorksRow';
-import { WITH_V1 } from '../version1';
 
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
@@ -59,29 +57,29 @@ export function useManifest(): { manifest: Manifest | null; error: string | null
   return { manifest, error, retry: () => setAttempt((n) => n + 1) };
 }
 
-/** One segment per section, filled with the cards done (the same picture as in the lesson). */
-function ChapterMap({ chapter, progress, current }: { chapter: ChapterContent; progress: ChapterProgress | undefined; current: number }) {
+/** The date, and the hours of the week with their ring: a touch shows the week. */
+function DayLine({ learner, now }: { learner: LearnerState; now: Date }) {
+  const { minutes, goalMin } = weekOf(learner, now);
+  const turn = 2 * Math.PI * 8.5;
+  const v = goalMin > 0 ? Math.min(1, minutes / goalMin) : 0;
   return (
-    <div className="qa-segs" aria-hidden="true">
-      {chapter.sections.map((section, s) => {
-        const n = Math.max(1, section.cards.length);
-        const done = section.cards.filter((card) => {
-          const record = progress?.cards.get(card.id);
-          return record ? record.done || record.skipped : false;
-        }).length;
-        return (
-          <span key={section.id} className="qa-seg" data-current={s === current ? 'true' : undefined} style={{ flexGrow: n, flexBasis: 0 }}>
-            <i style={{ width: `${(done / n) * 100}%` }} />
-          </span>
-        );
-      })}
+    <div className="qa-jour">
+      <span>{longDate(now)}</span>
+      <button type="button" data-action="semaine" aria-label={`${hoursText(minutes)} sur ${hoursText(goalMin)} cette semaine, voir la semaine`}
+        onClick={() => document.getElementById('semaine')?.scrollIntoView({ block: 'center', behavior: 'smooth' })}>
+        <span>{hoursText(minutes)} sur {hoursText(goalMin)}</span>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" strokeWidth="3.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeOpacity="0.25" />
+          {v > 0 && <circle cx="11" cy="11" r="8.5" stroke="var(--qa-nuit-action)" strokeLinecap="round" strokeDasharray={turn} strokeDashoffset={turn * (1 - v)} transform="rotate(-90 11 11)" />}
+        </svg>
+      </button>
     </div>
   );
 }
 
-function Hero({ entry, mode, chapter, progress, position, known, detour }: {
+function Hero({ entry, mode, chapter, progress, position, known, detour, passed, day }: {
   entry: ChapterEntry; mode: ContinueMode; chapter: ChapterContent | null; progress: Map<string, ChapterProgress>;
-  position: Position | undefined; known: KnownChoice[]; detour: { path: string; next: ChapterEntry } | null;
+  position: Position | undefined; known: KnownChoice[]; detour: { path: string; next: ChapterEntry } | null; passed: boolean; day: ReactNode;
 }) {
   const p = progress.get(entry.chapter.id);
   const share = chapterShare(p, entry.chapter.n_cards);
@@ -89,61 +87,44 @@ function Hero({ entry, mode, chapter, progress, position, known, detour }: {
   // Begun in an older version of its cards: the lesson starts again at its first card, and says why.
   const rewritten = !resume && share === 0 && p?.rewritten === true;
   // Without a saved position (a fresh import), the first section that still has a card to do.
-  const open = !resume && chapter && p
-    ? chapter.sections.findIndex((section) => section.cards.some((card) => !card.only_if_error
-      && !(card.kind === 'mission' ? p.mission !== null : p.cards.get(card.id)?.done || p.cards.get(card.id)?.skipped)))
-    : 0;
-  const sectionIndex = resume ? position.section : Math.max(0, open);
-  const sectionTitle = resume ? position.section_title : chapter?.sections[sectionIndex]?.titre ?? '';
-  const sections = resume ? position.sections : chapter?.sections.length ?? 0;
-  const left = Math.max(0, Math.round(entry.chapter.duree_min * (1 - share)));
+  const open = !resume && chapter && p ? chapter.sections.findIndex((section) => section.cards.some((card) => !card.only_if_error && !seen(card, p))) : 0;
+  const at = resume ? position.section : Math.max(0, open);
+  const title = resume ? position.section_title : chapter?.sections[at]?.titre ?? '';
+  const count = resume ? position.sections : chapter?.sections.length ?? 0;
+  const points = pointsOf(chapter, p, at);
+  const cards = chapter?.sections[at]?.cards.filter((card) => !card.only_if_error) ?? [];
+  const left = cards.filter((card) => !seen(card, p)).length;
+  const minutes = Math.max(1, Math.round((left * entry.chapter.duree_min) / Math.max(1, entry.chapter.n_cards)));
+  const begun = share > 0 || resume;
+  const what = rewritten ? 'reecrit' : begun ? 'suite' : mode === 'next' ? 'suivant' : 'premier';
   return (
-    <section className="qa-hero qa-rise" aria-label="Continuer" data-hero={entry.chapter.id}>
-      <span className="qa-tag"><Icon name="play" size={16} strokeWidth={2} />{rewritten ? 'Chapitre réécrit' : mode === 'resume' || share > 0 ? 'Continuer' : mode === 'next' ? 'Chapitre suivant' : 'Premier chapitre'}</span>
-      <h2 className="qa-hero-title mt-3">{entry.chapter.titre}</h2>
-      <p className="mt-2"><DomainChip domain={entry.module.domain} label={entry.module.titre} /></p>
-      <div className="mt-6">
-        {chapter ? <ChapterMap chapter={chapter} progress={p} current={sectionIndex} />
-          : <ProgressBar value={share} label="Avancement du chapitre" />}
-      </div>
-      <div className="mt-3 flex items-baseline justify-between gap-4 text-[15px]">
-        <span className="min-w-0 font-medium">{sectionTitle}</span>
-        <span className="qa-num flex-none text-ink-2">{Math.round(share * 100)}{' '}%</span>
-      </div>
-      <p className="qa-hint mt-1">
-        {[
-          sections > 0 ? `Section ${sectionIndex + 1} sur ${sections}` : null,
-          resume && position.index >= 0 ? `carte ${position.index + 1} sur ${position.cards}` : plural(entry.chapter.n_cards, 'carte'),
-          share > 0 ? `reste ${aboutDuration(left)}` : aboutDuration(entry.chapter.duree_min),
-        ].filter(Boolean).join(' · ')}
-      </p>
+    <Nuit bord="haut" graine={entry.chapter.id} className="qa-hero qa-rise" data-hero={entry.chapter.id} data-mode={what}>
+      {day}
+      <Constellation points={points} quiz={entry.chapter.has_quiz ? (passed ? 'fait' : 'a-faire') : undefined} graine={entry.chapter.id} haut={138} />
+      <p className="qa-nuit-matiere">{shortTitle(entry.module.titre)}</p>
+      <h1 className="qa-hero-title">{entry.chapter.titre}</h1>
+      <p className="qa-hint mt-2">{count > 0 ? `Section ${at + 1} sur ${count}` : aboutDuration(entry.chapter.duree_min)}</p>
       {rewritten && (
-        <p className="qa-hint mt-2">Ses cartes sont nouvelles depuis ton passage{'\u202f'}: tu repars de la première. Tes notions, tes révisions et tes quiz sont gardés.</p>
+        <p className="qa-hint mt-2">Chapitre réécrit{'\u202f'}: ses cartes sont nouvelles, tu repars de la première. Tes notions, tes révisions et tes quiz sont gardés.</p>
       )}
-      <Link href={`/lecon/${entry.chapter.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="continuer">
-        {share > 0 || resume ? 'Continuer' : 'Commencer'}
-        <Icon name="arrow-right" size={18} strokeWidth={2} />
+      <Link href={`/lecon/${entry.chapter.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-5" data-action="continuer">
+        {begun ? 'Continuer' : 'Commencer'}
+        <Icon name="arrow-right" size={20} strokeWidth={2.2} />
       </Link>
-      <Known key={entry.chapter.id} label="Je connais déjà" action="connais-chapitre" className="mt-2" choices={known} />
+      {left > 0 && <p className="qa-nuit-but">{begun ? 'Encore ' : ''}{plural(left, 'carte')} avant le point suivant, {hoursText(minutes)}</p>}
+      <Known key={entry.chapter.id} label="Je connais déjà" action="connais-chapitre" className="mt-1" choices={known} />
       {detour && (
         <p className="qa-hint mt-2">
           Ce chapitre est hors du parcours {detour.path}, qui reprend à{' '}
           <Link href={`/lecon/${detour.next.chapter.id}`} className="underline underline-offset-2" data-action="reprendre-parcours">{detour.next.chapter.titre}</Link>.
         </p>
       )}
-    </section>
+    </Nuit>
   );
 }
 
-/** « Les autres domaines », further down this page: shown and read out, not only scrolled to. */
-function showOthers() {
-  const title = document.getElementById('qa-others');
-  title?.scrollIntoView({ block: 'start' });
-  title?.focus({ preventScroll: true });
-}
-
 /** Every lesson written is done, understood or set aside: what is left to do, the nearest first. */
-function AllDone({ work, due, now }: { work: Work; due: number; now: Date }) {
+function AllDone({ work, due, now, day }: { work: Work; due: number; now: Date; day: ReactNode }) {
   const practice = practiceTarget(work, null);
   const verify = toVerify(work, now);
   const aside = [...work.learner.aside.keys()].filter((id) => !understood(work.learner, id) && findChapter(work.manifest, id)).length;
@@ -152,145 +133,66 @@ function AllDone({ work, due, now }: { work: Work; due: number; now: Date }) {
     ...(due > 0 ? [{ key: 'reviser', label: 'Réviser', href: '/revision' }] : []),
     ...(practice ? [{ key: 'quiz', label: `Quiz\u202f: ${findChapter(work.manifest, practice)!.chapter.titre}`, href: `/quiz/${practice}` }] : []),
     ...(verify ? [{ key: 'verifier', label: `Vérifier «\u00a0${shortTitle(verify.titre)}\u00a0»`, href: `/test/${verify.id}` }] : []),
-    work.path ? { key: 'autres', label: 'Voir les autres domaines', href: null } : { key: 'carte', label: 'Voir la carte', href: '/carte' },
+    work.path ? { key: 'autres', label: 'Voir les autres domaines', href: '/cours/parcours?autres' } : { key: 'carte', label: 'Voir la carte', href: '/carte' },
   ].slice(0, 2);
   return (
-    <section className="qa-hero qa-rise" aria-label="Continuer" data-done="true">
-      <span className="qa-tag"><Icon name="flag-check" size={16} strokeWidth={2} />{work.path ? `Parcours ${work.path.titre}` : 'Tout le programme'}</span>
-      <h2 className="qa-hero-title mt-3">Aucune leçon rédigée ne t'attend</h2>
-      <p className="mt-2">La suite n'est pas encore rédigée.{aside > 0 ? ` ${plural(aside, 'chapitre')} ${aside > 1 ? 'sont mis' : 'est mis'} de côté sans être ${aside > 1 ? 'vérifiés' : 'vérifié'}${'\u202f'}: un test dit ce qui est su et ce qui reste à voir.` : ''}</p>
+    <Nuit bord="haut" className="qa-hero qa-rise" data-done="true">
+      {day}
+      <p className="qa-nuit-matiere mt-8">{work.path ? work.path.titre : 'Tout le programme'}</p>
+      <h1 className="qa-hero-title">Aucune leçon rédigée ne t'attend</h1>
+      <p className="qa-nuit-texte mt-2">La suite n'est pas encore rédigée.{aside > 0 ? ` ${plural(aside, 'chapitre')} ${aside > 1 ? 'sont mis' : 'est mis'} de côté sans être ${aside > 1 ? 'vérifiés' : 'vérifié'}${'\u202f'}: un test dit ce qui est su et ce qui reste à voir.` : ''}</p>
       {options.map(({ key, label, href }, k) => {
         const look = `qa-btn ${k === 0 ? 'qa-btn-primary mt-6' : 'qa-btn-secondary mt-2'} qa-btn-block`;
-        return href
-          ? <Link key={key} href={href} className={look} data-action={k === 0 ? 'continuer' : 'ensuite'} data-target={key}>{label}{k === 0 && arrow}</Link>
-          : <button key={key} type="button" className={look} data-action={k === 0 ? 'continuer' : 'ensuite'} data-target={key} onClick={showOthers}>{label}</button>;
+        return <Link key={key} href={href} className={look} data-action={k === 0 ? 'continuer' : 'ensuite'} data-target={key}>{label}{k === 0 && arrow}</Link>;
       })}
-    </section>
+    </Nuit>
   );
 }
 
-/** The ring of the week: active hours against the goal. */
-function WeekRing({ minutes, goalMin }: { minutes: number; goalMin: number }) {
-  const size = 76;
-  const r = (size - 8) / 2;
-  const c = 2 * Math.PI * r;
-  const v = goalMin > 0 ? Math.max(0, Math.min(1, minutes / goalMin)) : 0;
-  return (
-    <span className="qa-weekring" role="img" aria-label={`${hoursText(minutes)} sur ${hoursText(goalMin)} cette semaine`}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="qa-ring-track" cx={size / 2} cy={size / 2} r={r} />
-        {v > 0 && <circle className="qa-weekring-fill" cx={size / 2} cy={size / 2} r={r} strokeDasharray={c} strokeDashoffset={c * (1 - v)} />}
-      </svg>
-      <span className="qa-weekring-pct qa-num" aria-hidden="true">{Math.round(v * 100)}{' '}%</span>
-    </span>
-  );
+function weekOf(learner: LearnerState, now: Date) {
+  const streak = weeklyStreak(minutesByWeek(learner.blocks.values()), learner.settings, learner.first, now);
+  return { streak, minutes: streak.current.minutes, goalMin: streak.current.goal_min || (learner.settings.objectif_h ?? 0) * 60 };
 }
 
-/** 1.95 -> '2 semaines', 1.6 -> '1,6 semaine' (the plural follows the number shown). */
-function weeksText(weeks: number): string {
-  const shown = Math.round(weeks * 10) / 10;
-  return `${shown.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} semaine${shown >= 2 ? 's' : ''}`;
-}
-
-function workDaysLeft(now: Date, repos: number | null): number {
-  let n = 0;
-  for (let d = weekday(now); d < 7; d += 1) if (d !== repos) n += 1;
-  return n;
-}
-
+/** The week in seven bars, each against its share of the goal. A missed week asks for nothing. */
 function Week({ learner, now }: { learner: LearnerState; now: Date }) {
-  const goal = learner.settings.objectif_h ?? 0;
-  const byWeek = minutesByWeek(learner.blocks.values());
-  const streak = weeklyStreak(byWeek, learner.settings, learner.first, now);
-  const minutes = streak.current.minutes;
-  const goalMin = streak.current.goal_min || goal * 60;
-  const left = Math.max(0, goalMin - minutes);
-  const days = workDaysLeft(now, learner.settings.repos);
+  const { streak, minutes, goalMin } = weekOf(learner, now);
+  const { repos, objectif_h: goal, serie } = learner.settings;
+  const byDay = minutesByDay(learner.blocks.values());
+  const daily = ((goal ?? 0) * 60) / (repos === null ? 7 : 6);
+  const monday = startOfWeek(now);
+  const days = WEEKDAYS.map((name, k) => ({ name, minutes: byDay.get(dayKey(addDays(monday, k))) ?? 0 }));
+  const said = days.filter((day) => day.minutes > 0).map((day) => `${day.name} ${hoursText(day.minutes)}`).join(', ') || 'rien encore cette semaine';
   return (
-    <section className="qa-week qa-rise" aria-label="Ta semaine">
-      <WeekRing minutes={minutes} goalMin={goalMin} />
-      <div className="min-w-0">
-        <p className="qa-week-hours qa-num">{hoursText(minutes)}<span className="text-ink-2"> / {hoursText(goalMin)}</span></p>
-        <p className="qa-hint">
-          {streak.current.first ? `Première semaine commencée en cours de route${'\u202f'}: tes ${goal} h sont réduites aux jours qui restent. ` : ''}
-          {left > 0
-            ? `Heures actives cette semaine. Reste ${hoursText(left)}${days > 0 ? `, soit ${hoursText(left / days)} par jour de travail d'ici dimanche` : ''}.`
-            : 'Heures actives cette semaine : objectif atteint.'}
-        </p>
-        {learner.settings.serie && (
-          <p className="qa-hint mt-1">
-            {streak.repair
-              ? `Série : ${plural(streak.weeks, 'semaine')}. La semaine dernière se rattrape avec ${hoursText(streak.repair.missing_min)} de plus d'ici dimanche.`
-              : streak.weeks > 0
-                ? `Série : ${plural(streak.weeks, 'semaine')} à 60${' '}% de l'objectif ou plus.`
-                : `Série : une semaine compte à partir de ${hoursText(streak.current.threshold_min)} (60${' '}% de l'objectif).`}
-          </p>
-        )}
+    <section id="semaine" className="qa-week qa-sem" aria-label="Ta semaine">
+      <div className="qa-sem-ligne">
+        <p className="qa-week-hours qa-num">{hoursText(minutes)}</p>
+        <p className="qa-hint">{minutes >= goalMin && goalMin > 0 ? 'objectif atteint' : `sur ${hoursText(goalMin)}`}{serie && streak.weeks > 0 ? `, ${plural(streak.weeks, 'semaine tenue', 'semaines tenues')}` : ''}</p>
       </div>
+      <div className="qa-barres" role="img" aria-label={`${said}. Objectif ${hoursText(daily)} par jour.`}>
+        {days.map((day, k) => (
+          <span key={day.name} data-auj={k === weekday(now) || undefined} data-repos={k === repos || undefined}>
+            <i style={{ ['--h' as string]: `${daily > 0 ? Math.min(100, Math.round((day.minutes / daily) * 100)) : 0}%` }} />{day.name[0]!.toUpperCase()}
+          </span>
+        ))}
+      </div>
+      {streak.current.first && <p className="qa-hint mt-3">Première semaine commencée en cours de route{'\u202f'}: ton objectif est réduit aux jours qui restent.</p>}
     </section>
   );
 }
 
-const BLOCKS: Record<BlockKind, { title: string; text: string; icon: IconName; types: string[] }> = {
-  revisions: { title: 'Révisions', text: 'La file du jour, toutes matières mélangées.', icon: 'review', types: ['revision'] },
-  nouveau: { title: 'Nouveau', text: 'La leçon en cours, carte par carte.', icon: 'cards', types: ['lecon', 'lecture'] },
-  pratique: { title: 'Pratique', text: 'Exercices du chapitre, puis son quiz.', icon: 'pencil', types: ['pratique', 'quiz'] },
-  leger: { title: 'Bloc léger mais actif', text: WITH_V1 ? 'Lab Python ou projet dans l\'ancienne version, ou relecture du cours.' : 'Projet Python sur ton ordinateur, ou relecture du cours.', icon: 'code', types: [] },
-  cloture: { title: 'Clôture', text: 'Trois questions de la journée sans regarder le cours, puis ce que tu feras demain.', icon: 'flag-check', types: ['cloture'] },
-};
-
-function Blocks({ learner, now, chapterId, practiceId, verify, langue }:
-  { learner: LearnerState; now: Date; chapterId: string | null; practiceId: string | null; verify: ModuleInfo | null; langue: LangueDuJour | null }) {
-  const goal = learner.settings.objectif_h ?? 0;
-  const workDays = learner.settings.repos === null ? 7 : 6;
-  const plan = langue ? langue.split.blocs : dayPlan(goal, workDays);      // the language is inside the total, never on top of it
-  const today = todayByType(learner.blocks.values(), now);
-  const total = plan.reduce((sum, b) => sum + b.minutes, langue?.split.jour ?? 0);
-  const href: Partial<Record<BlockKind, string>> = {
-    revisions: '/revision',
-    nouveau: chapterId ? `/lecon/${chapterId}` : undefined,
-    pratique: practiceId ? `/pratique/${practiceId}` : verify ? `/test/${verify.id}` : undefined,
-    cloture: '/cloture',
-  };
-  // No lesson waits: the blocks say so, and « Pratique » checks what was set aside.
-  const instead: Partial<Record<BlockKind, string>> = chapterId ? {} : {
-    nouveau: 'Aucune leçon rédigée ne t\'attend.',
-    pratique: !practiceId && verify ? `Le test de «\u00a0${shortTitle(verify.titre)}\u00a0», mis de côté sans être vérifié.` : undefined,
-  };
+/** The way to the path: where he is in it, and what comes after. */
+function PathRow({ work }: { work: Work }) {
+  const { path, manifest } = work;
+  const status = useMemo(() => (path ? pathStatus(manifest, path, (id) => leftOf(work, id)) : null), [manifest, path, work]);
   return (
-    <section className="mt-10" aria-labelledby="qa-blocks">
-      <h2 className="qa-h2" id="qa-blocks">Blocs suggérés</h2>
-      <p className="qa-hint mt-1 mb-4">
-        {hoursText(total)} aujourd'hui pour {goal} h par semaine{langue ? `, ${langue.titre.toLocaleLowerCase('fr')} compris` : ` sur ${workDays} jours`}{' '}; une pause de 5 à 10 min entre deux blocs.
-      </p>
-      <div className="qa-list">
-        {langue && <LangueBloc jour={langue} fait={today.get('langue') ?? 0} />}
-        {plan.map((block) => {
-          const meta = BLOCKS[block.kind];
-          const done = meta.types.reduce((sum, t) => sum + (today.get(t) ?? 0), 0);
-          const measured = meta.types.length > 0;
-          const content = (
-            <>
-              <span className="qa-block-icon" aria-hidden="true"><Icon name={meta.icon} size={19} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="qa-row-title">{meta.title}</span>
-                  <span className="qa-num qa-hint flex-none">{measured ? `${hoursText(done)} / ${hoursText(block.minutes)}` : hoursText(block.minutes)}</span>
-                </span>
-                <span className="qa-row-meta block">{instead[block.kind] ?? meta.text}</span>
-                {measured && <span className="mt-2 block"><ProgressBar value={block.minutes > 0 ? done / block.minutes : 0} label={`${meta.title} : ${hoursText(done)} sur ${hoursText(block.minutes)}`} /></span>}
-              </span>
-            </>
-          );
-          const target = href[block.kind];
-          // The light block opens the old version (Python labs and projects), outside this app.
-          if (WITH_V1 && block.kind === 'leger') return <a key={block.kind} href="./v1/" className="qa-row qa-block" data-block={block.kind}>{content}</a>;
-          return target
-            ? <Link key={block.kind} href={target} className="qa-row qa-block" data-block={block.kind}>{content}</Link>
-            : <div key={block.kind} className="qa-row qa-block" data-block={block.kind}>{content}</div>;
-        })}
-      </div>
-    </section>
+    <Link href="/cours/parcours" className="qa-review-row mt-3" data-action="parcours">
+      <span className="flex-1 min-w-0">
+        <span className="qa-row-title block">{path ? path.titre : 'Tous les chapitres'}</span>
+        <span className="qa-row-meta block">{status && !status.waits ? `Module ${status.position} sur ${status.total}, et ce qui vient ensuite` : 'Ce qui est fait, et ce qui vient ensuite'}</span>
+      </span>
+      <Icon name="chevron-right" size={20} className="text-ink-2 flex-none" />
+    </Link>
   );
 }
 
@@ -365,15 +267,14 @@ export function Today() {
   if (learner.settings.objectif_h === null) return <FirstOpen />;
 
   const queue = todayQueue(manifest, learner, now);
-  const readyMin = readyMinutes(work);
-  const goalH = learner.settings.objectif_h ?? 0;
   const current = pick?.entry ?? null;
   // In progress outside the path: it stays first, and the way back to the path is one link away.
   const detour = work.path && current && !work.path.modules.includes(current.module.id) ? nextOf(work, null) : null;
   const rest = learner.settings.repos !== null && weekday(now) === learner.settings.repos;
   const late = lateText(now, learner.settings.fin_journee);
-  const mission = chapter?.mission ?? null;
-  const missionQuestion = mission?.ref ? chapter?.questions[mission.ref] ?? null : null;
+  const due = queue.entries.length;
+  const chapters = manifest.modules.reduce((sum, module) => sum + module.chapitres.filter((one) => one.n_cards > 0).length, 0);
+  const day = <DayLine learner={learner} now={now} />;
   const setAsideNow = (ids: string[], scope: 'chapitre' | 'module', titre: string) => {
     // The main card changes: the focus goes to the same action of the next one, or to what is left to do.
     const gone = scope === 'module' ? `[data-hero^="${current!.module.id}."]` : `[data-hero="${ids[0]}"]`;
@@ -399,27 +300,17 @@ export function Today() {
       }] : []),
     ];
   };
-  const missionDone = chapter !== null && !!progress.get(chapter.id)?.mission_return?.done;
 
   return (
-    <div className="qa-ordi">
-      <header className="mb-5 md:mb-7">
-        <p className="qa-eyebrow">{longDate(now)} · semaine {weekNumber(learner.first, now)}</p>
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <h1 className="qa-h1">Aujourd'hui</h1>
-          <Link href="/cours" className="qa-to-lib" data-action="bibliotheque"><Icon name="library" size={18} />Tous les cours</Link>
-        </div>
-      </header>
-
+    <div className="qa-ordi qa-accueil">
       <div className="qa-deux" data-mele>
         <div className="qa-grande">
-          <div style={{ order: 2 }}>
-            {rest && langue && <LangueRow jour={langue} className="mb-4" />}
-            <div className="mt-6" ref={main}>
+          <div style={{ order: 1 }}>
+            <div ref={main}>
               {current ? (
-                <Hero entry={current} mode={pick!.mode} chapter={chapter} progress={progress} position={position}
+                <Hero entry={current} mode={pick!.mode} chapter={chapter} progress={progress} position={position} day={day} passed={understood(learner, current.chapter.id)}
                   detour={detour ? { path: work.path!.titre, next: detour } : null} known={known()} />
-              ) : <AllDone work={work} due={queue.entries.length} now={now} />}
+              ) : <AllDone work={work} due={queue.entries.length} now={now} day={day} />}
               <div role="status">
                 {putAside && putAside.ids.every((id) => learner.aside.has(id)) && (
                   <p className="qa-notice-neutral qa-notice-row mt-3">
@@ -435,67 +326,38 @@ export function Today() {
               </div>
             </div>
           </div>
-          <div style={{ order: 4 }}>
-            {mission && !missionDone && (
-              <section className="qa-mission mt-4" aria-label="Mission du chapitre">
-                <p className="qa-section-label flex items-center gap-2"><Icon name="sparkle" size={16} />Mission du chapitre</p>
-                {missionQuestion?.enonce_html
-                  ? <Html html={missionQuestion.enonce_html} className="qa-prose qa-mission-body mt-1" />
-                  : mission.body_html && <Html html={mission.body_html} className="qa-prose qa-mission-body mt-1" />}
-                <p className="qa-hint mt-2">Tu y réponds au début du chapitre, puis de nouveau une fois les outils vus.</p>
-              </section>
-            )}
-          </div>
-          <div style={{ order: 5 }}>
-            <section className="mt-9" aria-labelledby="qa-explore" data-explore>
-              <h2 className="qa-h2 mb-3" id="qa-explore">Explorer les cours</h2>
-              <Tiles manifest={manifest} langue={langueInfo} />
+          <div style={{ order: 3 }}>
+            <section aria-labelledby="qa-explore" data-explore>
+              <div className="qa-tete mb-1">
+                <h2 className="qa-h2" id="qa-explore">Tous les cours</h2>
+                <Link href="/cours" data-action="bibliotheque">{plural(chapters, 'chapitre')}<Icon name="chevron-right" size={18} /></Link>
+              </div>
+              <Tiles manifest={manifest} langue={langueInfo} serre />
             </section>
-          </div>
-          <div style={{ order: 8 }}>
-            <Chapters work={work} goalH={goalH} drafts={drafts} now={now} />
           </div>
         </div>
         <aside className="qa-cote" aria-label="Ta journée">
-          <div style={{ order: 1 }}>
-            <Week learner={learner} now={now} />
-
-            {late && <p className="qa-notice-neutral mt-5" role="note"><Icon name="moon" size={18} />{late}</p>}
+          <div style={{ order: 2 }}>
+            <div className="qa-duo">
+              <Link href="/revision" className="qa-geste" data-due={due}>
+                <span className="qa-geste-objet qa-pile" aria-hidden="true"><i /><i /><i>{due > 0 ? Math.min(due, 99) : <Icon name="check" size={22} strokeWidth={2.6} />}</i></span>
+                <b>Réviser</b>
+                <span className="qa-geste-sous">{due > 0 ? `${plural(due, 'question')}, ${Math.max(1, Math.round(queue.seconds / 60))}\u00a0min` : 'Rien à revoir'}</span>
+              </Link>
+              {langue && <LangueGeste jour={langue} />}
+            </div>
+            {late && <p className="qa-notice-neutral mt-4" role="note"><Icon name="moon" size={18} />{late}</p>}
             {rest && !late && (
-              <p className="qa-notice-neutral mt-5" role="note"><Icon name="sun" size={18} />
-                {`Aujourd'hui, ${WEEKDAYS[weekday(now)]}, est ton jour de repos\u202f: ${langue ? `seul le ${langue.titre.toLocaleLowerCase('fr')} est proposé` : 'aucun bloc n\'est proposé'}. Les révisions dues restent disponibles.`}
+              <p className="qa-notice-neutral mt-4" role="note"><Icon name="sun" size={18} />
+                {`Aujourd'hui, ${WEEKDAYS[weekday(now)]}, est ton jour de repos\u202f: rien n'est obligatoire.`}
               </p>
             )}
           </div>
-          <div style={{ order: 3 }}>
-            {!rest && langue && <LangueRow jour={langue} />}
-            <Link href="/revision" className="qa-review-row mt-4" data-due={queue.entries.length}>
-              <span className="qa-block-icon" aria-hidden="true"><Icon name="review" size={20} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="qa-row-title block">Réviser</span>
-                <span className="qa-row-meta block">
-                  {queue.entries.length > 0
-                    ? `${plural(queue.entries.length, 'révision')} · environ ${Math.max(1, Math.round(queue.seconds / 60))} min${queue.postponed > 0 ? ` · ${queue.postponed} pour demain` : ''}`
-                    : 'Aucune révision due aujourd\'hui'}
-                </span>
-              </span>
-              {queue.entries.length > 0 && <span className="qa-count qa-num" aria-hidden="true">{queue.entries.length}</span>}
-              <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
-            </Link>
-
+          <div style={{ order: 4 }}>
+            <Week learner={learner} now={now} />
+            <PathRow work={work} />
             <WorksRow className="mt-3" />
-
             <AccountHint events={events} />
-          </div>
-          <div style={{ order: 6 }}>
-            {!rest && <Blocks learner={learner} now={now} chapterId={current?.chapter.id ?? null}
-              practiceId={practiceTarget(work, current)} verify={current ? null : toVerify(work, now)} langue={langue} />}
-          </div>
-          <div style={{ order: 7 }}>
-            <p className="qa-hint mt-4" data-ready-min={readyMin}>
-              Contenu prêt{' '}: {hoursText(readyMin)} de leçons rédigées{work.path ? ' dans ton parcours' : ''} que tu n'as pas encore finies{goalH > 0 ? ` (${weeksText(readyMin / 60 / goalH)} à ${goalH} h)` : ''}.
-            </p>
-
             <PauseOffer />
           </div>
         </aside>

@@ -18,7 +18,9 @@ import { NotFound } from '../Soon';
 import { LoadError, useManifest } from '../Today';
 import { BookCover, inkOf, WeekCover } from './Cover';
 import { bookOf, entriesOf, foundBy, search, shelves, written, type Entry } from './library';
+import { Reprises } from './Reprises';
 import { Tiles } from './Tiles';
+import '../../ui/accueil.css';
 
 /** What was typed and how far the page was: found again when he comes back from a module, for this visit. */
 const kept = { asked: '', y: 0 };
@@ -77,6 +79,16 @@ function Results({ found, asked }: { found: Entry[]; asked: string }) {
   );
 }
 
+/** The two ways through the courses. */
+export function Bascule({ vue }: { vue: 'matieres' | 'parcours' }) {
+  return (
+    <nav className="qa-bascule mt-4" aria-label="Deux façons de voir les cours">
+      <Link href="/cours" aria-current={vue === 'matieres' ? 'page' : undefined}>Par matière</Link>
+      <Link href="/cours/parcours" aria-current={vue === 'parcours' ? 'page' : undefined}>Mon parcours</Link>
+    </nav>
+  );
+}
+
 export function Library() {
   const { work, manifest, error, retry } = useWork();
   const langue = useLangue();
@@ -103,11 +115,9 @@ export function Library() {
   const type = (text: string) => { kept.asked = text; setAsked(text); };
   return (
     <div className="qa-page qa-lib" data-modules={modules.length}>
-      <header>
-        <p className="qa-eyebrow">{plural(modules.length, 'module')} · {plural(chapters, 'chapitre')}{langue ? ` · ${langue.titre.toLocaleLowerCase('fr')}` : ''}</p>
-        <h1 className="qa-h1 mt-1">Tous les cours</h1>
-      </header>
-      <div className="qa-search mt-5" role="search">
+      <header className="qa-tete"><h1 className="qa-h1">Cours</h1><p className="qa-hint">{plural(modules.length, 'module')}, {plural(chapters, 'chapitre')}</p></header>
+      <Bascule vue="matieres" />
+      <div className="qa-search mt-3" role="search">
         <Icon name="search" size={20} />
         <input type="search" value={asked} onChange={(e) => type(e.target.value)} placeholder="Un cours, une notion" aria-label="Chercher dans les cours"
           autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
@@ -116,13 +126,8 @@ export function Library() {
       <p className="sr-only" role="status">{asked.trim() ? (found.length > 0 ? plural(found.length, 'résultat') : 'Aucun résultat') : ''}</p>
       {asked.trim() ? <Results found={found} asked={asked} /> : (
         <>
+          {begun.length > 0 && <section className="mt-5" aria-label="Commencés" data-shelf="commences"><Reprises books={begun.slice(0, 4)} work={work} /></section>}
           <section className="mt-6" aria-label="Les matières"><Tiles manifest={manifest} langue={langue} /></section>
-          {begun.length > 0 && (
-            <section className="qa-shelf" aria-label="Commencés" data-shelf="commences">
-              <header className="qa-shelf-head"><h2 className="qa-h2">Commencés</h2></header>
-              <ul className="qa-books">{begun.map((book) => <li key={book.module.id}><BookCover book={book} /></li>)}</ul>
-            </section>
-          )}
           {rows.filter((row) => row.modules.length > 0).map((row) => (
             <Row key={row.id} title={row.label} count="Tout voir" href={`/cours/matiere/${row.id}`}>
               {row.modules.map((module) => <li key={module.id}><BookCover book={bookOf(work, module)} /></li>)}
@@ -158,7 +163,7 @@ export function Shelf({ id }: { id: string }) {
     .map((one) => ({ ...one, modules: manifest.modules.filter((module) => module.departement === one.id && !hasLessons(module)) })).filter((one) => one.modules.length > 0);
   return (
     <div className="qa-page qa-lib" data-domain={row.id}>
-      <Back href="/cours">Tous les cours</Back>
+      <Back href="/cours">Cours</Back>
       <h1 className="qa-h1 mt-3">{row.label}</h1>
       <p className="qa-hint mt-2">{row.modules.length > 0 ? plural(row.modules.length, 'module prêt', 'modules prêts') : 'Aucun module prêt pour l\'instant'}{row.coming > 0 ? `, ${row.coming} en préparation` : ''}.</p>
       {row.modules.length > 0 && <ul className="qa-books qa-books-all mt-6">{row.modules.map((module) => <li key={module.id}><BookCover book={bookOf(work, module)} /></li>)}</ul>}

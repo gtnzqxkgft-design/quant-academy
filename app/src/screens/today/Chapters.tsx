@@ -13,9 +13,12 @@ import { missOf, setAside, toTeach, understood, understoodBy, WHOLE_CATALOGUE } 
 import { begun, moduleOpensAt, passModule, remaining, testable, type TestDraft } from '../../store/moduleTest';
 import { leftOf, type Work } from '../../store/next';
 import { DomainChip, domainLabel, ProgressBar, ProgressRing } from '../../ui/bits';
-import { aboutDuration, dateTimeText, plural, someOf } from '../../ui/format';
+import { aboutDuration, dateTimeText, plural, shortTitle, someOf } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import { Known, useFocusNext, type KnownChoice } from '../../ui/Known';
+import { Plaque } from '../library/Cover';
+import { bookOf } from '../library/library';
+import { Pas } from '../library/Reprises';
 
 function statusLine(info: ChapterInfo, progress: ChapterProgress | undefined, by: 'quiz' | 'test' | null, aside: boolean): string {
   const n = info.n_cards;
@@ -155,13 +158,32 @@ export function ModuleList({ work, module, draft, now, ways }: { work: Work; mod
   );
 }
 
-function ModuleBlock({ work, module, draft, now, rank }: { work: Work; module: ModuleInfo; draft: TestDraft | undefined; now: Date; rank?: number }) {
+/** A module as a step: its plate and where it stands; opened, its chapters. The one he is in is open, with the way to go on. */
+function ModuleBlock({ work, module, draft, now, rank, here = false }: { work: Work; module: ModuleInfo; draft: TestDraft | undefined; now: Date; rank?: number; here?: boolean }) {
+  const book = bookOf(work, module);
+  const at = book.next ? book.chapters.findIndex((chapter) => chapter.id === book.next!.id) + 1 : 0;
+  const n = book.chapters.length;
+  const meta = book.state === 'fini' ? `${plural(n, 'chapitre fait', 'chapitres faits')}` : book.state === 'cours' ? `Chapitre ${at} sur ${n}, commencé` : `${plural(n, 'chapitre')}, ${aboutDuration(book.minutes)}`;
   return (
-    <section aria-label={module.titre} data-module={module.id}>
-      {rank !== undefined && <p className="qa-hint flex items-center gap-2"><span className="qa-num">Module {rank}</span> <DomainChip domain={module.domain} /></p>}
-      <h3 className="mb-2 mt-0.5 text-[16px] font-semibold leading-snug" style={{ textWrap: 'balance' }}>{module.titre}</h3>
-      <ModuleList work={work} module={module} draft={draft} now={now} />
-    </section>
+    <details className="qa-etape" data-module={module.id} data-state={book.state} data-ici={here || undefined} open={here || undefined}>
+      <summary aria-label={`${module.titre}, ${meta}`}>
+        <Plaque module={module} />
+        <span className="flex-1 min-w-0">
+          <span className="qa-etape-titre">{shortTitle(module.titre)}</span>
+          <span className="qa-hint block">{rank !== undefined && `Module ${rank} · `}{meta}</span>
+          {book.state === 'cours' && <Pas book={book} />}
+        </span>
+        <Icon name="chevron-right" size={20} className="qa-disclosure-mark" />
+      </summary>
+      <div className="qa-etape-corps">
+        {here && book.next && (
+          <Link href={`/lecon/${book.next.id}`} className="qa-btn qa-btn-primary qa-btn-block mb-4" data-action="continuer-module">
+            {book.state === 'cours' ? 'Continuer' : 'Commencer'}{'\u202f'}: {book.next.titre}
+          </Link>
+        )}
+        <ModuleList work={work} module={module} draft={draft} now={now} />
+      </div>
+    </details>
   );
 }
 
@@ -180,12 +202,10 @@ function placeText(status: PathStatus): string {
 
 function PathHead({ path, status, goalH }: { path: ParcoursInfo; status: PathStatus; goalH: number }) {
   return (
-    <header data-path={path.id} data-position={status.position} data-hours={Math.round(status.hours)}>
-      <h2 className="qa-h2">Parcours {path.titre}</h2>
-      <p className="mt-2 text-[17px] font-semibold qa-num">{placeText(status)}</p>
-      {status.current && <p className="mt-0.5">{status.waits ? `À venir\u202f: ${status.current.titre}` : status.current.titre}</p>}
+    <header className="qa-panneau" data-path={path.id} data-position={status.position} data-hours={Math.round(status.hours)}>
+      <h2 className="qa-h2">{path.titre}</h2>
       <div className="mt-3"><ProgressBar value={status.done / Math.max(1, status.total)} label={`Parcours ${path.titre} : ${plural(status.done, 'module fait', 'modules faits')} sur ${status.total}`} /></div>
-      <p className="qa-hint mt-2">{paceText(status, goalH)}</p>
+      <p className="qa-hint mt-2">{placeText(status)}. {status.waits && status.current ? `À venir\u202f: ${status.current.titre}. ` : ''}{paceText(status, goalH)}</p>
       {status.before > 0 && (
         <p className="qa-hint mt-1" data-before={status.before}>
           {status.before > 1 ? `${status.before} modules placés avant lui ne sont pas encore rédigés\u202f: tu les feras quand ils arriveront.`
@@ -196,7 +216,7 @@ function PathHead({ path, status, goalH }: { path: ParcoursInfo; status: PathSta
   );
 }
 
-export function Chapters({ work, goalH, drafts, now }: { work: Work; goalH: number; drafts: TestDraft[] | undefined; now: Date }) {
+export function Chapters({ work, goalH, drafts, now, here }: { work: Work; goalH: number; drafts: TestDraft[] | undefined; now: Date; here: string | null }) {
   const { manifest, path } = work;
   const draftOf = (module: ModuleInfo) => drafts?.find((d) => d.module === module.id);
   const status = useMemo(() => (path ? pathStatus(manifest, path, (id) => leftOf(work, id)) : null), [manifest, path, work]);
@@ -207,7 +227,7 @@ export function Chapters({ work, goalH, drafts, now }: { work: Work; goalH: numb
   if (!path || !status) {
     return (
       <>
-        <h2 className="qa-h2 mt-12 mb-1">Les chapitres</h2>
+        <h2 className="qa-h2 mb-1">Les chapitres</h2>
         {pathLost(manifest, work.learner.settings.parcours, WHOLE_CATALOGUE) && (
           <p className="qa-notice-neutral my-4" role="note" data-path-lost><Icon name="flag" size={18} />
             <span>Le parcours que tu suivais n'est plus proposé{'\u202f'}: en attendant, voici tout le programme. Ce que tu as fait est
@@ -219,8 +239,8 @@ export function Chapters({ work, goalH, drafts, now }: { work: Work; goalH: numb
           {others.map(({ domain, modules }) => (
             <section key={domain.id} aria-label={domain.label}>
               <h3 className="qa-domain-title"><DomainChip domain={domain.id} label={domain.label} /></h3>
-              <div className="mt-3 flex flex-col gap-6">
-                {modules.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} />)}
+              <div className="qa-etapes mt-3">
+                {modules.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} here={module.id === here} />)}
               </div>
             </section>
           ))}
@@ -232,9 +252,9 @@ export function Chapters({ work, goalH, drafts, now }: { work: Work; goalH: numb
   const after = status.total - status.written.length - status.coming.length;
   return (
     <>
-      <div className="mt-12"><PathHead path={path} status={status} goalH={goalH} /></div>
-      <div className="mt-8 flex flex-col gap-8">
-        {status.written.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} rank={rank(module)} />)}
+      <PathHead path={path} status={status} goalH={goalH} />
+      <div className="qa-etapes mt-7">
+        {status.written.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} rank={rank(module)} here={module.id === here} />)}
       </div>
       {status.coming.length > 0 && (
         <section className="mt-8" aria-labelledby="qa-coming" data-coming={status.coming.length}>
@@ -276,7 +296,7 @@ function OtherDomain({ work, domain, modules, draftOf, now }:
         <span className="qa-hint">{plural(modules.length, 'module')} · {plural(count, 'chapitre')}</span>
         <Icon name="chevron-right" size={18} className="qa-disclosure-mark" />
       </summary>
-      <div className="qa-fold-body">
+      <div className="qa-fold-body qa-etapes">
         {modules.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} />)}
       </div>
     </details>

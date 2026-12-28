@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useHauteur } from './ecran';
 import { Icon } from './icons';
+import './accueil.css';
 
 export interface Action {
   label: string;
@@ -11,7 +12,11 @@ export interface Action {
   disabled?: boolean;
   arrow?: boolean;            // the right arrow key triggers it too (Continuer)
   settle?: boolean;           // ignored for a moment after the bar appears (SETTLE_MS)
+  choix?: Choix;              // in place of the button: one touch answers and does it. Entrée goes to the first one
 }
+
+/** « Valide avec ta confiance »: the answer is checked by saying how sure one is, in one gesture. */
+export interface Choix { titre: string; options: readonly { id: string; label: string; onClick: () => void }[] }
 
 /** A button that takes the place of the one just pressed ignores this long: the second tap of a double tap (or a second
  * Entrée) was meant for the one before, and would leave a verdict unread. */
@@ -62,10 +67,19 @@ export function ActionBar({ sheet, primary, secondary }: { sheet?: ReactNode; pr
             {secondary.label}
           </button>
         )}
-        <button type="button" className="qa-btn qa-btn-primary" disabled={primary.disabled} data-primary="true"
+        {primary.choix ? (
+          <div className="qa-confiance" role="group" aria-labelledby="qa-confiance">
+            <span id="qa-confiance">{primary.choix.titre}</span>
+            <div>
+              {primary.choix.options.map((one) => (
+                <button key={one.id} type="button" disabled={primary.disabled} data-confiance={one.id} onClick={one.onClick}>{one.label}</button>
+              ))}
+            </div>
+          </div>
+        ) : <button type="button" className="qa-btn qa-btn-primary" disabled={primary.disabled} data-primary="true"
           aria-disabled={wait(primary) || undefined} onClick={() => { if (!wait(primary)) primary.onClick(); }}>
           {primary.label}
-        </button>
+        </button>}
       </div>
     </div>
   );
@@ -78,9 +92,9 @@ export function Sheet({ tone, verdict, children, note }: { tone: SheetTone; verd
     <div className="qa-sheet" data-tone={tone} role="status" aria-live="polite">
       {verdict && (
         <div className="qa-sheet-verdict">
-          {tone === 'ok' && <Icon name="check" size={20} strokeWidth={2.5} className="qa-check-draw" />}
-          {tone === 'retry' && <Icon name="cross" size={20} strokeWidth={2.5} />}
-          <span>{verdict}</span>
+          {tone === 'ok' && <i><Icon name="check" size={20} strokeWidth={2.75} className="qa-check-draw" /></i>}
+          {tone === 'retry' && <i><Icon name="rewind" size={20} strokeWidth={2.25} /></i>}
+          <span>{verdict.replace(/\.$/, '')}</span>
         </div>
       )}
       {children && <div className="qa-sheet-body">{children}</div>}

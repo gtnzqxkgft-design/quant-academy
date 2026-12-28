@@ -116,6 +116,8 @@ async function phoneDay(browser) {
   await shoot('aujourdhui', { full: true });
   await auditText(page, `${where} aujourd'hui`);
   await checkOverflow(page, `${where} aujourd'hui`);
+  await page.goto(BASE + '#/cours/parcours');
+  await page.waitForSelector('.qa-block');
   const ready = Number(await page.getAttribute('[data-ready-min]', 'data-ready-min'));
   const manifest = readJson(path.join(CONTENT, 'manifest.json'));
   // The lessons written in the path followed by default (« Quant »).
@@ -128,6 +130,9 @@ async function phoneDay(browser) {
   if (blocks[0] !== 'langue' || blocks.length !== 6) fail(`${where} : blocs suggérés ${blocks.join(', ')}, attendu la langue puis 5 blocs`);
   const today = await page.locator('.qa-blocks, #qa-blocks').count();
   if (!today) fail(`${where} : blocs suggérés absents`);
+  await shoot('mon-parcours', { full: true });
+  await page.goto(BASE + '#/');
+  await page.waitForSelector('.qa-hero');
 
   // 2. Lesson: first section of MATH-101.C1, with the previous card once; time passes as he works.
   await page.locator('.qa-hero a.qa-btn-primary').click();
@@ -159,11 +164,13 @@ async function phoneDay(browser) {
   if (!entering) fail(`${where} : la fin de section n'annonce pas les notions qui entrent dans les révisions`);
   else ok('fin de section : notions annoncées pour la révision du lendemain');
 
-  // 2b. The first section of a lesson in another domain (Python), so that tomorrow's queue mixes domains.
-  const other = manifest.modules.find((m) => m.domain === 'info').chapitres.find((c) => c.n_cards > 0).id;
+  // 2b. The first section of a lesson in another domain, so that tomorrow's queue mixes domains.
+  const plain = (id) => chapterFile(id).sections[0].cards.every((card) => !['estompe', 'python', 'travail'].includes(card.kind) && !(card.ref && chapterFile(id).questions[card.ref].parts.some((part) => part.type === 'code')));
+  const other = manifest.modules.filter((m) => m.domain !== 'maths').flatMap((m) => m.chapitres).find((c) => c.n_cards > 0 && plain(c.id)).id;
   await page.goto(BASE + `#/lecon/${other}`);
-  await page.waitForSelector('.qa-stage article.qa-card');
-  const otherEnd = await playSection(page, chapterFile(other), {}, shooter(page, 'tel-lecon-info', { advance: 30_000 }));
+  await page.waitForSelector(`.qa-stage article.qa-card[data-card^="${other}"]`);
+  await settle(page);
+  const otherEnd = await playSection(page, chapterFile(other), {}, shooter(page, 'tel-lecon-autre', { advance: 30_000 }));
   if (otherEnd.slot !== 'section_end') fail(`${where} : pas de fin de section (${other})`);
   await page.goto(BASE + '#/lecon/MATH-101.C1');
   await page.waitForSelector('.qa-stage article.qa-card');
@@ -191,7 +198,7 @@ async function phoneDay(browser) {
   const hours = await page.locator('.qa-week-hours').textContent();
   if (!hours || hours.startsWith('0 min')) fail(`${where} : aucune minute active comptée (« ${hours} »)`);
   else ok(`minutes actives comptées : ${hours}`);
-  const dueToday = await page.getAttribute('.qa-review-row[data-due]', 'data-due');
+  const dueToday = await page.getAttribute('.qa-geste[data-due]', 'data-due');
   if (dueToday !== '0') fail(`${where} : ${dueToday} révisions dues le jour même de la leçon`);
   await page.locator('.qa-tabbar a', { hasText: 'Réviser' }).click();
   await page.waitForSelector('.qa-page h1');
@@ -265,11 +272,14 @@ async function phoneDay(browser) {
   await page.goto(BASE + '#/');
   await page.waitForSelector('.qa-week');
   await settle(page);
-  const dueAfterQuiz = Number(await page.getAttribute('.qa-review-row[data-due]', 'data-due'));
+  const dueAfterQuiz = Number(await page.getAttribute('.qa-geste[data-due]', 'data-due'));
   if (dueAfterQuiz !== 0) fail(`${where} : ${dueAfterQuiz} révisions dues pour des notions jamais vues en leçon`);
   else ok('erreurs du quiz sur des notions jamais vues : aucune révision due, la leçon est nommée');
   await shoot('aujourdhui-apres-quiz', { full: true });
-  const compris = await page.locator('.qa-row', { hasText: 'Compris' }).count();
+  await page.goto(BASE + '#/cours/parcours');
+  await page.waitForSelector('[data-parcours] [data-module]');
+  await page.evaluate(() => { for (const one of document.querySelectorAll('details.qa-etape')) one.open = true; });
+  const compris = await page.locator('[data-parcours]', { hasText: 'Compris' }).count();
   if (!compris) fail(`${where} : le chapitre réussi n'apparaît pas « Compris »`);
 
   // 7b. The quiz of MATH-101.C1 taken again and failed (only its first section is done): the missed notions seen
@@ -288,7 +298,7 @@ async function phoneDay(browser) {
   await page.goto(BASE + '#/');
   await page.waitForSelector('.qa-week');
   await settle(page);
-  const dueTaught = Number(await page.getAttribute('.qa-review-row[data-due]', 'data-due'));
+  const dueTaught = Number(await page.getAttribute('.qa-geste[data-due]', 'data-due'));
   if (!(wanted > 0) || wanted >= missed.size || dueTaught !== wanted) fail(`${where} : ${dueTaught} révisions dues après un quiz manqué, ${wanted} notion(s) déjà vue(s) sur ${missed.size}`);
   else ok(`erreurs du quiz : ${dueTaught} révision(s) due(s) aujourd'hui, celles des notions déjà vues (${missed.size} manquées)`);
 
@@ -299,12 +309,12 @@ async function phoneDay(browser) {
   await page.waitForSelector('.qa-week');
   await settle(page);
   await shoot('lendemain-aujourdhui', { full: true });
-  const due = Number(await page.getAttribute('.qa-review-row[data-due]', 'data-due'));
+  const due = Number(await page.getAttribute('.qa-geste[data-due]', 'data-due'));
   const badge = await page.locator('.qa-tabbar .qa-badge').textContent().catch(() => null);
   if (!(due > 0)) fail(`${where} : aucune révision due le lendemain`);
   if (String(due) !== badge?.trim()) fail(`${where} : onglet Réviser « ${badge} », écran ${due}`);
   else ok(`lendemain : ${due} révisions dues, nombre sur l'onglet`);
-  await page.locator('.qa-review-row[data-due]').click();
+  await page.locator('.qa-geste[data-due]').click();
   await reviewQueue(page, shoot, manifest, where);
 
   // 9. Export, then import twice (a new device, then the same device).
@@ -391,7 +401,7 @@ async function reviewQueue(page, shoot, manifest, where) {
     if (k === 2 && question.indices_html?.length) {
       await page.locator('.qa-actionbar .qa-btn-secondary', { hasText: 'Un indice' }).click();
     }
-    if (await page.locator('.qa-seg-control button', { hasText: 'Hésitant' }).count() === 0) fail(`${where} : la confiance n'est pas demandée en révision`);
+    if (await page.locator('.qa-confiance button', { hasText: 'Hésitant' }).count() === 0) fail(`${where} : la confiance n'est pas demandée en révision`);
     await answerQuestion(page, question, plan, shoot, `revision-${k + 1}`);
     if (k < 3) await shoot(`revision-${k + 1}-fermee`);
     const next = await page.locator('.qa-stage', { hasText: 'Prochaine révision de cette notion' }).count();
