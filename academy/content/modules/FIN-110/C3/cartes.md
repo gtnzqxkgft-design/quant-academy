@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-110.C3:arret retour=S6 titre="Lundi, 7 h : 175 € la tonne"
 Tu remplaces Solène une semaine à la tête de Boisclair, une usine de granulés de bois (exemple fictif). Chaque matin, un prix s'affiche, le même pour toutes les usines du pays : le **cours**. Ce lundi, il s'est effondré. Octave, le propriétaire, appelle : « À ce prix, on vend à perte. Ferme tout. » Il attend ta réponse.
 --- apres ---
-Garde ta réponse. D'ici vendredi, le cours va monter, redescendre, puis toucher le fond. Tu sauras chaque matin quoi répondre à Octave, au kilo près.
+Perdre $790$ € peut être la bonne décision, quand l'autre choix en coûte $1\,280$. On reste ouvert tant que chaque tonne rapporte plus que le bois et le courant qu'elle demande. Les coûts fixes sont dus dans les deux cas.
 :::
 
 :::predire ref=K02 kp=FIN-110.C3:couts confiance=oui titre="Et si on n'en faisait qu'une ?"

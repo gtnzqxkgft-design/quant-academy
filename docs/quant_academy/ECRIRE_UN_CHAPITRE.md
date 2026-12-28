@@ -22,7 +22,7 @@ Dans `academy/content/modules/<MODULE>/<Cn>/` : `lecon.md`, `cartes.md`, `cartes
 - **28 à 42 cartes**, 60 mots au plus par carte, une idée et une action par carte ; au moins 85 % des cartes demandent quelque chose ; jamais deux cartes à lire de suite.
 - Pour chaque notion : une question avant toute explication (`predire`), l'idée, un exemple résolu, le même genre à trous (`estompe`), un exercice seul, un piège, un rappel plus loin (`recap`).
 - **Au moins une carte `manipuler`** par chapitre dès qu'une grandeur dépend d'une autre : l'étudiant règle un curseur pour répondre à une question.
-- Une mission d'ouverture (`mission`, avec `retour=`) : une décision concrète, corrigée à la fin.
+- Une mission d'ouverture (`mission`, avec `retour=`) : une décision concrète, corrigée à la fin. Son `--- apres ---` n'est lu qu'à la fin, sous la solution : ce que la mission apprend, jamais une annonce.
 - Une dernière section « Comme en entretien » : **4 à 6 questions** de niveau 3 ou 4, dont la solution montre comment raisonner, puis comment le dire en deux phrases.
 - `quiz.toml` : au moins 12 questions différentes, dont la moitié avec un nombre à trouver ; `exercices.toml` : au moins 10, du plus simple au plus dur ; `diagnostic.toml` : au moins 4 sur les prérequis.
 

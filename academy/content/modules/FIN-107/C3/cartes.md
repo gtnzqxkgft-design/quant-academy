@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-107.C3:garantie retour=S5 titre="« Une banque passe avant »"
 Tant que le client rembourse, personne ne regarde la garantie. Imagine le mauvais jour : la verrerie ferme, et tout le monde réclame son argent. La dirigeante a une réponse toute prête. Réponds au jugé, puis indique ta confiance.
 --- apres ---
-Garde ta réponse. Tu vas apprendre dans quel ordre on paie quand l'argent manque, et ce qu'une garantie déplace. La même question reviendra à la fin.
+Sans garantie, une banque attend avec les autres. La garantie ne crée pas d'argent : elle change qui perd. Demande-la avant de signer ; après, plus personne n'a de raison de te laisser passer devant.
 :::
 
 :::predire ref=K02 kp=FIN-107.C3:cascade titre="Sur le quai"

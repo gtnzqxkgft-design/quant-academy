@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=MATH-103.C4:produit retour=S5 titre="Ton prix monte, tes ventes baissent"
 Deux nombres bougent en même temps, l'un dans le bon sens, l'autre dans le mauvais. Lequel l'emporte ?
 --- apres ---
-$500$ objets gagnent $2$ €, et $30$ objets à $20$ € disparaissent. Chaque facteur bouge **pendant que l'autre attend**, puis on additionne. Ce sera la règle du produit.
+$500$ objets gagnent $2$ €, et $30$ objets à $20$ € disparaissent. Chaque facteur bouge **pendant que l'autre attend**, puis on additionne. C'est la règle du produit.
 :::
 
 :::manipuler modele=secante f="x^3" a=1 a_min=1 a_max=4 a_pas=1 h=0.1 h_crans=0.001,0.01,0.1 x_min=0 x_max=5 masquer=derivee ref=K02 kp=MATH-103.C4:puissances titre="Devine la pente suivante"

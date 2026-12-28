@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-104.C5:choc retour=S5 titre="Sept millions, et un ciel sans neige"
 Crestane fabrique des skis. Vendredi, elle peut emprunter $7$ M€ pour une ligne neuve, qui ne tournera que l'an prochain. Une clause du contrat plafonne sa dette. Si elle casse, la banque peut tout réclamer. Refuser coûte aussi : la ligne partira chez un concurrent. Or, il y a trois ans, la neige n'est pas venue.
 --- apres ---
-Garde ta réponse. Tu referas ce calcul toi-même, étape par étape, et tu sauras quoi dire au conseil.
+Une dette se juge sur la mauvaise année, pas sur la bonne. Un quart de ventes en moins a divisé l'EBITDA par plus de deux : les coûts fixes, eux, n'ont pas bougé.
 :::
 
 :::predire ref=K02 kp=FIN-104.C5:dette confiance=oui titre="L'argent arrive vendredi"

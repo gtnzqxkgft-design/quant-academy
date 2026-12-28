@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=REC-201.C4:grille retour=S5 titre="Il sait tout. Elle se trompe trois fois."
 Deux appels vidéo, la même évaluatrice. Avant d'additionner, parie : lequel des deux rappellerais-tu ?
 --- apres ---
-Six points seulement récompensent la technique. Les autres se gagnent en écoutant, en répondant court, en finissant à l'heure. À la fin du chapitre, quelqu'un remplira cette grille pour toi.
+Six points seulement récompensent la technique. Les autres se gagnent en écoutant, en répondant court, en finissant à l'heure. Fais remplir cette grille par quelqu'un après chaque entraînement.
 :::
 
 :::classer ref=K02 kp=REC-201.C4:grille titre="Tu tiens le stylo"

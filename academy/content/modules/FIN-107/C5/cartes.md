@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-107.C5:taux retour=S6 titre="« Alignez-vous, et je signe ce soir »"
 Trois dixièmes de point. Vu d'ici, ce n'est rien, et ton directeur commercial attend dans le couloir. Réponds au jugé et indique ta confiance.
 --- apres ---
-Garde ta réponse. Tu vas mettre un prix sur ce risque, puis l'empiler avec les autres coûts, et la même question reviendra à la fin.
+Un taux est une addition : l'argent emprunté, la gestion, les actionnaires, le risque. Trois dixièmes de point avaient l'air de rien ; c'était plus de la moitié du prix du risque.
 :::
 
 :::predire ref=K02 kp=FIN-107.C5:perte-attendue confiance=oui titre="Avant midi"

@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-113.C3:emploi retour=S6 titre="Huit mille tonnes à elle seule ?"
 Tu travailles pour la gérante d'un fonds. Une cliente lui écrit ; la réponse part ce soir, signée de ton nom. Choisis tes pièces avant de calculer quoi que ce soit.
 --- apres ---
-Garde ta réponse. Tu vas ouvrir le dossier papier par papier, et la même question reviendra à la fin.
+Un rapport « vérifié » dit que les chiffres sont justes. Il ne dit pas que cet argent-là a changé quelque chose.
 :::
 
 :::predire ref=K02 kp=FIN-113.C3:meme-debiteur confiance=oui titre="La résidence brûle"

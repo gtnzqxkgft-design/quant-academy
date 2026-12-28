@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=REC-201.C3:prix-taux retour=S5 titre="Odile veut 100 €, pas un centime de moins"
 Déjeuner du dimanche. Ta tante Odile, retraitée, pose un papier à côté du plat. Elle est ravie, et elle coupe la parole. Réponds au jugé.
 --- apres ---
-À la fin du chapitre, tu le lui expliqueras en une minute, sans un mot de métier. Une question possible en entretien : « Expliquez-le-moi comme à quelqu'un de votre famille. »
+Quand les taux montent, un papier déjà émis vaut moins : il promet toujours la même somme, et l'on trouve mieux ailleurs. En entretien, dis-le comme à Odile, sans un mot de métier.
 :::
 
 :::predire ref=K02 kp=REC-201.C3:prix-taux titre="À la place de l'acheteur"

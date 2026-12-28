@@ -502,8 +502,8 @@ export function MissionReturnCard({ chapter, card, domains, onNext, earlier }: C
   const now = saidParts(q, run.answers);
   const solution = solutionHtml(q);
   const feeling = earlier?.confiance ? ` (${confidenceLabel(earlier.confiance).toLocaleLowerCase('fr')})` : '';
-  // The mission's own text announced this return (« tu retrouveras cette question à la fin ») : it is not
-  // repeated here; the card puts the answer of the start next to the new one, then the solution.
+  // The card puts the answer of the start next to the new one, then the solution and what the mission taught
+  // (« --- apres --- » of the mission: never shown at the start, it would give the answer away).
   return (
     <>
       <article className="qa-card qa-enter" data-kind="mission-retour" data-card={card.id}>
@@ -531,6 +531,7 @@ export function MissionReturnCard({ chapter, card, domains, onNext, earlier }: C
             )}
           </div>
         )}
+        {run.closed && <After label="À retenir" html={card.apres_html} />}
       </article>
       <ActionBar sheet={run.sheet} primary={run.closed ? continueAction(() => onNext()) : run.primary} />
     </>

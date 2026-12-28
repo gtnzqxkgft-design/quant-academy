@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-107.C4:minimum retour=S6 titre="La promesse faite à un autre"
 Verrelune attend une réponse pour changer son four. Si ta banque dit oui, tu signes vendredi. En relisant ses papiers, tu tombes sur le contrat de son ancienne banque. Une phrase te fait poser ton stylo.
 --- apres ---
-Garde ta réponse. Tu vas apprendre ce que pèse cette phrase, combien de place elle laisse, et ce qui se passe le jour où elle devient fausse.
+Avant de prêter, lis les promesses faites aux autres. Une clause signée chez une banque limite ce que les suivantes peuvent prêter. Et si elle casse, la première peut réclamer son argent, selon le contrat.
 :::
 
 :::predire ref=K02 kp=FIN-107.C4:minimum confiance=oui titre="Elle n'a rien fait de mal"

@@ -98,6 +98,8 @@ _YES_NO: Mapping[str, bool] = {'oui': True, 'non': False, 'true': True, 'false':
 _LIRE_LABELS = ('definition', 'propriete', 'methode', 'exemple', 'attention', 'finance', 'resume')
 
 _APRES_RE = re.compile(r'---\s+apres\s+---\s*\Z')
+_ANNONCE_RE = re.compile(r"garde ta réponse|c'est noté|la même question reviendra|(?:à|d'ici) la fin du chapitre|ce chapitre t'|"
+                         r"\btu vas (?:apprendre|distinguer|suivre|voir|ouvrir|mettre|compter|refaire)", re.I)
 _GRILLE_RE = re.compile(r'---\s+grille\s+---\s*\Z')
 _ETAPE_RE = re.compile(r'---\s+etape\s+but="(?P<but>[^"]*)"\s+---\s*\Z')
 _SEPARATOR_RE = re.compile(r'---\s+\S.*---\s*\Z')
@@ -1227,6 +1229,9 @@ def _hand_block(ctx: _Chapter, block: DocBlock, section_id: str, declared: set[s
     if kind in _STEP_BLOCKS and not block.steps:
         ctx.problem(f'bloc :::{kind} sans étape « --- etape but="…" --- »', block.line, 'E020')
     if kind == 'mission':
+        if block.apres and _ANNONCE_RE.search(block.apres):
+            ctx.problem('mission : « --- apres --- » est lu à la fin du chapitre, après la solution ; écris ce que la mission '
+                        'apprend, pas une annonce (« garde ta réponse », « à la fin du chapitre »)', block.line, 'E020')
         retour = attrs.get('retour')
         if retour is not None and retour not in sections:
             ctx.problem(f'retour={retour} : section absente de lecon.md', block.line)

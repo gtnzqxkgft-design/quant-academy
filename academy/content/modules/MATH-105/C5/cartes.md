@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=MATH-105.C5:inversible retour=S5 titre="Une erreur d'un demi pour cent"
 Une mesure a très légèrement changé. Réponds avec ton intuition, puis dis si tu en es sûr.
 --- apres ---
-Un seul nombre l'annonçait avant tout calcul : $1 \times 1{,}01 - 1 \times 1 = 0{,}01$, presque nul. C'est le **déterminant**. Ce chapitre t'apprend à le calculer et à t'en méfier.
+Un seul nombre l'annonçait avant tout calcul : $1 \times 1{,}01 - 1 \times 1 = 0{,}01$, presque nul. C'est le **déterminant**. Quand il est tout petit devant les nombres de départ, méfie-toi de la réponse : un rien la fait basculer.
 :::
 
 :::predire ref=K02 kp=MATH-105.C5:determinant figure=decoupage titre="Une aire sans hauteur"

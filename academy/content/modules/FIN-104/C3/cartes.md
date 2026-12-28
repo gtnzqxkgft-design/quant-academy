@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-104.C3:roe retour=S5 titre="Deux bénéfices identiques"
 Avant de lire les définitions, compare les ressources mobilisées, pas seulement le bénéfice affiché.
 --- apres ---
-Tu vas distinguer rentabilité de l’activité, rentabilité de l’actif et rentabilité des actionnaires, puis expliquer leurs écarts.
+Un bénéfice ne dit rien tant qu'on ne dit pas **rapporté à quoi** : aux ventes, à l'actif, ou à l'argent des actionnaires. Et moins de capitaux propres veut souvent dire plus de dette : la question suivante porte sur le risque.
 :::
 
 :::predire ref=K02 kp=FIN-104.C3:marges confiance=oui titre="Plus de ventes, même bénéfice"

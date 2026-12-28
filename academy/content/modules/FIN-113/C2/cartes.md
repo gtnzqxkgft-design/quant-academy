@@ -5,7 +5,7 @@ Neuf heures. Le directeur commercial veut promettre un chiffre au conseil, et ta
 
 Ici, **résultat** veut dire résultat d'exploitation, et **marge**, ce résultat divisé par les ventes.
 --- apres ---
-Garde ta réponse. D'ici midi, tu vas compter les tonnes qui se paient, puis refaire cette marge ligne par ligne. La même question reviendra à la fin.
+Faire payer tout le coût aux clients garde les euros, pas le pourcentage : les ventes gonflent, le résultat non. Quand on te promet une marge, demande si l'on parle d'euros ou de pour cent.
 :::
 
 :::predire ref=K02 kp=FIN-113.C2:cout confiance=oui titre="« Trois cent mille tonnes, on est morts »"

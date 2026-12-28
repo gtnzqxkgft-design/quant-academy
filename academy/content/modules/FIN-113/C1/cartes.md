@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-113.C1:intensite retour=S5 titre="Ton article part ce soir"
 Tu débutes dans un journal. Trottival, une marque de baskets, vient d'envoyer un communiqué. Ta rédactrice en chef a déjà le titre : « Trottival émet moins ». Elle te laisse la soirée pour dire oui ou non. Réponds au jugé, et indique ta confiance.
 --- apres ---
-Les deux pourcentages du communiqué sont exacts. C'est ce qui rend l'affaire intéressante : garde ta réponse, tu la reverras en fin de soirée.
+Les deux pourcentages du communiqué étaient exacts, et le titre était faux. Devant une baisse, demande toujours : par unité, ou au total ? Et en comptant quoi ?
 :::
 
 :::predire ref=K02 kp=FIN-113.C1:facteur confiance=oui titre="Le réservoir s'allège"

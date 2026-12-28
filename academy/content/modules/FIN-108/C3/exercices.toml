@@ -1,0 +1,547 @@
+# FIN-108.C3 : exercices. Sociétés et cours fictifs. Clés, pièges et jeux de valeurs calculés par script.
+
+[[question]]
+id = 'FIN-108.C3.E01'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un cabinet d'architectes a travaillé pour un musée américain : $<<m>>$ dollars. Devis au cours de $<<d>>$, facture au cours de $<<f>>$. Le musée paie, et la banque change les dollars à $<<s>>$. Combien d'euros le cabinet reçoit-il ?'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '<<m>>/<<s>>' }
+indices = [
+  '''Quel cours a servi à changer de l'argent ?''',
+]
+solution = '''$<<m>> / <<s>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:cours_du_mauvais_jour'
+retour = '''C'est la somme espérée le jour du devis. Qu'est-ce qui a changé depuis ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:cours_du_mauvais_jour'
+retour = '''C'est la somme inscrite le jour de la facture. L'argent était-il arrivé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:sens_conversion'
+retour = '''Un euro coûte plus d'un dollar. Le cabinet peut-il recevoir plus d'euros que de dollars ?'''
+
+[[question.jeu]]
+valeurs = { m = '156000', d = '1.02', f = '1.12', s = '1.04', r = '150000', w1 = '152941', w2 = '139286', w3 = '162240' }
+
+[[question.jeu]]
+valeurs = { m = '201600', d = '1.05', f = '1.08', s = '1.12', r = '180000', w1 = '192000', w2 = '186667', w3 = '225792' }
+
+[[question]]
+id = 'FIN-108.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Chaque mois, un importateur achète $<<m>>$ dollars à sa banque. La BCE publie $<<b>>$ dollar pour un euro ; la banque lui en donne $<<s>>$. Si les deux cours restaient ainsi toute l'année, combien d'euros cet écart coûterait-il en douze mois ? Réponds à l'euro près, par un nombre positif.'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '6'
+verif = { calcul = '12*(<<m>>/<<s>>-<<m>>/<<b>>)' }
+indices = [
+  '''Commence par un seul mois, et garde les centimes.''',
+]
+solution = '''Un mois : $<<m>> / <<s>> - <<m>> / <<b>> \approx <<u>>$ €. Douze mois : environ $<<r>>$ €. Un écart invisible sur une ligne devient une dépense, et cela se négocie.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:un_seul_mois'
+retour = '''C'est le coût d'un achat. Combien y en a-t-il dans l'année ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:reponse_en_dollars'
+retour = '''Tu as multiplié des dollars par un écart de cours : le résultat est en dollars.'''
+
+[[question.jeu]]
+valeurs = { m = '90000', b = '1.1200', s = '1.1150', u = '360.35', r = '4324', w1 = '360', w2 = '5400' }
+
+[[question.jeu]]
+valeurs = { m = '60000', b = '1.0600', s = '1.0550', u = '268.26', r = '3219', w1 = '268', w2 = '3600' }
+
+[[question]]
+id = 'FIN-108.C3.E03'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un fabricant de voiles envoie un devis ferme de $480\,000$ dollars, valable trente jours. Ce matin-là, il faut $1{,}20$ dollar pour un euro. Le client signe le trentième jour, au cours de $1{,}25$. Il paie deux mois plus tard, au cours de $1{,}28$.'''
+indices = [
+  '''Traduis la même somme en dollars à trois dates.''',
+]
+solution = '''$400\,000$ € au devis, $384\,000$ € à la signature, $375\,000$ € au paiement. Plus de la moitié de la perte est arrivée avant la signature.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'euros le fabricant a-t-il perdus avant même la signature ? Nombre positif.'''
+reponse = '16000'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '480000/1.2-480000/1.25' }
+solution = '''$480\,000 / 1{,}20 - 480\,000 / 1{,}25 = 400\,000 - 384\,000 = 16\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:exposition_a_la_signature'
+retour = '''Rien n'est signé, mais le prix est promis. Combien valait-il le premier jour ? Et le trentième ?'''
+
+[[question.partie.piege]]
+reponse = '24000'
+erreur = 'unite:reponse_en_dollars'
+retour = '''$480\,000 \times 0{,}05$ donne des dollars. Convertis aux deux dates.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'euros a-t-il perdus en tout, du devis au paiement ? Nombre positif.'''
+reponse = '25000'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '480000/1.2-480000/1.28' }
+solution = '''$400\,000 - 480\,000 / 1{,}28 = 400\,000 - 375\,000 = 25\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '9000'
+erreur = 'notion:exposition_a_la_signature'
+retour = '''Tu pars du jour de la signature. Le prix en dollars était promis depuis combien de temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Si l'euro avait baissé pendant ces trente jours, le client aurait pu renoncer, et redemander un prix plus bas ailleurs. Qui porte le risque pendant la durée du devis ?'''
+solution = '''Le client regarde le cours, puis choisit. Le fabricant, lui, ne peut plus rien changer. D'où deux parades simples : un devis plus court, ou un prix qui n'est ferme que si le cours reste sous une borne écrite.'''
+
+[[question.partie.choix]]
+texte = '''Le fabricant : il est lié, et le client ne l'est pas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le client : c'est lui qui devra payer en dollars'''
+erreur = 'notion:client_en_dollars'
+retour = '''Ce client gagne et paie des dollars. Que lui fait le cours ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux à parts égales : ils négocient ensemble'''
+erreur = 'notion:risque_partage'
+retour = '''Le trentième jour, qui peut encore dire non ?'''
+
+[[question]]
+id = 'FIN-108.C3.E04'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un photographe a été payé $35\,000$ dollars en avril. Il les laisse sur un compte en dollars, « pour attendre un meilleur cours ». Il vit et dépense en euros. Quelle est sa situation en mai ?'''
+indices = [
+  '''Peut-il écrire, ce soir, combien d'euros cet argent fera ?''',
+]
+solution = '''L'argent est arrivé, le risque aussi. Tant que les dollars ne sont pas changés, leur valeur en euros bouge tous les jours. Attendre un meilleur cours, c'est parier que l'euro va baisser.'''
+
+[[question.choix]]
+texte = '''Il est encore exposé : la valeur en euros de ses dollars bouge'''
+correct = true
+
+[[question.choix]]
+texte = '''Il ne risque plus rien : la facture est payée et l'argent est là'''
+erreur = 'notion:dollars_en_compte_oublies'
+retour = '''La facture est payée en dollars. Avec quoi règle-t-il son loyer ?'''
+
+[[question.choix]]
+texte = '''Il gagne si l'euro monte : ses dollars vaudront plus d'euros'''
+erreur = 'signe:sens_du_change'
+retour = '''Quand l'euro monte, faut-il plus ou moins de dollars pour en acheter un ?'''
+
+[[question]]
+id = 'FIN-108.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Une société a emprunté $<<m>>$ dollars et les a changés en euros au cours de $<<a>>$. Elle les rend au cours de $<<b>>$. Sans compter les intérêts, combien gagne-t-elle ou perd-elle à cause du change, en euros ? Écris le nombre avec son signe.'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '<<m>>/<<a>>-<<m>>/<<b>>' }
+indices = [
+  '''Combien d'euros a-t-elle reçus ? Combien en rend-elle ?''',
+]
+solution = '''Reçu : $<<m>> / <<a>> = <<ea>>$ €. Rendu : $<<m>> / <<b>> = <<eb>>$ €. Résultat : $<<ea>> - <<eb>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:gain_ou_perte'
+retour = '''Compare ce qu'elle a reçu et ce qu'elle rend. Lequel est le plus grand ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:reponse_en_dollars'
+retour = '''Ce nombre est en dollars. Passe par les deux sommes en euros.'''
+
+[[question.jeu]]
+valeurs = { m = '330000', a = '1.10', b = '1.20', ea = '300000', eb = '275000', r = '25000', w1 = '-25000', w2 = '33000' }
+
+[[question.jeu]]
+valeurs = { m = '212000', a = '1.06', b = '1.00', ea = '200000', eb = '212000', r = '-12000', w1 = '12000', w2 = '-12720' }
+
+[[question]]
+id = 'FIN-108.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un chantier facture un bateau $600\,000$ € à un client américain. À la signature, il faut $1{,}10$ dollar pour un euro. Au paiement, il en faut $1{,}20$. Le client appelle : « Ce bateau me coûte trop cher. Partageons la hausse par moitié. »'''
+indices = [
+  '''Raisonne comme le client : tout en dollars.''',
+]
+solution = '''Le client prévoyait $660\,000$ dollars et devrait en payer $720\,000$. Partager la hausse, c'est s'arrêter à $690\,000$ dollars, soit $575\,000$ €. Le chantier facturait en euros, et perd quand même $25\,000$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien de dollars la facture a-t-elle augmenté pour le client ?'''
+reponse = '60000'
+unite = 'dollars'
+tolerance = '1'
+verif = { calcul = '600000*1.2-600000*1.1' }
+solution = '''$600\,000 \times 1{,}20 - 600\,000 \times 1{,}10 = 60\,000$ dollars.'''
+
+[[question.partie.piege]]
+reponse = '45455'
+erreur = 'methode:sens_conversion'
+retour = '''Tu as divisé. Le client part de ses dollars pour acheter des euros : combien lui coûte chacun ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si le chantier accepte le partage, combien d'euros reçoit-il ?'''
+reponse = '575000'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '(600000*1.1+30000)/1.2' }
+solution = '''$(660\,000 + 30\,000) / 1{,}20 = 575\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '570000'
+erreur = 'unite:monnaies_additionnees'
+retour = '''Tu as retiré $30\,000$ dollars d'une somme en euros.'''
+
+[[question.partie.piege]]
+reponse = '550000'
+erreur = 'enonce:partage_oublie'
+retour = '''À ce prix, le client ne paierait aucune hausse. Il proposait la moitié.'''
+
+[[question]]
+id = 'FIN-108.C3.E07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:change']
+enonce = '''Une société (exemple fictif) attend $<<m>>$ dollars. Le cours est de $<<a>>$. Combien d'euros un cent de **hausse** lui ferait-il perdre ? Réponds par un nombre positif.'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '<<m>>/<<a>>-<<m>>/(<<a>>+0.01)' }
+indices = [
+  '''Écris le cours après la hausse, puis fais deux divisions.''',
+]
+solution = '''$<<m>> / <<a>> - <<m>> / <<b>> = <<ea>> - <<eb>> = <<r>>$ €. Plus le cours de départ est haut, moins un cent pèse.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:reponse_en_dollars'
+retour = '''C'est un cent par dollar, donc encore des dollars.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:symetrie_supposee'
+retour = '''Tu as chiffré un cent de baisse. Dans quel sens va le cours, ici ?'''
+
+[[question.jeu]]
+valeurs = { m = '2500000', a = '1.00', b = '1.01', ea = '2500000', eb = '2475248', r = '24752', w1 = '25000', w2 = '25253' }
+
+[[question.jeu]]
+valeurs = { m = '2500000', a = '1.25', b = '1.26', ea = '2000000', eb = '1984127', r = '15873', w1 = '25000', w2 = '16129' }
+
+[[question]]
+id = 'FIN-108.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. En décembre, un importateur de planches à voile prépare son année. Il achètera pour $880\,000$ dollars de planches. Il choisit un **cours de budget** : $1{,}10$ dollar pour un euro. Sa banque le suivra tant que ses achats ne dépassent pas $840\,000$ €.'''
+indices = [
+  '''Un importateur craint-il la hausse de l'euro, ou sa baisse ?''',
+]
+solution = '''Budget : $800\,000$ €. La limite de la banque est atteinte à $880\,000 / 840\,000 \approx 1{,}0476$. À $1{,}02$, les achats coûtent $862\,745$ € : la limite est dépassée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'euros a-t-il inscrits dans son budget ?'''
+reponse = '800000'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '880000/1.1' }
+solution = '''$880\,000 / 1{,}10 = 800\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '968000'
+erreur = 'methode:sens_conversion'
+retour = '''Avec un euro à plus d'un dollar, paie-t-il plus d'euros que de dollars ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quel cours atteint-il la limite de la banque ? Quatre décimales.'''
+reponse = '1.0476'
+tolerance = '0.0001'
+verif = { calcul = '880000/840000' }
+solution = '''$880\,000 / 840\,000 \approx 1{,}0476$. La limite est franchie en dessous.'''
+
+[[question.partie.piege]]
+reponse = '1.155'
+erreur = 'signe:cote_du_cours_mort'
+retour = '''Tu as fait monter l'euro de $5$ %. Ses achats lui coûteraient-ils plus cher ?'''
+
+[[question.partie.piege]]
+reponse = '1.045'
+erreur = 'methode:symetrie_supposee'
+retour = '''Tu as baissé le cours de $5$ %. La facture monte-t-elle alors de $5$ % tout juste ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À $1{,}02$, de combien d'euros dépasse-t-il son **budget** ? Nombre positif.'''
+reponse = '62745'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '880000/1.02-800000' }
+solution = '''$880\,000 / 1{,}02 - 800\,000 = 62\,745$ €.'''
+
+[[question.partie.piege]]
+reponse = '22745'
+erreur = 'enonce:limite_prise_pour_le_budget'
+retour = '''Tu as comparé à la limite de la banque. On te demande l'écart avec le budget.'''
+
+[[question]]
+id = 'FIN-108.C3.E09'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un chantier doit remettre un prix en dollars, payable dans un an. Le bateau coûte $540\,000$ €. Le patron veut garder au moins $60\,000$ € de marge, même si l'euro monte jusqu'à $1{,}20$. Aujourd'hui, il faut $1{,}10$ dollar pour un euro.'''
+indices = [
+  '''Combien d'euros faut-il recevoir dans le pire cas accepté ?''',
+  '''Traduis ces euros en dollars, au cours de ce pire cas.''',
+]
+solution = '''Il faut recevoir $600\,000$ € au pire : $600\,000 \times 1{,}20 = 720\,000$ dollars. Si le cours ne bouge pas, la marge monte à $114\,545$ €. Un prix qui protège est donc un prix plus cher, et un concurrent peut le casser. À $690\,000$ dollars, la marge voulue ne tient que jusqu'à $1{,}15$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel prix en dollars doit-il demander, au moins ?'''
+reponse = '720000'
+unite = 'dollars'
+tolerance = '1'
+verif = { calcul = '(540000+60000)*1.2' }
+solution = '''$(540\,000 + 60\,000) \times 1{,}20 = 720\,000$ dollars.'''
+
+[[question.partie.piege]]
+reponse = '660000'
+erreur = 'methode:cours_du_mauvais_jour'
+retour = '''Ce prix donne la marge voulue si rien ne bouge. Et si l'euro monte ?'''
+
+[[question.partie.piege]]
+reponse = '500000'
+erreur = 'methode:sens_conversion'
+retour = '''Il a des euros à couvrir, et cherche des dollars. Chaque euro en vaut plus d'un.'''
+
+[[question.partie.piege]]
+reponse = '648000'
+erreur = 'enonce:marge_oubliee'
+retour = '''À ce prix, il rembourse le bateau. Et la marge ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si le cours reste à $1{,}10$, quelle marge fait-il avec ce prix, en euros ?'''
+reponse = '114545'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '(540000+60000)*1.2/1.1-540000' }
+solution = '''$720\,000 / 1{,}10 - 540\,000 = 114\,545$ €.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Un concurrent propose $690\,000$ dollars. Si le chantier s'aligne, jusqu'à quel cours garde-t-il ses $60\,000$ € de marge ?'''
+reponse = '1.15'
+tolerance = '0.0001'
+verif = { calcul = '690000/(540000+60000)' }
+solution = '''$690\,000 / 600\,000 = 1{,}15$. Au-delà, il vend encore avec une marge, mais plus petite, jusqu'au cours mort : $690\,000 / 540\,000 \approx 1{,}2778$.'''
+
+[[question.partie.piege]]
+reponse = '1.2778'
+erreur = 'enonce:marge_oubliee'
+retour = '''C'est le cours où la marge est nulle. Il veut en garder $60\,000$ €.'''
+
+[[question]]
+id = 'FIN-108.C3.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un fabricant de kayaks a deux échéances en dollars. En juin, il attend $500\,000$ et doit $200\,000$. En septembre, il attend $100\,000$ et doit $340\,000$. Son directeur dit : « Au total, il reste $60\,000$ dollars. C'est peu. »'''
+indices = [
+  '''Fais deux soustractions, une par date.''',
+]
+solution = '''Juin : $300\,000$ dollars à recevoir. Septembre : $240\,000$ dollars à trouver. Si l'euro monte avant juin et baisse avant septembre, il perd deux fois : environ $44\,500$ €, pour un total « de $60\,000$ dollars ».'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''L'exposition nette de juin, en dollars : signe $+$ s'il en reste à recevoir, $-$ s'il en manque'''
+reponse = '300000'
+unite = 'dollars'
+tolerance = '1'
+verif = { calcul = '500000-200000' }
+solution = '''$500\,000 - 200\,000 = 300\,000$ dollars à recevoir.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Celle de septembre, avec la même règle de signe'''
+reponse = '-240000'
+unite = 'dollars'
+tolerance = '1'
+verif = { calcul = '100000-340000' }
+solution = '''$100\,000 - 340\,000 = -240\,000$ : il devra trouver des dollars.'''
+
+[[question.partie.piege]]
+reponse = '240000'
+erreur = 'signe:exposition_nette'
+retour = '''En septembre, a-t-il trop de dollars, ou pas assez ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le cours est de $1{,}10$. Il monte à $1{,}20$ en juin, puis tombe à $1{,}00$ en septembre. Combien d'euros perd-il en tout, par rapport à $1{,}10$ ? Nombre positif.'''
+reponse = '44545'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '300000/1.1-300000/1.2+240000/1-240000/1.1' }
+solution = '''Juin : $272\,727 - 250\,000 = 22\,727$ €. Septembre : $240\,000 - 218\,182 = 21\,818$ €. Total : $44\,545$ €.'''
+
+[[question.partie.piege]]
+reponse = '909'
+erreur = 'signe:gain_ou_perte'
+retour = '''Tu as compensé les deux. En septembre, l'euro baisse et il doit des dollars : est-ce un gain ?'''
+
+[[question.partie.piege]]
+reponse = '5455'
+erreur = 'temps:dates_melangees'
+retour = '''Tu as travaillé sur le total du directeur. Les deux dates ont-elles le même cours ?'''
+
+[[question]]
+id = 'FIN-108.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Le 30 juin, un constructeur de voiliers attend $505\,000$ dollars et en doit $120\,000$. Le même jour, il doit $265\,000$ livres sterling et en attend $95\,000$. Il faut aujourd'hui $1{,}10$ dollar, ou $0{,}85$ livre, pour un euro.'''
+indices = [
+  '''Une exposition nette par monnaie, puis une conversion en euros.''',
+  '''Quand un cours varie de $x$ %, la valeur en euros est divisée par le même coefficient.''',
+]
+solution = '''Dollars : $385\,000$ à recevoir, soit $350\,000$ €. Livres : $170\,000$ à payer, soit $200\,000$ €. Si l'euro monte face aux deux, la perte sur les dollars est en partie compensée par le gain sur les livres. S'il monte face au dollar et baisse face à la livre, les deux font perdre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'euros vaut, aujourd'hui, l'exposition nette en dollars ?'''
+reponse = '350000'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '(505000-120000)/1.1' }
+solution = '''$(505\,000 - 120\,000) / 1{,}10 = 350\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '459091'
+erreur = 'notion:achats_oublies'
+retour = '''Il a aussi des dollars à payer ce jour-là.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''L'euro monte de $5$ % face aux **deux** monnaies. Quel est l'effet total, en euros, avec son signe ?'''
+reponse = '-7143'
+unite = '€'
+tolerance = '2'
+verif = { calcul = '(505000-120000)/1.1*(1/1.05-1)+(95000-265000)/0.85*(1/1.05-1)' }
+solution = '''Dollars : $350\,000 / 1{,}05 - 350\,000 = -16\,667$ €. Livres : $200\,000 - 200\,000 / 1{,}05 = 9\,524$ €. Total : $-7\,143$ €.'''
+
+[[question.partie.piege]]
+reponse = '-26190'
+erreur = 'signe:exposition_nette'
+retour = '''Tu as additionné deux pertes. Il doit des livres : la hausse de l'euro lui nuit-elle aussi de ce côté ?'''
+
+[[question.partie.piege]]
+reponse = '-7500'
+erreur = 'methode:symetrie_supposee'
+retour = '''Tu as pris $5$ % de la différence. Quand le cours monte de $5$ %, la valeur en euros baisse-t-elle de $5$ % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel scénario lui fait le plus de mal ?'''
+solution = '''Il attend des dollars : la hausse face au dollar lui nuit. Il doit des livres : la baisse face à la livre lui nuit. Les deux ensemble sont le pire cas : rien ne compense.'''
+
+[[question.partie.choix]]
+texte = '''L'euro monte face au dollar et baisse face à la livre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'euro monte face au dollar et monte face à la livre'''
+erreur = 'signe:sens_du_change'
+retour = '''Du côté des livres, il paie. La hausse de l'euro l'aide-t-elle, là ?'''
+
+[[question.partie.choix]]
+texte = '''L'euro baisse face au dollar et baisse face à la livre'''
+erreur = 'signe:sens_du_change'
+retour = '''Du côté des dollars, il encaisse. La baisse de l'euro l'aide-t-elle, là ?'''
+
+[[question.partie.choix]]
+texte = '''L'euro baisse face au dollar et monte face à la livre'''
+erreur = 'signe:sens_du_change'
+retour = '''Prends chaque monnaie à part : attend-il, ou doit-il ?'''
+
+[[question]]
+id = 'FIN-108.C3.E12'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:change']
+enonce = '''Exemple fictif. Un chantier attend $<<m>>$ dollars en mars. Il veut que la même hausse de l'euro lui coûte $<<k>>$ fois moins. Il cherche donc un fournisseur américain, payé en dollars le même jour. Combien de dollars doit-il lui acheter ?'''
+reponse = '<<r>>'
+unite = 'dollars'
+tolerance = '1'
+verif = { calcul = '<<m>>-<<m>>/<<k>>' }
+indices = [
+  '''Quelle exposition nette veut-il garder ?''',
+]
+solution = '''L'effet du cours est proportionnel à l'exposition nette. Il veut garder $<<m>> / <<k>> = <<w1>>$ dollars exposés : il lui faut $<<m>> - <<w1>> = <<r>>$ dollars d'achats. Cela n'a de sens que s'il a vraiment besoin de ces achats.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:exposition_confondue_avec_achat'
+retour = '''C'est ce qu'il veut garder d'exposé. Combien faut-il retirer pour en arriver là ?'''
+
+[[question.piege]]
+reponse = '<<m>>'
+erreur = 'notion:compensation_totale'
+retour = '''Avec autant d'achats que de ventes, que resterait-il d'exposé ?'''
+
+[[question.jeu]]
+valeurs = { m = '720000', k = '3', r = '480000', w1 = '240000' }
+
+[[question.jeu]]
+valeurs = { m = '1240000', k = '4', r = '930000', w1 = '310000' }

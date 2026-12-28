@@ -1,0 +1,1779 @@
+# FIN-108 C1 : notions et questions des cartes. Estradelle (scènes de concert) et les autres sociétés sont fictives.
+# Conventions : entrée +, sortie - ; un solde se tape avec son signe ; TVA de 20 % (fait tva_taux_normal_pct) ; ni frais ni impôt.
+# Calendrier : la semaine 1 commence le lundi 4 janvier 2027. Nombres recalculés en Python, fichier compris.
+
+[[notion]]
+id = 'FIN-108.C1:solde'
+titre = '''Enchaîner les soldes d'un compte'''
+competence = 'FIN-108:prevision'
+questions = ['P1', 'E03', 'E13', 'Q09', 'Q10']
+
+[[notion]]
+id = 'FIN-108.C1:dates'
+titre = '''Poser un flux à la bonne date'''
+competence = 'FIN-108:prevision'
+questions = ['P2', 'E01', 'E05', 'E07', 'Q01', 'Q02', 'Q03', 'Q04']
+
+[[notion]]
+id = 'FIN-108.C1:tva'
+titre = '''Compter la TVA qui passe sur le compte'''
+competence = 'FIN-108:prevision'
+questions = ['P3', 'E02', 'E11', 'Q05', 'Q06', 'Q07', 'Q08']
+
+[[notion]]
+id = 'FIN-108.C1:point-bas'
+titre = '''Trouver le premier découvert et le point bas'''
+competence = 'FIN-108:prevision'
+questions = ['P4', 'E04', 'E06', 'Q11', 'Q12', 'Q13', 'Q14']
+
+[[notion]]
+id = 'FIN-108.C1:retard'
+titre = '''Mesurer l'effet d'un client en retard'''
+competence = 'FIN-108:prevision'
+questions = ['P5', 'E08', 'E09', 'Q15', 'Q16', 'Q17']
+
+[[notion]]
+id = 'FIN-108.C1:leviers'
+titre = '''Boucher un trou connu d'avance'''
+competence = 'FIN-108:prevision'
+questions = ['P6', 'E10', 'E12', 'Q18', 'Q19', 'Q20', 'Q21']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'FIN-108.C1.P1'
+indices = ['''Écris l'égalité : départ, plus entrées, moins sorties, égale fin.''', '''Tu connais la fin. Remonte le temps : ce qui est entré se retire, ce qui est sorti se remet.''']
+solution = '''Départ $+ 47 - 61 = 23$, donc départ $= 23 - 47 + 61 = 37$ k€.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'temps:solde_a_l_envers'
+retour = '''Tu as avancé dans le temps. On te demande le lundi **avant** ces mouvements.'''
+
+[[point.piege]]
+reponse = '-14'
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''C'est la variation de la semaine. D'où le compte partait-il ?'''
+
+[[point]]
+id = 'FIN-108.C1.P2'
+indices = ['''Du 20 janvier à la fin du mois, il reste onze jours. Février en a 28.''', '''Compte ensuite les jours depuis le 4 janvier et divise par $7$.''']
+solution = '''$45 + 5 = 50$ jours après le 20 janvier, qui est lui-même $16$ jours après le 4. Total : $66 = 7 \times 9 + 3$ jours. Neuf semaines sont passées : on est dans la dixième, le 11 mars.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'calcul:semaines_entieres'
+retour = '''C'est le nombre de semaines déjà finies. Dans laquelle es-tu ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''C'est la semaine de la facture. L'argent est-il arrivé ce jour-là ?'''
+
+[[point]]
+id = 'FIN-108.C1.P3'
+indices = ['''Deux montants portent la TVA, le troisième non.''', '''Passe les ventes et les achats en TTC, puis pose les trois flux.''']
+solution = '''$70 \times 1{,}2 = 84$ entrent. $25 \times 1{,}2 = 30$ et $30$ sortent. $84 - 30 - 30 = 24$ k€.'''
+
+[[point.piege]]
+reponse = '15'
+erreur = 'enonce:tva_oubliee'
+retour = '''Tu as compté hors taxes. Que verse vraiment un client ?'''
+
+[[point.piege]]
+reponse = '18'
+erreur = 'notion:tva_sur_les_salaires'
+retour = '''Tu as ajouté la TVA au total. Un salaire porte-t-il la TVA ?'''
+
+[[point]]
+id = 'FIN-108.C1.P4'
+indices = ['''Calcule le solde après chaque mouvement, dans l'ordre des jours.''']
+solution = '''Mardi : $16 - 29 = -13$. Mercredi : $-5$. Vendredi : $16$. Le point bas est $-13$ k€, mardi soir.'''
+
+[[point.piege]]
+reponse = '16'
+erreur = 'methode:solde_fin_de_semaine'
+retour = '''C'est le solde de vendredi. Où était le compte mardi soir ?'''
+
+[[point.piege]]
+reponse = '-5'
+erreur = 'methode:mauvais_jour'
+retour = '''Un jour plus tôt, le compte était-il plus haut ou plus bas ?'''
+
+[[point.piege]]
+reponse = '-29'
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''C'est ce qui sort. Combien y avait-il avant ?'''
+
+[[point]]
+id = 'FIN-108.C1.P5'
+indices = ['''Quelles semaines se terminent entre l'ancienne date et la nouvelle ?''']
+solution = '''En semaine $3$, l'argent manque encore : $19 - 22 = -3$ k€. En semaine $4$, il est là : le solde redevient $31$.'''
+
+[[point.piege]]
+reponse = '19'
+erreur = 'notion:retard_ignore'
+retour = '''C'est la prévision d'origine. L'argent est-il arrivé en semaine $3$ ?'''
+
+[[point.piege]]
+reponse = '41'
+erreur = 'signe:retard_ajoute'
+retour = '''Un client qui tarde laisse-t-il le compte plus plein ?'''
+
+[[point]]
+id = 'FIN-108.C1.P6'
+indices = ['''Combien faut-il ajouter au solde prévu pour arriver au matelas ?''', '''Rapporte ce montant à la facture.''']
+solution = '''De $-24$ à $+6$, il faut $24 + 6 = 30$ k€. $30 / 75 = 40$ % de la facture.'''
+
+[[point.piege]]
+reponse = '32'
+erreur = 'enonce:matelas_oublie'
+retour = '''Avec cet acompte, le compte finit à zéro. Que voulait-on garder ?'''
+
+[[point.piege]]
+reponse = '30'
+erreur = 'unite:montant_pris_pour_un_taux'
+retour = '''C'est le montant en k€. Quelle part de la facture cela fait-il ?'''
+
+[[point.piege]]
+reponse = '24'
+erreur = 'signe:matelas_retire'
+retour = '''Le matelas s'ajoute-t-il au besoin, ou le diminue-t-il ?'''
+
+# ---------------- questions des cartes
+
+[[question]]
+id = 'FIN-108.C1.K01'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Dimanche $24$ janvier, au soir. Estradelle (exemple fictif), qui monte des scènes de concert, a $60\,000$ € en banque. Lundi $25$, elle verse $78\,000$ € de salaires et cotisations. Jeudi, son plus gros client lui paie $90\,000$ €. Vendredi, elle règle $9\,600$ € à un fournisseur. Rien d'autre d'ici la fin du mois. La gérante t'écrit : « Ma prévision dit $62\,400$ € fin janvier. On est larges. » Que lui réponds-tu ?'''
+solution = '''Fin janvier, elle a raison : $60\,000 - 78\,000 + 90\,000 - 9\,600 = 62\,400$ €. Mais lundi soir, le compte est à $60\,000 - 78\,000 = -18\,000$ €, et il y reste jusqu'à jeudi. À $9$ % l'an, trois jours de découvert coûtent moins de $15$ € d'intérêts. Le danger n'est pas ce prix : sans accord, la banque peut refuser les virements de salaires. On appelle donc **avant**, avec un montant et une date de retour.'''
+
+[[question.choix]]
+texte = '''Fin janvier, oui. Mais appelle la banque : lundi soir, il n'y aura pas assez.'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : il entre $90\,000$ €, et il n'en sort que $87\,600$ d'ici la fin du mois.'''
+erreur = 'methode:solde_fin_de_mois'
+retour = '''Tes deux totaux sont justes. Dans quel ordre ces sommes passent-elles sur le compte ?'''
+
+[[question.choix]]
+texte = '''Non : il te manque les $78\,000$ € des salaires.'''
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''Combien y a-t-il déjà en banque dimanche soir ?'''
+
+[[question.choix]]
+texte = '''Ta prévision est fausse : il restera $72\,000$ € fin janvier.'''
+erreur = 'enonce:ligne_oubliee'
+retour = '''C'est le solde de jeudi soir. Que se passe-t-il vendredi ?'''
+
+[[question]]
+id = 'FIN-108.C1.K02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Deux sociétés commencent la semaine avec $12\,000$ €. Chacune encaisse $30\,000$ € et paie $26\,000$ €. La première encaisse mardi et paie jeudi. La seconde paie mardi et encaisse jeudi. Quel est le solde de la **seconde**, mercredi soir, en € ? Écris le signe s'il est négatif.'''
+reponse = '-14000'
+unite = '€'
+verif = { calcul = '12000-26000' }
+indices = [
+  '''Mercredi soir, lequel des deux mouvements a déjà eu lieu ?''',
+]
+solution = '''Mercredi soir, la seconde a payé et n'a encore rien reçu : $12\,000 - 26\,000 = -14\,000$ €. La première est à $42\,000$ €. Vendredi, les deux seront à $16\,000$ €.'''
+
+[[question.piege]]
+reponse = '16000'
+erreur = 'methode:solde_fin_de_semaine'
+retour = '''C'est le solde de vendredi, le même pour les deux. Et mercredi, l'argent du client est-il arrivé ?'''
+
+[[question.piege]]
+reponse = '42000'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est l'autre société, celle qui encaisse d'abord. Que fait la seconde mardi ?'''
+
+[[question.piege]]
+reponse = '14000'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. De quel côté de zéro se trouve le compte ?'''
+
+[[question]]
+id = 'FIN-108.C1.K03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. Lundi matin, le compte est à $<<s>>$. Semaine $1$ : il entre $<<a>>$ et il sort $<<b>>$. Semaine $2$ : il entre $<<c>>$ et il sort $<<d>>$. Quel est le solde à la fin de la semaine $2$, en k€ ? Écris le signe s'il est négatif.'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<s>>+<<a>>-<<b>>+<<c>>-<<d>>' }
+indices = [
+  '''De quel solde la semaine $2$ part-elle ?''',
+]
+solution = '''Fin de semaine $1$ : $<<s>> + <<a>> - <<b>> = <<f>>$. La semaine $2$ part de là : $<<f>> + <<c>> - <<d>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:depart_oublie'
+retour = '''Tu as additionné les mouvements. Combien y avait-il lundi matin ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:chaine_rompue'
+retour = '''Ta semaine $2$ repart du premier lundi. Où en était le compte à la fin de la semaine $1$ ?'''
+
+[[question.jeu]]
+valeurs = { s = '26', a = '12', b = '21', c = '9', d = '15', f = '17', r = '11', w1 = '-15', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { s = '14', a = '8', b = '19', c = '11', d = '23', f = '3', r = '-9', w1 = '-23', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { s = '31', a = '16', b = '22', c = '7', d = '27', f = '25', r = '5', w1 = '-26', w2 = '11' }
+
+[[question]]
+id = 'FIN-108.C1.K04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. Le stagiaire a rempli ce tableau à la main. Ses additions sont justes, et pourtant le compte réel ne finira pas là.
+
+| Sem. | Départ | Entre | Sort | Fin |
+|---|---|---|---|---|
+| $1$ | $40$ | $15$ | $22$ | $33$ |
+| $2$ | $33$ | $18$ | $30$ | $21$ |
+| $3$ | $21$ | $9$ | $14$ | $16$ |
+| $4$ | $21$ | $26$ | $12$ | $35$ |
+| $5$ | $35$ | $8$ | $19$ | $24$ |'''
+indices = [
+  '''Les additions sont justes. Regarde plutôt d'où part chaque ligne.''',
+  '''Une fois la bonne ligne trouvée, refais les deux dernières.''',
+]
+solution = '''La semaine $4$ repart de $21$, le départ de la semaine $3$, au lieu de $16$. La semaine $3$ a disparu : tout ce qui suit est trop haut de $5$. Vrais soldes : $16 + 26 - 12 = 30$, puis $30 + 8 - 19 = 19$ k€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans quelle semaine l'erreur commence-t-elle ? Écris son numéro.'''
+reponse = '4'
+verif = { calcul = '3+1' }
+solution = '''Semaine $4$ : elle devrait partir de $16$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:erreur_recopiee'
+retour = '''La semaine $5$ part bien de $35$, la fin affichée juste au-dessus. L'erreur est plus ancienne.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:mauvaise_ligne'
+retour = '''La semaine $3$ part de $21$, comme il faut. Compare la suivante de la même façon.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le vrai solde à la fin de la semaine $5$, en k€ ?'''
+reponse = '19'
+unite = 'k€'
+verif = { calcul = '16+26-12+8-19' }
+solution = '''$16 + 26 - 12 + 8 - 19 = 19$ k€.'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'methode:erreur_recopiee'
+retour = '''C'est la case du tableau. Elle hérite de l'erreur : refais les deux dernières lignes.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:ligne_oubliee'
+retour = '''C'est la fin de la semaine $4$. Il reste une ligne.'''
+
+[[question.partie.piege]]
+reponse = '29'
+erreur = 'signe:correction_inversee'
+retour = '''Tu as ajouté l'écart. Le tableau était-il trop haut ou trop bas ?'''
+
+[[question]]
+id = 'FIN-108.C1.K05'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Semaine $8$ d'une prévision : il sort $52\,000$ € de plus qu'il n'en entre. Le stagiaire note en rouge : « découvert de $52\,000$ €, appeler la banque ». Lundi matin, le compte était à $71\,000$ €. Que lui dis-tu ?'''
+solution = '''$-52\,000$ € est un mouvement. Le compte part de $71\,000$ € et finit la semaine à $71\,000 - 52\,000 = 19\,000$ €, au-dessus de zéro.'''
+
+[[question.choix]]
+texte = '''C'est la baisse de la semaine. Le compte finit à $19\,000$ €.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il a raison : un flux négatif de cette taille est un découvert.'''
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''Combien y avait-il sur le compte lundi matin ?'''
+
+[[question.choix]]
+texte = '''Le découvert existe, mais il n'est que de $19\,000$ €.'''
+erreur = 'signe:solde_positif_pris_pour_un_manque'
+retour = '''Ta soustraction est bonne. Son résultat est-il sous zéro ?'''
+
+[[question.choix]]
+texte = '''Il faut attendre la semaine $9$ : seul le solde du mois compte.'''
+erreur = 'methode:solde_fin_de_mois'
+retour = '''Pour savoir où finit cette semaine-là, que te manque-t-il encore ?'''
+
+[[question]]
+id = 'FIN-108.C1.K06'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Estradelle (exemple fictif) démonte une scène et envoie sa facture le vendredi $15$ janvier, payable à $30$ jours. L'échéance, la date à laquelle le client doit payer, tombe le dimanche $14$ février. Le virement arrive le mardi $16$. Dans quelle semaine de la prévision poses-tu cette entrée ?'''
+solution = '''La prévision suit le compte en banque. Rien n'y arrive le $15$ janvier, ni le $14$ février. L'argent entre le mardi $16$ : c'est la semaine du $15$ février.'''
+
+[[question.choix]]
+texte = '''Celle du lundi $15$ février : l'argent arrive.'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle du lundi $11$ janvier : le travail est fait et facturé.'''
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''Le vendredi de la facture, que montre le relevé de la banque ?'''
+
+[[question.choix]]
+texte = '''Celle du lundi $8$ février : c'est là que tombe l'échéance.'''
+erreur = 'temps:echeance_prise_pour_paiement'
+retour = '''Ce dimanche-là, le client avait-il déjà payé ?'''
+
+[[question.choix]]
+texte = '''Aucune : la vente est déjà comptée dans le résultat de janvier.'''
+erreur = 'notion:resultat_et_caisse_confondus'
+retour = '''Le résultat parle de ventes. De quoi parle une prévision de trésorerie ?'''
+
+[[question]]
+id = 'FIN-108.C1.K07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''La semaine $1$ commence le lundi $4$ janvier, la semaine $2$ le lundi $11$, et ainsi de suite. Un virement est attendu le $<<j>>$ février. Dans quel numéro de semaine le poses-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '(27+<<j>>-<<m>>)/7+1' }
+indices = [
+  '''Compte les jours depuis le $4$ janvier. Janvier en a $31$.''',
+  '''Divise par $7$. Qu'obtiens-tu : la semaine en cours, ou celles qui sont finies ?''',
+]
+solution = '''Du $4$ janvier au $<<j>>$ février, il y a $27 + <<j>> = <<n>>$ jours. $<<n>> = 7 \times <<p>> + <<m>>$ : le nombre de semaines déjà finies est $<<p>>$, on est dans la suivante, la $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'calcul:semaines_entieres'
+retour = '''Ce sont les semaines déjà finies. Dans laquelle es-tu ?'''
+
+[[question.jeu]]
+valeurs = { j = '10', n = '37', p = '5', m = '2', r = '6' }
+
+[[question.jeu]]
+valeurs = { j = '23', n = '50', p = '7', m = '1', r = '8' }
+
+[[question.jeu]]
+valeurs = { j = '16', n = '43', p = '6', m = '1', r = '7' }
+
+[[question]]
+id = 'FIN-108.C1.K08'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Estradelle (exemple fictif), en janvier. Pose chaque nouvelle à la date où l'argent bouge.'''
+indices = [
+  '''Imagine le relevé de la banque : y a-t-il une ligne, et à quelle date ?''',
+]
+solution = '''Une facture attend son paiement, une usure ne se paie pas, un prêt arrive sans qu'on ait rien vendu. C'est le relevé de la banque qui tranche.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Une facture du $14$ décembre, à $30$ jours, pour un client qui paie à l'heure'''
+solution = '''$14$ décembre plus $30$ jours : le $13$ janvier.'''
+
+[[question.partie.choix]]
+texte = '''Du $4$ au $10$ janvier'''
+erreur = 'calcul:jours_du_mois'
+retour = '''Décembre a $31$ jours. Où tombent trente jours après le $14$ ?'''
+
+[[question.partie.choix]]
+texte = '''Du $11$ au $17$ janvier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Du $18$ au $24$ janvier'''
+erreur = 'calcul:jours_du_mois'
+retour = '''Recompte en deux morceaux : jusqu'à la fin de décembre, puis en janvier.'''
+
+[[question.partie.choix]]
+texte = '''Nulle part en janvier'''
+erreur = 'temps:mois_de_la_facture'
+retour = '''La facture est de décembre. Et l'argent, quand arrive-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Une scène montée et facturée le $8$ janvier, payable à $30$ jours'''
+solution = '''$8$ janvier plus $30$ jours : le $7$ février. Janvier ne voit rien.'''
+
+[[question.partie.choix]]
+texte = '''Du $4$ au $10$ janvier'''
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''Tu l'as posée le jour de la facture. Le client a combien de temps pour payer ?'''
+
+[[question.partie.choix]]
+texte = '''Du $11$ au $17$ janvier'''
+erreur = 'temps:delai_trop_court'
+retour = '''Une semaine après la facture ? Relis le délai.'''
+
+[[question.partie.choix]]
+texte = '''Du $18$ au $24$ janvier'''
+erreur = 'temps:delai_trop_court'
+retour = '''Deux semaines après la facture ? Relis le délai.'''
+
+[[question.partie.choix]]
+texte = '''Nulle part en janvier'''
+correct = true
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'usure des projecteurs, comptée pour le mois'''
+solution = '''C'est une charge sans virement : le compte ne bouge pas.'''
+
+[[question.partie.choix]]
+texte = '''Du $4$ au $10$ janvier'''
+erreur = 'notion:charge_prise_pour_une_sortie'
+retour = '''À qui enverrais-tu ce virement ?'''
+
+[[question.partie.choix]]
+texte = '''Du $11$ au $17$ janvier'''
+erreur = 'notion:charge_prise_pour_une_sortie'
+retour = '''Les projecteurs ont été payés le jour de leur achat. Et ce mois-ci ?'''
+
+[[question.partie.choix]]
+texte = '''Du $18$ au $24$ janvier'''
+erreur = 'notion:charge_prise_pour_une_sortie'
+retour = '''L'usure baisse le résultat. Que montre le relevé de la banque ?'''
+
+[[question.partie.choix]]
+texte = '''Nulle part en janvier'''
+correct = true
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Un prêt que la banque verse le $8$ janvier'''
+solution = '''L'argent arrive le $8$, même si ce n'est pas une vente.'''
+
+[[question.partie.choix]]
+texte = '''Du $4$ au $10$ janvier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Du $11$ au $17$ janvier'''
+erreur = 'temps:mauvaise_semaine'
+retour = '''Le $8$ janvier est un vendredi. De quelle semaine ?'''
+
+[[question.partie.choix]]
+texte = '''Du $18$ au $24$ janvier'''
+erreur = 'temps:mauvaise_semaine'
+retour = '''Regarde la date du versement, pas celle de la première échéance à rembourser.'''
+
+[[question.partie.choix]]
+texte = '''Nulle part en janvier'''
+erreur = 'notion:resultat_et_caisse_confondus'
+retour = '''Ce n'est pas un gain, c'est vrai. Mais que devient le solde ce jour-là ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''L'assurance de l'année, prélevée le $20$ janvier'''
+solution = '''Tout part le $20$ janvier, même si l'assurance couvre douze mois.'''
+
+[[question.partie.choix]]
+texte = '''Du $4$ au $10$ janvier'''
+erreur = 'temps:debut_de_periode'
+retour = '''L'assurance couvre toute l'année. Quand la banque la paie-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Du $11$ au $17$ janvier'''
+erreur = 'temps:mauvaise_semaine'
+retour = '''Le $20$ est un mercredi. Quel lundi le précède ?'''
+
+[[question.partie.choix]]
+texte = '''Du $18$ au $24$ janvier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Nulle part en janvier'''
+erreur = 'notion:charge_etalee'
+retour = '''Le résultat l'étale sur l'année. La banque l'étale-t-elle aussi ?'''
+
+[[question]]
+id = 'FIN-108.C1.K09'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Une facture part le $2$ février, payable à $30$ jours. Février a $28$ jours. Ce théâtre paie d'habitude $12$ jours **après** l'échéance. La semaine $1$ commence le lundi $4$ janvier.'''
+indices = [
+  '''Avance de trente jours sans oublier que février s'arrête au $28$.''',
+  '''L'habitude du client s'ajoute à l'échéance, pas à la facture.''',
+  '''Jours depuis le $4$ janvier : fin de janvier, février entier, début de mars.''',
+]
+solution = '''Échéance : $26$ jours mènent au $28$ février, il en reste $4$, donc le $4$ mars. Avec l'habitude du client : $4 + 12 = 16$ mars. Depuis le $4$ janvier : $27 + 28 + 16 = 71 = 7 \times 10 + 1$ jours, donc la semaine $11$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel jour de mars est l'échéance ? Écris seulement le nombre.'''
+reponse = '4'
+verif = { calcul = '2+30-28' }
+solution = '''$2 + 30 - 28 = 4$ : le $4$ mars.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:jours_du_mois'
+retour = '''Du $2$ février au $2$ mars, combien de jours exactement ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:jours_du_mois'
+retour = '''Tu as compté un mois de $31$ jours. Et février ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel jour de mars attends-tu vraiment l'argent ? Écris seulement le nombre.'''
+reponse = '16'
+verif = { calcul = '2+30-28+12' }
+solution = '''$4 + 12 = 16$ mars.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'methode:retard_compte_depuis_la_facture'
+retour = '''Tu es parti du $2$. Ce client compte ses douze jours à partir de quelle date ?'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est le nombre de jours de retard. À partir de quelle date ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'enonce:habitude_oubliee'
+retour = '''C'est la date à laquelle il devrait payer. Que fait ce client d'habitude ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Dans quel numéro de semaine le poses-tu ?'''
+reponse = '11'
+verif = { calcul = '(27+28+16-1)/7+1' }
+solution = '''$71$ jours depuis le $4$ janvier : dix semaines finies, on est dans la onzième.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'calcul:semaines_entieres'
+retour = '''Dix semaines sont finies. Dans laquelle es-tu ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'temps:echeance_prise_pour_paiement'
+retour = '''C'est la semaine de l'échéance. L'argent arrive douze jours plus tard.'''
+
+[[question]]
+id = 'FIN-108.C1.K10'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Une prévision annonce $6\,000$ € en banque fin janvier. Celui qui l'a préparée a retiré $3\,000$ € d'usure du matériel, « parce que c'est une charge ». Il a laissé de côté un prêt de $40\,000$ € que la banque verse le $20$ janvier, « parce que ce n'est pas une vente ». Quel solde faut-il annoncer, en € ?'''
+reponse = '49000'
+unite = '€'
+verif = { calcul = '6000+3000+40000' }
+indices = [
+  '''Prends chaque ligne et demande : le relevé de la banque la montre-t-il ?''',
+  '''Une ligne a été retirée à tort, une autre oubliée à tort.''',
+]
+solution = '''L'usure n'a donné lieu à aucun virement : on la remet, $6\,000 + 3\,000 = 9\,000$ €. Le prêt arrive bien sur le compte : $9\,000 + 40\,000 = 49\,000$ €.'''
+
+[[question.piege]]
+reponse = '46000'
+erreur = 'notion:charge_prise_pour_une_sortie'
+retour = '''Le prêt est là. Et l'usure, à qui a-t-elle été payée ?'''
+
+[[question.piege]]
+reponse = '43000'
+erreur = 'signe:usure_retiree_deux_fois'
+retour = '''L'usure est déjà retirée des $6\,000$. Que faut-il faire pour l'effacer ?'''
+
+[[question.piege]]
+reponse = '9000'
+erreur = 'notion:pret_oublie'
+retour = '''L'usure est corrigée. Que se passe-t-il sur le compte le $20$ janvier ?'''
+
+[[question]]
+id = 'FIN-108.C1.K11'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€, TVA de $20$ %. En février, une société vend pour $150$ hors taxes et achète pour $90$ hors taxes. Ses clients et ses fournisseurs sont réglés dans le mois, et rien d'autre ne passe sur le compte. Le stagiaire prévoit $+60$ sur le compte. De combien le compte monte-t-il vraiment en février, en k€ ?'''
+reponse = '72'
+unite = 'k€'
+verif = { calcul = '1.2*150-1.2*90' }
+indices = [
+  '''Quel montant le client verse-t-il pour $150$ hors taxes ?''',
+  '''Fais la même chose pour le fournisseur.''',
+]
+solution = '''Le client paie $150 \times 1{,}2 = 180$. Le fournisseur reçoit $90 \times 1{,}2 = 108$. Le compte monte de $180 - 108 = 72$ k€.'''
+
+[[question.piege]]
+reponse = '60'
+erreur = 'enonce:tva_oubliee'
+retour = '''C'est le calcul du stagiaire. Un client vire-t-il un montant hors taxes ?'''
+
+[[question.piege]]
+reponse = '90'
+erreur = 'enonce:tva_oubliee_sur_les_achats'
+retour = '''Tes ventes sont toutes taxes comprises. Et ce que tu paies au fournisseur ?'''
+
+[[question.piege]]
+reponse = '12'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est l'écart avec le stagiaire. On te demande tout le mouvement du compte.'''
+
+[[question]]
+id = 'FIN-108.C1.K12'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€, TVA de $20$ %. Dans le mois, une société facture $<<v>>$ de ventes hors taxes et reçoit $<<a>>$ de factures d'achats hors taxes. Quelle TVA devra-t-elle reverser à l'État, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '0.2*<<v>>-0.2*<<a>>' }
+indices = [
+  '''Calcule la TVA des deux côtés, puis retire celle que tu as déjà payée.''',
+]
+solution = '''TVA reçue des clients : $0{,}2 \times <<v>> = <<c>>$. TVA payée aux fournisseurs : $0{,}2 \times <<a>> = <<e>>$. À reverser : $<<c>> - <<e>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<c>>'
+erreur = 'enonce:tva_des_achats_oubliee'
+retour = '''C'est toute la TVA reçue. Tes fournisseurs t'en ont déjà fait payer une partie.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:tva_ajoutee'
+retour = '''Tu as déjà payé la TVA des achats. L'État te la réclame-t-il encore ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:marge_prise_pour_la_tva'
+retour = '''C'est la marge hors taxes. Quelle part de cette somme est de la TVA ?'''
+
+[[question.jeu]]
+valeurs = { v = '210', a = '135', c = '42', e = '27', r = '15', w1 = '69', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { v = '95', a = '60', c = '19', e = '12', r = '7', w1 = '31', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { v = '160', a = '115', c = '32', e = '23', r = '9', w1 = '55', w2 = '45' }
+
+[[question]]
+id = 'FIN-108.C1.K13'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. En mars, une société encaisse $60$ et paie $36$, taxes comprises. En avril, elle reverse $4$ de TVA. Ses ventes étaient de $50$ et ses achats de $30$, hors taxes. Que donnera la somme des deux mois, et pourquoi ?'''
+solution = '''$24 - 4 = 20$, et $50 - 30 = 20$ aussi. Les $10$ de TVA reçus sont repartis en entier : $6$ chez les fournisseurs, $4$ à l'État.'''
+
+[[question.choix]]
+texte = '''$20$ : toute la TVA reçue est repartie.'''
+correct = true
+
+[[question.choix]]
+texte = '''$24$ : la TVA d'avril appartient au mois suivant.'''
+erreur = 'methode:tva_a_reverser_oubliee'
+retour = '''On te demande les deux mois ensemble. Que fait le compte en avril ?'''
+
+[[question.choix]]
+texte = '''$28$ : la TVA revient à la société.'''
+erreur = 'signe:tva_ajoutee'
+retour = '''En avril, l'argent va-t-il vers la société ou vers l'État ?'''
+
+[[question.choix]]
+texte = '''$16$ : on paie la TVA deux fois, en mars puis en avril.'''
+erreur = 'notion:tva_payee_deux_fois'
+retour = '''En mars tu en paies $6$ aux fournisseurs. Et combien tes clients t'en ont-ils donné ?'''
+
+[[question]]
+id = 'FIN-108.C1.K14'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€, TVA de $20$ %. Une société part de zéro. Dans le mois, elle vend $<<v>>$ hors taxes et achète $<<a>>$ hors taxes ; tout est réglé. Son compte affiche $<<b>>$. La TVA de ce mois partira le mois suivant, et rien d'autre n'est prévu. Combien peut-elle verser **au plus** en primes aujourd'hui, cotisations comprises, sans finir à découvert, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '1.2*<<v>>-1.2*<<a>>-(0.2*<<v>>-0.2*<<a>>)' }
+indices = [
+  '''Une partie de ce que montre le compte est déjà promise. À qui ?''',
+  '''Calcule la TVA à reverser, puis retire-la du solde.''',
+]
+solution = '''TVA à reverser : $0{,}2 \times <<v>> - 0{,}2 \times <<a>> = <<t>>$. Elle peut verser $<<b>> - <<t>> = <<r>>$ k€. C'est exactement la marge hors taxes : $<<v>> - <<a>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'methode:tva_a_reverser_oubliee'
+retour = '''C'est tout le compte. Que se passera-t-il le mois prochain ?'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'enonce:question_mal_lue'
+retour = '''C'est ce que l'État attend. Que reste-t-il ensuite ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:tva_des_achats_oubliee'
+retour = '''Tu as rendu toute la TVA reçue. Une part a déjà été payée aux fournisseurs.'''
+
+[[question.jeu]]
+valeurs = { v = '200', a = '120', b = '96', t = '16', r = '80', w1 = '56' }
+
+[[question.jeu]]
+valeurs = { v = '130', a = '85', b = '54', t = '9', r = '45', w1 = '28' }
+
+[[question.jeu]]
+valeurs = { v = '90', a = '50', b = '48', t = '8', r = '40', w1 = '30' }
+
+[[question]]
+id = 'FIN-108.C1.K15'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, TVA de $20$ %. Dans cette société, la TVA est due d'après la date de **facture**. En janvier, elle facture une scène $60$ k€ hors taxes et n'achète rien. Son client paie en mars. La TVA de janvier est versée en février, et rien d'autre n'est prévu ce mois-là. De combien son compte bouge-t-il en février, en k€ ? Écris le signe.'''
+reponse = '-12'
+unite = 'k€'
+verif = { calcul = '-0.2*60' }
+indices = [
+  '''Liste ce qui entre en février, puis ce qui sort.''',
+]
+solution = '''En février, rien n'entre : le client paie en mars. Mais la TVA de la facture part : $0{,}2 \times 60 = 12$. Le compte bouge de $-12$ k€.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:tva_due_a_la_facture'
+retour = '''Le client n'a rien payé, d'accord. Mais ici, quelle date fait naître la TVA ?'''
+
+[[question.piege]]
+reponse = '12'
+erreur = 'signe:sens_du_flux'
+retour = '''Le montant est bon. L'argent vient-il vers la société, ou part-il ?'''
+
+[[question.piege]]
+reponse = '60'
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''Quand le client verse-t-il cette somme ?'''
+
+[[question.piege]]
+reponse = '72'
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''C'est le montant de la facture taxes comprises. Arrive-t-il en février ?'''
+
+[[question]]
+id = 'FIN-108.C1.K16'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Soldes prévus en fin de semaine, en k€ : $38$ ; $25$ ; $-4$ ; $-19$ ; $-6$ ; $12$ ; $31$ ; $40$. Ta banque doit décider jusqu'où elle accepte de te laisser descendre. Quel solde lui donnes-tu ? Écris le signe.'''
+reponse = '-19'
+unite = 'k€'
+verif = { calcul = '-(4+15)' }
+indices = [
+  '''La banque doit te laisser passer **toutes** les semaines.''',
+]
+solution = '''Elle doit couvrir le pire moment : $-19$ k€. Avec une limite de $4$ k€, les paiements de la quatrième semaine seraient refusés.'''
+
+[[question.piege]]
+reponse = '-4'
+erreur = 'methode:premier_pris_pour_le_pire'
+retour = '''C'est le premier solde négatif. La semaine d'après, est-ce mieux ou pire ?'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'methode:solde_fin_de_mois'
+retour = '''À la fin, tout va bien. Et entre-temps ?'''
+
+[[question.piege]]
+reponse = '-29'
+erreur = 'calcul:soldes_additionnes'
+retour = '''Tu as additionné trois soldes. Chacun contient déjà le précédent.'''
+
+[[question.piege]]
+reponse = '19'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. De quel côté de zéro ?'''
+
+[[question]]
+id = 'FIN-108.C1.K17'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Soldes prévus en fin de semaine, en k€, de la semaine $1$ à la semaine $7$ : $<<s1>>$ ; $<<s2>>$ ; $<<s3>>$ ; $<<s4>>$ ; $<<s5>>$ ; $<<s6>>$ ; $<<s7>>$.'''
+indices = [
+  '''Pour la première question, arrête-toi dès que le signe change.''',
+  '''Pour la seconde, va jusqu'au bout avant de choisir.''',
+]
+solution = '''Premier solde sous zéro : semaine $<<p>>$. Solde le plus faible : $<<m>>$ k€, en semaine $<<w1>>$. Le premier dit quand, le second dit combien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans quelle semaine le premier découvert tombe-t-il ? Écris son numéro.'''
+reponse = '<<p>>'
+verif = { manuel = '''Rang du premier solde négatif, que verif ne sait pas exprimer ; recalculé par le script de l'auteur pour chaque jeu.''' }
+solution = '''Le signe change en semaine $<<p>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:pire_pris_pour_le_premier'
+retour = '''C'est la semaine la plus basse. Le compte était-il déjà sous zéro avant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le point bas, en k€ ? Écris le signe.'''
+reponse = '<<m>>'
+unite = 'k€'
+verif = { manuel = '''Minimum des sept soldes, que verif ne sait pas exprimer ; recalculé par le script de l'auteur pour chaque jeu.''' }
+solution = '''Le solde le plus faible est $<<m>>$ k€.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:premier_pris_pour_le_pire'
+retour = '''C'est le premier solde négatif. Continue la lecture : est-ce le plus faible ?'''
+
+[[question.jeu]]
+valeurs = { s1 = '22', s2 = '9', s3 = '-3', s4 = '-14', s5 = '-8', s6 = '5', s7 = '17', p = '3', m = '-14', w1 = '4', w2 = '-3' }
+
+[[question.jeu]]
+valeurs = { s1 = '15', s2 = '6', s3 = '2', s4 = '-5', s5 = '-21', s6 = '-12', s7 = '8', p = '4', m = '-21', w1 = '5', w2 = '-5' }
+
+[[question.jeu]]
+valeurs = { s1 = '8', s2 = '-2', s3 = '-11', s4 = '-17', s5 = '-4', s6 = '3', s7 = '12', p = '2', m = '-17', w1 = '4', w2 = '-2' }
+
+[[question]]
+id = 'FIN-108.C1.K18'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Fichier `flux-prevus.csv` (exemple fictif) : les encaissements et paiements prévus d'Estradelle. Le lundi $4$ janvier au matin, le compte est à $48\,600$ €. Pars de là et enchaîne les soldes de fin de semaine, de la semaine $1$ ($4$ au $10$ janvier) à la semaine $13$ ($29$ mars au $4$ avril).'''
+indices = [
+  '''Montant signé, hors taxes plus TVA : `=SI(B2="encaissement";1;-1)*(F2+G2)`.''',
+  '''Numéro de semaine, si la date prévue est en H2 : `=ENT((H2-DATE(2027;1;4))/7)+1`. `ENT` garde la partie entière.''',
+  '''Flux d'une semaine : `SOMME.SI.ENS`, avec des plages bloquées par des dollars. Solde : solde du dessus plus flux. Contrôle : la semaine $1$ finit à $45\,100$ €.''',
+]
+solution = '''Montant signé : $\pm$ (hors taxes + TVA). Semaine : d'après la date **prévue**. Flux de la semaine $12$ : $-91\,000$ €. Solde : $79\,500 - 91\,000 = -11\,500$ €. C'est la seule fin de semaine sous zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans quelle semaine le premier découvert de fin de semaine tombe-t-il ? Écris son numéro.'''
+reponse = '12'
+verif = { manuel = '''Rang du premier solde négatif du fichier ; recalculé en Python et dans un tableur.''' }
+solution = '''Semaine $12$, du $22$ au $28$ mars.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:tva_oubliee'
+retour = '''La semaine $8$ passe sous zéro quand on additionne les montants hors taxes. Que verse vraiment un client ?'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'calcul:decalage_d_une_semaine'
+retour = '''Vérifie ta première date : le $4$ janvier doit être en semaine $1$, pas en semaine $2$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'calcul:semaines_entieres'
+retour = '''Tu comptes sans doute les semaines finies. Le $4$ janvier est-il chez toi en semaine $1$, ou en semaine $0$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le solde à la fin de cette semaine-là, en € ? Écris le signe.'''
+reponse = '-11500'
+unite = '€'
+verif = { calcul = '79500-91000' }
+solution = '''$79\,500 - 91\,000 = -11\,500$ €.'''
+
+[[question.partie.piege]]
+reponse = '-3700'
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''Ton tableau range les flux à la date de facture. Quelle colonne donne le jour où l'argent bouge ?'''
+
+[[question.partie.piege]]
+reponse = '-3800'
+erreur = 'enonce:tva_oubliee'
+retour = '''Tu as additionné les montants hors taxes. Il manque une colonne.'''
+
+[[question.partie.piege]]
+reponse = '-91000'
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''C'est le mouvement de la semaine. D'où partait le compte ?'''
+
+[[question.partie.piege]]
+reponse = '11500'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. Il manque son signe.'''
+
+[[question]]
+id = 'FIN-108.C1.K19'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Estradelle (exemple fictif) commence la semaine avec $60\,000$ €. Lundi, $78\,000$ € de salaires et cotisations partent. Jeudi, un client verse $90\,000$ €. Vendredi, $9\,600$ € vont à un fournisseur. Quel est le solde le plus bas de la semaine, en € ? Écris le signe.'''
+reponse = '-18000'
+unite = '€'
+verif = { calcul = '60000-78000' }
+indices = [
+  '''Écris un solde par soir, dans l'ordre.''',
+]
+solution = '''Lundi soir : $60\,000 - 78\,000 = -18\,000$ €. Jeudi soir : $72\,000$ €. Vendredi soir : $62\,400$ €. Le point bas est lundi, et il dure jusqu'à jeudi.'''
+
+[[question.piege]]
+reponse = '60000'
+erreur = 'methode:zoom_trop_large'
+retour = '''C'est le départ. Que devient-il dès lundi soir ?'''
+
+[[question.piege]]
+reponse = '62400'
+erreur = 'methode:solde_fin_de_semaine'
+retour = '''C'est vendredi soir. Et les soirs d'avant ?'''
+
+[[question.piege]]
+reponse = '-27600'
+erreur = 'temps:ordre_des_flux'
+retour = '''Tu as payé le fournisseur avant de recevoir le client. Regarde les jours.'''
+
+[[question.piege]]
+reponse = '18000'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. Le compte est-il au-dessus ou au-dessous de zéro ?'''
+
+[[question]]
+id = 'FIN-108.C1.K20'
+type = 'ensemble'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. Dans chaque semaine, un seul paiement part et un seul client paie. Toutes finissent au-dessus de zéro.
+
+| Sem. | Départ | Sort | Entre |
+|---|---|---|---|
+| $1$ | $52$ | $40$ lun. | $30$ jeu. |
+| $2$ | $35$ | $48$ mar. | $60$ ven. |
+| $3$ | $20$ | $50$ jeu. | $45$ lun. |
+| $4$ | $28$ | $33$ lun. | $25$ mer. |
+| $5$ | $10$ | $18$ ven. | $22$ mar. |
+
+Lesquelles cachent un découvert ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 4}'
+verif = { equation = '(x-2)*(x-4)=0' }
+indices = [
+  '''Pour chaque ligne, quel mouvement vient en premier ?''',
+  '''Si l'argent sort d'abord, le solde de départ suffit-il ?''',
+]
+solution = '''Un découvert se cache quand l'argent sort avant d'entrer et que le départ ne suffit pas. Semaine $2$ : $35 - 48 = -13$. Semaine $4$ : $28 - 33 = -5$. Semaine $1$ : $52 - 40 = 12$, cela tient. Semaines $3$ et $5$ : le client paie d'abord.'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 4 ; 5}'
+erreur = 'temps:ordre_des_flux'
+retour = '''Dans deux de ces semaines, le client paie avant que l'argent parte. Regarde les jours.'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'methode:ligne_oubliee'
+retour = '''Il y en a une autre, plus discrète.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 4}'
+erreur = 'enonce:depart_oublie'
+retour = '''Dans l'une d'elles, le solde de départ suffit. Laquelle ?'''
+
+[[question]]
+id = 'FIN-108.C1.K21'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Un client devait payer $90\,000$ € en semaine $4$. Il paiera en semaine $6$. Rien d'autre ne change. Que deviennent les soldes de fin de semaine de ta prévision ?'''
+solution = '''À la fin des semaines $4$ et $5$, l'argent manque : $-90\,000$ € chaque fois. À la fin de la semaine $6$, il est arrivé : le solde est exactement celui qui était prévu, et la suite aussi.'''
+
+[[question.choix]]
+texte = '''Les semaines $4$ et $5$ baissent de $90\,000$ €, puis rien ne change.'''
+correct = true
+
+[[question.choix]]
+texte = '''La semaine $4$ baisse de $90\,000$ €, les autres ne changent pas.'''
+erreur = 'methode:chaine_rompue'
+retour = '''De quel solde la semaine $5$ part-elle ?'''
+
+[[question.choix]]
+texte = '''Toutes les semaines à partir de la $4$ baissent de $90\,000$ €.'''
+erreur = 'notion:retard_pris_pour_une_perte'
+retour = '''Que se passe-t-il quand le client finit par payer ?'''
+
+[[question.choix]]
+texte = '''La semaine $4$ baisse de $90\,000$ €, la $6$ monte de $90\,000$ € par rapport au plan.'''
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''Tu décris les mouvements. Et les soldes, une fois tout enchaîné ?'''
+
+[[question]]
+id = 'FIN-108.C1.K22'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Soldes prévus en fin de semaine, en k€, semaines $1$ à $5$ : $<<s1>>$ ; $<<s2>>$ ; $<<s3>>$ ; $<<s4>>$ ; $<<s5>>$. Un client qui devait verser $<<m>>$ k€ en semaine $2$ ne paiera qu'en semaine $4$. Quel est le nouveau point bas, en k€ ? Écris le signe.'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<s3>>-<<m>>' }
+indices = [
+  '''Quels soldes se lisent pendant que le client manque encore ?''',
+  '''Réécris les cinq soldes, puis cherche le plus faible.''',
+]
+solution = '''Pendant l'attente, les soldes des semaines $2$ et $3$ perdent $<<m>>$ : $<<s2>> - <<m>> = <<u>>$ et $<<s3>> - <<m>> = <<r>>$. Dès la semaine $4$, rien ne change. Point bas : $<<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:retard_pris_pour_une_perte'
+retour = '''Tu as baissé toutes les semaines jusqu'au bout. Que se passe-t-il en semaine $4$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:chaine_rompue'
+retour = '''Tu n'as baissé que la semaine $2$. L'argent est-il arrivé en semaine $3$ ?'''
+
+[[question.jeu]]
+valeurs = { s1 = '30', s2 = '52', s3 = '41', s4 = '47', s5 = '36', m = '45', u = '7', r = '-4', w1 = '-9', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { s1 = '24', s2 = '60', s3 = '33', s4 = '50', s5 = '29', m = '38', u = '22', r = '-5', w1 = '-9', w2 = '22' }
+
+[[question.jeu]]
+valeurs = { s1 = '18', s2 = '47', s3 = '27', s4 = '26', s5 = '40', m = '34', u = '13', r = '-7', w1 = '-8', w2 = '13' }
+
+[[question]]
+id = 'FIN-108.C1.K23'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. Le compte est à $20$. Semaine $1$ : un client devait verser $50$, et le loyer prend $12$. Semaine $2$ : les salaires prennent $35$. Semaine $3$ : un fournisseur reçoit $10$. Le client prévient : il paiera en semaine $3$.'''
+indices = [
+  '''Le client ne figure plus en semaine $1$. Où est-il maintenant ?''',
+  '''Chaque semaine part de la fin de la précédente.''',
+]
+solution = '''Avec le retard : $20 - 12 = 8$, puis $8 - 35 = -27$, puis $-27 + 50 - 10 = 13$. Sans retard, on aurait lu $58$, $23$, puis $13$ : la semaine $3$ est la même. Entre-temps, chaque solde a baissé de $50$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Solde à la fin de la semaine $1$, en k€ ?'''
+reponse = '8'
+unite = 'k€'
+verif = { calcul = '20-12' }
+solution = '''Le client manque : $20 - 12 = 8$ k€.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Solde à la fin de la semaine $2$, en k€ ? Écris le signe.'''
+reponse = '-27'
+unite = 'k€'
+verif = { calcul = '20-12-35' }
+solution = '''$8 - 35 = -27$ k€ : les salaires tombent pendant l'attente.'''
+
+[[question.partie.piege]]
+reponse = '23'
+erreur = 'notion:retard_ignore'
+retour = '''C'est le solde sans retard. Le client a-t-il payé en semaine $2$ ?'''
+
+[[question.partie.piege]]
+reponse = '-35'
+erreur = 'notion:flux_net_pris_pour_un_solde'
+retour = '''C'est la sortie de la semaine. D'où partait le compte ?'''
+
+[[question.partie.piege]]
+reponse = '27'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. Et son signe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Solde à la fin de la semaine $3$, en k€ ?'''
+reponse = '13'
+unite = 'k€'
+verif = { calcul = '20-12-35+50-10' }
+solution = '''$-27 + 50 - 10 = 13$ k€ : exactement la prévision d'origine.'''
+
+[[question.partie.piege]]
+reponse = '-37'
+erreur = 'notion:retard_pris_pour_une_perte'
+retour = '''Tu as oublié quelqu'un : que fait le client en semaine $3$ ?'''
+
+[[question.partie.piege]]
+reponse = '63'
+erreur = 'methode:retard_compte_deux_fois'
+retour = '''Le client ne paie qu'une fois. Repars du solde de la semaine $2$.'''
+
+[[question.partie.piege]]
+reponse = '23'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Le client a payé. Il manque une sortie de la semaine.'''
+
+[[question]]
+id = 'FIN-108.C1.K24'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Fichier `flux-prevus.csv` (exemple fictif). « Grande tournée » paiera la facture du $29$ décembre quinze jours plus tard : le $12$ février au lieu du $28$ janvier. Les autres lignes ne bougent pas. Le compte part toujours de $48\,600$ € le $4$ janvier. Lis les nouveaux soldes de fin de semaine.'''
+indices = [
+  '''Une seule date change dans la colonne des dates prévues. Laisse les formules faire le reste.''',
+  '''Le numéro de semaine de cette ligne doit passer de $4$ à $6$.''',
+]
+solution = '''Semaine $4$ : $60\,000 - 78\,000 - 9\,600 = -27\,600$ €. Semaine $5$ : $-27\,600 - 7\,200 - 9\,500 = -44\,300$ € ; le loyer et le prêt tombent pendant l'attente. Semaine $6$ : le client paie, on retrouve $51\,100$ €. La TVA, elle, n'a pas bougé : cette société la doit d'après ses factures, payées ou non.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans quelle semaine le premier découvert de fin de semaine tombe-t-il maintenant ?'''
+reponse = '4'
+verif = { manuel = '''Rang du premier solde négatif après le retard ; recalculé en Python et dans un tableur.''' }
+solution = '''Semaine $4$, celle des salaires de janvier.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'notion:retard_ignore'
+retour = '''C'était la réponse avant le retard. Ta date a-t-elle bien changé dans la colonne des dates prévues ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:pire_pris_pour_le_premier'
+retour = '''C'est la semaine la plus basse. Le compte est-il déjà sous zéro avant ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'temps:mauvaise_semaine'
+retour = '''C'est la semaine où le client paie. Et pendant qu'on l'attend ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le solde de fin de cette semaine-là, en € ? Écris le signe.'''
+reponse = '-27600'
+unite = '€'
+verif = { calcul = '60000-78000-9600' }
+solution = '''$60\,000 - 78\,000 - 9\,600 = -27\,600$ €.'''
+
+[[question.partie.piege]]
+reponse = '-18000'
+erreur = 'methode:zoom_trop_large'
+retour = '''C'est lundi soir. Il reste un paiement avant la fin de la semaine.'''
+
+[[question.partie.piege]]
+reponse = '27600'
+erreur = 'signe:solde_negatif'
+retour = '''Le montant est bon. Il manque le signe.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le point bas des treize fins de semaine, en € ? Écris le signe.'''
+reponse = '-44300'
+unite = '€'
+verif = { calcul = '60000-78000-9600-7200-9500' }
+solution = '''$-44\,300$ €, à la fin de la semaine $5$.'''
+
+[[question.partie.piege]]
+reponse = '-11500'
+erreur = 'notion:retard_ignore'
+retour = '''C'est l'ancien point bas, en mars. Un autre est plus profond.'''
+
+[[question.partie.piege]]
+reponse = '-27600'
+erreur = 'methode:premier_pris_pour_le_pire'
+retour = '''C'est le premier découvert. La semaine suivante, est-ce mieux ?'''
+
+[[question.partie.piege]]
+reponse = '-101500'
+erreur = 'notion:retard_pris_pour_une_perte'
+retour = '''Ta ligne a disparu au lieu de se déplacer. À quelle date cet argent arrive-t-il ?'''
+
+[[question]]
+id = 'FIN-108.C1.K25'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Un client paiera $90\,000$ € avec quinze jours de retard. « Par prudence », le stagiaire supprime la ligne du tableau. En semaine $6$, il lit $-38\,900$ € ; toi, qui as seulement déplacé la date, tu lis $+51\,100$ €. Quel tableau montres-tu à la banque ?'''
+solution = '''Le client a annoncé une date : l'argent arrive en semaine $6$. Supprimer la ligne transforme un retard de quinze jours en une perte : chaque solde reste trop bas de $90\,000$ € jusqu'à la dernière semaine, et la banque croit prêter à une société qui ne remontera pas.'''
+
+[[question.choix]]
+texte = '''Le mien : il montre quand le trou se referme.'''
+correct = true
+
+[[question.choix]]
+texte = '''Le sien : une banque préfère le chiffre le plus sombre.'''
+erreur = 'notion:prudence_et_erreur'
+retour = '''La banque te demande quand elle sera remboursée. Que répond ce tableau-là ?'''
+
+[[question.choix]]
+texte = '''Le sien : une facture en retard ne vaut plus rien.'''
+erreur = 'notion:retard_pris_pour_une_perte'
+retour = '''Le client refuse-t-il de payer, ou donne-t-il une date ?'''
+
+[[question.choix]]
+texte = '''Une moyenne des deux, soit $+6\,100$ €.'''
+erreur = 'methode:moyenne_sans_sens'
+retour = '''Dans quelle histoire le compte serait-il vraiment à ce niveau ?'''
+
+[[question]]
+id = 'FIN-108.C1.K26'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''On est le lundi $4$ janvier. Estradelle (exemple fictif) voit venir un trou le $25$ janvier au soir. Voici cinq idées. Que fait chacune au **solde du $25$ au soir** ?'''
+indices = [
+  '''Pour chaque idée, trouve la date où un euro bouge. Est-elle avant ou après le $25$ ?''',
+]
+solution = '''Pour agir sur le $25$, il faut un euro qui entre avant, ou un euro qui sort après au lieu de sortir avant. Un paiement déjà prévu après le $25$ ne compte pas. Un découvert autorisé ne change pas le solde : il change ce que la banque accepte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Demander au plus gros client un acompte, une partie de la facture payée plus tôt : le $20$ janvier'''
+solution = '''L'argent entre cinq jours avant le trou.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'temps:levier_mal_date'
+retour = '''Le $20$ tombe-t-il avant ou après le $25$ ?'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens_du_flux'
+retour = '''Un acompte est-il payé, ou reçu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Payer le $12$ février un fournisseur prévu le $29$ janvier'''
+solution = '''Le $25$, ce fournisseur n'était pas encore payé de toute façon.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'temps:levier_mal_date'
+retour = '''Dans le plan de départ, cet argent était-il déjà parti le $25$ ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens_du_flux'
+retour = '''Payer plus tard vide-t-il le compte plus tôt ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Payer le $1$er février un fournisseur prévu le $22$ janvier'''
+solution = '''Le $25$, l'argent est encore sur le compte.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'temps:levier_mal_date'
+retour = '''Que se serait-il passé le $22$ sans cet accord ?'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens_du_flux'
+retour = '''Le $25$, ce fournisseur a-t-il été payé ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Accepter un gros chantier : matériel à payer le $18$ janvier, client qui paie en mars'''
+solution = '''Le matériel part avant le $25$, le client arrive après.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''La vente est belle. Quel mouvement a lieu avant le $25$ ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'enonce:ligne_oubliee'
+retour = '''Le client paie en mars, d'accord. Et le matériel ?'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+correct = true
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''Obtenir un découvert autorisé : la banque accepte que le compte passe sous zéro'''
+solution = '''La banque accepte un solde négatif. Elle ne verse rien.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'notion:autorisation_prise_pour_un_pret'
+retour = '''La banque verse-t-elle une somme, ou permet-elle de descendre sous zéro ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'notion:autorisation_prise_pour_un_pret'
+retour = '''Signer cet accord fait-il partir de l'argent ?'''
+
+[[question]]
+id = 'FIN-108.C1.K27'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€. Le compte doit tomber à $-<<x>>$ le $15$ du mois. La gérante veut y garder $<<m>>$ ce soir-là. Un fournisseur de $<<f>>$, prévu le $12$, accepte d'attendre la fin du mois. Combien faut-il encore trouver avant le $15$, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<x>>+<<m>>-<<f>>' }
+indices = [
+  '''D'abord le besoin total : combien sépare le solde prévu du solde voulu ?''',
+  '''Retire ensuite ce que le fournisseur laisse sur le compte.''',
+]
+solution = '''Besoin : de $-<<x>>$ à $+<<m>>$, il faut $<<x>> + <<m>> = <<b>>$. Le fournisseur en libère $<<f>>$. Il manque $<<b>> - <<f>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:matelas_oublie'
+retour = '''Avec cette somme, le compte finit à zéro. Que voulait garder la gérante ?'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:levier_oublie'
+retour = '''C'est le besoin de départ. Le fournisseur a déjà fait un geste.'''
+
+[[question.jeu]]
+valeurs = { x = '22', m = '10', f = '14', b = '32', r = '18', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { x = '35', m = '8', f = '17', b = '43', r = '26', w1 = '18' }
+
+[[question.jeu]]
+valeurs = { x = '13', m = '15', f = '6', b = '28', r = '22', w1 = '7' }
+
+[[question]]
+id = 'FIN-108.C1.K28'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Le solde prévu le $25$ au soir est de $-<<x>>$ k€. Un client doit $<<f>>$ k€ trois jours plus tard. On lui demande d'en verser une partie avant le $25$. Quel acompte, en % de sa facture, laisse $<<m>>$ k€ sur le compte le $25$ au soir ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<x>>+<<m>>)/<<f>>*100' }
+indices = [
+  '''Combien de k€ faut-il recevoir avant le $25$ ?''',
+  '''Quelle part de la facture cela représente-t-il ?''',
+]
+solution = '''Il faut passer de $-<<x>>$ à $<<m>>$ : $<<x>> + <<m>> = <<b>>$ k€. $<<b>> / <<f>> = <<r>>$ % de la facture.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:matelas_oublie'
+retour = '''Cet acompte ramène le compte à zéro tout juste. Que voulait-on garder ?'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'unite:montant_pris_pour_un_taux'
+retour = '''C'est le montant en k€. Quelle part de la facture ?'''
+
+[[question.jeu]]
+valeurs = { x = '18', f = '90', m = '9', b = '27', r = '30', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { x = '17', f = '50', m = '5', b = '22', r = '44', w1 = '34' }
+
+[[question.jeu]]
+valeurs = { x = '21', f = '70', m = '14', b = '35', r = '50', w1 = '30' }
+
+[[question]]
+id = 'FIN-108.C1.K29'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Le compte sera à $-11\,500$ € le jeudi $25$ mars : les salaires et $14\,400$ € de location partent le même jour. Le mardi $30$, un gros client verse $62\,400$ €. Rien d'autre ne bouge entre les deux. Le loueur accepte d'attendre. Combien de temps lui demandes-tu ?'''
+solution = '''Sans la location, le compte finit le $25$ à $-11\,500 + 14\,400 = 2\,900$ €. Le $27$ comme le $29$, rien n'est encore entré : payer le loueur ce jour-là ramène à $-11\,500$ €. À partir du $30$, les $62\,400$ € sont là. Une semaine suffit : paiement le $1$er avril.'''
+
+[[question.choix]]
+texte = '''Une semaine : je le paie le jeudi $1$er avril.'''
+correct = true
+
+[[question.choix]]
+texte = '''Deux jours : le $27$, les salaires seront déjà partis.'''
+erreur = 'temps:levier_mal_date'
+retour = '''Entre le $25$ et le $27$, quelle somme arrive sur le compte ?'''
+
+[[question.choix]]
+texte = '''Quatre jours : le $29$, une nouvelle semaine commence.'''
+erreur = 'temps:levier_mal_date'
+retour = '''Une nouvelle ligne du tableau, oui. De quel solde part-elle ?'''
+
+[[question.choix]]
+texte = '''Aucun délai : la somme due reste la même.'''
+erreur = 'notion:levier_ignore'
+retour = '''Le total ne change pas, c'est vrai. Et le solde du $25$ au soir ?'''
+
+[[question]]
+id = 'FIN-108.C1.K30'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Le $4$ janvier, un festival propose à Estradelle un chantier de $96\,000$ € taxes comprises, payé à $45$ jours. Il faut louer aujourd'hui $57\,600$ € de matériel, taxes comprises, payés comptant. La gérante : « Voilà notre trou du $25$ bouché ! » Le solde prévu le $25$ au soir était de $-18\,000$ €. Que devient-il si elle signe, en € ? Écris le signe.'''
+reponse = '-75600'
+unite = '€'
+verif = { calcul = '-18000-57600' }
+indices = [
+  '''Date les deux mouvements de ce chantier.''',
+  '''Lequel a lieu avant le $25$ janvier ?''',
+]
+solution = '''Le client paie $45$ jours plus tard, le $18$ février : trop tard. Le matériel est payé aujourd'hui. Le $25$ : $-18\,000 - 57\,600 = -75\,600$ €. Pire : il y a $48\,600$ € sur le compte ce matin, donc la location le met à $-9\,000$ € dès aujourd'hui.'''
+
+[[question.piege]]
+reponse = '20400'
+erreur = 'temps:encaissement_trop_tot'
+retour = '''Tu as compté le client. Quel jour paie-t-il ?'''
+
+[[question.piege]]
+reponse = '78000'
+erreur = 'notion:facture_prise_pour_encaissement'
+retour = '''Tu as ajouté la vente seule. Quand arrive-t-elle, et que faut-il payer d'abord ?'''
+
+[[question.piege]]
+reponse = '39600'
+erreur = 'signe:sens_du_flux'
+retour = '''La location entre-t-elle sur le compte, ou en sort-elle ?'''
+
+[[question.piege]]
+reponse = '-18000'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Le client n'est pas encore là, c'est juste. Et le matériel ?'''
+
+[[question]]
+id = 'FIN-108.C1.K31'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€, taxes comprises, TVA à reverser laissée de côté. On est le lundi $1$er du mois, début de la semaine $1$. Le compte est à $20$. Une société livre aujourd'hui une vente de $60$, payable à $45$ jours, et reçoit pour $36$ d'achats, payables à $30$ jours. Le $25$, elle versera $26$ de salaires.'''
+indices = [
+  '''Pose chaque flux dans sa semaine avant de calculer.''',
+  '''Le $25$, il s'est écoulé $24$ jours depuis le lundi $1$er.''',
+]
+solution = '''**Comment y penser** : je range les trois flux par date, avant tout calcul. Le $25$ du mois, c'est la semaine $4$ ; dans $30$ jours, la semaine $5$ ; dans $45$ jours, la semaine $7$. Semaine $4$ : $20 - 26 = -6$. Semaine $5$ : $-6 - 36 = -42$. Semaine $7$ : $-42 + 60 = 18$.
+
+**À voix haute** : « L'affaire se termine bien, et il faut quand même trouver quarante-deux mille euros pendant deux semaines. Je les cherche avant de livrer, pas après. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans quelle semaine le premier découvert tombe-t-il ?'''
+reponse = '4'
+verif = { manuel = '''Rang du premier solde négatif ; recalculé par le script de l'auteur.''' }
+solution = '''$20 - 26 = -6$ en semaine $4$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:pire_pris_pour_le_premier'
+retour = '''C'est la semaine des achats. Le compte tient-il après les salaires ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'temps:paiement_trop_tot'
+retour = '''Tout est livré en semaine $1$. Qu'est-ce qui est payé ce jour-là ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'calcul:semaines_entieres'
+retour = '''Trois semaines sont finies le $25$. Dans laquelle est-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le point bas, en k€ ? Écris le signe.'''
+reponse = '-42'
+unite = 'k€'
+verif = { calcul = '20-26-36' }
+solution = '''Semaine $5$ : $-6 - 36 = -42$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-6'
+erreur = 'methode:premier_pris_pour_le_pire'
+retour = '''C'est le premier découvert. Que reste-t-il à payer avant l'arrivée du client ?'''
+
+[[question.partie.piege]]
+reponse = '-16'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Il manque les salaires.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'methode:solde_fin_de_mois'
+retour = '''C'est la fin de l'histoire. Et avant que le client paie ?'''
+
+[[question.partie.piege]]
+reponse = '-62'
+erreur = 'enonce:depart_oublie'
+retour = '''Tu as oublié ce qu'il y avait au départ.'''
+
+[[question]]
+id = 'FIN-108.C1.K32'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, en k€, TVA de $20$ %. Une prévision affiche $+45$ en mai : $110$ de ventes moins $65$ d'achats, hors taxes, tout étant réglé dans le mois. La TVA de mai est reversée en juin. Que doit-on lire à la place ?'''
+indices = [
+  '''Refais mai avec ce que la banque voit passer.''',
+  '''La différence avec $45$ ne disparaît pas : où part-elle ?''',
+]
+solution = '''**Comment y penser** : la banque voit du TTC, puis l'État passe. Mai : $132 - 78 = 54$. Juin : $-(22 - 13) = -9$. Les deux mois ensemble : $45$.
+
+**À voix haute** : « Votre total est bon, pas vos dates. Mai paraît plus riche de neuf mille euros, et juin les rend. Si vous dépensez en mai, vous manquerez en juin. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Variation du compte en mai, en k€ ?'''
+reponse = '54'
+unite = 'k€'
+verif = { calcul = '1.2*110-1.2*65' }
+solution = '''$132 - 78 = 54$ k€.'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'enonce:tva_oubliee'
+retour = '''C'est la prévision telle quelle. Un client paie-t-il hors taxes ?'''
+
+[[question.partie.piege]]
+reponse = '67'
+erreur = 'enonce:tva_oubliee_sur_les_achats'
+retour = '''Les ventes sont taxes comprises. Et les achats ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Effet de la TVA sur le compte en juin, en k€ ? Écris le signe.'''
+reponse = '-9'
+unite = 'k€'
+verif = { calcul = '-(0.2*110-0.2*65)' }
+solution = '''$22 - 13 = 9$ k€ partent à l'État.'''
+
+[[question.partie.piege]]
+reponse = '-22'
+erreur = 'enonce:tva_des_achats_oubliee'
+retour = '''C'est la TVA reçue. Une partie a déjà été payée aux fournisseurs.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'signe:sens_du_flux'
+retour = '''Le montant est bon. Dans quel sens va l'argent ?'''
+
+[[question]]
+id = 'FIN-108.C1.K33'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif. Un tableau descend à $-44\,300$ € en semaine $5$, son point bas. Trois idées sont acceptées : un client verse $27\,000$ € en semaine $3$ au lieu de la semaine $6$ ; un fournisseur attend la semaine $7$ pour les $9\,600$ € prévus en semaine $4$ ; la banque autorise un découvert de $30\,000$ €. Tu ne veux en utiliser que deux.'''
+indices = [
+  '''Calcule d'abord ce que devient la semaine $5$, idée par idée.''',
+  '''Le découvert autorisé ne change pas le solde : il change la limite.''',
+]
+solution = '''**Comment y penser** : deux idées déplacent le solde, la troisième déplace la limite. Je calcule le solde de la semaine $5$, puis je le compare à ce qui est permis. Client et fournisseur : $-7\,700$, refusé sans accord. Fournisseur et banque : $-34\,700$, sous la limite de $-30\,000$. Client et banque : $-17\,300$, permis, avec $12\,700$ € de marge.
+
+**À voix haute** : « Le client qui paie plus tôt réduit le trou, le découvert couvre le reste. Le délai du fournisseur, je le garde en réserve. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec le client et le fournisseur, quel est le solde de la semaine $5$, en € ? Écris le signe.'''
+reponse = '-7700'
+unite = '€'
+verif = { calcul = '-44300+27000+9600' }
+solution = '''$-44\,300 + 27\,000 + 9\,600 = -7\,700$ €.'''
+
+[[question.partie.piege]]
+reponse = '-80900'
+erreur = 'signe:levier_retire'
+retour = '''Ces deux idées soulagent la semaine $5$. Dans quel sens va le solde ?'''
+
+[[question.partie.piege]]
+reponse = '-26900'
+erreur = 'signe:levier_retire'
+retour = '''L'un des deux va dans le mauvais sens. Le fournisseur est-il payé en semaine $4$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et avec le client seul, en € ? Écris le signe.'''
+reponse = '-17300'
+unite = '€'
+verif = { calcul = '-44300+27000' }
+solution = '''$-44\,300 + 27\,000 = -17\,300$ €.'''
+
+[[question.partie.piege]]
+reponse = '12700'
+erreur = 'notion:autorisation_prise_pour_un_pret'
+retour = '''Tu as ajouté l'autorisation de la banque. Est-ce de l'argent versé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle paire permet de tout payer ?'''
+solution = '''Client et banque : $-17\,300$ € est au-dessus de la limite de $-30\,000$ €.'''
+
+[[question.partie.choix]]
+texte = '''Le client et la banque'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le client et le fournisseur'''
+erreur = 'methode:reste_negatif'
+retour = '''Ta première réponse est-elle permise sans accord de la banque ?'''
+
+[[question.partie.choix]]
+texte = '''Le fournisseur et la banque'''
+erreur = 'methode:limite_depassee'
+retour = '''Calcule le solde avec le fournisseur seul, puis compare-le à la limite.'''
+
+[[question.partie.choix]]
+texte = '''Aucune : il faut les trois'''
+erreur = 'methode:cas_non_teste'
+retour = '''As-tu comparé le solde de ta deuxième réponse à ce que la banque accepte ?'''
+
+[[question]]
+id = 'FIN-108.C1.K34'
+type = 'ensemble'
+niveau = 3
+competences = ['FIN-108:prevision']
+enonce = '''Dimanche soir, tu prépares ton appel à la banque pour Estradelle (exemple fictif). Trente secondes, pas une de plus.
+
+1. « Lundi $25$ au soir, notre compte sera à $-18\,000$ €. »
+2. « Nous avons énormément de chantiers en ce moment. »
+3. « Un client nous verse $90\,000$ € jeudi : le compte repasse au-dessus de zéro. »
+4. « Nos projecteurs valent bien plus que ce que nous vous devons. »
+5. « Les salaires partent trois jours avant ce virement. »
+6. « La semaine prochaine risque d'être un peu juste. »
+7. « Nous demandons $25\,000$ € de découvert autorisé jusqu'au $29$. »
+
+Garde les quatre phrases qui donnent le trou, sa cause, sa fin et ta demande. Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 3 ; 5 ; 7}'
+verif = { equation = '(x-1)*(x-3)*(x-5)*(x-7)=0' }
+indices = [
+  '''Pour chaque phrase, cherche un nombre ou une date.''',
+  '''Laquelle explique pourquoi le trou existe ?''',
+]
+solution = '''**Comment y penser** : une banque décide sur un montant, une date, une cause et une demande. Le reste occupe la ligne.
+
+**À voix haute** : « Lundi soir, nous serons à moins dix-huit mille euros : les salaires partent trois jours avant un virement de quatre-vingt-dix mille. Je vous demande vingt-cinq mille euros de découvert autorisé, jusqu'au vingt-neuf. »'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 4 ; 7}'
+erreur = 'methode:cause_oubliee'
+retour = '''La valeur du matériel explique-t-elle le trou de lundi ? Il manque la cause.'''
+
+[[question.piege]]
+reponse = '{3 ; 5 ; 6 ; 7}'
+erreur = 'methode:phrase_vague'
+retour = '''Une de tes phrases parle du trou sans le chiffrer.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 7}'
+erreur = 'methode:cause_oubliee'
+retour = '''Avoir beaucoup de chantiers explique-t-il le trou de lundi ?'''
+
+[[question]]
+id = 'FIN-108.C1.K35'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-108:prevision']
+enonce = '''Exemple fictif, TVA laissée de côté. Une société vend $100$ k€ le premier mois, puis $20$ % de plus chaque mois. Ses coûts valent $70$ % des ventes du mois et sont payés dans le mois. Ses clients paient deux mois après.'''
+indices = [
+  '''Au mois $3$, quelles ventes encaisse-t-elle ? Quels coûts paie-t-elle ?''',
+  '''Les ventes du mois $3$ sont celles du mois $1$, augmentées deux fois de $20$ %.''',
+]
+solution = '''**Comment y penser** : au mois $3$, elle encaisse le mois $1$ et paie les coûts du mois $3$. Ventes du mois $3$ : $100 \times 1{,}2^2 = 144$. Coûts : $0{,}7 \times 144 = 100{,}8$. Variation : $100 - 100{,}8 = -0{,}8$ k€. Au mois $4$ : $120 - 0{,}7 \times 172{,}8 = -0{,}96$. La raison tient en un nombre : $0{,}7 \times 1{,}2^2 = 1{,}008$. Tant qu'il dépasse $1$, les clients d'hier ne paient pas les coûts d'aujourd'hui.
+
+**À voix haute** : « Elle gagne trente pour cent sur chaque vente, et son compte se vide tous les mois. Ce n'est pas le prix qui la tue, c'est la croissance avec un délai de deux mois. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien son compte bouge-t-il au **troisième** mois, en k€ ? Arrondis au dixième, avec le signe.'''
+reponse = '-0.8'
+unite = 'k€'
+verif = { calcul = '100-0.7*100*1.2^2' }
+solution = '''$100 - 0{,}7 \times 144 = -0{,}8$ k€.'''
+
+[[question.partie.piege]]
+reponse = '43.2'
+erreur = 'temps:encaissement_trop_tot'
+retour = '''Tu as compté les ventes du mois $3$. Quand ces clients paient-ils ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:croissance_oubliee'
+retour = '''Les coûts du mois $3$ sont ceux de ventes plus grosses. Lesquelles ?'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'enonce:croissance_oubliee'
+retour = '''Tu as augmenté les ventes une seule fois. Combien de mois séparent le premier du troisième ?'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'signe:sens_du_flux'
+retour = '''Compare ce qui entre et ce qui sort. Lequel est le plus gros ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Si rien ne change, que fait le compte les mois suivants ?'''
+solution = '''Entrées et sorties grossissent toutes deux de $20$ % par mois : l'écart garde son signe et grossit aussi.'''
+
+[[question.partie.choix]]
+texte = '''Il continue de baisser, un peu plus chaque mois.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il remonte dès le mois $4$ : les gros clients commencent à payer.'''
+erreur = 'logique:un_seul_mois_teste'
+retour = '''Au mois $4$, elle encaisse $120$. Combien paie-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Il se stabilise : l'écart du mois $3$ est presque nul.'''
+erreur = 'logique:un_seul_mois_teste'
+retour = '''Si entrées et sorties grossissent de $20$ %, que devient leur écart ?'''
+
+[[question.partie.choix]]
+texte = '''Il remonte lentement : la société gagne $30$ % sur chaque vente.'''
+erreur = 'notion:benefice_et_caisse_confondus'
+retour = '''Ce gain est réel. Arrive-t-il avant les coûts du mois ?'''

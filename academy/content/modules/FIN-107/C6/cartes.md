@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-107.C6:decider retour=S7 titre="« 480 pour 287 »"
 Le comité de crédit, ceux qui disent oui ou non, se réunit demain à 9 h. Il lira deux pages : les tiennes. L'**excédent brut** (EBE), pour Verrelune, c'est l'EBITDA des chapitres précédents. Réponds au jugé ; la nuit corrigera.
 --- apres ---
-C'est noté. D'ici 2 h du matin, tu vas ouvrir ses comptes, refaire son calcul, passer deux coups de fil, et tomber sur une ligne qui cloche. À la fin, la même question reviendra. Regarde si tu réponds la même chose.
+Le même client peut mériter un non et un oui : tout dépend de la durée et des conditions. Le calcul de la dirigeante était juste ; mais son excédent brut n'était pas de l'argent disponible.
 :::
 
 :::predire ref=K02 kp=FIN-107.C6:decider titre="Cinq lignes déjà écrites"

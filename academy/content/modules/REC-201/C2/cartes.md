@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=REC-201.C2:point-bas retour=S5 titre="Minute 0 : « on finit à 31, tout va bien »"
 Un cas court, trente minutes, une page à rendre. Nadia dirige Bouquet final. Elle te tend son été, huit semaines, et sa conclusion. Si tu signes à tort, des salaires ne partiront pas.
 --- apres ---
-Elle a regardé la première ligne et la dernière. L'histoire est entre les deux. On y descend maintenant, semaine par semaine.
+Elle a regardé la première ligne et la dernière. L'histoire était entre les deux. Un budget de trésorerie se lit à son **point le plus bas**, pas à son point d'arrivée.
 :::
 
 :::estompe ref=K02 kp=REC-201.C2:point-bas montrer=1 parties=b,c,d titre="Minute 4 : descends l'escalier"

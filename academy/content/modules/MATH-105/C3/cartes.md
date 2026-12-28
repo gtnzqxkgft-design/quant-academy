@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=MATH-105.C3:puissances retour=S5 figure=flux-clients titre="Où vont les clients ?"
 Chaque mois, des clients changent d'application, toujours dans les mêmes proportions. Réponds avec ton intuition, puis dis si tu en es sûr.
 --- apres ---
-A s'arrête à trois clients sur quatre. La même règle, appliquée mois après mois, c'est un tableau multiplié par lui-même. À la fin du chapitre, tu sauras le faire, et tu sauras aussi pourquoi le départ à égalité ne compte pas.
+A s'arrête à trois clients sur quatre, et le départ à égalité n'y change rien. La même règle, appliquée mois après mois, c'est un **tableau multiplié par lui-même** : le départ s'efface, les proportions restent.
 :::
 
 :::predire ref=K02 kp=MATH-105.C3:matrice-vecteur titre="Le mois prochain"

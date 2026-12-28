@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=FIN-107.C1:disponible retour=S5 titre="Versons-nous 250"
 Premier jour comme analyste crédit, dans une banque. Sur ton bureau, une petite verrerie que tu suivras pendant tout le module. Ses trois associés veulent se partager $250\,000$ € avant le 31 décembre, et leur soustraction paraît solide. Réponds au jugé, puis indique ta confiance.
 --- apres ---
-Garde ta réponse. Tu vas suivre cet argent, de l'EBITDA jusqu'au compte en banque. La même question reviendra à la fin.
+L'EBITDA n'est pas de l'argent en caisse. Avant de partager, retire l'impôt, la hausse du BFR, les machines et la dette de l'année : ce qui reste est le seul argent libre.
 :::
 
 :::predire ref=K02 kp=FIN-107.C1:disponible confiance=oui titre="Il manque 42 millions"

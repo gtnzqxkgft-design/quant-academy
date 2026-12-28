@@ -3,7 +3,7 @@
 :::mission ref=K01 kp=REC-101.C2:limite retour=S5 titre="« On a sauvé la soirée. » Et toi, qu'as-tu fait ?"
 Tu n'as le temps que pour un récit. Choisis celui après lequel on se souvient de quelqu'un.
 --- apres ---
-Une erreur assumée en dit plus qu'un succès sans auteur. Ce chapitre t'en fait préparer cinq, dont une erreur.
+Une erreur assumée en dit plus qu'un succès sans auteur. Garde toujours un récit d'erreur prêt : ton geste, un résultat qui se compte, et ce que tu as changé depuis.
 :::
 
 :::predire ref=K02 kp=REC-101.C2:cinq-temps titre="Le trou dans le récit"

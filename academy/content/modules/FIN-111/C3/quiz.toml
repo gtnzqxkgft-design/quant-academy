@@ -1,0 +1,486 @@
+# FIN-111 C3 : réservoir du quiz. Banques fictives, totaux de 200 à 500 M€, nombres absents des cartes et des exercices.
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'FIN-111.C3.Q01'
+type = 'ensemble'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemples fictifs, en M€. D'ici demain, aucune de ces banques ne peut vendre ni emprunter.
+
+1. Possède $240$, dont $35$ de réserves. Doit $225$. On réclame $20$.
+2. Possède $330$, dont $48$ de réserves. Doit $342$. On réclame $30$.
+3. Possède $415$, dont $12$ de réserves. Doit $390$. On réclame $33$.
+4. Possède $280$, dont $26$ de réserves. Doit $291$. On réclame $19$.
+
+Lesquelles paieront demain, tout en devant plus qu'elles ne possèdent ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 4}'
+verif = { equation = '(x-2)*(x-4)=0' }
+solution = '''Banque 2 : $48$ couvre $30$, mais $330$ est inférieur à $342$. Banque 4 : $26$ couvre $19$, mais $280$ est inférieur à $291$. La 1 va bien des deux côtés. La 3 vaut $25$ et ne paie pas demain.'''
+
+[[question.piege]]
+reponse = '{3}'
+erreur = 'vocabulaire:liquide_et_solvable_inverses'
+retour = '''Celle-ci possède plus qu'elle ne doit. On cherche l'inverse. Que dit la seconde moitié de la question ?'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 4}'
+erreur = 'notion:solvabilite_non_verifiee'
+retour = '''Toutes celles-ci paient demain. Laquelle doit moins qu'elle ne possède ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q02'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Depuis trois mois, une banque doit plus qu'elle ne possède. Elle a pourtant payé chaque retrait à l'heure. Comment est-ce possible ?'''
+solution = '''Payer aujourd'hui dépend des réserves et de ce qu'on réclame aujourd'hui. Devoir plus qu'on ne possède se voit quand il faut tout rendre. Entre les deux, il peut se passer des mois.'''
+
+[[question.choix]]
+texte = '''Ses réserves couvrent les retraits du jour, qui restent petits'''
+correct = true
+
+[[question.choix]]
+texte = '''Ses fonds propres paient les retraits quand les réserves baissent'''
+erreur = 'notion:fonds_propres_pris_pour_caisse'
+retour = '''Si elle doit plus qu'elle ne possède, que valent ses fonds propres ?'''
+
+[[question.choix]]
+texte = '''Ses déposants lui doivent de l'argent, qu'elle encaisse chaque matin'''
+erreur = 'notion:depot_pris_pour_un_actif'
+retour = '''Un dépôt : qui le doit à qui ?'''
+
+[[question.choix]]
+texte = '''Ce n'est pas possible : une banque insolvable cesse de payer aussitôt'''
+erreur = 'notion:solvable_donc_liquide'
+retour = '''Un virement part d'un compte. Que faut-il sur ce compte pour qu'il parte ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-111:bilan_banque']
+enonce = '''Exemple fictif. Il manque $<<n>>$ M€ à une banque, ce soir. Un fonds lui achète des crédits à $<<v>>$ % de leur valeur au bilan. Quelle valeur de crédits, comptée au bilan, doit-elle lui céder, en M€ ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<n>>*100/<<v>>' }
+solution = '''Il faut une valeur dont $<<v>>$ % font $<<n>>$ : $<<n>> \times 100 / <<v>> = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:rabais_ajoute'
+retour = '''Applique le prix du fonds à ta réponse. Retrouves-tu ce qui manque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:rabais_applique_au_besoin'
+retour = '''En cédant si peu, et au rabais, combien toucherait-elle ?'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'enonce:rabais_oublie'
+retour = '''Le fonds paie-t-il les crédits à leur valeur au bilan ?'''
+
+[[question.jeu]]
+valeurs = { n = '54', v = '90', r = '60', w1 = '59.4', w2 = '48.6' }
+
+[[question.jeu]]
+valeurs = { n = '38', v = '95', r = '40', w1 = '39.9', w2 = '36.1' }
+
+[[question.jeu]]
+valeurs = { n = '51', v = '75', r = '68', w1 = '63.75', w2 = '38.25' }
+
+[[question]]
+id = 'FIN-111.C3.Q04'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-111:bilan_banque']
+enonce = '''Exemple fictif, en M€. Réserves $<<r>>$, titres $<<t>>$ (vendus à $<<v>>$ %), crédits $<<c>>$ (vendus à $<<k>>$ %). Dépôts $<<e>>$, fonds propres $<<f>>$. En deux jours, les clients retirent $<<d>>$. Réserves d'abord, puis titres, puis crédits, juste ce qu'il faut. Que valent les fonds propres ensuite, en M€ ?'''
+reponse = '<<a>>'
+unite = 'M€'
+verif = { calcul = '<<f>>-(<<t>>-<<t>>*<<v>>/100)-((<<d>>-<<r>>-<<t>>*<<v>>/100)*100/<<k>>-(<<d>>-<<r>>-<<t>>*<<v>>/100))' }
+solution = '''Titres : $<<y>>$ reçus, perte $<<p>>$. Il manque $<<d>> - <<r>> - <<y>> = <<m>>$ : $<<x>>$ de crédits cédés, perte $<<z>>$. Fonds propres : $<<f>> - <<p>> - <<z>> = <<a>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:credits_oublies'
+retour = '''Avec les réserves et les titres, a-t-elle payé tout le monde ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:perte_sur_titres_oubliee'
+retour = '''Les titres sont-ils partis au prix du bilan ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:rabais_sur_l_argent_recu'
+retour = '''Pour les crédits, sur quel montant l'acheteur prend-il son rabais ?'''
+
+[[question.jeu]]
+valeurs = { r = '20', t = '80', v = '95', c = '300', k = '75', f = '33', e = '367', d = '132', y = '76', p = '4', m = '36', x = '48', z = '12', a = '17', w1 = '29', w2 = '21', w3 = '20' }
+
+[[question.jeu]]
+valeurs = { r = '35', t = '50', v = '90', c = '215', k = '70', f = '26', e = '274', d = '101', y = '45', p = '5', m = '21', x = '30', z = '9', a = '12', w1 = '21', w2 = '17', w3 = '14.7' }
+
+[[question.jeu]]
+valeurs = { r = '15', t = '60', v = '85', c = '175', k = '80', f = '21', e = '229', d = '98', y = '51', p = '9', m = '32', x = '40', z = '8', a = '4', w1 = '12', w2 = '13', w3 = '5.6' }
+
+[[question]]
+id = 'FIN-111.C3.Q05'
+type = 'ordre'
+niveau = 3
+competences = ['FIN-111:bilan_banque']
+enonce = '''Exemple fictif. Une banque doit trouver un million d'euros ce matin. Range ces moyens, de celui qui coûte le moins de fonds propres à celui qui en coûte le plus.'''
+elements = [
+  '''Le prendre dans les réserves''',
+  '''L'emprunter trente jours à $6$ % par an''',
+  '''Vendre des titres à $97$ % de leur valeur''',
+  '''Vendre des titres à $88$ % de leur valeur''',
+  '''Vendre des crédits à $65$ % de leur valeur''',
+]
+solution = '''Pour un million trouvé : réserves $0$ ; emprunt $1\,000 \times 0{,}06 / 12 = 5$ k€ ; titres à $97$ % environ $31$ k€ ; titres à $88$ % environ $136$ k€ ; crédits à $65$ % environ $538$ k€.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'unite:taux_annuel_pour_un_mois'
+retour = '''$6$ % est un taux par an. Combien coûte un seul mois ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:prix_non_compare'
+retour = '''Pour toucher un million, combien faut-il céder à $88$ % ? Et à $65$ % ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'notion:retrait_pris_pour_une_perte'
+retour = '''Utiliser ses réserves pour rendre un dépôt : quels postes baissent ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Une banque vient de payer un titre d'État $<<p>>$ M€. Il rapporte $<<a>>$ % par an et verse tout en une fois, dans $<<n>>$ ans. Le lendemain, les titres neufs de même durée rapportent $<<b>>$ % par an. Combien un acheteur paierait-il le sien, en M€ ? Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = 'M€'
+tolerance = '0.05'
+verif = { calcul = '<<p>>*(1+<<a>>/100)^<<n>>/(1+<<b>>/100)^<<n>>' }
+solution = '''Somme versée à la fin : $<<p>> \times \left(1 + \dfrac{<<a>>}{100}\right)^{<<n>>}$. Divisée par $\left(1 + \dfrac{<<b>>}{100}\right)^{<<n>>}$ : environ $<<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:une_seule_annee'
+retour = '''Pendant combien d'années l'acheteur attendra-t-il son argent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:baisse_lineaire'
+retour = '''C'est proche. Mais un taux se compose : que fait-on d'une année sur l'autre ?'''
+
+[[question.jeu]]
+valeurs = { p = '120', a = '1', n = '2', b = '4', r = '113.2', w1 = '116.5', w2 = '112.8' }
+
+[[question.jeu]]
+valeurs = { p = '90', a = '1', n = '4', b = '3', r = '83.2', w1 = '88.3', w2 = '82.8' }
+
+[[question.jeu]]
+valeurs = { p = '200', a = '3', n = '2', b = '6', r = '188.8', w1 = '194.3', w2 = '188' }
+
+[[question]]
+id = 'FIN-111.C3.Q07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Un titre sûr rapporte $<<a>>$ % par an et versera tout en une fois, dans $<<n>>$ ans. Le jour même de l'achat, le taux exigé passe à $<<b>>$ % par an. De combien de pour cent son prix de vente baisse-t-il ? Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100-100*(1+<<a>>/100)^<<n>>/(1+<<b>>/100)^<<n>>' }
+solution = '''Pour $100$ € payés, il se revend $100 \times \left(\dfrac{100 + <<a>>}{100 + <<b>>}\right)^{<<n>>} \approx <<w3>>$ €. La baisse est d'environ $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:baisse_lineaire'
+retour = '''Tu as multiplié l'écart de taux par les années. Chaque année, la baisse porte-t-elle sur le même montant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:une_seule_annee'
+retour = '''C'est la baisse pour une seule année d'attente.'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:prix_pris_pour_la_baisse'
+retour = '''C'est ce qu'il vaut encore, pour $100$. On demande ce qu'il a perdu.'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', n = '8', r = '14.5', w1 = '16', w2 = '1.9', w3 = '85.5' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', n = '6', r = '16.1', w1 = '18', w2 = '2.9', w3 = '83.9' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', n = '10', r = '9.3', w1 = '10', w2 = '1', w3 = '90.7' }
+
+[[question]]
+id = 'FIN-111.C3.Q08'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Une banque a payé des titres d'État $85$ M€. Vendus aujourd'hui, ils en rapporteraient $77$. Un journal titre : « Huit millions perdus. » Que faut-il répondre ?'''
+solution = '''Gardés jusqu'au bout, les titres versent ce qui était promis. Vendus demain, ils rapportent $77$. Tout dépend des déposants : laisseront-ils à la banque le temps d'attendre ?'''
+
+[[question.choix]]
+texte = '''Cela dépend : la perte se réalise si la banque doit vendre avant la fin'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est faux : un titre d'État est sûr, donc son prix de vente reste celui de l'achat'''
+erreur = 'notion:sur_pris_pour_stable'
+retour = '''Être remboursé à la fin et pouvoir revendre demain au même prix : est-ce la même promesse ?'''
+
+[[question.choix]]
+texte = '''C'est exact : l'État remboursera $77$ au lieu de $85$'''
+erreur = 'notion:prix_et_remboursement_confondus'
+retour = '''$77$ est le prix d'un acheteur. Qui a promis quoi, le jour de l'achat ?'''
+
+[[question.choix]]
+texte = '''C'est exact : ces huit millions sont déjà sortis des réserves'''
+erreur = 'notion:fonds_propres_pris_pour_caisse'
+retour = '''Quand un prix baisse, un virement part-il de la banque ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Une banque a $<<p>>$ milliers de particuliers, avec $<<a>>$ k€ chacun, et $<<s>>$ sociétés, avec $<<m>>$ M€ chacune. Une garantie couvre chaque client jusqu'à $<<g>>$ k€. Quelle part du total des dépôts est couverte, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<p>>*<<a>>+<<s>>*<<g>>/1000)/(<<p>>*<<a>>+<<s>>*<<m>>)*100' }
+solution = '''Dépôts : $<<p>> \times <<a>> + <<s>> \times <<m>> = <<t>>$ M€. Couverts : les particuliers, $<<q>>$, et $<<g>>$ k€ par société, soit $<<c>>$ M€ en tout. $<<c>> / <<t>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:societes_oubliees'
+retour = '''Une société touche-t-elle quelque chose de la garantie, elle aussi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:part_non_couverte'
+retour = '''C'est la part qui **n'est pas** couverte.'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'notion:plafond_oublie'
+retour = '''Une société dépasse le plafond. Que devient le reste de son dépôt ?'''
+
+[[question.jeu]]
+valeurs = { p = '10', a = '15', s = '25', m = '2', g = '40', q = '150', t = '200', c = '151', r = '75.5', w1 = '75', w2 = '24.5' }
+
+[[question.jeu]]
+valeurs = { p = '8', a = '20', s = '40', m = '6', g = '100', q = '160', t = '400', c = '164', r = '41', w1 = '40', w2 = '59' }
+
+[[question.jeu]]
+valeurs = { p = '15', a = '16', s = '20', m = '3', g = '60', q = '240', t = '300', c = '241.2', r = '80.4', w1 = '80', w2 = '19.6' }
+
+[[question]]
+id = 'FIN-111.C3.Q10'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemples fictifs. Deux banques ont le même bilan et $300$ M€ de dépôts. La première a $15\,000$ clients modestes, tous sous le plafond de garantie. La seconde a $60$ entreprises du même métier, qui se parlent chaque jour. Laquelle risque le plus une ruée ?'''
+solution = '''$300 / 60 = 5$ M€ par entreprise, presque tout au-dessus du plafond. Dix appels font partir $50$ M€. Dans la première, un client a $20$ k€ en moyenne : dix départs font $0{,}2$ M€.'''
+
+[[question.choix]]
+texte = '''La seconde : peu de clients, peu couverts, et vite prévenus'''
+correct = true
+
+[[question.choix]]
+texte = '''La première : il suffit d'un message pour affoler $15\,000$ personnes'''
+erreur = 'notion:plafond_oublie'
+retour = '''Que perd un client entièrement couvert s'il reste ? A-t-il une raison de se presser ?'''
+
+[[question.choix]]
+texte = '''Aucune des deux : à bilan égal, le risque est le même'''
+erreur = 'notion:clientele_ignoree'
+retour = '''Le bilan dit ce que la banque peut payer. Qui décide de ce qu'on lui réclame ?'''
+
+[[question.choix]]
+texte = '''La première : plus il y a de clients, plus il y a de retraits'''
+erreur = 'methode:nombre_au_lieu_du_montant'
+retour = '''Combien pèse un client dans chaque banque ? Compare le départ d'un seul.'''
+
+[[question]]
+id = 'FIN-111.C3.Q11'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Une loi que tout le monde croit rembourse chaque dépôt **en entier**, sans plafond, dès le lendemain. Un message annonce des retraits massifs dans une banque. Que change cette loi pour un déposant qui réfléchit ?'''
+solution = '''Le premier et le dernier de la file touchent la même somme. Courir ne sert plus à rien, donc presque personne ne court. La garantie agit surtout tant qu'elle ne sert pas.'''
+
+[[question.choix]]
+texte = '''Il touche autant en restant, quoi que fassent les autres'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : s'il voit une file, il a encore intérêt à passer devant'''
+erreur = 'notion:garantie_sans_effet'
+retour = '''Que touche le dernier de la file, avec cette loi ? Et le premier ?'''
+
+[[question.choix]]
+texte = '''Sa banque ne peut plus faire de pertes, même en vendant vite'''
+erreur = 'notion:garantie_prise_pour_une_vente'
+retour = '''La loi parle des déposants. Change-t-elle le prix que paie un acheteur de crédits ?'''
+
+[[question.choix]]
+texte = '''Sa banque reçoit l'argent d'avance, donc ses réserves montent'''
+erreur = 'notion:garantie_prise_pour_un_pret'
+retour = '''Quand la garantie verse-t-elle, et à qui ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q12'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Après deux jours de ruée, il reste à une banque $<<c>>$ M€ de crédits, et $<<d>>$ M€ de dépôts à rendre. Si elle vend tout ce soir, à $<<v>>$ % de la valeur au bilan, que touchent les déposants restants pour $100$ € de dépôt, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<c>>*<<v>>/<<d>>' }
+solution = '''Les crédits rapportent $<<y>>$ M€, à partager entre $<<d>>$ de dépôts : $<<y>> / <<d>> \times 100 = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:prix_pris_pour_la_reponse'
+retour = '''C'est le prix des crédits. Y a-t-il autant de crédits que de dépôts ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:braderie_oubliee'
+retour = '''C'est ce qu'ils auraient en attendant la fin des crédits. À quel prix partent les crédits ce soir ?'''
+
+[[question.jeu]]
+valeurs = { d = '180', c = '171', v = '80', y = '136.8', r = '76', w2 = '95' }
+
+[[question.jeu]]
+valeurs = { d = '250', c = '230', v = '75', y = '172.5', r = '69', w2 = '92' }
+
+[[question.jeu]]
+valeurs = { d = '200', c = '190', v = '70', y = '133', r = '66.5', w2 = '95' }
+
+[[question]]
+id = 'FIN-111.C3.Q13'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif, en M€. Une banque a $<<f>>$ de fonds propres. Pour payer des clients, elle vend $<<y>>$ des titres inscrits pour $<<t>>$, puis emprunte $<<n>>$ à la banque centrale. Que valent ses fonds propres ensuite, en M€, sans compter les intérêts ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<f>>-(<<t>>-<<y>>)' }
+solution = '''Perte sur les titres : $<<t>> - <<y>> = <<p>>$. Le prêt est de l'argent et une dette, à parts égales. $<<f>> - <<p>> = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:pret_pris_pour_un_gain'
+retour = '''Tu comptes le prêt comme un gain. Faudra-t-il le rendre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:pret_pris_pour_une_perte'
+retour = '''Tu retires le prêt. L'argent emprunté a-t-il disparu, ou remplacé une dette ?'''
+
+[[question.piege]]
+reponse = '<<f>>'
+erreur = 'enonce:perte_sur_titres_oubliee'
+retour = '''Compare le prix de vente des titres et leur valeur inscrite.'''
+
+[[question.jeu]]
+valeurs = { f = '27', t = '70', y = '63', n = '24', p = '7', r = '20', w1 = '44', w2 = '-4' }
+
+[[question.jeu]]
+valeurs = { f = '19', t = '40', y = '38', n = '31', p = '2', r = '17', w1 = '48', w2 = '-14' }
+
+[[question.jeu]]
+valeurs = { f = '34', t = '90', y = '81', n = '45', p = '9', r = '25', w1 = '70', w2 = '-20' }
+
+[[question]]
+id = 'FIN-111.C3.Q14'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. La banque centrale prête $<<n>>$ M€ pendant $<<j>>$ jours, à $<<t>>$ % par an. Intérêts simples, année de $360$ jours. Combien d'intérêts la banque paiera-t-elle, en M€ ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<n>>*<<t>>/100*<<j>>/360' }
+solution = '''Une année coûterait $<<w1>>$ M€. Pour $<<j>>$ jours : $<<w1>> \times <<j>> / 360 = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:taux_annuel_pour_un_mois'
+retour = '''C'est le prix d'une année entière. Combien de jours dure le prêt ?'''
+
+[[question.jeu]]
+valeurs = { n = '48', t = '6', j = '60', r = '0.48', w1 = '2.88' }
+
+[[question.jeu]]
+valeurs = { n = '36', t = '5', j = '90', r = '0.45', w1 = '1.8' }
+
+[[question.jeu]]
+valeurs = { n = '90', t = '4', j = '20', r = '0.2', w1 = '3.6' }
+
+[[question]]
+id = 'FIN-111.C3.Q15'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-111:liquidite_solvabilite']
+enonce = '''Exemple fictif. Une banque possède $270$ M€ et en doit $288$. Ses clients partent. Elle demande un prêt à la banque centrale, qui refuse. Quelle est la meilleure raison de ce refus ?'''
+solution = '''$270 - 288 = -18$. Après un prêt de $20$ : $290 - 308 = -18$. Le trou n'a pas bougé. Il faut des fonds propres neufs, ou une autre solution que le prêt.'''
+
+[[question.choix]]
+texte = '''Un prêt donne du temps, et le temps ne comble pas ce trou'''
+correct = true
+
+[[question.choix]]
+texte = '''La banque a encore des réserves, elle n'a donc besoin de rien'''
+erreur = 'enonce:reserves_supposees'
+retour = '''L'énoncé parle-t-il de ses réserves ? Compare plutôt les deux montants donnés.'''
+
+[[question.choix]]
+texte = '''Un prêt ferait monter ce qu'elle doit, donc baisser ses fonds propres'''
+erreur = 'notion:pret_pris_pour_une_perte'
+retour = '''Avec le prêt, ce qu'elle possède monte aussi. Que devient la différence ?'''
+
+[[question.choix]]
+texte = '''Une banque centrale prête aux États, pas aux banques'''
+erreur = 'notion:role_de_la_banque_centrale'
+retour = '''Chez qui sont les réserves des banques ? Et à qui Nuvelle téléphonait-elle ?'''
+
+[[question]]
+id = 'FIN-111.C3.Q16'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-111:bilan_banque']
+enonce = '''Exemple fictif. Une banque rend $30$ M€ à des clients avec ses réserves. Le même jour, elle vend des titres inscrits pour $22$ M€, et reçoit $22$. Que deviennent ses fonds propres, partis de $25$ ?'''
+solution = '''Le retrait enlève $30$ des deux côtés du bilan. La vente échange $22$ de titres contre $22$ d'argent. Aucune perte : $25$ M€.'''
+
+[[question.choix]]
+texte = '''$25$ M€ : rien n'a été cédé sous sa valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''$-5$ M€ : elle a rendu $30$ à ses clients'''
+erreur = 'notion:retrait_pris_pour_une_perte'
+retour = '''Elle a $30$ de moins. Que lui réclamait-on, avant ?'''
+
+[[question.choix]]
+texte = '''$47$ M€ : la vente a rapporté $22$'''
+erreur = 'notion:vente_prise_pour_un_gain'
+retour = '''Elle a reçu $22$. Et qu'a-t-elle donné ?'''
+
+[[question.choix]]
+texte = '''$17$ M€ : $22$ entrent et $30$ sortent'''
+erreur = 'notion:fonds_propres_pris_pour_caisse'
+retour = '''Tu suis l'argent sur le compte. Que deviennent les titres et la dette envers les clients ?'''
