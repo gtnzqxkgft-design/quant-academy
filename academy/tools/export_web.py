@@ -567,6 +567,7 @@ def _module_info(curriculum: Curriculum, module: Module, built: Mapping[str, car
         'heures': module.heures,
         'statut': module.statut,
         'optionnel': bool(module.optionnel),
+        'relu': bool(module.relu),
         'mois_debut': module.mois_debut,
         'prerequis': list(module.prerequis),
         'objectifs': list(module.objectifs),

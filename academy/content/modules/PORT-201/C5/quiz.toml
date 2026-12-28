@@ -1,0 +1,494 @@
+# PORT-201 C5 : quiz, huit questions tirées dans la réserve. Sociétés et fonds fictifs ; nombres propres au quiz.
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'PORT-201.C5.Q01'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Volatilité d'une action : $<<s>>$ %. Corrélation avec le marché : $<<rho>>$. Volatilité du marché : $<<m>>$ %. Quel est son bêta ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<rho>>*<<s>>/<<m>>' }
+solution = '''$<<rho>> \times <<s>> = <<o>>$ points suivent le marché. Bêta : $<<o>> / <<m>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:correlation_oubliee'
+tolerance = '0.01'
+retour = '''As-tu gardé la part de l'agitation qui ne suit pas le marché ?'''
+
+[[question.piege]]
+reponse = '<<o>>'
+erreur = 'methode:division_oubliee'
+retour = '''Ce sont des points de volatilité. À quoi les compare-t-on ?'''
+
+[[question.jeu]]
+valeurs = { s = '28', rho = '0.4', m = '16', o = '11.2', r = '0.7', w1 = '1.75' }
+
+[[question.jeu]]
+valeurs = { s = '45', rho = '0.6', m = '18', o = '27', r = '1.5', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { s = '35', rho = '0.2', m = '14', o = '7', r = '0.5', w1 = '2.5' }
+
+[[question]]
+id = 'PORT-201.C5.Q02'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. La covariance d'une action avec le marché vaut $<<c>>$, et la volatilité du marché est de $<<m>>$ %. Quel est le bêta de l'action ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>/(<<m>>/100)^2' }
+solution = '''Variance du marché : $<<v>>$. Bêta : $<<c>> / <<v>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:carre_oublie'
+tolerance = '0.002'
+retour = '''Une covariance se compare à une variance. As-tu mis la volatilité au carré ?'''
+
+[[question.jeu]]
+valeurs = { c = '0.0343', m = '14', v = '0.0196', r = '1.75', w1 = '0.245' }
+
+[[question.jeu]]
+valeurs = { c = '0.0135', m = '15', v = '0.0225', r = '0.6', w1 = '0.09' }
+
+[[question]]
+id = 'PORT-201.C5.Q03'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. La volatilité du marché est de $12$ %. Laquelle de ces actions charge le plus un très gros portefeuille ?'''
+solution = '''Ombres : $18$ ; $9$ ; $15$ ; $-6$ points. La moins agitée des quatre est celle qui charge le plus.'''
+
+[[question.choix]]
+texte = '''Volatilité $20$ %, corrélation $0{,}9$'''
+correct = true
+
+[[question.choix]]
+texte = '''Volatilité $45$ %, corrélation $0{,}2$'''
+erreur = 'notion:volatilite_prise_pour_beta'
+retour = '''Combien de ses $45$ points suivent le marché ?'''
+
+[[question.choix]]
+texte = '''Volatilité $30$ %, corrélation $0{,}5$'''
+erreur = 'calcul:ombre_non_comparee'
+retour = '''Calcule son ombre, puis celle des autres.'''
+
+[[question.choix]]
+texte = '''Volatilité $60$ %, corrélation $-0{,}1$'''
+erreur = 'signe:correlation_negative'
+retour = '''De quel côté agit une corrélation négative ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q04'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Taux sans risque : $<<rf>>$ %. Rendement attendu du marché : $<<rm>>$ %. Bêta d'une action : $<<b>>$. Quel est son rendement requis, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<rf>> + <<b>>*(<<rm>> - <<rf>>)' }
+solution = '''$<<rf>> + <<b>> \times (<<rm>> - <<rf>>) = <<rf>> + <<w2>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:beta_fois_marche'
+retour = '''Avec un bêta nul, que donnerait ton calcul ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:sans_risque_oublie'
+retour = '''Voilà le supplément. Au-dessus de quoi ?'''
+
+[[question.jeu]]
+valeurs = { rf = '1.5', rm = '6.5', b = '0.9', r = '6', w1 = '5.85', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { rf = '2', rm = '8', b = '1.25', r = '9.5', w1 = '10', w2 = '7.5' }
+
+[[question.jeu]]
+valeurs = { rf = '3', rm = '7.5', b = '0.4', r = '4.8', w1 = '3', w2 = '1.8' }
+
+[[question]]
+id = 'PORT-201.C5.Q05'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Un analyste te dit : « avec un taux sans risque de $<<rf>>$ % et un marché attendu à $<<rm>>$ %, le MEDAF exige $<<q>>$ % de cette action ». Quel bêta a-t-il utilisé ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<q>> - <<rf>>)/(<<rm>> - <<rf>>)' }
+solution = '''Supplément exigé : $<<q>> - <<rf>> = <<w3>>$ points. Prime de marché : $<<p>>$ points. Bêta : $<<w3>> / <<p>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:sans_risque_oublie'
+tolerance = '0.005'
+retour = '''As-tu retiré le taux sans risque en haut et en bas ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:division_oubliee'
+retour = '''C'est le supplément, en points. Combien de fois la prime contient-il ?'''
+
+[[question.jeu]]
+valeurs = { rf = '2', rm = '8', q = '7.4', p = '6', r = '0.9', w1 = '0.925', w3 = '5.4' }
+
+[[question.jeu]]
+valeurs = { rf = '3', rm = '9', q = '10.2', p = '6', r = '1.2', w1 = '1.13', w3 = '7.2' }
+
+[[question]]
+id = 'PORT-201.C5.Q06'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Une société a un bêta de $-0{,}3$. Pourquoi un gros investisseur accepte-t-il qu'elle rapporte moins que le placement sans risque ?'''
+solution = '''En moyenne, elle va à l'inverse du marché : elle aide quand tout le reste va mal. On paie ce service en acceptant un rendement plus faible.'''
+
+[[question.choix]]
+texte = '''Elle amortit les chutes de son portefeuille'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est moins agitée que le marché'''
+erreur = 'notion:volatilite_et_beta'
+retour = '''Un bêta négatif dit-il que la société bouge peu ?'''
+
+[[question.choix]]
+texte = '''Il se trompe : aucune action ne peut rapporter si peu'''
+erreur = 'notion:plancher_invente'
+retour = '''Combien paies-tu pour une assurance, en moyenne ?'''
+
+[[question.choix]]
+texte = '''Son cours monte quand elle fait de bons bénéfices'''
+erreur = 'notion:part_propre_et_beta'
+retour = '''C'est vrai de toutes les sociétés. Que dit le signe du bêta ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q07'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Une société double sa volatilité, et sa corrélation avec le marché est divisée par deux. Le marché et le taux sans risque ne changent pas. Que devient son rendement requis ?'''
+solution = '''$\beta = \rho\,\sigma / \sigma_m$ : l'un double, l'autre est divisé par deux, le produit reste le même. L'agitation ajoutée est entièrement propre à la société.'''
+
+[[question.choix]]
+texte = '''Il ne change pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Il augmente, car le risque total double'''
+erreur = 'notion:volatilite_payee'
+retour = '''Combien de points suivent le marché, avant et après ?'''
+
+[[question.choix]]
+texte = '''Il baisse, car le lien avec le marché faiblit'''
+erreur = 'notion:correlation_seule'
+retour = '''La corrélation suffit-elle à calculer un bêta ?'''
+
+[[question.choix]]
+texte = '''On ne peut pas le dire sans connaître le bêta'''
+erreur = 'methode:invariance_non_vue'
+retour = '''Écris le bêta avant, puis après. Que se passe-t-il ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q08'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Tu détiens le marché : $<<p>>$ points d'excédent attendu pour $<<m>>$ points de volatilité. L'ombre d'une action sur le marché vaut $<<o>>$ points, le taux sans risque est de $<<rf>>$ %. À partir de quel rendement attendu, en %, une petite dose de cette action, achetée à crédit au taux sans risque, commence-t-elle à améliorer ton portefeuille ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<rf>> + <<o>>*<<p>>/<<m>>' }
+solution = '''La dose doit payer au moins comme le marché : $<<o>> \times <<p>> / <<m>> = <<h>>$ points d'excédent. Rendement : $<<rf>> + <<h>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<h>>'
+erreur = 'methode:sans_risque_oublie'
+retour = '''C'est un excédent. Quel rendement attendu lui correspond ?'''
+
+[[question.jeu]]
+valeurs = { p = '6', m = '20', o = '15', rf = '2', h = '4.5', r = '6.5' }
+
+[[question.jeu]]
+valeurs = { p = '4.5', m = '15', o = '20', rf = '3', h = '6', r = '9' }
+
+[[question]]
+id = 'PORT-201.C5.Q09'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Taux sans risque $<<rf>>$ %, marché $<<rm>>$ %. Un fonds de bêta $<<b>>$ a rapporté $<<x>>$ % cette année-là. Quel est son alpha, en points ?'''
+reponse = '<<r>>'
+unite = 'points'
+verif = { calcul = '<<x>> - (<<rf>> + <<b>>*(<<rm>> - <<rf>>))' }
+solution = '''Requis : $<<rf>> + <<b>> \times (<<rm>> - <<rf>>) = <<q>>$ %. Alpha : $<<x>> - <<q>> = <<r>>$ point.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:alpha_ecart_au_marche'
+retour = '''As-tu tenu compte du risque pris par le fonds ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:beta_fois_marche'
+retour = '''Que multiplie le bêta : le marché, ou sa prime ?'''
+
+[[question.jeu]]
+valeurs = { rf = '2', rm = '10', b = '1.1', x = '12', q = '10.8', r = '1.2', w1 = '2', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { rf = '3', rm = '8', b = '0.6', x = '5.2', q = '6', r = '-0.8', w1 = '-2.8', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { rf = '1', rm = '6', b = '1.4', x = '9.3', q = '8', r = '1.3', w1 = '3.3', w2 = '0.9' }
+
+[[question]]
+id = 'PORT-201.C5.Q10'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Taux sans risque $4$ %, marché $10$ %. Le fonds A a fait $12$ % avec un bêta de $1{,}5$. Le fonds B a fait $9$ % avec un bêta de $0{,}7$. Lequel a le meilleur alpha ?'''
+solution = '''A : requis $4 + 1{,}5 \times 6 = 13$ %, alpha $-1$. B : requis $4 + 0{,}7 \times 6 = 8{,}2$ %, alpha $0{,}8$.'''
+
+[[question.choix]]
+texte = '''B'''
+correct = true
+
+[[question.choix]]
+texte = '''A : il a rapporté le plus'''
+erreur = 'notion:rendement_sans_risque'
+retour = '''Que donnait un bêta de $1{,}5$ cette année-là, sans gérant ?'''
+
+[[question.choix]]
+texte = '''A : il bat le marché, pas B'''
+erreur = 'notion:alpha_ecart_au_marche'
+retour = '''Les deux fonds prenaient-ils le risque du marché ?'''
+
+[[question.choix]]
+texte = '''Égalité : trois points les séparent de trop peu'''
+erreur = 'calcul:alpha_non_calcule'
+retour = '''Calcule les deux rendements requis avant de conclure.'''
+
+[[question]]
+id = 'PORT-201.C5.Q11'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Mauvaise année : le marché fait $<<rm>>$ %, le taux sans risque est de $<<rf>>$ %. Un fonds de bêta $<<b>>$ fait $<<x>>$ %. Quel est son alpha, en points ?'''
+reponse = '<<r>>'
+unite = 'points'
+verif = { calcul = '<<x>> - (<<rf>> + <<b>>*(<<rm>> - <<rf>>))' }
+solution = '''Excédent du marché : $<<rm>> - <<rf>> = <<g>>$ points. Requis : $<<rf>> + <<b>> \times (<<g>>) = <<q>>$ %. Alpha : $<<x>> - (<<q>>) = <<r>>$ point.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:alpha_ecart_au_marche'
+retour = '''Le fonds devait-il tomber autant que le marché ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:soustraction_inversee'
+retour = '''Compare la perte du fonds à celle que son bêta annonçait. Laquelle est la plus forte ?'''
+
+[[question.jeu]]
+valeurs = { rf = '2', rm = '-8', b = '1.3', x = '-12', g = '-10', q = '-11', r = '-1', w1 = '-4', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { rf = '1', rm = '-15', b = '0.4', x = '-4.5', g = '-16', q = '-5.4', r = '0.9', w1 = '10.5', w2 = '-0.9' }
+
+[[question]]
+id = 'PORT-201.C5.Q12'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif, cinq mois, en points, moyennes nulles. Excédents du marché : $-6$ ; $-2$ ; $0$ ; $2$ ; $6$. Excédents d'une action : $<<y1>>$ ; $<<y2>>$ ; $0$ ; $<<y4>>$ ; $<<y5>>$. Quel est le bêta estimé ?'''
+reponse = '<<r>>'
+verif = { calcul = '(-6*(<<y1>>) + (-2)*(<<y2>>) + 2*(<<y4>>) + 6*(<<y5>>))/80' }
+solution = '''Somme des produits : $<<n>>$. Carrés du marché : $36 + 4 + 4 + 36 = 80$. Pente : $<<n>> / 80 = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:deux_points_seulement'
+tolerance = '0.01'
+retour = '''As-tu utilisé les cinq mois, ou seulement les deux extrêmes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:rapport_inverse'
+tolerance = '0.01'
+retour = '''Quelle somme divise l'autre ?'''
+
+[[question.jeu]]
+valeurs = { y1 = '-5', y2 = '-3', y4 = '3', y5 = '5', n = '72', r = '0.9', w1 = '0.83', w2 = '1.11' }
+
+[[question.jeu]]
+valeurs = { y1 = '-9', y2 = '-1', y4 = '1', y5 = '9', n = '112', r = '1.4', w1 = '1.5', w2 = '0.71' }
+
+[[question]]
+id = 'PORT-201.C5.Q13'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Dans ton tableur, quelle formule donne le bêta d'un titre ?'''
+solution = '''La pente explique le titre par le marché : colonne du titre d'abord. Le rapport des écarts-types oublie la corrélation, celui des moyennes oublie tout le reste.'''
+
+[[question.choix]]
+texte = '''`=PENTE(excédents du titre ; excédents du marché)`'''
+correct = true
+
+[[question.choix]]
+texte = '''`=PENTE(excédents du marché ; excédents du titre)`'''
+erreur = 'methode:axes_inverses'
+retour = '''`PENTE` attend d'abord ce que l'on explique. Est-ce le marché ?'''
+
+[[question.choix]]
+texte = '''`=MOYENNE(excédents du titre) / MOYENNE(excédents du marché)`'''
+erreur = 'methode:rapport_des_moyennes'
+retour = '''Deux moyennes disent-elles si les deux bougent ensemble ?'''
+
+[[question.choix]]
+texte = '''`=ECARTYPE(excédents du titre) / ECARTYPE(excédents du marché)`'''
+erreur = 'notion:correlation_oubliee'
+retour = '''Ce rapport change-t-il si l'on mélange l'ordre des mois ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q14'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Bêta estimé $<<b>>$, erreur type $<<e>>$. Selon la règle des deux erreurs types, quelle est la plus **grande** valeur plausible du vrai bêta ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>> + 2*<<e>>' }
+solution = '''$<<b>> + 2 \times <<e>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:une_seule_erreur_type'
+retour = '''La règle s'éloigne-t-elle d'une erreur type, ou de deux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mauvaise_borne'
+retour = '''C'est l'autre bout de la fourchette. Lequel est demandé ?'''
+
+[[question.jeu]]
+valeurs = { b = '0.7', e = '0.11', r = '0.92', w1 = '0.81', w2 = '0.48' }
+
+[[question.jeu]]
+valeurs = { b = '1.35', e = '0.2', r = '1.75', w1 = '1.55', w2 = '0.95' }
+
+[[question]]
+id = 'PORT-201.C5.Q15'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Pour laquelle de ces actions la règle des deux erreurs types écarte-t-elle un bêta de $1$ ?'''
+solution = '''Fourchettes : $0{,}5$ à $0{,}9$ ; $0{,}9$ à $2{,}1$ ; $0{,}1$ à $1{,}1$ ; $0{,}94$ à $1{,}26$. Seule la première laisse $1$ dehors.'''
+
+[[question.choix]]
+texte = '''Bêta estimé $0{,}7$, erreur type $0{,}1$'''
+correct = true
+
+[[question.choix]]
+texte = '''Bêta estimé $1{,}5$, erreur type $0{,}3$'''
+erreur = 'notion:estimation_prise_pour_verite'
+retour = '''Jusqu'où descend sa fourchette ?'''
+
+[[question.choix]]
+texte = '''Bêta estimé $0{,}6$, erreur type $0{,}25$'''
+erreur = 'notion:estimation_prise_pour_verite'
+retour = '''Jusqu'où monte sa fourchette ?'''
+
+[[question.choix]]
+texte = '''Bêta estimé $1{,}1$, erreur type $0{,}08$'''
+erreur = 'calcul:fourchette_non_calculee'
+retour = '''Retire deux fois $0{,}08$. Passes-tu sous $1$ ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q16'
+type = 'ordre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Tu dois juger un gérant avec son historique mensuel. Remets les étapes dans l'ordre.'''
+elements = [
+  '''Retirer le taux sans risque de chaque rendement, mois par mois''',
+  '''Tracer la droite des excédents du fonds selon ceux du marché''',
+  '''Lire l'ordonnée à l'origine : c'est l'alpha estimé, par mois''',
+  '''Comparer cet alpha à deux fois son erreur type''',
+  '''Conclure, en disant ce que le chiffre ne prouve pas''',
+]
+solution = '''Les excédents d'abord, sinon l'ordonnée est fausse. Puis la droite, l'alpha, son incertitude, et seulement après la conclusion.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:rendements_bruts'
+retour = '''Avec quoi trace-t-on la droite : des rendements, ou des excédents ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:conclusion_avant_incertitude'
+retour = '''Peut-on conclure sans savoir à combien près l'alpha est connu ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:ordre_des_etapes'
+retour = '''L'ordonnée à l'origine de quoi ?'''
+
+[[question]]
+id = 'PORT-201.C5.Q17'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Un portefeuille contient $<<a>>$ % d'une action de bêta $<<b1>>$, $<<c>>$ % d'une action de bêta $<<b2>>$, et le reste sans risque. Quel est son bêta ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>*<<b1>> + <<c>>*<<b2>>)/100' }
+solution = '''$<<ad>> \times <<b1>> + <<cd>> \times <<b2>> + <<d>> \times 0 = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids_sans_risque_oublie'
+tolerance = '0.01'
+retour = '''Tu as réparti sur les seules actions. Quel bêta a le reste de l'argent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:moyenne_simple'
+tolerance = '0.005'
+retour = '''As-tu tenu compte des poids ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b1 = '1.5', c = '35', b2 = '0.8', ad = '0.4', cd = '0.35', d = '0.25', r = '0.88', w1 = '1.17', w2 = '1.15' }
+
+[[question.jeu]]
+valeurs = { a = '30', b1 = '1.4', c = '50', b2 = '0.6', ad = '0.3', cd = '0.5', d = '0.2', r = '0.72', w1 = '0.9', w2 = '1' }
+
+[[question]]
+id = 'PORT-201.C5.Q18'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:medaf']
+enonce = '''Exemple fictif. Le MEDAF exigeait $7$ % par an d'une société. Sur dix ans, elle a rapporté $4$ % par an. Que peut-on en conclure ?'''
+solution = '''Le rendement requis est une moyenne attendue, pas une promesse. La part propre d'une seule société peut écarter dix années de cette moyenne. L'écart invite à vérifier le bêta, la prime supposée et le modèle, sans rien prouver.'''
+
+[[question.choix]]
+texte = '''Peu de chose : dix ans, c'est court et bruyant'''
+correct = true
+
+[[question.choix]]
+texte = '''Le MEDAF est faux'''
+erreur = 'logique:un_cas_pour_une_loi'
+retour = '''Une seule société, une seule période : cela suffit-il à juger une règle de moyenne ?'''
+
+[[question.choix]]
+texte = '''Son bêta était en réalité plus faible'''
+erreur = 'logique:cause_inventee'
+retour = '''Un bêta plus faible est possible. Est-ce la seule explication ?'''
+
+[[question.choix]]
+texte = '''Elle doit rapporter $10$ % les dix ans suivants'''
+erreur = 'notion:rattrapage'
+retour = '''Le modèle promet-il une compensation ?'''

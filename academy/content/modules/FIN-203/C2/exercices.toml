@@ -1,0 +1,607 @@
+# FIN-203 C2 : exercices, du plus simple au plus dur. Sociétés, courbes et prix fictifs ; taux annuels composés, flux en fin d'année.
+
+[[question]]
+id = 'FIN-203.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-203:courbe_taux']
+enonce = '''Après $<<n>>$ contrôles de même coefficient, ta moyenne est de $<<m>>$. Après un contrôle de plus, elle est de $<<q>>$. Quelle note as-tu eue à ce dernier contrôle, sur $20$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>+1)*<<q>>-<<n>>*<<m>>' }
+indices = [
+  '''Une moyenne cache un total de points.''',
+  '''Que manque-t-il au premier total pour arriver au second ?''',
+]
+solution = '''Total des points avant : $<<n>> \times <<m>> = <<t1>>$. Total après : $<<n1>> \times <<q>> = <<t2>>$. La dernière note est la différence : $<<r>>$. Un taux forward se calcule comme cette note.'''
+
+[[question.piege]]
+reponse = '<<q>>'
+erreur = 'notion:moyenne_prise_pour_la_derniere_note'
+retour = '''C'est la moyenne de tous les contrôles. Le dernier lui ressemble-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_des_moyennes'
+retour = '''Avec cette note, la moyenne bougerait-elle autant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:poids_des_notes'
+retour = '''Tu as compté un seul contrôle avant le dernier. Combien y en a-t-il eu ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', n1 = '5', m = '12.5', q = '13', t1 = '50', t2 = '65', r = '15', w1 = '12.75', w2 = '13.5' }
+
+[[question.jeu]]
+valeurs = { n = '5', n1 = '6', m = '12', q = '11.5', t1 = '60', t2 = '69', r = '9', w1 = '11.75', w2 = '11' }
+
+[[question.jeu]]
+valeurs = { n = '3', n1 = '4', m = '11', q = '12.5', t1 = '33', t2 = '50', r = '17', w1 = '11.75', w2 = '14' }
+
+[[question]]
+id = 'FIN-203.C2.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Une commune de montagne doit verser $<<n>>$ € à un constructeur de pylônes dans $<<t>>$ ans. À cette date, le taux zéro-coupon est de $<<r>>$ %. Quelle somme doit-elle placer aujourd'hui pour payer à temps, en € ? Arrondis à l'euro.'''
+reponse = '<<v>>'
+unite = '€'
+tolerance = '45'
+verif = { calcul = '<<n>>/(1+<<r>>/100)^<<t>>' }
+indices = [
+  '''Quel est le prix, aujourd'hui, d'un seul euro livré à cette date ?''',
+  '''Multiplie ensuite par le nombre d'euros à livrer.''',
+]
+solution = '''$d_{<<t>>} = \dfrac{1}{<<u>>^{<<t>>}} \approx <<d>>$, et $<<n>> \times d_{<<t>>} \approx <<v>>$ €. Un résultat à quelques dizaines d'euros près est accepté si tu as arrondi $d_{<<t>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''Tu as enlevé une seule année de taux. Combien d'années l'argent travaille-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:interets_simples'
+retour = '''Tu as retiré le même pourcentage du même montant chaque année. Que deviennent les intérêts gagnés en route ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:sens_du_calcul'
+retour = '''Faut-il placer plus que ce que l'on devra, avec un taux positif ?'''
+
+[[question.jeu]]
+valeurs = { n = '500000', t = '4', r = '2.7', u = '1.027', d = '0.8989', v = '449457', w1 = '486855', w2 = '446000', w3 = '556227' }
+
+[[question.jeu]]
+valeurs = { n = '800000', t = '3', r = '3.1', u = '1.031', d = '0.9125', v = '729985', w1 = '775946', w2 = '725600', w3 = '876730' }
+
+[[question.jeu]]
+valeurs = { n = '250000', t = '6', r = '2.2', u = '1.022', d = '0.8776', v = '219399', w1 = '244618', w2 = '217000', w3 = '284869' }
+
+[[question]]
+id = 'FIN-203.C2.E03'
+type = 'qcm'
+niveau = 1
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. La courbe des taux zéro-coupon est plate : $3$ % à toutes les dates. Trois obligations du même État finissent dans trois ans, avec des coupons de $0$ %, $3$ % et $8$ %. Que peut-on dire de leurs rendements actuariels ?'''
+indices = [
+  '''Un rendement actuariel mélange les taux des dates de versement.''',
+]
+solution = '''Un mélange de $3$ %, de $3$ % et de $3$ % fait $3$ %, quel que soit le poids de chaque date. C'est le seul cas où le coupon ne joue aucun rôle dans le rendement.'''
+
+[[question.choix]]
+texte = '''Ils valent tous les trois $3$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Le plus gros coupon a le rendement le plus bas'''
+erreur = 'notion:regle_apprise_par_coeur'
+retour = '''Cette règle vient d'une courbe qui monte. Les premières dates paient-elles moins, ici ?'''
+
+[[question.choix]]
+texte = '''Le plus gros coupon a le rendement le plus haut'''
+erreur = 'notion:coupon_confondu_avec_rendement'
+retour = '''Un gros coupon se paie dans le prix. Que rapporte chaque date, ici ?'''
+
+[[question.choix]]
+texte = '''Il faut leurs prix pour le savoir'''
+erreur = 'methode:prix_deja_fixes_par_la_courbe'
+retour = '''Avec un taux par date et l'échéancier, peux-tu calculer ces prix ?'''
+
+[[question]]
+id = 'FIN-203.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Le titre A coûte $<<p>>$ € et rend $100$ € dans $<<t>>$ ans. Le titre B coûte $<<q>>$ € et rend $100$ € dans $<<u>>$ ans. Aucun ne verse rien avant. De combien de points de base le taux annuel composé de B dépasse-t-il celui de A ? Arrondis à l'unité.'''
+reponse = '<<r>>'
+unite = 'pb'
+tolerance = '2'
+verif = { calcul = '((100/<<q>>)^(1/<<u>>)-(100/<<p>>)^(1/<<t>>))*10000' }
+indices = [
+  '''Deux prix ne se comparent pas à des dates différentes. Deux taux annuels, si.''',
+  '''Une racine d'ordre $<<t>>$ pour A, d'ordre $<<u>>$ pour B.''',
+]
+solution = '''A : $\left(\dfrac{100}{<<p>>}\right)^{1/<<t>>} - 1 \approx <<a>>$ %. B : $\left(\dfrac{100}{<<q>>}\right)^{1/<<u>>} - 1 \approx <<b>>$ %. Écart : environ $<<r>>$ points de base.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:points_de_base'
+retour = '''Ton écart est en points de pourcentage. Combien de points de base font un point ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:interets_simples'
+retour = '''Tu as divisé chaque gain par le nombre d'années. Les intérêts sont-ils composés ?'''
+
+[[question.jeu]]
+valeurs = { p = '95.93', q = '86.68', t = '2', u = '5', a = '2.1', b = '2.9', r = '80', w1 = '0.8', w2 = '95' }
+
+[[question.jeu]]
+valeurs = { p = '94.51', q = '83.75', t = '3', u = '6', a = '1.9', b = '3', r = '110', w1 = '1.1', w2 = '130' }
+
+[[question]]
+id = 'FIN-203.C2.E05'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Taux zéro-coupon : $<<r1>>$ % à un an, $<<r2>>$ % à deux ans, $<<r3>>$ % à trois ans. Une obligation à trois ans verse un coupon de $<<c>>$ % par an, pour $100$ € de nominal.'''
+indices = [
+  '''Écris les trois versements et leur date.''',
+  '''Le collègue ne se trompe que sur les deux premiers versements.''',
+]
+solution = '''Avec un taux par date : $<<a1>> + <<a2>> + <<a3>> \approx <<p>>$ €. Avec $<<r3>>$ % partout : $<<z>>$ €. L'écart vient des deux premiers coupons, évalués au taux d'une autre date.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est son juste prix, en € ? Arrondis au centième.'''
+reponse = '<<p>>'
+unite = '€'
+tolerance = '0.02'
+verif = { calcul = '<<c>>/(1+<<r1>>/100)+<<c>>/(1+<<r2>>/100)^2+(100+<<c>>)/(1+<<r3>>/100)^3' }
+solution = '''$\dfrac{<<c>>}{1+r_1} + \dfrac{<<c>>}{(1+r_2)^2} + \dfrac{<<m>>}{(1+r_3)^3} \approx <<p>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:dernier_versement_incomplet'
+retour = '''Le dernier jour, l'obligation verse-t-elle seulement $100$ € ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:actualisation_oubliee'
+retour = '''Tu as additionné les versements. Sont-ils tous dans ta poche aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '<<z>>'
+erreur = 'methode:un_seul_taux_pour_tout'
+retour = '''Tu as utilisé le taux à trois ans partout. Que dit la courbe pour les deux premières dates ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un collègue actualise les trois versements au taux à trois ans. De combien d'euros se trompe-t-il ? Réponds par un nombre positif, arrondi au centième.'''
+reponse = '<<e>>'
+unite = '€'
+tolerance = '0.02'
+verif = { calcul = 'abs(<<c>>/(1+<<r1>>/100)+<<c>>/(1+<<r2>>/100)^2-<<c>>/(1+<<r3>>/100)-<<c>>/(1+<<r3>>/100)^2)' }
+solution = '''Il trouve $<<z>>$ € au lieu de $<<p>>$ € : $<<e>>$ € d'écart.'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:actualisation_oubliee'
+retour = '''Le collègue actualise bien, mais au mauvais taux. Quel prix trouve-t-il ?'''
+
+[[question.jeu]]
+valeurs = { c = '6', r1 = '1.5', r2 = '2.6', r3 = '3.6', m = '106', a1 = '5.91', a2 = '5.7', a3 = '95.33', p = '106.94', z = '106.71', e = '0.23', w1 = '101.54', w2 = '118', w3 = '11.06' }
+
+[[question.jeu]]
+valeurs = { c = '9', r1 = '4.4', r2 = '3.5', r3 = '2.9', m = '109', a1 = '8.62', a2 = '8.4', a3 = '100.04', p = '117.06', z = '117.29', e = '0.22', w1 = '108.8', w2 = '127', w3 = '9.94' }
+
+[[question]]
+id = 'FIN-203.C2.E06'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. $100$ € livrés dans un an coûtent $96{,}90$ €. Une obligation à deux ans, coupon $5$ %, coûte $102{,}11$ €. Un stagiaire cherche $r_2$ en quatre lignes. Quelle est la première ligne fausse ?
+
+1. $d_1 = \dfrac{96{,}90}{100} = 0{,}9690$
+2. $102{,}11 - 5 \times 0{,}9690 = 97{,}265$
+3. $d_2 = \dfrac{97{,}265}{100} \approx 0{,}9727$
+4. $r_2 = \left(\dfrac{1}{0{,}9727}\right)^{1/2} - 1 \approx 1{,}40$ %'''
+indices = [
+  '''Écris l'échéancier de l'obligation à côté du calcul.''',
+]
+solution = '''Ligne 3 : le dernier jour, l'obligation verse $105$ €, le coupon et le nominal. Donc $d_2 = \dfrac{97{,}265}{105} \approx 0{,}9263$ et $r_2 \approx 3{,}90$ %. La ligne 4 applique la bonne formule à un nombre faux.'''
+
+[[question.choix]]
+texte = '''La ligne 3'''
+correct = true
+
+[[question.choix]]
+texte = '''La ligne 1'''
+erreur = 'methode:lecture_du_prix'
+retour = '''Un titre qui rend $100$ € et rien d'autre : que vaut un seul euro ?'''
+
+[[question.choix]]
+texte = '''La ligne 2'''
+erreur = 'methode:coupon_a_retirer'
+retour = '''Que contient le prix, en plus du dernier versement ? Que vaut-il aujourd'hui ?'''
+
+[[question.choix]]
+texte = '''La ligne 4'''
+erreur = 'racine:racine_mise_en_doute'
+retour = '''Deux ans d'intérêts composés : quelle racine attends-tu ? Le nombre du dessous est-il le bon ?'''
+
+[[question]]
+id = 'FIN-203.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Un télésiège sera payé dans un an et remboursé deux ans plus tard. Avec $r_1 = <<a>>$ % et $r_3 = <<b>>$ %, quel est le juste taux annuel de ce prêt de deux ans qui commence dans un an, en % ? Intérêts composés chaque année. Arrondis au centième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.02'
+verif = { calcul = '(((1+<<b>>/100)^3/(1+<<a>>/100))^(1/2)-1)*100' }
+indices = [
+  '''Trois ans d'un coup, ou un an puis deux.''',
+  '''Combien d'années le quotient couvre-t-il ?''',
+]
+solution = '''$\dfrac{<<ub>>^3}{<<ua>>} \approx <<q>>$ : c'est ce que devient $1$ € pendant les **deux** dernières années. Par an : $<<q>>^{1/2} - 1 \approx <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le gain des deux années ensemble. On demande un taux par an.'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'notion:forward_confondu_avec_taux'
+retour = '''Ce taux couvre aussi la première année. Le prêt court-il cette année-là ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:moyenne_des_taux'
+retour = '''Un an à $r_1$, puis deux ans à ta réponse : retrouves-tu trois ans à $r_3$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '2.2', b = '3.4', ua = '1.022', ub = '1.034', q = '1.0817', r = '4.01', w1 = '8.17', w3 = '2.8' }
+
+[[question.jeu]]
+valeurs = { a = '3.5', b = '2.9', ua = '1.035', ub = '1.029', q = '1.0527', r = '2.6', w1 = '5.27', w3 = '3.2' }
+
+[[question]]
+id = 'FIN-203.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Une station veut emprunter $5$ M€ de la fin de l'année 2 à la fin de l'année 3, à un taux fixé aujourd'hui. La courbe donne $r_2 = 2{,}40$ % et $r_3 = 2{,}80$ %. Banque A : $3{,}95$ %. Banque B : $3{,}70$ %, plus une commission de $0{,}30$ % du montant, payée avec les intérêts. Banque C : le taux à trois ans du jour, plus $1$ point.'''
+indices = [
+  '''Mets les trois offres sous la même forme : un seul pourcentage pour l'année.''',
+  '''Le juste taux se calcule avec la courbe, sans regarder les offres.''',
+]
+solution = '''Coût total pour l'année : A $3{,}95$ %, B $3{,}70 + 0{,}30 = 4{,}00$ %, C $2{,}80 + 1 = 3{,}80$ %. La moins chère est C. Le juste taux est $\dfrac{1{,}028^3}{1{,}024^2} - 1 \approx 3{,}60$ % : même C garde environ $20$ points de base.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle offre coûte le moins cher ?'''
+solution = '''A : $3{,}95$ %. B : $4{,}00$ %. C : $3{,}80$ %.'''
+
+[[question.partie.choix]]
+texte = '''La banque A'''
+erreur = 'enonce:offre_mal_convertie'
+retour = '''As-tu écrit l'offre de C comme un pourcentage unique ?'''
+
+[[question.partie.choix]]
+texte = '''La banque B'''
+erreur = 'enonce:commission_oubliee'
+retour = '''Que paie-t-on à B, le même jour que les intérêts ?'''
+
+[[question.partie.choix]]
+texte = '''La banque C'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les trois se valent'''
+erreur = 'enonce:offre_mal_convertie'
+retour = '''Écris le total payé pour $100$ € empruntés, dans chaque banque.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien cette offre dépasse-t-elle le juste taux, en points de base ? Arrondis à l'unité.'''
+reponse = '20'
+unite = 'pb'
+tolerance = '1.1'
+verif = { calcul = '380-((1.028^3/1.024^2)-1)*10000' }
+solution = '''$3{,}80 - 3{,}60 \approx 0{,}20$ point, soit $20$ points de base.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'notion:taux_long_pris_pour_forward'
+retour = '''Tu as comparé au taux à trois ans. Est-ce le prix de la troisième année seule ?'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'unite:points_de_base'
+retour = '''Un point de pourcentage fait cent points de base. Que devient ton écart ?'''
+
+[[question.partie.piege]]
+reponse = '341'
+tolerance = '1.5'
+erreur = 'puissance:exposant_oublie'
+retour = '''Combien d'années $1{,}028$ compte-t-il dans ton quotient ?'''
+
+[[question]]
+id = 'FIN-203.C2.E09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Le taux à un an est de $<<a>>$ %. Le marché s'attend à $<<e>>$ % l'an prochain, puis à $<<g>>$ % l'année suivante. Les prêteurs exigent une prime de terme de $<<p>>$ point pour la deuxième année et de $<<q>>$ point pour la troisième. Estime le taux zéro-coupon à trois ans, en %. Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(((1+<<a>>/100)*(1+<<h>>/100)*(1+<<k>>/100))^(1/3)-1)*100' }
+indices = [
+  '''Écris d'abord le forward de chaque année : attente plus prime.''',
+  '''Un taux zéro-coupon est une moyenne de tronçons.''',
+]
+solution = '''Les trois tronçons : $<<a>>$ %, $<<h>>$ % et $<<k>>$ %. Leur moyenne est proche de $<<m>>$ % : $r_3 \approx <<r>>$ %. La courbe dépend autant des primes que des attentes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:prime_de_terme_oubliee'
+retour = '''Tu as fait la moyenne des attentes. Qu'exigent les prêteurs en plus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:forward_confondu_avec_taux'
+retour = '''C'est le taux de la troisième année seule. Et la moyenne depuis le départ ?'''
+
+[[question.jeu]]
+valeurs = { a = '3.2', e = '2.6', g = '2', p = '0.3', q = '0.7', h = '2.9', k = '2.7', m = '2.93', r = '2.9', w1 = '2.6', w2 = '2.7' }
+
+[[question.jeu]]
+valeurs = { a = '2.2', e = '2.9', g = '3.3', p = '0.4', q = '0.8', h = '3.3', k = '4.1', m = '3.2', r = '3.2', w1 = '2.8', w2 = '4.1' }
+
+[[question]]
+id = 'FIN-203.C2.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif, juste après un versement de coupon. Zéro-coupon à un an : $<<p1>>$ € pour $100$ €. Obligation à deux ans, coupon $<<c>>$ % : $<<p2>>$ €. Obligation à trois ans, coupon $<<k>>$ % : $<<p3>>$ €. Construis la courbe.'''
+indices = [
+  '''Commence par la seule obligation à un versement.''',
+  '''À chaque étage : retirer, diviser, prendre la racine.''',
+  '''Garde quatre décimales jusqu'au bout.''',
+]
+solution = '''$d_1 = <<d1>>$. Puis $d_2 = \dfrac{<<p2>> - <<c>> \times <<d1>>}{<<m>>} \approx <<d2>>$, soit $r_2 \approx <<r2>>$ %. Enfin $d_3 = \dfrac{<<p3>> - <<k>> \times (<<d1>> + <<d2>>)}{<<q>>} \approx <<d3>>$, soit $r_3 \approx <<r3>>$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut $d_2$ ? Donne quatre décimales.'''
+reponse = '<<d2>>'
+tolerance = '0.0002'
+verif = { calcul = '(<<p2>>-<<c>>*<<p1>>/100)/(100+<<c>>)' }
+solution = '''On retire un coupon, on divise par le dernier versement : $<<d2>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:premier_coupon_oublie'
+retour = '''Ce prix paie deux versements. Lequel as-tu laissé dedans ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut $r_2$, en % ? Arrondis au centième.'''
+reponse = '<<r2>>'
+unite = '%'
+tolerance = '0.02'
+verif = { calcul = '(((100+<<c>>)/(<<p2>>-<<c>>*<<p1>>/100))^(1/2)-1)*100' }
+solution = '''$\left(\dfrac{1}{<<d2>>}\right)^{1/2} - 1 \approx <<r2>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le gain de deux années. Comment en tirer une seule ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut $d_3$ ? Donne quatre décimales.'''
+reponse = '<<d3>>'
+tolerance = '0.0003'
+verif = { calcul = '(<<p3>>-<<k>>*(<<p1>>/100+(<<p2>>-<<c>>*<<p1>>/100)/(100+<<c>>)))/(100+<<k>>)' }
+solution = '''On retire deux coupons, chacun au prix de sa date : $<<d3>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:coupons_oublies'
+retour = '''Combien de coupons arrivent avant le dernier versement ? Sont-ils encore dans ton prix ?'''
+
+[[question.partie.piege]]
+reponse = '<<w5>>'
+erreur = 'methode:coupon_non_actualise'
+retour = '''Tu as retiré les coupons entiers. À quel prix fallait-il compter chacun ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Que vaut $r_3$, en % ? Arrondis au centième.'''
+reponse = '<<r3>>'
+unite = '%'
+tolerance = '0.02'
+verif = { calcul = '(((100+<<k>>)/(<<p3>>-<<k>>*(<<p1>>/100+(<<p2>>-<<c>>*<<p1>>/100)/(100+<<c>>))))^(1/3)-1)*100' }
+solution = '''$\left(\dfrac{1}{<<d3>>}\right)^{1/3} - 1 \approx <<r3>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<w4>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le gain de trois années. Quelle racine faut-il ?'''
+
+[[question.jeu]]
+valeurs = { p1 = '96.99', c = '3', p2 = '98.88', k = '7', p3 = '108.71', m = '103', q = '107', d1 = '0.9699', d2 = '0.9318', d3 = '0.8916', r2 = '3.6', r3 = '3.9', w1 = '0.96', w2 = '7.32', w3 = '1.016', w4 = '12.16', w5 = '0.8851' }
+
+[[question.jeu]]
+valeurs = { p1 = '97.18', c = '5', p2 = '105.19', k = '4', p3 = '105.42', m = '105', q = '104', d1 = '0.9718', d2 = '0.9555', d3 = '0.9395', r2 = '2.3', r3 = '2.1', w1 = '1.0018', w2 = '4.65', w3 = '1.0137', w4 = '6.44', w5 = '0.9367' }
+
+[[question]]
+id = 'FIN-203.C2.E11'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. On peut emprunter ou placer à des prix sûrs : $1$ € dans un an vaut $0{,}9709$ € aujourd'hui, $1$ € dans deux ans vaut $0{,}9380$ €. Une obligation à deux ans, coupon $6$ %, du même État, s'échange à $104{,}85$ € pour $100$ € de nominal.'''
+indices = [
+  '''Combien coûteraient ses deux versements, achetés séparément ?''',
+  '''Emprunter, c'est vendre des euros futurs. Lesquels peux-tu promettre sans risque ?''',
+]
+solution = '''Juste prix : $6 \times 0{,}9709 + 106 \times 0{,}9380 \approx 105{,}25$ €. L'obligation est trop bon marché de $0{,}40$ €. J'emprunte $105{,}25$ € en promettant $6$ € dans un an et $106$ € dans deux ans, j'achète l'obligation à $104{,}85$ €, et ses versements remboursent exactement l'emprunt. Sur $5$ M€ : environ $20\,000$ €, encaissés dès aujourd'hui.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le juste prix de cette obligation, en € ? Arrondis au centième.'''
+reponse = '105.25'
+unite = '€'
+tolerance = '0.02'
+verif = { calcul = '6*0.9709+106*0.938' }
+solution = '''$6 \times 0{,}9709 + 106 \times 0{,}9380 \approx 105{,}25$ €.'''
+
+[[question.partie.piege]]
+reponse = '99.63'
+erreur = 'enonce:dernier_versement_incomplet'
+retour = '''Le dernier versement contient-il un coupon ?'''
+
+[[question.partie.piege]]
+reponse = '112'
+erreur = 'methode:actualisation_oubliee'
+retour = '''Tu as additionné des euros de dates différentes. Que vaut chacun aujourd'hui ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Quelle opération donne un gain certain, sans mise ?'''
+solution = '''Les versements de l'obligation paient exactement les deux dettes. La différence de prix est encaissée aujourd'hui.'''
+
+[[question.partie.choix]]
+texte = '''Acheter l'obligation, et emprunter contre ses deux versements'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Acheter l'obligation avec son épargne, et attendre deux ans'''
+erreur = 'notion:mise_necessaire'
+retour = '''Ce serait un bon achat. Mais l'argent sort-il de ta poche aujourd'hui ?'''
+
+[[question.partie.choix]]
+texte = '''Emprunter $104{,}85$ € sur deux ans, et acheter l'obligation'''
+erreur = 'methode:dates_non_accordees'
+retour = '''Le coupon arrive dans un an, ta dette dans deux ans. Sais-tu aujourd'hui à quel taux tu replaceras ce coupon ?'''
+
+[[question.partie.choix]]
+texte = '''Attendre que son prix rejoigne les autres pour l'acheter'''
+erreur = 'signe:sens_de_l_arbitrage'
+retour = '''Une fois le prix corrigé, que reste-t-il à gagner ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien gagne-t-on aujourd'hui sur $5$ M€ de nominal, en milliers d'euros ? Arrondis à l'unité.'''
+reponse = '20'
+unite = 'k€'
+tolerance = '0.6'
+verif = { calcul = '5000*((6*0.9709+106*0.938)-104.85)/100' }
+solution = '''$0{,}40$ € pour $100$ € : $\dfrac{5\,000\,000}{100} \times 0{,}40 \approx 20\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '2000'
+tolerance = '60'
+erreur = 'unite:prix_pour_cent_oublie'
+retour = '''$0{,}40$ € d'écart, pour combien d'euros de nominal ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'unite:gain_pour_cent_euros'
+retour = '''C'est le gain pour $100$ € de nominal. Combien de fois $100$ € y a-t-il dans $5$ M€ ?'''
+
+[[question]]
+id = 'FIN-203.C2.E12'
+type = 'nombre'
+niveau = 4
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Il manque un étage : aucun titre à deux ans n'est coté. Le taux à un an est $r_1 = 1{,}00$ %. Une obligation à trois ans, coupon $10$ %, coûte $116{,}63$ €. On suppose que $r_2$ est exactement au milieu entre $r_1$ et $r_3$. Trouve $r_3$ par essais successifs, en %. Arrondis au dixième.'''
+reponse = '4.2'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '4.2' }
+indices = [
+  '''Choisis une valeur de $r_3$ : que devient $r_2$ ?''',
+  '''Le prix monte ou descend quand $r_3$ monte ? Sers-t'en pour choisir l'essai suivant.''',
+  '''Commence par $4$ %.''',
+]
+solution = '''On essaie une valeur de $r_3$, on en déduit $r_2$, puis on calcule le prix. À $4{,}0$ % : $r_2 = 2{,}5$ % et le prix est $117{,}21$ €, trop haut. À $4{,}4$ % : $r_2 = 2{,}7$ % et le prix est $116{,}05$ €, trop bas. À $4{,}2$ % : $r_2 = 2{,}6$ % et le prix est $116{,}63$ €. Les vraies salles de marché font ainsi quand une échéance manque : elles choisissent une règle pour le trou, puis cherchent.'''
+
+[[question.piege]]
+reponse = '4.01'
+erreur = 'methode:un_seul_taux_pour_tout'
+retour = '''Tu as trouvé le rendement actuariel. Que valent les taux des deux premières dates, dans ton calcul ?'''
+
+[[question]]
+id = 'FIN-203.C2.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-203:courbe_taux']
+enonce = '''Exemple fictif. Dans la réalité, emprunter coûte plus cher que placer ne rapporte. Une société place à $<<a>>$ % et emprunte à $<<b>>$ % sur un an. Sur deux ans, elle place à $<<c>>$ % par an et emprunte à $<<e>>$ % par an. Une banque lui propose aussi un taux pour la deuxième année, fixé aujourd'hui.'''
+indices = [
+  '''Écris l'opération en trois lignes : j'emprunte, je place, je replace.''',
+  '''Quel taux paie-t-elle quand elle emprunte ? Quel taux touche-t-elle quand elle place ?''',
+  '''Le gain est nul quand les deux arrivées sont égales.''',
+]
+solution = '''Pour placer chez la banque la deuxième année, elle emprunte sur deux ans ($<<e>>$ %) et place un an ($<<a>>$ %) : il lui faut plus de $\dfrac{<<ue>>^2}{<<ua>>} - 1 \approx <<hi>>$ %. Pour emprunter à la banque la deuxième année, elle emprunte un an ($<<b>>$ %) et place sur deux ans ($<<c>>$ %) : il lui faut moins de $\dfrac{<<uc>>^2}{<<ub>>} - 1 \approx <<lo>>$ %. Entre les deux, aucun gain certain : plus les fourchettes sont larges, plus la zone est grande.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Au-dessus de quel taux de placement, chez cette banque, gagne-t-elle à coup sûr, en % ? Arrondis au centième.'''
+reponse = '<<hi>>'
+unite = '%'
+tolerance = '0.02'
+verif = { calcul = '((1+<<e>>/100)^2/(1+<<a>>/100)-1)*100' }
+solution = '''$\dfrac{<<ue>>^2}{<<ua>>} - 1 \approx <<hi>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<m1>>'
+erreur = 'enonce:guichets_inverses'
+retour = '''Pour placer, il faut d'abord emprunter. À quel taux emprunte-t-elle sur deux ans ?'''
+
+[[question.partie.piege]]
+reponse = '<<m2>>'
+erreur = 'enonce:guichets_inverses'
+retour = '''La première année, elle place. À quel taux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''En dessous de quel taux de prêt, chez cette banque, gagne-t-elle à coup sûr, en % ? Arrondis au centième.'''
+reponse = '<<lo>>'
+unite = '%'
+tolerance = '0.02'
+verif = { calcul = '((1+<<c>>/100)^2/(1+<<b>>/100)-1)*100' }
+solution = '''$\dfrac{<<uc>>^2}{<<ub>>} - 1 \approx <<lo>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<m1>>'
+erreur = 'enonce:guichets_inverses'
+retour = '''La première année, elle emprunte. À quel taux ?'''
+
+[[question.partie.piege]]
+reponse = '<<m2>>'
+erreur = 'enonce:guichets_inverses'
+retour = '''Sur deux ans, elle place. À quel taux ?'''
+
+[[question.jeu]]
+valeurs = { a = '1.9', b = '2.1', c = '2.4', e = '2.6', ua = '1.019', ub = '1.021', uc = '1.024', ue = '1.026', hi = '3.3', lo = '2.7', m1 = '2.9', m2 = '3.1' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '3.2', c = '2.8', e = '3', ua = '1.03', ub = '1.032', uc = '1.028', ue = '1.03', hi = '3', lo = '2.4', m1 = '2.6', m2 = '2.8' }

@@ -1,0 +1,713 @@
+# Exercices de MATH-206.C7. L'association, la salle, le prêt et l'entrepôt sont des exemples fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'MATH-206.C7.E01'
+type = 'ensemble'
+niveau = 1
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''Donne l'ensemble des points fixes de $f(x) = x^2 - <<b>>x + <<c>>$.'''
+reponse = '{<<p>> ; <<q>>}'
+verif = { calcul = '{<<p>> ; <<q>>}' }
+indices = [
+  '''Un point fixe vérifie $f(x) = x$, pas $f(x) = 0$.''',
+  '''Ramène tout du même côté, puis factorise.''',
+]
+solution = '''$f(x) = x$ s'écrit $x^2 - <<d>>x + <<c>> = 0$, c'est-à-dire $(x - <<p>>)(x - <<q>>) = 0$. Les points fixes sont $<<p>>$ et $<<q>>$ : la machine les laisse en place.'''
+
+[[question.piege]]
+reponse = '{-<<q>> ; -<<p>>}'
+erreur = 'signe:racine_mal_signee'
+retour = '''Calcule $f$ en ton premier nombre. Le retrouves-tu ?'''
+
+[[question.piege]]
+reponse = '{<<p>>}'
+erreur = 'calcul:solution_oubliee'
+retour = '''Une équation du second degré peut avoir une autre solution. L'as-tu cherchée ?'''
+
+[[question.piege]]
+reponse = '{<<q>>}'
+erreur = 'calcul:solution_oubliee'
+retour = '''Une équation du second degré peut avoir une autre solution. L'as-tu cherchée ?'''
+
+[[question.jeu]]
+valeurs = { b = '4', c = '6', d = '5', p = '2', q = '3' }
+
+[[question.jeu]]
+valeurs = { b = '6', c = '10', d = '7', p = '2', q = '5' }
+
+[[question.jeu]]
+valeurs = { b = '7', c = '15', d = '8', p = '3', q = '5' }
+
+[[question]]
+id = 'MATH-206.C7.E02'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''Une salle de sport perd $<<t>>$ % de ses abonnés chaque mois et en gagne $<<g>>$. Le modèle : $u_{n+1} = <<a>>u_n + <<g>>$, avec $u_0 = <<s>>$.'''
+indices = [
+  '''À l'arrivée, les départs et les arrivées se compensent.''',
+  '''L'écart au point fixe est multiplié par $<<a>>$ à chaque mois.''',
+]
+solution = '''Le point fixe est $<<r>>$. L'écart est multiplié par $<<a>>$ chaque mois, et $<<a>>$ est entre $0$ et $1$ : la suite s'approche en escalier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Vers quel nombre d'abonnés va-t-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<g>>/(1 - <<a>>)' }
+solution = '''$x = <<a>>x + <<g>>$ donne $x = \dfrac{<<g>>}{1 - <<a>>} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:un_seul_tour'
+retour = '''C'est l'effectif au bout d'un mois. Ne bouge-t-il plus ensuite ?'''
+
+[[question.partie.piege]]
+reponse = '<<g>>'
+erreur = 'enonce:apport_pris_pour_limite'
+retour = '''C'est ce qui arrive chaque mois. Avec cet effectif, combien partent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+tolerance = '0.1'
+enonce = '''À combien d'abonnés de cette limite est-on après $<<m>>$ mois, à $0{,}1$ près ?'''
+reponse = '<<x>>'
+verif = { calcul = 'abs(<<s>> - <<r>>)*<<a>>^<<m>>' }
+solution = '''L'écart de départ est $<<d>>$. Après $<<m>>$ mois : $<<d>> \times <<a>>^{<<m>>} \approx <<x>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<d>>'
+erreur = 'calcul:ecart_de_depart'
+retour = '''C'est l'écart au départ. Par quoi est-il multiplié chaque mois ?'''
+
+[[question.partie.piege]]
+reponse = '<<y>>'
+erreur = 'calcul:un_tour_de_moins'
+retour = '''Compte les mois : combien de fois as-tu multiplié ?'''
+
+[[question.jeu]]
+valeurs = { t = '10', a = '0.9', g = '50', s = '300', r = '500', d = '200', m = '10', x = '69.7', y = '77.5', w = '320' }
+
+[[question.jeu]]
+valeurs = { t = '25', a = '0.75', g = '90', s = '600', r = '360', d = '240', m = '4', x = '75.9', y = '101.25', w = '540' }
+
+[[question]]
+id = 'MATH-206.C7.E03'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''$u_0 = 1$ et $u_{n+1} = f(u_n)$, avec $f(x) = \dfrac{10}{3 + x}$. On admet que $I = [1 \, ; 2{,}5]$ est stable par $f$, car $f(1) = 2{,}5$ et $f(2{,}5) \approx 1{,}82$, avec $f$ décroissante.'''
+indices = [
+  '''Partie a : résous $x(3 + x) = 10$.''',
+  '''Partie b : $\lvert f'(x) \rvert = \dfrac{10}{(3 + x)^2}$. Où est-elle la plus grande ?''',
+  '''Partie c : ici, tu connais la distance de départ.''',
+]
+solution = '''$1$ ; $2{,}5$ ; $1{,}82$ ; $2{,}08$ ; $1{,}97$ : une toile qui se referme sur $2$. $f$ est décroissante, donc la suite n'est pas monotone, et le théorème de la limite monotone ne sert à rien ici. C'est $k < 1$ qui prouve la convergence.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le point fixe de $f$ dans $I$ ?'''
+reponse = '2'
+verif = { calcul = '(-3 + sqrt(49))/2' }
+solution = '''$x^2 + 3x - 10 = 0$ donne $x = 2$ ou $x = -5$. Seul $2$ est dans $I$.'''
+
+[[question.partie.piege]]
+reponse = '-5'
+erreur = 'notion:point_fixe_hors_intervalle'
+retour = '''Ce nombre est-il dans $[1 \, ; 2{,}5]$ ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'signe:racine_mal_signee'
+retour = '''Calcule $f(5)$. Retrouves-tu $5$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la plus petite constante $k$ telle que $\lvert f' \rvert \leq k$ sur tout $I$ ?'''
+reponse = '0.625'
+verif = { calcul = '10/(3 + 1)^2' }
+solution = '''$\dfrac{10}{(3 + x)^2}$ est la plus grande quand $x$ est le plus petit : $\dfrac{10}{16} = 0{,}625$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'methode:k_pris_au_point_fixe'
+retour = '''C'est la pente en $2$. Est-elle la plus grande de l'intervalle ?'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+tolerance = '0.005'
+erreur = 'methode:k_pris_au_mauvais_bout'
+retour = '''C'est la pente en $2{,}5$. Et en $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'calcul:carre_oublie'
+retour = '''Quelle est la dérivée de $\dfrac{1}{3 + x}$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La suite part à distance $1$ de la limite. Quel est le plus petit nombre de tours qui garantit une erreur d'au plus $0{,}001$ avec ce $k$ ?'''
+reponse = '15'
+verif = { calcul = '14 + 1' }
+solution = '''$0{,}625^{14} \approx 0{,}00139$, trop ; $0{,}625^{15} \approx 0{,}00087$, c'est bon.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'calcul:un_tour_de_moins'
+retour = '''Calcule $0{,}625^{14}$. Est-ce assez petit ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:k_pris_au_point_fixe'
+retour = '''Avec quel $k$ as-tu compté ? Est-il valable dès le premier tour ?'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'enonce:distance_de_depart'
+retour = '''Tu as peut-être pris la longueur de $I$. Quelle est la distance exacte de $u_0$ à $2$ ?'''
+
+[[question]]
+id = 'MATH-206.C7.E04'
+type = 'ensemble'
+niveau = 2
+competences = ['MATH-206:suites_recurrentes']
+forme = 'numeros'
+enonce = '''$u_0 = 1$ et $u_{n+1} = \dfrac{6}{1 + u_n}$. Calcule quelques termes. Lesquelles de ces phrases sont vraies ? Écris les numéros.
+
+1. $[1 \, ; 3]$ est stable par $f(x) = \dfrac{6}{1 + x}$
+2. $u_0 \leq u_2 \leq u_4$
+3. $u_1 \leq u_3 \leq u_5$
+4. La suite est croissante à partir d'un certain rang'''
+reponse = '{1 ; 2}'
+verif = { calcul = '{1 ; 2}' }
+indices = [
+  '''Calcule jusqu'à $u_5$.''',
+  '''$f$ est décroissante : que fait-elle à une inégalité ? Et si on l'applique deux fois ?''',
+]
+solution = '''$1$ ; $3$ ; $1{,}5$ ; $2{,}4$ ; $1{,}76$ ; $2{,}17$. $f$ est décroissante, $f(1) = 3$ et $f(3) = 1{,}5$ : $[1 \, ; 3]$ est stable. Les rangs pairs montent vers $2$, les rangs impairs descendent vers $2$. En deux tours, $f$ renverse l'ordre deux fois, donc le conserve.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3}'
+erreur = 'notion:rangs_impairs'
+retour = '''Calcule $u_1$ et $u_3$. Lequel est le plus grand ?'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 4}'
+erreur = 'notion:suite_extraite_prise_pour_suite'
+retour = '''Compare $u_3$ et $u_4$. La suite entière monte-t-elle ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'calcul:un_seul_bout_teste'
+retour = '''$f(1)$ et $f(3)$ sont-ils dans $[1 \, ; 3]$ ? Le bord compte-t-il ?'''
+
+[[question.piege]]
+reponse = '{1}'
+erreur = 'calcul:trop_peu_de_termes'
+retour = '''Calcule $u_2$ et $u_4$. Sont-ils rangés dans cet ordre ?'''
+
+[[question]]
+id = 'MATH-206.C7.E05'
+type = 'expression'
+niveau = 3
+competences = ['MATH-206:suites_recurrentes']
+variables = ['n']
+enonce = '''$\sqrt{n + <<a>>} - \sqrt{n}$ tend vers $0$. Donnes-en l'équivalent le plus simple, en fonction de `n`. Tape `racine(n)` pour $\sqrt{n}$.'''
+reponse = '<<c>>/racine(n)'
+verif = { calcul = '<<a>>/(2*racine(n))' }
+indices = [
+  '''Multiplie en haut et en bas par $\sqrt{n + <<a>>} + \sqrt{n}$.''',
+  '''On ne soustrait pas deux équivalents : transforme d'abord la différence en quotient.''',
+]
+solution = '''On multiplie par la somme : $\sqrt{n + <<a>>} - \sqrt{n} = \dfrac{<<a>>}{\sqrt{n + <<a>>} + \sqrt{n}}$. Le bas est équivalent à $2\sqrt{n}$, car, divisé par $\sqrt{n}$, il tend vers $2$. L'équivalent est $\dfrac{<<a>>}{2\sqrt{n}} = \dfrac{<<c>>}{\sqrt{n}}$.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:equivalent_a_zero'
+retour = '''Un équivalent sert à diviser. Peut-on diviser par ce nombre ?'''
+
+[[question.piege]]
+reponse = '<<a>>/racine(n)'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''En bas, il y a deux racines. Combien valent-elles ensemble, à peu près ?'''
+
+[[question.piege]]
+reponse = '<<c>>/n'
+erreur = 'puissance:racine_perdue'
+retour = '''En bas, est-ce $n$ ou $\sqrt{n}$ qui domine ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', c = '2' }
+
+[[question.jeu]]
+valeurs = { a = '6', c = '3' }
+
+[[question.jeu]]
+valeurs = { a = '10', c = '5' }
+
+[[question]]
+id = 'MATH-206.C7.E06'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-206:suites_recurrentes']
+tolerance = '0.01'
+enonce = '''$n + <<a>> \sim n$. En passant à l'exponentielle, aurait-on $e^{n + <<a>>} \sim e^n$ ? Donne la limite du quotient $\dfrac{e^{n + <<a>>}}{e^n}$, à $0{,}01$ près.'''
+reponse = '<<r>>'
+verif = { calcul = 'exp(<<a>>)' }
+indices = [
+  '''$\dfrac{e^a}{e^b} = e^{a - b}$.''',
+]
+solution = '''$\dfrac{e^{n + <<a>>}}{e^n} = e^{<<a>>} \approx <<r>>$, qui n'est pas $1$ : les deux suites ne sont pas équivalentes. L'exponentielle transforme un **écart** en **facteur**, et l'équivalence ne dit rien des écarts.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:exponentielle_d_equivalents'
+retour = '''Calcule le quotient avec les règles des puissances. Dépend-il de $n$ ?'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'puissance:exposant_pris_pour_valeur'
+retour = '''C'est l'exposant qui reste. Quelle est la valeur de la puissance ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', r = '7.39' }
+
+[[question.jeu]]
+valeurs = { a = '3', r = '20.09' }
+
+[[question]]
+id = 'MATH-206.C7.E07'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''$f(x) = \dfrac{x^2 + 4}{5}$ et $u_{n+1} = f(u_n)$. Tout dépend du départ.'''
+indices = [
+  '''Factorise $f(x) - x$.''',
+  '''Compare $u_1$ à $u_0$ pour chaque départ. $f$ est croissante sur $[0 \, ; +\infty[$.''',
+]
+solution = '''$f(x) - x = \dfrac{(x - 1)(x - 4)}{5}$ : négatif entre $1$ et $4$, positif après $4$. Depuis $2$, la suite descend dans $[1 \, ; 4]$, stable, vers un point fixe au plus égal à $2$. Depuis $5$, elle monte ; si elle convergeait, sa limite serait un point fixe au moins égal à $5$, et il n'y en a pas. Croissante et sans limite finie, elle tend vers $+\infty$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Quels sont les points fixes de $f$ ?'''
+reponse = '{1 ; 4}'
+verif = { calcul = '{1 ; 4}' }
+solution = '''$x^2 - 5x + 4 = 0$, c'est-à-dire $(x - 1)(x - 4) = 0$.'''
+
+[[question.partie.piege]]
+reponse = '{4}'
+erreur = 'calcul:solution_oubliee'
+retour = '''Une équation du second degré peut avoir une autre solution. L'as-tu cherchée ?'''
+
+[[question.partie.piege]]
+reponse = '{-4 ; -1}'
+erreur = 'signe:racine_mal_signee'
+retour = '''Calcule $f(-1)$. Retrouves-tu $-1$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+forme = 'limite'
+enonce = '''Limite depuis $u_0 = 2$'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$u_1 = 1{,}6 < 2$ : la suite décroît, minorée par $1$. Sa limite est un point fixe de $[1 \, ; 2]$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:mauvais_point_fixe'
+retour = '''Calcule $u_1$. La suite va-t-elle vers $4$ ou s'en éloigne-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:limite_prise_pour_depart'
+retour = '''$2$ est-il un point fixe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+forme = 'limite'
+enonce = '''Limite depuis $u_0 = 4$'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$f(4) = 4$ : la suite est constante.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:mauvais_point_fixe'
+retour = '''Calcule $u_1$. La suite bouge-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '+inf'
+erreur = 'notion:mauvais_point_fixe'
+retour = '''Calcule $u_1$. La suite bouge-t-elle ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'expression'
+forme = 'limite'
+enonce = '''Limite depuis $u_0 = 5$'''
+reponse = '+inf'
+verif = { calcul = '+inf' }
+solution = '''$5$ ; $5{,}8$ ; $7{,}53$ ; $12{,}13$ : elle monte, et aucun point fixe ne l'attend plus haut.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:point_fixe_attire_toujours'
+retour = '''Calcule $u_1$. La suite se rapproche-t-elle de $4$ ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:point_fixe_attire_toujours'
+retour = '''Calcule $u_1$. La suite descend-elle ?'''
+
+[[question]]
+id = 'MATH-206.C7.E08'
+type = 'ordre'
+niveau = 3
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''$u_0 = 11$ et $u_{n+1} = f(u_n)$, avec $f(x) = \sqrt{2x + 3}$. Range la copie.'''
+elements = [
+  '''$f$ est croissante, $f(3) = 3$, $f(11) = 5$ : $[3 \, ; 11]$ est stable''',
+  '''Dans cet intervalle, le premier pas descend : $u_1 = 5 \leq u_0$''',
+  '''Par récurrence, de $u_{n+1} \leq u_n$ on tire $u_{n+2} \leq u_{n+1}$''',
+  '''Décroissante et minorée par $3$, la suite converge vers un $\ell \geq 3$''',
+  '''$f$ est continue en $\ell$ : $\ell^2 = 2\ell + 3$, et $\ell = 3$''',
+]
+indices = [
+  '''Quelle est la première chose à garantir : où va la suite, ou qu'elle ne sort pas ?''',
+  '''L'équation sur $\ell$ ne s'écrit que si $\ell$ existe.''',
+]
+solution = '''Enfermer, trouver le sens, conclure que la suite converge, et seulement alors résoudre. L'équation $\ell^2 - 2\ell - 3 = 0$ donne aussi $-1$, écarté parce que $\ell \geq 3$.'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:point_fixe_pris_pour_preuve'
+retour = '''Avant d'écrire une équation sur $\ell$, sait-on que $\ell$ existe ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:recurrence_sans_depart'
+retour = '''Une récurrence a besoin d'un premier rang. Lequel ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:conclusion_avant_preuve'
+retour = '''« Décroissante » : où l'as-tu montré ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'logique:hypothese_apres_usage'
+retour = '''« Dans cet intervalle » : lequel ? L'as-tu déjà présenté ?'''
+
+[[question]]
+id = 'MATH-206.C7.E09'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''On compare $n^{10}$ et $2^n$. À $n = 20$, le stagiaire calcule les deux et conclut : « $2^n$ est négligeable. »'''
+indices = [
+  '''$20^{10} = 2^{10} \times 10^{10}$.''',
+  '''Quand $n$ devient $n + 1$, $2^n$ est multiplié par $2$. Et $n^{10}$, pour $n$ grand ?''',
+]
+solution = '''Un seul rang ne dit rien d'une limite. $2^n$ passe devant à $n = 59$, et n'est plus jamais rattrapé : $\dfrac{n^{10}}{2^n}$ tend vers $0$. C'est $n^{10}$ qui est négligeable devant $2^n$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois $20^{10}$ est-il plus grand que $2^{20}$ ?'''
+reponse = '9765625'
+verif = { calcul = '20^10/2^20' }
+solution = '''$\dfrac{2^{10} \times 10^{10}}{2^{20}} = \dfrac{10^{10}}{2^{10}} = 9\,765\,625$ : presque dix millions de fois.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'puissance:base_et_exposant_echanges'
+retour = '''$20^{10}$ et $2^{20}$ sont-ils égaux ? Écris $20^{10}$ comme $2^{10} \times 10^{10}$.'''
+
+[[question.partie.piege]]
+reponse = '10000000000'
+erreur = 'puissance:simplification_incomplete'
+retour = '''Tu as gardé $10^{10}$. Que devient $\dfrac{2^{10}}{2^{20}}$ ?'''
+
+[[question.partie.piege]]
+reponse = '10000'
+erreur = 'puissance:quotient_mal_simplifie'
+retour = '''$\dfrac{10^{10}}{2^{10}}$ : par combien divises-tu dix milliards ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que vaut la limite de $\dfrac{n^{10}}{2^n}$ ?'''
+solution = '''À chaque rang, $2^n$ double. $n^{10}$ est multiplié par $\left(1 + \dfrac{1}{n}\right)^{10}$, qui se rapproche de $1$. Le quotient finit par être à peu près divisé par deux à chaque pas.'''
+
+[[question.partie.choix]]
+texte = '''$+\infty$'''
+erreur = 'logique:exemples_pris_pour_preuve'
+retour = '''À $n = 20$, le quotient est énorme. Et à $n = 100$ ?'''
+
+[[question.partie.choix]]
+texte = '''$0$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$1$'''
+erreur = 'notion:meme_ordre_pris_pour_equivalent'
+retour = '''Pour $n = 100$, compare $100^{10} = 10^{20}$ à $2^{100} \approx 10^{30}$. Le quotient est-il près de $1$ ?'''
+
+[[question.partie.choix]]
+texte = '''Un nombre autour de dix millions'''
+erreur = 'logique:exemples_pris_pour_preuve'
+retour = '''Calcule ce quotient à $n = 40$. Est-il resté le même ?'''
+
+[[question]]
+id = 'MATH-206.C7.E10'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''$u_0 = 2$ et $u_{n+1} = \dfrac{1}{2}\left(u_n + \dfrac{3}{u_n}\right)$. On admet que $u_{n+1} - \sqrt{3} = \dfrac{(u_n - \sqrt{3})^2}{2u_n}$.'''
+indices = [
+  '''Pour l'identité admise : mets $u_{n+1} - \sqrt{3}$ sur le dénominateur $2u_n$, et reconnais un carré.''',
+  '''Tous les termes sont au-dessus de $\sqrt{3}$, donc $2u_n \geq 2$.''',
+]
+solution = '''L'erreur n'est plus multipliée par un $k$ fixe : elle est mise au **carré**. $0{,}02$, puis $0{,}0002$, puis $0{,}00000002$. Le nombre de décimales justes double à peu près à chaque tour. Au point fixe, la pente de $f$ est nulle : c'est ce que cherchait la méthode de Newton.'''
+
+[[question.partie]]
+id = 'a'
+type = 'fraction'
+enonce = '''Calcule $u_1$, en fraction.'''
+reponse = '7/4'
+verif = { calcul = '(2 + 3/2)/2' }
+solution = '''$\dfrac{1}{2}\left(2 + \dfrac{3}{2}\right) = \dfrac{7}{4}$, soit $1{,}75$.'''
+
+[[question.partie.piege]]
+reponse = '7/2'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''Relis la formule : que fait-on de la somme $u_n + \dfrac{3}{u_n}$ ?'''
+
+[[question.partie.piege]]
+reponse = '5/2'
+erreur = 'calcul:division_oubliee'
+retour = '''As-tu divisé $3$ par $u_0$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Comme $2u_n \geq 2$, l'erreur suivante est au plus la moitié du carré de l'erreur. Si $u_1$ est à $0{,}02$ au plus de $\sqrt{3}$, à combien, au plus, est $u_2$ ?'''
+reponse = '0.0002'
+verif = { calcul = '0.02^2/2' }
+solution = '''$\dfrac{0{,}02^2}{2} = \dfrac{0{,}0004}{2} = 0{,}0002$.'''
+
+[[question.partie.piege]]
+reponse = '0.0004'
+tolerance = '0.00002'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''C'est le carré. Que dit encore la phrase ?'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'enonce:carre_oublie'
+retour = '''Tu as pris la moitié de l'erreur. De quoi faut-il prendre la moitié ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À partir de $u_1$, combien de tours de plus garantissent une erreur d'au plus $10^{-7}$ ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Un tour : $0{,}0002$. Deux tours : $\dfrac{0{,}0002^2}{2} = 2 \times 10^{-8}$, plus petit que $10^{-7}$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:un_tour_de_moins'
+retour = '''Après un tour, l'erreur est au plus $0{,}0002$. Est-ce assez petit ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'calcul:un_tour_de_trop'
+retour = '''Calcule $\dfrac{0{,}0002^2}{2}$. Est-ce déjà assez petit ?'''
+
+[[question]]
+id = 'MATH-206.C7.E11'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''$u_0 = \dfrac{1}{2}$ et $u_{n+1} = u_n - u_n^2$. On admet que $0 < u_n < 1$ pour tout $n$. La suite tend vers $0$, mais à quelle vitesse ?'''
+indices = [
+  '''Partie a : la suite est décroissante. Pourquoi converge-t-elle, et quels sont les points fixes ?''',
+  '''Partie b : $\dfrac{1}{u_n - u_n^2} = \dfrac{1}{u_n(1 - u_n)}$. Mets la différence sur le même dénominateur.''',
+  '''Partie c : la moyenne des $n$ premières différences est $\dfrac{1}{n}\left(\dfrac{1}{u_n} - \dfrac{1}{u_0}\right)$.''',
+]
+solution = '''Ici, la pente au point fixe vaut $1$ : aucun $k < 1$, donc aucune vitesse géométrique. On regarde plutôt $\dfrac{1}{u_n}$, qui gagne presque $1$ par tour. D'après le théorème de la moyenne, $\dfrac{1}{n}\left(\dfrac{1}{u_n} - \dfrac{1}{u_0}\right)$ tend vers $1$, donc $\dfrac{1}{u_n} \sim n$. À $n = 1\,000$, $n u_n \approx 0{,}991$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la limite de $(u_n)$ ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''Décroissante et minorée par $0$, elle converge. $f$ est continue, donc $\ell = \ell - \ell^2$, et $\ell = 0$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:equation_mal_resolue'
+retour = '''Remplace $\ell$ par $1$ dans $\ell - \ell^2$. Retrouves-tu $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'calcul:un_seul_tour'
+retour = '''C'est $u_1$. La machine le laisse-t-elle en place ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la limite de $\dfrac{1}{u_{n+1}} - \dfrac{1}{u_n}$ ?'''
+reponse = '1'
+verif = { calcul = '1/(1 - 0)' }
+solution = '''$\dfrac{1}{u_n(1 - u_n)} - \dfrac{1}{u_n} = \dfrac{1 - (1 - u_n)}{u_n(1 - u_n)} = \dfrac{1}{1 - u_n}$, qui tend vers $1$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:petits_pas_supposes_nuls'
+retour = '''$\dfrac{1}{u_n}$ tend vers $+\infty$. Mets la différence sur le même dénominateur : que reste-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:valeur_au_depart'
+retour = '''C'est la valeur pour $u_n = \dfrac{1}{2}$. Et quand $u_n$ tend vers $0$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+variables = ['n']
+enonce = '''Déduis-en l'équivalent le plus simple de $u_n$, en fonction de `n`.'''
+reponse = '1/n'
+verif = { calcul = '1/n' }
+solution = '''$\dfrac{1}{u_n}$ gagne à peu près $1$ par tour : $\dfrac{1}{u_n} \sim n$, donc $u_n \sim \dfrac{1}{n}$.'''
+
+[[question.partie.piege]]
+reponse = 'n'
+erreur = 'calcul:inverse_oublie'
+retour = '''C'est l'équivalent de $\dfrac{1}{u_n}$. Et celui de $u_n$ ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:equivalent_a_zero'
+retour = '''La limite est $0$. Un équivalent dit **comment** on y va : peut-on diviser par $0$ ?'''
+
+[[question.partie.piege]]
+reponse = '1/n^2'
+erreur = 'puissance:exposant_faux'
+retour = '''Si $\dfrac{1}{u_n}$ valait $n^2$, de combien grandirait-elle à chaque tour ?'''
+
+[[question]]
+id = 'MATH-206.C7.E12'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''Autre contrat : on prête $5\,000$ €, à rendre en six versements annuels de $1\,000$ €. Le taux vérifie $r = f(r)$ avec $f(r) = 0{,}2\left(1 - \dfrac{1}{(1 + r)^6}\right)$. On admet que $I = [5 \, \% \, ; 6 \, \%]$ est stable, avec $f'(r) = \dfrac{1{,}2}{(1 + r)^7}$.'''
+indices = [
+  '''Partie b : $f'$ décroît quand $r$ grandit. Quel est le pire endroit ?''',
+  '''Partie c : l'intervalle a pour longueur un point.''',
+]
+solution = '''Le vendeur dirait : $1\,000$ € d'intérêts en six ans, soit $3{,}3$ % par an. Le vrai taux est $5{,}47$ %. La machine converge plus lentement qu'avec l'autre prêt, car sa pente est plus près de $1$. Au milieu de l'intervalle, la distance de départ serait divisée par deux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+tolerance = '0.01'
+enonce = '''On met $5$ %. Quel taux sort, en %, à $0{,}01$ près ?'''
+reponse = '5.08'
+verif = { calcul = '20*(1 - 1/1.05^6)' }
+solution = '''$\dfrac{1}{1{,}05^6} \approx 0{,}7462$, donc il sort $20 \times 0{,}2538 \approx 5{,}08$ %.'''
+
+[[question.partie.piege]]
+reponse = '14.92'
+erreur = 'calcul:un_moins_oublie'
+retour = '''As-tu retiré le quotient de $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:entree_prise_pour_sortie'
+retour = '''C'est le taux que l'on met. Et celui qui sort ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle constante $k$, à deux décimales, peux-tu **garantir** sur tout $I$ ? Donne la plus petite.'''
+reponse = '0.86'
+verif = { calcul = '0.86' }
+solution = '''Pire endroit : $5$ %. $f'(0{,}05) = \dfrac{1{,}2}{1{,}05^7} \approx 0{,}853$, arrondi par excès : $0{,}86$.'''
+
+[[question.partie.piege]]
+reponse = '0.85'
+erreur = 'inegalite:arrondi_du_mauvais_cote'
+retour = '''$f'(0{,}05) \approx 0{,}853$. Ton nombre est-il au-dessus ?'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'methode:k_pris_au_mauvais_bout'
+retour = '''C'est la pente à $6$ %. Est-elle la plus grande de l'intervalle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''On part de n'importe où dans $I$. Avec $k = 0{,}86$, quel est le plus petit nombre de tours qui garantit $0{,}01$ point ?'''
+reponse = '31'
+verif = { calcul = '30 + 1' }
+solution = '''La distance de départ est au plus $1$ point. $0{,}86^{30} \approx 0{,}0108$, trop ; $0{,}86^{31} \approx 0{,}0093$, c'est bon.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'calcul:un_tour_de_moins'
+retour = '''Calcule $0{,}86^{30}$. Est-ce assez petit ?'''
+
+[[question.partie.piege]]
+reponse = '26'
+erreur = 'enonce:distance_de_depart'
+retour = '''Tu as peut-être supposé un départ au milieu. L'énoncé le garantit-il ?'''
+
+[[question]]
+id = 'MATH-206.C7.E13'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-206:suites_recurrentes']
+enonce = '''Pour traiter $n$ colis par mois, un entrepôt dépense $<<a>>n$ € de main-d'œuvre et $<<b>>\sqrt{n}$ € de stock de sécurité. À partir de combien de colis le stock de sécurité pèse-t-il **au plus $1$ %** de la main-d'œuvre ?'''
+reponse = '<<r>>'
+verif = { calcul = '(100*<<b>>/<<a>>)^2' }
+indices = [
+  '''Écris le quotient des deux dépenses, et simplifie $\dfrac{\sqrt{n}}{n}$.''',
+]
+solution = '''$\dfrac{<<b>>\sqrt{n}}{<<a>>n} = \dfrac{<<b>>}{<<a>>\sqrt{n}} \leq 0{,}01$ demande $\sqrt{n} \geq \dfrac{100 \times <<b>>}{<<a>>} = <<s>>$, donc $n \geq <<r>>$. $\sqrt{n}$ est négligeable devant $n$, mais il faut aller loin pour que cela se voie.'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'racine:carre_oublie'
+retour = '''C'est la valeur que doit atteindre $\sqrt{n}$. Et $n$ ?'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'enonce:pourcentage_oublie'
+retour = '''Là, les deux dépenses sont égales. Est-ce $1$ % ?'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'calcul:facteur_dix'
+retour = '''Là, le stock pèse encore $10$ % de la main-d'œuvre. Est-ce assez peu ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '30', s = '1500', r = '2250000', w = '225', v = '22500' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '20', s = '400', r = '160000', w = '16', v = '1600' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '10', s = '250', r = '62500', w = '6.25', v = '625' }
+

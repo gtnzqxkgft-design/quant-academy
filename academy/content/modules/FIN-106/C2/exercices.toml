@@ -1,0 +1,774 @@
+# FIN-106 C2 : exercices, du plus simple au plus long. Entreprises et montants fictifs, valeurs calculées par script.
+
+[[question]]
+id = 'FIN-106.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Une radio locale encaisse $<<a>>$ k€ de publicité par an. Une nouvelle émission porterait ce montant à $<<c>>$ k€. Sans elle, un concurrent ferait tomber les recettes à $<<b>>$ k€. Combien l'émission rapporte-t-elle vraiment par an, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<c>>-<<b>>' }
+indices = [
+  '''Écris les recettes de l'an prochain dans deux mondes : avec l'émission, sans l'émission.''',
+]
+solution = '''Avec : $<<c>>$. Sans : $<<b>>$, à cause du concurrent. Différence : $<<c>> - <<b>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'notion:sans_confondu_avec_avant'
+retour = '''Tu compares à aujourd'hui. Sans l'émission, les recettes resteraient-elles à ce niveau ?'''
+
+[[question.piege]]
+reponse = '<<c>>'
+erreur = 'methode:sans_oublie'
+retour = '''Ces recettes sont-elles toutes dues à l'émission ?'''
+
+[[question.jeu]]
+valeurs = { a = '500', b = '420', c = '510', r = '90', w = '10' }
+
+[[question.jeu]]
+valeurs = { a = '300', b = '250', c = '330', r = '80', w = '30' }
+
+[[question.jeu]]
+valeurs = { a = '640', b = '560', c = '625', r = '65', w = '-15' }
+
+[[question]]
+id = 'FIN-106.C2.E02'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un fabricant de luges a un BFR de $150$ k€ en année $0$ et de $200$ k€ en année $1$. Le projet s'arrête en année $2$. À la fin, $40$ k€ de luges sont invendables : cette partie du BFR ne revient pas. Taux exigé : $10$ %. On ignore l'impôt.'''
+indices = [
+  '''Flux de BFR : niveau d'avant moins niveau d'après.''',
+  '''Le BFR final est nul, mais une partie est perdue, pas récupérée.''',
+]
+solution = '''Flux : $-150$, $-50$, $+160$. Vu d'aujourd'hui, le BFR coûte $63$ k€ : un peu plus de la moitié vient des luges perdues, le reste de l'attente.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le flux de BFR de l'année $1$, en k€, avec son signe ?'''
+reponse = '-50'
+unite = 'k€'
+verif = { calcul = '150-200' }
+solution = '''$150 - 200 = -50$ k€.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'signe:hausse_du_bfr'
+retour = '''Plus de luges en stock : la caisse monte-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '-200'
+erreur = 'notion:niveau_au_lieu_de_variation'
+retour = '''$200$ est le niveau. Combien était déjà en place ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'argent revient en année $2$, en k€ ?'''
+reponse = '160'
+unite = 'k€'
+verif = { calcul = '200-40' }
+solution = '''$200 - 40 = 160$ k€.'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'enonce:perte_oubliee'
+retour = '''Tout le stock est-il vendu ?'''
+
+[[question.partie.piege]]
+reponse = '110'
+erreur = 'temps:mauvaise_annee_de_depart'
+retour = '''Tu es parti de $150$. Quel est le BFR juste avant la fin ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut l'ensemble de ces trois flux aujourd'hui, en k€, à l'unité, avec son signe ?'''
+reponse = '-63'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-150-50/1.1+160/1.21' }
+solution = '''$-150 - \dfrac{50}{1{,}1} + \dfrac{160}{1{,}21} = -63$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-40'
+erreur = 'temps:flux_non_actualises'
+retour = '''C'est la perte sèche. Et l'attente ?'''
+
+[[question.partie.piege]]
+reponse = '-30'
+erreur = 'enonce:perte_oubliee'
+retour = '''As-tu compté les luges invendables ?'''
+
+[[question]]
+id = 'FIN-106.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un studio photo achète pour $840$ k€ de matériel. Il peut l'amortir en ligne droite sur six ans ou, si la règle fiscale du pays l'accepte, sur quatre. Impôt $25$ %, taux exigé $10$ %, avec $A_6 = 4{,}355$ et $A_4 = 3{,}170$.'''
+indices = [
+  '''Économie d'impôt d'une année : taux d'impôt fois amortissement de l'année.''',
+]
+solution = '''Même total de $210$ k€, mais $152$ k€ d'aujourd'hui sur six ans, contre $166$ sur quatre. Avancer l'économie d'impôt vaut $14$ k€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le total d'impôt évité, sur toute la durée, en k€ ?'''
+reponse = '210'
+unite = 'k€'
+verif = { calcul = '0.25*840' }
+solution = '''$0{,}25 \times 840 = 210$ k€, quelle que soit la durée.'''
+
+[[question.partie.piege]]
+reponse = '840'
+erreur = 'notion:dotation_prise_pour_economie'
+retour = '''C'est le total amorti. Quelle part devient de l'impôt en moins ?'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'enonce:une_annee_au_lieu_du_total'
+retour = '''C'est une seule année, sur six ans.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut aujourd'hui l'économie d'impôt sur **six** ans, en k€, à l'unité ?'''
+reponse = '152'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '0.25*140*(1-1.1^(-6))/0.1' }
+solution = '''$0{,}25 \times 140 = 35$ par an ; $35 \times 4{,}355 = 152$ k€.'''
+
+[[question.partie.piege]]
+reponse = '210'
+erreur = 'temps:flux_non_actualises'
+retour = '''Les six économies arrivent-elles aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '610'
+erreur = 'notion:dotation_prise_pour_economie'
+retour = '''Tu as actualisé l'amortissement entier.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et sur **quatre** ans, en k€, à l'unité ?'''
+reponse = '166'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '0.25*210*(1-1.1^(-4))/0.1' }
+solution = '''$0{,}25 \times 210 = 52{,}5$ par an ; $52{,}5 \times 3{,}170 = 166$ k€.'''
+
+[[question.partie.piege]]
+reponse = '210'
+erreur = 'temps:flux_non_actualises'
+retour = '''Les quatre économies arrivent-elles aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '111'
+erreur = 'enonce:mauvaise_duree'
+retour = '''$35$ k€ par an, c'est l'amortissement sur six ans.'''
+
+[[question]]
+id = 'FIN-106.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Une dameuse achetée $<<i>>$ k€ est amortie en ligne droite sur $<<n>>$ ans. La station la revend $<<p>>$ k€ au bout de $<<t>>$ ans. Impôt : $25$ %. Combien cette revente laisse-t-elle, impôt compris, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<p>>-0.25*(<<p>>-(<<i>>-<<i>>/<<n>>*<<t>>))' }
+indices = [
+  '''Quelle est la valeur au bilan au moment de la vente ?''',
+  '''L'impôt porte sur le prix moins cette valeur.''',
+]
+solution = '''Amortissement : $<<d>>$ par an. Valeur au bilan après $<<t>>$ ans : $<<i>> - <<t>> \times <<d>> = <<b>>$. Prix moins valeur au bilan : $<<g>>$. Impôt : $<<k>>$ (un signe moins est une baisse d'impôt). Il reste $<<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:impot_sur_tout_le_prix'
+retour = '''La dameuse est-elle entièrement amortie ce jour-là ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:impot_sur_gain_oublie'
+retour = '''Le prix diffère-t-il de la valeur au bilan ? Que fait l'impôt ?'''
+
+[[question.jeu]]
+valeurs = { i = '600', n = '6', t = '4', p = '260', d = '100', b = '200', g = '60', k = '15', r = '245', w1 = '195', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { i = '500', n = '10', t = '6', p = '120', d = '50', b = '200', g = '-80', k = '-20', r = '140', w1 = '90', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { i = '480', n = '8', t = '5', p = '220', d = '60', b = '180', g = '40', k = '10', r = '210', w1 = '165', w2 = '220' }
+
+[[question]]
+id = 'FIN-106.C2.E05'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un éditeur de jeux de société lance une version de voyage. Il perdra $<<v>>$ k€ de ventes par an sur la version classique. Mais $<<p>>$ % de ces clients l'auraient quittée de toute façon, pour un jeu sur téléphone. La marge est de $<<m>>$ %. Quelle marge perdue imputer au projet chaque année, avant impôt, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<v>>*(1-<<p>>/100)*<<m>>/100' }
+indices = [
+  '''Quelle partie des ventes serait encore là sans la version de voyage ?''',
+]
+solution = '''Ventes perdues à cause du projet : $<<v>> \times <<q>> \div 100 = <<x>>$ k€. Marge : $<<x>> \times <<m>> \div 100 = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:sans_confondu_avec_avant'
+retour = '''Certains clients seraient partis sans le projet. Le projet leur a-t-il coûté quelque chose ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:ventes_au_lieu_de_marge'
+retour = '''Une boîte non vendue, faut-il encore l'imprimer ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:mauvaise_part'
+retour = '''Tu as gardé ceux qui seraient partis de toute façon.'''
+
+[[question.jeu]]
+valeurs = { v = '400', p = '30', q = '70', m = '40', x = '280', r = '112', w1 = '160', w2 = '280', w3 = '48' }
+
+[[question.jeu]]
+valeurs = { v = '250', p = '20', q = '80', m = '30', x = '200', r = '60', w1 = '75', w2 = '200', w3 = '15' }
+
+[[question.jeu]]
+valeurs = { v = '500', p = '60', q = '40', m = '25', x = '200', r = '50', w1 = '125', w2 = '200', w3 = '75' }
+
+[[question]]
+id = 'FIN-106.C2.E06'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un parc de trampolines, en k€ : équipement $<<i>>$, amorti sur cinq ans, revendu $<<p>>$ en année $5$ ; BFR $<<b>>$ dès l'année $0$, rendu en année $5$ ; excédent $<<e>>$ par an. Impôt $25$ %, taux exigé $10$ %, $A_5 = 3{,}791$ et $1{,}1^{-5} = 0{,}621$. Quelle est la VAN, à l'unité, avec son signe ?'''
+reponse = '<<r>>'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-<<i>>-<<b>>+(<<e>>*0.75+0.05*<<i>>)*(1-1.1^(-5))/0.1+(<<b>>+0.75*<<p>>)*1.1^(-5)' }
+indices = [
+  '''Flux ordinaire d'abord. Garde à part ce qui n'arrive qu'en année $5$.''',
+  '''En année $5$ s'ajoutent le BFR rendu et la revente nette.''',
+]
+solution = '''Flux ordinaire : $<<e>> \times 0{,}75 + 0{,}25 \times <<d>> = <<f>>$. En plus, en année $5$ : $<<b>> + 0{,}75 \times <<p>> = <<z>>$. VAN : $-<<m0>> + <<f>> \times 3{,}791 + <<z>> \times 0{,}621 = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:bfr_non_rendu'
+retour = '''Que devient le BFR quand le parc ferme ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:ligne_oubliee'
+retour = '''L'année $5$ ressemble-t-elle vraiment aux quatre autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:resultat_pris_pour_flux'
+retour = '''Tu as actualisé le bénéfice. L'équipement est alors compté deux fois.'''
+
+[[question.jeu]]
+valeurs = { i = '500', b = '60', e = '190', p = '40', d = '100', m0 = '560', f = '167.5', z = '90', r = '131', w1 = '94', w2 = '-248', w3 = '75' }
+
+[[question.jeu]]
+valeurs = { i = '800', b = '100', e = '220', p = '60', d = '160', m0 = '900', f = '205', z = '145', r = '-33', w1 = '-95', w2 = '-639', w3 = '-123' }
+
+[[question.jeu]]
+valeurs = { i = '350', b = '40', e = '130', p = '20', d = '70', m0 = '390', f = '115', z = '55', r = '80', w1 = '55', w2 = '-185', w3 = '46' }
+
+[[question]]
+id = 'FIN-106.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Une entreprise veut construire un entrepôt sur un terrain qu'elle possède. Le terrain est inscrit $<<b>>$ k€ à son bilan ; un promoteur en offre $<<p>>$ k€ aujourd'hui. Impôt : $25$ % du gain. Quel coût du terrain inscrire en année $0$ du projet, en k€ (sans signe) ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<p>>-0.25*(<<p>>-<<b>>)' }
+indices = [
+  '''Que resterait-il à l'entreprise si elle vendait le terrain aujourd'hui ?''',
+]
+solution = '''Vendre rapporterait $<<p>>$, moins l'impôt sur le gain de $<<g>>$, soit $<<k>>$ : $<<r>>$ k€. En construisant, l'entreprise y renonce. Le prix payé autrefois ne sert qu'à calculer l'impôt.'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'notion:valeur_au_bilan_prise_pour_un_prix'
+retour = '''C'est ce que le terrain a coûté un jour. À quoi renonce-t-on aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'notion:impot_sur_gain_oublie'
+retour = '''Le promoteur paie ce prix. L'entreprise le garde-t-elle en entier ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Personne ne facture le terrain. Mais que pourrait-on en faire d'autre ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:impot_sur_tout_le_prix'
+retour = '''L'impôt porte-t-il sur tout le prix ?'''
+
+[[question.jeu]]
+valeurs = { b = '90', p = '150', g = '60', k = '15', r = '135', w1 = '112.5' }
+
+[[question.jeu]]
+valeurs = { b = '200', p = '260', g = '60', k = '15', r = '245', w1 = '195' }
+
+[[question.jeu]]
+valeurs = { b = '120', p = '100', g = '-20', k = '-5', r = '105', w1 = '75' }
+
+[[question]]
+id = 'FIN-106.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un loueur de paddles, en k€. Ventes des années $1$ à $4$ : $300$, $400$, $500$, $400$. Coûts variables : $50$ % des ventes. Coûts fixes : $60$ par an. Matériel : $320$, amorti sur quatre ans, sans revente. BFR en fin d'année : $10$ % des ventes de l'année **suivante**. Impôt $25$ %, taux exigé $10$ %.'''
+indices = [
+  '''Fais une colonne par année. Commence par l'excédent, puis l'impôt.''',
+  '''BFR de fin d'année, de l'année $0$ à l'année $4$ : $30$, $40$, $50$, $40$, $0$.''',
+]
+solution = '''Flux : $-350$ ; $77{,}5$ ; $115$ ; $172{,}5$ ; $165$. VAN : $+58$ k€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le flux de l'année $2$, en k€ ?'''
+reponse = '115'
+unite = 'k€'
+verif = { calcul = '(0.5*400-60)*0.75+0.25*80+40-50' }
+solution = '''Excédent $140$, impôt $0{,}25 \times (140 - 80) = 15$, donc $125$. Le BFR passe de $40$ à $50$ : $125 - 10 = 115$ k€.'''
+
+[[question.partie.piege]]
+reponse = '125'
+erreur = 'notion:bfr_oublie'
+retour = '''Les ventes de l'année $3$ sont plus fortes. Que faut-il acheter d'avance ?'''
+
+[[question.partie.piege]]
+reponse = '135'
+erreur = 'signe:hausse_du_bfr'
+retour = '''Le BFR monte. L'argent entre-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'notion:resultat_pris_pour_flux'
+retour = '''L'amortissement a-t-il quitté la caisse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le flux de l'année $4$, la dernière, en k€ ?'''
+reponse = '165'
+unite = 'k€'
+verif = { calcul = '(0.5*400-60)*0.75+0.25*80+40' }
+solution = '''Même activité qu'en année $2$ : $125$. Le BFR passe de $40$ à $0$ : $125 + 40 = 165$ k€.'''
+
+[[question.partie.piege]]
+reponse = '125'
+erreur = 'notion:bfr_non_rendu'
+retour = '''Que devient le BFR quand il n'y a plus d'année suivante ?'''
+
+[[question.partie.piege]]
+reponse = '135'
+erreur = 'temps:mauvaise_annee_de_depart'
+retour = '''Pour préparer quelle année le BFR resterait-il à $30$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la VAN, en k€, à l'unité ? Calculatrice conseillée.'''
+reponse = '58'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-350+77.5/1.1+115/1.21+172.5/1.331+165/1.4641' }
+solution = '''$-350 + 70{,}5 + 95{,}0 + 129{,}6 + 112{,}7 = +58$ k€.'''
+
+[[question.partie.piege]]
+reponse = '180'
+erreur = 'temps:flux_non_actualises'
+retour = '''Tu as additionné cinq dates différentes.'''
+
+[[question.partie.piege]]
+reponse = '88'
+erreur = 'notion:bfr_oublie_en_annee_0'
+retour = '''Que faut-il acheter en année $0$, en plus du matériel ?'''
+
+[[question]]
+id = 'FIN-106.C2.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un studio d'animation a déjà dépensé $210$ k€ pour un dessin animé. Il reste $130$ k€ à dépenser pour le finir ; une chaîne paierait alors $212$ k€, en valeur d'aujourd'hui. Impôt ignoré.'''
+indices = [
+  '''Barre ce qui est identique dans les deux décisions.''',
+  '''À la question b, arrêter ne vaut plus zéro.''',
+]
+solution = '''Finir ajoute $82$ k€. Contre un rachat à $60$ k€, finir ne vaut plus que $22$ k€ de mieux. Les $210$ k€ n'ont servi nulle part.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien gagne-t-il à finir plutôt qu'à tout jeter, en k€, avec son signe ?'''
+reponse = '82'
+unite = 'k€'
+verif = { calcul = '212-130' }
+solution = '''$212 - 130 = +82$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-128'
+erreur = 'notion:irrecuperable_compte'
+retour = '''S'il jette tout, les $210$ k€ reviennent-ils ?'''
+
+[[question.partie.piege]]
+reponse = '212'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Que reste-t-il à payer avant de vendre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un autre studio propose de racheter les images déjà faites $60$ k€. Combien gagne-t-il à finir plutôt qu'à vendre, en k€, avec son signe ?'''
+reponse = '22'
+unite = 'k€'
+verif = { calcul = '212-130-60' }
+solution = '''$82 - 60 = +22$ k€.'''
+
+[[question.partie.piege]]
+reponse = '142'
+erreur = 'signe:renoncement_ajoute'
+retour = '''S'il finit le film, touche-t-il aussi les $60$ k€ ?'''
+
+[[question.partie.piege]]
+reponse = '82'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Arrêter rapporte maintenant quelque chose. À quoi renonce-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '-188'
+erreur = 'notion:irrecuperable_compte'
+retour = '''Les $210$ k€ sont dépensés dans les deux cas.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À partir de quel prix de rachat vaut-il mieux vendre que finir, en k€ ?'''
+reponse = '82'
+unite = 'k€'
+verif = { calcul = '212-130' }
+solution = '''Finir ajoute $82$ k€. Au-dessus de ce prix, vendre rapporte plus.'''
+
+[[question.partie.piege]]
+reponse = '22'
+erreur = 'enonce:marge_au_lieu_du_seuil'
+retour = '''C'est l'avance de « finir » pour un rachat à $60$. À quel prix cette avance disparaît-elle ?'''
+
+[[question.partie.piege]]
+reponse = '212'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Le vendeur évite aussi de dépenser quelque chose.'''
+
+[[question.partie.piege]]
+reponse = '292'
+erreur = 'notion:irrecuperable_compte'
+retour = '''Le prix à dépasser dépend-il du passé ?'''
+
+[[question]]
+id = 'FIN-106.C2.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un laboratoire photo hésite à remplacer sa tireuse. La neuve coûte $180$ k€, est amortie sur quatre ans et fait économiser $78$ k€ de papier par an, avant impôt. L'ancienne vaut $20$ k€ au bilan, s'amortirait encore de $5$ k€ par an pendant quatre ans, et se vend $10$ k€. Impôt $25$ %, taux exigé $10$ %, $A_4 = 3{,}170$.'''
+indices = [
+  '''Année $0$ : on paie la neuve et on vend l'ancienne, impôt compris.''',
+  '''L'amortissement qui compte est celui de la neuve moins celui de l'ancienne.''',
+]
+solution = '''Année $0$ : $-167{,}5$. Flux annuel : $68{,}5$. VAN : $68{,}5 \times 3{,}170 - 167{,}5 = +50$ k€. On remplace.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le flux de l'année $0$, en k€, avec son signe ?'''
+reponse = '-167.5'
+unite = 'k€'
+verif = { calcul = '-180+10-0.25*(10-20)' }
+solution = '''Perte de $10$ sur l'ancienne, donc $2{,}5$ d'impôt en moins : $-180 + 10 + 2{,}5 = -167{,}5$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-170'
+erreur = 'notion:perte_sans_effet_sur_l_impot'
+retour = '''L'ancienne se vend moins cher que sa valeur au bilan. Et l'impôt ?'''
+
+[[question.partie.piege]]
+reponse = '-172.5'
+erreur = 'signe:perte_taxee'
+retour = '''Une perte fait-elle payer plus d'impôt ?'''
+
+[[question.partie.piege]]
+reponse = '-180'
+erreur = 'notion:revente_oubliee'
+retour = '''Que devient l'ancienne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le flux annuel du remplacement, en k€ ?'''
+reponse = '68.5'
+unite = 'k€'
+verif = { calcul = '78*0.75+0.25*(180/4-5)' }
+solution = '''$78 \times 0{,}75 + 0{,}25 \times (45 - 5) = 58{,}5 + 10 = 68{,}5$ k€.'''
+
+[[question.partie.piege]]
+reponse = '69.75'
+erreur = 'methode:sans_oublie'
+retour = '''Sans remplacement, l'amortissement serait-il nul ?'''
+
+[[question.partie.piege]]
+reponse = '58.5'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''L'amortissement change. Que fait l'impôt ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la VAN du remplacement, en k€, à l'unité, avec son signe ?'''
+reponse = '50'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-167.5+68.5*(1-1.1^(-4))/0.1' }
+solution = '''$68{,}5 \times 3{,}170 - 167{,}5 = +50$ k€.'''
+
+[[question.partie.piege]]
+reponse = '106.5'
+erreur = 'temps:flux_non_actualises'
+retour = '''$4 \times 68{,}5$ : ces flux tombent-ils aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Ton flux annuel contient-il l'effet de l'amortissement ?'''
+
+[[question]]
+id = 'FIN-106.C2.E11'
+type = 'nombre'
+niveau = 4
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un projet a une VAN de $<<v>>$ k€ sur $<<n>>$ ans, après impôt. Il occupe un hangar vide, que personne n'a compté. À partir de quel loyer annuel **avant impôt**, versé en fin d'année, vaudrait-il mieux louer le hangar que lancer le projet ? Impôt $25$ %, taux exigé $10$ %, facteur de rente $<<a>>$. Réponds en k€, au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.1'
+unite = 'k€'
+verif = { calcul = '<<v>>/((1-1.1^(-<<n>>))/0.1)/0.75' }
+indices = [
+  '''Quel loyer **après** impôt aurait la même valeur que le projet ?''',
+  '''Puis remonte au loyer avant impôt.''',
+]
+solution = '''Loyer après impôt qui vaut autant que le projet : $<<v>> \div <<a>> = <<x>>$ k€. Avant impôt : on divise par $0{,}75$, soit $<<r>>$ k€. Au-dessus, le hangar loué rapporte plus que le projet.'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'notion:impot_oublie'
+retour = '''C'est le loyer après impôt. Combien le locataire doit-il verser pour qu'il reste cela ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:flux_non_actualises'
+retour = '''Tu as divisé par le nombre d'années. Un loyer de l'année $<<n>>$ vaut-il un loyer d'aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'calcul:impot_dans_le_mauvais_sens'
+retour = '''L'impôt réduit le loyer reçu. Faut-il un loyer plus petit, ou plus grand ?'''
+
+[[question.jeu]]
+valeurs = { v = '110', n = '5', a = '3.791', x = '29', r = '38.7', w2 = '29.3', w3 = '21.8' }
+
+[[question.jeu]]
+valeurs = { v = '60', n = '3', a = '2.487', x = '24.1', r = '32.2', w2 = '26.7', w3 = '18.1' }
+
+[[question.jeu]]
+valeurs = { v = '150', n = '5', a = '3.791', x = '39.6', r = '52.8', w2 = '40', w3 = '29.7' }
+
+[[question]]
+id = 'FIN-106.C2.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un stagiaire calcule le flux annuel d'une ligne de tisanes glacées, en k€ :
+
+1. Ventes : $+950$
+2. Dépenses payées : $-560$
+3. Études déjà réglées, étalées sur cinq ans : $-30$
+4. Intérêts de l'emprunt : $-40$
+5. Amortissement de la machine : $-120$
+6. Impôt, $25$ % du reste : $-50$
+
+Il annonce un flux de $150$. Il ajoute en note : « Le hangar était loué $50$ k€ par an, mais il est à nous. »'''
+indices = [
+  '''Une ligne est dans les deux mondes. Une autre est déjà dans le taux exigé.''',
+  '''L'amortissement sert à calculer l'impôt, puis il disparaît.''',
+]
+solution = '''Excédent : $950 - 560 - 50 = 340$. Impôt : $0{,}25 \times (340 - 120) = 55$. Flux : $285$ k€, presque le double de sa réponse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Quels numéros faut-il effacer du tableau, parce qu'ils ne doivent même pas servir à calculer l'impôt du projet ?'''
+reponse = '{3 ; 4}'
+forme = 'numeros'
+verif = { equation = '(x-3)*(x-4)=0' }
+solution = '''Les études ($3$) sont les mêmes avec ou sans le projet. Les intérêts ($4$) sont déjà dans le taux exigé. L'amortissement ($5$), lui, sert encore au calcul de l'impôt.'''
+
+[[question.partie.piege]]
+reponse = '{3 ; 4 ; 5}'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''L'une de tes lignes n'est pas une sortie d'argent, mais elle fait baisser l'impôt.'''
+
+[[question.partie.piege]]
+reponse = '{3}'
+erreur = 'notion:interets_dans_les_flux'
+retour = '''Une autre ligne rémunère la banque. Qui s'en charge déjà ?'''
+
+[[question.partie.piege]]
+reponse = '{4}'
+erreur = 'notion:irrecuperable_compte'
+retour = '''Une autre ligne serait la même si l'on renonçait aux tisanes.'''
+
+[[question.partie.piege]]
+reponse = '{3 ; 5}'
+erreur = 'notion:interets_dans_les_flux'
+retour = '''Une ligne rémunère la banque, une autre fait baisser l'impôt. Les as-tu bien triées ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le bon excédent différentiel, avant impôt, en k€ ?'''
+reponse = '340'
+unite = 'k€'
+verif = { calcul = '950-560-50' }
+solution = '''$950 - 560 = 390$, moins le loyer perdu : $340$ k€.'''
+
+[[question.partie.piege]]
+reponse = '390'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Que payait le locataire du hangar ?'''
+
+[[question.partie.piege]]
+reponse = '300'
+erreur = 'notion:interets_dans_les_flux'
+retour = '''Il reste une ligne qui appartient aux financeurs.'''
+
+[[question.partie.piege]]
+reponse = '220'
+erreur = 'notion:charge_prise_pour_une_sortie'
+retour = '''L'amortissement sort-il de la caisse ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le bon flux annuel après impôt, en k€ ?'''
+reponse = '285'
+unite = 'k€'
+verif = { calcul = '340*0.75+0.25*120' }
+solution = '''$340 \times 0{,}75 + 0{,}25 \times 120 = 255 + 30 = 285$ k€.'''
+
+[[question.partie.piege]]
+reponse = '255'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Tu as taxé tout l'excédent.'''
+
+[[question.partie.piege]]
+reponse = '165'
+erreur = 'notion:resultat_pris_pour_flux'
+retour = '''C'est le bénéfice net. L'amortissement est-il sorti ?'''
+
+[[question.partie.piege]]
+reponse = '322.5'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Et le loyer du hangar ?'''
+
+[[question]]
+id = 'FIN-106.C2.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:flux_projet']
+enonce = '''Exemple fictif. Un parc animalier veut ouvrir une serre à papillons, en k€. Serre : $640$, amortie sur cinq ans, revendue $40$ en année $5$. BFR : $80$ dès l'année $0$, rendu en année $5$. Excédent avant impôt : $250$ par an. Mais la serre remplace un pré que le parc louait $30$ par an à un éleveur, somme absente des $250$. Une étude de $45$ est déjà payée. Impôt $25$ %, taux exigé $10$ %, $A_5 = 3{,}791$ et $1{,}1^{-5} = 0{,}621$.'''
+indices = [
+  '''Commence par corriger l'excédent.''',
+  '''Garde à part ce qui n'arrive qu'en année $5$.''',
+]
+solution = '''Flux annuel $197$ ; en plus, $110$ en année $5$ ; VAN de $+95$ k€. La serre rapporte plus que les $10$ % exigés, même après le loyer perdu.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le flux d'une année ordinaire, en k€ ?'''
+reponse = '197'
+unite = 'k€'
+verif = { calcul = '(250-30)*0.75+0.25*640/5' }
+solution = '''$220 \times 0{,}75 + 0{,}25 \times 128 = 165 + 32 = 197$ k€.'''
+
+[[question.partie.piege]]
+reponse = '219.5'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Et l'éleveur, que versait-il ?'''
+
+[[question.partie.piege]]
+reponse = '165'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''La serre s'use. Que fait cette charge à l'impôt ?'''
+
+[[question.partie.piege]]
+reponse = '69'
+erreur = 'notion:resultat_pris_pour_flux'
+retour = '''C'est le bénéfice net. L'amortissement est-il sorti ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la VAN, en k€, à l'unité, avec son signe ?'''
+reponse = '95'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-720+197*(1-1.1^(-5))/0.1+110*1.1^(-5)' }
+solution = '''$-720 + 197 \times 3{,}791 + 110 \times 0{,}621 = +95$ k€.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'notion:irrecuperable_compte'
+retour = '''L'étude dépend-elle encore de la décision ?'''
+
+[[question.partie.piege]]
+reponse = '180'
+erreur = 'notion:opportunite_ignoree'
+retour = '''Le pré ne rapporte plus rien. Où est cette perte ?'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'notion:bfr_non_rendu'
+retour = '''Que devient le BFR en année $5$ ?'''
+
+[[question.partie.piege]]
+reponse = '27'
+erreur = 'enonce:ligne_oubliee'
+retour = '''Que se passe-t-il de plus en année $5$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Écris au directeur une note de cinq lignes au plus : ta décision, le nombre qui la justifie, la ligne qu'il avait oubliée, et pourquoi l'étude de $45$ k€ n'y figure pas.'''
+criteres = [
+  '''La note dit de lancer la serre et donne la VAN, environ $+95$ k€, calculée au taux exigé de $10$ %.''',
+  '''La note cite le loyer du pré, $30$ k€ par an, comme une perte due au projet.''',
+  '''La note explique que l'étude est payée quelle que soit la décision, donc qu'elle ne change rien.''',
+  '''La note évite de présenter le bénéfice comptable comme de l'argent reçu.''',
+]
+solution = '''« Je propose d'ouvrir la serre. Au taux de $10$ % que nous exigeons, elle ajoute environ $95$ k€ à la valeur du parc, en euros d'aujourd'hui. Ce calcul tient compte du loyer de l'éleveur, $30$ k€ par an, que nous ne toucherons plus. L'étude de $45$ k€ n'y figure pas : elle est payée, que nous ouvrions ou non. »'''

@@ -1,0 +1,566 @@
+# FIN-205 C2 : exercices, du plus simple au plus dur. Argent métal (prix fictifs, au kilo) et CAC 40 (cac40_fin_2025 ; contrats et prix à terme inventés).
+
+[[question]]
+id = 'FIN-205.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. Un orfèvre a **vendu** à terme $<<q>>$ kg d'argent métal à $<<f>>$ € le kilo. À l'échéance, l'argent vaut $<<s>>$ € le kilo. Que lui rapporte le contrat, en euros, avec le signe ?'''
+indices = [
+  '''Il livrera au prix signé. Est-ce mieux, ou moins bien, que le cours du jour ?''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<q>>*(<<f>>-<<s>>)' }
+solution = '''Vendeur : prix signé moins cours final. $<<q>> \times (<<f>> - <<s>>) = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens_du_contrat'
+retour = '''Relis le mot en gras : de quel côté est-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:par_kilo'
+retour = '''C'est le résultat d'un seul kilo.'''
+
+[[question.jeu]]
+valeurs = { q = '60', f = '920', s = '885', r = '2100', w1 = '-2100', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { q = '45', f = '870', s = '910', r = '-1800', w1 = '1800', w2 = '-40' }
+
+[[question.jeu]]
+valeurs = { q = '80', f = '1040', s = '1015', r = '2000', w1 = '-2000', w2 = '25' }
+
+[[question]]
+id = 'FIN-205.C2.E02'
+type = 'ordre'
+niveau = 1
+competences = ['FIN-205:forwards_futures']
+enonce = '''Tu tiens un compte de marge. Range les gestes d'une soirée, du premier au dernier.'''
+indices = [
+  '''Quel geste ne demande aucun calcul ?''',
+]
+elements = [
+  '''Relever le cours du soir''',
+  '''Calculer le gain ou la perte du jour''',
+  '''Mettre le solde de la veille à jour''',
+  '''Comparer ce solde au seuil d'appel''',
+  '''Si besoin, verser de quoi revenir au dépôt''',
+]
+solution = '''Sans cours, pas de variation ; sans variation, pas de solde ; sans solde, rien à comparer au seuil. Le versement vient en dernier, et seulement si le seuil est franchi.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ancien_solde_compare'
+retour = '''Quel solde compares-tu : celui d'hier, ou celui de ce soir ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:versement_sans_test'
+retour = '''Comment sais-tu qu'il faut verser quelque chose ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:variation_manquante'
+retour = '''De combien changes-tu le solde ?'''
+
+[[question]]
+id = 'FIN-205.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. L'argent métal vaut $<<s>>$ € le kilo, le taux est de $<<r0>>$ % par an. Quel est le prix à terme pour une livraison dans $<<m>>$ mois, en euros par kilo ? Arrondis au centime. (Frais et coffre ignorés.)'''
+indices = [
+  '''Écris d'abord la durée en années.''',
+  '''Le coefficient d'un an, élevé à cette durée.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '<<s>>*(1+<<r0>>/100)^(<<m>>/12)' }
+solution = '''$T = <<m>>/12 = <<t>>$ an. $F_0 = <<s>> \times <<c>>^{<<t>>} \approx <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:duree_ignoree'
+retour = '''Ce serait le prix pour un an. Combien de mois attend-on ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:interets_simples'
+retour = '''Tu as pris une part proportionnelle du taux. Le chapitre compose les intérêts.'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'temps:actualisation_au_lieu_de_capitalisation'
+retour = '''Ton prix à terme est sous le comptant. Qui paierait les intérêts ?'''
+
+[[question.jeu]]
+valeurs = { s = '900', r0 = '4', m = '9', t = '0.75', c = '1.04', r = '926.87', w1 = '936', w2 = '927', w3 = '873.91' }
+
+[[question.jeu]]
+valeurs = { s = '840', r0 = '3', m = '6', t = '0.5', c = '1.03', r = '852.51', w1 = '865.2', w2 = '852.6', w3 = '827.68' }
+
+[[question.jeu]]
+valeurs = { s = '1050', r0 = '5', m = '15', t = '1.25', c = '1.05', r = '1116.03', w1 = '1102.5', w2 = '1115.625', w3 = '987.88' }
+
+[[question]]
+id = 'FIN-205.C2.E04'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:forwards_futures']
+enonce = '''Le CAC 40, l'indice des grandes actions françaises, a fini l'année $2025$ à $8\,149{,}50$ points. Suppose qu'à cette date un contrat à terme à **deux ans** cotait $8\,814{,}50$ points (nombre inventé) et que les entreprises ne versaient aucun dividende. Quel taux annuel ce prix contient-il, en %, au centième ?'''
+indices = [
+  '''Le rapport des deux prix contient deux années d'intérêts composés.''',
+  '''Quel coefficient, multiplié par lui-même, donne ce rapport ?''',
+]
+reponse = '4'
+unite = '%'
+tolerance = '0.005'
+verif = { calcul = '((8814.5/8149.5)^0.5-1)*100' }
+solution = '''$8\,814{,}50 / 8\,149{,}50 \approx 1{,}0816$ sur deux ans. Par an : $1{,}0816^{0{,}5} = 1{,}04$, soit $4$ %.'''
+
+[[question.piege]]
+reponse = '8.16'
+erreur = 'temps:taux_total_pris_pour_annuel'
+retour = '''C'est la hausse sur les deux années ensemble.'''
+
+[[question.piege]]
+reponse = '4.08'
+erreur = 'methode:division_par_deux'
+retour = '''Avec ce taux deux années de suite, retrouves-tu le prix à terme ?'''
+
+[[question.piege]]
+reponse = '665'
+erreur = 'unite:ecart_en_points'
+retour = '''C'est un écart en points. On demande un taux.'''
+
+[[question]]
+id = 'FIN-205.C2.E05'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. L'argent métal vaut $<<s>>$ € le kilo. On prête et on emprunte à $<<r0>>$ % par an. Livré dans un an, il cote $<<f>>$ €. Quel gain sûr peut-on obtenir sur $<<q>>$ kg, en euros, touché dans un an ?'''
+indices = [
+  '''Combien coûte la fabrication d'un kilo livré dans un an ?''',
+  '''Dans un sens ou dans l'autre, un écart se gagne.''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<q>>*abs(<<f>>-<<s>>*(1+<<r0>>/100))' }
+solution = '''Prix fabriqué : $<<s>> \times <<c>> = <<j>>$ €. L'écart avec $<<f>>$ € est de $<<w1>>$ € par kilo, soit $<<r>>$ € en tout. Terme au-dessus : on le vend. Terme au-dessous : on l'achète.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:par_kilo'
+retour = '''C'est le gain sur un kilo.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:interets_oublies'
+retour = '''Tu as comparé au comptant. L'argent emprunté ou placé porte pourtant des intérêts.'''
+
+[[question.jeu]]
+valeurs = { s = '900', r0 = '4', f = '950', q = '100', c = '1.04', j = '936', w1 = '14', r = '1400', w2 = '5000' }
+
+[[question.jeu]]
+valeurs = { s = '850', r0 = '3', f = '868', q = '200', c = '1.03', j = '875.5', w1 = '7.5', r = '1500', w2 = '3600' }
+
+[[question.jeu]]
+valeurs = { s = '1000', r0 = '2', f = '1027', q = '60', c = '1.02', j = '1020', w1 = '7', r = '420', w2 = '1620' }
+
+[[question]]
+id = 'FIN-205.C2.E06'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. Une spéculatrice **vend** un contrat : $500$ kg d'argent métal à $920$ € le kilo. Dépôt $40\,000$ €, seuil d'appel $30\,000$ €, retour au dépôt à chaque appel. Cours des trois soirs : $935$ €, $946$ €, $931$ €.'''
+indices = [
+  '''Elle a vendu : une hausse sort de l'argent du compte.''',
+  '''Chaque soir, pars du cours de la veille.''',
+]
+solution = '''Soldes : $32\,500$ €, puis $27\,000$ € et un appel de $13\,000$ €, puis $47\,500$ €. Contrôle : $47\,500 - 53\,000 = -5\,500$ €, soit $500 \times (920 - 931)$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le solde le premier soir, en euros ?'''
+reponse = '32500'
+unite = '€'
+verif = { calcul = '40000+500*(920-935)' }
+solution = '''$500 \times (920 - 935) = -7\,500$, donc $32\,500$ €.'''
+
+[[question.partie.piege]]
+reponse = '47500'
+erreur = 'signe:sens_du_contrat'
+retour = '''L'argent métal monte. Est-ce une bonne nouvelle pour qui l'a vendu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien verse-t-elle le deuxième soir, en euros ?'''
+reponse = '13000'
+unite = '€'
+verif = { calcul = '40000-(32500+500*(935-946))' }
+solution = '''Solde : $32\,500 - 5\,500 = 27\,000$ €, sous le seuil. Versement : $13\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '3000'
+erreur = 'methode:retour_au_seuil'
+retour = '''Cela ramène au seuil. Relis la règle de l'énoncé.'''
+
+[[question.partie.piege]]
+reponse = '5500'
+erreur = 'methode:perte_du_jour_seule'
+retour = '''C'est la perte du deuxième soir. Le premier soir a coûté aussi.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'enonce:seuil_oublie'
+retour = '''Compare le solde du deuxième soir au seuil.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le solde le troisième soir, en euros ?'''
+reponse = '47500'
+unite = '€'
+verif = { calcul = '40000+500*(946-931)' }
+solution = '''$40\,000 + 500 \times (946 - 931) = 47\,500$ €.'''
+
+[[question.partie.piege]]
+reponse = '32500'
+erreur = 'signe:sens_du_contrat'
+retour = '''Le cours est redescendu. Qui en profite ?'''
+
+[[question.partie.piege]]
+reponse = '34500'
+erreur = 'enonce:versement_oublie'
+retour = '''Le versement de la veille est-il sur le compte ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Elle ferme sa position ce soir-là. Quel est son gain total, en euros, avec le signe ?'''
+reponse = '-5500'
+unite = '€'
+verif = { calcul = '47500-53000' }
+solution = '''Solde moins versements : $47\,500 - 53\,000 = -5\,500$ €.'''
+
+[[question.partie.piege]]
+reponse = '7500'
+erreur = 'enonce:dernier_soir_seul'
+retour = '''C'est le gain du dernier soir. Et les deux premiers ?'''
+
+[[question.partie.piege]]
+reponse = '5500'
+erreur = 'signe:sens_du_contrat'
+retour = '''Elle a vendu $920$ et rachète $931$. Gagne-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '47500'
+erreur = 'enonce:solde_pris_pour_gain'
+retour = '''Une grande partie de ce solde vient de sa propre poche.'''
+
+[[question]]
+id = 'FIN-205.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. Un contrat à terme porte sur $<<v>>$ € d'argent métal. L'acheteur dépose $<<d>>$ € ; le seuil d'appel est à $<<m>>$ €. Quelle baisse du cours, en %, amène son compte **juste au seuil** ? (Nombre positif.)'''
+indices = [
+  '''Combien d'euros peut-il perdre avant d'être au seuil ?''',
+  '''Cette perte vient de toute la valeur du contrat.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<d>>-<<m>>)/<<v>>*100' }
+solution = '''Il peut perdre $<<d>> - <<m>> = <<x>>$ € avant le seuil. Rapporté à la valeur du contrat : $<<x>> / <<v>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:depot_entier_perdu'
+retour = '''C'est la baisse qui viderait le compte. Le seuil arrive avant.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:baisse_rapportee_au_depot'
+retour = '''Tu as rapporté la perte au dépôt. Sur quelle somme joue le cours ?'''
+
+[[question.jeu]]
+valeurs = { v = '450000', d = '36000', m = '27000', x = '9000', r = '2', w1 = '8', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { v = '400000', d = '30000', m = '24000', x = '6000', r = '1.5', w1 = '7.5', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { v = '480000', d = '60000', m = '36000', x = '24000', r = '5', w1 = '12.5', w2 = '40' }
+
+[[question]]
+id = 'FIN-205.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-205:forwards_futures']
+enonce = '''Une gérante possède $400\,000$ € d'actions qui suivent le CAC 40. L'indice est à $8\,149{,}50$ points, son niveau de la fin $2025$. Elle craint une baisse et vend des contrats à terme sur l'indice. Contrat inventé : $10$ € par point, échéance toute proche, coté comme l'indice. Dividendes ignorés.'''
+indices = [
+  '''Combien d'euros d'actions un contrat représente-t-il ?''',
+  '''On ne vend pas une fraction de contrat.''',
+]
+solution = '''Un contrat vaut $81\,495$ €, il en faut $4{,}9$, donc $5$. Si l'indice perd $10$ %, les actions perdent $40\,000$ € et les contrats rapportent $40\,747{,}50$ €. L'arrondi laisse un petit reste.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle valeur d'actions un contrat représente-t-il, en euros ?'''
+reponse = '81495'
+unite = '€'
+verif = { calcul = '8149.5*10' }
+solution = '''$8\,149{,}50 \times 10 = 81\,495$ €.'''
+
+[[question.partie.piege]]
+reponse = '8149.5'
+erreur = 'enonce:multiplicateur_oublie'
+retour = '''Combien d'euros vaut chaque point ?'''
+
+[[question.partie.piege]]
+reponse = '814.95'
+erreur = 'methode:multiplicateur_inverse'
+retour = '''Le contrat donne dix euros pour chaque point. Tu as divisé.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de contrats doit-elle vendre pour être le mieux couverte ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$400\,000 / 81\,495 \approx 4{,}9$. L'entier le plus proche est $5$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'calcul:arrondi_par_defaut'
+retour = '''Avec ce nombre, quelle part des actions reste sans protection ? Et avec un contrat de plus ?'''
+
+[[question.partie.piege]]
+reponse = '49'
+erreur = 'enonce:multiplicateur_oublie'
+retour = '''Tu as compté un euro par point.'''
+
+[[question.partie.piege]]
+reponse = '4.9'
+erreur = 'unite:contrat_non_entier'
+retour = '''Peut-on vendre une fraction de contrat ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''L'indice et le contrat perdent tous deux $10$ %. Que rapporte l'ensemble, actions et contrats, en euros, avec le signe ?'''
+reponse = '747.5'
+unite = '€'
+verif = { calcul = '5*81495*0.1-400000*0.1' }
+solution = '''Contrats : $5 \times 8\,149{,}50 = 40\,747{,}50$ €. Actions : $-40\,000$ €. Total : $747{,}50$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:couverture_prise_pour_zero'
+retour = '''Cinq contrats représentent-ils exactement ses actions ?'''
+
+[[question.partie.piege]]
+reponse = '-747.5'
+erreur = 'signe:reste'
+retour = '''Cinq contrats, est-ce un peu trop, ou pas assez ?'''
+
+[[question.partie.piege]]
+reponse = '40747.5'
+erreur = 'enonce:actions_oubliees'
+retour = '''Et ses actions, ce jour-là ?'''
+
+[[question]]
+id = 'FIN-205.C2.E09'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. Un orfèvre possède $<<q>>$ kg d'argent métal et a vendu la même quantité à terme. Le jour où il ferme tout, la base est passée de $<<b1>>$ € à $<<b2>>$ € par kilo. Que rapporte l'ensemble, en euros, avec le signe ?'''
+indices = [
+  '''Base : comptant moins terme. Monte-t-elle ou descend-elle ?''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<q>>*(<<b2>>-(<<b1>>))' }
+solution = '''Base de fin moins base de départ : $<<b2>> - (<<b1>>) = <<x>>$ € par kilo. En tout : $<<q>> \times (<<x>>) = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:base'
+retour = '''Il possède le comptant et a vendu le terme. Que lui fait une base qui monte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:base_finale_seule'
+retour = '''Tu n'as utilisé que la base de fin.'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'unite:par_kilo'
+retour = '''C'est le résultat d'un kilo.'''
+
+[[question.jeu]]
+valeurs = { q = '200', b1 = '-18', b2 = '-7', x = '11', r = '2200', w1 = '-2200', w2 = '-1400' }
+
+[[question.jeu]]
+valeurs = { q = '150', b1 = '-12', b2 = '-20', x = '-8', r = '-1200', w1 = '1200', w2 = '-3000' }
+
+[[question.jeu]]
+valeurs = { q = '300', b1 = '-15', b2 = '-9', x = '6', r = '1800', w1 = '-1800', w2 = '-2700' }
+
+[[question]]
+id = 'FIN-205.C2.E10'
+type = 'qcm'
+niveau = 3
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. L'argent métal vaut $900$ € le kilo au comptant, et seulement $890$ € livré dans un an. Le taux est de $4$ % par an. Personne, sur ce marché, n'accepte de **prêter** de l'argent métal. Qui peut encore gagner à coup sûr ?'''
+indices = [
+  '''Le terme est-il trop cher ou trop bon marché ?''',
+  '''Quel geste du montage est devenu impossible, et pour qui reste-t-il possible ?''',
+]
+solution = '''Le terme est trop bas : le prix fabriqué est de $936$ €. Il faut vendre du métal aujourd'hui, donc en avoir. Celui qui en a au coffre le vend $900$ €, place, et le rachète $890$ € dans un an : $936 - 890 = 46$ € par kilo, et son métal est revenu.'''
+
+[[question.choix]]
+texte = '''Celui qui a déjà du métal au coffre'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui qui emprunte l'argent le moins cher'''
+erreur = 'methode:sens_du_montage'
+retour = '''Dans ce sens-là, emprunte-t-on de l'argent, ou en place-t-on ?'''
+
+[[question.choix]]
+texte = '''Personne : le montage est bloqué'''
+erreur = 'enonce:detenteur_oublie'
+retour = '''Le montage demande de vendre du métal. Faut-il l'emprunter quand on en possède ?'''
+
+[[question.choix]]
+texte = '''Personne : le métal va baisser'''
+erreur = 'notion:prevision_prise_pour_prix'
+retour = '''Le terme sous le comptant annonce-t-il une baisse, ou une affaire ?'''
+
+[[question]]
+id = 'FIN-205.C2.E11'
+type = 'nombre'
+niveau = 4
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. L'argent métal vaut $900$ € le kilo, le taux est de $4$ % par an. Un client veut un kilo livré dans **deux ans**. Il paiera $500$ € dans un an, et le reste à la livraison. Quel reste, en euros, te laisse exactement à zéro, quel que soit le cours ? (Frais et coffre ignorés.)'''
+indices = [
+  '''Achète le métal aujourd'hui à crédit, puis suis ta dette, année après année.''',
+  '''Que devient la dette juste après le premier versement ?''',
+]
+reponse = '453.44'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '(900*1.04-500)*1.04' }
+solution = '''Emprunte $900$ € et achète le métal. Dans un an, tu dois $900 \times 1{,}04 = 936$ € ; les $500$ € du client ramènent la dette à $436$ €. Un an plus tard, tu dois $436 \times 1{,}04 = 453{,}44$ €. C'est le reste à demander. La formule du chapitre ne prévoit pas ce cas ; la copie, elle, le traite sans effort.'''
+
+[[question.piege]]
+reponse = '473.44'
+erreur = 'temps:montants_a_deux_dates'
+retour = '''Les $500$ € arrivent un an plus tôt. Que rapportent-ils pendant ce temps ?'''
+
+[[question.piege]]
+reponse = '400'
+erreur = 'notion:interets_oublies'
+retour = '''La banque attend deux ans. Gratuitement ?'''
+
+[[question.piege]]
+reponse = '436'
+erreur = 'temps:une_seule_annee'
+retour = '''C'est la dette au bout d'un an. La livraison est plus tard.'''
+
+[[question.piege]]
+reponse = '432.64'
+erreur = 'temps:versement_place_deux_ans'
+retour = '''Tu as fait travailler les $500$ € pendant deux ans. Quand arrivent-ils ?'''
+
+[[question]]
+id = 'FIN-205.C2.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:forwards_futures']
+enonce = '''Exemple fictif. L'argent métal vaut $900$ € le kilo. Tu empruntes à $5$ % par an et tu places à $3$ %. Quel que soit le montage, tu paies $6$ € de frais par kilo, le dernier jour. Livraison dans un an.'''
+indices = [
+  '''Écris les deux montages. Lequel emprunte de l'argent, lequel en place ?''',
+  '''Les frais réduisent le gain dans les deux sens.''',
+]
+solution = '''Haut de la zone : $945 + 6 = 951$ €. Bas : $927 - 6 = 921$ €. Trente euros de large, dont douze de frais. À $955$ €, le terme sort de la zone de $4$ € : $800$ € sur $200$ kg.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Au-dessus de quel prix à terme, en euros par kilo, gagne-t-on à coup sûr en **vendant** à terme ?'''
+reponse = '951'
+unite = '€'
+verif = { calcul = '900*1.05+6' }
+solution = '''Dette $900 \times 1{,}05 = 945$ €, plus $6$ € de frais : $951$ €.'''
+
+[[question.partie.piege]]
+reponse = '945'
+erreur = 'enonce:frais_oublies'
+retour = '''À ce prix-là, qui paie les frais du dernier jour ?'''
+
+[[question.partie.piege]]
+reponse = '933'
+erreur = 'methode:mauvais_taux'
+retour = '''Pour vendre à terme, il faut acheter du métal. Avec quel argent ?'''
+
+[[question.partie.piege]]
+reponse = '939'
+erreur = 'signe:frais'
+retour = '''Les frais t'aident-ils à gagner ? Dans quel sens déplacent-ils la limite ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Au-dessous de quel prix à terme, en euros par kilo, gagne-t-on à coup sûr en **achetant** à terme ?'''
+reponse = '921'
+unite = '€'
+verif = { calcul = '900*1.03-6' }
+solution = '''Placement $900 \times 1{,}03 = 927$ €, moins $6$ € de frais : $921$ €.'''
+
+[[question.partie.piege]]
+reponse = '927'
+erreur = 'enonce:frais_oublies'
+retour = '''À ce prix-là, que reste-t-il une fois les frais payés ?'''
+
+[[question.partie.piege]]
+reponse = '933'
+erreur = 'signe:frais'
+retour = '''À $933$ €, le placement suffit-il à payer le contrat ?'''
+
+[[question.partie.piege]]
+reponse = '939'
+erreur = 'methode:mauvais_taux'
+retour = '''Après la vente du métal, tu places de l'argent. À quel taux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le terme cote $955$ €. Quel gain sûr sur $200$ kg, en euros ?'''
+reponse = '800'
+unite = '€'
+verif = { calcul = '200*(955-951)' }
+solution = '''$955 - 951 = 4$ € par kilo, soit $800$ €.'''
+
+[[question.partie.piege]]
+reponse = '2000'
+erreur = 'enonce:frais_oublies'
+retour = '''Tu as oublié les frais.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'unite:par_kilo'
+retour = '''C'est le gain d'un kilo.'''
+
+[[question.partie.piege]]
+reponse = '11000'
+erreur = 'notion:interets_oublies'
+retour = '''Tu as comparé au comptant. Qui paie les intérêts ?'''

@@ -624,9 +624,8 @@ async function wholeChapter(browser, name) {
 // ---- a few cards of chapters converted automatically -----------------------------------------------
 
 const AUTO = [
-  ['FIN-101.C3', 14, { 'S1.c04': 'wrong-right', 'S1.c08': 'wrong-wrong', 'S1.c13': 'invalid-right' }],
   ['INFO-101.C2', 12, { 'S1.c08': 'wrong-right' }],
-  ['FIN-101.C1', 12, { 'S2.c01': 'wrong-right' }],
+  ['INFO-101.C3', 12, {}],
 ];
 
 async function autoChapters(browser, name) {

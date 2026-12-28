@@ -1,0 +1,649 @@
+# FIN-106 C3 : exercices. Toutes les entreprises et tous les montants sont fictifs.
+# Nombres recalculés par le script de contrôle du chapitre. k€ et milliers d'unités ; impôt de 25 %.
+
+[[question]]
+id = 'FIN-106.C3.E01'
+type = 'ordre'
+niveau = 1
+competences = ['FIN-106:risque_projet']
+enonce = '''Tu cherches le point mort **en VAN** d'un projet : combien d'unités vendre par an pour que la VAN soit nulle. Tu connais l'investissement. Remets les étapes dans l'ordre, de l'investissement jusqu'au nombre d'unités.'''
+elements = [
+  '''Diviser l'investissement par le facteur de rente''',
+  '''Retirer l'impôt évité grâce à l'amortissement''',
+  '''Diviser par ce qui reste d'un euro après impôt''',
+  '''Ajouter les coûts fixes payés''',
+  '''Diviser par la marge d'une unité''',
+]
+indices = [
+  '''La VAN compare l'investissement à des flux. Par quel nombre commence-t-on ?''',
+  '''Le flux est après impôt. Les coûts fixes, eux, se paient avant.''',
+]
+solution = '''On remonte le calcul du flux à l'envers. Le flux nécessaire vient d'abord. L'impôt évité en fournit une part. Le reste est après impôt : on le ramène avant impôt. On ajoute alors les coûts fixes, déductibles eux aussi. Enfin, on compte les unités.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:couts_fixes_imposes'
+retour = '''Les coûts fixes sont-ils un montant avant impôt, ou après ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:economie_apres_division'
+retour = '''L'impôt évité tombe-t-il en caisse avant impôt, ou est-il déjà net ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:unites_trop_tot'
+retour = '''Tu comptes déjà des unités. Qui paie encore les coûts fixes ?'''
+
+[[question]]
+id = 'FIN-106.C3.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Une salle d'escalade coûte $<<I>>$ k€ à équiper et s'use en $<<n>>$ ans, à parts égales. Ses coûts fixes payés sont de $<<C>>$ k€ par an. Une entrée se vend $<<p>>$ € et coûte $<<u>>$ € de matériel. Combien de milliers d'entrées par an faut-il pour que le résultat soit nul ?'''
+reponse = '<<r>>'
+unite = 'milliers'
+verif = { calcul = '(<<C>>+<<I>>/<<n>>)/(<<p>>-<<u>>)' }
+indices = [
+  '''Résultat nul : que doivent couvrir les entrées, en plus des coûts payés ?''',
+  '''Une entrée ne laisse pas tout son prix.''',
+]
+solution = '''Usure : $\frac{<<I>>}{<<n>>} = <<a>>$ k€ par an. À couvrir : $<<C>> + <<a>> = <<t>>$ k€. Une entrée laisse $<<p>> - <<u>> = <<m>>$ €. Il en faut $\frac{<<t>>}{<<m>>} = <<r>>$ milliers.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.05'
+erreur = 'notion:amortissement_oublie'
+retour = '''Les coûts payés sont couverts. Et l'usure du mur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.05'
+erreur = 'notion:prix_pris_pour_marge'
+retour = '''Tu as divisé par le prix d'entrée. Que devient le matériel ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+tolerance = '0.05'
+erreur = 'methode:investissement_entier'
+retour = '''Tu fais payer toute la salle par une seule année. Combien d'années sert-elle ?'''
+
+[[question.jeu]]
+valeurs = { I = '300', n = '5', C = '180', p = '14', u = '2', a = '60', t = '240', m = '12', r = '20', w1 = '15', w2 = '17.1', w3 = '40' }
+
+[[question.jeu]]
+valeurs = { I = '420', n = '6', C = '155', p = '11', u = '2', a = '70', t = '225', m = '9', r = '25', w1 = '17.2', w2 = '20.5', w3 = '63.9' }
+
+[[question.jeu]]
+valeurs = { I = '240', n = '8', C = '150', p = '13', u = '3', a = '30', t = '180', m = '10', r = '18', w1 = '15', w2 = '13.8', w3 = '39' }
+
+[[question]]
+id = 'FIN-106.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Une serre de tomates coûte $<<I>>$ k€ et s'use en $<<n>>$ ans, à parts égales, sans revente. Une caisse vendue laisse $<<m>>$ € ; les coûts fixes payés sont de $<<C>>$ k€ par an. Impôt : $25$ %. Au taux exigé, $1$ € par an pendant ces $<<n>>$ ans vaut $<<A>>$ € aujourd'hui. Combien de milliers de caisses par an faut-il pour que la **VAN** soit nulle ? Réponds au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.1'
+unite = 'milliers'
+verif = { calcul = '((<<I>>/<<A>>-0.25*<<I>>/<<n>>)/0.75+<<C>>)/<<m>>' }
+indices = [
+  '''Quel flux annuel rend la mise et le taux exigé ?''',
+  '''Une part de ce flux vient de l'impôt évité. Le reste vient des caisses, après impôt.''',
+]
+solution = '''Flux à laisser : $\frac{<<I>>}{<<A>>} = <<f>>$ k€. Impôt évité : $<<e>>$ k€. Avant impôt, avec les coûts fixes : $\frac{<<f>> - <<e>>}{0{,}75} + <<C>> = <<b>>$ k€. En caisses : $\frac{<<b>>}{<<m>>} = <<r>>$ milliers.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:point_mort_comptable'
+retour = '''À ce volume, le bénéfice est nul. Et la VAN, est-elle nulle aussi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''La serre s'use, et cela réduit l'impôt. Où l'as-tu compté ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:impot_oublie'
+retour = '''Pour garder un euro après impôt, un euro de marge suffit-il ?'''
+
+[[question.jeu]]
+valeurs = { I = '1400', n = '5', m = '6', C = '190', A = '3.993', f = '350.6', e = '70', b = '564.2', r = '94', w1 = '78.3', w2 = '109.6', w3 = '90.1' }
+
+[[question.jeu]]
+valeurs = { I = '3000', n = '6', m = '15', C = '420', A = '4.623', f = '648.9', e = '125', b = '1118.6', r = '74.6', w1 = '61.3', w2 = '85.7', w3 = '71.3' }
+
+[[question.jeu]]
+valeurs = { I = '1700', n = '4', m = '7', C = '160', A = '3.312', f = '513.3', e = '106.25', b = '702.7', r = '100.4', w1 = '83.6', w2 = '120.6', w3 = '96.2' }
+
+[[question]]
+id = 'FIN-106.C3.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Une salle de jeux d'évasion prévoit $<<q>>$ milliers de joueurs par an pendant $<<n>>$ ans, à $<<p>>$ € la place. Chaque joueur coûte $<<u>>$ € de matériel. Impôt : $25$ %. Au taux exigé, $1$ € par an pendant ces $<<n>>$ ans vaut $<<A>>$ € aujourd'hui. Si $<<x>>$ % des joueurs ne viennent pas, chaque année, de combien la VAN change-t-elle ? Réponds en k€, à l'unité et avec son signe.'''
+reponse = '<<r>>'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '-<<q>>*<<x>>/100*(<<p>>-<<u>>)*0.75*<<A>>' }
+indices = [
+  '''Un joueur absent emporte son billet. Qu'épargne-t-il ?''',
+  '''Trois étages : par an, après impôt, sur toute la durée.''',
+]
+solution = '''Absents : $<<z>>$ milliers par an. Chacun retire $<<p>> - <<u>> = <<m>>$ €, soit $<<v>>$ k€ par an, et $<<w>>$ k€ après impôt. Sur $<<n>>$ ans : $-<<w>> \times <<A>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cout_evite_oublie'
+retour = '''Tu as perdu le billet entier. Faut-il du matériel pour un joueur absent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:impot_oublie'
+retour = '''Moins de bénéfice : l'impôt reste-t-il le même ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:sans_actualiser'
+retour = '''Tu as multiplié par le nombre d'années. À quoi sert le facteur de l'énoncé ?'''
+
+[[question.piege]]
+reponse = '<<w4>>'
+erreur = 'signe:effet_positif'
+retour = '''Moins de joueurs : dans quel sens va la VAN ?'''
+
+[[question.jeu]]
+valeurs = { q = '40', p = '12', u = '2', x = '10', n = '5', A = '3.993', z = '4', m = '10', v = '40', w = '30', r = '-120', w1 = '-144', w2 = '-160', w3 = '-150', w4 = '120' }
+
+[[question.jeu]]
+valeurs = { q = '60', p = '9', u = '2', x = '10', n = '4', A = '3.312', z = '6', m = '7', v = '42', w = '31.5', r = '-104', w1 = '-134', w2 = '-139', w3 = '-126', w4 = '104' }
+
+[[question.jeu]]
+valeurs = { q = '25', p = '20', u = '4', x = '20', n = '6', A = '4.623', z = '5', m = '16', v = '80', w = '60', r = '-277', w1 = '-347', w2 = '-370', w3 = '-360', w4 = '277' }
+
+[[question]]
+id = 'FIN-106.C3.E05'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Un télésiège coûte $1\,600$ k€, amorti sur cinq ans, sans revente. Un passage coûte $1$ € d'électricité ; les coûts fixes payés sont de $260$ k€ par an. Impôt : $25$ % ; $A_5 = 3{,}993$. Voici sa VAN, en k€ :
+
+| Prix | $60$ milliers | $70$ milliers | $80$ milliers |
+|---|---|---|---|
+| $9$ € | $-622$ | $-382$ | $-143$ |
+| $10$ € | $-442$ | $-172$ | ? |
+| $11$ € | $-262$ | $37$ | $337$ |'''
+indices = [
+  '''Refais une case déjà remplie avant de calculer celle qui manque.''',
+  '''Flux : ce que laissent les passages, moins les coûts fixes, après impôt, plus l'impôt évité.''',
+]
+solution = '''La case manquante vaut $97$ k€. Trois cases sur neuf sont positives, toutes dans le même coin : il faut du monde **et** un bon prix. À partir de $10$ € et $70$ milliers, dix mille passages de plus apportent $269$ k€, un euro de plus $209$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel nombre manque, en k€, à l'unité ?'''
+reponse = '97'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '(((10-1)*80-260)*0.75+0.25*1600/5)*3.993-1600' }
+solution = '''Avant impôt : $9 \times 80 - 260 = 460$. Flux : $460 \times 0{,}75 + 80 = 425$. VAN : $425 \times 3{,}993 - 1\,600 = 97$ k€.'''
+
+[[question.partie.piege]]
+reponse = '337'
+erreur = 'enonce:mauvaise_ligne'
+retour = '''C'est la case d'à côté, à $11$ €. Et l'électricité de chaque passage ?'''
+
+[[question.partie.piege]]
+reponse = '-222'
+erreur = 'notion:economie_impot_oubliee'
+retour = '''Le télésiège s'use de $320$ k€ par an. Quel effet sur l'impôt ?'''
+
+[[question.partie.piege]]
+reponse = '237'
+erreur = 'notion:impot_oublie'
+retour = '''Tu as gardé $460$ k€ par an en entier. Qui en prend le quart ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La station est à $10$ € et $70$ milliers de passages. Elle peut obtenir un euro de plus, **ou** dix mille passages de plus. Que choisit-elle ?'''
+solution = '''Un euro de plus : la VAN passe de $-172$ à $37$. Dix mille passages : de $-172$ à $97$.'''
+
+[[question.partie.choix]]
+texte = '''Dix mille passages de plus'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un euro de plus par passage'''
+erreur = 'calcul:lecture_de_table'
+retour = '''Descends d'une ligne, puis va d'une colonne à droite. Quelle case est la plus haute ?'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre : l'effet est le même'''
+erreur = 'methode:ne_pas_comparer'
+retour = '''Lis les deux cases d'arrivée. Sont-elles égales ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien des neuf cases ont une VAN positive ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$97$, $37$ et $337$ : trois cases.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:case_manquante_oubliee'
+retour = '''As-tu compté la case que tu viens de calculer ?'''
+
+[[question]]
+id = 'FIN-106.C3.E06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Un parc aquatique a trois avenirs, selon les étés. Étés froids (probabilité $<<p1>>$) : VAN de $-<<a>>$ k€. Étés moyens ($<<p2>>$) : $<<b>>$ k€. Étés chauds ($<<p3>>$) : $<<c>>$ k€. Quelle est sa VAN espérée, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '-<<p1>>*<<a>>+<<p2>>*<<b>>+<<p3>>*<<c>>' }
+indices = ['''Pèse chaque VAN par sa probabilité, puis additionne avec les signes.''']
+solution = '''$-<<p1>> \times <<a>> + <<p2>> \times <<b>> + <<p3>> \times <<c>> = -<<x>> + <<y>> + <<z>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.5'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as divisé par trois. Les trois étés sont-ils aussi probables ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:perte_ajoutee'
+retour = '''Les étés froids font perdre de l'argent. Dans quel sens tirent-ils la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { p1 = '0.3', a = '90', p2 = '0.5', b = '40', p3 = '0.2', c = '260', x = '27', y = '20', z = '52', r = '45', w1 = '70', w2 = '99' }
+
+[[question.jeu]]
+valeurs = { p1 = '0.2', a = '250', p2 = '0.5', b = '60', p3 = '0.3', c = '310', x = '50', y = '30', z = '93', r = '73', w1 = '40', w2 = '173' }
+
+[[question.jeu]]
+valeurs = { p1 = '0.4', a = '150', p2 = '0.4', b = '110', p3 = '0.2', c = '350', x = '60', y = '44', z = '70', r = '54', w1 = '103.3', w2 = '174' }
+
+[[question]]
+id = 'FIN-106.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Un planétarium de $200$ fauteuils vend la place $8$ €. Pour chaque séance du soir, $120$ personnes se présentent (probabilité $0{,}3$), ou $180$ ($0{,}4$), ou $300$ ($0{,}3$). Le directeur écrit dans son dossier : « En moyenne, $198$ personnes. La salle suffit donc, et je compte $1\,584$ € par séance. »'''
+indices = [
+  '''Combien de personnes s'assoient, les soirs d'affluence ?''',
+  '''Pèse les entrées, pas les demandes.''',
+]
+solution = '''S'assoient $120$, $180$ ou $200$ personnes, soit $168$ en moyenne et $1\,344$ € par séance. Le dossier surestime la recette de $240$ € chaque soir. Une salle de $300$ fauteuils vaut donc la peine tant qu'elle coûte moins de $240$ € de plus par séance.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de personnes entrent par séance, en moyenne ?'''
+reponse = '168'
+unite = 'personnes'
+verif = { calcul = '0.3*120+0.4*180+0.3*200' }
+solution = '''$0{,}3 \times 120 + 0{,}4 \times 180 + 0{,}3 \times 200 = 36 + 72 + 60 = 168$.'''
+
+[[question.partie.piege]]
+reponse = '198'
+erreur = 'notion:moyenne_de_la_demande'
+retour = '''C'est le nombre de personnes devant la porte. Combien de fauteuils y a-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '166.7'
+tolerance = '0.4'
+erreur = 'methode:moyenne_simple'
+retour = '''Les trois affluences ont-elles la même probabilité ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien d'euros le directeur surestime-t-il la recette d'une séance ?'''
+reponse = '240'
+unite = '€'
+verif = { calcul = '1584-168*8' }
+solution = '''$1\,584 - 168 \times 8 = 1\,584 - 1\,344 = 240$ €.'''
+
+[[question.partie.piege]]
+reponse = '1344'
+erreur = 'enonce:recette_au_lieu_ecart'
+retour = '''Voilà la recette moyenne. Quel écart avec le dossier ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'unite:personnes_pour_euros'
+retour = '''Tu as compté des personnes. Combien paie chacune ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une salle de $300$ fauteuils coûterait $200$ € de plus par séance. Faut-il la préférer ?'''
+solution = '''Avec $300$ fauteuils, tout le monde entre : $198$ personnes en moyenne, donc $240$ € de recette en plus. Le surcoût est de $200$ €.'''
+
+[[question.partie.choix]]
+texte = '''Oui : elle rapporte plus qu'elle ne coûte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : $198$ personnes tiennent déjà dans $200$ fauteuils'''
+erreur = 'notion:moyenne_comparee_au_plafond'
+retour = '''Et les soirs à $300$, qui reste dehors ?'''
+
+[[question.partie.choix]]
+texte = '''Non : elle serait trop vide sept soirs sur dix'''
+erreur = 'methode:frequence_sans_montant'
+retour = '''C'est vrai, et combien rapportent les trois autres soirs ?'''
+
+[[question]]
+id = 'FIN-106.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Une patinoire mobile coûte $500$ k€ aujourd'hui. Une chance sur deux : elle plaît, et laisse $240$ k€ par an pendant quatre ans. Sinon, elle laisse $60$ k€ par an pendant quatre ans. À la fin de la première année, une fois le flux de l'année encaissé, on peut tout arrêter et revendre le matériel $300$ k€, nets d'impôt. Au bout de quatre ans, il ne vaut plus rien. Taux exigé : $10$ % ; $A_4 = 3{,}170$.'''
+indices = [
+  '''Traite les deux avenirs séparément.''',
+  '''Si l'on arrête, il y a deux encaissements, tous deux à la fin de l'année $1$.''',
+]
+solution = '''Si elle plaît : $240 \times 3{,}170 - 500 = 261$ k€. Sinon, continuer vaut $-310$, arrêter $-173$ : on arrête. VAN espérée : $0{,}5 \times 261 + 0{,}5 \times (-173) = 44$ k€. Sans le droit d'arrêter, elle serait de $-25$ k€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La patinoire ne plaît pas, et l'on continue quatre ans. Quelle est la VAN, en k€, à l'unité et avec son signe ?'''
+reponse = '-310'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '60*3.170-500' }
+solution = '''$60 \times 3{,}170 - 500 = -310$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-260'
+erreur = 'methode:sans_actualiser'
+retour = '''Tu as additionné quatre flux. Où est passé le taux exigé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Elle ne plaît pas, et l'on revend à la fin de la première année. Quelle est la VAN, en k€, à l'unité et avec son signe ?'''
+reponse = '-173'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '(60+300)/1.1-500' }
+solution = '''$\frac{60 + 300}{1{,}10} - 500 = -173$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-140'
+erreur = 'methode:revente_sans_actualiser'
+retour = '''L'argent de la revente arrive-t-il aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '-227'
+erreur = 'enonce:premier_flux_oublie'
+retour = '''La patinoire a fonctionné un an avant la vente. Qu'a-t-elle laissé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''En décidant au mieux dans chaque avenir, quelle est la VAN espérée du projet, en k€, à l'unité ?'''
+reponse = '44'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '0.5*(240*3.170-500)+0.5*((60+300)/1.1-500)' }
+solution = '''$0{,}5 \times 261 - 0{,}5 \times 173 = 44$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-25'
+erreur = 'notion:droit_ignore'
+retour = '''Tu continues même quand cela va mal. Quelle est la moins mauvaise issue ?'''
+
+[[question.partie.piege]]
+reponse = '130'
+erreur = 'notion:perte_effacee'
+retour = '''En arrêtant, efface-t-on toute la perte, ou une partie ?'''
+
+[[question.partie.piege]]
+reponse = '88'
+erreur = 'methode:somme_non_ponderee'
+retour = '''Les deux avenirs arrivent-ils tous les deux ?'''
+
+[[question]]
+id = 'FIN-106.C3.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. La VAN d'un centre de données est de $350$ k€. Chaque hypothèse agit en ligne droite :
+
+| Hypothèse | Effet de $10$ % sur la VAN | Écart au pire |
+|---|---|---|
+| Baies louées | $-280$ k€ pour $10$ % de moins | $8$ % de moins |
+| Prix de l'électricité | $-70$ k€ pour $10$ % de plus | $60$ % de plus |'''
+indices = [
+  '''La marge de sécurité est l'écart qui ramène la VAN à zéro.''',
+  '''Compare chaque marge à ce qui peut arriver au pire, pas les deux marges entre elles.''',
+]
+solution = '''Marges : $\frac{350}{280} \times 10 = 12{,}5$ % pour les baies, $\frac{350}{70} \times 10 = 50$ % pour l'électricité. Les baies perdront au pire $8$ %, moins que leur marge. L'électricité peut monter de $60$ %, plus que la sienne : c'est elle qui peut couler le projet, malgré une marge quatre fois plus large.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la marge de sécurité sur les baies louées, en %, au dixième ?'''
+reponse = '12.5'
+unite = '%'
+verif = { calcul = '350/280*10' }
+solution = '''$\frac{350}{280} \times 10 = 12{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:pire_cas_pris_pour_marge'
+retour = '''C'est ce qui peut arriver au pire. Quel écart annulerait la VAN ?'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'methode:rapport_inverse'
+retour = '''$10$ % coûtent $280$. Que coûteraient $80$ % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et sur le prix de l'électricité, en % ?'''
+reponse = '50'
+unite = '%'
+verif = { calcul = '350/70*10' }
+solution = '''$\frac{350}{70} \times 10 = 50$ %.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'unite:nombre_de_chocs'
+retour = '''Cinq fois le choc de $10$ %. Combien cela fait-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Laquelle des deux hypothèses peut, seule, rendre la VAN négative ?'''
+solution = '''L'électricité : $60$ % de hausse possible, pour une marge de $50$ %. La VAN tomberait à $350 - 6 \times 70 = -70$ k€.'''
+
+[[question.partie.choix]]
+texte = '''Le prix de l'électricité'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les baies louées'''
+erreur = 'notion:barre_sans_plage'
+retour = '''Sa barre est la plus longue. Peut-elle dépasser sa marge ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux, prise seule'''
+erreur = 'calcul:marge_non_comparee'
+retour = '''Mets chaque marge en face du pire écart de sa ligne. Que vois-tu ?'''
+
+[[question]]
+id = 'FIN-106.C3.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Un petit camping, dont les fonds propres sont de $600$ k€, hésite entre deux projets exclusifs. Des chalets : VAN de $+50$ ou de $+150$ k€, une chance sur deux chacune. Une tyrolienne : VAN de $+700$ k€ (probabilité $0{,}6$) ou de $-800$ k€ ($0{,}4$).'''
+indices = [
+  '''Calcule les deux moyennes.''',
+  '''Puis regarde le pire avenir de chaque projet, à côté des fonds propres.''',
+]
+solution = '''Chalets : $0{,}5 \times 50 + 0{,}5 \times 150 = 100$ k€. Tyrolienne : $0{,}6 \times 700 - 0{,}4 \times 800 = 100$ k€. La moyenne ne les départage pas. Mais quatre fois sur dix, la tyrolienne détruit plus que tous les fonds propres : le camping ne serait plus là pour profiter des bons jours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la VAN espérée de la tyrolienne, en k€ ?'''
+reponse = '100'
+unite = 'k€'
+verif = { calcul = '0.6*700-0.4*800' }
+solution = '''$420 - 320 = 100$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-50'
+erreur = 'methode:moyenne_simple'
+retour = '''Les deux avenirs ont-ils la même probabilité ?'''
+
+[[question.partie.piege]]
+reponse = '740'
+erreur = 'signe:perte_ajoutee'
+retour = '''L'échec enrichit-il le camping ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que conseilles-tu au camping ?'''
+solution = '''Même moyenne, pertes très différentes : $+50$ au pire contre $-800$. La VAN espérée ne dit rien de la perte maximale, il faut la regarder à part.'''
+
+[[question.partie.choix]]
+texte = '''Les chalets : l'échec de l'autre projet le ferait disparaître'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La tyrolienne : son meilleur avenir est bien plus haut'''
+erreur = 'notion:meilleur_avenir_seul'
+retour = '''Et son pire avenir, à côté de $600$ k€ de fonds propres ?'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre : leurs VAN espérées sont égales'''
+erreur = 'notion:esperance_seul_critere'
+retour = '''Quelle est la pire issue de chacun ? Le camping peut-il la supporter ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun : une VAN espérée de $100$ ne paie pas le risque'''
+erreur = 'notion:risque_paye_deux_fois'
+retour = '''Que valent les chalets dans leur pire avenir ?'''
+
+[[question]]
+id = 'FIN-106.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Un médicament a une VAN de $+1\,500$ k€ s'il est efficace, de $-800$ k€ sinon. Ces VAN sont comptées au jour du lancement. Un essai d'un an, payé aujourd'hui, dirait à coup sûr s'il est efficace. Taux exigé : $10$ %. Pour les deux questions, cherche le prix de l'essai qui le rend tout juste équivalent à la meilleure décision **sans** essai.'''
+indices = [
+  '''Sans essai, que ferait le laboratoire ? Commence par là.''',
+  '''Le prix maximal est la valeur avec essai, moins la valeur de cette décision.''',
+  '''À $30$ %, sans essai, il renonce. À $60$ %, renonce-t-il encore ?''',
+]
+solution = '''À $30$ % : lancer tout de suite vaut $450 - 560 = -110$, donc on renonce et l'on part de $0$. Avec essai : $\frac{0{,}3 \times 1\,500}{1{,}10} = 409$ k€. Prix maximal : $409$. À $60$ % : lancer tout de suite vaut $900 - 320 = 580$ k€. Avec essai : $\frac{900}{1{,}10} = 818$. Prix maximal : $818 - 580 = 238$ k€. L'information vaut le plus quand on hésite vraiment. À $60$ %, on était déjà prêt à lancer : elle vaut moins.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La probabilité que le médicament soit efficace est de $30$ %. Quel prix maximal peut-on payer l'essai, en k€, à l'unité ?'''
+reponse = '409'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '0.3*1500/1.1' }
+solution = '''Sans essai, on renonce : $0$. Avec : $\frac{450}{1{,}10} = 409$ k€.'''
+
+[[question.partie.piege]]
+reponse = '450'
+erreur = 'methode:sans_actualiser'
+retour = '''Le lancement a lieu après l'essai. Combien de temps attend-on ?'''
+
+[[question.partie.piege]]
+reponse = '519'
+erreur = 'notion:mauvais_point_de_depart'
+retour = '''Tu as comparé à $-110$. Sans essai, le laboratoire lancerait-il un projet à $-110$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un nouvel article scientifique porte cette probabilité à $60$ %. Quel prix maximal peut-on maintenant payer l'essai, en k€, à l'unité ?'''
+reponse = '238'
+tolerance = '1'
+unite = 'k€'
+verif = { calcul = '0.6*1500/1.1-(0.6*1500-0.4*800)' }
+solution = '''Lancer tout de suite vaut $0{,}6 \times 1\,500 - 0{,}4 \times 800 = 580$ k€. Avec essai : $\frac{900}{1{,}10} = 818$ k€. Différence : $238$ k€.'''
+
+[[question.partie.piege]]
+reponse = '818'
+erreur = 'notion:mauvais_point_de_depart_lancer'
+retour = '''Tu as comparé à zéro. À $60$ %, que vaut un lancement immédiat ?'''
+
+[[question.partie.piege]]
+reponse = '320'
+erreur = 'notion:attente_gratuite'
+retour = '''C'est la perte évitée. L'essai retarde aussi le gain : que coûte cette année ?'''
+
+[[question]]
+id = 'FIN-106.C3.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:risque_projet']
+enonce = '''Exemple fictif. Une ferme solaire coûte $3\,000$ k€ et laisse $620$ k€ par an après impôt, tant que la commune prête le terrain. Personne ne sait combien d'années elle le prêtera. Taux exigé : $8$ %. Valeur aujourd'hui de $1$ € par an :
+
+| Années | $4$ | $5$ | $6$ | $7$ | $8$ |
+|---|---|---|---|---|---|
+| Facteur | $3{,}312$ | $3{,}993$ | $4{,}623$ | $5{,}206$ | $5{,}747$ |'''
+indices = [
+  '''La durée est une hypothèse comme une autre : cherche celle qui annule la VAN.''',
+  '''Quel facteur de rente faut-il, au moins ?''',
+  '''Une somme touchée à la fin de l'année $6$ se ramène à aujourd'hui en divisant par $1{,}08$ six fois.''',
+]
+solution = '''Il faut un facteur d'au moins $\frac{3\,000}{620} = 4{,}84$ : six ans donnent $4{,}623$, trop peu ; sept ans, $5{,}206$. Il faut donc sept ans. Si la commune reprend le terrain au bout de six ans, il manque $3\,000 - 620 \times 4{,}623 = 134$ k€ d'aujourd'hui, soit $134 \times 1{,}08^6 = 212$ k€ à la fin de l'année $6$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pendant combien d'années entières, au moins, la commune doit-elle prêter le terrain pour que la VAN ne soit pas négative ?'''
+reponse = '7'
+unite = 'ans'
+verif = { calcul = '7' }
+solution = '''$620 \times 4{,}623 = 2\,866$, sous $3\,000$. $620 \times 5{,}206 = 3\,228$, au-dessus. Sept ans.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:delai_de_recuperation'
+retour = '''En cinq ans, la mise est rentrée. L'attente est-elle payée ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'calcul:facteur_insuffisant'
+retour = '''Multiplie $620$ par le facteur de six ans. Atteint-on $3\,000$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La commune propose un contrat : terrain repris à la fin de l'année $6$, contre une indemnité versée ce jour-là, nette d'impôt. Quelle indemnité minimale, en k€ ? Réponds à $2$ k€ près.'''
+reponse = '212'
+tolerance = '2'
+unite = 'k€'
+verif = { calcul = '(3000-620*4.623)*1.08^6' }
+solution = '''$(3\,000 - 620 \times 4{,}623) \times 1{,}08^6 = 134 \times 1{,}587 = 212$ k€.'''
+
+[[question.partie.piege]]
+reponse = '134'
+erreur = 'methode:indemnite_sans_capitaliser'
+retour = '''C'est ce qui manque aujourd'hui. L'indemnité, elle, arrive quand ?'''
+
+[[question.partie.piege]]
+reponse = '84'
+erreur = 'signe:actualiser_deux_fois'
+retour = '''Tu as reculé dans le temps une somme déjà ramenée à aujourd'hui. Dans quel sens aller ?'''

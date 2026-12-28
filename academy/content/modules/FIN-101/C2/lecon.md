@@ -1,7 +1,7 @@
 ## Marché primaire et marché secondaire {#S1}
 
 :::presentation
-Au chapitre FIN-101.C1, tu as vu ce que sont une action, une obligation et un ETF. Ce chapitre explique comment ces titres s'achètent et se vendent. Une bourse n'est pas un lieu où l'on « trouve » un prix tout fait : c'est un mécanisme qui confronte des ordres d'achat et de vente et qui en déduit, à chaque instant, à quel prix et pour quelle quantité des échanges ont lieu. Ce mécanisme a des conséquences très concrètes pour un investisseur : le prix que tu paies n'est pas forcément le dernier cours affiché, un ordre mal choisi peut coûter cher, et une partie du coût d'une transaction n'apparaît sur aucun relevé de frais. Un gérant de portefeuille ou un chercheur quantitatif raisonne en permanence avec ces notions : coût d'exécution, liquidité, impact d'un ordre sur le prix. Une stratégie qui semble rentable sur le papier peut perdre de l'argent une fois ces coûts comptés.
+Au chapitre précédent, tu as vu ce que sont une action, une obligation et un ETF. Ce chapitre explique comment ces titres s'achètent et se vendent. Une bourse n'est pas un lieu où l'on « trouve » un prix tout fait : c'est un mécanisme qui confronte des ordres d'achat et de vente et qui en déduit, à chaque instant, à quel prix et pour quelle quantité des échanges ont lieu. Ce mécanisme a des conséquences très concrètes pour un investisseur : le prix que tu paies n'est pas forcément le dernier cours affiché, un ordre mal choisi peut coûter cher, et une partie du coût d'une transaction n'apparaît sur aucun relevé de frais. Un gérant de portefeuille ou un chercheur quantitatif raisonne en permanence avec ces notions : coût d'exécution, liquidité, impact d'un ordre sur le prix. Une stratégie qui semble rentable sur le papier peut perdre de l'argent une fois ces coûts comptés.
 :::
 
 :::objectifs
@@ -13,7 +13,7 @@ Au chapitre FIN-101.C1, tu as vu ce que sont une action, une obligation et un ET
 - Évaluer le coût d'un aller-retour : fourchette, impact sur le prix et frais.
 :::
 
-Une entreprise qui veut financer un projet peut emprunter à une banque, émettre des obligations ou émettre des actions. Dans les deux derniers cas, elle vend des titres financiers (securities) à des investisseurs. Or un investisseur n'accepte d'acheter une action, qui n'a pas de date de remboursement, que s'il sait qu'il pourra la revendre un jour à quelqu'un d'autre. Il faut donc deux marchés, liés l'un à l'autre : un marché où les titres naissent, et un marché où ils changent de mains.
+Une entreprise qui veut financer un projet peut emprunter à une banque, émettre des obligations ou émettre des actions. Dans les deux derniers cas, elle vend des titres financiers (securities) à des investisseurs. Or une action n'a pas de date de remboursement : un investisseur l'achète bien plus volontiers s'il sait qu'il pourra la revendre un jour à quelqu'un d'autre. D'où deux marchés, liés l'un à l'autre : un marché où les titres naissent, et un marché où ils changent de mains.
 
 :::definition id=def-marche-primaire titre="Marché primaire"
 Le marché primaire (primary market) est le marché des titres nouvellement émis. L'émetteur (issuer), par exemple une entreprise ou un État, vend des titres qu'il crée ; l'argent payé par les investisseurs lui revient, diminué des frais d'émission. Exemples : une augmentation de capital (émission d'actions nouvelles par une société), l'émission d'un emprunt obligataire, une introduction en bourse (initial public offering, IPO) pour la partie qui consiste à émettre des actions nouvelles.
@@ -42,7 +42,7 @@ Exemple fictif. La société Alpha s'introduit en bourse en émettant 4 000 000 
 :::
 
 :::attention
-« Le cours de l'action a doublé, donc la société a gagné de l'argent » est faux. Un cours de bourse est le prix auquel des investisseurs s'échangent des titres existants : la société n'encaisse rien quand il monte et ne décaisse rien quand il baisse. Son chiffre d'affaires et son résultat se lisent dans ses comptes (chapitre FIN-101.C4), pas dans son cours.
+« Le cours de l'action a doublé, donc la société a gagné de l'argent » est faux. Un cours de bourse est le prix auquel des investisseurs s'échangent des titres existants : la société n'encaisse rien quand il monte et ne décaisse rien quand il baisse. Son chiffre d'affaires et son résultat se lisent dans ses comptes (dernier chapitre de ce module), pas dans son cours.
 :::
 
 :::point id=P1 type=nombre reponse="36" unite="M EUR"
@@ -111,7 +111,7 @@ Exemple fictif. Pour le carnet d'Alpha ci-dessus, calcule la fourchette, le prix
 La fourchette vaut ici un seul pas de cotation, 5 centimes : c'est le minimum possible.
 :::
 
-Quand plusieurs ordres peuvent servir une même contrepartie, le marché doit décider lequel passe en premier. La règle utilisée sur les marchés dirigés par les ordres est simple et publique.
+Quand plusieurs ordres peuvent servir une même contrepartie, le marché doit décider lequel passe en premier. La règle la plus courante sur les bourses d'actions est simple et publique.
 
 :::definition id=def-priorite titre="Priorité prix-temps"
 Le marché sert les ordres selon la priorité prix-temps (price-time priority) :
@@ -180,7 +180,7 @@ et si au moins deux de ces prix sont différents ($p_1 < p_k$), les deux inégal
 **Idée.** Une moyenne pondérée par des poids positifs ne peut pas sortir de l'intervalle formé par la plus petite et la plus grande des valeurs moyennées. On le vérifie en encadrant chaque terme du numérateur, puis en additionnant.
 
 1. Les prix sont rangés par ordre croissant, donc pour tout $i$ entre $1$ et $k$ : $p_1 \leq p_i \leq p_k$.
-2. On multiplie par $q_i > 0$, ce qui conserve le sens des inégalités (règle vue au chapitre C5 du module MATH-101) : $q_i p_1 \leq q_i p_i \leq q_i p_k$.
+2. On multiplie par $q_i > 0$, ce qui conserve le sens des inégalités (multiplier par un nombre positif ne retourne pas une inégalité) : $q_i p_1 \leq q_i p_i \leq q_i p_k$.
 3. On additionne ces $k$ encadrements. À gauche, $q_1 p_1 + \dots + q_k p_1 = (q_1 + \dots + q_k)\, p_1 = Q\, p_1$ ; à droite, de même, on obtient $Q\, p_k$. Donc $Q\, p_1 \leq \sum_{i=1}^{k} q_i p_i \leq Q\, p_k$.
 4. On divise par $Q > 0$, ce qui conserve le sens des inégalités : $p_1 \leq \bar{p} \leq p_k$.
 5. Cas strict. Si $p_1 < p_k$, l'encadrement de l'étape 2 pour $i = k$ donne $q_k p_1 < q_k p_k$, car $q_k > 0$ : une inégalité stricte dans une somme d'inégalités rend la somme stricte, donc $Q\, p_1 < \sum q_i p_i$ et $p_1 < \bar{p}$. De même, pour $i = 1$, $q_1 p_1 < q_1 p_k$ donne $\bar{p} < p_k$.
@@ -215,10 +215,10 @@ Conclusion : l'ordre à seuil assure l'exécution dès lors qu'il y a des achete
 :::
 
 :::attention
-Un ordre au marché sur un titre peu liquide peut coûter très cher : si le carnet est peu profond, l'ordre traverse de nombreuses limites, et la propriété d'encadrement montre que chaque limite supplémentaire éloigne le prix moyen du meilleur prix affiché. Sur un titre peu liquide, ou à l'ouverture d'une séance agitée, préfère un ordre à cours limité. Et un ordre à seuil n'est pas une assurance : il fixe le moment où tu vends, pas le prix auquel tu vends.
+Un ordre au marché sur un titre peu liquide peut coûter très cher : si le carnet est peu profond, l'ordre traverse de nombreuses limites, et chaque limite supplémentaire éloigne encore le prix moyen du meilleur prix affiché. Sur un titre peu liquide, ou à l'ouverture d'une séance agitée, un ordre à cours limité évite ce genre de surprise, au risque de ne pas être servi. Et un ordre à seuil n'est pas une assurance : il fixe le moment où tu vends, pas le prix auquel tu vends.
 :::
 
-Le programme ci-dessous rejoue l'ordre d'achat au marché de 500 titres sur le carnet d'Alpha. Tu n'as pas à savoir l'écrire aujourd'hui : les listes et la boucle `for` sont introduites dans le chapitre INFO-101.C4. Lis-le ligne par ligne. Le côté vendeur est une liste de couples `(prix, quantité)`, rangés de la meilleure limite à la moins bonne. La boucle parcourt les limites dans cet ordre ; à chaque limite, `min(reste, quantite)` est la quantité exécutée, car on ne peut prendre ni plus que ce qui reste à acheter, ni plus que ce qui est offert. Le montant et le reste sont mis à jour après chaque exécution.
+Le programme ci-dessous rejoue l'ordre d'achat au marché de 500 titres sur le carnet d'Alpha. Tu n'as pas à savoir l'écrire aujourd'hui : les listes et la boucle `for` sont introduites dans le premier module de Python. Lis-le ligne par ligne. Le côté vendeur est une liste de couples `(prix, quantité)`, rangés de la meilleure limite à la moins bonne. La boucle parcourt les limites dans cet ordre ; à chaque limite, `min(reste, quantite)` est la quantité exécutée, car on ne peut prendre ni plus que ce qui reste à acheter, ni plus que ce qui est offert. Le montant et le reste sont mis à jour après chaque exécution.
 
 :::python
 ```python
@@ -312,7 +312,7 @@ Exemple fictif. Ordres d'un fixing : à l'achat, 400 titres à 10,20 EUR et 300 
 :::
 
 :::finance faits="cac40_fin_2025,cac40_var_2025_pct"
-Le CAC 40 est l'indice de 40 grandes actions cotées sur Euronext Paris. Le 2025-12-31, dernière séance de 2025, il a clôturé à 8 149,50 points, en hausse de 10,42 % sur l'année 2025. C'est un indice de prix : les dividendes versés par les sociétés ne sont pas réinvestis dans son calcul.
+Le CAC 40 est l'indice de 40 grandes actions cotées sur Euronext Paris. Le 31 décembre 2025, dernière séance de 2025, il a clôturé à 8 149,50 points, en hausse de 10,42 % sur l'année 2025. C'est un indice de prix : les dividendes versés par les sociétés ne sont pas réinvestis dans son calcul.
 
 Ce niveau de clôture n'est pas le prix moyen de la journée : il est calculé à partir du dernier cours de chacune des 40 actions, qui est en général le prix de son fixing de clôture. Voilà pourquoi le fixing de clôture joue un rôle si important. Les fonds indiciels et les ETF, dont la valeur est calculée sur les cours de clôture, ont intérêt à acheter et à vendre à ce prix-là pour suivre leur indice au plus près ; ils y concentrent une partie de leurs ordres, ce qui rend ce fixing particulièrement liquide. Pour toi, la conséquence pratique est simple : un cours de clôture est un prix d'enchère, pas un prix auquel tu aurais pu traiter à n'importe quel moment de la journée. Ces chiffres décrivent le passé ; ils ne disent rien des variations futures.
 :::
@@ -361,6 +361,32 @@ Pour un investisseur qui garde ses titres des années, quelques dixièmes de pou
 
 :::point id=P6 type=nombre reponse="60" unite="EUR"
 Exemple fictif. La fourchette d'une action est de 0,03 EUR et la profondeur aux meilleures limites est suffisante. Tu achètes 2 000 titres au meilleur prix vendeur et tu les revends aussitôt au meilleur prix acheteur, carnet inchangé. Quelle est ta perte hors frais, en EUR ?
+:::
+
+## Comme en entretien {#S6}
+
+Devant n'importe quel gain annoncé, pose deux questions : « à quel prix as-tu vraiment acheté ? » et « à qui aurais-tu vraiment vendu ? ».
+
+:::exemple titre="Une stratégie gagnante, avant les coûts"
+Exemple fictif. Une stratégie gagne $0{,}25$ % par aller-retour si l'on achète et revend au prix milieu. La fourchette relative vaut $0{,}10$ %. Le courtier prend $0{,}05$ % par ordre. Elle fait $80$ allers-retours par an. Est-elle rentable ?
+
+--- solution ---
+
+1. **Comment y penser.** Un gain mesuré au prix milieu suppose que quelqu'un traite avec toi au milieu. Avec des ordres au marché, ce n'est pas le cas. On retire la fourchette une fois, la commission deux fois.
+2. Par aller-retour : $0{,}25 - 0{,}10 - 2 \times 0{,}05 = 0{,}05$ %.
+3. Sur l'année, sans réinvestir : $80 \times 0{,}05 = 4$ %, contre $80 \times 0{,}25 = 20$ % sur le papier.
+4. **À voix haute.** « Elle reste gagnante, mais les coûts mangent les quatre cinquièmes du gain. Si la fourchette double un jour de panique, elle devient perdante : je le vérifierais avant d'y mettre de l'argent. »
+:::
+
+:::exemple titre="Une grosse position dans une petite société"
+Exemple fictif. Un fonds détient $6\,000$ titres. Dernier cours : $20$ €. Les acheteurs qui attendent : $2\,000$ titres à $19{,}80$ €, $2\,000$ à $19{,}50$ €, $5\,000$ à $19{,}00$ €. Combien vaut sa position s'il doit sortir aujourd'hui ?
+
+--- solution ---
+
+1. **Comment y penser.** Le dernier cours concerne un seul échange. On descend le côté acheteur jusqu'au dernier titre.
+2. $2\,000 \times 19{,}80 + 2\,000 \times 19{,}50 + 2\,000 \times 19{,}00 = 39\,600 + 39\,000 + 38\,000 = 116\,600$ €.
+3. À l'écran : $6\,000 \times 20 = 120\,000$ €. L'écart, $3\,400$ €, fait environ $2{,}8$ %.
+4. **À voix haute.** « La position affiche cent vingt mille euros et en rapporterait cent seize mille six cents. Si le fonds a du temps, il vend par petits morceaux, en acceptant que le cours bouge entre-temps. »
 :::
 
 :::resume

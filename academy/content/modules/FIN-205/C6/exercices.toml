@@ -1,0 +1,591 @@
+# FIN-205 C6 : exercices, du plus simple au plus dur. Actions de 100 à 200 €, prix fictifs ; put copié, taux nul puis positif, prix des billets par état.
+
+[[question]]
+id = 'FIN-205.C6.E01'
+type = 'vecteur'
+niveau = 1
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $160$ €. En un an, elle gagne $25$ % ou perd $15$ %. Tu possèdes deux options sur cette action : un call et un put, tous deux de prix d'exercice $150$ €. Que vaudra l'ensemble dans un an ? Réponds par un couple : (valeur en cas de hausse ; valeur en cas de baisse).'''
+indices = [
+  '''Calcule d'abord les deux cours d'arrivée.''',
+  '''Dans chaque fin, une seule des deux options sert à quelque chose.''',
+]
+reponse = '(50 ; 14)'
+verif = { calcul = '(160*1.25-150 ; 150-160*0.85)' }
+solution = '''Hausse : $160 \times 1{,}25 = 200$ €. Le call vaut $50$ €, le put rien. Baisse : $160 \times 0{,}85 = 136$ €. Le put vaut $14$ €, le call rien. D'où $(50 ; 14)$.'''
+
+[[question.piege]]
+reponse = '(14 ; 50)'
+erreur = 'enonce:ordre_du_couple'
+retour = '''Quelle fin est demandée en premier ?'''
+
+[[question.piege]]
+reponse = '(200 ; 136)'
+erreur = 'enonce:cours_pris_pour_valeur'
+retour = '''Ce sont les cours de l'action. Que rapportent alors les deux options ?'''
+
+[[question.piege]]
+reponse = '(50 ; -14)'
+erreur = 'signe:option_negative'
+retour = '''Un porteur d'option peut-il devoir de l'argent à l'échéance ?'''
+
+[[question.piege]]
+reponse = '(50 ; 0)'
+erreur = 'enonce:put_oublie'
+retour = '''Tu n'as compté que le call. Que fait le put quand l'action baisse ?'''
+
+[[question]]
+id = 'FIN-205.C6.E02'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $120$ €. Dans un an, elle vaudra $150$ € ou $105$ €. Le taux est de $5$ % par an. On copie un call de prix d'exercice $127{,}50$ €.'''
+indices = [
+  '''Que vaut le call dans chacune des deux fins ?''',
+  '''La dette doit effacer ce que valent les actions quand le cours baisse.''',
+]
+solution = '''Une demi-action à $60$ €, dont $50$ € empruntés : le call vaut $10$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'actions acheter ?'''
+reponse = '0.5'
+verif = { calcul = '22.5/45' }
+solution = '''Le call vaut $22{,}50$ € ou $0$. $22{,}50 / (150 - 105) = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:rapport_inverse'
+retour = '''Faut-il plus d'une action pour copier un écart plus petit que le sien ?'''
+
+[[question.partie.piege]]
+reponse = '0.15'
+erreur = 'methode:rapport_des_niveaux'
+retour = '''Tu as divisé par le cours haut. Quel est l'écart entre les deux cours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien emprunter aujourd'hui, en euros ?'''
+reponse = '50'
+unite = '€'
+verif = { calcul = '0.5*105/1.05' }
+solution = '''En bas, une demi-action vaut $52{,}50$ €. Il faut devoir autant dans un an : $52{,}50/1{,}05 = 50$ €.'''
+
+[[question.partie.piege]]
+reponse = '52.5'
+erreur = 'temps:dette_non_actualisee'
+retour = '''C'est la dette dans un an. Combien la banque verse-t-elle ce matin ?'''
+
+[[question.partie.piege]]
+reponse = '-50'
+erreur = 'signe:emprunt'
+retour = '''La taille est bonne. Une somme empruntée se dit-elle avec un signe moins ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le prix du call, en euros ?'''
+reponse = '10'
+unite = '€'
+verif = { calcul = '0.5*120-50' }
+solution = '''$0{,}5 \times 120 - 50 = 10$ €.'''
+
+[[question.partie.piege]]
+reponse = '110'
+erreur = 'signe:emprunt_compte_comme_depense'
+retour = '''L'emprunt alourdit-il ta facture du jour, ou l'allège-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:emprunt_oublie'
+retour = '''Qui paie une partie de ces actions ?'''
+
+[[question]]
+id = 'FIN-205.C6.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $<<s>>$ €. Dans trois mois, elle vaudra $<<su>>$ € ou $<<sd>>$ €. Sur une durée si courte, on néglige le taux : l'argent placé ou emprunté ne rapporte rien et ne coûte rien. Quel est le prix d'un put de prix d'exercice $<<k>>$ €, en euros ?'''
+indices = [
+  '''Dans quel sens faut-il prendre l'action pour copier un put ?''',
+  '''La somme placée doit suffire même quand l'action monte.''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<k>>-<<sd>>)*(<<su>>-<<s>>)/(<<su>>-<<sd>>)' }
+solution = '''Put : $0$ ou $<<pd>>$ €. On vend $<<pd>> / <<ec>> = <<de>>$ action. En haut, le put ne vaut rien, mais il faut racheter ces actions : la somme à placer est $<<de>> \times <<su>> = <<b>>$ €. Prix : $<<b>> - <<de>> \times <<s>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:moyenne_simple'
+retour = '''Tu as donné la même chance aux deux fins. Avec ces poids, retrouves-tu le cours d'aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:vente_oubliee'
+retour = '''C'est la somme à placer. D'où vient une partie de cet argent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:poids_de_la_hausse'
+retour = '''Dans quelle fin ce put paie-t-il ? Regarde quel poids tu lui as donné.'''
+
+[[question.jeu]]
+valeurs = { s = '150', su = '180', sd = '130', k = '155', pd = '25', ec = '50', de = '0.5', b = '90', r = '15', w1 = '12.5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { s = '110', su = '125', sd = '100', k = '115', pd = '15', ec = '25', de = '0.6', b = '75', r = '9', w1 = '7.5', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { s = '190', su = '220', sd = '180', k = '204', pd = '24', ec = '40', de = '0.6', b = '132', r = '18', w1 = '12', w2 = '6' }
+
+[[question]]
+id = 'FIN-205.C6.E04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $140$ €. En un an, elle gagne $20$ % ou perd $10$ %. Le taux est de $5$ % par an.'''
+indices = [
+  '''Écris $u$, $d$ et $1 + r$ avant toute division.''',
+  '''Le call ne paie que dans la fin haute.''',
+]
+solution = '''$q = 0{,}5$. Le call paie $12{,}60$ € une fois sur deux, dans la moyenne de calcul : $6{,}30/1{,}05 = 6$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité risque-neutre de la hausse ?'''
+forme = 'probabilite'
+reponse = '0.5'
+verif = { calcul = '(1.05-0.9)/(1.2-0.9)' }
+solution = '''$(1{,}05 - 0{,}90)/(1{,}20 - 0{,}90) = 0{,}15/0{,}30 = 0{,}5$. Un demi, cette fois, mais il fallait le calculer.'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+erreur = 'methode:taux_oublie'
+retour = '''Ton calcul suppose un taux nul. Que devient $1$ € placé un an ?'''
+
+[[question.partie.piege]]
+reponse = '0.67'
+erreur = 'methode:taux_oublie'
+retour = '''Refais-le avec $1 + r$ : où tombe-t-il entre les deux multiplicateurs ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec elle, quel est le prix d'un call de prix d'exercice $155{,}40$ €, en euros ?'''
+reponse = '6'
+unite = '€'
+verif = { calcul = '0.5*(168-155.4)/1.05' }
+solution = '''En haut, l'action vaut $168$ € et le call $12{,}60$ €. $0{,}5 \times 12{,}60/1{,}05 = 6$ €.'''
+
+[[question.partie.piege]]
+reponse = '6.3'
+erreur = 'temps:actualisation_oubliee'
+retour = '''C'est une moyenne dans un an. Et ce matin ?'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:poids_oublie'
+retour = '''Tu as ramené la meilleure fin à aujourd'hui. Quel est son poids ?'''
+
+[[question]]
+id = 'FIN-205.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $130$ €. Dans un an, elle vaudra $156$ € ou $117$ €. Le taux est de $4$ % par an. Quel est le prix d'un call de prix d'exercice $104$ €, en euros ?'''
+indices = [
+  '''Écris les deux valeurs du call. Aucune n'est nulle.''',
+  '''Compare leur écart à celui de l'action.''',
+]
+reponse = '30'
+unite = '€'
+verif = { calcul = '130-104/1.04' }
+solution = '''Le call vaudra $52$ € ou $13$ € : il sert dans les deux fins. Écart $39$, comme l'action : $\Delta = 1$. C'est une action entière et une dette de $104$ € dans un an, soit $100$ € aujourd'hui. Prix : $130 - 100 = 30$ €. La formule avec $q = (135{,}20 - 117)/39$ donne le même nombre, en plus long.'''
+
+[[question.piege]]
+reponse = '26'
+erreur = 'temps:exercice_non_actualise'
+retour = '''C'est ce que le call rapporterait ce matin. Quand paieras-tu les $104$ € ?'''
+
+[[question.piege]]
+reponse = '31.2'
+erreur = 'temps:actualisation_oubliee'
+retour = '''Quel jour cette moyenne est-elle touchée ?'''
+
+[[question.piege]]
+reponse = '31.25'
+erreur = 'notion:moyenne_simple'
+retour = '''Tu as pesé les deux fins à égalité. Avec ces poids, l'action vaudrait-elle $130$ € ?'''
+
+[[question]]
+id = 'FIN-205.C6.E06'
+type = 'vecteur'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Un collègue a construit la copie d'une option, puis perdu son nom. Il reste sa fiche : « $0{,}4$ action achetée, $40$ € empruntés à $5$ % par an ». Dans un an, l'action vaudra $160$ € ou $110$ €. Que paiera l'option ? Réponds par un couple : (valeur si l'action monte ; valeur si elle baisse).'''
+indices = [
+  '''Combien faudra-t-il rendre à la banque ?''',
+  '''La copie vaut la même chose que l'option, dans chaque fin.''',
+]
+reponse = '(22 ; 2)'
+verif = { calcul = '(0.4*160-42 ; 0.4*110-42)' }
+solution = '''La dette sera de $40 \times 1{,}05 = 42$ €. Hausse : $0{,}4 \times 160 - 42 = 22$ €. Baisse : $0{,}4 \times 110 - 42 = 2$ €. L'option paie $(22 ; 2)$, et elle coûte ce que coûte la fiche.'''
+
+[[question.piege]]
+reponse = '(24 ; 4)'
+erreur = 'temps:interets_oublies'
+retour = '''La banque a attendu un an. Combien réclame-t-elle ?'''
+
+[[question.piege]]
+reponse = '(64 ; 44)'
+erreur = 'enonce:dette_oubliee'
+retour = '''Ce sont les actions seules. Que reste-t-il une fois la banque payée ?'''
+
+[[question.piege]]
+reponse = '(2 ; 22)'
+erreur = 'enonce:ordre_du_couple'
+retour = '''Quelle fin est demandée en premier ?'''
+
+[[question]]
+id = 'FIN-205.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $200$ €. Dans un an, elle vaudra $240$ € ou $180$ €. Le taux est de $5$ % par an. Une banque t'achète $300$ calls de prix d'exercice $208{,}50$ € à $17{,}20$ € l'un. Tu les vends et tu montes leurs copies. Combien te reste-t-il aujourd'hui, en euros, sans rien risquer ensuite ?'''
+indices = [
+  '''Que coûte la copie d'un seul call ?''',
+  '''La banque paie plus que ce que la copie te coûte. Compte l'écart, puis multiplie.''',
+]
+reponse = '660'
+unite = '€'
+verif = { calcul = '300*(17.2-(31.5/60*200-31.5/60*180/1.05))' }
+solution = '''Un call vaudra $31{,}50$ € ou $0$. $\Delta = 31{,}50/60 = 0{,}525$. Dette dans un an : $0{,}525 \times 180 = 94{,}50$ €, soit $90$ € empruntés. Copie : $105 - 90 = 15$ €. Il reste $17{,}20 - 15 = 2{,}20$ € par call, donc $660$ €.'''
+
+[[question.piege]]
+reponse = '2.2'
+erreur = 'unite:par_option'
+retour = '''C'est le gain sur un seul call.'''
+
+[[question.piege]]
+reponse = '5160'
+erreur = 'enonce:copie_oubliee'
+retour = '''C'est l'argent reçu de la banque. Et les copies, qui les paie ?'''
+
+[[question.piege]]
+reponse = '4500'
+erreur = 'enonce:etape_intermediaire'
+retour = '''C'est le coût de toutes les copies. Combien as-tu encaissé en face ?'''
+
+[[question]]
+id = 'FIN-205.C6.E13'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Un call coûte $<<c>>$ €. À l'échéance, il paiera $<<cu>>$ € si l'action monte, rien sinon. Tu estimes la **vraie** probabilité de hausse à $<<p>>$. Quel rendement espères-tu en moyenne, en %, avec le signe ?'''
+indices = [
+  '''Combien touches-tu en moyenne ?''',
+  '''Compare cette moyenne à la somme versée.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<p>>*<<cu>>/<<c>>-1)*100' }
+solution = '''En moyenne, il paie $<<p>> \times <<cu>> = <<m>>$ €, pour $<<c>>$ € versés. Rendement : $<<m>> / <<c>> - 1$, soit $<<r>>$ %. Changer d'avis sur $p$ change ce rendement, pas le prix du call.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:meilleur_cas_pris_pour_moyenne'
+retour = '''C'est le rendement de la bonne fin. Et quand l'action baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:coefficient_pris_pour_rendement'
+retour = '''Ce nombre contient encore la mise de départ.'''
+
+[[question.jeu]]
+valeurs = { c = '10', cu = '22.5', p = '0.6', m = '13.5', r = '35', w1 = '125', w2 = '135' }
+
+[[question.jeu]]
+valeurs = { c = '6', cu = '12.6', p = '0.7', m = '8.82', r = '47', w1 = '110', w2 = '147' }
+
+[[question.jeu]]
+valeurs = { c = '15', cu = '31.5', p = '0.4', m = '12.6', r = '-16', w1 = '110', w2 = '84' }
+
+[[question]]
+id = 'FIN-205.C6.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $125$ €. Dans un an, elle vaudra $160$ € ou $110$ €. Ceux qui l'achètent comptent gagner en moyenne $12$ % en un an. Le taux sans risque est de $4$ % par an.'''
+indices = [
+  '''Dans les deux premières questions, cherche d'abord le cours moyen visé dans un an.''',
+  '''Cours bas, plus un poids fois l'écart : c'est le cours moyen.''',
+]
+solution = '''La même action raconte deux histoires : $0{,}6$ quand on y met le rendement attendu, $0{,}4$ quand on y met le taux. L'écart entre les deux est le salaire du risque.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle probabilité de hausse ces acheteurs ont-ils en tête ?'''
+forme = 'probabilite'
+reponse = '0.6'
+verif = { calcul = '(140-110)/50' }
+solution = '''Cours moyen attendu : $125 \times 1{,}12 = 140$ €. $(140 - 110)/50 = 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'enonce:poids_neutre_ou_baisse'
+retour = '''Avec ce poids, quel serait le cours moyen dans un an ? Est-ce $12$ % de plus ?'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'temps:rendement_oublie'
+retour = '''Tu as visé $125$ €. Quel cours moyen attendent-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité risque-neutre de la hausse ?'''
+forme = 'probabilite'
+reponse = '0.4'
+verif = { calcul = '(130-110)/50' }
+solution = '''$125 \times 1{,}04 = 130$ €. $(130 - 110)/50 = 0{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'notion:probabilite_reelle_reprise'
+retour = '''Celle-ci fait gagner $12$ %. Que rapporte tout placement dans le calcul neutre ?'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'temps:interets_oublies'
+retour = '''Que deviennent $125$ € placés un an ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Laquelle faut-il pour calculer le prix d'un put sur cette action ?'''
+solution = '''La copie du put contient l'action à $125$ € et de l'argent à $4$ %. Le poids qui redonne ces deux prix est $0{,}4$.'''
+
+[[question.partie.choix]]
+texte = '''Celle qui fait rapporter $4$ % à l'action'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Celle qui fait rapporter $12$ % à l'action'''
+erreur = 'notion:probabilite_reelle_prise_pour_prix'
+retour = '''La copie du put contient-elle quelque chose qui rapporte $12$ % sans risque ?'''
+
+[[question.partie.choix]]
+texte = '''Une moyenne des deux, soit $8$ % pour l'action'''
+erreur = 'methode:moyenne_des_avis'
+retour = '''Avec ce poids, la formule redonne-t-elle $125$ € pour l'action ?'''
+
+[[question]]
+id = 'FIN-205.C6.E09'
+type = 'ensemble'
+niveau = 3
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $180$ €. Dans un an, elle vaudra $225$ € ou un cours plus bas, $x$ € (positif ou nul). Le taux est de $5$ % par an. Pour quelles valeurs de $x$ n'y a-t-il aucun arbitrage ? Réponds par un intervalle.'''
+indices = [
+  '''Que rapporte la même somme à la banque ?''',
+  '''Teste la borne elle-même : à ce cours-là, peut-on perdre ?''',
+]
+reponse = '[0 ; 189['
+verif = { calcul = '[0 ; 189[' }
+solution = '''$180$ € placés deviennent $189$ €. La mauvaise fin doit rapporter moins : $x < 189$. À $189$ € exactement, on achète à crédit : rien à perdre en bas, $36$ € à gagner en haut. En dessous de $0$, un cours n'existe pas. D'où $[0 ; 189[$.'''
+
+[[question.piege]]
+reponse = '[0 ; 189]'
+erreur = 'inegalite:borne_comprise'
+retour = '''Prends $x = 189$ et achète à crédit. Que perds-tu en bas ? Que gagnes-tu en haut ?'''
+
+[[question.piege]]
+reponse = '[0 ; 180['
+erreur = 'temps:interets_oublies'
+retour = '''Si l'action finit à $185$ €, as-tu fait mieux que la banque ?'''
+
+[[question.piege]]
+reponse = ']189 ; 225['
+erreur = 'inegalite:sens_inverse'
+retour = '''Dans cette zone, l'action peut-elle faire moins bien que la banque ?'''
+
+[[question]]
+id = 'FIN-205.C6.E10'
+type = 'ordre'
+niveau = 2
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une action vaut $140$ €. Dans un an, elle vaudra $156$ € ou $150$ €. Le taux est de $5$ % par an. Range les étapes du montage qui gagne sans mise et sans risque.'''
+indices = [
+  '''D'où vient l'argent, si tu n'as rien ?''',
+]
+elements = [
+  '''Emprunter $140$ € à la banque''',
+  '''Acheter une action avec cet argent''',
+  '''Garder l'action pendant un an''',
+  '''Vendre l'action au cours du jour''',
+  '''Rendre $147$ € à la banque''',
+]
+solution = '''L'action rapporte plus que la banque dans les deux fins. On l'achète avec l'argent d'un autre. À la fin, elle vaut au moins $150$ € et on en doit $147$ : il reste au moins $3$ €.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:mise_oubliee'
+retour = '''Avec quel argent achètes-tu ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:remboursement_sans_argent'
+retour = '''Où prends-tu les $147$ € si l'action n'est pas vendue ?'''
+
+[[question.piege]]
+reponse = '4 avant 2'
+erreur = 'methode:sens_du_montage'
+retour = '''Peux-tu vendre ce que tu n'as pas encore acheté ? Cette action est-elle trop chère, ou trop bon marché ?'''
+
+[[question]]
+id = 'FIN-205.C6.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Un marché vend deux billets sur la même action, à échéance d'un an. Le billet H paie $130$ € si l'action monte, rien sinon : il coûte $50$ €. Le billet B paie $130$ € si elle baisse, rien sinon : il coûte $75$ €. L'action finira à $182$ € ou à $117$ €. Ni le taux ni le cours d'aujourd'hui ne sont affichés.'''
+indices = [
+  '''Taux : que touches-tu si tu achètes les deux billets ?''',
+  '''Cours : combien de billets H faut-il pour toucher $182$ € en cas de hausse ? Et de billets B pour $117$ € ?''',
+]
+solution = '''Posséder les deux billets, c'est avoir $130$ € à coup sûr : le taux est caché là. L'action, elle, est un paquet de $1{,}4$ billet H et de $0{,}9$ billet B. Deux prix de billets suffisent à tout reconstruire.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le taux d'un an, en % ?'''
+reponse = '4'
+unite = '%'
+verif = { calcul = '(130/125-1)*100' }
+solution = '''Les deux billets coûtent $125$ € et rapportent $130$ € dans tous les cas : $130/125 = 1{,}04$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'unite:ecart_en_euros'
+retour = '''C'est un écart en euros. Rapporte-le à la somme payée.'''
+
+[[question.partie.piege]]
+reponse = '1.04'
+erreur = 'unite:coefficient_pris_pour_taux'
+retour = '''C'est le coefficient. Quel est le taux, en % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le cours de l'action aujourd'hui, en euros ?'''
+reponse = '137.5'
+unite = '€'
+verif = { calcul = '182/130*50+117/130*75' }
+solution = '''$182/130 = 1{,}4$ billet H et $117/130 = 0{,}9$ billet B : $1{,}4 \times 50 + 0{,}9 \times 75 = 137{,}50$ €.'''
+
+[[question.partie.piege]]
+reponse = '143.75'
+erreur = 'notion:moyenne_simple'
+retour = '''Tu as supposé les deux fins de même poids. Les deux billets coûtent-ils autant ?'''
+
+[[question.partie.piege]]
+reponse = '143'
+erreur = 'temps:actualisation_oubliee'
+retour = '''C'est le cours moyen dans un an. Et aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '149.5'
+erreur = 'notion:moyenne_simple'
+retour = '''C'est le milieu des deux cours. Les deux billets coûtent-ils autant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la probabilité risque-neutre de la hausse ?'''
+forme = 'probabilite'
+reponse = '0.4'
+verif = { calcul = '50/125' }
+solution = '''$50/125 = 0{,}4$. Contrôle : $(137{,}50 \times 1{,}04 - 117)/65 = 26/65 = 0{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '0.38'
+erreur = 'temps:prix_pris_pour_poids'
+retour = '''Tu as divisé un prix d'aujourd'hui par une somme de l'an prochain. Que donne le même calcul pour l'autre billet ? La somme fait-elle $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'enonce:poids_de_la_baisse'
+retour = '''De quel billet as-tu pris le prix ?'''
+
+[[question]]
+id = 'FIN-205.C6.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:binomial_une_periode']
+enonce = '''Exemple fictif. Une banque vend un « placement protégé » sur une action qui vaut $160$ €. Dans un an, l'action vaudra $208$ € ou $144$ €. Le client récupère $160$ € quoi qu'il arrive, **plus la moitié de la hausse** s'il y en a une. Le taux est de $4$ % par an. La banque le vend $165$ €.'''
+indices = [
+  '''La hausse est de $48$ €. Le client n'en touche qu'une part.''',
+  '''Pour la copie : écart du produit sur écart de l'action, puis la somme à placer. Ou bien $q$.''',
+]
+solution = '''Le produit est un placement ordinaire et la moitié d'un call de prix d'exercice $160$ €. Sa copie coûte $161{,}92$ €. Le client en paie $165$ : la différence est la marge de la banque.'''
+
+[[question.partie]]
+id = 'a'
+type = 'vecteur'
+enonce = '''Que paiera ce produit ? Réponds par (somme si l'action monte ; somme si elle baisse).'''
+reponse = '(184 ; 160)'
+verif = { calcul = '(160+48/2 ; 160)' }
+solution = '''Hausse : $160 + 48/2 = 184$ €. Baisse : $160$ €.'''
+
+[[question.partie.piege]]
+reponse = '(208 ; 160)'
+erreur = 'enonce:hausse_entiere'
+retour = '''Quelle part de la hausse revient au client ?'''
+
+[[question.partie.piege]]
+reponse = '(184 ; 152)'
+erreur = 'notion:protection_oubliee'
+retour = '''Que promet la banque quand l'action baisse ?'''
+
+[[question.partie.piege]]
+reponse = '(24 ; 0)'
+erreur = 'enonce:capital_oublie'
+retour = '''C'est le supplément. Et la somme récupérée quoi qu'il arrive ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien coûte sa copie aujourd'hui, en euros ? Arrondis au centime.'''
+reponse = '161.92'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '(0.35*184+0.65*160)/1.04' }
+solution = '''$q = (166{,}40 - 144)/64 = 0{,}35$. $(0{,}35 \times 184 + 0{,}65 \times 160)/1{,}04 = 168{,}40/1{,}04 \approx 161{,}92$ €. Ou : $0{,}375$ action et $101{,}92$ € placés.'''
+
+[[question.partie.piege]]
+reponse = '168.4'
+erreur = 'temps:actualisation_oubliee'
+retour = '''Quel jour le client touche-t-il cet argent ?'''
+
+[[question.partie.piege]]
+reponse = '165.38'
+erreur = 'notion:moyenne_simple'
+retour = '''Avec un poids d'un demi, la formule redonne-t-elle le cours de l'action ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la marge de la banque, en euros, au centime ?'''
+reponse = '3.08'
+unite = '€'
+tolerance = '0.005'
+verif = { calcul = '165-(0.35*184+0.65*160)/1.04' }
+solution = '''$165 - 161{,}92 = 3{,}08$ €, encaissés le premier jour, sans parier sur l'action.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:valeur_nominale_prise_pour_cout'
+retour = '''Pour garantir $160$ € dans un an, faut-il $160$ € aujourd'hui ? Et la part de hausse, est-elle gratuite ?'''

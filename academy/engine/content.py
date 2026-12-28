@@ -1483,7 +1483,7 @@ def _oral(entry: Mapping[str, Any], ctx: _Ctx) -> str:
 # --- Fiches, registries and projects (§3.2, §3.6-§3.11) -----------------------------------------------
 
 _MODULE_KEYS = frozenset({'id', 'titre', 'departement', 'matiere', 'niveau', 'semestre', 'mois_debut', 'mois_fin',
-                          'heures', 'statut', 'evaluation', 'optionnel', 'prerequis', 'prerequis_critiques',
+                          'heures', 'statut', 'evaluation', 'optionnel', 'relu', 'prerequis', 'prerequis_critiques',
                           'objectifs', 'theorie', 'demonstrations', 'references', 'projet', 'master', 'competence',
                           'chapitre'})
 _MODULE_SCALARS = _MODULE_KEYS - {'projet', 'master', 'competence', 'chapitre'}
@@ -1544,6 +1544,7 @@ def _module_fiche(data: Mapping[str, Any], folder: str, ctx: _Ctx) -> Module | N
         statut=_get(data, 'statut', ctx, 'str', required=True, allowed=STATUTS_MODULE, default='fiche'),
         evaluation=_get(data, 'evaluation', ctx, 'str', required=True, allowed=EVALUATIONS, default='examen'),
         optionnel=_get(data, 'optionnel', ctx, 'bool', default=False),
+        relu=_get(data, 'relu', ctx, 'bool', default=True),
         prerequis=_get(data, 'prerequis', ctx, 'str_list', required=True, pattern='module', default=()),
         prerequis_critiques=_get(data, 'prerequis_critiques', ctx, 'str_list', required=True, pattern='skill',
                                  default=()),

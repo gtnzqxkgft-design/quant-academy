@@ -1,0 +1,643 @@
+# FIN-205 C3 : exercices. Hôpital et foncière fictifs, notionnels de 15 à 40 M€.
+
+[[question]]
+id = 'FIN-205.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Un hôpital est payeur du fixe dans un swap de $<<n>>$ M€. Taux fixe : $<<f>>$ %. Référence relevée : $<<v>>$ %. Le règlement couvre $<<k>>$ mois. Combien l'hôpital reçoit-il, en euros ? S'il paie, mets un signe moins.'''
+indices = [
+  '''Compare d'abord les deux taux : le signe est déjà là.''',
+  '''Puis multiplie l'écart par le notionnel et par la fraction d'année.''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<n>>*1000000*(<<v>>-<<f>>)/100*<<k>>/12' }
+solution = '''$<<n>>\,000\,000 \times (<<v>> - <<f>>)\ \% \times <<k>> / 12 = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens_du_reglement'
+retour = '''Le payeur du fixe reçoit quel taux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:annee_entiere'
+retour = '''Combien de mois couvre ce règlement ?'''
+
+[[question.jeu]]
+valeurs = { n = '18', f = '2.7', v = '3.3', k = '6', r = '54000', w1 = '-54000', w2 = '108000' }
+
+[[question.jeu]]
+valeurs = { n = '24', f = '3.2', v = '2.5', k = '6', r = '-84000', w1 = '84000', w2 = '-168000' }
+
+[[question.jeu]]
+valeurs = { n = '36', f = '2.4', v = '2.9', k = '3', r = '45000', w1 = '-45000', w2 = '180000' }
+
+[[question]]
+id = 'FIN-205.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une foncière (une société qui possède et loue des immeubles) est payeur du fixe, à $3{,}0$ %, dans un swap de $20$ M€ réglé tous les six mois. Les quatre références relevées sur deux ans sont $2{,}2$ ; $2{,}8$ ; $3{,}4$ et $3{,}9$ %.'''
+indices = [
+  '''Sur six mois, combien fait un écart de $0{,}1$ % ?''',
+  '''Les gains et les pertes peuvent se compenser avant même de calculer en euros.''',
+]
+solution = '''Règlements : $-80\,000$, $-20\,000$, $+40\,000$ et $+90\,000$ €. Total : $+30\,000$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois la foncière a-t-elle payé la banque ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Elle paie quand la référence est sous $3{,}0$ % : aux deux premiers semestres.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le règlement du troisième semestre pour elle, en euros, avec son signe ?'''
+reponse = '40000'
+unite = '€'
+verif = { calcul = '20000000*(3.4-3.0)/100*0.5' }
+solution = '''$20\,000\,000 \times 0{,}4\ \% \times 0{,}5 = 40\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '80000'
+erreur = 'unite:annee_au_lieu_du_semestre'
+retour = '''Un semestre, c'est quelle fraction d'année ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le total des quatre règlements pour elle, en euros, avec son signe ?'''
+reponse = '30000'
+unite = '€'
+verif = { calcul = '20000000*((2.2-3)+(2.8-3)+(3.4-3)+(3.9-3))/100*0.5' }
+solution = '''Somme des écarts : $-0{,}8 - 0{,}2 + 0{,}4 + 0{,}9 = 0{,}3$ %. Total : $20\,000\,000 \times 0{,}3\ \% \times 0{,}5 = 30\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '60000'
+erreur = 'unite:annee_au_lieu_du_semestre'
+retour = '''Chaque écart dure-t-il une année ?'''
+
+[[question.partie.piege]]
+reponse = '230000'
+erreur = 'signe:pertes_ajoutees'
+retour = '''Les deux premiers règlements vont-ils dans le même sens que les autres ?'''
+
+[[question.partie.piege]]
+reponse = '130000'
+erreur = 'enonce:pertes_oubliees'
+retour = '''Et les deux premiers semestres ?'''
+
+[[question]]
+id = 'FIN-205.C3.E03'
+type = 'ensemble'
+niveau = 2
+competences = ['FIN-205:swaps_intro']
+enonce = '''Dans quels cas faut-il être **payeur du fixe** pour se protéger ? Donne les numéros.
+
+1. Un hôpital paie les intérêts d'une dette à taux variable et craint une hausse.
+2. Une foncière touche les intérêts d'un placement à taux variable et craint une baisse.
+3. Une foncière a une dette à taux fixe et voudrait profiter d'une baisse.
+4. Une clinique paie un loyer qui suit la référence et craint une hausse.'''
+indices = [
+  '''Le payeur du fixe reçoit la référence. Qui en a besoin ?''',
+]
+forme = 'numeros'
+reponse = '{1 ; 4}'
+verif = { equation = '(x-1)*(x-4)=0' }
+solution = '''Il faut recevoir la référence quand on la paie ailleurs : cas $1$ et $4$. En $2$, la foncière reçoit déjà la référence : elle doit la verser et recevoir un fixe. En $3$, elle paie déjà un fixe : elle doit en recevoir un.'''
+
+[[question.piege]]
+reponse = '{1}'
+erreur = 'notion:swap_reserve_aux_dettes'
+retour = '''Un loyer qui suit la référence se comporte-t-il autrement qu'une dette ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 4}'
+erreur = 'notion:sens_du_swap'
+retour = '''Cette dette fixe a-t-elle besoin d'un second taux fixe à payer ?'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 4}'
+erreur = 'notion:recette_prise_pour_charge'
+retour = '''Pour chaque cas, demande-toi : la référence est-elle payée, ou reçue ?'''
+
+[[question]]
+id = 'FIN-205.C3.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une foncière doit $<<n>>$ M€ à la référence plus $<<s>>$ %. Un swap de même montant, mêmes dates et même référence lui fait payer $<<f>>$ % fixe. La référence vaut $<<v>>$ %. Combien paie-t-elle en tout sur l'année, en euros ?'''
+indices = [
+  '''Une des données ne sert à rien. Laquelle ?''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<n>>*10000*(<<v>>+<<s>>+<<f>>-<<v>>)' }
+solution = '''La référence s'annule. Taux total : $<<f>> + <<s>> = <<x>>$ %. Sur $<<n>>$ M€ : $<<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:swap_oublie'
+retour = '''C'est la facture du prêteur seul.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:marge_oubliee'
+retour = '''Le swap paie-t-il la marge du prêteur ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:variable_recu_oublie'
+retour = '''La banque du swap verse aussi quelque chose.'''
+
+[[question.jeu]]
+valeurs = { n = '25', s = '1.3', f = '2.9', v = '3.8', x = '4.2', r = '1050000', w1 = '1275000', w2 = '725000', w3 = '2000000' }
+
+[[question.jeu]]
+valeurs = { n = '16', s = '0.9', f = '3.3', v = '1.6', x = '4.2', r = '672000', w1 = '400000', w2 = '528000', w3 = '928000' }
+
+[[question]]
+id = 'FIN-205.C3.E05'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Extrait d'un contrat : « Montant : $20$ M€. La Banque verse la Référence. La Foncière verse $3{,}1$ %. Règlement annuel, par différence. » Que reçoit la foncière le jour de la signature ?'''
+indices = [
+  '''Quel mot du contrat dit ce que l'on fait du montant ?''',
+]
+solution = '''Rien. Le montant est un notionnel : il sert à calculer les intérêts. Le premier virement viendra au premier règlement, et ce sera une différence.'''
+
+[[question.choix]]
+texte = '''Rien : le montant sert au calcul.'''
+correct = true
+
+[[question.choix]]
+texte = '''$20$ M€, à rendre à la fin.'''
+erreur = 'notion:notionnel_verse'
+retour = '''Le contrat dit-il que la banque prête ce montant ?'''
+
+[[question.choix]]
+texte = '''$620\,000$ €, le taux fixe d'une année.'''
+erreur = 'notion:sens_du_swap'
+retour = '''Qui verse le taux fixe dans cet extrait, et quand ?'''
+
+[[question.choix]]
+texte = '''La référence du jour, calculée sur une année.'''
+erreur = 'notion:regle_d_avance'
+retour = '''Quand tombe le premier règlement ?'''
+
+[[question]]
+id = 'FIN-205.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Un hôpital doit $32$ M€ à la référence plus $0{,}8$ %. Son swap ne porte que sur $20$ M€ : il paie $2{,}6$ % fixe et reçoit la référence. La référence vaut $3{,}0$ %.'''
+indices = [
+  '''Fais deux factures séparées : le prêt, puis le swap.''',
+  '''Pour la dernière question, seule la partie sans swap compte.''',
+]
+solution = '''Prêt : $1\,216\,000$ €. Le swap rapporte $80\,000$ €. Total : $1\,136\,000$ €. Un point de plus coûterait $120\,000$ €, sur les $12$ M€ sans swap.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien l'hôpital paie-t-il au prêteur sur l'année, en euros ?'''
+reponse = '1216000'
+unite = '€'
+verif = { calcul = '32000000*0.038' }
+solution = '''$32\,000\,000 \times 3{,}8\ \% = 1\,216\,000$ €.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien paie-t-il en tout, swap compris, en euros ?'''
+reponse = '1136000'
+unite = '€'
+verif = { calcul = '32000000*0.038-20000000*0.004' }
+solution = '''Le swap rapporte $20\,000\,000 \times 0{,}4\ \% = 80\,000$ €. Total : $1\,136\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '1296000'
+erreur = 'signe:gain_ajoute_au_cout'
+retour = '''La référence dépasse le taux fixe. Le swap alourdit-il la facture ?'''
+
+[[question.partie.piege]]
+reponse = '1088000'
+erreur = 'enonce:couverture_supposee_totale'
+retour = '''Le swap couvre-t-il toute la dette ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La référence prend un point de plus. De combien la facture totale annuelle augmente-t-elle, en euros ?'''
+reponse = '120000'
+unite = '€'
+verif = { calcul = '(32-20)*1000000*0.01' }
+solution = '''$32 - 20 = 12$ M€ restent exposés : $12\,000\,000 \times 1\ \% = 120\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '320000'
+erreur = 'enonce:swap_oublie'
+retour = '''Le swap rapporte plus, lui aussi, quand la référence monte.'''
+
+[[question.partie.piege]]
+reponse = '200000'
+erreur = 'enonce:part_couverte'
+retour = '''C'est l'effet sur le swap.'''
+
+[[question]]
+id = 'FIN-205.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une foncière paie $2{,}4$ % fixe dans un swap de $20$ M€. Il reste quatre règlements annuels, le premier dans un an. Les swaps neufs de même durée se signent à $3{,}1$ %. Elle a vendu ses immeubles et remboursé sa dette : elle n'a plus besoin du swap. Elle garde le vieux contrat, mais signe avec une autre banque un second swap de $20$ M€ qui annule la référence.'''
+indices = [
+  '''Dans le vieux swap, elle reçoit la référence. Que doit faire le second ?''',
+  '''On actualise tout à $3{,}1$ % : $\frac{1}{1{,}031} + \frac{1}{1{,}031^2} + \frac{1}{1{,}031^3} + \frac{1}{1{,}031^4} \approx 3{,}7077$.''',
+]
+solution = '''Second swap : receveur du fixe. Gain figé : $140\,000$ € par an. Valeur aujourd'hui : environ $519\,000$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quel rôle prend-elle dans le second swap ?'''
+solution = '''Elle doit verser la référence qu'elle reçoit du premier. Elle reçoit donc le taux fixe du marché, $3{,}1$ %.'''
+
+[[question.partie.choix]]
+texte = '''Receveur du fixe'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Payeur du fixe'''
+erreur = 'notion:sens_du_swap'
+retour = '''Recevrait-elle alors la référence une fois, ou deux ?'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre : le notionnel suffit'''
+erreur = 'notion:sens_indifferent'
+retour = '''Si les deux swaps vont dans le même sens, la référence disparaît-elle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La référence bondit à $7$ %. Combien gagne-t-elle cette année-là, avec les deux swaps, en euros ?'''
+reponse = '140000'
+unite = '€'
+verif = { calcul = '20000000*((7-2.4)+(3.1-7))/100' }
+solution = '''Vieux swap : $+4{,}6$ %. Nouveau : $3{,}1 - 7 = -3{,}9$ %. Ensemble : $0{,}7$ %, soit $140\,000$ €, comme pour toute autre référence.'''
+
+[[question.partie.piege]]
+reponse = '920000'
+erreur = 'enonce:un_seul_swap'
+retour = '''C'est le vieux swap seul. Que fait le nouveau à ce taux-là ?'''
+
+[[question.partie.piege]]
+reponse = '-780000'
+erreur = 'enonce:un_seul_swap_neuf'
+retour = '''C'est le nouveau swap seul.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que vaut aujourd'hui ce gain, sur les quatre années, en actualisant à $3{,}1$ % ? Arrondis au millier d'euros.'''
+reponse = '519000'
+unite = '€'
+tolerance = '500'
+verif = { calcul = '140000*(1/1.031+1/1.031^2+1/1.031^3+1/1.031^4)' }
+solution = '''$140\,000 \times 3{,}7077 \approx 519\,000$ €. C'est à peu près ce que la première banque lui verserait pour arrêter le vieux contrat.'''
+
+[[question.partie.piege]]
+reponse = '560000'
+erreur = 'methode:actualisation_oubliee'
+retour = '''Quatre sommes, à quatre dates différentes. Peut-on les additionner telles quelles ?'''
+
+[[question.partie.piege]]
+reponse = '140000'
+erreur = 'enonce:une_seule_annee'
+retour = '''Combien de règlements reste-t-il ?'''
+
+[[question]]
+id = 'FIN-205.C3.E08'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Taux zéro-coupon : $3$ % à un an, $2$ % à deux ans. Un swap de deux ans, réglé une fois par an, échange un taux fixe contre la référence à un an, relevée au début de chaque année. On remplace la référence inconnue de la seconde année par le taux forward.'''
+indices = [
+  '''Placer deux ans à $2$ % doit revenir au même que placer un an à $3$ %, puis un an au forward.''',
+  '''Le taux fixe juste donne aux deux jambes la même valeur actuelle.''',
+  '''Facteurs d'actualisation : $0{,}970874$ et $0{,}961169$.''',
+]
+solution = '''**Comment y penser.** Le swap ne vaut rien au départ si la jambe fixe pèse autant que la jambe variable, une fois actualisées. $f \times (0{,}970874 + 0{,}961169) = 3 \times 0{,}970874 + 1{,}00971 \times 0{,}961169$, donc $f \approx 2{,}01$ %.
+
+**À voix haute.** « Les taux baissent sur la courbe : le taux fixe tombe entre les deux références, $3$ et $1$ %. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le taux forward de la seconde année, en %, arrondi au centième ?'''
+reponse = '1.01'
+unite = '%'
+tolerance = '0.005'
+verif = { calcul = '(1.02^2/1.03-1)*100' }
+solution = '''$1{,}02^2 / 1{,}03 - 1 = 1{,}0404 / 1{,}03 - 1 \approx 1{,}01$ %.'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'methode:moyenne_des_zero_coupon'
+retour = '''Le taux à deux ans mélange déjà les deux années.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:difference_simple'
+retour = '''Presque : les intérêts de la première année sont eux aussi placés.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel taux fixe donne au swap une valeur nulle à la signature, en %, arrondi au centième ?'''
+reponse = '2.01'
+unite = '%'
+tolerance = '0.005'
+verif = { calcul = '(1-1/1.02^2)/(1/1.03+1/1.02^2)*100' }
+solution = '''$\frac{3 \times 0{,}970874 + 1{,}00971 \times 0{,}961169}{0{,}970874 + 0{,}961169} = \frac{3{,}88312}{1{,}932043} \approx 2{,}01$ %.'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'methode:moyenne_des_zero_coupon'
+retour = '''Quels taux seront vraiment reçus, année par année ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:premiere_annee_seule'
+retour = '''C'est la référence de la première année.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La foncière paie ce taux fixe. Au premier règlement, que se passe-t-il ?'''
+solution = '''La référence de la première année est $3$ %, au-dessus du fixe : la foncière reçoit. Le marché s'attend à l'inverse l'année suivante. Un swap nul au départ n'est pas un swap à règlements nuls.'''
+
+[[question.partie.choix]]
+texte = '''Elle reçoit une différence.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle paie une différence.'''
+erreur = 'signe:sens_du_reglement'
+retour = '''Quelle référence sert la première année ?'''
+
+[[question.partie.choix]]
+texte = '''Rien : le swap vaut zéro.'''
+erreur = 'notion:valeur_nulle_et_flux_nuls'
+retour = '''Valeur nulle au total : chaque règlement est-il nul ?'''
+
+[[question]]
+id = 'FIN-205.C3.E09'
+type = 'ensemble'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Un hôpital doit $24$ M€ à taux variable et rembourse $6$ M€ par an. Il veut une facture d'intérêts connue d'avance pour toute la durée. Quels swaps lui laissent encore un risque de taux ? Donne les numéros.
+
+1. Notionnel de $24$ M€ jusqu'à la fin.
+2. Notionnel qui baisse de $6$ M€ par an, signé avec une autre banque que le prêteur.
+3. Notionnel qui baisse de $6$ M€ par an, mais sur une autre référence.
+4. Notionnel qui baisse de $6$ M€ par an, mais arrêté un an avant la dette.'''
+indices = [
+  '''Cherche, pour chaque swap, ce qui ne s'annule plus.''',
+]
+forme = 'numeros'
+reponse = '{1 ; 3 ; 4}'
+verif = { equation = '(x-1)*(x-3)*(x-4)=0' }
+solution = '''Le montant ($1$), la référence ($3$) et les dates ($4$) doivent être ceux de la dette. Le nom de la banque ($2$) ne change rien au calcul des intérêts : il pose une autre question, celle de sa solidité.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 4}'
+erreur = 'notion:meme_banque_exigee'
+retour = '''Le prêteur doit-il connaître le swap pour que la référence s'annule ?'''
+
+[[question.piege]]
+reponse = '{1 ; 4}'
+erreur = 'notion:references_supposees_identiques'
+retour = '''Deux références différentes bougent-elles exactement ensemble ?'''
+
+[[question.piege]]
+reponse = '{3 ; 4}'
+erreur = 'notion:notionnel_constant_suppose_bon'
+retour = '''La troisième année, combien doit-il encore ?'''
+
+[[question]]
+id = 'FIN-205.C3.E10'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une foncière doit $40$ M€ la première année, puis $30$, $20$ et $10$ M€. Une banque lui vend un swap de $25$ M€ pour les quatre ans, « la dette moyenne » : elle paie $3{,}0$ % fixe et reçoit la référence.'''
+indices = [
+  '''Pour chaque année, retire le swap de la dette. Garde le signe.''',
+  '''La référence de départ est supposée à $3{,}0$ % : compte seulement les écarts à ce niveau.''',
+]
+solution = '''**Comment y penser.** Dette moins swap : $+15$, $+5$, $-5$, $-15$ M€. La somme est nulle, mais chaque année est un pari. Il suffit que les taux montent d'abord et baissent ensuite pour perdre deux fois.
+
+**À voix haute.** « Couvrir la moyenne, c'est être trop peu couvert au début et trop à la fin. Je demanderais un notionnel qui suit le calendrier de la dette. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La référence passe de $3$ à $4$ % pendant les quatre ans. Combien paie-t-elle en plus la première année, en euros ?'''
+reponse = '150000'
+unite = '€'
+verif = { calcul = '(40-25)*1000000*0.01' }
+solution = '''$40 - 25 = 15$ M€ exposés : $150\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '400000'
+erreur = 'enonce:swap_oublie'
+retour = '''C'est l'effet sur la dette seule.'''
+
+[[question.partie.piege]]
+reponse = '250000'
+erreur = 'enonce:part_couverte'
+retour = '''C'est ce que rapporte le swap.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et sur les quatre années ensemble, combien paie-t-elle en plus, en euros ?'''
+reponse = '0'
+unite = '€'
+verif = { calcul = '((40-25)+(30-25)+(20-25)+(10-25))*1000000*0.01' }
+solution = '''$15 + 5 - 5 - 15 = 0$. C'est l'argument du vendeur : une hausse durable est compensée.'''
+
+[[question.partie.piege]]
+reponse = '200000'
+erreur = 'enonce:fin_oubliee'
+retour = '''Et les deux dernières années, où le swap dépasse la dette ?'''
+
+[[question.partie.piege]]
+reponse = '400000'
+erreur = 'signe:ecarts_en_valeur_absolue'
+retour = '''Une hausse coûte-t-elle quand le swap est plus gros que la dette ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Autre avenir : la référence vaut $5$ % les deux premières années, puis $1$ % les deux dernières. Combien paie-t-elle en plus, sur quatre ans, que si elle était restée à $3$ %, en euros ?'''
+reponse = '800000'
+unite = '€'
+verif = { calcul = '(2*15+2*5+(-2)*(-5)+(-2)*(-15))*1000000/100' }
+solution = '''Années $1$ et $2$ : $2\ \% \times 15$ M€, puis $2\ \% \times 5$ M€, soit $400\,000$ €. Années $3$ et $4$ : une baisse de $2$ points sur un excédent de $5$, puis $15$ M€, soit encore $400\,000$ €. Total : $800\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:compensation_supposee'
+retour = '''La moyenne des références est bien $3$ %. Les montants exposés sont-ils les mêmes chaque année ?'''
+
+[[question.partie.piege]]
+reponse = '400000'
+erreur = 'enonce:fin_oubliee'
+retour = '''Les deux dernières années, que fait une baisse sur un swap trop gros ?'''
+
+[[question]]
+id = 'FIN-205.C3.E11'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Le prêt d'un hôpital suit une référence à trois mois, plus $<<s>>$ %. Son swap, de même montant, lui verse une référence à six mois contre $<<f>>$ % fixe. Ces deux références sont publiées le même jour : $<<a>>$ % à trois mois, $<<b>>$ % à six mois. Quel taux paie-t-il en tout, en % ?'''
+indices = [
+  '''Écris les quatre taux avec leur signe avant de simplifier.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>+<<s>>+<<f>>-<<b>>' }
+solution = '''$<<a>> + <<s>> + <<f>> - <<b>> = <<r>>$ %, et non $<<w1>>$ %. Les deux références ne s'annulent pas tout à fait : cet écart s'appelle le **risque de base**.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:references_supposees_identiques'
+retour = '''Les deux références ont-elles la même valeur ce jour-là ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:references_inversees'
+retour = '''Laquelle paie-t-il, laquelle reçoit-il ?'''
+
+[[question.jeu]]
+valeurs = { s = '0.9', f = '2.5', a = '3.4', b = '3.1', r = '3.7', w1 = '3.4', w2 = '3.1' }
+
+[[question.jeu]]
+valeurs = { s = '1.2', f = '2.8', a = '2.6', b = '3', r = '3.6', w1 = '4', w2 = '4.4' }
+
+[[question]]
+id = 'FIN-205.C3.E12'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une banque signe deux swaps de $<<n>>$ M€, sur la même référence et aux mêmes dates. Une foncière lui paie $<<a>>$ % fixe. À un fonds, elle paie elle-même $<<b>>$ % fixe. Combien lui reste-t-il par an, quelle que soit la référence, en euros ?'''
+indices = [
+  '''Fais le schéma : quatre flèches arrivent à la banque ou en partent.''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<n>>*1000000*(<<a>>-<<b>>)/100' }
+solution = '''La référence versée à la foncière lui vient du fonds : elle s'annule. Reste $<<a>> - <<b>>$, soit $<<x>>$ % de $<<n>>$ M€ : $<<r>>$ €. Voilà comment une banque peut vivre des swaps sans parier sur les taux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:un_seul_swap'
+retour = '''C'est ce que verse la foncière. Que doit la banque au fonds ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:conversion_du_pourcentage'
+retour = '''Combien fait un centième de pour cent d'un million ?'''
+
+[[question.jeu]]
+valeurs = { n = '25', a = '2.9', b = '2.84', x = '0.06', r = '15000', w1 = '725000', w2 = '150000' }
+
+[[question.jeu]]
+valeurs = { n = '40', a = '3.15', b = '3.08', x = '0.07', r = '28000', w1 = '1260000', w2 = '280000' }
+
+[[question]]
+id = 'FIN-205.C3.E13'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Une foncière est **receveur** du fixe, à $<<f>>$ %, dans un swap de $<<n>>$ M€. Il reste deux règlements annuels, le premier dans un an. Les swaps neufs se signent à $<<g>>$ %, et l'on actualise à ce taux. Un euro par an pendant ces deux ans vaut alors $<<k>>$ € aujourd'hui. Que vaut le contrat pour elle, en euros, avec son signe ? Arrondis au millier.'''
+indices = [
+  '''Reçoit-elle plus que le marché, ou moins ?''',
+  '''L'écart annuel d'abord, l'actualisation ensuite.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '500'
+verif = { calcul = '<<n>>*1000000*(<<f>>-<<g>>)/100*(1/(1+<<g>>/100)+1/(1+<<g>>/100)^2)' }
+solution = '''Écart avec le marché, pour elle : $<<f>> - <<g>> = <<x>>$ %, soit $<<w2>>$ € par an. Aujourd'hui, au millier près : $<<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:valeur_inversee'
+retour = '''Elle reçoit le taux fixe. Est-il au-dessus ou au-dessous de celui du marché ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:actualisation_oubliee'
+retour = '''Les deux sommes arrivent-elles aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:une_seule_annee'
+retour = '''Combien de règlements reste-t-il ?'''
+
+[[question.jeu]]
+valeurs = { n = '15', f = '3.3', g = '2.6', k = '1.9246', x = '0.7', w2 = '105000', w3 = '210000', r = '202000', w1 = '-202000' }
+
+[[question.jeu]]
+valeurs = { n = '22', f = '2.5', g = '3.2', k = '1.9079', x = '-0.7', w2 = '-154000', w3 = '-308000', r = '-294000', w1 = '294000' }
+
+[[question]]
+id = 'FIN-205.C3.E14'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-205:swaps_intro']
+enonce = '''Exemple fictif. Un hôpital doit $25$ M€ à la référence plus $0{,}9$ %. Son swap, sur toute la dette, lui fait payer $3{,}0$ % fixe. La référence tombe à $2{,}0$ %. Un syndicat distribue un tract : « Le swap a coûté $250\,000$ € cette année. Qui a joué avec notre argent ? »'''
+indices = [
+  '''Le nombre du tract est-il faux, ou incomplet ?''',
+  '''Calcule la facture totale pour deux références très différentes.''',
+]
+solution = '''Le tract dit vrai sur le swap et se tait sur la dette. La facture totale est de $975\,000$ €, la même qu'à $6$ %. L'hôpital n'a pas joué : il a cessé de jouer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien l'hôpital paie-t-il en tout cette année-là, prêt et swap ensemble, en euros ?'''
+reponse = '975000'
+unite = '€'
+verif = { calcul = '25000000*(0.02+0.009+0.03-0.02)' }
+solution = '''$25\,000\,000 \times (3{,}0 + 0{,}9)\ \% = 975\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '725000'
+erreur = 'enonce:swap_oublie'
+retour = '''C'est la facture du prêteur seul.'''
+
+[[question.partie.piege]]
+reponse = '475000'
+erreur = 'signe:swap_a_l_envers'
+retour = '''La référence est sous le taux fixe. Le swap rapporte-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'ouverte'
+enonce = '''Rédige la réponse au tract, en cinq lignes au plus, pour des lecteurs qui n'ont jamais entendu le mot swap.'''
+criteres = [
+  '''Le montant de $250\,000$ € est reconnu, pas nié.''',
+  '''La facture totale est donnée, et le texte dit qu'elle est la même si la référence monte.''',
+  '''Le texte dit ce que l'hôpital aurait payé si la référence avait monté, avec un nombre.''',
+  '''La décision est jugée au jour de la signature, pas après coup.''',
+  '''Aucun mot technique n'est laissé sans explication.''',
+]
+solution = '''« Oui, ce contrat nous a coûté $250\,000$ € cette année. En échange, nos intérêts sont fixés : $975\,000$ € par an, que les taux montent ou baissent. S'ils étaient montés à $6$ %, nous aurions payé $1\,725\,000$ € sans ce contrat. Nous ne pouvions pas deviner la suite, et un hôpital ne doit pas parier son budget de soins sur les taux. Nous avons choisi une dépense connue. »'''

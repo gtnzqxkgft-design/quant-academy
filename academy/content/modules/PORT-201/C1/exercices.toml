@@ -1,0 +1,514 @@
+# PORT-201 C1 : exercices de niveau croissant. Entreprises et chiffres fictifs, calculés par script.
+
+[[question]]
+id = 'PORT-201.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Un club nautique place sa réserve : $<<m>>$ € en obligations, $<<n>>$ € en actions, $<<o>>$ € en immobilier coté. Il en espère $<<x>>$ %, $<<y>>$ % et $<<z>>$ %. Quelle est l'espérance du rendement de la réserve, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '(<<m>>*<<x>>+<<n>>*<<y>>+<<o>>*<<z>>)/(<<m>>+<<n>>+<<o>>)' }
+indices = [
+  '''Calcule les trois poids : ils doivent faire $1$ au total.''',
+]
+solution = '''Poids : $<<a>>$, $<<b>>$, $<<c>>$. $<<a>> \times <<x>> + <<b>> \times <<y>> + <<c>> \times <<z>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as divisé par trois. Les trois sommes sont-elles égales ?'''
+
+[[question.jeu]]
+valeurs = { m = '60000', n = '20000', o = '20000', x = '2', y = '10', z = '5', a = '0.6', b = '0.2', c = '0.2', r = '4.2', w1 = '5.7' }
+
+[[question.jeu]]
+valeurs = { m = '50000', n = '20000', o = '30000', x = '4', y = '12', z = '6', a = '0.5', b = '0.2', c = '0.3', r = '6.2', w1 = '7.3' }
+
+[[question.jeu]]
+valeurs = { m = '70000', n = '10000', o = '20000', x = '3', y = '15', z = '5', a = '0.7', b = '0.1', c = '0.2', r = '4.6', w1 = '7.7' }
+
+[[question]]
+id = 'PORT-201.C1.E02'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Deux titres ont $<<a>>$ % et $<<b>>$ % de volatilité, et une corrélation de $<<c>>$. Quelle est leur covariance, en nombre décimal ?'''
+reponse = '<<r>>'
+tolerance = '0.00005'
+verif = { calcul = '<<a>>*<<b>>/10000*(<<c>>)' }
+indices = [
+  '''Passe les volatilités en décimal avant de multiplier.''',
+]
+solution = '''$<<c>> \times <<da>> \times <<db>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:points_carres_non_convertis'
+retour = '''Tu as multiplié des pourcentages. Que vaut $<<a>>$ % en décimal ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:correlation_oubliee'
+retour = '''C'est la plus grande covariance possible. Quel nombre de l'énoncé manque ?'''
+
+[[question.jeu]]
+valeurs = { a = '18', b = '25', c = '0.4', da = '0.18', db = '0.25', r = '0.018', w1 = '180', w2 = '0.045' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '35', c = '-0.5', da = '0.12', db = '0.35', r = '-0.021', w1 = '-210', w2 = '0.042' }
+
+[[question.jeu]]
+valeurs = { a = '22', b = '30', c = '0.6', da = '0.22', db = '0.3', r = '0.0396', w1 = '396', w2 = '0.066' }
+
+[[question]]
+id = 'PORT-201.C1.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-201:rendement_risque']
+enonce = '''**Manéa** exploite des parcs d'attractions, **Vidéor** loue des films en ligne (exemples fictifs). Rendements selon l'été, en %.
+
+| L'été | Proba | Manéa | Vidéor |
+|---|---|---|---|
+| beau | $0{,}3$ | $25$ | $-4$ |
+| variable | $0{,}5$ | $5$ | $12$ |
+| pluvieux | $0{,}2$ | $-20$ | $6$ |
+
+Volatilités : $15{,}62$ % et $6{,}93$ %.'''
+indices = [
+  '''Les deux moyennes se calculent d'abord. Elles sont égales.''',
+  '''Un été dont un écart est nul ne compte pas.''',
+]
+solution = '''Moyennes : $6$ et $6$. Produits : $19 \times (-10) = -190$, $-1 \times 6 = -6$, $-26 \times 0 = 0$. Covariance : $-57 - 3 = -60$ points$^2$. Corrélation : $-0{,}55$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est l'espérance de Manéa, en % ?'''
+reponse = '6'
+unite = '%'
+verif = { calcul = '0.3*25+0.5*5+0.2*(-20)' }
+solution = '''$7{,}5 + 2{,}5 - 4 = 6$ %.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'signe:perte_comptee_en_gain'
+retour = '''L'été pluvieux, Manéa gagne-t-il de l'argent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la covariance des deux titres, en nombre décimal ?'''
+reponse = '-0.006'
+tolerance = '0.00005'
+verif = { calcul = '(0.3*(25-6)*(-4-6)+0.5*(5-6)*(12-6)+0.2*(-20-6)*(6-6))/10000' }
+solution = '''$0{,}3 \times (-190) + 0{,}5 \times (-6) + 0{,}2 \times 0 = -60$ points$^2$, soit $-0{,}0060$.'''
+
+[[question.partie.piege]]
+reponse = '-60'
+erreur = 'unite:points_carres_non_convertis'
+retour = '''Par combien divise-t-on des points$^2$ pour revenir au décimal ?'''
+
+[[question.partie.piege]]
+reponse = '-0.0024'
+erreur = 'methode:moyennes_oubliees'
+retour = '''Tu as multiplié les rendements bruts. Que faut-il retirer à chacun ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et leur corrélation, au centième ?'''
+reponse = '-0.55'
+tolerance = '0.005'
+verif = { calcul = '-0.006/(0.1562*0.0693)' }
+solution = '''$-0{,}0060 / (0{,}1562 \times 0{,}0693) \approx -0{,}55$.'''
+
+[[question.partie.piege]]
+reponse = '0.55'
+erreur = 'signe:correlation_sans_signe'
+retour = '''La corrélation a-t-elle le signe de la covariance ?'''
+
+[[question]]
+id = 'PORT-201.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Un fonds tient $<<w>>$ d'un titre à $<<a>>$ % de volatilité et $<<u>>$ d'un titre à $<<b>>$ %, corrélés à $<<c>>$. Quelle est sa volatilité, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt((<<w>>*<<a>>)^2+((1-<<w>>)*<<b>>)^2+2*<<w>>*(1-<<w>>)*(<<c>>)*<<a>>*<<b>>)' }
+indices = [
+  '''Calcule $w_1\sigma_1$ et $w_2\sigma_2$ une fois pour toutes.''',
+  '''Morceau du couple : deux fois ces deux nombres, fois la corrélation.''',
+]
+solution = '''$<<x>> + <<y>> + (<<z>>) = <<v>>$ points$^2$. Racine : $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''Que se passe-t-il dans ta formule si la corrélation change ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:double_produit_oublie'
+retour = '''La corrélation de l'énoncé a-t-elle servi ?'''
+
+[[question.jeu]]
+valeurs = { a = '16', b = '30', c = '0.3', w = '0.5', u = '0.5', x = '64', y = '225', z = '72', v = '361', r = '19', w1 = '23', w2 = '17' }
+
+[[question.jeu]]
+valeurs = { a = '18', b = '20', c = '0.2', w = '0.7', u = '0.3', x = '158.76', y = '36', z = '30.24', v = '225', r = '15', w1 = '18.6', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '32', c = '-0.3', w = '0.25', u = '0.75', x = '25', y = '576', z = '-72', v = '529', r = '23', w1 = '29', w2 = '24.5' }
+
+[[question.jeu]]
+valeurs = { a = '24', b = '30', c = '0.2', w = '0.5', u = '0.5', x = '144', y = '225', z = '72', v = '441', r = '21', w1 = '27', w2 = '19.2' }
+
+[[question]]
+id = 'PORT-201.C1.E05'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:rendement_risque']
+enonce = '''Une brochure (exemple fictif) présente un fonds moitié-moitié de deux titres, à $12$ % et $18$ % de volatilité. Elle annonce $16$ % pour l'ensemble. Que dis-tu ?'''
+indices = [
+  '''Quelle corrélation donne la plus grande volatilité ? Combien vaut-elle alors ?''',
+]
+solution = '''Au pire, la corrélation vaut $1$ et la volatilité est la moyenne : $15$ %. Aucune corrélation ne donne $16$ %. La brochure se trompe.'''
+
+[[question.choix]]
+texte = '''Impossible : au plus, l'ensemble atteint $15$ %.'''
+correct = true
+
+[[question.choix]]
+texte = '''Possible, puisque $16$ % est entre $12$ % et $18$ %.'''
+erreur = 'methode:intervalle_trop_large'
+retour = '''Calcule avec $\rho = 1$. Atteins-tu $16$ ?'''
+
+[[question.choix]]
+texte = '''Possible, si les deux titres sont très corrélés.'''
+erreur = 'methode:borne_non_calculee'
+retour = '''Prends la corrélation la plus forte. Quelle volatilité trouves-tu ?'''
+
+[[question.choix]]
+texte = '''Impossible : l'ensemble reste sous $12$ %.'''
+erreur = 'notion:compensation_supposee'
+retour = '''Si les deux titres bougent ensemble, l'ensemble est-il plus calme que le premier ?'''
+
+[[question]]
+id = 'PORT-201.C1.E06'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:rendement_risque']
+enonce = '''$\mathrm{Cov}(X, Z) = <<p>>$ et $\mathrm{Cov}(Y, Z) = <<q>>$. Que vaut $\mathrm{Cov}(<<a>>X + (<<b>>)Y,\ Z)$ ?'''
+reponse = '<<r>>'
+tolerance = '0.00005'
+verif = { calcul = '<<a>>*(<<p>>)+(<<b>>)*(<<q>>)' }
+indices = [
+  '''Sépare en deux covariances avec $Z$, puis sors les coefficients.''',
+]
+solution = '''$<<a>> \times <<p>> + (<<b>>) \times (<<q>>) = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:coefficients_oublies'
+retour = '''Tu as ajouté les deux covariances. Que deviennent les coefficients ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:second_terme_inverse'
+retour = '''Relis le signe du second terme. L'as-tu gardé ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', p = '0.004', q = '-0.001', r = '0.01', w1 = '0.003', w2 = '0.014' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '-1', p = '0.005', q = '0.003', r = '0.007', w1 = '0.008', w2 = '0.013' }
+
+[[question.jeu]]
+valeurs = { a = '1.5', b = '0.5', p = '0.006', q = '0.01', r = '0.014', w1 = '0.016', w2 = '0.004' }
+
+[[question]]
+id = 'PORT-201.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Trois titres, d'espérances $7$ %, $4$ % et $9$ %. Poids : $w = (0{,}5\,; 0{,}3\,; 0{,}2)$.
+
+$$\Sigma = \begin{pmatrix} 0{,}04 & -0{,}006 & -0{,}02 \\ -0{,}006 & 0{,}01 & -0{,}01 \\ -0{,}02 & -0{,}01 & 0{,}0625 \end{pmatrix}$$'''
+indices = [
+  '''Trois lignes, trois cases : commence par $\Sigma w$.''',
+  '''Dernière étape avant la racine : la ligne des poids fois $\Sigma w$.''',
+]
+solution = '''$E(R_p) = 6{,}5$ %. $\Sigma w = (0{,}0142\,; -0{,}0020\,; -0{,}0005)$. Variance : $0{,}0071 - 0{,}0006 - 0{,}0001 = 0{,}0064$. Volatilité : $8$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est l'espérance du portefeuille, en %, au dixième ?'''
+reponse = '6.5'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '0.5*7+0.3*4+0.2*9' }
+solution = '''$3{,}5 + 1{,}2 + 1{,}8 = 6{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '6.7'
+erreur = 'methode:moyenne_simple'
+retour = '''Les trois titres pèsent-ils autant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'vecteur'
+enonce = '''Que vaut $\Sigma w$ ? Donne les trois nombres.'''
+reponse = '(0.0142 ; -0.002 ; -0.0005)'
+verif = { calcul = '(0.5*0.04+0.3*(-0.006)+0.2*(-0.02) ; 0.5*(-0.006)+0.3*0.01+0.2*(-0.01) ; 0.5*(-0.02)+0.3*(-0.01)+0.2*0.0625)' }
+solution = '''Ligne $1$ : $0{,}02 - 0{,}0018 - 0{,}004 = 0{,}0142$. Ligne $2$ : $-0{,}003 + 0{,}003 - 0{,}002 = -0{,}002$. Ligne $3$ : $-0{,}01 - 0{,}003 + 0{,}0125 = -0{,}0005$.'''
+
+[[question.partie.piege]]
+reponse = '(0.02 ; 0.003 ; 0.0125)'
+erreur = 'notion:covariances_oubliees'
+retour = '''Tu n'as utilisé que la diagonale. Que faire des six autres cases ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la volatilité du portefeuille, en % ?'''
+reponse = '8'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt(0.5*0.0142+0.3*(-0.002)+0.2*(-0.0005))' }
+solution = '''$0{,}5 \times 0{,}0142 - 0{,}3 \times 0{,}0020 - 0{,}2 \times 0{,}0005 = 0{,}0064$, et $\sqrt{0{,}0064} = 0{,}08$.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''$18$ % est la moyenne des trois volatilités. Que disent les covariances négatives ?'''
+
+[[question.partie.piege]]
+reponse = '0.64'
+erreur = 'unite:variance_prise_pour_volatilite'
+retour = '''Tu as lu la variance en %. Que reste-t-il à faire ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le troisième titre est le plus volatil, $25$ %. En racheter un peu, en vendant un peu de tout, fait-il monter le risque du portefeuille ?'''
+solution = '''Sa case de $\Sigma w$ vaut $-0{,}0005$ : il va légèrement contre l'ensemble. Une petite dose en plus calme le portefeuille.'''
+
+[[question.partie.choix]]
+texte = '''Non : sa covariance avec l'ensemble est négative.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : c'est le plus volatil des trois titres.'''
+erreur = 'notion:volatilite_seule_regardee'
+retour = '''Que dit la troisième case de $\Sigma w$ ?'''
+
+[[question.partie.choix]]
+texte = '''Non : il ne pèse que $20$ % de l'ensemble.'''
+erreur = 'notion:poids_pris_pour_risque'
+retour = '''Si sa covariance avec l'ensemble était de $0{,}05$, un petit poids suffirait-il à te rassurer ?'''
+
+[[question]]
+id = 'PORT-201.C1.E08'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Un gérant met $<<w>>$ sur un titre à $<<a>>$ % de volatilité et $<<u>>$ sur un titre à $<<b>>$ % : il vend le second à découvert. Corrélation : $<<c>>$. Quelle est sa volatilité, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt((<<w>>*<<a>>)^2+((<<u>>)*<<b>>)^2+2*<<w>>*(<<u>>)*(<<c>>)*<<a>>*<<b>>)' }
+indices = [
+  '''La formule est la même, avec un poids négatif.''',
+  '''Quel est le signe du morceau du couple ?''',
+]
+solution = '''$<<x>> + <<y>> + (<<z>>) = <<v>>$ points$^2$. Racine : $<<r>>$ %. Les deux titres vont ensemble : vendre l'un amortit l'autre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:poids_negatif_oublie'
+retour = '''Tu as mis un poids positif au second titre. Que devient le signe du couple ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:double_produit_oublie'
+retour = '''Deux morceaux sur trois. Que fait le couple ?'''
+
+[[question.jeu]]
+valeurs = { w = '1.3', a = '20', b = '25', c = '0.6', u = '-0.3', x = '676', y = '56.25', z = '-234', v = '498.25', r = '22.3', w1 = '31.1', w2 = '27.1' }
+
+[[question.jeu]]
+valeurs = { w = '1.2', a = '20', b = '30', c = '0.5', u = '-0.2', x = '576', y = '36', z = '-144', v = '468', r = '21.6', w1 = '27.5', w2 = '24.7' }
+
+[[question.jeu]]
+valeurs = { w = '1.5', a = '14', b = '18', c = '0.8', u = '-0.5', x = '441', y = '81', z = '-302.4', v = '219.6', r = '14.8', w1 = '28.7', w2 = '22.8' }
+
+[[question]]
+id = 'PORT-201.C1.E09'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Tu tiens moitié d'un titre à $18$ % de volatilité et moitié d'un titre à $30$ %. Sur les relevés, la volatilité de l'ensemble est de $<<s>>$ %. Quelle est la corrélation des deux titres, au centième ?'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { calcul = '(<<s>>^2-9^2-15^2)/(2*9*15)' }
+indices = [
+  '''Qu'aurait donné une corrélation nulle, en points$^2$ ?''',
+  '''L'écart à ce nombre vient du couple.''',
+]
+solution = '''$9^2 + 15^2 = 306$. Mesuré : $<<v>>$. Écart : $<<d>>$, qui vaut $2 \times 9 \times 15 \times \rho = 270\rho$. Donc $\rho = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:double_produit_simple'
+retour = '''Tu as divisé par $135$. Le couple compte-t-il une seule fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:difference_inversee'
+retour = '''Compare la mesure à $306$. L'ensemble est-il plus calme ou plus agité que sans lien ?'''
+
+[[question.jeu]]
+valeurs = { s = '12', v = '144', d = '-162', r = '-0.6', w1 = '-1.2', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { s = '15', v = '225', d = '-81', r = '-0.3', w1 = '-0.6', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { s = '21', v = '441', d = '135', r = '0.5', w1 = '1', w2 = '-0.5' }
+
+[[question]]
+id = 'PORT-201.C1.E10'
+type = 'ordre'
+niveau = 3
+competences = ['PORT-201:rendement_risque']
+enonce = '''Démontre que deux titres corrélés à $1$ ne se compensent pas du tout. Remets les lignes dans l'ordre.'''
+elements = [
+  '''Écrire $w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2w_1w_2\sigma_{12}$''',
+  '''Remplacer $\sigma_{12}$ par $\rho\,\sigma_1\sigma_2$''',
+  '''Remplacer $\rho$ par $1$''',
+  '''Reconnaître $(w_1\sigma_1 + w_2\sigma_2)^2$''',
+  '''Prendre la racine : $\sigma_p = w_1\sigma_1 + w_2\sigma_2$''',
+]
+indices = [
+  '''Où une identité remarquable apparaît-elle ?''',
+]
+solution = '''Avec $\rho = 1$, le couple vaut $2w_1w_2\sigma_1\sigma_2$ : la somme est exactement un carré. La volatilité est alors la moyenne des volatilités, le maximum possible.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:carre_premature'
+retour = '''Pour reconnaître un carré, que doit valoir le coefficient du couple ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:racine_prematuree'
+retour = '''De quoi prends-tu la racine ? L'as-tu déjà écrit ?'''
+
+[[question]]
+id = 'PORT-201.C1.E11'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-201:rendement_risque']
+enonce = '''Exemple fictif. Le titre $X$ a $15$ % de volatilité, le titre $Y$ $20$ %. Un fonds qui tient les deux à parts égales affiche $<<s>>$ % pour $X + Y$. Personne ne te donne la corrélation. Quelle est la volatilité de l'écart $X - Y$, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt(2*15^2+2*20^2-<<s>>^2)' }
+indices = [
+  '''Écris $V(X + Y)$ et $V(X - Y)$ l'une sous l'autre.''',
+  '''Que se passe-t-il si tu les additionnes ?''',
+]
+solution = '''$V(X + Y) = V(X) + V(Y) + 2\,\mathrm{Cov}(X, Y)$ et $V(X - Y) = V(X) + V(Y) - 2\,\mathrm{Cov}(X, Y)$. On additionne : $V(X + Y) + V(X - Y) = 2V(X) + 2V(Y) = 1\,250$. Donc $V(X - Y) = 1\,250 - <<v>> = <<d>>$, et la volatilité vaut $<<r>>$ %. C'est la règle du parallélogramme : la somme des carrés des diagonales est celle des carrés des côtés.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'signe:volatilites_soustraites'
+retour = '''Tu as fait $20 - 15$. Pour quelle corrélation serait-ce vrai ?'''
+
+[[question.piege]]
+reponse = '25'
+erreur = 'notion:independance_supposee'
+retour = '''Tu as supposé les deux titres sans lien. Vérifie : que vaudrait alors la volatilité de $X + Y$ ?'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'notion:somme_et_ecart_confondus'
+retour = '''Tu réponds comme pour $X + Y$. Quel terme change de signe quand on soustrait ?'''
+
+[[question.jeu]]
+valeurs = { s = '31', v = '961', d = '289', r = '17' }
+
+[[question.jeu]]
+valeurs = { s = '17', v = '289', d = '961', r = '31' }
+
+[[question.jeu]]
+valeurs = { s = '29', v = '841', d = '409', r = '20.2' }
+
+[[question]]
+id = 'PORT-201.C1.E12'
+type = 'probleme'
+niveau = 4
+competences = ['PORT-201:rendement_risque']
+enonce = '''La pilote a tranché : $60$ % d'Altavol, $40$ % de Brumor (exemple fictif). Rappel : volatilités $16$ % et $24$ %, covariance $-0{,}0128$. Elle veut un nombre, puis une explication.'''
+indices = [
+  '''$0{,}6 \times 16 = 9{,}6$ et $0{,}4 \times 24 = 9{,}6$.''',
+  '''Avec une autre corrélation, seul le morceau du couple change.''',
+]
+solution = '''$92{,}16 + 92{,}16 - 61{,}44 = 122{,}88$ points$^2$, soit $11{,}1$ %. Si la corrélation passait à $0{,}5$ : $184{,}32 + 92{,}16 = 276{,}48$, soit $16{,}6$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la volatilité de l'ensemble, en %, au dixième ?'''
+reponse = '11.1'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt((0.6*16)^2+(0.4*24)^2+2*0.6*0.4*(-128))' }
+solution = '''$\sqrt{122{,}88} \approx 11{,}1$ %.'''
+
+[[question.partie.piege]]
+reponse = '19.2'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne des volatilités. Et la covariance ?'''
+
+[[question.partie.piege]]
+reponse = '13.6'
+erreur = 'notion:double_produit_oublie'
+retour = '''Quel morceau dépend de la covariance ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pendant une crise, les deux titres se mettent à bouger ensemble : la corrélation monte à $0{,}5$. Quelle est alors la volatilité, en %, au dixième ?'''
+reponse = '16.6'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt((0.6*16)^2+(0.4*24)^2+2*0.6*0.4*0.5*16*24)' }
+solution = '''Couple : $2 \times 9{,}6 \times 9{,}6 \times 0{,}5 = 92{,}16$. Total : $276{,}48$. Racine : $16{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '11.1'
+erreur = 'temps:correlation_supposee_fixe'
+retour = '''Quel morceau du calcul contient la corrélation ? A-t-il bougé ?'''
+
+[[question.partie.piege]]
+reponse = '13.6'
+erreur = 'notion:double_produit_oublie'
+retour = '''C'est le résultat pour une corrélation nulle. Que vaut-elle dans la crise ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Écris à la pilote, en quatre phrases et sans formule : le nombre, pourquoi il est plus petit que chacune des deux volatilités, et ce qui pourrait le rendre faux.'''
+solution = '''« Votre portefeuille devrait s'écarter de sa moyenne d'environ onze points par an, un peu moins que chacun de vos deux titres. Quand le pétrole flambe, votre compagnie aérienne souffre et votre producteur gagne : l'un amortit l'autre. Ce n'est pas une limite, une mauvaise année peut faire pire. Et si, dans une crise, les deux se mettaient à baisser ensemble, il faudrait compter plutôt dix-sept points. »'''
+criteres = [
+  '''La réponse donne environ $11$ % et dit que c'est la taille typique des écarts sur un an, pas une perte maximale.''',
+  '''La réponse explique que, le plus souvent, un titre fait mieux que d'habitude quand l'autre fait moins bien.''',
+  '''La réponse cite au moins une fragilité : la corrélation peut changer, surtout pendant une crise, ou les poids dérivent avec le temps.''',
+  '''La réponse n'emploie ni symbole, ni le mot « covariance » sans l'expliquer.''',
+]

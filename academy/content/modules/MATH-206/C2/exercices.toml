@@ -1,0 +1,608 @@
+# Exercices de MATH-206.C2 : distances, erreurs au pire, « plus petit que tout », partie entière, densité.
+# Les capteurs, les rapports, les courses et les relevés sont des exemples fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'MATH-206.C2.E01'
+type = 'probleme'
+niveau = 1
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Une machine remplit des sachets de $<<c>>$ g. Un sachet est accepté si sa masse $x$, en grammes, vérifie $\lvert x - <<c>> \rvert \leq <<m>>$.'''
+indices = ['''À quelle distance de $<<c>>$ un sachet accepté peut-il être ?''']
+solution = '''$x$ est à $<<m>>$ au plus de $<<c>>$ : entre $<<a>>$ g et $<<b>>$ g. L'écart entre deux sachets acceptés est le plus grand quand l'un est tout en bas et l'autre tout en haut : $<<b>> - <<a>> = <<d>>$ g, deux fois la marge.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+enonce = '''Quelles masses sont acceptées ? Réponds par un intervalle.'''
+reponse = '[<<a>> ; <<b>>]'
+verif = { calcul = '[<<c>> - <<m>> ; <<c>> + <<m>>]' }
+solution = '''$<<c>> - <<m>> = <<a>>$ et $<<c>> + <<m>> = <<b>>$.'''
+
+[[question.partie.piege]]
+reponse = '[<<c>> ; <<b>>]'
+erreur = 'notion:un_seul_cote'
+retour = '''Un sachet un peu trop léger est-il refusé d'office ?'''
+
+[[question.partie.piege]]
+reponse = ']<<a>> ; <<b>>['
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Un sachet de $<<b>>$ g pile vérifie-t-il l'inégalité ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le plus grand écart possible entre deux sachets acceptés, en grammes ?'''
+reponse = '<<d>>'
+verif = { calcul = '2*<<m>>' }
+solution = '''Un sachet au plus bas, l'autre au plus haut : $<<d>>$ g.'''
+
+[[question.partie.piege]]
+reponse = '<<m>>'
+erreur = 'notion:largeur_prise_pour_marge'
+retour = '''C'est l'écart entre un sachet et la cible. Et entre deux sachets ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'enonce:plus_petit_au_lieu_de_plus_grand'
+retour = '''C'est le plus petit écart. Et le plus grand ?'''
+
+[[question.jeu]]
+valeurs = { c = '250', m = '4', a = '246', b = '254', d = '8' }
+
+[[question.jeu]]
+valeurs = { c = '180', m = '2.5', a = '177.5', b = '182.5', d = '5' }
+
+[[question.jeu]]
+valeurs = { c = '75', m = '1.2', a = '73.8', b = '76.2', d = '2.4' }
+
+[[question]]
+id = 'MATH-206.C2.E02'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Deux réels $a$ et $b$ vérifient $\lvert <<k>>a - <<m>>b \rvert \leq \dfrac{1}{n}$ pour **tout** entier $n \geq 1$. On sait que $b = <<b>>$. Combien vaut $a$ ?'''
+reponse = '<<a>>'
+verif = { calcul = '<<m>>*<<b>>/<<k>>' }
+indices = ['''Quel nombre positif est plus petit que $1$, que $\dfrac{1}{2}$, que $\dfrac{1}{1\,000}$, et ainsi de suite ?''', '''La distance entre $<<k>>a$ et $<<m>>b$ est nulle.''']
+solution = '''Un nombre positif plus petit que tous les $\dfrac{1}{n}$ est nul. Donc $<<k>>a = <<m>>b = <<p>>$ et $a = <<a>>$. L'inégalité avait l'air d'un encadrement : c'était une égalité.'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'enonce:mauvaise_grandeur'
+retour = '''C'est la valeur de $<<k>>a$. Et celle de $a$ ?'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:coefficients_ignores'
+retour = '''La distance nulle est-elle entre $a$ et $b$, ou entre deux autres nombres ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'enonce:distance_au_lieu_du_nombre'
+retour = '''C'est la distance qui vaut $0$. Que dit-elle alors de $<<k>>a$ ?'''
+
+[[question.jeu]]
+valeurs = { k = '3', m = '2', b = '6', p = '12', a = '4' }
+
+[[question.jeu]]
+valeurs = { k = '5', m = '4', b = '10', p = '40', a = '8' }
+
+[[question.jeu]]
+valeurs = { k = '4', m = '6', b = '5', p = '30', a = '7.5' }
+
+[[question]]
+id = 'MATH-206.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Dans un relevé, chaque ligne est arrondie au centime le plus proche. Le total affiché et le total exact diffèrent de $<<e>>$ €. À partir de combien de lignes les arrondis pourraient-ils, **à eux seuls**, expliquer cet écart ?'''
+reponse = '<<n>>'
+verif = { calcul = '<<e>>/(5/1000)' }
+indices = ['''Combien d'euros une ligne peut-elle déplacer, au plus ?''', '''On cherche le plus petit $n$ tel que $0{,}005 \times n \geq <<e>>$.''']
+solution = '''Chaque ligne déplace le total de $0{,}005$ € au plus. Il faut $0{,}005 \times n \geq <<e>>$, donc $n \geq <<n>>$. En dessous, une autre cause est **certaine**. Au-dessus, l'arrondi devient possible, sans être prouvé.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:plafond_de_l_arrondi'
+retour = '''Tu as compté un centime par ligne. Un arrondi au plus proche déplace-t-il autant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:euros_et_centimes'
+retour = '''Combien de demi-centimes dans un euro ?'''
+
+[[question.jeu]]
+valeurs = { e = '4.15', n = '830', w1 = '415', w2 = '83' }
+
+[[question.jeu]]
+valeurs = { e = '1.8', n = '360', w1 = '180', w2 = '36' }
+
+[[question.jeu]]
+valeurs = { e = '2.65', n = '530', w1 = '265', w2 = '53' }
+
+[[question]]
+id = 'MATH-206.C2.E04'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Un rapport partage un budget entre $<<n>>$ services, à parts égales. Chaque part est affichée arrondie au pour cent le plus proche.'''
+indices = ['''$\dfrac{100}{<<n>>} \approx <<x>>$. De quel entier est-ce le plus proche ?''', '''Chaque étiquette bouge d'un demi-point au plus. Combien d'étiquettes ?''']
+solution = '''$\dfrac{100}{<<n>>} \approx <<x>>$, affiché $<<p>>$. Total des étiquettes : $<<n>> \times <<p>> = <<r>>$ %. Avec $<<n>>$ parts quelconques, le total s'écarte de $100$ de $<<n>> \times 0{,}5 = <<b>>$ points au plus. Un écart plus grand signalerait une vraie faute.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel total, en %, donnent les étiquettes ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<p>>' }
+solution = '''$<<n>> \times <<p>> = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'logique:compensation_supposee'
+retour = '''Toutes les étiquettes sont arrondies dans le même sens. Lequel ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:arrondi_du_mauvais_cote'
+retour = '''$<<x>>$ est-il plus proche de l'entier du dessous ou de celui du dessus ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si les parts n'étaient pas égales, de combien de points le total pourrait-il s'écarter de $100$, au plus ?'''
+reponse = '<<b>>'
+verif = { calcul = '<<n>>/2' }
+solution = '''$<<n>> \times 0{,}5 = <<b>>$ : un demi-point par étiquette, dans le même sens.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'notion:plafond_de_l_arrondi'
+retour = '''Un arrondi au plus proche peut-il déplacer une part d'un point entier ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'methode:une_seule_marge'
+retour = '''C'est l'erreur d'une étiquette. Et toutes ensemble ?'''
+
+[[question.jeu]]
+valeurs = { n = '12', x = '8.33', p = '8', r = '96', w1 = '108', b = '6' }
+
+[[question.jeu]]
+valeurs = { n = '15', x = '6.67', p = '7', r = '105', w1 = '90', b = '7.5' }
+
+[[question.jeu]]
+valeurs = { n = '13', x = '7.69', p = '8', r = '104', w1 = '91', b = '6.5' }
+
+[[question]]
+id = 'MATH-206.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-206:valeur_absolue']
+enonce = '''On mesure un rectangle : la largeur vaut $4$ m à $0{,}1$ m près au plus, la longueur $5$ m à $0{,}2$ m près au plus. On annonce une aire de $4 \times 5 = 20$ m².'''
+indices = ['''Écris la vraie largeur $4 + e$ et la vraie longueur $5 + f$, puis développe.''', '''Une fois $20$ retiré, il reste trois termes. Majore la taille de chacun, puis ajoute.''']
+solution = '''Avec les vraies valeurs $4 + e$ et $5 + f$ : $(4 + e)(5 + f) - 20 = 5e + 4f + ef$. L'inégalité triangulaire donne $\lvert 5e + 4f + ef \rvert \leq 5 \times 0{,}1 + 4 \times 0{,}2 + 0{,}1 \times 0{,}2 = 1{,}32$. Ce plafond est atteint : $4{,}1 \times 5{,}2 = 21{,}32$. L'erreur d'un produit n'est ni la somme des erreurs, ni leur produit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''La vraie largeur est $4 + e$, la vraie longueur $5 + f$. Développe et réduis l'erreur sur l'aire, $(4 + e)(5 + f) - 20$.'''
+reponse = '5e + 4f + ef'
+variables = ['e', 'f']
+verif = { calcul = '(4 + e)*(5 + f) - 20' }
+solution = '''$20 + 4f + 5e + ef - 20 = 5e + 4f + ef$.'''
+
+[[question.partie.piege]]
+reponse = 'ef'
+erreur = 'calcul:termes_croises_oublies'
+retour = '''Développe : combien de termes obtient-on avec deux parenthèses de deux termes ?'''
+
+[[question.partie.piege]]
+reponse = '4e + 5f + ef'
+erreur = 'calcul:termes_croises_echanges'
+retour = '''Dans le développement, $e$ est multiplié par quel nombre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien de m², au pire, l'aire annoncée est-elle fausse ?'''
+reponse = '1.32'
+verif = { calcul = '41/10*52/10 - 20' }
+solution = '''$0{,}5 + 0{,}8 + 0{,}02 = 1{,}32$.'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'notion:erreur_d_un_produit'
+retour = '''Tu as ajouté les deux erreurs. Calcule $4{,}1 \times 5{,}2$ : quel écart avec $20$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.02'
+erreur = 'notion:erreur_d_un_produit'
+retour = '''Tu as multiplié les deux erreurs. Que deviennent $5e$ et $4f$ ?'''
+
+[[question.partie.piege]]
+reponse = '1.3'
+erreur = 'calcul:terme_oublie'
+retour = '''Très près. Quel terme du développement manque ?'''
+
+[[question.partie.piege]]
+reponse = '1.28'
+erreur = 'methode:pire_cas_du_mauvais_cote'
+retour = '''C'est le cas où les deux mesures sont trop grandes. Et dans l'autre sens ?'''
+
+[[question]]
+id = 'MATH-206.C2.E06'
+type = 'ensemble'
+niveau = 3
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Résous $\lvert 2x - 3 \rvert < \lvert x \rvert$. Donne l'ensemble des solutions.'''
+reponse = ']1 ; 3['
+verif = { calcul = ']3/3 ; 3/1[' }
+indices = ['''Deux nombres positifs se rangent comme leurs carrés.''', '''$(2x - 3)^2 - x^2$ est une différence de deux carrés.''']
+solution = '''Les deux membres sont positifs : on compare leurs carrés. $(2x - 3)^2 < x^2$ équivaut à $(2x - 3 - x)(2x - 3 + x) < 0$, soit $(x - 3)(3x - 3) < 0$. Un produit négatif : $x$ est strictement entre $1$ et $3$. Contrôle au bord : pour $x = 1$, les deux membres valent $1$.'''
+
+[[question.piege]]
+reponse = '[1 ; 3]'
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Pour $x = 3$, que valent les deux membres ? L'inégalité est-elle stricte ?'''
+
+[[question.piege]]
+reponse = ']-inf ; 3['
+erreur = 'inegalite:valeur_absolue_du_negatif'
+retour = '''Essaie $x = 0$ : que vaut chaque membre ?'''
+
+[[question.piege]]
+reponse = ']-inf ; 1[ U ]3 ; +inf['
+erreur = 'inegalite:sens'
+retour = '''Essaie $x = 2$ : l'inégalité est-elle vraie ?'''
+
+[[question.piege]]
+reponse = ']1 ; +inf['
+erreur = 'methode:cas_oublie'
+retour = '''Essaie $x = 10$ : compare $17$ et $10$.'''
+
+[[question]]
+id = 'MATH-206.C2.E07'
+type = 'ensemble'
+niveau = 3
+competences = ['MATH-206:valeur_absolue']
+enonce = '''$x$ est à $<<e>>$ au plus de $<<x>>$, et $y$ à $<<f>>$ au plus de $<<y>>$. Donne le plus petit intervalle qui contient à coup sûr $2x - 3y$.'''
+reponse = '[<<a>> ; <<b>>]'
+verif = { calcul = '[2*<<x>> - 3*<<y>> - (2*<<e>> + 3*<<f>>) ; 2*<<x>> - 3*<<y>> + 2*<<e>> + 3*<<f>>]' }
+indices = ['''Doubler $x$ double aussi son erreur. Et tripler $y$ ?''', '''L'expression est la plus grande quand $x$ est au plus haut et $y$ au plus bas.''']
+solution = '''Au centre : $2 \times <<x>> - 3 \times <<y>> = <<c>>$. L'erreur sur $2x$ est d'au plus $<<e2>>$, celle sur $3y$ d'au plus $<<f3>>$. Au pire elles s'ajoutent : $<<m>>$. Donc $2x - 3y$ est entre $<<a>>$ et $<<b>>$, et les deux bouts sont atteints.'''
+
+[[question.piege]]
+reponse = '[<<w1>> ; <<w2>>]'
+erreur = 'notion:erreurs_soustraites'
+retour = '''Tu as retranché une marge de l'autre. Prends $x$ au plus haut et $y$ au plus bas : que trouves-tu ?'''
+
+[[question.piege]]
+reponse = '[<<w3>> ; <<w4>>]'
+erreur = 'calcul:facteur_oublie'
+retour = '''Si $x$ se trompe de $<<e>>$, de combien se trompe $2x$ ?'''
+
+[[question.jeu]]
+valeurs = { x = '3', e = '0.01', y = '1', f = '0.02', c = '3', e2 = '0.02', f3 = '0.06', m = '0.08', a = '2.92', b = '3.08', w1 = '2.96', w2 = '3.04', w3 = '2.97', w4 = '3.03' }
+
+[[question.jeu]]
+valeurs = { x = '8', e = '0.1', y = '2', f = '0.2', c = '10', e2 = '0.2', f3 = '0.6', m = '0.8', a = '9.2', b = '10.8', w1 = '9.6', w2 = '10.4', w3 = '9.7', w4 = '10.3' }
+
+[[question.jeu]]
+valeurs = { x = '10', e = '0.05', y = '4', f = '0.1', c = '8', e2 = '0.1', f3 = '0.3', m = '0.4', a = '7.6', b = '8.4', w1 = '7.8', w2 = '8.2', w3 = '7.85', w4 = '8.15' }
+
+[[question]]
+id = 'MATH-206.C2.E08'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Deux réels $a$ et $b$ vérifient $a \leq b + \varepsilon$ pour **tout** $\varepsilon > 0$. Que peut-on conclure, sans rien de plus ?'''
+indices = ['''Essaie $a = 2$ et $b = 7$ : l'hypothèse est-elle vraie ?''', '''Suppose $a > b$ et choisis $\varepsilon = \dfrac{a - b}{2}$.''']
+solution = '''On conclut $a \leq b$. Par l'absurde : si $a > b$, on prend $\varepsilon = \dfrac{a - b}{2} > 0$. L'hypothèse donne $a - b \leq \dfrac{a - b}{2}$, impossible. On ne peut pas conclure $a = b$ : avec $a = 2$ et $b = 7$, l'hypothèse est vraie. Ni $a < b$ : avec $a = b = 5$, elle l'est aussi. C'est la valeur absolue qui bloquait les deux côtés à la fois.'''
+
+[[question.choix]]
+texte = '''$a \leq b$'''
+correct = true
+
+[[question.choix]]
+texte = '''$a = b$'''
+erreur = 'logique:hypothese_plus_faible'
+retour = '''Essaie $a = 2$ et $b = 7$. L'hypothèse tient-elle ?'''
+
+[[question.choix]]
+texte = '''$a < b$'''
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Essaie $a = b = 5$. L'hypothèse tient-elle ?'''
+
+[[question.choix]]
+texte = '''Rien : $a$ peut dépasser $b$ de très peu'''
+erreur = 'notion:ecart_sans_valeur'
+retour = '''« De très peu » : de combien ? Prends la moitié de ce nombre pour $\varepsilon$.'''
+
+[[question]]
+id = 'MATH-206.C2.E09'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''On cherche une fraction strictement entre $\dfrac{3}{7}$ et $\dfrac{4}{9}$.'''
+indices = ['''$\dfrac{4}{9} - \dfrac{3}{7} = \dfrac{28 - 27}{63}$.''', '''Avec le $q$ trouvé, calcule $q \times \dfrac{3}{7}$. Quel est le premier entier après ?''']
+solution = '''Le fossé vaut $\dfrac{1}{63}$. Un pas strictement plus court : $q = 64$. $\dfrac{64 \times 3}{7} = \dfrac{192}{7} \approx 27{,}43$, donc $p = 28$ et $\dfrac{28}{64} = \dfrac{7}{16}$. Contrôle : $0{,}4286 < 0{,}4375 < 0{,}4444$. Avec $q = 63$, le pas serait exactement égal au fossé, et l'on tomberait sur $\dfrac{4}{9}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'fraction'
+enonce = '''Quelle est la largeur du fossé ?'''
+reponse = '1/63'
+verif = { calcul = '4/9 - 3/7' }
+solution = '''$\dfrac{28 - 27}{63} = \dfrac{1}{63}$.'''
+
+[[question.partie.piege]]
+reponse = '1/2'
+erreur = 'fraction:soustraction_terme_a_terme'
+retour = '''As-tu soustrait les numérateurs et les dénominateurs ? $\dfrac{1}{2}$ est plus grand que les deux fractions.'''
+
+[[question.partie.piege]]
+reponse = '-1/63'
+erreur = 'signe:sens_de_la_difference'
+retour = '''Quelle fraction est la plus grande ? Une largeur est-elle négative ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le plus petit dénominateur $q$ dont le pas $\dfrac{1}{q}$ est strictement plus court que ce fossé ?'''
+reponse = '64'
+verif = { calcul = '63 + 1' }
+solution = '''$\dfrac{1}{q} < \dfrac{1}{63}$ demande $q > 63$.'''
+
+[[question.partie.piege]]
+reponse = '63'
+erreur = 'inegalite:large_ou_stricte'
+retour = '''$\dfrac{1}{63}$ est-il **strictement** plus court que le fossé ?'''
+
+[[question.partie.piege]]
+reponse = '62'
+erreur = 'fraction:ordre_des_inverses'
+retour = '''$\dfrac{1}{62}$ est-il plus petit ou plus grand que $\dfrac{1}{63}$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'fraction'
+enonce = '''Avec ce $q$, quelle fraction la recette donne-t-elle ? Simplifie-la.'''
+reponse = '7/16'
+forme = 'irreductible'
+verif = { calcul = '(27 + 1)/64' }
+solution = '''$p = E\left(\dfrac{192}{7}\right) + 1 = 28$, et $\dfrac{28}{64} = \dfrac{7}{16}$.'''
+
+[[question.partie.piege]]
+reponse = '27/64'
+erreur = 'methode:pas_avant_le_bord'
+retour = '''$27 \div 64 \approx 0{,}4219$. As-tu dépassé $\dfrac{3}{7}$ ?'''
+
+[[question.partie.piege]]
+reponse = '29/64'
+erreur = 'calcul:un_pas_de_trop'
+retour = '''$29 \div 64 \approx 0{,}4531$. Es-tu encore avant $\dfrac{4}{9}$ ?'''
+
+[[question]]
+id = 'MATH-206.C2.E10'
+type = 'ordre'
+niveau = 4
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Soit $r < s$ deux fractions. On veut prouver qu'un nombre qui n'est **pas** une fraction se trouve strictement entre elles. Range les lignes.'''
+elements = [
+  '''$0 < \frac{\sqrt{2}}{2} < 1$, car $1 < \sqrt{2} < 2$''',
+  '''On pose $t = r + \frac{\sqrt{2}}{2}(s - r)$ : ce nombre est entre $r$ et $s$''',
+  '''Supposons que $t$ soit une fraction''',
+  '''Alors $\sqrt{2} = \frac{2(t - r)}{s - r}$ serait une fraction''',
+  '''C'est faux : $t$ n'est pas une fraction''',
+]
+indices = ['''On fabrique d'abord le nombre, on prouve ensuite que ce n'est pas une fraction.''', '''Pourquoi $t$ est-il entre $r$ et $s$ ? Quelle ligne le justifie ?''']
+solution = '''On avance de $r$ vers $s$ d'une part $\dfrac{\sqrt{2}}{2} \approx 0{,}707$ du trajet : on est donc entre les deux. Si $t$ était une fraction, $\sqrt{2}$ s'obtiendrait par différences et quotients de fractions, avec $s - r \neq 0$ : ce serait une fraction. Contradiction. Entre deux fractions, il y a donc un réel qui n'en est pas une, et même une infinité en recommençant.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'logique:ligne_sans_origine'
+retour = '''« Ce nombre est entre $r$ et $s$ » : quelle ligne le garantit ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:lettre_non_presentee'
+retour = '''Qui est $t$ ? Quelle ligne le définit ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:ligne_sans_origine'
+retour = '''« Alors… serait » : quelle supposition mène à cette ligne ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:conclusion_trop_tot'
+retour = '''Qu'est-ce qui est faux, au juste ? Quelle ligne le dit ?'''
+
+[[question]]
+id = 'MATH-206.C2.E11'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Une vanne supporte des températures de $<<a>>$ °C à $<<b>>$ °C, bornes comprises. On veut écrire cette plage sous la forme $\lvert T - c \rvert \leq m$.'''
+indices = ['''Le centre est la moyenne des deux bouts.''']
+solution = '''Centre : $c = \dfrac{<<b>> + (<<a>>)}{2} = <<c>>$. Marge : $m = \dfrac{<<b>> - (<<a>>)}{2} = <<m>>$. Contrôle : $<<c>> + <<m>> = <<b>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut le centre $c$ ?'''
+reponse = '<<c>>'
+verif = { calcul = '(<<b>> + (<<a>>))/2' }
+solution = '''La moyenne de $<<a>>$ et de $<<b>>$ est $<<c>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<m>>'
+erreur = 'signe:somme_de_negatifs'
+retour = '''Mets ce nombre sur un thermomètre. Est-il à égale distance des deux bouts ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:centre_de_signe_contraire'
+retour = '''Quel bout est le plus loin de $0$ ? De quel côté le centre penche-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la marge $m$ ?'''
+reponse = '<<m>>'
+verif = { calcul = '(<<b>> - (<<a>>))/2' }
+solution = '''$\dfrac{<<l>>}{2} = <<m>>$ : la moitié de la largeur de la plage.'''
+
+[[question.partie.piege]]
+reponse = '<<l>>'
+erreur = 'notion:largeur_prise_pour_marge'
+retour = '''Pars du centre et monte d'autant. Où arrives-tu ?'''
+
+[[question.partie.piege]]
+reponse = '<<c>>'
+erreur = 'enonce:centre_et_marge'
+retour = '''C'est le centre. Quelle distance le sépare d'un bout ?'''
+
+[[question.jeu]]
+valeurs = { a = '-7', b = '2', c = '-2.5', m = '4.5', l = '9', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { a = '-15', b = '8', c = '-3.5', m = '11.5', l = '23', w1 = '3.5' }
+
+[[question.jeu]]
+valeurs = { a = '-20', b = '9', c = '-5.5', m = '14.5', l = '29', w1 = '5.5' }
+
+[[question]]
+id = 'MATH-206.C2.E12'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''Un élève de finance note $40$ cours de clôture (le dernier prix de chaque journée) et arrondit chacun au centime le plus proche. Puis il calcule leur moyenne. Exemple fictif.'''
+indices = ['''Le plafond d'un arrondi au centime est d'un demi-centime.''', '''La moyenne divise la somme, donc aussi l'erreur de la somme, par $40$.''']
+solution = '''Somme : au pire $40 \times 0{,}5 = 20$ centimes d'erreur. Moyenne : au pire $\dfrac{20}{40} = 0{,}5$ centime. Faire une moyenne n'améliore pas la garantie, mais ne la dégrade pas non plus. Afficher cette moyenne avec quatre décimales d'euro serait donc trompeur.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien de **centimes**, au pire, la somme des $40$ cours arrondis est-elle fausse ?'''
+reponse = '20'
+verif = { calcul = '40/2' }
+solution = '''$40 \times 0{,}5 = 20$.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:plafond_de_l_arrondi'
+retour = '''Combien vaut l'erreur maximale d'un seul arrondi au centime le plus proche ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'methode:une_seule_marge'
+retour = '''C'est l'erreur d'un seul cours. Combien en additionne-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'logique:compensation_supposee'
+retour = '''Et si les $40$ arrondis montent tous ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la moyenne des $40$ cours, en centimes ?'''
+reponse = '0.5'
+verif = { calcul = '40/2/40' }
+solution = '''$\dfrac{20}{40} = 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:somme_au_lieu_de_la_moyenne'
+retour = '''C'est l'erreur de la somme. Que fait-on ensuite ?'''
+
+[[question.partie.piege]]
+reponse = '0.0125'
+erreur = 'notion:moyenne_et_garantie'
+retour = '''Suppose que chaque cours est trop haut d'un demi-centime. Et leur moyenne ?'''
+
+[[question]]
+id = 'MATH-206.C2.E13'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-206:valeur_absolue']
+enonce = '''$E$ désigne la partie entière. On étudie le nombre $D = E(x + y) - E(x) - E(y)$ pour des réels $x$ et $y$ quelconques.'''
+indices = ['''Calcule $D$ pour $x = 1{,}7$ et $y = 2{,}6$, puis pour $x = 1{,}2$ et $y = 2{,}3$.''', '''Écris $x = E(x) + u$ et $y = E(y) + v$, avec $0 \leq u < 1$ et $0 \leq v < 1$.''', '''$E(x)$ et $E(y)$ sont entiers : $E(x + y) = E(x) + E(y) + E(u + v)$.''']
+solution = '''On écrit $x = E(x) + u$ et $y = E(y) + v$, avec $0 \leq u < 1$ et $0 \leq v < 1$. Ajouter un entier décale la partie entière d'autant : $D = E(u + v)$. Or $0 \leq u + v < 2$, donc $D$ vaut $0$ ou $1$, et les deux arrivent. Il vaut $1$ exactement quand les deux « restes » atteignent $1$ ensemble : c'est une retenue. Conséquence : arrondir une somme vers le bas donne au moins autant qu'additionner les arrondis.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Calcule $D$ pour $x = -1{,}4$ et $y = 2{,}7$.'''
+reponse = '1'
+verif = { calcul = '1 - (-2) - 2' }
+solution = '''$E(1{,}3) = 1$, $E(-1{,}4) = -2$, $E(2{,}7) = 2$ : $D = 1 + 2 - 2 = 1$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:troncature_du_negatif'
+retour = '''Quel panneau est juste à gauche de $-1{,}4$ ?'''
+
+[[question.partie.piege]]
+reponse = '-3'
+erreur = 'signe:soustraction_d_un_negatif'
+retour = '''Tu retires $E(-1{,}4)$, qui est négatif. Que devient le signe ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'ensemble'
+enonce = '''Quelles valeurs $D$ peut-il prendre, tous réels confondus ? Écris-les entre accolades.'''
+reponse = '{0 ; 1}'
+verif = { calcul = '{0 ; 1}' }
+solution = '''$D = E(u + v)$ avec $0 \leq u + v < 2$.'''
+
+[[question.partie.piege]]
+reponse = '{1}'
+erreur = 'logique:exemples_pris_pour_preuve'
+retour = '''Essaie $x = 1{,}2$ et $y = 2{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '{0}'
+erreur = 'logique:exemples_pris_pour_preuve'
+retour = '''Essaie $x = 0{,}6$ et $y = 0{,}7$.'''
+
+[[question.partie.piege]]
+reponse = '{-1 ; 0 ; 1}'
+erreur = 'logique:cas_impossible'
+retour = '''Trouve $x$ et $y$ qui donnent $-1$. Que devraient valoir les deux restes ?'''
+
+[[question.partie.piege]]
+reponse = '{0 ; 1 ; 2}'
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Il faudrait deux restes dont la somme atteint $2$. Chacun est plus petit que combien ?'''
+
+[[question]]
+id = 'MATH-206.C2.E14'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-206:valeur_absolue']
+enonce = '''$\pi = 3{,}14159\dots$ et $\dfrac{22}{7} = 3{,}14285\dots$ De ces deux valeurs approchées, $3{,}14$ et $\dfrac{22}{7}$, laquelle est la plus proche de $\pi$ ?'''
+indices = ['''« Plus proche » : compare deux distances, sans regarder de quel côté elles tombent.''']
+solution = '''$\lvert 3{,}14 - \pi \rvert \approx 0{,}00159$ et $\left\lvert \dfrac{22}{7} - \pi \right\rvert \approx 0{,}00126$. La fraction gagne, avec un dénominateur de $7$ contre $100$ pour $3{,}14 = \dfrac{314}{100}$. Un petit dénominateur peut battre un grand.'''
+
+[[question.choix]]
+texte = '''$\dfrac{22}{7}$'''
+correct = true
+
+[[question.choix]]
+texte = '''$3{,}14$, car ses trois chiffres sont justes'''
+erreur = 'notion:chiffres_justes_et_distance'
+retour = '''Calcule les deux distances à $\pi$. Laquelle est la plus petite ?'''
+
+[[question.choix]]
+texte = '''$3{,}14$, car $\dfrac{22}{7}$ dépasse $\pi$'''
+erreur = 'notion:signe_de_l_erreur'
+retour = '''Une distance dépend-elle du côté où l'on se trouve ?'''
+
+[[question.choix]]
+texte = '''Ni l'une ni l'autre : même distance'''
+erreur = 'calcul:difference_non_calculee'
+retour = '''Soustrais, jusqu'à la cinquième décimale. Trouves-tu deux fois le même nombre ?'''

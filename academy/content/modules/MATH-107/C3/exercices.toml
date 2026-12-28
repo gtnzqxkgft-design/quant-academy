@@ -1,0 +1,600 @@
+# Exercices de MATH-107.C3, en degrés. Donnée réelle : la parallaxe de Proxima, 0,768 seconde d'arc (reyle-2021-10pc).
+# Tout le reste est fictif (tour, rampe, programme, tours de guet, bateaux, placements). Clés et pièges recalculés avec Python.
+
+[[question]]
+id = 'MATH-107.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-107:triangles']
+enonce = '''Quand le Soleil est à $<<g>>$° au-dessus de l'horizon, une tour projette sur un sol plat une ombre de $<<d>>$ m. Quelle est la hauteur de la tour, en mètres ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'm'
+verif = { calcul = '<<d>>*<<v>>' }
+indices = ['''Le Soleil, le sommet de la tour et le bout de l'ombre sont alignés : où est l'angle de $<<g>>$° ?''']
+solution = '''Au bout de l'ombre, la tour est l'opposé, l'ombre l'adjacent : $h = <<d>> \times \tan <<g>>^\circ \approx <<r>>$ m.'''
+
+[[question.piege]]
+reponse = '<<q1>>'
+erreur = 'fraction:quotient_inverse'
+retour = '''Depuis le bout de l'ombre, quel côté est en haut de la fraction dans la tangente ?'''
+
+[[question.piege]]
+reponse = '<<q2>>'
+erreur = 'methode:hypotenuse_confondue'
+retour = '''Tu as pris l'ombre pour l'hypoténuse. Est-elle en biais ?'''
+
+[[question.jeu]]
+valeurs = { g = '50', d = '15', v = '1.1917535926', r = '17.9', q1 = '12.6', q2 = '11.5' }
+
+[[question.jeu]]
+valeurs = { g = '35', d = '20', v = '0.7002075382', r = '14', q1 = '28.6', q2 = '11.5' }
+
+[[question.jeu]]
+valeurs = { g = '62', d = '9', v = '1.8807264653', r = '16.9', q1 = '4.8', q2 = '7.9' }
+
+[[question]]
+id = 'MATH-107.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Une rampe en ligne droite, longue de $5$ m, permet de monter de $1$ m.'''
+indices = ['''La rampe est l'hypoténuse : quel rapport relie la montée à la rampe ?''', '''Pour la seconde question, l'angle est connu, et c'est l'hypoténuse qui manque.''']
+solution = '''$\sin\theta = \dfrac{1}{5}$, donc $\theta = \operatorname{arcsin}(0{,}2) \approx 11{,}5^\circ$. Pour $4$°, il faut une rampe de $\dfrac{1}{\sin 4^\circ} \approx 14{,}3$ m : presque trois fois plus longue.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel angle fait-elle avec l'horizontale, en degrés ? Arrondis au dixième.'''
+reponse = '11.5'
+tolerance = '0.05'
+unite = '°'
+verif = { calcul = '11.5369590328' }
+solution = '''$\operatorname{arcsin}(0{,}2) \approx 11{,}5^\circ$.'''
+
+[[question.partie.piege]]
+reponse = '11.3'
+erreur = 'enonce:hypotenuse_mal_reperee'
+retour = '''Les $5$ m sont-ils mesurés au sol, ou le long de la rampe ?'''
+
+[[question.partie.piege]]
+reponse = '78.5'
+erreur = 'methode:cosinus_au_lieu_de_sinus'
+retour = '''C'est l'angle avec la verticale. La rampe est-elle presque debout ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On veut une pente plus douce, de $4$°, pour la même montée. Quelle longueur de rampe faut-il, en mètres ? Arrondis au dixième.'''
+reponse = '14.3'
+tolerance = '0.05'
+unite = 'm'
+verif = { calcul = '1/0.0697564737' }
+solution = '''$\dfrac{1}{\sin 4^\circ} \approx 14{,}3$ m.'''
+
+[[question.partie.piege]]
+reponse = '14.4'
+erreur = 'notion:cote_proportionnel_a_langle'
+retour = '''Tu as fait une règle de trois sur l'angle : ici, elle tombe tout près, mais pas au dixième. Quel rapport est exact ?'''
+
+[[question.partie.piege]]
+reponse = '0.07'
+erreur = 'fraction:quotient_inverse'
+retour = '''Une rampe plus courte que la montée est-elle possible ?'''
+
+[[question]]
+id = 'MATH-107.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Depuis une plateforme à $30$ m au-dessus de l'eau, un bateau est vu $5$° sous l'horizontale. Pour trouver la distance au pied, un programme Python calcule `30 / math.tan(5)` et affiche une distance négative, $-8{,}87$ m.'''
+indices = ['''Dans quelle unité `math.tan` attend-elle son angle ?''']
+solution = '''`math.tan` attend des radians : $5$ rad, c'est plus de trois quarts de tour. Il faut écrire `math.tan(math.radians(5))`. La distance vaut $\dfrac{30}{\tan 5^\circ} \approx 343$ m.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle correction répare le programme ?'''
+solution = '''`math.radians` convertit les degrés en radians.'''
+
+[[question.partie.choix]]
+texte = '''Convertir d'abord : `math.radians(5)`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Retirer le signe moins du résultat affiché'''
+erreur = 'methode:symptome_cache'
+retour = '''Un bateau à $9$ m du pied serait-il vu seulement $5$° sous l'horizontale ?'''
+
+[[question.partie.choix]]
+texte = '''Écrire `math.atan(5)` à la place de `math.tan(5)`'''
+erreur = 'notion:sens_de_la_touche'
+retour = '''`math.atan` rend un angle. L'angle est-il inconnu ici ?'''
+
+[[question.partie.choix]]
+texte = '''Multiplier au lieu de diviser par la tangente'''
+erreur = 'fraction:quotient_inverse'
+retour = '''La formule $\dfrac{30}{\tan 5^\circ}$ est-elle fausse, ou est-ce l'angle qu'on lui donne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la vraie distance, en mètres ? Arrondis à l'unité.'''
+reponse = '343'
+tolerance = '0.5'
+unite = 'm'
+verif = { calcul = '30/0.0874886635' }
+solution = '''$\dfrac{30}{\tan 5^\circ} \approx 343$ m.'''
+
+[[question.partie.piege]]
+reponse = '344'
+erreur = 'methode:hypotenuse_au_lieu_de_adjacent'
+retour = '''C'est la longueur de la visée. L'énoncé demande la distance au pied, sur l'eau.'''
+
+[[question.partie.piege]]
+reponse = '2.6'
+erreur = 'fraction:quotient_inverse'
+retour = '''Le bateau serait presque sous la plateforme. Une visée si peu penchée le permet-elle ?'''
+
+[[question]]
+id = 'MATH-107.C3.E04'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Dans le triangle $ABC$, $\hat A = <<g>>^\circ$, $\hat B = <<h>>^\circ$ et $a = BC = <<a>>$ cm. Combien de cm mesure $c = AB$ ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'cm'
+verif = { calcul = '<<a>>*<<v3>>/<<v1>>' }
+indices = ['''Quel angle fait face à $AB$ ? L'énoncé le donne-t-il ?''']
+solution = '''$\hat C = 180^\circ - <<g>>^\circ - <<h>>^\circ = <<m>>^\circ$, en face de $AB$. Donc $c = \dfrac{<<a>> \times \sin <<m>>^\circ}{\sin <<g>>^\circ} \approx <<r>>$ cm.'''
+
+[[question.piege]]
+reponse = '<<q1>>'
+erreur = 'methode:mauvaise_paire'
+retour = '''C'est la longueur de $AC$. $AB$ fait-il face à l'angle $\hat B$ ?'''
+
+[[question.piege]]
+reponse = '<<q2>>'
+erreur = 'fraction:quotient_inverse'
+retour = '''Quelle est la paire complète ? Son sinus va en bas.'''
+
+[[question.jeu]]
+valeurs = { g = '42', h = '63', m = '75', a = '7', v1 = '0.6691306064', v3 = '0.9659258263', r = '10.1', q1 = '9.3', q2 = '4.8' }
+
+[[question.jeu]]
+valeurs = { g = '73', h = '38', m = '69', a = '16', v1 = '0.956304756', v3 = '0.9335804265', r = '15.6', q1 = '10.3', q2 = '16.4' }
+
+[[question.jeu]]
+valeurs = { g = '28', h = '100', m = '52', a = '11', v1 = '0.4694715628', v3 = '0.7880107536', r = '18.5', q1 = '23.1', q2 = '6.6' }
+
+[[question]]
+id = 'MATH-107.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-107:triangles']
+enonce = '''On cherche les triangles tels que $\hat A = 35^\circ$, $b = AC = 14$ cm et $a = BC = 10$ cm.'''
+indices = ['''Compare $a$ à la hauteur $14 \times \sin 35^\circ$, puis à $b$.''', '''La loi des sinus donne $\sin\hat B$ : deux angles ont ce sinus.''']
+solution = '''La hauteur vaut $14 \times \sin 35^\circ \approx 8{,}03$ cm, et $8{,}03 < 10 < 14$ : deux triangles. $\sin\hat B = \dfrac{14 \times \sin 35^\circ}{10} \approx 0{,}803$ donne $53{,}4$° ou $126{,}6$°. Dans le second cas, $\hat C \approx 18{,}4^\circ$ et $AB = \dfrac{10 \times \sin\hat C}{\sin 35^\circ} \approx 5{,}5$ cm.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de triangles différents conviennent ?'''
+reponse = '2'
+verif = { calcul = '1 + 1' }
+solution = '''Le côté de $10$ cm dépasse la hauteur sans dépasser $14$ cm : il touche la droite deux fois.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:solution_oubliee'
+retour = '''Quel autre angle a le même sinus que celui que donne la calculatrice ? Tient-il dans le triangle ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:hauteur_non_comparee'
+retour = '''Calcule $14 \times \sin 35^\circ$. Le côté de $10$ cm est-il plus court ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la plus grande valeur possible de l'angle $\hat B$, en degrés ? Arrondis au dixième.'''
+reponse = '126.6'
+tolerance = '0.05'
+unite = '°'
+verif = { calcul = '180 - 53.4182178261' }
+solution = '''$180 - 53{,}4 = 126{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '53.4'
+erreur = 'notion:arcsin_donne_un_seul_angle'
+retour = '''C'est la valeur que donne la calculatrice. Est-ce la seule, et est-ce la plus grande ?'''
+
+[[question.partie.piege]]
+reponse = '91.6'
+erreur = 'methode:angle_restant'
+retour = '''C'est l'angle $\hat C$ du premier triangle. On demande $\hat B$.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Dans ce cas, combien de cm mesure $AB$ ? Garde les décimales jusqu'au bout, puis arrondis au dixième.'''
+reponse = '5.5'
+tolerance = '0.1'
+unite = 'cm'
+verif = { calcul = '10*0.3159507266/0.5735764364' }
+solution = '''$\hat C \approx 18{,}4^\circ$, donc $AB \approx 5{,}5$ cm.'''
+
+[[question.partie.piege]]
+reponse = '17.4'
+erreur = 'enonce:mauvais_triangle'
+retour = '''C'est la longueur dans l'autre triangle, celui où $\hat B$ est aigu.'''
+
+[[question]]
+id = 'MATH-107.C3.E06'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Un triangle a deux côtés de $<<b>>$ cm et $<<c>>$ cm, qui forment un angle de $<<g>>$°. Combien de cm mesure le troisième côté ? La réponse est un entier, sans calculatrice.'''
+reponse = '<<r>>'
+unite = 'cm'
+verif = { calcul = '(<<b>>^2 + <<c>>^2 - 2*<<b>>*<<c>>*(<<co>>))^(1/2)' }
+indices = ['''Quel est le cosinus de $<<g>>$° ? Pense à son signe.''']
+solution = '''$\cos <<g>>^\circ = <<co>>$. Le carré du troisième côté vaut $<<b>>^2 + <<c>>^2 - 2 \times <<b>> \times <<c>> \times (<<co>>) = <<k>>$, et $<<k>> = <<r>>^2$.'''
+
+[[question.piege]]
+reponse = '<<q1>>'
+erreur = 'signe:signe_du_cosinus'
+retour = '''Dessine l'angle de $<<g>>$° : le troisième côté doit-il être plus long ou plus court qu'avec un angle droit ?'''
+
+[[question.piege]]
+reponse = '<<q2>>'
+erreur = 'methode:pythagore_sans_angle_droit'
+retour = '''L'angle est-il droit ? Il manque la correction.'''
+
+[[question.jeu]]
+valeurs = { b = '9', c = '24', g = '60', co = '1/2', k = '441', r = '21', q1 = '29.5', q2 = '25.6' }
+
+[[question.jeu]]
+valeurs = { b = '16', c = '39', g = '120', co = '-1/2', k = '2401', r = '49', q1 = '34', q2 = '42.2' }
+
+[[question.jeu]]
+valeurs = { b = '14', c = '30', g = '60', co = '1/2', k = '676', r = '26', q1 = '38.9', q2 = '33.1' }
+
+[[question]]
+id = 'MATH-107.C3.E07'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Une porte et son butoir : du même coin partent deux barres de $<<b>>$ dm et $<<c>>$ dm, qui font un angle de $<<g>>$°. Quelle distance sépare leurs autres extrémités, en dm ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'dm'
+verif = { calcul = '(<<b>>^2 + <<c>>^2 - 2*<<b>>*<<c>>*(<<v>>))^(1/2)' }
+indices = ['''Deux côtés et l'angle entre eux : quelle loi ?''', '''Ne prends la racine qu'à la fin.''']
+solution = '''$d^2 = <<b>>^2 + <<c>>^2 - 2 \times <<b>> \times <<c>> \times \cos <<g>>^\circ \approx <<k>>$, donc $d \approx <<r>>$ dm.'''
+
+[[question.piege]]
+reponse = '<<q1>>'
+erreur = 'methode:pythagore_sans_angle_droit'
+retour = '''C'est la distance pour une ouverture de $90$°. Où est la correction ?'''
+
+[[question.piege]]
+reponse = '<<k>>'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le carré de la distance. Que reste-t-il à faire ?'''
+
+[[question.piege]]
+reponse = '<<q2>>'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''Relis la formule : par quel nombre commence la correction ?'''
+
+[[question.jeu]]
+valeurs = { b = '6', c = '10', g = '50', v = '0.6427876097', k = '58.9', r = '7.7', q1 = '11.7', q2 = '9.9' }
+
+[[question.jeu]]
+valeurs = { b = '9', c = '13', g = '75', v = '0.2588190451', k = '189.4', r = '13.8', q1 = '15.8', q2 = '14.8' }
+
+[[question.jeu]]
+valeurs = { b = '7', c = '12', g = '110', v = '-0.3420201433', k = '250.5', r = '15.8', q1 = '13.9', q2 = '14.9' }
+
+[[question]]
+id = 'MATH-107.C3.E08'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-107:triangles']
+enonce = '''Un triangle a des côtés de $5$, $7$ et $8$ cm. On s'intéresse à son plus **petit** angle.'''
+indices = ['''Le plus petit angle fait face au plus petit côté.''', '''Dans la formule, c'est le carré de ce côté-là que l'on retranche.''']
+solution = '''Le plus petit angle $\hat A$ fait face au côté de $5$ cm : $\cos\hat A = \dfrac{49 + 64 - 25}{2 \times 7 \times 8} = \dfrac{88}{112} = \dfrac{11}{14}$, donc $\hat A \approx 38{,}2^\circ$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'fraction'
+enonce = '''Combien vaut son cosinus ? Donne une fraction irréductible.'''
+reponse = '11/14'
+verif = { calcul = '(7^2 + 8^2 - 5^2)/(2*7*8)' }
+solution = '''$\dfrac{88}{112} = \dfrac{11}{14}$.'''
+
+[[question.partie.piege]]
+reponse = '1/7'
+erreur = 'methode:mauvais_cote_isole'
+retour = '''C'est le cosinus de l'angle en face de $8$ cm. Est-ce le plus petit ?'''
+
+[[question.partie.piege]]
+reponse = '1/2'
+erreur = 'methode:mauvais_cote_isole'
+retour = '''C'est le cosinus de l'angle en face de $7$ cm. Quel côté regarde le plus petit angle ?'''
+
+[[question.partie.piege]]
+reponse = '11/7'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''Un cosinus peut-il dépasser $1$ ? Vérifie le dénominateur.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de degrés mesure cet angle ? Arrondis au dixième.'''
+reponse = '38.2'
+tolerance = '0.05'
+unite = '°'
+verif = { calcul = '38.2132107017' }
+solution = '''$\operatorname{arccos}\left(\dfrac{11}{14}\right) \approx 38{,}2^\circ$.'''
+
+[[question.partie.piege]]
+reponse = '51.8'
+erreur = 'methode:arcsin_au_lieu_de_arccos'
+retour = '''Tu pars d'un cosinus. Quelle touche le remonte ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:mauvais_cote_isole'
+retour = '''C'est l'angle en face de $7$ cm. Le plus petit angle peut-il valoir $60$° ?'''
+
+[[question]]
+id = 'MATH-107.C3.E09'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-107:triangles']
+enonce = '''Deux tours de guet A et B sont à $15$ km l'une de l'autre, au bord d'une route droite. Elles voient la même fumée F. L'angle entre la route et la fumée est de $48$° en A et de $62$° en B.'''
+indices = ['''Quel angle, à la fumée, fait face aux $15$ km ?''', '''La plus courte distance à la route est perpendiculaire à la route.''']
+solution = '''L'angle à la fumée fait $70$°. La tour la plus proche est B : $BF$ fait face au plus petit des deux angles, $48$°. $BF = \dfrac{15 \times \sin 48^\circ}{\sin 70^\circ} \approx 11{,}9$ km. Distance à la route : $BF \times \sin 62^\circ \approx 10{,}5$ km.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À combien de km de la tour la plus proche est la fumée ? Arrondis au dixième.'''
+reponse = '11.9'
+tolerance = '0.05'
+unite = 'km'
+verif = { calcul = '15*0.7431448255/0.9396926208' }
+solution = '''$BF = \dfrac{15 \times \sin 48^\circ}{\sin 70^\circ} \approx 11{,}9$ km.'''
+
+[[question.partie.piege]]
+reponse = '14.1'
+erreur = 'methode:mauvaise_paire'
+retour = '''C'est la distance à la tour A. L'autre tour est-elle plus loin ?'''
+
+[[question.partie.piege]]
+reponse = '12.6'
+erreur = 'methode:mauvaise_paire'
+retour = '''Les $15$ km font-ils face à l'angle de $62$° ? Il manque un angle.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À combien de km de la route est la fumée ? Arrondis au dixième.'''
+reponse = '10.5'
+tolerance = '0.05'
+unite = 'km'
+verif = { calcul = '15*0.7431448255*0.8829475929/0.9396926208' }
+solution = '''$BF \times \sin 62^\circ \approx 10{,}5$ km.'''
+
+[[question.partie.piege]]
+reponse = '5.6'
+erreur = 'methode:cosinus_au_lieu_de_sinus'
+retour = '''C'est une distance le long de la route. La perpendiculaire fait-elle face à l'angle, ou le touche-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '11.1'
+erreur = 'notion:angle_droit_suppose'
+retour = '''Tu as traité les $15$ km de route comme une hypoténuse. Où serait l'angle droit ?'''
+
+[[question]]
+id = 'MATH-107.C3.E10'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-107:triangles']
+enonce = '''La parallaxe de Proxima vaut $0{,}768$ seconde d'arc, valeur arrondie. Une étoile fictive X a une parallaxe de $0{,}256$ seconde d'arc, avec la même base : la distance de la Terre au Soleil. Une seconde d'arc vaut $\dfrac{1}{3\,600}$ de degré.'''
+indices = ['''Pour des angles aussi petits, la tangente est proportionnelle à l'angle.''', '''Distance $= \dfrac{1}{\tan(\text{parallaxe})}$ fois la base : convertis d'abord en degrés.''']
+solution = '''$\dfrac{0{,}768}{0{,}256} = 3$ : la parallaxe est trois fois plus petite, X est trois fois plus loin. Distance : $\dfrac{1}{\tan(0{,}256/3\,600)} \approx 805\,700$ fois la base, soit $800\,000$ à la centaine de milliers.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois plus loin que Proxima est l'étoile X ?'''
+reponse = '3'
+verif = { calcul = '0.768/0.256' }
+solution = '''$0{,}768 \div 0{,}256 = 3$.'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+erreur = 'notion:parallaxe_inversee'
+retour = '''Plus un objet est loin, plus son saut est petit. X est-elle plus près ?'''
+tolerance = '0.01'
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'puissance:carre_en_trop'
+retour = '''Y a-t-il un carré dans la formule de la distance ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À combien de fois la distance Terre-Soleil est-elle ? Arrondis à la centaine de milliers.'''
+reponse = '800000'
+tolerance = '50000'
+verif = { calcul = '1/0.0000012411230236' }
+solution = '''$\dfrac{1}{\tan(0{,}256/3\,600)} \approx 805\,700$.'''
+
+[[question.partie.piege]]
+reponse = '14062'
+erreur = 'methode:tangente_oubliee'
+retour = '''Tu as divisé $1$ par l'angle en degrés. Est-ce l'angle qui relie les deux côtés, ou sa tangente ?'''
+
+[[question]]
+id = 'MATH-107.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-107:triangles']
+enonce = '''Un cap se compte depuis le nord, dans le sens des aiguilles d'une montre : $90$° à l'est, $180$° au sud. Un voilier quitte le port et fait $20$ km au cap $30$°, puis $35$ km au cap $100$°.'''
+indices = [
+  '''Au virage, le voilier tourne de $70$°. L'angle **intérieur** du triangle n'est pas $70$°.''',
+  '''Avec la loi des sinus, trouve l'angle au port entre la première étape et la direction du voilier.''',
+]
+solution = '''Le voilier tourne de $100 - 30 = 70$ degrés : l'angle du triangle, au virage, vaut $180 - 70 = 110$ degrés. Distance : $\sqrt{20^2 + 35^2 - 2 \times 20 \times 35 \times \cos 110^\circ} \approx 45{,}9$ km. Au port, l'angle $\alpha$ entre la première étape et le voilier vérifie $\sin\alpha = \dfrac{35 \times \sin 110^\circ}{45{,}9}$, donc $\alpha \approx 45{,}8^\circ$ ; il est aigu, car l'angle au virage est déjà obtus. Le voilier est au cap $30 + 45{,}8 = 75{,}8$ ; le retour se fait à l'opposé, au cap $256$°.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À combien de km du port est-il, en ligne droite ? Arrondis au dixième.'''
+reponse = '45.9'
+tolerance = '0.05'
+unite = 'km'
+verif = { calcul = '(20^2 + 35^2 - 2*20*35*(-0.3420201433))^(1/2)' }
+solution = '''$\sqrt{2\,104} \approx 45{,}9$ km.'''
+
+[[question.partie.piege]]
+reponse = '33.9'
+erreur = 'enonce:angle_du_virage'
+retour = '''Tu as pris $70$° comme angle du triangle. Fais le croquis : le voilier revient-il vers le port en tournant ?'''
+
+[[question.partie.piege]]
+reponse = '40.3'
+erreur = 'methode:pythagore_sans_angle_droit'
+retour = '''Le virage est-il à angle droit ?'''
+
+[[question.partie.piege]]
+reponse = '55'
+erreur = 'notion:cotes_bout_a_bout'
+retour = '''C'est la distance parcourue. A-t-il gardé le même cap ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel cap doit-il suivre pour rentrer tout droit, en degrés ? Arrondis à l'unité.'''
+reponse = '256'
+tolerance = '0.5'
+unite = '°'
+verif = { calcul = '30 + 45.8113598854 + 180' }
+solution = '''$30 + 45{,}8 + 180 \approx 256$.'''
+
+[[question.partie.piege]]
+reponse = '76'
+erreur = 'enonce:aller_au_lieu_du_retour'
+retour = '''C'est le cap du port vers le voilier. Et pour revenir ?'''
+
+[[question.partie.piege]]
+reponse = '280'
+erreur = 'methode:demi_tour_sur_la_derniere_etape'
+retour = '''Ce demi-tour ramène au virage. Le port est-il là ?'''
+
+[[question]]
+id = 'MATH-107.C3.E12'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-107:triangles']
+enonce = '''Un champ triangulaire a des côtés de $13$, $14$ et $15$ dam (décamètres : $1$ dam vaut $10$ m). On veut son aire exacte, sans mesurer un seul angle.'''
+indices = [
+  '''La loi des cosinus donne le cosinus de l'angle entre les côtés de $13$ et $14$ dam.''',
+  '''$\cos^2\hat A + \sin^2\hat A = 1$ : tu as le sinus sans calculer l'angle.''',
+]
+solution = '''Soit $\hat A$ l'angle entre les côtés de $13$ et $14$ dam. $\cos\hat A = \dfrac{169 + 196 - 225}{364} = \dfrac{140}{364} = \dfrac{5}{13}$. Donc $\sin\hat A = \sqrt{1 - \dfrac{25}{169}} = \dfrac{12}{13}$ : positif, car un angle de triangle est entre $0$° et $180$°. Aire : $\dfrac{1}{2} \times 13 \times 14 \times \dfrac{12}{13} = 84$ dam².'''
+
+[[question.partie]]
+id = 'a'
+type = 'fraction'
+enonce = '''Combien vaut le cosinus de l'angle entre les côtés de $13$ et $14$ dam ? Donne une fraction irréductible.'''
+reponse = '5/13'
+verif = { calcul = '(13^2 + 14^2 - 15^2)/(2*13*14)' }
+solution = '''$\dfrac{140}{364} = \dfrac{5}{13}$.'''
+
+[[question.partie.piege]]
+reponse = '10/13'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''Quel nombre multiplie $13 \times 14$ au dénominateur ?'''
+
+[[question.partie.piege]]
+reponse = '33/65'
+erreur = 'methode:mauvais_cote_isole'
+retour = '''C'est le cosinus de l'angle entre $13$ et $15$ dam. Quel côté fait face à celui qu'on demande ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'fraction'
+enonce = '''Combien vaut le sinus du même angle ? Donne une fraction irréductible.'''
+reponse = '12/13'
+verif = { calcul = '(1 - (5/13)^2)^(1/2)' }
+solution = '''$\sin\hat A = \sqrt{\dfrac{144}{169}} = \dfrac{12}{13}$.'''
+
+[[question.partie.piege]]
+reponse = '8/13'
+erreur = 'puissance:carres_oublies'
+retour = '''Tu as fait $1 - \dfrac{5}{13}$. L'égalité du cercle porte sur les carrés.'''
+
+[[question.partie.piege]]
+reponse = '144/169'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est le carré du sinus. Que reste-t-il à faire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est l'aire du champ, en dam² ?'''
+reponse = '84'
+verif = { calcul = '(1/2)*13*14*(12/13)' }
+solution = '''$7 \times 12 = 84$.'''
+
+[[question.partie.piege]]
+reponse = '168'
+erreur = 'calcul:moitie_oubliee'
+retour = '''C'est l'aire de deux champs pareils. Qu'as-tu oublié dans la formule ?'''
+
+[[question.partie.piege]]
+reponse = '91'
+erreur = 'notion:angle_droit_suppose'
+retour = '''Tu as fait $13 \times 14 \div 2$, comme si l'angle était droit. Son cosinus est-il nul ?'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'methode:cosinus_au_lieu_de_sinus'
+retour = '''L'aire se calcule avec une hauteur. Est-ce le sinus ou le cosinus qui la donne ?'''
+
+[[question]]
+id = 'MATH-107.C3.E13'
+type = 'fraction'
+niveau = 3
+competences = ['MATH-107:triangles']
+enonce = '''Exemple fictif. Deux placements ont des risques de $<<a>>$ k€ et $<<b>>$ k€ (milliers d'euros), en écart-type du gain. Réunis, leur risque est de $<<t>>$ k€. On rappelle $\sigma^2 = \sigma_1^2 + \sigma_2^2 + 2\rho\,\sigma_1\sigma_2$. Quelle est leur corrélation $\rho$ ? Donne une fraction irréductible.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<t>>^2 - <<a>>^2 - <<b>>^2)/(2*<<a>>*<<b>>)' }
+indices = ['''Trois « côtés » connus : isole le terme en $\rho$.''', '''$<<t>>^2 = <<t2>>$.''']
+solution = '''$<<t2>> = <<a>>^2 + <<b>>^2 + <<m>>\rho$, donc $<<m>>\rho = <<k>>$ et $\rho = <<r>>$. Les deux placements bougent un peu ensemble : le total dépasse les $<<p>>$ k€ d'une corrélation nulle, sans atteindre la somme, $<<s>>$ k€.'''
+
+[[question.piege]]
+reponse = '-<<r>>'
+erreur = 'signe:terme_croise_soustrait'
+retour = '''Le total dépasse ce que donnerait Pythagore. La corrélation peut-elle être négative ?'''
+
+[[question.piege]]
+reponse = '<<q>>'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''As-tu gardé le $2$ devant $\rho$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '12', t = '18', t2 = '324', m = '240', k = '80', r = '1/3', q = '2/3', p = '15.6', s = '22' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '9', t = '13', t2 = '169', m = '144', k = '24', r = '1/6', q = '1/3', p = '12', s = '17' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '7', t = '11', t2 = '121', m = '84', k = '36', r = '3/7', q = '6/7', p = '9.2', s = '13' }

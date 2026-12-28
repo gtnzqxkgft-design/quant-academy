@@ -1,0 +1,708 @@
+# FIN-201 C1 : exercices de niveau croissant. Personnes, biens et montants fictifs. Clés, jeux et pièges calculés par script.
+
+[[question]]
+id = 'FIN-201.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-201:actualisation']
+enonce = '''Des versements diminuent de $<<b>>$ % par an. Tu exiges $<<k>>$ % par an. Par quel nombre $q$ multiplie-t-on un versement, vu de ce soir, pour obtenir le suivant ? Trois décimales.'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { calcul = '<<hg>>/<<hk>>' }
+indices = [
+  '''Deux effets : la taille, et la date.''',
+]
+solution = '''$q = \dfrac{1 + g}{1 + k} = \dfrac{<<hg>>}{<<hk>>} \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:soustraction_du_taux'
+retour = '''Tu as tout retranché de $1$. Comment ramène-t-on un euro d'un an en arrière ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:attente_oubliee'
+retour = '''La baisse y est. Le versement suivant n'arrive-t-il pas plus tard ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:baisse_oubliee'
+retour = '''L'attente y est. La taille du versement a-t-elle changé ?'''
+
+[[question.jeu]]
+valeurs = { b = '6', k = '9', hg = '0.94', hk = '1.09', r = '0.862', w1 = '0.85', w2 = '0.94', w3 = '0.917' }
+
+[[question.jeu]]
+valeurs = { b = '8', k = '10', hg = '0.92', hk = '1.1', r = '0.836', w1 = '0.82', w2 = '0.92', w3 = '0.909' }
+
+[[question.jeu]]
+valeurs = { b = '4', k = '8', hg = '0.96', hk = '1.08', r = '0.889', w1 = '0.88', w2 = '0.96', w3 = '0.926' }
+
+[[question]]
+id = 'FIN-201.C1.E02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Un puits de gaz s'épuise. Il rapportera $<<f>>$ M€ dans un an, puis $<<g>>$ % de **moins** chaque année, $<<n>>$ versements en tout. On exige $<<k>>$ %. Combien vaut-il ce soir, en M€, au dixième ?'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '<<f>>/(<<kd>>+<<gd>>)*(1-(<<hg>>/<<hk>>)^<<n>>)' }
+indices = [
+  '''Écris $g$ avec son signe.''',
+  '''Sans fin d'abord, puis retire ce qui vient trop tard.''',
+]
+solution = '''$k - g = <<kd>> + <<gd>> = <<e>>$. Sans fin : $\dfrac{<<f>>}{<<e>>} = <<b>>$ M€. Puis $q^{<<n>>} = \left(\dfrac{<<hg>>}{<<hk>>}\right)^{<<n>>} \approx <<q>>$, et $<<b>> \times (1 - <<q>>) \approx <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:duree_oubliee'
+retour = '''Un puits de gaz est-il éternel ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:somme_sans_actualiser'
+retour = '''Tu as additionné tous les versements. Les derniers pèsent-ils autant que le premier ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:baisse_oubliee'
+retour = '''Tu as fait comme si le puits ne s'épuisait pas.'''
+
+[[question.piege]]
+reponse = '<<w4>>'
+erreur = 'signe:g_negatif_oublie'
+retour = '''Tu as calculé un puits qui se remplit. Quel est le signe de $g$ ?'''
+
+[[question.jeu]]
+valeurs = { f = '5', g = '8', k = '12', n = '10', kd = '0.12', gd = '0.08', hg = '0.92', hk = '1.12', e = '0.2', b = '25', q = '0.14', r = '21.5', w1 = '25', w2 = '35.4', w3 = '28.3', w4 = '38.1' }
+
+[[question.jeu]]
+valeurs = { f = '3.6', g = '3', k = '9', n = '14', kd = '0.09', gd = '0.03', hg = '0.97', hk = '1.09', e = '0.12', b = '30', q = '0.195', r = '24.1', w1 = '30', w2 = '41.7', w3 = '28', w4 = '32.8' }
+
+[[question.jeu]]
+valeurs = { f = '2', g = '10', k = '6', n = '8', kd = '0.06', gd = '0.1', hg = '0.9', hk = '1.06', e = '0.16', b = '12.5', q = '0.27', r = '9.1', w1 = '12.5', w2 = '11.4', w3 = '12.4', w4 = '17.2' }
+
+[[question]]
+id = 'FIN-201.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Une source thermale rapportera $<<f>>$ M€ dans un an, puis $<<g>>$ % de plus chaque année, $<<n>>$ versements en tout. On exige $<<k>>$ %. Combien vaut-elle ce soir, en M€, au dixième ?'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '<<f>>/(<<kd>>-<<gd>>)*(1-(<<hg>>/<<hk>>)^<<n>>)' }
+indices = [
+  '''Quelle est la valeur de $k - g$ ?''',
+]
+solution = '''Sans fin : $\dfrac{<<f>>}{<<e>>} = <<b>>$ M€. Puis $q^{<<n>>} \approx <<q>>$, et $<<b>> \times (1 - <<q>>) \approx <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:duree_oubliee'
+retour = '''Combien de versements la source promet-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:somme_sans_actualiser'
+retour = '''Tu as additionné des euros d'années différentes. Que leur manque-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:croissance_oubliee'
+retour = '''Tu as gardé le premier versement chaque année. Que dit l'énoncé pour la suite ?'''
+
+[[question.jeu]]
+valeurs = { f = '1.4', g = '2', k = '7', n = '18', kd = '0.07', gd = '0.02', hg = '1.02', hk = '1.07', e = '0.05', b = '28', q = '0.423', r = '16.2', w1 = '28', w2 = '30', w3 = '14.1' }
+
+[[question.jeu]]
+valeurs = { f = '2.6', g = '3', k = '11', n = '9', kd = '0.11', gd = '0.03', hg = '1.03', hk = '1.11', e = '0.08', b = '32.5', q = '0.51', r = '15.9', w1 = '32.5', w2 = '26.4', w3 = '14.4' }
+
+[[question]]
+id = 'FIN-201.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Un petit théâtre rapportera $<<a>>$ M€ dans un an, $<<b>>$ M€ dans deux ans à cause des travaux, puis $<<c>>$ M€ et $<<d>>$ M€ les deux années suivantes. On exige $<<k>>$ %. Combien vaut-il ce soir, en M€ ? Deux décimales.'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.02'
+verif = { calcul = '<<a>>/<<h>>+(<<b>>)/<<h>>^2+<<c>>/<<h>>^3+<<d>>/<<h>>^4' }
+indices = [
+  '''Une ligne par année.''',
+]
+solution = '''Quatre flux, quatre actualisations : $<<x>>$ ; $<<y>>$ ; $<<z>>$ ; $<<t>>$. La somme fait environ $<<r>>$ M€. Un flux négatif se ramène à ce soir comme les autres, avec son signe.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:somme_sans_actualiser'
+retour = '''Tu as additionné quatre années différentes. Que fallait-il leur faire avant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:un_seul_an_pour_tous'
+retour = '''Tu as reculé toute la somme d'un an. Quand arrive le dernier flux ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:dernier_exposant_pour_tous'
+retour = '''Tu as fait attendre quatre ans à tout le monde. Et le premier flux ?'''
+
+[[question.jeu]]
+valeurs = { k = '9', h = '1.09', a = '2', b = '-0.6', c = '3.5', d = '1', x = '1.835', y = '-0.505', z = '2.703', t = '0.708', r = '4.74', w1 = '5.9', w2 = '5.41', w3 = '4.18' }
+
+[[question.jeu]]
+valeurs = { k = '7', h = '1.07', a = '1.2', b = '-0.4', c = '2.8', d = '3.2', x = '1.121', y = '-0.349', z = '2.286', t = '2.441', r = '5.5', w1 = '6.8', w2 = '6.36', w3 = '5.19' }
+
+[[question]]
+id = 'FIN-201.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. La valeur d'un parking, calculée en fin d'année à $<<k>>$ %, est de $<<v>>$ M€. En réalité, l'argent arrive tout au long de l'année. Quelle valeur faut-il retenir, en M€ ? Deux décimales.'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.01'
+verif = { calcul = '<<v>>*<<h>>^0.5' }
+indices = [
+  '''Six mois, c'est l'exposant $0{,}5$.''',
+]
+solution = '''$<<v>> \times <<h>>^{0{,}5} \approx <<v>> \times <<s>> \approx <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:demi_taux'
+retour = '''Tu as pris la moitié du taux. Deux demi-années doivent refaire une année : vérifie-le.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:annee_entiere'
+retour = '''C'est une année entière d'avance. Combien de mois, ici ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'signe:sens_inverse'
+retour = '''L'argent arrive plus tôt. Dans quel sens va la valeur ?'''
+
+[[question.jeu]]
+valeurs = { v = '36', k = '8', h = '1.08', s = '1.0392', r = '37.41', w1 = '37.44', w2 = '38.88', w3 = '34.64' }
+
+[[question.jeu]]
+valeurs = { v = '120', k = '13', h = '1.13', s = '1.063', r = '127.56', w1 = '127.8', w2 = '135.6', w3 = '112.89' }
+
+[[question.jeu]]
+valeurs = { v = '75', k = '6', h = '1.06', s = '1.0296', r = '77.22', w1 = '77.25', w2 = '79.5', w3 = '72.85' }
+
+[[question]]
+id = 'FIN-201.C1.E06'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Un brevet vaut $<<v>>$ M€ ce soir. Il paie une fois par an, pendant $<<n>>$ ans, un montant qui baisse de $<<b>>$ % par an. On exige $<<k>>$ %. Quel est le **premier** versement, dans un an, en M€ ? Deux décimales.'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.02'
+verif = { calcul = '<<v>>*<<e>>/(1-(<<hg>>/<<hk>>)^<<n>>)' }
+indices = [
+  '''Combien vaudrait le brevet pour un premier versement de $1$ M€ ?''',
+]
+solution = '''Pour $1$ M€ de premier versement, le brevet vaudrait $\dfrac{1}{<<e>>}\left(1 - \left(\dfrac{<<hg>>}{<<hk>>}\right)^{<<n>>}\right) \approx <<c>>$ M€. Il faut donc $\dfrac{<<v>>}{<<c>>} \approx <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:duree_oubliee'
+retour = '''Ce premier versement suffirait si le brevet payait sans fin. Il s'arrête : faut-il verser plus au départ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:partage_en_parts_egales'
+retour = '''Tu as partagé la valeur en parts égales. Où sont la baisse et le taux ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:baisse_oubliee'
+retour = '''Ce montant ne ferait que payer le taux. Qui paie la baisse et l'arrêt ?'''
+
+[[question.jeu]]
+valeurs = { v = '12', b = '6', k = '9', n = '15', c = '5.943', e = '0.15', hg = '0.94', hk = '1.09', r = '2.02', w1 = '1.8', w2 = '0.8', w3 = '1.08' }
+
+[[question.jeu]]
+valeurs = { v = '30', b = '4', k = '8', n = '12', c = '6.306', e = '0.12', hg = '0.96', hk = '1.08', r = '4.76', w1 = '3.6', w2 = '2.5', w3 = '2.4' }
+
+[[question]]
+id = 'FIN-201.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Une rente de forêt rapporte $<<f>>$ M€ dans un an, puis $<<b>>$ % de moins chaque année, sans fin. On exige $<<k>>$ %. Combien vaut-elle ce soir, en M€ ?'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '<<f>>/(<<kd>>+<<bd>>)' }
+indices = [
+  '''Quelle est la valeur de $k - g$ ?''',
+]
+solution = '''$\dfrac{<<f>>}{<<kd>> + <<bd>>} = \dfrac{<<f>>}{<<e>>} = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:g_negatif_oublie'
+retour = '''Tu as traité la baisse comme une hausse. Vérifie le signe de $g$.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:baisse_oubliee'
+retour = '''C'est la valeur d'une rente constante. Celle-ci l'est-elle ?'''
+
+[[question.jeu]]
+valeurs = { f = '4.2', b = '2', k = '10', kd = '0.1', bd = '0.02', e = '0.12', r = '35', w1 = '52.5', w2 = '42' }
+
+[[question.jeu]]
+valeurs = { f = '1.8', b = '6', k = '12', kd = '0.12', bd = '0.06', e = '0.18', r = '10', w1 = '30', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { f = '2.7', b = '1', k = '8', kd = '0.08', bd = '0.01', e = '0.09', r = '30', w1 = '38.6', w2 = '33.8' }
+
+[[question]]
+id = 'FIN-201.C1.E08'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Un four à pain du village se vend. Quatre personnes en parlent au café. D'où vient chaque nombre ?'''
+indices = [
+  '''Qu'a-t-on regardé avant de parler ?''',
+]
+solution = '''Avant de discuter un nombre, on cherche sa source : des flux et un taux, des biens semblables, un acheteur précis, ou une séance de bourse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« Celui du village d'à côté est parti à cinq fois ses recettes. Pareil ici. »'''
+solution = '''On copie le prix d'un bien semblable : valeur relative.'''
+
+[[question.partie.choix]]
+texte = '''Valeur relative'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Valeur intrinsèque'''
+erreur = 'notion:quatre_valeurs'
+retour = '''A-t-on ramené des flux à ce soir ?'''
+
+[[question.partie.choix]]
+texte = '''Valeur de transaction'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Quelqu'un a-t-il fait une offre pour **ce** four ?'''
+
+[[question.partie.choix]]
+texte = '''Prix coté'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Un four a-t-il un cours de bourse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''« Moi, j'en donne plus que toi : ma boutique est juste à côté. »'''
+solution = '''Un acheteur précis, avec ses propres raisons : valeur de transaction.'''
+
+[[question.partie.choix]]
+texte = '''Valeur relative'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Cette personne parle-t-elle d'un autre four ?'''
+
+[[question.partie.choix]]
+texte = '''Valeur intrinsèque'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Le four rapporte-t-il plus à tous, ou à elle ?'''
+
+[[question.partie.choix]]
+texte = '''Valeur de transaction'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Prix coté'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Est-ce écrit sur un écran, pour tout le monde ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« J'ai compté vingt ans de pain, et j'exige neuf pour cent. »'''
+solution = '''Des flux, un taux : valeur intrinsèque, celle de cette personne.'''
+
+[[question.partie.choix]]
+texte = '''Valeur relative'''
+erreur = 'notion:quatre_valeurs'
+retour = '''À quel autre four compare-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Valeur intrinsèque'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Valeur de transaction'''
+erreur = 'notion:quatre_valeurs'
+retour = '''A-t-elle proposé un prix ?'''
+
+[[question.partie.choix]]
+texte = '''Prix coté'''
+erreur = 'notion:quatre_valeurs'
+retour = '''Où verrait-on ce nombre à la clôture ?'''
+
+[[question]]
+id = 'FIN-201.C1.E09'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Tu veux gagner $<<a>>$ % par an **en paniers**. Les prix montent de $<<i>>$ % par an. Quel taux nominal faut-il exiger, en % ? Deux décimales au plus.'''
+reponse = '<<r>>'
+unite = '''%'''
+tolerance = '0.01'
+verif = { calcul = '((1+<<a>>/100)*(1+<<i>>/100)-1)*100' }
+indices = [
+  '''Multiplie les deux évolutions.''',
+]
+solution = '''$<<ha>> \times <<hi>> = <<p>>$ : un taux nominal de $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:addition_des_taux'
+retour = '''Presque. Les paniers gagnés coûtent plus cher eux aussi : où est cet effet ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:division_au_lieu_de_produit'
+retour = '''Tu es passé dans l'autre sens. Pour compenser la hausse des prix, faut-il exiger moins ?'''
+
+[[question.jeu]]
+valeurs = { a = '3.5', i = '2', ha = '1.035', hi = '1.02', p = '1.0557', r = '5.57', w1 = '5.5', w2 = '1.47' }
+
+[[question.jeu]]
+valeurs = { a = '6', i = '8', ha = '1.06', hi = '1.08', p = '1.1448', r = '14.48', w1 = '14', w2 = '-1.85' }
+
+[[question.jeu]]
+valeurs = { a = '2.5', i = '4', ha = '1.025', hi = '1.04', p = '1.066', r = '6.6', w1 = '6.5', w2 = '-1.44' }
+
+[[question]]
+id = 'FIN-201.C1.E10'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. On retrouve une liasse de billets dans un vieux piano. Les prix montent de $<<i>>$ % par an. Au bout de combien d'années entières ces billets achètent-ils au plus la **moitié** de ce qu'ils achetaient ?'''
+reponse = '<<r>>'
+unite = '''ans'''
+tolerance = '0.4'
+verif = { calcul = '<<r>>' }
+indices = [
+  '''Combien doit coûter le panier pour que la liasse en achète deux fois moins ?''',
+]
+solution = '''Il faut que les prix aient au moins doublé. $<<h>>^{<<m>>} \approx <<a>>$ et $<<h>>^{<<r>>} \approx <<b>>$ : il faut $<<r>>$ ans.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:cinquante_pour_cent_de_hausse'
+retour = '''Tu as cherché $50$ % de hausse. Si le panier passe de $100$ à $150$ €, ta liasse achète-t-elle la moitié ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:une_annee_trop_tot'
+retour = '''Vérifie cette année-là : les prix ont-ils tout à fait doublé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'puissance:interets_simples'
+retour = '''Tu as additionné les hausses. La deuxième s'applique-t-elle au prix de départ ?'''
+
+[[question.jeu]]
+valeurs = { i = '3', h = '1.03', m = '23', a = '1.974', b = '2.033', r = '24', w1 = '17', w2 = '23', w3 = '34' }
+
+[[question.jeu]]
+valeurs = { i = '5', h = '1.05', m = '14', a = '1.98', b = '2.079', r = '15', w1 = '10', w2 = '14', w3 = '20' }
+
+[[question.jeu]]
+valeurs = { i = '4', h = '1.04', m = '17', a = '1.948', b = '2.026', r = '18', w1 = '13', w2 = '17', w3 = '25' }
+
+[[question]]
+id = 'FIN-201.C1.E11'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Un restaurant paie un loyer de $2$ M€ par an **en euros de ce soir**, pendant $10$ ans : il suit les prix, à $+2$ % par an. Le propriétaire exige $6{,}08$ % nominal. Son neveu a calculé $2 \times \dfrac{1 - 1{,}0608^{-10}}{0{,}0608} \approx 14{,}7$ M€.'''
+indices = [
+  '''Commence par ranger : qui compte en paniers, qui compte en euros ?''',
+]
+solution = '''Le neveu a pris un loyer en paniers et un taux en euros. En paniers partout, ou en euros partout, on trouve $16{,}2$ M€ : son erreur retire $1{,}6$ M€ au propriétaire.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le taux réel, en % ?'''
+reponse = '4'
+unite = '''%'''
+tolerance = '0.05'
+verif = { calcul = '(1.0608/1.02-1)*100' }
+solution = '''$\dfrac{1{,}0608}{1{,}02} = 1{,}04$ : $4$ %.'''
+
+[[question.partie.piege]]
+reponse = '4.08'
+erreur = 'methode:soustraction_des_taux'
+retour = '''Tu as retranché. Avec $1{,}0608$ € et un panier à $1{,}02$ €, combien de paniers ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Valeur du bail, tout en paniers, en M€, au dixième'''
+reponse = '16.2'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '2/0.04*(1-1.04^(-10))' }
+solution = '''$g = 0$ en paniers : $\dfrac{2}{0{,}04}\left(1 - \dfrac{1}{1{,}04^{10}}\right) \approx 16{,}2$ M€.'''
+
+[[question.partie.piege]]
+reponse = '14.7'
+erreur = 'methode:flux_reel_taux_nominal'
+retour = '''C'est le nombre du neveu. Dans quelle langue est écrit son loyer ?'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:somme_sans_actualiser'
+retour = '''Ce sont dix loyers additionnés. Et le taux ?'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'methode:duree_oubliee'
+retour = '''Le bail s'arrête dans dix ans.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Tout en euros, quel est le premier loyer à mettre dans la formule, en M€ ?'''
+reponse = '2.04'
+unite = '''M€'''
+tolerance = '0.001'
+verif = { calcul = '2*1.02' }
+solution = '''$2 \times 1{,}02 = 2{,}04$ M€, avec $g = 2$ % et $k = 6{,}08$ %. On retrouve $16{,}2$ M€.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:prix_figes'
+retour = '''Le premier loyer tombe dans un an. Les prix ont-ils bougé d'ici là ?'''
+
+[[question]]
+id = 'FIN-201.C1.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Hortense vend les droits d'un jeu de société : $2{,}5$ M€ dans un an, puis $-8$ % par an, $20$ versements en tout. Elle exige $14$ %. L'éditeur qui veut les acheter exige $8$ %.'''
+indices = [
+  '''Même calcul, deux fois, avec deux taux.''',
+]
+solution = '''**Comment y penser.** Chaque prix entre les deux valeurs arrange les deux. En dessous de $11{,}2$, Hortense garde ses droits ; au-dessus de $15{,}0$, l'éditeur s'en va. Le milieu n'a rien de sacré : tout dépend de qui sait attendre.
+
+**À voix haute.** « Il y a près de quatre millions à partager. Mon travail n'est pas de trouver le vrai prix, c'est de savoir où commence et où finit la zone. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien ces droits valent-ils pour Hortense, en M€, au dixième ?'''
+reponse = '11.2'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '2.5/0.22*(1-(0.92/1.14)^20)' }
+solution = '''$\dfrac{2{,}5}{0{,}22}\left(1 - \left(\dfrac{0{,}92}{1{,}14}\right)^{20}\right) \approx 11{,}36 \times 0{,}986 \approx 11{,}2$ M€.'''
+
+[[question.partie.piege]]
+reponse = '41.7'
+erreur = 'signe:g_negatif_oublie'
+retour = '''Les droits baissent. Que devient $k - g$ ?'''
+
+[[question.partie.piege]]
+reponse = '11.4'
+erreur = 'methode:duree_oubliee'
+retour = '''C'est la valeur sans fin. Il n'y a que vingt versements.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et pour l'éditeur, en M€, au dixième ?'''
+reponse = '15'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '2.5/0.16*(1-(0.92/1.08)^20)' }
+solution = '''$\dfrac{2{,}5}{0{,}16}\left(1 - \left(\dfrac{0{,}92}{1{,}08}\right)^{20}\right) \approx 15{,}63 \times 0{,}960 \approx 15{,}0$ M€.'''
+
+[[question.partie.piege]]
+reponse = '15.6'
+erreur = 'methode:duree_oubliee'
+retour = '''C'est la valeur sans fin. Quel morceau faut-il retirer ?'''
+
+[[question.partie.piege]]
+reponse = '11.2'
+erreur = 'enonce:taux_confondus'
+retour = '''C'est la valeur d'Hortense. Quel taux exige l'éditeur ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Ils se mettent d'accord sur $13$ M€. Combien Hortense gagne-t-elle par rapport à sa valeur, en M€, au dixième ?'''
+reponse = '1.8'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '13-2.5/0.22*(1-(0.92/1.14)^20)' }
+solution = '''$13 - 11{,}2 \approx 1{,}8$ M€. L'éditeur gagne $15{,}0 - 13 = 2{,}0$ M€.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:point_de_vue'
+retour = '''C'est ce que gagne l'éditeur. À quelle valeur Hortense compare-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'notion:prix_et_gain'
+retour = '''C'est ce qu'elle reçoit. Et ce qu'elle donne en échange ?'''
+
+[[question]]
+id = 'FIN-201.C1.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Une appli de cuisine devient à la mode. Elle rapporte $1$ M€ dans un an, puis $+25$ % par an jusqu'à la $4$e année comprise. La mode passe : ensuite, $-12$ % par an pendant $10$ ans encore. On exige $12$ %.'''
+indices = [
+  '''Coupe l'histoire en deux.''',
+  '''Pour la descente, où la formule place-t-elle la valeur ?''',
+]
+solution = '''**Comment y penser.** Deux régimes, donc deux morceaux. Le premier tient en quatre flux. Le second est une rente qui fond : la formule la date à la fin de la $4$e année, il faut encore la ramener à ce soir. $4{,}24 + 4{,}14 \approx 8{,}4$ M€.
+
+**À voix haute.** « La période de gloire et la longue descente pèsent à peu près autant. Je demanderais donc surtout pourquoi moins douze, et pas moins vingt. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Valeur ce soir des quatre premiers flux, en M€, deux décimales'''
+reponse = '4.24'
+unite = '''M€'''
+tolerance = '0.02'
+verif = { calcul = '1/(0.12-0.25)*(1-(1.25/1.12)^4)' }
+solution = '''$1$ ; $1{,}25$ ; $1{,}5625$ ; $1{,}953$, ramenés à ce soir : environ $4{,}24$ M€.'''
+
+[[question.partie.piege]]
+reponse = '5.77'
+erreur = 'methode:somme_sans_actualiser'
+retour = '''Tu as additionné les quatre flux. Où est le taux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le flux de la $5$e année, en M€, deux décimales ?'''
+reponse = '1.72'
+unite = '''M€'''
+tolerance = '0.01'
+verif = { calcul = '1.25^3*0.88' }
+solution = '''$1{,}953 \times 0{,}88 \approx 1{,}72$ M€.'''
+
+[[question.partie.piege]]
+reponse = '1.95'
+erreur = 'enonce:une_annee_trop_tot'
+retour = '''C'est le flux de la quatrième année. Que se passe-t-il l'année suivante ?'''
+
+[[question.partie.piege]]
+reponse = '2.15'
+erreur = 'enonce:un_an_de_mode_en_trop'
+retour = '''Compte les hausses. Entre la première et la quatrième année, combien y en a-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Valeur ce soir des dix flux qui baissent, en M€, deux décimales'''
+reponse = '4.14'
+unite = '''M€'''
+tolerance = '0.02'
+verif = { calcul = '1.25^3*0.88/0.24*(1-(0.88/1.12)^10)/1.12^4' }
+solution = '''À la fin de la $4$e année : $\dfrac{1{,}72}{0{,}24}(1 - 0{,}090) \approx 6{,}52$. Ce soir : $\dfrac{6{,}52}{1{,}12^4} \approx 4{,}14$ M€.'''
+
+[[question.partie.piege]]
+reponse = '6.52'
+erreur = 'notion:date_de_la_valeur'
+retour = '''Le calcul est bon, mais à quelle date ?'''
+
+[[question.partie.piege]]
+reponse = '3.7'
+erreur = 'notion:date_de_la_valeur'
+retour = '''Tu as reculé de cinq ans. À quelle date la formule plaçait-elle déjà la valeur ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Combien vaut l'appli ce soir, en M€, au dixième ?'''
+reponse = '8.4'
+unite = '''M€'''
+tolerance = '0.05'
+verif = { calcul = '1/(0.12-0.25)*(1-(1.25/1.12)^4)+1.25^3*0.88/0.24*(1-(0.88/1.12)^10)/1.12^4' }
+solution = '''$4{,}24 + 4{,}14 \approx 8{,}4$ M€.'''
+
+[[question.partie.piege]]
+reponse = '10.8'
+erreur = 'notion:date_de_la_valeur'
+retour = '''As-tu additionné deux valeurs de la même date ?'''
+
+[[question]]
+id = 'FIN-201.C1.E14'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-201:actualisation']
+enonce = '''Quatre feuilles de calcul, quatre couples. **Laquelle** garde un flux et un taux qui vont ensemble ?'''
+indices = [
+  '''Pour chaque feuille : même langue ? mêmes personnes ?''',
+]
+solution = '''Des loyers écrits en euros de ce soir sont réels : ils veulent un taux réel. Les trois autres feuilles croisent les langues, ou les personnes.'''
+
+[[question.choix]]
+texte = '''Loyers en euros de ce soir, taux réel.'''
+correct = true
+
+[[question.choix]]
+texte = '''Ventes prévues avec la hausse des prix, taux réel.'''
+erreur = 'methode:flux_nominal_taux_reel'
+retour = '''Ces ventes grossissent avec les prix. Le taux aussi ?'''
+
+[[question.choix]]
+texte = '''Argent des seuls actionnaires, taux de tous les financeurs.'''
+erreur = 'notion:financeurs_confondus'
+retour = '''À qui va cet argent ? Est-ce leur taux ?'''
+
+[[question.choix]]
+texte = '''Flux après impôt, taux avant impôt.'''
+erreur = 'notion:impot_d_un_seul_cote'
+retour = '''L'impôt est retiré d'un côté. Et de l'autre ?'''
+
+[[question]]
+id = 'FIN-201.C1.E15'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:actualisation']
+enonce = '''Exemple fictif. Une mine rouvrira bientôt : premier versement de $<<f>>$ M€ dans $<<d>>$ ans, puis $<<g>>$ % de **moins** chaque année, $<<n>>$ versements en tout. On exige $<<k>>$ %. Combien vaut-elle **ce soir**, en M€ ? Deux décimales.'''
+reponse = '<<r>>'
+unite = '''M€'''
+tolerance = '0.02'
+verif = { calcul = '<<f>>/<<e>>*(1-(<<hg>>/<<hk>>)^<<n>>)/<<hk>>^<<u>>' }
+indices = [
+  '''Dessine une frise. Place le premier versement, puis recule d'un an.''',
+]
+solution = '''La formule donne $\dfrac{<<f>>}{<<e>>}\left(1 - q^{<<n>>}\right) \approx <<p>>$ M€, dans $<<u>>$ ans. Ce soir : $\dfrac{<<p>>}{<<hk>>^{<<u>>}} \approx <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:date_de_la_valeur'
+retour = '''C'est la valeur un an avant le premier versement. Quand est-ce ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:date_de_la_valeur'
+retour = '''Tu as reculé d'une année de trop. Compte sur une frise.'''
+
+[[question.jeu]]
+valeurs = { f = '1.1', g = '5', k = '10', n = '15', d = '4', u = '3', e = '0.15', hg = '0.95', hk = '1.1', p = '6.52', r = '4.9', w1 = '6.52', w2 = '4.45' }
+
+[[question.jeu]]
+valeurs = { f = '3', g = '2', k = '8', n = '14', d = '3', u = '2', e = '0.1', hg = '0.98', hk = '1.08', p = '22.302', r = '19.12', w1 = '22.3', w2 = '17.7' }

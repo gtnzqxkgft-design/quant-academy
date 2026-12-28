@@ -1,0 +1,1609 @@
+# PROB-204 C5 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Bornes de recharge, émission de radio en ligne, essais de freinage, capteur : exemples fictifs. S&P 500, SPY et hausse des
+# prix en France : academy/content/data/faits.toml. Toutes les valeurs sont recalculées avec Python.
+
+[[notion]]
+id = 'PROB-204.C5:voir-residus'
+titre = '''Lire un nuage de résidus avant de croire le tableau'''
+competence = 'PROB-204:diagnostics'
+questions = ['P1', 'E01', 'E15', 'Q01', 'Q02']
+
+[[notion]]
+id = 'PROB-204.C5:dispersion'
+titre = '''Reconnaître un bruit qui grandit et dire ce qu'il fausse'''
+competence = 'PROB-204:diagnostics'
+questions = ['E02', 'E05', 'E12', 'Q03', 'Q04', 'Q05', 'Q19']
+
+[[notion]]
+id = 'PROB-204.C5:memoire'
+titre = '''Reconnaître un bruit qui dure et des lignes qui se répètent'''
+competence = 'PROB-204:diagnostics'
+questions = ['P2', 'E03', 'E09', 'Q06', 'Q07', 'Q08']
+
+[[notion]]
+id = 'PROB-204.C5:influence'
+titre = '''Calculer ce qu'un seul point fait à la pente'''
+competence = 'PROB-204:diagnostics'
+questions = ['P3', 'E04', 'E08', 'E11', 'Q09', 'Q10', 'Q11', 'Q17']
+
+[[notion]]
+id = 'PROB-204.C5:fausse-liaison'
+titre = '''Trouver le temps derrière deux séries qui montent'''
+competence = 'PROB-204:diagnostics'
+questions = ['P4', 'E06', 'Q12', 'Q13']
+
+[[notion]]
+id = 'PROB-204.C5:variations'
+titre = '''Comparer les variations plutôt que les niveaux'''
+competence = 'PROB-204:diagnostics'
+questions = ['E07', 'E10', 'Q14', 'Q15']
+
+[[notion]]
+id = 'PROB-204.C5:pente-ou-doute'
+titre = '''Dire si un défaut fausse la pente ou seulement l'erreur type'''
+competence = 'PROB-204:diagnostics'
+questions = ['P5', 'E13', 'E14', 'Q16', 'Q18']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PROB-204.C5.P1'
+indices = ['''Lis chaque ligne de gauche à droite. Le signe suit-il un ordre ? La taille grandit-elle ?''']
+solution = '''La liste $2$ dessine un dôme : dessous, dessus, dessous. La liste $3$ s'ouvre en éventail : les résidus changent de signe à chaque fois, mais ils grossissent. Les listes $1$ et $4$ passent d'un signe à l'autre sans ordre, avec des tailles semblables.'''
+
+[[point.piege]]
+reponse = '{2}'
+erreur = 'methode:eventail_manque'
+retour = '''Tu as vu la forme. As-tu aussi comparé la **taille** des premiers résidus à celle des derniers ?'''
+
+[[point.piege]]
+reponse = '{3}'
+erreur = 'methode:courbure_manquee'
+retour = '''Tu as vu la taille. Regarde aussi les signes : où sont les négatifs, où sont les positifs ?'''
+
+[[point.piege]]
+reponse = '{1 ; 4}'
+erreur = 'enonce:question_inversee'
+retour = '''Ce sont celles où l'on ne devine pas le résidu suivant. La question demande les autres.'''
+
+[[point]]
+id = 'PROB-204.C5.P2'
+indices = ['''Copier trois fois multiplie $\mathrm{SCR}$ et $S_{xx}$ par $3$. Que devient $n - 2$ ?''']
+solution = '''$n - 2$ passe de $6$ à $22$. L'erreur type est multipliée par $\sqrt{\dfrac{6}{22}} \approx 0{,}52$ : $0{,}6 \times 0{,}52 \approx 0{,}31$. Aucune station de plus, et pourtant un bulletin presque deux fois plus sûr de lui.'''
+
+[[point.piege]]
+reponse = '0.35'
+erreur = 'methode:racine_du_nombre_de_copies'
+retour = '''Tu as divisé par $\sqrt{3}$, comme si $n$ comptait seul. C'est $n - 2$ qui entre dans la formule : combien vaut-il avant, combien après ?'''
+
+[[point.piege]]
+reponse = '0.2'
+erreur = 'racine:oubliee'
+retour = '''Tu as divisé par $3$. L'erreur type contient-elle le nombre de lignes, ou sa racine ?'''
+
+[[point.piege]]
+reponse = '0.6'
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''C'est ce que le tableur **devrait** dire. Sait-il que les lignes sont des copies ?'''
+
+[[point]]
+id = 'PROB-204.C5.P3'
+indices = ['''Trouve d'abord la moyenne des $x$, puis $S_{xx}$. Quel est le poids de la station isolée ?''']
+solution = '''Moyenne : $5$. Écarts : $-3$ ; $-2$ ; $-1$ ; $0$ ; $6$, donc $S_{xx} = 9 + 4 + 1 + 0 + 36 = 50$. Poids de la dernière station : $\dfrac{6}{50} = 0{,}12$. La pente monte de $10 \times 0{,}12 = 1{,}2$.'''
+
+[[point.piege]]
+reponse = '0.12'
+erreur = 'methode:division_oubliee'
+retour = '''C'est l'effet d'**un** k€ de trop. Combien y en a-t-il ?'''
+
+[[point.piege]]
+reponse = '60'
+erreur = 'methode:division_oubliee'
+retour = '''Tu as multiplié la faute par l'écart à la moyenne. Par quoi faut-il encore diviser ?'''
+
+[[point.piege]]
+reponse = '2.2'
+erreur = 'methode:centrage_oublie'
+retour = '''Tu as pesé la station avec son $x$, sans retirer la moyenne. Où est-elle par rapport aux autres ?'''
+
+[[point]]
+id = 'PROB-204.C5.P4'
+indices = ['''Une unité de $x$ en plus, combien d'années cela fait-il ? Que fait $y$ pendant ce temps ?''']
+solution = '''Une unité de $x$ prend $\dfrac{1}{20}$ d'année. En $\dfrac{1}{20}$ d'année, $y$ gagne $\dfrac{7}{20} = 0{,}35$. La pente attendue vaut $0{,}35$, sans aucun lien entre les deux.'''
+
+[[point.piege]]
+reponse = '2.86'
+erreur = 'calcul:quotient_inverse'
+tolerance = '0.05'
+retour = '''Tu as divisé dans l'autre sens. La pente se lit en unités de $y$ pour une unité de quoi ?'''
+
+[[point.piege]]
+reponse = '0'
+erreur = 'notion:tendance_oubliee'
+retour = '''Ce serait la pente d'un vrai effet nul. Que fait la régression quand le temps manque dans le modèle ?'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'methode:difference_au_lieu_de_quotient'
+retour = '''Tu as soustrait les deux hausses. Comment passe-t-on de deux vitesses à une pente ?'''
+
+[[point]]
+id = 'PROB-204.C5.P5'
+indices = ['''Lequel des deux nombres change : la pente, ou l'erreur type ?''']
+solution = '''La pente ne bouge pas : seule l'erreur type est corrigée. $t = \dfrac{1{,}8}{1{,}2} = 1{,}5$ : à une erreur type et demie de zéro, on ne peut plus exclure un effet nul.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:erreur_type_affichee_gardee'
+retour = '''C'est le rapport du bulletin, avec l'erreur type trop petite. Laquelle faut-il prendre ?'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'calcul:facteur_dans_le_mauvais_sens'
+retour = '''Le doute augmente. Le rapport $t$ doit-il monter ou descendre ?'''
+
+[[point.piege]]
+reponse = '0.667'
+erreur = 'calcul:quotient_inverse'
+tolerance = '0.005'
+retour = '''Tu as divisé l'erreur type par la pente. $t$ compte combien d'erreurs types tiennent dans la pente.'''
+
+# ---------------- mission
+
+[[question]]
+id = 'PROB-204.C5.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Exemple fictif. Solène exploite des bornes de recharge pour voitures électriques. Sur six ans, elle a comparé les écoutes d'une émission en ligne, en millions, et ses propres recettes, en M€.
+
+| Année | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| Écoutes | $2$ | $4$ | $7$ | $9$ | $12$ | $14$ |
+| Recettes | $10$ | $16$ | $20$ | $25$ | $30$ | $35$ |
+
+Régression : pente $2{,}0$ M€ par million d'écoutes, $R^2 = 99$ %, $t = 22$. L'émission propose un contrat : $3$ M€ par an, contre $3$ millions d'écoutes de plus. Solène compte déjà $6$ M€ de recettes. Tu as le temps d'**un seul** contrôle avant de signer. Lequel ?'''
+solution = '''Les recettes montent **tous** les ans, que les écoutes accélèrent ou non. Si l'émission les tirait, elles monteraient davantage les années où les écoutes montent davantage.
+
+Années à $+3$ millions d'écoutes : $+4$ et $+5$ M€, soit $4{,}5$ en moyenne. Années à $+2$ millions : $+6$, $+5$ et $+5$ M€, soit $5{,}3$.
+
+C'est le contraire de ce que le contrat promet. On ne signe pas.'''
+
+[[question.choix]]
+texte = '''Calculer l'intervalle de confiance de la pente, pour savoir si elle tremble.'''
+erreur = 'notion:precision_prise_pour_lien'
+retour = '''Il serait très étroit. Dirait-il **pourquoi** les deux lignes montent ?'''
+
+[[question.choix]]
+texte = '''Refaire la pente et le $R^2$ dans un second tableur, pour écarter une erreur.'''
+erreur = 'methode:calcul_verifie_au_lieu_du_modele'
+retour = '''Suppose le calcul juste. D'où pourrait encore venir la hausse des recettes ?'''
+
+[[question.choix]]
+texte = '''Comparer les années où les écoutes ont le plus monté aux autres années.'''
+correct = true
+
+[[question.choix]]
+texte = '''Attendre une septième année, pour voir si le $R^2$ reste aussi haut.'''
+erreur = 'logique:meme_piege_plus_long'
+retour = '''Si les deux lignes continuent de monter, le $R^2$ restera haut. Qu'auras-tu appris ?'''
+
+# ---------------- S1 : quatre bulletins identiques
+
+[[question]]
+id = 'PROB-204.C5.K02'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Quatre régions, neuf stations de recharge dans chacune (exemple fictif). $x$ est le trafic devant la station, en milliers de voitures par jour ; $y$, ses recettes du mois en k€. Les quatre régressions donnent les mêmes nombres : $\hat y = 10 + 2x$, erreur type $0{,}41$, $R^2 = 77$ %. À quoi t'attends-tu en ouvrant les quatre nuages de points ?'''
+solution = '''Un tableau de résultats résume les points par quelques sommes. Des nuages très différents peuvent avoir les mêmes sommes, donc la même droite, la même erreur type et le même $R^2$.'''
+
+[[question.choix]]
+texte = '''À quatre nuages presque superposables, à quelques points près.'''
+erreur = 'notion:tableau_pris_pour_le_nuage'
+retour = '''Neuf points font dix-huit nombres. Combien le tableau en garde-t-il ?'''
+
+[[question.choix]]
+texte = '''À la même forme partout, avec plus ou moins de bruit autour de la droite.'''
+erreur = 'notion:dispersion_deja_fixee'
+retour = '''Même pente, même erreur type, même $R^2$ : la quantité totale de bruit est déjà la même. Qu'est-ce qui reste libre ?'''
+
+[[question.choix]]
+texte = '''À des nuages qui peuvent n'avoir aucun air de famille.'''
+correct = true
+
+[[question]]
+id = 'PROB-204.C5.K03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Quatre régions ont exactement la même droite, $\hat y = 10 + 2x$, et le même $R^2$ (exemple fictif). Voici les résidus de leurs neuf stations, en k€, par trafic croissant. Quel est le diagnostic de chaque région ?'''
+solution = '''A : les signes alternent sans ordre, les tailles se ressemblent. B : dessus, dessous, dessus, c'est un U. C : de $1$ k€ d'écart chez les petites à $5$ chez les grandes. D : huit résidus de $-1$ et un de $8$. Le tableau de résultats, lui, est le même pour les quatre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Région A : $1$ ; $-4$ ; $3$ ; $3$ ; $-2$ ; $-4$ ; $2$ ; $3$ ; $-2$'''
+solution = '''Les signes changent sans ordre et les tailles restent semblables : on ne devine pas le résidu suivant.'''
+
+[[question.partie.choix]]
+texte = '''Rien à signaler'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La relation est courbe'''
+erreur = 'notion:courbure_vue_a_tort'
+retour = '''Un U ou un dôme garderait le même signe tout au long du milieu. Est-ce le cas ?'''
+
+[[question.partie.choix]]
+texte = '''Le bruit grandit avec le trafic'''
+erreur = 'notion:eventail_vu_a_tort'
+retour = '''Compare la taille du deuxième résidu à celle du dernier. Grandit-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Un point ne suit pas les autres'''
+erreur = 'notion:point_isole_vu_a_tort'
+retour = '''Quel résidu serait nettement plus gros que tous les autres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Région B : $4$ ; $2$ ; $-2$ ; $-2$ ; $-4$ ; $-2$ ; $-2$ ; $2$ ; $4$'''
+solution = '''Positifs, négatifs, puis positifs : un U. La droite passe trop haut au milieu et trop bas aux deux bouts.'''
+
+[[question.partie.choix]]
+texte = '''Rien à signaler'''
+erreur = 'notion:motif_manque'
+retour = '''Cache le dernier résidu. Pourrais-tu le deviner à partir des autres ?'''
+
+[[question.partie.choix]]
+texte = '''La relation est courbe'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le bruit grandit avec le trafic'''
+erreur = 'notion:eventail_vu_a_tort'
+retour = '''Les gros résidus sont-ils seulement à droite ?'''
+
+[[question.partie.choix]]
+texte = '''Un point ne suit pas les autres'''
+erreur = 'notion:point_isole_vu_a_tort'
+retour = '''Les résidus se suivent sans saut. Quelle forme dessinent-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Région C : $0$ ; $1$ ; $-1$ ; $1$ ; $-1$ ; $3$ ; $-3$ ; $-5$ ; $5$'''
+solution = '''Les signes alternent, mais les tailles passent de $1$ à $5$ : un éventail.'''
+
+[[question.partie.choix]]
+texte = '''Rien à signaler'''
+erreur = 'notion:motif_manque'
+retour = '''Les signes n'ont pas d'ordre, d'accord. Et la taille des résidus ?'''
+
+[[question.partie.choix]]
+texte = '''La relation est courbe'''
+erreur = 'notion:courbure_vue_a_tort'
+retour = '''Cherche un long morceau du même signe. En vois-tu un ?'''
+
+[[question.partie.choix]]
+texte = '''Le bruit grandit avec le trafic'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un point ne suit pas les autres'''
+erreur = 'notion:point_isole_vu_a_tort'
+retour = '''Un seul résidu est-il gros, ou le deviennent-ils peu à peu ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Région D : $-1$ ; $-1$ ; $-1$ ; $-1$ ; $8$ ; $-1$ ; $-1$ ; $-1$ ; $-1$'''
+solution = '''Huit stations sont alignées, à $1$ k€ sous la droite. Une seule est $8$ k€ au-dessus.'''
+
+[[question.partie.choix]]
+texte = '''Rien à signaler'''
+erreur = 'notion:motif_manque'
+retour = '''Huit résidus sont égaux. Que dis-tu du neuvième ?'''
+
+[[question.partie.choix]]
+texte = '''La relation est courbe'''
+erreur = 'notion:courbure_vue_a_tort'
+retour = '''Une courbe monterait puis redescendrait peu à peu. Comment passe-t-on ici de $-1$ à $8$ ?'''
+
+[[question.partie.choix]]
+texte = '''Le bruit grandit avec le trafic'''
+erreur = 'notion:eventail_vu_a_tort'
+retour = '''Après la cinquième station, les résidus sont-ils plus gros qu'avant ?'''
+
+[[question.partie.choix]]
+texte = '''Un point ne suit pas les autres'''
+correct = true
+
+[[question]]
+id = 'PROB-204.C5.K04'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-204:diagnostics']
+enonce = '''La droite d'une région est $\hat y = 10 + 2x$ ($x$ en milliers de voitures par jour, $y$ en k€, exemple fictif). Trois stations voisines, à $x = 4$, $5$ et $6$, ont fait $<<y1>>$, $<<y2>>$ et $<<y3>>$ k€. Quelle est la **moyenne de leurs résidus**, en k€, avec son signe ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<y1>>-18)+(<<y2>>-20)+(<<y3>>-22))/3' }
+indices = ['''Calcule d'abord la recette **prévue** pour chacune des trois stations.''']
+solution = '''Prévisions : $18$, $20$ et $22$. Résidus, observé moins prévu : $<<e1>>$ ; $<<e2>>$ ; $<<e3>>$. Leur somme vaut $<<s>>$, leur moyenne $<<r>>$ k€. Trois voisins du même côté de la droite : elle passe mal à cet endroit.'''
+
+[[question.piege]]
+reponse = '<<o>>'
+erreur = 'signe:prevu_moins_observe'
+retour = '''La taille est bonne, pas le signe. Un résidu, c'est observé moins prévu, ou l'inverse ?'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'methode:moyenne_oubliee'
+retour = '''C'est la somme des trois résidus. Et leur moyenne ?'''
+
+[[question.jeu]]
+valeurs = { y1 = '16', y2 = '15', y3 = '20', e1 = '-2', e2 = '-5', e3 = '-2', s = '-9', r = '-3', o = '3' }
+
+[[question.jeu]]
+valeurs = { y1 = '21', y2 = '22', y3 = '23', e1 = '3', e2 = '2', e3 = '1', s = '6', r = '2', o = '-2' }
+
+[[question.jeu]]
+valeurs = { y1 = '17', y2 = '19', y3 = '21', e1 = '-1', e2 = '-1', e3 = '-1', s = '-3', r = '-1', o = '1' }
+
+[[question]]
+id = 'PROB-204.C5.K05'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Une région a une droite $\hat y = 10 + 2x$, réglée sur des stations de $1\,000$ à $9\,000$ voitures par jour (exemple fictif). Les résidus dessinent un U : $4$ et $2$ pour les plus petites, de $-2$ à $-4$ au milieu, $2$ et $4$ pour les plus grandes. Solène projette une station devant $12\,000$ voitures par jour. La droite annonce $34$ k€. Si la courbe continue, que penser de ce nombre ?'''
+solution = '''Les derniers résidus montent : $-2$, puis $2$, puis $4$. La courbe quitte la droite par le haut. À $12\,000$ voitures, la droite annonce sans doute trop peu, et l'écart grandit avec la distance.'''
+
+[[question.choix]]
+texte = '''Il est sans doute trop haut.'''
+erreur = 'signe:sens_du_residu'
+retour = '''Que valent les résidus des deux plus grandes stations ? De quel côté de la droite sont-elles ?'''
+
+[[question.choix]]
+texte = '''Il est sans doute trop bas.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est juste, à $3$ ou $4$ k€ près dans les deux sens.'''
+erreur = 'notion:motif_pris_pour_du_bruit'
+retour = '''Ce serait vrai d'un bruit sans motif. Les derniers résidus ont-ils tous les signes possibles ?'''
+
+[[question]]
+id = 'PROB-204.C5.K06'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Une région regarde ses recettes selon la **taille** des stations (exemple fictif). $x$ est le nombre de bornes, de $1$ à $7$ ; $y$, les recettes du mois en k€. La droite est $\hat y = 5 + 3x$. Recettes observées, de $1$ à $7$ bornes : $4$ ; $12$ ; $16$ ; $19$ ; $22$ ; $24$ ; $22$.'''
+solution = '''Résidus : $-4$ ; $1$ ; $2$ ; $2$ ; $2$ ; $1$ ; $-4$. Dessous, dessus, dessous : un dôme. Les premières bornes rapportent beaucoup, les dernières presque rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le résidu de la station à $4$ bornes, en k€ ?'''
+reponse = '2'
+verif = { calcul = '19 - (5 + 3*4)' }
+solution = '''Prévu : $5 + 12 = 17$. Résidu : $19 - 17 = 2$ k€.'''
+
+[[question.partie.piege]]
+reponse = '-2'
+erreur = 'signe:prevu_moins_observe'
+retour = '''Observé moins prévu : lequel des deux est le plus grand ?'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'enonce:prevision_au_lieu_du_residu'
+retour = '''C'est la recette prévue. Il reste une soustraction.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et celui de la station à $7$ bornes ?'''
+reponse = '-4'
+verif = { calcul = '22 - (5 + 3*7)' }
+solution = '''Prévu : $5 + 21 = 26$. Résidu : $22 - 26 = -4$ k€.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'signe:prevu_moins_observe'
+retour = '''La station a fait moins que prévu. Quel signe cela donne-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '26'
+erreur = 'enonce:prevision_au_lieu_du_residu'
+retour = '''C'est la recette prévue. Compare-la à la recette observée.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que dit le motif complet, $-4$ ; $1$ ; $2$ ; $2$ ; $2$ ; $1$ ; $-4$ ?'''
+solution = '''C'est un dôme : la droite prévoit trop aux deux bouts. La relation monte, puis s'aplatit.'''
+
+[[question.partie.choix]]
+texte = '''Chaque borne de plus rapporte plus que la précédente.'''
+erreur = 'notion:sens_de_la_courbure'
+retour = '''Que valent les résidus au bout, là où les bornes sont nombreuses ?'''
+
+[[question.partie.choix]]
+texte = '''Chaque borne de plus rapporte moins que la précédente.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les stations du milieu sont mieux gérées que les autres.'''
+erreur = 'logique:cause_inventee'
+retour = '''Une meilleure gestion tomberait-elle juste sur les tailles moyennes ? Cherche une explication par la **forme**.'''
+
+[[question]]
+id = 'PROB-204.C5.K07'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Un constructeur mesure la distance de freinage d'une voiture à dix vitesses, de $10$ à $100$ km/h (exemple fictif, sans bruit). La droite qu'il en tire a un $R^2$ de $95$ %. Résidus, en mètres, par vitesse croissante : $12$ ; $4$ ; $-2$ ; $-6$ ; $-8$ ; $-8$ ; $-6$ ; $-2$ ; $4$ ; $12$. Freiner avec une force $F$ constante sur une distance $d$ absorbe l'énergie $\frac12 mv^2 = F \times d$. Que faut-il faire ?'''
+solution = '''$d = \dfrac{m}{2F}\,v^2$ : à force constante, la distance est proportionnelle au **carré** de la vitesse. Avec $v^2$ à la place de $v$, les dix essais s'alignent. Le U des résidus disait déjà que la relation était courbe ; la physique dit laquelle.'''
+
+[[question.choix]]
+texte = '''Garder la droite : il ne lui manque que $5$ % de la variance.'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''Pourrais-tu prédire le signe du résidu à $110$ km/h ? Alors reste-t-il seulement du hasard ?'''
+
+[[question.choix]]
+texte = '''Retirer les deux essais extrêmes, qui ont les plus gros résidus.'''
+erreur = 'methode:points_genants_retires'
+retour = '''Sans eux, les bouts du nouveau nuage remonteraient encore. D'où vient la forme ?'''
+
+[[question.choix]]
+texte = '''Remplacer la vitesse $v$ par son carré dans la régression.'''
+correct = true
+
+[[question.choix]]
+texte = '''Remplacer la vitesse $v$ par sa racine carrée dans la régression.'''
+erreur = 'notion:mauvaise_transformation'
+retour = '''Dans l'égalité donnée, quelle puissance de $v$ est proportionnelle à $d$ ?'''
+
+[[question]]
+id = 'PROB-204.C5.K08'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Des essais de freinage de $10$ à $100$ km/h suivent exactement cette règle (exemple fictif) : la distance, en mètres, est le carré de la vitesse comptée en dizaines de km/h. La droite réglée sur ces dix essais est $\hat y = 11x - 22$, avec $x$ en dizaines de km/h. Son $R^2$ vaut $95$ %. À $<<v>>$ km/h, de combien de mètres la droite est-elle **trop courte** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<x>>*<<x>> - (11*<<x>> - 22)' }
+indices = ['''Calcule les deux distances à cette vitesse : celle de la règle, celle de la droite.''']
+solution = '''$x = <<x>>$. Vraie distance : $<<x>>^2 = <<d>>$ m. Droite : $11 \times <<x>> - 22 = <<p>>$ m. Il manque $<<d>> - <<p>> = <<r>>$ m.'''
+
+[[question.piege]]
+reponse = '<<d>>'
+erreur = 'enonce:distance_au_lieu_de_l_ecart'
+retour = '''C'est la vraie distance. Qu'annonçait la droite ?'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'enonce:prevision_au_lieu_de_l_ecart'
+retour = '''C'est ce qu'annonce la droite. Quelle est la vraie distance à cette vitesse ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:constante'
+retour = '''Vérifie ce que donne la droite : on retire $22$, on ne l'ajoute pas.'''
+
+[[question.jeu]]
+valeurs = { v = '130', x = '13', d = '169', p = '121', r = '48', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { v = '140', x = '14', d = '196', p = '132', r = '64', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { v = '120', x = '12', d = '144', p = '110', r = '34', w1 = '-10' }
+
+# ---------------- S2 : un bruit qui grandit, un bruit qui dure
+
+[[question]]
+id = 'PROB-204.C5.K09'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Région C (exemple fictif). Pour ses petites stations, la droite se trompe d'environ $1$ k€ ; pour les deux plus grandes, de $5$ k€. Le tableau ne donne qu'un seul écart-type des résidus : $3{,}2$ k€. Solène écrit à sa banque : « Une station à $9\,000$ voitures par jour fait $28$ k€, avec une erreur habituelle de $3{,}2$ k€. » Que lui dis-tu ?'''
+solution = '''$3{,}2$ k€ est un compromis : trop pour les petites stations, trop peu pour les grandes. Près de $9\,000$ voitures, les écarts observés sont de $5$ k€.'''
+
+[[question.choix]]
+texte = '''Pour une station de cette taille, l'erreur habituelle est plus petite.'''
+erreur = 'signe:sens_de_l_eventail'
+retour = '''De combien la droite se trompe-t-elle chez les deux plus grandes ?'''
+
+[[question.choix]]
+texte = '''Pour une station de cette taille, l'erreur habituelle est plus grande.'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est correct : ce nombre est calculé sur toutes les stations.'''
+erreur = 'notion:moyenne_appliquee_partout'
+retour = '''Une moyenne convient-elle à la fois à ceux qui se trompent de $1$ et à ceux qui se trompent de $5$ ?'''
+
+[[question]]
+id = 'PROB-204.C5.K10'
+type = 'probleme'
+niveau = 1
+competences = ['PROB-204:diagnostics']
+enonce = '''Voici les résidus de neuf stations, en k€, par trafic croissant (exemple fictif) : $0$ ; $1$ ; $-1$ ; $1$ ; $-1$ ; $3$ ; $-3$ ; $-5$ ; $5$. Coupe-les en trois tranches de trois stations. L'**étendue** d'une tranche est son plus grand résidu moins son plus petit.'''
+indices = ['''Prends la tranche entière : quel est le plus grand nombre, quel est le plus petit ?''']
+solution = '''Étendues : $2$, puis $4$, puis $10$ k€. Le bruit est cinq fois plus large chez les grandes stations que chez les petites.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est l'étendue de la première tranche ?'''
+reponse = '2'
+verif = { calcul = '1 - (-1)' }
+solution = '''$1 - (-1) = 2$ k€.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'signe:soustraction_d_un_negatif'
+retour = '''Retirer $-1$, est-ce la même chose que retirer $1$ ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etendue_mal_lue'
+retour = '''Le plus petit des trois est négatif : l'as-tu compté ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Celle de la deuxième tranche ?'''
+reponse = '4'
+verif = { calcul = '3 - (-1)' }
+solution = '''$3 - (-1) = 4$ k€.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:soustraction_d_un_negatif'
+retour = '''Tu as calculé $3 - 1$. Quel est le signe du plus petit résidu ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etendue_mal_lue'
+retour = '''Tu t'es arrêté à zéro. Jusqu'où descend le plus petit ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et celle de la dernière ?'''
+reponse = '10'
+verif = { calcul = '5 - (-5)' }
+solution = '''$5 - (-5) = 10$ k€.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'signe:soustraction_d_un_negatif'
+retour = '''Les deux extrêmes sont de signes contraires. Quelle distance les sépare ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etendue_mal_lue'
+retour = '''C'est la moitié du chemin. Et de zéro au plus petit ?'''
+
+[[question]]
+id = 'PROB-204.C5.K11'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-204:diagnostics']
+enonce = '''Le bruit grandit avec la taille des stations. On essaie de compter en **pour cent** de la recette prévue (exemple fictif). Une petite station prévue à $20$ k€ se trompe de $1$ k€, soit $5$ %. Une grande, prévue à $<<p>>$ k€, se trompe de $<<e>>$ k€. Combien cela fait-il en % de sa prévision ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<e>>/<<p>>*100' }
+solution = '''$\dfrac{<<e>>}{<<p>>} = <<q>>$, soit $<<r>>$ %. En k€, la grande se trompait $<<e>>$ fois plus que la petite. En pour cent, les deux se ressemblent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:quotient_inverse'
+tolerance = '0.05'
+retour = '''Tu as divisé la prévision par l'erreur. Que cherches-tu : l'erreur pour $100$ € prévus ?'''
+
+[[question.jeu]]
+valeurs = { p = '80', e = '4', q = '0.05', r = '5', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '150', e = '9', q = '0.06', r = '6', w1 = '16.67' }
+
+[[question.jeu]]
+valeurs = { p = '75', e = '3', q = '0.04', r = '4', w1 = '25' }
+
+[[question]]
+id = 'PROB-204.C5.K12'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Dans une régression, le bruit grandit avec le trafic $x$. Mais à chaque niveau de trafic, les erreurs restent de moyenne nulle, sans lien d'une station à l'autre. Que faut-il jeter dans le tableau de résultats ?'''
+solution = '''Des erreurs de moyenne nulle tirent la pente autant vers le haut que vers le bas : elle reste juste en moyenne. L'erreur type usuelle, elle, suppose le même bruit partout. Elle n'a plus de sens, et $t$ et l'intervalle qu'on en tire non plus.'''
+
+[[question.choix]]
+texte = '''La pente, car les grandes stations la tirent vers elles.'''
+erreur = 'notion:pente_crue_biaisee'
+retour = '''Les grandes stations se trompent beaucoup, mais dans quel sens **en moyenne** ?'''
+
+[[question.choix]]
+texte = '''L'erreur type, donc aussi $t$ et l'intervalle.'''
+correct = true
+
+[[question.choix]]
+texte = '''La pente et l'erreur type, car le modèle ne tient plus.'''
+erreur = 'notion:tout_rejete'
+retour = '''Quelle hypothèse est tombée : la moyenne nulle des erreurs, ou leur dispersion égale ?'''
+
+[[question.choix]]
+texte = '''Rien, tant que le $R^2$ reste au même niveau.'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''Les régions A et C avaient le même $R^2$. Avaient-elles la même santé ?'''
+
+[[question]]
+id = 'PROB-204.C5.K13'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''SPY est un fonds qui suit le S&P 500. En 2025, l'écart-type de ses rendements d'une séance valait $1{,}2275$ % sur l'année entière, mais $0{,}6812$ % au second semestre. Tu règles ton risque du second semestre avec le nombre de l'année. **Par combien** surestimes-tu le bruit ? Arrondis au dixième.'''
+reponse = '1.8'
+tolerance = '0.05'
+verif = { calcul = '1.2275/0.6812' }
+solution = '''$\dfrac{1{,}2275}{0{,}6812} \approx 1{,}8$. Le premier semestre a donc été bien plus agité que le second : un seul nombre pour l'année cachait deux périodes très différentes.'''
+
+[[question.piege]]
+reponse = '0.55'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as divisé dans l'autre sens. Le nombre utilisé est-il plus grand ou plus petit que le bon ?'''
+
+[[question]]
+id = 'PROB-204.C5.K14'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Une régression suit les recettes d'une station mois par mois (exemple fictif). Voici ses douze derniers résidus, en k€, dans l'ordre du temps : $3$ ; $4$ ; $2$ ; $1$ ; $-2$ ; $-4$ ; $-3$ ; $-2$ ; $-3$ ; $1$ ; $2$ ; $1$. Tu dois parier sur le signe du treizième. Que choisis-tu ?'''
+solution = '''D'un mois au suivant, le signe s'est maintenu $9$ fois sur $11$. Parier sur le même signe est le meilleur choix que ces données suggèrent. Et c'est justement le problème : un bruit qui se devine n'est plus seulement du bruit.'''
+
+[[question.choix]]
+texte = '''Négatif, car trois mois au-dessus se compensent.'''
+erreur = 'logique:compensation_attendue'
+retour = '''Après quatre mois positifs, le cinquième a changé de signe. Mais combien de fois le signe s'est-il **maintenu** en tout ?'''
+
+[[question.choix]]
+texte = '''Aucun, car un résidu est du bruit : pile ou face.'''
+erreur = 'notion:residu_suppose_sans_memoire'
+retour = '''Compte sur ces douze mois : combien de fois le signe a-t-il changé ? Une pièce ferait-elle si peu ?'''
+
+[[question.choix]]
+texte = '''Positif, comme les trois derniers mois.'''
+correct = true
+
+[[question]]
+id = 'PROB-204.C5.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Douze résidus se suivent : leur signe peut changer $11$ fois. Imagine que chaque changement soit décidé à pile ou face, sans lien entre les lancers. Quel est le **plus grand** nombre $k$ tel que la probabilité de voir $k$ changements **ou moins** reste sous $5$ % ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Le nombre de changements suit une loi binomiale, $n = 11$ et $p = 0{,}5$. Jusqu'à $2$ : $\dfrac{1 + 11 + 55}{2\,048} \approx 3{,}3$ %. Jusqu'à $3$ : $\dfrac{232}{2\,048} \approx 11{,}3$ %, trop. Donc $k = 2$.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'methode:seuil_depasse'
+retour = '''Jusqu'à $3$ changements, la probabilité dépasse déjà $5$ %. Descends d'un cran.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'notion:esperance_au_lieu_du_seuil'
+retour = '''C'est à peu près le nombre moyen de changements. On cherche une valeur **rare**, bien plus basse.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'methode:seuil_trop_prudent'
+retour = '''La probabilité est bien sous $5$ %. Peut-on monter encore un peu ?'''
+
+[[question]]
+id = 'PROB-204.C5.K16'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-204:diagnostics']
+enonce = '''Une régression mensuelle laisse ces douze résidus, dans l'ordre du temps (exemple fictif) : $<<a>>$ ; $<<b>>$ ; $<<c>>$ ; $<<d>>$ ; $<<e>>$ ; $<<f>>$ ; $<<g>>$ ; $<<h>>$ ; $<<i>>$ ; $<<j>>$ ; $<<k>>$ ; $<<l>>$. Combien de fois le signe **change**-t-il d'un mois au suivant ?'''
+reponse = '<<r>>'
+verif = { calcul = '(11 - (<<a>>*<<b>>/abs(<<a>>*<<b>>) + <<b>>*<<c>>/abs(<<b>>*<<c>>) + <<c>>*<<d>>/abs(<<c>>*<<d>>) + <<d>>*<<e>>/abs(<<d>>*<<e>>) + <<e>>*<<f>>/abs(<<e>>*<<f>>) + <<f>>*<<g>>/abs(<<f>>*<<g>>) + <<g>>*<<h>>/abs(<<g>>*<<h>>) + <<h>>*<<i>>/abs(<<h>>*<<i>>) + <<i>>*<<j>>/abs(<<i>>*<<j>>) + <<j>>*<<k>>/abs(<<j>>*<<k>>) + <<k>>*<<l>>/abs(<<k>>*<<l>>)))/2' }
+solution = '''On lit de gauche à droite et l'on compte les passages entre plus et moins : $<<r>>$. Repère : à pile ou face, deux changements ou moins sur onze n'arriveraient qu'environ $3$ fois sur $100$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:blocs_au_lieu_de_passages'
+retour = '''Tu as compté les blocs de même signe. Combien de **passages** y a-t-il entre eux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:maintiens_au_lieu_de_changements'
+retour = '''Ce sont les mois où le signe s'est maintenu. La question demande l'inverse.'''
+
+[[question.jeu]]
+valeurs = { a = '-4', b = '-2', c = '-5', d = '-1', e = '-3', f = '-2', g = '1', h = '4', i = '2', j = '5', k = '3', l = '2', r = '1', w1 = '2', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '-1', c = '-3', d = '1', e = '2', f = '-2', g = '1', h = '-1', i = '-2', j = '3', k = '-1', l = '1', r = '8', w1 = '9', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '3', d = '-1', e = '-2', f = '-3', g = '-2', h = '1', i = '2', j = '-4', k = '-1', l = '1', r = '4', w1 = '5', w2 = '7' }
+
+[[question]]
+id = 'PROB-204.C5.K17'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Six stations donnent une pente de $1$ avec une erreur type de $0{,}50$ : $t = 2$, zéro n'est pas exclu (exemple fictif). Par mégarde, un stagiaire colle quatre fois les six mêmes lignes. Le fichier en compte maintenant $24$. Que devient l'erreur type affichée ?'''
+solution = '''Le tableur compte $24$ observations au lieu de $6$ et se croit deux fois plus précis. L'erreur type tombe à $0{,}21$, $t$ passe à $4{,}7$ et zéro est exclu, sans une seule station de plus.'''
+
+[[question.choix]]
+texte = '''Elle ne bouge pas, car aucune station n'est nouvelle.'''
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''C'est ce qu'elle devrait faire. Mais que sait le tableur de tes $24$ lignes ?'''
+
+[[question.choix]]
+texte = '''Elle est divisée par un peu plus de $2$.'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est divisée par $4$, comme le nombre de lignes le suggère.'''
+erreur = 'racine:oubliee'
+retour = '''Quatre fois plus d'observations divisent l'erreur type par combien : $4$, ou sa racine ?'''
+
+[[question.choix]]
+texte = '''Elle augmente, car le tableur repère les doublons.'''
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''Aucune formule de la régression ne compare les lignes entre elles. Laquelle le ferait ?'''
+
+[[question]]
+id = 'PROB-204.C5.K18'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Six stations : pente $1$, $\mathrm{SCR} = 10$, $S_{xx} = 10$, donc $\mathrm{ES} = \sqrt{\dfrac{10}{4}} \times \dfrac{1}{\sqrt{10}} = 0{,}50$. On colle les six lignes quatre fois de suite : la pente ne change pas, $\mathrm{SCR}$ et $S_{xx}$ deviennent $40$ et $40$ (exemple fictif).'''
+indices = ['''Reprends $\mathrm{ES} = \sqrt{\dfrac{\mathrm{SCR}}{n-2}} \times \dfrac{1}{\sqrt{S_{xx}}}$ avec les nouvelles valeurs.''']
+solution = '''$n - 2 = 22$, $\mathrm{ES} = \sqrt{\dfrac{40}{22}} \times \dfrac{1}{\sqrt{40}} = \dfrac{1}{\sqrt{22}} \approx 0{,}21$ et $t \approx 4{,}7$. Avec le multiplicateur $2{,}07$, l'intervalle va de $0{,}56$ à $1{,}44$ : zéro paraît exclu.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut maintenant $n - 2$ ?'''
+reponse = '22'
+verif = { calcul = '6*4 - 2' }
+solution = '''$24 - 2 = 22$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''C'est la valeur honnête. Mais combien de lignes le tableur compte-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'methode:copie_du_diviseur'
+retour = '''Tu as multiplié $4$ par $4$. Compte plutôt les lignes, puis retire $2$ une seule fois.'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'methode:division_par_n'
+retour = '''Combien de nombres la droite a-t-elle choisis sur les données ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle erreur type le tableur affiche-t-il ? Arrondis au centième.'''
+reponse = '0.21'
+tolerance = '0.005'
+verif = { calcul = 'racine(40/22)/racine(40)' }
+solution = '''$\sqrt{\dfrac{40}{22}} \times \dfrac{1}{\sqrt{40}} = \dfrac{1}{\sqrt{22}} \approx 0{,}213$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'methode:racine_du_nombre_de_copies'
+retour = '''Tu as divisé $0{,}5$ par $2$. Reprends la formule : $n - 2$ a-t-il été multiplié par $4$ exactement ?'''
+
+[[question.partie.piege]]
+reponse = '0.045'
+erreur = 'racine:oubliee'
+tolerance = '0.006'
+retour = '''Tu as gardé $\dfrac{1}{22}$. Il reste une racine à prendre.'''
+
+[[question.partie.piege]]
+reponse = '1.35'
+erreur = 'methode:s_pris_pour_erreur_type'
+tolerance = '0.01'
+retour = '''C'est l'écart-type des résidus. Par quoi le divise-t-on encore ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et quel rapport $t$ ? Arrondis au dixième.'''
+reponse = '4.7'
+tolerance = '0.1'
+verif = { calcul = '1/(racine(40/22)/racine(40))' }
+solution = '''$\dfrac{1}{0{,}213} \approx 4{,}7$, contre $2$ avec les six stations.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''C'est le rapport des six vraies stations. Que donne la nouvelle erreur type ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:multiplie_par_le_nombre_de_copies'
+retour = '''L'erreur type a-t-elle été divisée par $4$ ?'''
+
+[[question]]
+id = 'PROB-204.C5.K19'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Un capteur relève la température d'un transformateur électrique toutes les secondes pendant une heure : $3\,600$ mesures. D'une seconde à l'autre, rien ne bouge. En ne gardant qu'une mesure toutes les $30$ secondes, on trouverait la même moyenne et le même écart-type (exemple fictif). L'erreur type d'une moyenne est l'écart-type divisé par $\sqrt n$. **Par combien** le logiciel divise-t-il son erreur type, s'il croit les $3\,600$ mesures indépendantes ? Arrondis au dixième.'''
+reponse = '5.5'
+tolerance = '0.05'
+verif = { calcul = 'racine(3600/120)' }
+solution = '''$120$ mesures d'un côté, $3\,600$ de l'autre : $\sqrt{\dfrac{3\,600}{120}} = \sqrt{30} \approx 5{,}5$. Le transformateur, lui, n'a pas donné plus d'information.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'racine:oubliee'
+retour = '''C'est le rapport des nombres de mesures. L'erreur type suit-elle $n$, ou $\sqrt n$ ?'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'racine:oubliee'
+retour = '''Tu as pris la moitié au lieu de la racine. Quel nombre, multiplié par lui-même, donne $30$ ?'''
+
+# ---------------- S3 : le point qui tient la droite
+
+[[question]]
+id = 'PROB-204.C5.K20'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq stations : $x = 1, 2, 3, 4, 5$ milliers de voitures par jour, recettes de la semaine $2$, $4$, $5$, $7$ et $7$ k€. La pente vaut $1{,}3$ (exemple fictif). Tard le soir, Solène tape **un** zéro de trop. Sur quelle station abîme-t-il le plus la pente ?'''
+solution = '''Pousser une balançoire au bout la fait basculer ; appuyer au milieu, sur le pivot, ne fait que l'enfoncer. La faute du milieu relève toute la droite sans changer sa pente.'''
+
+[[question.choix]]
+texte = '''Sur la troisième : $50$ au lieu de $5$.'''
+erreur = 'notion:centre_suppose_influent'
+retour = '''Imagine la droite posée sur un pivot au milieu. Où faut-il pousser pour la faire basculer ?'''
+
+[[question.choix]]
+texte = '''Sur la cinquième : $70$ au lieu de $7$.'''
+correct = true
+
+[[question.choix]]
+texte = '''Autant sur l'une que sur l'autre.'''
+erreur = 'notion:meme_poids_suppose'
+retour = '''Les deux fautes ont presque la même taille. Mais où se trouvent-elles par rapport au milieu du nuage ?'''
+
+[[question]]
+id = 'PROB-204.C5.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq stations, $x = 1$ à $5$, recettes $2$, $4$, $5$, $7$ et $7$ k€ : la pente vaut $1{,}3$ (exemple fictif). On se trompe en saisissant la **dernière** recette. À partir de quelle valeur saisie, en k€, la pente atteint-elle $<<b>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '7 + (<<b>> - 1.3)/0.2' }
+indices = ['''De combien la pente monte-t-elle quand la dernière recette monte de $1$ k€ ?''']
+solution = '''Chaque k€ de trop sur la dernière station relève la pente de $\dfrac{5 - 3}{10} = 0{,}2$. Il faut la relever de $<<b>> - 1{,}3 = <<d>>$ : $\dfrac{<<d>>}{0{,}2} = <<n>>$ k€ de trop, donc $7 + <<n>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'enonce:ecart_au_lieu_de_la_valeur'
+retour = '''C'est ce qu'il faut ajouter. Quelle valeur lit-on alors dans le fichier ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids_oublie'
+retour = '''Tu as ajouté la hausse de la pente à la recette. Un k€ de plus relève-t-il la pente de $1$ entier ?'''
+
+[[question.jeu]]
+valeurs = { b = '2.3', d = '1', n = '5', r = '12', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { b = '3.3', d = '2', n = '10', r = '17', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { b = '1.9', d = '0.6', n = '3', r = '10', w1 = '7.6' }
+
+[[question]]
+id = 'PROB-204.C5.K22'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq stations sont placées en $x = 1, 2, 3, 4, 5$ (milliers de voitures par jour), donc $\bar x = 3$ et $S_{xx} = 10$. La recette de la station $x = <<x>>$ est corrigée : elle passe de $<<u>>$ à $<<v>>$ k€ (exemple fictif). **De combien** la pente change-t-elle ? Donne le signe.'''
+reponse = '<<r>>'
+verif = { calcul = '(<<v>> - <<u>>)*(<<x>> - 3)/10' }
+indices = ['''Le poids d'un point est $\dfrac{x_i - \bar x}{S_{xx}}$. Combien vaut-il ici ?''']
+solution = '''Poids de cette station : $\dfrac{<<x>> - 3}{10} = <<w>>$. Sa recette change de $<<d>>$ k€. La pente change de $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<o>>'
+erreur = 'signe:position_du_point'
+retour = '''La taille est bonne. La station est-elle à gauche ou à droite de la moyenne, et sa recette monte-t-elle ou baisse-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:division_oubliee'
+retour = '''Tu as multiplié l'écart à la moyenne par le changement. Par quoi faut-il encore diviser ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:centrage_oublie'
+retour = '''Tu as pesé la station avec son $x$ entier. Il faut son écart à la moyenne.'''
+
+[[question.jeu]]
+valeurs = { x = '4', u = '7', v = '27', d = '20', w = '0.1', r = '2', o = '-2', w1 = '20', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { x = '2', u = '4', v = '34', d = '30', w = '-0.1', r = '-3', o = '3', w1 = '-30', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { x = '5', u = '7', v = '1', d = '-6', w = '0.2', r = '-1.2', o = '1.2', w1 = '-12', w2 = '-3' }
+
+[[question]]
+id = 'PROB-204.C5.K23'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq stations, $x = 1$ à $5$, $\bar x = 3$, $S_{xx} = 10$. Recettes : $2$, $4$, $5$, $7$ et $7$ k€, pente $1{,}3$. La dernière recette est tapée $70$ au lieu de $7$ : c'est $63$ k€ de trop (exemple fictif).'''
+solution = '''Poids $\dfrac{5 - 3}{10} = 0{,}2$ ; la pente gagne $63 \times 0{,}2 = 12{,}6$ et passe à $13{,}9$. La même faute au milieu a un poids nul : la pente resterait à $1{,}3$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le poids de la dernière station dans la pente ?'''
+reponse = '0.2'
+verif = { calcul = '(5 - 3)/10' }
+solution = '''$\dfrac{5 - 3}{10} = 0{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'methode:centrage_oublie'
+retour = '''Tu as divisé $5$ par $10$. Quel est l'**écart** de cette station à la moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:division_oubliee'
+retour = '''C'est son écart à la moyenne. Par quoi le divise-t-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle pente le tableur affiche-t-il ?'''
+reponse = '13.9'
+verif = { calcul = '1.3 + 63*0.2' }
+solution = '''$1{,}3 + 63 \times 0{,}2 = 13{,}9$.'''
+
+[[question.partie.piege]]
+reponse = '12.6'
+erreur = 'enonce:changement_au_lieu_de_la_valeur'
+retour = '''C'est ce que la pente a gagné. D'où partait-elle ?'''
+
+[[question.partie.piege]]
+reponse = '15.3'
+erreur = 'enonce:valeur_au_lieu_de_l_ecart'
+retour = '''Tu as pesé $70$ tout entier. Le $7$ d'origine comptait déjà.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et si la même faute, $45$ k€ de trop, tombait sur la station $x = 3$, quelle serait la pente ?'''
+reponse = '1.3'
+verif = { calcul = '1.3 + 45*(3 - 3)/10' }
+solution = '''$\dfrac{3 - 3}{10} = 0$ : la pente reste à $1{,}3$. Seule la hauteur de la droite monte.'''
+
+[[question.partie.piege]]
+reponse = '10.3'
+erreur = 'methode:poids_de_l_autre_station'
+retour = '''Tu as gardé le poids de la dernière station. Quel est celui de $x = 3$ ?'''
+
+[[question]]
+id = 'PROB-204.C5.K24'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq stations : quatre à $x = 2$, une seule à $x = 10$ (exemple fictif). Avec $13$ k€ pour la dernière, la pente vaut $1$ et son résidu est nul. Avec $29$ k€ à la place, la pente vaut $3$ et son résidu est **encore** nul. Où chercher le point qui décide de la pente ?'''
+solution = '''La droite passe exactement par la station isolée, quelle que soit sa recette : elle tire la droite jusqu'à elle, donc son résidu disparaît. Le résidu dit qui est loin **de la droite**, pas qui la tient. Pour cela, on regarde $x$.'''
+
+[[question.choix]]
+texte = '''Parmi les points qui ont le plus gros résidu.'''
+erreur = 'notion:residu_pris_pour_influence'
+retour = '''Quel est le résidu de la dernière station, dans les deux cas ? L'aurais-tu trouvée ?'''
+
+[[question.choix]]
+texte = '''Parmi les points dont le $x$ est loin des autres.'''
+correct = true
+
+[[question.choix]]
+texte = '''Parmi les points qui ont le plus grand $y$.'''
+erreur = 'notion:hauteur_prise_pour_influence'
+retour = '''Une très grosse recette au milieu du nuage change-t-elle la pente ?'''
+
+[[question.choix]]
+texte = '''Parmi les points qui ont un résidu nul.'''
+erreur = 'logique:reciproque_fausse'
+retour = '''Deux des stations à $x = 2$ ont aussi un résidu nul. Décident-elles de la pente ?'''
+
+[[question]]
+id = 'PROB-204.C5.K25'
+type = 'ordre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Dans un fichier de recettes, une station au bout du nuage affiche une valeur dix fois plus grande que ses voisines. Range les gestes d'un analyste honnête, du premier au dernier.'''
+elements = [
+  '''Retrouver la facture ou le relevé d'origine''',
+  '''Corriger la valeur si c'est une faute de saisie, sinon la garder''',
+  '''Calculer la droite avec ce point, puis sans lui''',
+  '''Comparer les deux pentes et leurs intervalles''',
+  '''Écrire dans la note les deux résultats, et ce qu'on a fait du point''',
+]
+solution = '''La source d'abord : une faute se corrige, elle ne se discute pas. Si la valeur est vraie, on ne la supprime pas en silence ; on mesure ce que la conclusion lui doit, et on l'écrit.'''
+
+[[question.piege]]
+reponse = '3 avant 1'
+erreur = 'methode:calcul_avant_source'
+retour = '''À quoi bon calculer deux droites si la valeur est une simple faute de frappe ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:correction_sans_preuve'
+retour = '''Avec quoi corrigerais-tu la valeur, sans avoir retrouvé son origine ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:conclusion_avant_comparaison'
+retour = '''Que peut-on écrire dans la note tant que les deux droites n'ont pas été comparées ?'''
+
+# ---------------- S4 : deux séries qui montent
+
+[[question]]
+id = 'PROB-204.C5.K26'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Les recettes de Solène, sur six ans : $10$, $16$, $20$, $25$, $30$ et $35$ M€. Les écoutes d'une émission en ligne en « expliquent » $99$ % de la variance. Pour rire, Irène remplace les écoutes par l'**âge de Solène** : $41$, $42$, $43$, $44$, $45$ et $46$ ans (exemple fictif). Que devient le $R^2$ ?'''
+solution = '''L'âge monte de $1$ par an, les recettes de $5$ M€ par an environ : les six points sont presque alignés. $R^2 = 99{,}8$ %. L'âge de Solène explique mieux ses recettes que l'émission.'''
+
+[[question.choix]]
+texte = '''Il tombe près de zéro : l'âge n'a rien à voir avec les recettes.'''
+erreur = 'notion:r2_pris_pour_lien'
+retour = '''Le tableur sait-il qu'il s'agit d'un âge ? Que voit-il, lui ?'''
+
+[[question.choix]]
+texte = '''Il monte encore, à $99{,}8$ %.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il baisse nettement, vers $50$ %.'''
+erreur = 'notion:r2_pris_pour_lien'
+retour = '''Trace les deux suites dans ta tête. Montent-elles ensemble, ou pas ?'''
+
+[[question]]
+id = 'PROB-204.C5.K27'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Les écoutes montent de $2{,}4$ millions par an, les recettes de $5$ M€ par an, et l'on suppose que l'une n'a aucun effet sur l'autre (exemple fictif). Au chapitre sur la variable oubliée, tu as vu que la régression de $y$ sur $x$ seul vise $\beta_1 + \beta_2\,\delta$. Ici, $y$ sont les recettes et $x$ les écoutes. Quelle est la **variable oubliée** ?'''
+solution = '''Le temps fait monter les recettes : plus de voitures électriques, plus de stations. Et il va de pair avec les écoutes, qui montent aussi. Il coche les deux cases d'une variable oubliée.'''
+
+[[question.choix]]
+texte = '''L'âge de Solène.'''
+erreur = 'logique:doublure_prise_pour_cause'
+retour = '''Son âge fait-il monter les recettes, ou ne fait-il que compter la même chose que quoi ?'''
+
+[[question.choix]]
+texte = '''Le prix du contrat.'''
+erreur = 'notion:variable_oubliee_mal_placee'
+retour = '''La variable oubliée est liée à $x$ **et** fait bouger $y$. Le prix du contrat a-t-il fait monter les recettes passées ?'''
+
+[[question.choix]]
+texte = '''Le temps qui passe.'''
+correct = true
+
+[[question.choix]]
+texte = '''Les écoutes elles-mêmes.'''
+erreur = 'notion:variable_oubliee_mal_placee'
+retour = '''Les écoutes sont dans la régression. On cherche ce qui n'y est pas.'''
+
+[[question]]
+id = 'PROB-204.C5.K28'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Les ruches d'un département augmentent de $<<a>>$ centaines par an, et les recettes d'un réseau de bornes de $<<b>>$ M€ par an, chacune à un rythme régulier. Aucun lien entre les deux (exemple fictif). On régresse quand même les recettes sur les ruches. Quelle pente attends-tu, en M€ par **centaine** de ruches ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>/<<a>>' }
+indices = ['''Combien d'années faut-il pour gagner une centaine de ruches ?''']
+solution = '''Une centaine de ruches de plus, c'est $\dfrac{1}{<<a>>}$ d'année qui a passé. Pendant ce temps, les recettes gagnent $\dfrac{<<b>>}{<<a>>} = <<r>>$ M€. En formule : $\beta_1 + \beta_2\,\delta = 0 + <<b>> \times \dfrac{1}{<<a>>}$.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:tendance_oubliee'
+retour = '''Ce serait la pente si la régression connaissait le temps. Elle ne le connaît pas : que voit-elle ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:quotient_inverse'
+tolerance = '0.05'
+retour = '''Tu as divisé les ruches par les recettes. La pente se lit pour une centaine de **quoi** ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:produit_au_lieu_de_quotient'
+retour = '''Tu as multiplié les deux rythmes. Combien d'années faut-il pour gagner une centaine de ruches ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '10', r = '2.5', w1 = '0.4', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', r = '0.6', w1 = '1.667', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '2.5', b = '4', r = '1.6', w1 = '0.625', w2 = '10' }
+
+[[question]]
+id = 'PROB-204.C5.K29'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Suppose un instant que l'émission remplisse vraiment les stations de Solène. Que devrait-on voir les années où les écoutes **accélèrent** ?'''
+solution = '''Un effet se voit quand la cause bouge plus que d'habitude : l'effet doit alors bouger plus que d'habitude, lui aussi. Le niveau atteint, lui, dépend surtout des années déjà passées.'''
+
+[[question.choix]]
+texte = '''Des recettes plus hautes que les autres années.'''
+erreur = 'notion:niveau_au_lieu_de_variation'
+retour = '''Les dernières années ont de toute façon les plus hautes recettes. Compare des hauteurs, ou des **hausses** ?'''
+
+[[question.choix]]
+texte = '''Des recettes qui montent plus que d'habitude.'''
+correct = true
+
+[[question.choix]]
+texte = '''Un $R^2$ plus élevé que les autres années.'''
+erreur = 'notion:r2_pris_pour_lien'
+retour = '''Le $R^2$ se calcule sur toutes les années à la fois. Que peut-on mesurer sur une seule année ?'''
+
+[[question]]
+id = 'PROB-204.C5.K30'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Le dossier de Solène (exemple fictif), en millions d'écoutes et en M€ :
+
+| Année | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| Écoutes | $2$ | $4$ | $7$ | $9$ | $12$ | $14$ |
+| Recettes | $10$ | $16$ | $20$ | $25$ | $30$ | $35$ |
+
+D'une année à la suivante, les écoutes ont monté de $2$ ; $3$ ; $2$ ; $3$ ; $2$.'''
+solution = '''Les recettes ont monté de $6$ ; $4$ ; $5$ ; $5$ ; $5$. Années à $+3$ : $\dfrac{4 + 5}{2} = 4{,}5$. Années à $+2$ : $\dfrac{6 + 5 + 5}{3} \approx 5{,}3$. Quand les écoutes accélèrent, les recettes n'accélèrent pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien les recettes montent-elles entre l'année $2$ et l'année $3$ ?'''
+reponse = '4'
+verif = { calcul = '20 - 16' }
+solution = '''$20 - 16 = 4$ M€.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'enonce:mauvaise_annee'
+retour = '''C'est la hausse de l'année d'avant. Quelles sont les deux recettes à soustraire ?'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'notion:niveau_au_lieu_de_variation'
+retour = '''C'est la recette de l'année $3$. On cherche la hausse.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la hausse **moyenne** des recettes, les deux fois où les écoutes montent de $3$ ?'''
+reponse = '4.5'
+verif = { calcul = '((20 - 16) + (30 - 25))/2' }
+solution = '''Ce sont les passages de l'année $2$ à $3$ et de l'année $4$ à $5$ : $\dfrac{4 + 5}{2} = 4{,}5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '5.5'
+erreur = 'enonce:decalage_d_un_an'
+retour = '''Tu as pris les hausses juste avant. À quels passages les écoutes montent-elles de $3$ ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:moyenne_oubliee'
+retour = '''C'est le total des deux hausses. Et leur moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:moyenne_de_toutes_les_annees'
+retour = '''C'est la moyenne des cinq hausses. Lesquelles garder ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et les trois fois où elles montent de $2$ ? Arrondis au dixième.'''
+reponse = '5.3'
+tolerance = '0.05'
+verif = { calcul = '((16 - 10) + (25 - 20) + (35 - 30))/3' }
+solution = '''$\dfrac{6 + 5 + 5}{3} \approx 5{,}3$ M€.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'methode:moyenne_oubliee'
+retour = '''C'est le total des trois hausses. Et leur moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '4.7'
+erreur = 'enonce:mauvaise_annee'
+retour = '''Vérifie les passages choisis : les écoutes y montent-elles bien de $2$ ?'''
+
+[[question]]
+id = 'PROB-204.C5.K31'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Une série suit, sans bruit, $y = <<c>> + <<b>>x + <<g>>t$, où $t$ compte les années (exemple fictif). D'une année à la suivante, $x$ augmente de $<<d>>$. De combien $y$ augmente-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>*<<d>> + <<g>>' }
+indices = ['''Écris $y$ pour une année, puis pour la suivante, et soustrais. Qu'est-ce qui disparaît ?''']
+solution = '''On soustrait l'année d'avant : la constante $<<c>>$ s'efface, et $t$ avance de $1$. $\Delta y = <<b>> \times <<d>> + <<g>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:tendance_oubliee'
+retour = '''Tu as compté l'effet de $x$. Et l'année de plus, que rapporte-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:constante_gardee'
+retour = '''La constante est la même les deux années. Que devient-elle quand on soustrait ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:variation_de_x_oubliee'
+retour = '''Tu as compté l'effet d'**une** unité de $x$. De combien $x$ a-t-il monté ?'''
+
+[[question.jeu]]
+valeurs = { c = '8', b = '2', g = '5', d = '3', r = '11', w1 = '6', w2 = '19', w3 = '7' }
+
+[[question.jeu]]
+valeurs = { c = '4', b = '3', g = '2', d = '4', r = '14', w1 = '12', w2 = '18', w3 = '5' }
+
+[[question.jeu]]
+valeurs = { c = '7', b = '0.5', g = '6', d = '8', r = '10', w1 = '4', w2 = '17', w3 = '6.5' }
+
+[[question]]
+id = 'PROB-204.C5.K32'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Fichier `mensuel.csv`, exemple fictif : une ligne par mois, sur $60$ mois. La colonne `ecoutes_k` donne les écoutes d'une émission, en milliers ; `recettes_ke`, les recettes d'un réseau de bornes, en k€. Crée deux colonnes de **variations** (ce mois moins le mois d'avant, à partir du deuxième mois). Quelle est la corrélation entre les deux colonnes de variations ? Arrondis au centième.'''
+reponse = '0.03'
+tolerance = '0.005'
+verif = { calcul = '0.0287' }
+solution = '''`=COEFFICIENT.CORRELATION(…)` sur les deux colonnes de $59$ variations donne $0{,}03$ : presque rien. La même fonction sur les deux colonnes d'origine donne $0{,}99$.'''
+
+[[question.piege]]
+reponse = '0.99'
+erreur = 'notion:niveau_au_lieu_de_variation'
+retour = '''C'est la corrélation des deux colonnes d'origine. As-tu calculé les variations d'un mois sur l'autre ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'enonce:r2_au_lieu_de_r'
+retour = '''Si tu as trouvé presque exactement zéro, regarde ta fonction : `COEFFICIENT.DETERMINATION` donne $R^2$. Il faut la corrélation.'''
+
+[[question]]
+id = 'PROB-204.C5.K33'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Prix en France (hausse moyenne de l'année) et S&P 500 (variation sur l'année, en dollars), en % :
+
+| | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|
+| Prix | $5{,}2$ | $4{,}9$ | $2{,}0$ | $0{,}9$ |
+| S&P 500 | $-19{,}44$ | $24{,}23$ | $23{,}31$ | $16{,}39$ |
+
+De 2021 à 2025, les deux **niveaux** ont une corrélation de $+0{,}70$. Un article en tire : « L'inflation fait monter la bourse. » Tu calcules la corrélation des **variations** du tableau : $-0{,}50$. Que réponds-tu à l'article ?'''
+solution = '''Les niveaux montent ensemble parce que les deux montent, voilà tout. Les variations n'ont pas ce défaut, mais il n'y en a que quatre, et une seule, 2022, fait presque tout le signe. On ne remplace pas une conclusion fragile par la conclusion inverse.'''
+
+[[question.choix]]
+texte = '''C'est l'inverse : l'inflation fait baisser la bourse, les variations le montrent.'''
+erreur = 'logique:variations_prises_pour_preuve'
+retour = '''Cache l'année 2022 et regarde les trois autres. Que reste-t-il de ce lien négatif ?'''
+
+[[question.choix]]
+texte = '''Ces quatre années ne permettent de conclure dans aucun sens.'''
+correct = true
+
+[[question.choix]]
+texte = '''Le lien existe bien, mais il est plus faible que ce que dit l'article.'''
+erreur = 'logique:compromis_entre_deux_signes'
+retour = '''Un nombre est positif, l'autre négatif. Peut-on faire la moyenne de deux signes contraires et parler de lien ?'''
+
+[[question.choix]]
+texte = '''L'article a raison : les niveaux utilisent cinq années, contre quatre variations.'''
+erreur = 'notion:niveau_au_lieu_de_variation'
+retour = '''Les niveaux montent tous les deux avec le calendrier. Que mesure alors leur corrélation ?'''
+
+[[question]]
+id = 'PROB-204.C5.K34'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-204:diagnostics']
+enonce = '''Cinq défauts trouvés au cabinet. Pour chacun, dis ce qu'il fausse dans le tableau de résultats. Les bruits des deux derniers cas sont de moyenne nulle et sans lien avec $x$.'''
+solution = '''Variable oubliée, relation courbe, faute de saisie au bout : c'est la pente qui est fausse. Bruit qui grandit, bruit qui dure, sans lien avec $x$ : la pente est juste en moyenne, l'erreur type ment.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Une cause importante, liée à $x$, n'est pas dans le modèle.'''
+solution = '''La variable oubliée ajoute $\beta_2\,\delta$ à la pente : c'est un biais.'''
+
+[[question.partie.choix]]
+texte = '''La pente elle-même'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seulement l'erreur type'''
+erreur = 'notion:pente_et_erreur_type_confondues'
+retour = '''Ajouter mille observations effacerait-il cette erreur ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''La régression courte vise $\beta_1 + \beta_2\,\delta$. Lequel de ces nombres voulait-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La relation est courbe, et l'on a tracé une droite.'''
+solution = '''Une seule pente ne peut pas décrire un effet qui change le long de la courbe.'''
+
+[[question.partie.choix]]
+texte = '''Seulement l'erreur type'''
+erreur = 'notion:pente_et_erreur_type_confondues'
+retour = '''Une droite n'a qu'une pente. Et la courbe, a-t-elle la même partout ?'''
+
+[[question.partie.choix]]
+texte = '''La pente elle-même'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''Le $R^2$ peut rester très haut : souviens-toi du freinage. Que vaut alors l'effet annoncé pour une grande station ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un zéro de trop sur la station la plus fréquentée.'''
+solution = '''Au bout du nuage, un point a beaucoup de poids : la pente bascule.'''
+
+[[question.partie.choix]]
+texte = '''La pente elle-même'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seulement l'erreur type'''
+erreur = 'notion:pente_et_erreur_type_confondues'
+retour = '''Quel est le poids d'un point placé au bout du nuage ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''La recette fausse tire la droite. Qu'est-ce qui bascule ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le bruit est plus fort chez les grandes stations.'''
+solution = '''La pente reste juste en moyenne ; l'erreur type usuelle suppose un bruit égal partout.'''
+
+[[question.partie.choix]]
+texte = '''La pente elle-même'''
+erreur = 'notion:pente_et_erreur_type_confondues'
+retour = '''Des erreurs de moyenne nulle poussent-elles la pente dans un sens plutôt que dans l'autre ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement l'erreur type'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''Le tableau suppose le même bruit partout. Quel nombre repose sur cette hypothèse ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''D'un mois à l'autre, les erreurs se ressemblent.'''
+solution = '''Les mois se répètent en partie : le tableur se croit plus sûr qu'il ne devrait.'''
+
+[[question.partie.choix]]
+texte = '''La pente elle-même'''
+erreur = 'notion:pente_et_erreur_type_confondues'
+retour = '''Les erreurs se suivent, mais leur moyenne est nulle. De quel côté pousseraient-elles la pente ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement l'erreur type'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'notion:r2_pris_pour_validite'
+retour = '''Le tableur compte chaque mois comme une observation neuve. Quel nombre cela rend-il trop petit ?'''
+
+# ---------------- S5 : comme en entretien
+
+[[question]]
+id = 'PROB-204.C5.K35'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-204:diagnostics']
+enonce = '''Six stations donnent $t = 2$. Le fichier est collé en $<<k>>$ exemplaires identiques, puis on relance la régression (exemple fictif). Quel rapport $t$ s'affiche ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+verif = { calcul = '2*racine((6*<<k>> - 2)/4)' }
+indices = ['''Écris $\mathrm{ES}^2$ avec $\mathrm{SCR}$, $n - 2$ et $S_{xx}$. Que devient chaque morceau quand on copie le fichier ?''']
+solution = '''**Comment y penser.** Rien ne change dans la pente. Dans $\mathrm{ES} = \sqrt{\dfrac{\mathrm{SCR}}{(n - 2)\,S_{xx}}}$, copier $<<k>>$ fois multiplie $\mathrm{SCR}$ et $S_{xx}$ par le même nombre : ils se compensent. Seul $n - 2$ compte, de $4$ à $<<m>>$. L'erreur type est divisée par $\sqrt{\dfrac{<<m>>}{4}}$ et $t$ multiplié d'autant : $2 \times \sqrt{\dfrac{<<m>>}{4}} \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:racine_du_nombre_de_copies'
+retour = '''Tu as multiplié $t$ par la racine du nombre de copies. C'est presque cela : que devient $n - 2$ exactement ?'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'notion:logiciel_suppose_averti'
+retour = '''Ce serait honnête, car rien n'a été appris. Mais le tableur, que compte-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:oubliee'
+retour = '''Tu as multiplié par le nombre de copies. L'erreur type suit-elle $n$, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { k = '9', m = '52', r = '7.2', w1 = '6', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { k = '16', m = '94', r = '9.7', w1 = '8', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { k = '25', m = '148', r = '12.2', w1 = '10', w2 = '50' }
+
+[[question]]
+id = 'PROB-204.C5.K36'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''On te montre une étude : « Notre indicateur prévoit le rendement de l'indice sur les $12$ mois suivants. Dix ans de données mensuelles, calcul refait chaque mois : $t = 6$. » (Exemple fictif.) L'historique compte $120$ rendements mensuels ; chaque ligne du fichier est le rendement de $12$ mois consécutifs.'''
+solution = '''**Comment y penser.** Une fenêtre de $12$ mois peut commencer du mois $1$ au mois $109$ : $109$ lignes. Mais deux lignes voisines ont $11$ mois en commun. Sans mois commun, il n'en reste que $\dfrac{120}{12} = 10$. Le $t$ de $6$ est calculé comme si les $109$ lignes étaient neuves.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de lignes le fichier contient-il ?'''
+reponse = '109'
+verif = { calcul = '120 - 12 + 1' }
+solution = '''La dernière fenêtre commence au mois $109$ et finit au mois $120$ : $120 - 12 + 1 = 109$.'''
+
+[[question.partie.piege]]
+reponse = '108'
+erreur = 'calcul:borne_oubliee'
+retour = '''La fenêtre qui commence au mois $1$ compte aussi. Vérifie avec un petit cas : $13$ mois donnent combien de fenêtres ?'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'enonce:mois_au_lieu_de_fenetres'
+retour = '''C'est le nombre de mois. Une fenêtre peut-elle commencer au dernier mois ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:fenetres_disjointes_trop_tot'
+retour = '''C'est le nombre de fenêtres sans mois commun. Le fichier, lui, en calcule une **chaque mois**.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fenêtres de $12$ mois peut-on y placer **sans aucun mois commun** ?'''
+reponse = '10'
+verif = { calcul = '120/12' }
+solution = '''$\dfrac{120}{12} = 10$ : une par année.'''
+
+[[question.partie.piege]]
+reponse = '109'
+erreur = 'notion:lignes_supposees_independantes'
+retour = '''Les lignes $1$ et $2$ partagent $11$ mois. Où peut commencer la suivante si l'on ne veut aucun mois en commun ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'calcul:borne_oubliee'
+retour = '''Place la première du mois $1$ au mois $12$. Où finit la dernière ?'''
+
+[[question]]
+id = 'PROB-204.C5.K37'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Un candidat présente son modèle : « Il prévoit le **cours** de clôture de demain à partir de celui d'aujourd'hui. $R^2 = 99{,}8$ %, sur $2\,000$ séances. » (Exemple fictif.) Une seule question peut faire tomber ce chiffre. Laquelle ?'''
+solution = '''**Comment y penser.** D'un jour à l'autre, un cours bouge peu par rapport à son chemin sur huit ans. Annoncer « demain comme aujourd'hui » donne déjà un $R^2$ énorme. Ce qui compte, c'est la **variation**, le rendement, et là un $R^2$ de $1$ % serait déjà remarquable.'''
+
+[[question.choix]]
+texte = '''« La pente est-elle significative au seuil de $5$ % ? »'''
+erreur = 'notion:significatif_pris_pour_utile'
+retour = '''Le cours de demain ressemble toujours à celui d'aujourd'hui. La pente peut-elle ne pas être significative ?'''
+
+[[question.choix]]
+texte = '''« As-tu essayé sur plus de $2\,000$ séances ? »'''
+erreur = 'notion:taille_prise_pour_qualite'
+retour = '''Avec dix fois plus de séances, le cours de demain serait-il moins proche de celui d'aujourd'hui ?'''
+
+[[question.choix]]
+texte = '''« Fait-il mieux que d'annoncer le cours d'aujourd'hui ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« La somme des résidus est-elle bien nulle ? »'''
+erreur = 'notion:propriete_automatique'
+retour = '''C'est vrai de toute droite des moindres carrés avec une constante. Qu'apprendrais-tu ?'''
+
+[[question]]
+id = 'PROB-204.C5.K38'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-204:diagnostics']
+enonce = '''La marge $y$ d'une station dépend de son nombre de bornes $m$ : $y = \beta_0 + \beta_1 m + \varepsilon$, et la dispersion de $\varepsilon$ grandit comme $m$ (exemple fictif). Pour égaliser le bruit, tu divises tout par $m$ et tu régresses $\dfrac{y}{m}$ sur $\dfrac{1}{m}$. Où lis-tu maintenant l'effet d'**une borne de plus** ?'''
+solution = '''**Comment y penser.** On divise terme par terme : $\dfrac{y}{m} = \beta_1 + \beta_0 \times \dfrac{1}{m} + \dfrac{\varepsilon}{m}$. Les deux coefficients ont échangé leurs places : $\beta_1$ est devenu la constante, $\beta_0$ la pente. Et $\dfrac{\varepsilon}{m}$ a la même dispersion partout.'''
+
+[[question.choix]]
+texte = '''Dans la pente du nouveau tableau.'''
+erreur = 'methode:coefficients_non_recalcules'
+retour = '''Divise l'équation terme par terme. Quel coefficient multiplie $\dfrac{1}{m}$ ?'''
+
+[[question.choix]]
+texte = '''Dans la constante du nouveau tableau.'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans la pente, à condition de la multiplier par $m$.'''
+erreur = 'methode:coefficients_non_recalcules'
+retour = '''Écris $\dfrac{\beta_1 m}{m}$. Reste-t-il un $m$ quelque part ?'''
+
+[[question.choix]]
+texte = '''Nulle part : diviser par $m$ a effacé cet effet.'''
+erreur = 'notion:transformation_crue_destructrice'
+retour = '''Écris les trois termes après division. $\beta_1$ a-t-il disparu, ou changé de place ?'''
+
+[[question]]
+id = 'PROB-204.C5.K39'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-204:diagnostics']
+enonce = '''Un stagiaire retire les trois stations les plus éloignées de la droite, puis la recalcule. Le $R^2$ passe de $52$ à $91$ % (exemple fictif). « Le modèle est devenu bon », dit-il. Que réponds-tu ?'''
+solution = '''**Comment y penser.** Pousse la méthode au bout : avec deux stations, $R^2 = 100$ %. Un critère qui récompense l'effacement ne mesure pas la qualité. Un point se retire pour une raison trouvée **ailleurs** que dans son résidu : une facture fausse, une station en travaux.'''
+
+[[question.choix]]
+texte = '''C'est légitime : un point éloigné de la droite est une erreur de mesure.'''
+erreur = 'logique:aberrant_pris_pour_erreur'
+retour = '''Comment le sait-on, sans avoir regardé d'où vient la valeur ?'''
+
+[[question.choix]]
+texte = '''C'est un début : continue jusqu'à ce que le $R^2$ ne bouge plus.'''
+erreur = 'methode:points_genants_retires'
+retour = '''Pousse l'idée au bout : il reste deux stations. Que vaut le $R^2$ ?'''
+
+[[question.choix]]
+texte = '''Tu as retiré ce qui contredisait ta droite : ce $R^2$ ne juge plus rien.'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est faux : retirer des observations fait baisser le $R^2$.'''
+erreur = 'notion:r2_et_nombre_de_points'
+retour = '''On a retiré les plus gros résidus. Qu'est-il arrivé à la somme de leurs carrés ?'''

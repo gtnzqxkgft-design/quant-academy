@@ -1,0 +1,626 @@
+# FIN-201 C3 : exercices. Toutes les sociétés sont fictives ; clés, pièges et jeux de valeurs calculés par script.
+
+[[question]]
+id = 'FIN-201.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif, impôt ignoré. Une carrière rapportera $<<f>>$ M€ à la fin de chaque année, sans fin. La banque te prêterait à $<<b>>\ \%$. En bourse, des placements de même risque rapportent $<<k>>\ \%$. Combien peux-tu payer cette carrière, au plus, sans détruire de valeur, en M€ ?'''
+reponse = '''<<r>>'''
+unite = '''M€'''
+tolerance = '''0.05'''
+verif = { calcul = '<<f>>/(<<k>>/100)' }
+indices = [
+  '''Combien faudrait-il placer en bourse, à risque égal, pour toucher la même somme ?''',
+]
+solution = '''À risque égal, $\dfrac{<<f>>}{<<k>>\ \%} = <<r>>$ M€ placés en bourse rapportent autant. Payer plus, c'est faire moins bien qu'eux. Le taux de la banque ne sert pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:taux_du_pret_pris_pour_le_taux_exige'
+retour = '''À ce prix, tes $<<k>>\ \%$ de la bourse deviennent combien ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:difference_de_taux'
+retour = '''Tu as retiré le taux de la banque de celui de la bourse. Que mesurerait cet écart ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:somme_de_taux'
+retour = '''Tu exiges les deux taux à la fois. À risque égal, combien rapporte la bourse ?'''
+
+[[question.jeu]]
+valeurs = { f = '6.6', b = '4', k = '12', r = '55', w1 = '165', w2 = '82.5', w3 = '41.25' }
+
+[[question.jeu]]
+valeurs = { f = '5.2', b = '3', k = '8', r = '65', w1 = '173.33', w2 = '104', w3 = '47.27' }
+
+[[question.jeu]]
+valeurs = { f = '4.5', b = '5', k = '15', r = '30', w1 = '90', w2 = '45', w3 = '22.5' }
+
+[[question]]
+id = 'FIN-201.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. Taux sans risque : $3\ \%$. Prime de risque du marché : $5$ points. D'après le MEDAF, les actionnaires d'une société exigent $<<k>>\ \%$. La bourse perd $<<m>>\ \%$ en un mois. À quelle variation de l'action s'attendre, en moyenne, en % ? Écris le signe.'''
+reponse = '''<<r>>'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '-(<<k>>-3)/5*<<m>>' }
+indices = [
+  '''Retrouve d'abord le bêta : combien de points au-dessus du taux sans risque ?''',
+  '''Un bêta multiplie la variation de la bourse.''',
+]
+solution = '''$<<k>> - 3 = <<e>>$ points de récompense, donc $\beta = \dfrac{<<e>>}{5} = <<b>>$. Variation moyenne : $-<<b>> \times <<m>>$, soit $<<r>>\ \%$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:taux_sans_risque_oublie'
+retour = '''Dans ces $<<k>>\ \%$, une partie ne récompense aucun risque. L'as-tu mise de côté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens_inverse'
+retour = '''La bourse perd. Cette action va-t-elle dans l'autre sens ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:rendement_du_marche_pris_pour_la_prime'
+retour = '''Tu as comparé deux rendements entiers. Compare ce qu'ils offrent en plus du taux sans risque.'''
+
+[[question.jeu]]
+valeurs = { k = '9.5', m = '8', b = '1.3', e = '6.5', r = '-10.4', w1 = '-15.2', w2 = '10.4', w3 = '-9.5' }
+
+[[question.jeu]]
+valeurs = { k = '6.5', m = '10', b = '0.7', e = '3.5', r = '-7', w1 = '-13', w2 = '7', w3 = '-8.125' }
+
+[[question.jeu]]
+valeurs = { k = '12.5', m = '6', b = '1.9', e = '9.5', r = '-11.4', w1 = '-15', w2 = '11.4', w3 = '-9.375' }
+
+[[question]]
+id = 'FIN-201.C3.E03'
+type = 'ordre'
+niveau = 2
+competences = ['FIN-201:cout_capital']
+enonce = '''On te confie une société non cotée. Tu connais sa dette et la valeur qu'on lui prête, mais pas son CMPC. Range les étapes, de la première à la dernière.'''
+elements = [
+  '''Relever le bêta et la dette de sociétés cotées du même métier''',
+  '''Enlever à chaque bêta la dette de sa société''',
+  '''Prendre la médiane des bêtas obtenus''',
+  '''Remettre la dette de la société étudiée''',
+  '''Passer du bêta au coût des fonds propres''',
+  '''Peser ce taux avec celui de la dette, après impôt''',
+]
+indices = [
+  '''Une médiane n'a de sens qu'entre des nombres comparables.''',
+  '''Le MEDAF attend le bêta de l'action étudiée.''',
+]
+solution = '''On relève, on désendette chacune, on prend la médiane, on réendette, on applique le MEDAF, puis on pèse. La médiane vient après le désendettement : avant, elle mélangerait des dettes différentes.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:mediane_de_betas_endettes'
+retour = '''Ces bêtas portent encore la dette de chaque société. Que comparerait ta médiane ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:beta_d_actif_dans_le_medaf'
+retour = '''Quel bêta décrit les actionnaires de **cette** société ?'''
+
+[[question]]
+id = 'FIN-201.C3.E04'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif, sans impôt, avec une dette sans risque. La dette d'une société vaut $<<d>>$ M€, ses actions $<<e>>$ M€ en bourse, et le bêta de son action est de $<<be>>$. Elle vend pour $<<rb>>$ M€ d'actions nouvelles, au cours du jour, et rembourse aussitôt $<<rb>>$ M€ de dette. Quel est le nouveau bêta de l'action ? Arrondis au centième.'''
+reponse = '''<<r>>'''
+tolerance = '''0.005'''
+verif = { calcul = '<<be>>/(1+<<d>>/<<e>>)*(1+(<<d>>-<<rb>>)/(<<e>>+<<rb>>))' }
+indices = [
+  '''Le métier n'a pas changé. Quel est son bêta, sans aucune dette ?''',
+  '''Refais le compte de la dette et des actions **après** l'opération.''',
+]
+solution = '''Avant : $\dfrac{<<d>>}{<<e>>} = <<y>>$, donc $\beta_A = <<a>>$. Après : dette $<<dd>>$, actions $<<ee>>$, rapport $<<y2>>$. Nouveau bêta : $<<a>> \times (1 + <<y2>>) = <<r>>$. Moins de dette, moins de secousses.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:actions_nouvelles_oubliees'
+retour = '''La dette est à jour. Et la valeur des actions, après la vente ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:dette_non_remise'
+retour = '''Reste-t-il de la dette après l'opération ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:proportion_a_la_dette'
+retour = '''Tu as réduit le bêta comme la dette. Sans dette du tout, tombe-t-il à zéro ?'''
+
+[[question.jeu]]
+valeurs = { d = '150', e = '250', be = '1.92', rb = '70', y = '0.6', a = '1.2', dd = '80', ee = '320', y2 = '0.25', r = '1.5', w1 = '1.584', w2 = '1.2', w3 = '1.024' }
+
+[[question.jeu]]
+valeurs = { d = '100', e = '200', be = '1.2', rb = '40', y = '0.5', a = '0.8', dd = '60', ee = '240', y2 = '0.25', r = '1', w1 = '1.04', w2 = '0.8', w3 = '0.72' }
+
+[[question.jeu]]
+valeurs = { d = '180', e = '180', be = '1.4', rb = '120', y = '1', a = '0.7', dd = '60', ee = '300', y2 = '0.2', r = '0.84', w1 = '0.933', w2 = '0.7', w3 = '0.467' }
+
+[[question]]
+id = 'FIN-201.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. L'obligation d'une société remboursera $100$ € dans un an, plus $<<c>>$ € d'intérêts. Elle s'échange aujourd'hui à $<<p>>$ €. La société est bénéficiaire, et son bénéfice est imposé à $25\ \%$. Quel coût de la dette, après impôt, mettre dans son CMPC, en % ? Arrondis au centième.'''
+reponse = '''<<r>>'''
+unite = '''%'''
+tolerance = '''0.005'''
+verif = { calcul = '((100+<<c>>)/<<p>>-1)*100*0.75' }
+indices = [
+  '''Celui qui achète l'obligation ce matin touchera combien, pour combien payé ?''',
+  '''Retire ensuite la part de l'impôt.''',
+]
+solution = '''Un prêteur d'aujourd'hui paie $<<p>>$ € et reçoit $<<t>>$ € : il obtient $\dfrac{<<t>>}{<<p>>} - 1 = <<k>>\ \%$. Après impôt : $<<k>> \times 0{,}75 = <<r>>\ \%$. Les $<<c>>\ \%$ du contrat datent du jour de l'emprunt.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:taux_historique'
+retour = '''Tu as pris les intérêts du contrat. Qui achète à $<<p>>$ € n'y gagne-t-il que cela ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:impot_oublie'
+retour = '''Voilà ce que gagne le prêteur. Est-ce ce que cela coûte à la société ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:remboursement_oublie'
+retour = '''Tu comptes les intérêts sur le prix payé. Et l'écart entre $<<p>>$ et $100$ ?'''
+
+[[question.jeu]]
+valeurs = { p = '95', c = '2.6', t = '102.6', k = '8', r = '6', w1 = '1.95', w2 = '8', w3 = '2.053' }
+
+[[question.jeu]]
+valeurs = { p = '97.5', c = '1.4', t = '101.4', k = '4', r = '3', w1 = '1.05', w2 = '4', w3 = '1.077' }
+
+[[question.jeu]]
+valeurs = { p = '96', c = '5.6', t = '105.6', k = '10', r = '7.5', w1 = '4.2', w2 = '10', w3 = '4.375' }
+
+[[question]]
+id = 'FIN-201.C3.E06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. Une société compte $<<nb>>$ millions d'actions à $<<c>>$ €. Ses capitaux propres au bilan sont de $<<cp>>$ M€. Elle doit $<<br>>$ M€ aux banques et garde $<<tr>>$ M€ en caisse. Ses actionnaires exigent $<<ke>>\ \%$, la banque prête à $<<kd>>\ \%$ avant impôt, et l'impôt est de $25\ \%$. Calcule son CMPC avec sa dette **nette**, en %. Arrondis au dixième.'''
+reponse = '''<<r>>'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '(<<nb>>*<<c>>*<<ke>>+(<<br>>-<<tr>>)*<<kd>>*0.75)/(<<nb>>*<<c>>+<<br>>-<<tr>>)' }
+indices = [
+  '''Combien coûteraient toutes les actions, ce matin, en bourse ?''',
+  '''Dette nette : ce que l'on doit, moins ce que l'on a en caisse.''',
+]
+solution = '''Actions : $<<nb>> \times <<c>> = <<e>>$ M€. Dette nette : $<<br>> - <<tr>> = <<d>>$ M€. Dette après impôt : $<<g>>\ \%$. CMPC : $\dfrac{<<e>> \times <<ke>> + <<d>> \times <<g>>}{<<v>>} = <<r>>\ \%$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:poids_du_bilan'
+retour = '''Tu as pesé les actions avec le bilan. À quel prix les vend-on ce matin ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:dette_brute'
+retour = '''La société pourrait rembourser une partie de sa dette dès aujourd'hui. Laquelle ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:impot_oublie'
+retour = '''L'État paie une part des intérêts. Laquelle ?'''
+
+[[question.jeu]]
+valeurs = { nb = '12', c = '25', cp = '150', br = '140', tr = '40', ke = '10.5', kd = '6', e = '300', d = '100', v = '400', g = '4.5', r = '9', w1 = '8.1', w2 = '8.59', w3 = '9.38' }
+
+[[question.jeu]]
+valeurs = { nb = '20', c = '16', cp = '200', br = '110', tr = '30', ke = '12', kd = '8', e = '320', d = '80', v = '400', g = '6', r = '10.8', w1 = '10.29', w2 = '10.47', w3 = '11.2' }
+
+[[question.jeu]]
+valeurs = { nb = '8', c = '22.5', cp = '90', br = '150', tr = '30', ke = '10', kd = '5', e = '180', d = '120', v = '300', g = '3.75', r = '7.5', w1 = '6.43', w2 = '7.16', w3 = '8' }
+
+[[question]]
+id = 'FIN-201.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. Un analyste publie un CMPC de $<<w>>\ \%$ pour une société dont les actions valent $<<e>>$ M€ en bourse et la dette $<<d>>$ M€. Il a pris un coût de la dette de $<<kd>>\ \%$ avant impôt, et un impôt de $25\ \%$. Il ne dit pas quel coût des fonds propres il a choisi. Retrouve-le, en %.'''
+reponse = '''<<r>>'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '((<<e>>+<<d>>)*<<w>>-<<d>>*<<kd>>*0.75)/<<e>>' }
+indices = [
+  '''Combien de M€ par an ce CMPC sert-il à tous les financeurs ?''',
+  '''Retire la part de la banque, impôt évité déduit. Le reste va aux actionnaires.''',
+]
+solution = '''En tout : $<<tot>>$ M€ par an. Banque, après impôt : $<<d>> \times <<g>>\ \% = <<db>>$ M€. Actionnaires : $<<re>>$ M€ pour $<<e>>$ M€ d'actions, soit $<<r>>\ \%$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:impot_oublie'
+retour = '''Tu as retiré les intérêts entiers. La société les supporte-t-elle entiers ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Ce calcul suppose autant de dette que d'actions.'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:dette_oubliee'
+retour = '''Tu as donné toute la somme aux actionnaires.'''
+
+[[question.jeu]]
+valeurs = { e = '210', d = '90', kd = '8', w = '10.2', g = '6', tot = '30.6', db = '5.4', re = '25.2', r = '12', w1 = '11.14', w2 = '14.4', w3 = '14.57' }
+
+[[question.jeu]]
+valeurs = { e = '150', d = '50', kd = '4', w = '7.5', g = '3', tot = '15', db = '1.5', re = '13.5', r = '9', w1 = '8.67', w2 = '12', w3 = '10' }
+
+[[question.jeu]]
+valeurs = { e = '320', d = '80', kd = '8', w = '10', g = '6', tot = '40', db = '4.8', re = '35.2', r = '11', w1 = '10.5', w2 = '14', w3 = '12.5' }
+
+[[question]]
+id = 'FIN-201.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. Une pépinière produit des arbres pour les villes. Ses actions vaudraient $320$ M€, et sa dette est de $80$ M€. On ignore l'impôt dans les bêtas, et la dette y est supposée sans risque. Voici quatre sociétés cotées, avec le rapport $\dfrac{D}{E}$ de chacune.
+
+- Boisclair, pépinières : bêta $1{,}26$, rapport $0{,}4$.
+- Rameline, pépinières : bêta $1{,}20$, rapport $0{,}2$.
+- Haiesud, pépinières : bêta $1{,}15$, aucune dette.
+- Potagéo, vente de graines en ligne, créée il y a deux ans : bêta $2{,}10$, aucune dette.
+
+Taux sans risque : $3\ \%$. Prime de risque du marché : $5$ points. La pépinière emprunte à $6\ \%$ ; impôt $25\ \%$.'''
+indices = [
+  '''Une société comparable fait le même métier, avec les mêmes risques.''',
+  '''Désendette chacune des trois qui restent, puis prends la valeur du milieu.''',
+  '''$\dfrac{80}{320} = 0{,}25$.''',
+]
+solution = '''On écarte Potagéo. Bêtas d'actif : $0{,}90$ ; $1{,}00$ ; $1{,}15$, médiane $1{,}00$. Avec la dette de la pépinière : $1{,}25$. $k_e = 9{,}25\ \%$. CMPC : $0{,}8 \times 9{,}25 + 0{,}2 \times 4{,}5 = 8{,}3\ \%$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Laquelle écartes-tu ?'''
+solution = '''Potagéo : elle vend en ligne, elle démarre, et son risque n'est pas celui d'un producteur d'arbres.'''
+
+[[question.partie.choix]]
+texte = '''Boisclair : elle a trop de dette.'''
+erreur = 'notion:dette_prise_pour_un_defaut'
+retour = '''Sais-tu enlever cette dette ?'''
+
+[[question.partie.choix]]
+texte = '''Haiesud : elle n'a pas de dette du tout.'''
+erreur = 'notion:dette_prise_pour_un_defaut'
+retour = '''Sans dette, son bêta n'est-il pas le plus facile à lire ?'''
+
+[[question.partie.choix]]
+texte = '''Potagéo : ce n'est pas le même métier.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucune : plus on en a, mieux c'est.'''
+erreur = 'methode:comparable_mal_choisi'
+retour = '''Que mesure le bêta d'un métier qui n'est pas le tien ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la médiane des bêtas d'actif des trois autres ? Arrondis au centième.'''
+reponse = '''1'''
+tolerance = '''0.005'''
+verif = { calcul = '1.20/(1+0.2)' }
+solution = '''$1{,}26 / 1{,}4 = 0{,}90$ ; $1{,}20 / 1{,}2 = 1{,}00$ ; $1{,}15$. Au milieu : $1{,}00$.'''
+
+[[question.partie.piege]]
+reponse = '1.2'
+erreur = 'methode:mediane_de_betas_endettes'
+retour = '''C'est la médiane des bêtas affichés. Leurs dettes sont-elles les mêmes ?'''
+
+[[question.partie.piege]]
+reponse = '1.0167'
+tolerance = '0.008'
+erreur = 'methode:moyenne_au_lieu_de_mediane'
+retour = '''Tu as calculé une moyenne. On demande la valeur du milieu.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le coût des fonds propres de la pépinière, en % ? Arrondis au centième.'''
+reponse = '''9.25'''
+unite = '''%'''
+tolerance = '''0.005'''
+verif = { calcul = '3+1.00*(1+80/320)*5' }
+solution = '''$\beta_E = 1{,}25$, donc $3 + 1{,}25 \times 5 = 9{,}25\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:dette_non_remise'
+retour = '''La pépinière a une dette. Où est-elle passée ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'notion:dette_sur_total'
+retour = '''Tu as pris la part de la dette dans le total. La formule compare la dette aux actions.'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Quel est son CMPC, en % ? Arrondis au dixième.'''
+reponse = '''8.3'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '(320*9.25+80*6*0.75)/400' }
+solution = '''$0{,}8 \times 9{,}25 + 0{,}2 \times 4{,}5 = 8{,}3\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '8.6'
+erreur = 'enonce:impot_oublie'
+retour = '''Les intérêts coûtent-ils $6\ \%$ à une société bénéficiaire ?'''
+
+[[question.partie.piege]]
+reponse = '6.9'
+erreur = 'methode:moyenne_simple'
+retour = '''Quatre fois plus d'actions que de dette : les deux pèsent-elles autant ?'''
+
+[[question]]
+id = 'FIN-201.C3.E09'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif. Un groupe, dont le CMPC est de $<<g>>\ \%$, veut acheter une activité $<<i>>$ M€, sans dette. Le métier de cette activité a un bêta d'actif de $<<b>>$. Taux sans risque : $3\ \%$. Prime de risque du marché : $5$ points. Combien l'activité doit-elle rapporter par an, au moins, sans fin, pour que l'achat ne détruise pas de valeur, en M€ ?'''
+reponse = '''<<r>>'''
+unite = '''M€'''
+tolerance = '''0.05'''
+verif = { calcul = '<<i>>*(3+<<b>>*5)/100' }
+indices = [
+  '''Cherche d'abord le taux de cette activité, pas celui du groupe.''',
+]
+solution = '''Taux de l'activité : $3 + <<b>> \times 5 = <<k>>\ \%$. Sur $<<i>>$ M€, cela fait $<<r>>$ M€ par an.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cmpc_du_groupe_pour_un_projet'
+retour = '''Tu as pris le taux du groupe. Cette activité lui ressemble-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:taux_sans_risque_oublie'
+retour = '''Tu paies le risque. Et l'attente, elle est gratuite ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:rendement_du_marche_pris_pour_la_prime'
+retour = '''Tu as compté le taux sans risque deux fois. Où se cache-t-il la seconde ?'''
+
+[[question.jeu]]
+valeurs = { i = '80', b = '1.1', g = '9', k = '8.5', r = '6.8', w1 = '7.2', w2 = '4.4', w3 = '9.44' }
+
+[[question.jeu]]
+valeurs = { i = '50', b = '0.4', g = '9', k = '5', r = '2.5', w1 = '4.5', w2 = '1', w3 = '3.1' }
+
+[[question.jeu]]
+valeurs = { i = '120', b = '1.9', g = '9', k = '12.5', r = '15', w1 = '10.8', w2 = '11.4', w3 = '21.84' }
+
+[[question]]
+id = 'FIN-201.C3.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif, sans aucune dette. Un groupe possède $300$ M€ de blanchisseries (bêta d'actif $0{,}6$) et $100$ M€ de clubs de parapente (bêta d'actif $1{,}8$). Taux sans risque : $3\ \%$. Prime de risque du marché : $5$ points. Il compare chaque projet à **un seul** taux : le sien.'''
+indices = [
+  '''Le bêta du groupe est la moyenne de ses métiers, pesée par leur valeur.''',
+  '''Pour juger un projet, reviens au bêta de son métier.''',
+]
+solution = '''Aujourd'hui : bêta $0{,}9$, taux $7{,}5\ \%$. Dans cinq ans : bêta $1{,}2$, taux $9\ \%$. Le taux unique a laissé entrer les clubs, puis il a monté à cause d'eux. Une blanchisserie à $7\ \%$ est refusée dans les deux cas, alors que $6\ \%$ suffiraient.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est ce taux aujourd'hui, en % ?'''
+reponse = '''7.5'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '3+(300*0.6+100*1.8)/400*5' }
+solution = '''Bêta : $(180 + 180) / 400 = 0{,}9$. Taux : $3 + 0{,}9 \times 5 = 7{,}5\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:moyenne_simple'
+retour = '''Les blanchisseries pèsent trois fois plus que les clubs.'''
+
+[[question.partie.piege]]
+reponse = '4.5'
+erreur = 'methode:taux_sans_risque_oublie'
+retour = '''Il manque le point de départ de la droite.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''En cinq ans, le groupe achète $200$ M€ de clubs, et aucune blanchisserie. Que devient ce taux, en % ?'''
+reponse = '''9'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '3+(300*0.6+300*1.8)/600*5' }
+solution = '''$300$ de chaque : bêta $1{,}2$, donc $9\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '7.5'
+erreur = 'notion:cmpc_suppose_fixe'
+retour = '''Le groupe a-t-il encore le même mélange de métiers ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:achats_seuls'
+retour = '''Combien de M€ de clubs possède-t-il maintenant, en tout ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Aujourd'hui, on lui propose une blanchisserie qui rapporte $7\ \%$ de son prix, sans fin. Que se passe-t-il ?'''
+solution = '''Le groupe exige $7{,}5\ \%$ et refuse. Une blanchisserie n'exige que $3 + 0{,}6 \times 5 = 6\ \%$ : il laisse passer une bonne affaire.'''
+
+[[question.partie.choix]]
+texte = '''Il la refuse, et il a tort.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il la refuse, et il a raison.'''
+erreur = 'notion:taux_unique_applique'
+retour = '''Que faut-il exiger d'un métier de bêta $0{,}6$ ?'''
+
+[[question.partie.choix]]
+texte = '''Il l'accepte, et il a raison.'''
+erreur = 'enonce:regle_du_groupe'
+retour = '''Compare $7$ à la règle du groupe.'''
+
+[[question.partie.choix]]
+texte = '''Il l'accepte, et il a tort.'''
+erreur = 'enonce:regle_du_groupe'
+retour = '''Applique d'abord la règle du groupe, puis juge-la.'''
+
+[[question]]
+id = 'FIN-201.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif, une seule année. Une société doit $80$ M€ à $5\ \%$. Impôt : $25\ \%$. Son flux disponible pour l'entreprise, revente comprise, sera de $215$ M€ dans un an, taxé comme s'il n'y avait pas d'intérêts. CMPC : $7{,}5\ \%$. Coût des fonds propres : $10\ \%$. Deux analystes cherchent la valeur des actions.
+
+- Adèle calcule $\dfrac{216}{1{,}075} - 80 \approx 120{,}9$ M€.
+- Côme calcule $\dfrac{215 - 84}{1{,}10} \approx 119{,}1$ M€.'''
+indices = [
+  '''L'impôt évité par les intérêts : $4 \times 0{,}25$.''',
+  '''Cherche où chacun a rangé cet impôt évité : dans le taux, dans le flux, dans les deux, nulle part.''',
+]
+solution = '''Valeur juste : $\dfrac{215}{1{,}075} - 80 = 120$ M€, ou $\dfrac{215 + 1 - 84}{1{,}10} = 120$ M€. Adèle compte l'impôt évité dans le flux et dans le taux. Côme ne le compte nulle part.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la bonne valeur des actions, en M€ ?'''
+reponse = '''120'''
+unite = '''M€'''
+tolerance = '''0.05'''
+verif = { calcul = '215/1.075-80' }
+solution = '''$215 / 1{,}075 = 200$, et $200 - 80 = 120$ M€.'''
+
+[[question.partie.piege]]
+reponse = '120.93'
+tolerance = '0.06'
+erreur = 'methode:economie_d_impot_comptee_deux_fois'
+retour = '''C'est le calcul d'Adèle. D'où vient son $216$, et que contient déjà son taux ?'''
+
+[[question.partie.piege]]
+reponse = '119.09'
+tolerance = '0.06'
+erreur = 'enonce:economie_d_impot_oubliee'
+retour = '''C'est le calcul de Côme. Combien d'impôt la société paiera-t-elle vraiment ?'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'enonce:dette_oubliee'
+retour = '''Voilà toute l'entreprise. Qui est servi avant les actionnaires ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Quelle est l'erreur de Côme ?'''
+solution = '''Son taux est le bon pour des actionnaires. Mais le flux de $215$ paie trop d'impôt : il manque $1$ M€.'''
+
+[[question.partie.choix]]
+texte = '''Il devait prendre le CMPC : c'est le taux de la société.'''
+erreur = 'notion:flux_et_taux_mal_accordes'
+retour = '''À qui reviennent les $131$ M€ qu'il actualise ?'''
+
+[[question.partie.choix]]
+texte = '''Il a oublié l'impôt que les intérêts font économiser.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il a retiré les intérêts, alors qu'ils sont déjà dans le flux.'''
+erreur = 'enonce:flux_mal_lu'
+retour = '''L'énoncé dit comment ce flux a été calculé. Les intérêts y sont-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Adèle et Côme doivent remettre un seul chiffre dans dix minutes. Écris-leur trois ou quatre phrases qui disent où ranger l'impôt évité, et comment vérifier qu'il n'est compté qu'une fois.'''
+criteres = [
+  '''Je dis que le CMPC contient déjà l'impôt évité.''',
+  '''Je dis que le flux des actionnaires doit le contenir.''',
+  '''Je propose de comparer les deux chemins pour vérifier.''',
+]
+solution = '''Le flux de l'entreprise ignore les intérêts ; leur effet sur l'impôt est dans le CMPC, par le coût de la dette après impôt. Le flux des actionnaires part de l'impôt réellement payé ; le coût des fonds propres, lui, ne parle pas d'impôt. Adèle doit remettre $215$, Côme ajouter $1$. Pour vérifier, faites les deux calculs : ils doivent donner $120$ tous les deux.'''
+
+[[question]]
+id = 'FIN-201.C3.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:cout_capital']
+enonce = '''Exemple fictif, sans impôt, avec une dette sans risque. Un groupe vaut $500$ M€ : $300$ M€ d'entrepôts frigorifiques (bêta d'actif $0{,}5$) et $200$ M€ de planches de surf (bêta d'actif $1{,}5$). Il a $250$ M€ de dette et $250$ M€ d'actions. Taux sans risque : $3\ \%$. Prime de risque du marché : $5$ points. Il vend les planches $200$ M€, leur juste prix, et rembourse $200$ M€ de dette.'''
+indices = [
+  '''Fais le compte de ce que le groupe possède et doit, avant puis après.''',
+  '''Tout ce que gagne ou perd l'activité va aux actions.''',
+]
+solution = '''Avant : bêta d'actif $0{,}9$, bêta de l'action $1{,}8$, taux exigé $12\ \%$. Après : $300$ M€ d'entrepôts, $50$ de dette, $250$ d'actions, bêta $0{,}5 \times 1{,}2 = 0{,}6$, taux exigé $6\ \%$. Les actions valent toujours $250$ M€ : le risque a baissé, pas enrichi quelqu'un.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avant la vente, quel rendement les actionnaires exigent-ils, en % ?'''
+reponse = '''12'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '3+(300*0.5+200*1.5)/250*5' }
+solution = '''$\beta_E = \dfrac{150 + 300}{250} = 1{,}8$, donc $3 + 1{,}8 \times 5 = 12\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '7.5'
+erreur = 'enonce:dette_non_remise'
+retour = '''C'est le taux des métiers. La dette vaut autant que les actions : qu'est-ce que cela change ?'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'methode:moyenne_simple'
+retour = '''Les deux métiers ont-ils la même valeur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et après la vente, en % ?'''
+reponse = '''6'''
+unite = '''%'''
+tolerance = '''0.05'''
+verif = { calcul = '3+300*0.5/250*5' }
+solution = '''$\beta_E = 0{,}5 \times \dfrac{300}{250} = 0{,}6$, donc $3 + 0{,}6 \times 5 = 6\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '5.5'
+erreur = 'enonce:dette_non_remise'
+retour = '''Reste-t-il de la dette ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:dette_d_avant'
+retour = '''Tu as gardé l'ancienne dette. À quoi ont servi les $200$ M€ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Le directeur financier annonce : « Notre coût des fonds propres est divisé par deux. Nos actionnaires s'enrichissent. » Réponds-lui en trois ou quatre phrases.'''
+criteres = [
+  '''Je relie la baisse du taux à la baisse du risque.''',
+  '''Je dis que la valeur des actions n'a pas changé, avec le nombre.''',
+  '''Je dis dans quel cas la vente aurait enrichi les actionnaires.''',
+]
+solution = '''Les actionnaires exigent moins parce qu'ils risquent moins : le métier agité est parti, et la dette avec lui. Ils attendent aussi moins de bénéfices. Les planches ont été vendues à leur juste prix, donc les actions valent $250$ M€ avant comme après. Une vente enrichit les actionnaires si l'acheteur paie plus que ce que valait l'activité.'''

@@ -66,6 +66,7 @@ export interface ModuleInfo {
   heures: number;
   statut: 'fiche' | 'brouillon' | 'redige';
   optionnel: boolean;
+  relu?: boolean;                     // false: checked by program only, nobody has read it again yet
   mois_debut: number;
   prerequis: string[];        // module ids
   objectifs: string[];

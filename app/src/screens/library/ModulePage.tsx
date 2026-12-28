@@ -90,6 +90,7 @@ export function ModulePage({ id }: { id: string }) {
         </div>
         <aside className="qa-cote" aria-label="Autour de ce module">
           <div style={{ order: 1 }}>
+      {module.relu === false && book.chapters.length > 0 && <p className="qa-notice-neutral mb-3" data-relu="non"><Icon name="help" size={18} /><span>{'Écrit et contrôlé par programme, pas encore relu. Si un passage te paraît faux, il l\'est peut-être\u202f: note-le.'}</span></p>}
       {book.next ? (
         <Link href={`/lecon/${book.next.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-5" data-action="ouvrir">
           {book.state === 'fini' ? 'Revoir depuis le début' : book.state === 'cours' ? 'Continuer' : 'Commencer'}

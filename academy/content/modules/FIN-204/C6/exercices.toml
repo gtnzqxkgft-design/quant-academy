@@ -1,0 +1,894 @@
+# FIN-204 C6 : exercices. Pays, caisses et chiffres fictifs. Clés, jeux de valeurs et pièges calculés par script.
+
+[[question]]
+id = 'FIN-204.C6.E01'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. La doyenne d'un comité a noté, pour un ancien cycle, le mois où chaque chiffre s'est retourné :
+
+| Chiffre | Mois |
+|---|---|
+| permis de construire | $<<a>>$ |
+| commandes de machines | $<<b>>$ |
+| production | $<<p>>$ |
+| chômage | $<<u>>$ |
+
+En suivant le premier signal plutôt que le chômage, combien de mois aurait-on gagnés ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<u>>-<<a>>' }
+indices = [
+  '''Repère la date la plus ancienne du tableau.''',
+]
+solution = '''Premier signal : les permis, au mois $<<a>>$. Le chômage se retourne au mois $<<u>>$. On gagne $<<r>>$ mois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvais_couple_de_dates'
+retour = '''Tu es parti de la production. Quel chiffre s'est retourné le premier ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mauvais_couple_de_dates'
+retour = '''C'est l'avance sur la production. Avec quoi demande-t-on de comparer ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '6', p = '13', u = '18', r = '14', w1 = '5', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', p = '10', u = '17', r = '15', w1 = '7', w2 = '8' }
+
+[[question]]
+id = 'FIN-204.C6.E02'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. PIB réel d'un pays, huit trimestres de suite : $108{,}0$ ; $109{,}5$ ; $110{,}0$ ; $109{,}2$ ; $107{,}1$ ; $105{,}6$ ; $106{,}7$ ; $108{,}3$.'''
+indices = [
+  '''Le creux est le point le plus bas **après** le sommet.''',
+]
+solution = '''Sommet au trimestre $3$, creux au trimestre $6$, recul de $4$ %. Il faut ensuite $4{,}2$ % de hausse pour tout effacer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À quel trimestre se trouve le sommet ? Donne son numéro.'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$110{,}0$ est le plus haut : trimestre $3$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:dernier_pris_pour_sommet'
+retour = '''Le dernier chiffre est-il le plus haut ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quel trimestre se trouve le creux ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$105{,}6$ est le plus bas après le sommet : trimestre $6$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:creux_avant_le_sommet'
+retour = '''Le creux vient après le sommet. Où cherches-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''De combien la production a-t-elle varié du sommet au creux, en %, avec son signe ?'''
+reponse = '-4'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '(105.6/110-1)*100' }
+solution = '''$105{,}6 / 110 = 0{,}96$ : $-4$ %.'''
+
+[[question.partie.piege]]
+reponse = '-4.4'
+erreur = 'unite:points_pris_pour_pourcent'
+retour = '''C'est un écart en points d'indice. Divise-le par le sommet.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'signe:signe_oublie'
+retour = '''Monte-t-elle, du sommet au creux ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''De combien doit-elle monter depuis le creux pour retrouver le sommet, en %, au dixième ?'''
+reponse = '4.2'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '(110/105.6-1)*100' }
+solution = '''$110 / 105{,}6 \approx 1{,}0417$ : $+4{,}2$ %. Un peu plus que la baisse, car on repart de plus bas.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:hausse_egale_a_la_baisse'
+retour = '''La hausse porte sur $105{,}6$, pas sur $110$. Que devient le pourcentage ?'''
+
+[[question]]
+id = 'FIN-204.C6.E03'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Le tableau de bord d'un pays, avec la variation sur un an :
+
+| Chiffre | Variation |
+|---|---|
+| commandes de machines | $-11$ % |
+| permis de construire | $-6$ % |
+| cours des actions | $-9$ % |
+| production industrielle | $+0{,}4$ % |
+| nombre de chômeurs | $-5$ % |
+| crédits impayés | $-3$ % |
+
+Classe-les, puis décide.'''
+indices = [
+  '''Écris « avant », « pendant » ou « après » devant chaque ligne.''',
+]
+solution = '''Trois avancés en baisse, une production presque arrêtée, deux retardés encore bons : l'image classique d'un sommet, à confirmer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Parmi les indicateurs avancés de ce tableau, combien se dégradent ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''Commandes, permis et actions : les trois baissent.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:impayes_mal_lus'
+retour = '''Moins de chômeurs, moins d'impayés : est-ce une dégradation ? Et de quand parlent-ils ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:bourse_oubliee'
+retour = '''Quand on achète une action, quels bénéfices paie-t-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que disent les deux indicateurs retardés ?'''
+solution = '''Moins de chômeurs et moins d'impayés : la suite logique de bons mois déjà passés.'''
+
+[[question.partie.choix]]
+texte = '''Que l'activité a été bonne.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Que l'activité va rester bonne.'''
+erreur = 'notion:retarde_pris_pour_signal'
+retour = '''Quand le chômage et les impayés se retournent-ils, par rapport à la production ?'''
+
+[[question.partie.choix]]
+texte = '''Que les trois autres se trompent.'''
+erreur = 'notion:tout_bouge_ensemble'
+retour = '''Deux chiffres qui parlent de deux dates se contredisent-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle phrase écris-tu en tête de ta note ?'''
+solution = '''La production progresse à peine et tous les signaux avancés tombent. On nomme le risque, et le chiffre qui trancherait.'''
+
+[[question.partie.choix]]
+texte = '''Sommet probable ; je guette le passage de la production sous zéro.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Récession commencée ; trois indicateurs sur six le prouvent.'''
+erreur = 'notion:signal_pris_pour_certitude'
+retour = '''Que fait la production dans ce tableau ?'''
+
+[[question.partie.choix]]
+texte = '''Expansion solide ; la moyenne des six chiffres le confirme.'''
+erreur = 'notion:indicateurs_comptes_sans_les_dater'
+retour = '''Peut-on faire la moyenne de chiffres qui parlent de dates différentes ?'''
+
+[[question]]
+id = 'FIN-204.C6.E04'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Un État emprunte à $<<c>>$ % par an sur $2$ ans et à $<<l>>$ % par an sur $10$ ans. Tu places $2$ ans, puis tu replaceras $8$ ans. Au-dessous de quel taux moyen, pendant ces $8$ ans, regretteras-tu de ne pas avoir pris les $10$ ans ? En %, au dixième, sans intérêts sur les intérêts.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(10*<<l>>-2*<<c>>)/8' }
+indices = [
+  '''Compte en points gagnés sur dix ans.''',
+  '''Combien de points les deux premières années apportent-elles ?''',
+]
+solution = '''Dix ans : $10 \times <<l>> = <<A>>$ points. Les deux premières années donnent $<<B>>$. Il reste $<<A>> - <<B>>$ points à gagner en $8$ ans : $<<r>>$ % par an.'''
+
+[[question.piege]]
+reponse = '<<l>>'
+erreur = 'notion:taux_long_pris_pour_seuil'
+retour = '''Les deux premières années rapportent $<<c>>$ % par an, pas $<<l>>$. Que reste-t-il à gagner ensuite ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:oubli_des_durees'
+retour = '''Tu as compté deux périodes de même durée. Combien d'années chacune dure-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { c = '4.4', l = '3.6', A = '36', B = '8.8', r = '3.4', w1 = '2.8' }
+
+[[question.jeu]]
+valeurs = { c = '5', l = '3.8', A = '38', B = '10', r = '3.5', w1 = '2.6' }
+
+[[question.jeu]]
+valeurs = { c = '2', l = '2.8', A = '28', B = '4', r = '3', w1 = '3.6' }
+
+[[question]]
+id = 'FIN-204.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif, prime de durée négligée. Un État emprunte à $<<a>>$ % sur un an et à $<<b>>$ % par an sur deux ans. Quel taux à un an le marché attend-il pour l'année prochaine, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '2*<<b>>-<<a>>' }
+indices = [
+  '''Le taux à deux ans est la moyenne de deux taux à un an.''',
+]
+solution = '''La moyenne des deux années vaut $<<b>>$ : leur somme vaut $<<s>>$. L'an prochain : $<<s>> - <<a>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'notion:moyenne_prise_pour_dernier_terme'
+retour = '''C'est la moyenne des deux années. Celle-ci vaut $<<a>>$ : combien faut-il à l'autre ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_au_lieu_de_solution'
+retour = '''Tu as fait la moyenne des deux taux donnés. Or l'un d'eux est déjà une moyenne.'''
+
+[[question.jeu]]
+valeurs = { a = '4.2', b = '3.5', s = '7', r = '2.8', w1 = '3.85' }
+
+[[question.jeu]]
+valeurs = { a = '2.2', b = '2.9', s = '5.8', r = '3.6', w1 = '2.55' }
+
+[[question.jeu]]
+valeurs = { a = '5.6', b = '4.3', s = '8.6', r = '3', w1 = '4.95' }
+
+[[question]]
+id = 'FIN-204.C6.E06'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Trois pays. L'un d'eux n'a pas d'attendu publié : tu compares alors à l'année d'avant, et tu l'écris dans ta note.'''
+indices = [
+  '''Deux flèches par pays : croissance, puis inflation, chacune par rapport à son point de comparaison.''',
+]
+solution = '''Le premier est en expansion sans inflation, le deuxième va vers la stagflation, le troisième vers le ralentissement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Croissance : attendue $0{,}9$ %, publiée $1{,}7$ %. Inflation : attendue $5{,}5$ %, publiée $4{,}6$ %.'''
+solution = '''Croissance au-dessus, inflation au-dessous. Les $4{,}6$ % ne changent rien à la case.'''
+
+[[question.partie.choix]]
+texte = '''Expansion sans inflation'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Surchauffe'''
+erreur = 'notion:regime_surchauffe'
+retour = '''L'inflation publiée est-elle au-dessus de l'attendu ?'''
+
+[[question.partie.choix]]
+texte = '''Stagflation'''
+erreur = 'notion:regime_stagflation'
+retour = '''$1{,}7$ contre $0{,}9$ attendu : est-ce décevant ?'''
+
+[[question.partie.choix]]
+texte = '''Ralentissement sans inflation'''
+erreur = 'notion:regime_ralentissement'
+retour = '''L'inflation, oui. Et la croissance ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Pas d'attendu. Croissance : $4{,}0$ % l'an dernier, $2{,}9$ % cette année. Inflation : $1{,}1$ % l'an dernier, $1{,}9$ % cette année.'''
+solution = '''La croissance faiblit, l'inflation accélère : c'est le sens de la stagflation, même avec $2{,}9$ % de croissance.'''
+
+[[question.partie.choix]]
+texte = '''Expansion sans inflation'''
+erreur = 'notion:regime_expansion'
+retour = '''La croissance a-t-elle accéléré depuis l'an dernier ?'''
+
+[[question.partie.choix]]
+texte = '''Surchauffe'''
+erreur = 'notion:regime_surchauffe'
+retour = '''L'inflation, oui. Et la croissance, dans quel sens va-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Stagflation'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ralentissement sans inflation'''
+erreur = 'notion:regime_ralentissement'
+retour = '''La croissance, oui. L'inflation a-t-elle reflué ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Croissance : attendue $-1{,}2$ %, publiée $-1{,}9$ %. Inflation : attendue $0{,}8$ %, publiée $0{,}3$ %.'''
+solution = '''Les deux aiguilles sont sous l'attendu.'''
+
+[[question.partie.choix]]
+texte = '''Expansion sans inflation'''
+erreur = 'notion:regime_expansion'
+retour = '''$-1{,}9$ est-il meilleur que $-1{,}2$ ?'''
+
+[[question.partie.choix]]
+texte = '''Surchauffe'''
+erreur = 'notion:regime_surchauffe'
+retour = '''Aucune des deux aiguilles n'est au-dessus de l'attendu. Reprends.'''
+
+[[question.partie.choix]]
+texte = '''Stagflation'''
+erreur = 'notion:regime_stagflation'
+retour = '''La croissance déçoit, oui. Et les prix ?'''
+
+[[question.partie.choix]]
+texte = '''Ralentissement sans inflation'''
+correct = true
+
+[[question]]
+id = 'FIN-204.C6.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Le PIB **nominal** d'un pays a grandi de $5{,}4$ % et ses prix de $3{,}2$ %. On attendait une croissance réelle de $2{,}7$ % et une inflation de $2{,}6$ %.'''
+indices = [
+  '''Un chiffre nominal et un attendu réel ne se comparent pas : convertis d'abord.''',
+]
+solution = '''Le nominal flatteur de $5{,}4$ % contient $3{,}2$ % de hausse des prix. Il reste $2{,}1$ % de croissance réelle, moins que prévu.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la croissance réelle, en %, au dixième ?'''
+reponse = '2.1'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '(1.054/1.032-1)*100' }
+solution = '''$1{,}054 / 1{,}032 \approx 1{,}0213$ : $2{,}1$ %.'''
+
+[[question.partie.piege]]
+reponse = '2.2'
+erreur = 'methode:soustraction_des_taux'
+retour = '''La soustraction donne un ordre de grandeur. Le dixième demande une division.'''
+
+[[question.partie.piege]]
+reponse = '5.4'
+erreur = 'notion:nominal_pris_pour_reel'
+retour = '''Ce taux contient encore la hausse des prix.'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Dans quel régime ranges-tu cette surprise ?'''
+solution = '''Croissance réelle sous l'attendu, inflation au-dessus : stagflation. Le chiffre nominal la cachait.'''
+
+[[question.partie.choix]]
+texte = '''Expansion sans inflation'''
+erreur = 'notion:regime_expansion'
+retour = '''Compare ta croissance réelle aux $2{,}7$ % attendus.'''
+
+[[question.partie.choix]]
+texte = '''Surchauffe'''
+erreur = 'notion:regime_surchauffe'
+retour = '''$5{,}4$ % est un chiffre nominal. Que devient-il sans les prix ?'''
+
+[[question.partie.choix]]
+texte = '''Stagflation'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ralentissement sans inflation'''
+erreur = 'notion:regime_ralentissement'
+retour = '''$3{,}2$ contre $2{,}6$ attendus : les prix ont-ils surpris à la baisse ?'''
+
+[[question]]
+id = 'FIN-204.C6.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Une surchauffe : le taux exigé sur les actions passe de $8$ à $9$ %, la croissance attendue des dividendes de $3$ à $4{,}5$ %. Le dividende de l'an prochain est de $9$ €. Les taux d'État montent d'un point ; l'obligation d'État étudiée a un coupon de $3{,}4$ % et une duration modifiée de $8$.'''
+indices = [
+  '''Pour l'action, calcule d'abord la différence entre les deux taux.''',
+  '''Pour l'obligation : le coupon, puis l'effet du prix.''',
+]
+solution = '''L'action gagne $11$ % environ, l'obligation perd $4{,}6$ %. La même hausse des taux frappe les deux, mais l'action a la croissance pour elle.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que valait l'action avant, en € ?'''
+reponse = '180'
+unite = '€'
+tolerance = '0.01'
+verif = { calcul = '9/(0.08-0.03)' }
+solution = '''$9 / 0{,}05 = 180$ €.'''
+
+[[question.partie.piege]]
+reponse = '112.5'
+erreur = 'methode:croissance_oubliee'
+retour = '''Tu as divisé par $8$ %. Que retire-t-on d'abord ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut-elle après, en € ?'''
+reponse = '200'
+unite = '€'
+tolerance = '0.01'
+verif = { calcul = '9/(0.09-0.045)' }
+solution = '''$9 / 0{,}045 = 200$ €.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:croissance_oubliee'
+retour = '''Tu as divisé par $9$ %. Où est la croissance ?'''
+
+[[question.partie.piege]]
+reponse = '150'
+erreur = 'enonce:croissance_inchangee'
+retour = '''Tu as gardé $3$ % de croissance. Que devient-elle dans une surchauffe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que donne l'obligation sur l'année, en %, coupon compris, avec son signe ?'''
+reponse = '-4.6'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '3.4-8' }
+solution = '''$3{,}4 - 8 \times 1 = -4{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '11.4'
+erreur = 'signe:sens_taux_prix'
+retour = '''Les taux montent. Que devient le prix ?'''
+
+[[question.partie.piege]]
+reponse = '-8'
+erreur = 'enonce:coupon_oublie'
+retour = '''Que touche-t-on aussi pendant l'année ?'''
+
+[[question]]
+id = 'FIN-204.C6.E09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Une obligation d'État verse un coupon de $<<c>>$ % par an, sa duration modifiée est de $<<d>>$. De combien de points les taux peuvent-ils monter dans l'année avant qu'elle ne donne un résultat négatif, coupon compris ?'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { calcul = '<<c>>/<<d>>' }
+indices = [
+  '''Combien le prix perd-il quand les taux montent d'un point ?''',
+]
+solution = '''On cherche $b$ tel que $<<c>> - <<d>>b = 0$ : $b = <<c>> / <<d>> = <<r>>$ point. Peu de marge : une surprise d'inflation l'avale vite.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:rapport_inverse'
+retour = '''Tu as divisé la duration par le coupon. Quelle hausse des taux mange tout le coupon ?'''
+
+[[question.piege]]
+reponse = '<<c>>'
+erreur = 'methode:duration_oubliee'
+retour = '''Combien un point de hausse fait-il perdre à cette obligation ?'''
+
+[[question.jeu]]
+valeurs = { c = '3.6', d = '8', r = '0.45', w1 = '2.22' }
+
+[[question.jeu]]
+valeurs = { c = '2.4', d = '6', r = '0.4', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { c = '4.5', d = '5', r = '0.9', w1 = '1.11' }
+
+[[question]]
+id = 'FIN-204.C6.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Résultats d'une année, en %, selon le temps :
+
+| Temps | Actions | Oblig. d'État | Mat. premières |
+|---|---|---|---|
+| expansion | $12$ | $3$ | $-4$ |
+| surchauffe | $6$ | $-4$ | $10$ |
+| stagflation | $-10$ | $-7$ | $14$ |
+| ralentissement | $-20$ | $8$ | $2$ |
+
+Un fonds détient $50$ % d'actions, $40$ % d'obligations et $10$ % de matières premières.'''
+indices = [
+  '''Une ligne du tableau, trois produits, une somme.''',
+]
+solution = '''Le changement sauve $2{,}2$ points au ralentissement et coûte $1{,}6$ point en expansion. Une protection a un prix, payé les jours de beau temps.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que donne-t-il en stagflation, en %, au dixième, avec son signe ?'''
+reponse = '-6.4'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '0.5*(-10)+0.4*(-7)+0.1*14' }
+solution = '''$-5 - 2{,}8 + 1{,}4 = -6{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '-7.8'
+erreur = 'enonce:actif_oublie'
+retour = '''Il manque le troisième actif.'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'notion:moyenne_sans_poids'
+retour = '''Les trois parts sont-elles égales ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et au ralentissement, en %, au dixième, avec son signe ?'''
+reponse = '-6.6'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '0.5*(-20)+0.4*8+0.1*2' }
+solution = '''$-10 + 3{,}2 + 0{,}2 = -6{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '-6.8'
+erreur = 'enonce:actif_oublie'
+retour = '''Il manque le troisième actif.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''On remplace $10$ points d'actions par $10$ points de matières premières. Que donne le ralentissement, en %, au dixième, avec son signe ?'''
+reponse = '-4.4'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '0.4*(-20)+0.4*8+0.2*2' }
+solution = '''$-8 + 3{,}2 + 0{,}4 = -4{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '-8.8'
+erreur = 'signe:sens_du_transfert'
+retour = '''Reprends les trois poids : que devient chacun après l'échange ?'''
+
+[[question.partie.piege]]
+reponse = '-4.6'
+erreur = 'enonce:actif_oublie'
+retour = '''Les actions passent à $40$ %. Et les matières premières ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Et l'expansion, avec ce nouveau mélange, en %, au dixième ?'''
+reponse = '5.2'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '0.4*12+0.4*3+0.2*(-4)' }
+solution = '''$4{,}8 + 1{,}2 - 0{,}8 = 5{,}2$ %. L'ancien mélange donnait $6{,}8$ %.'''
+
+[[question.partie.piege]]
+reponse = '6.8'
+erreur = 'enonce:ancien_poids'
+retour = '''C'est le résultat de l'ancien mélange.'''
+
+[[question]]
+id = 'FIN-204.C6.E11'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Dans le scénario redouté, les actions perdent $20$ % et les obligations d'État gagnent $8$ %. Une caisse n'a que ces deux actifs et refuse de perdre plus de $<<l>>$ %. Quelle part d'actions au plus, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(8+<<l>>)/28*100' }
+indices = [
+  '''À $0$ % d'actions, que donne l'année ? Que coûte chaque point d'actions en plus ?''',
+]
+solution = '''Avec $x$ % d'actions : $8 - 0{,}28x \geq -<<l>>$, donc $x \leq (8 + <<l>>) / 0{,}28$, soit $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:gain_des_obligations_oublie'
+retour = '''Tu as compté les pertes des actions seules. Que rapporte le reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:perte_admise_retranchee'
+retour = '''Essaie ta part : combien la caisse perd-elle avec elle ?'''
+
+[[question.jeu]]
+valeurs = { l = '6', r = '50', w1 = '30', w2 = '7.14' }
+
+[[question.jeu]]
+valeurs = { l = '2.5', r = '37.5', w1 = '12.5', w2 = '19.64' }
+
+[[question.jeu]]
+valeurs = { l = '3.2', r = '40', w1 = '16', w2 = '17.14' }
+
+[[question]]
+id = 'FIN-204.C6.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Une caisse n'a que des actions et des obligations d'État. Elle appelle $x$ sa part d'actions, en %. Expansion : actions $+12$ %, obligations $+3$ %. Ralentissement : $-20$ et $+8$. Stagflation : $-10$ et $-6$. Elle exige au moins $4{,}8$ % en expansion, et refuse de perdre plus de $6$ % au ralentissement et plus de $7{,}2$ % en stagflation.'''
+indices = [
+  '''Écris le résultat de chaque temps en fonction de $x$.''',
+  '''Trois conditions en même temps : laquelle est la plus dure ?''',
+]
+solution = '''La part doit tenir entre $20$ et $30$ %. Le ralentissement laissait monter à $50$ : c'est la stagflation qui commande, alors qu'elle paraissait moins effrayante.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part d'actions faut-il **au moins**, pour l'expansion, en % ?'''
+reponse = '20'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(4.8-3)/0.09' }
+solution = '''$3 + 0{,}09x \geq 4{,}8$ donne $x \geq 20$.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:gain_des_obligations_oublie'
+retour = '''Sans actions, la caisse gagne déjà $3$ %. En tiens-tu compte ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle part au plus, pour le ralentissement, en % ?'''
+reponse = '50'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(8+6)/0.28' }
+solution = '''$8 - 0{,}28x \geq -6$ donne $x \leq 50$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:gain_des_obligations_oublie'
+retour = '''Que rapportent les obligations dans ce temps-là ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle part au plus, pour la stagflation, en % ?'''
+reponse = '30'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(7.2-6)/0.04' }
+solution = '''$-6 - 0{,}04x \geq -7{,}2$ donne $x \leq 30$.'''
+
+[[question.partie.piege]]
+reponse = '72'
+erreur = 'enonce:perte_des_obligations_oubliee'
+retour = '''Les obligations perdent aussi. Que reste-t-il à perdre ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''La présidente demande de limiter la perte en stagflation à $5$ %, sans toucher au reste. Que réponds-tu ?'''
+solution = '''Le plancher est de $-6$ %, sans aucune action. Il faut un autre actif, ou une autre exigence.'''
+
+[[question.partie.choix]]
+texte = '''Impossible avec ces deux seuls actifs.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il suffit de descendre sous $20$ % d'actions.'''
+erreur = 'notion:plancher_oublie'
+retour = '''À $0$ % d'actions, combien perd-elle en stagflation ?'''
+
+[[question.partie.choix]]
+texte = '''Il suffit de monter au-dessus de $50$ % d'actions.'''
+erreur = 'signe:sens_du_curseur'
+retour = '''Dans ce temps-là, combien coûte chaque point d'actions en plus ?'''
+
+[[question]]
+id = 'FIN-204.C6.E13'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Chaque paire donne la surprise de croissance, puis la surprise d'inflation d'un trimestre. `and` veut dire « et » : la ligne décalée ne s'exécute que si les deux conditions sont vraies.
+
+```python
+surprises = [(0.3, 0.2), (-0.1, 0.4), (-0.5, -0.2),
+             (-0.4, 0.1), (0.2, -0.3), (-0.2, 0.6)]
+n = 0
+for (g, p) in surprises:
+    if g < 0 and p > 0:
+        n = n + 1
+print(n)
+```
+
+Quel nombre s'affiche ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Une ligne par paire : vrai ou faux, puis la valeur de `n`.''',
+]
+solution = '''Le programme compte les trimestres où la croissance déçoit **et** où l'inflation dépasse l'attendu : le deuxième, le quatrième, le sixième. Il affiche $3$, le nombre de surprises de stagflation.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'syntaxe:une_condition_oubliee'
+retour = '''Tu n'as vérifié qu'une des deux conditions. Que demande `and` ?'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'syntaxe:condition_ignoree'
+retour = '''C'est le nombre de tours. La ligne décalée s'exécute-t-elle à chaque tour ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'syntaxe:compteur_remis_a_zero'
+retour = '''`n = 0` est-il à l'intérieur de la boucle ?'''
+
+[[question]]
+id = 'FIN-204.C6.E14'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Les archives d'un pays, sur $60$ années. La courbe était inversée au début de $12$ d'entre elles : $9$ fois, une récession a suivi. Elle ne l'était pas les $48$ autres : $6$ fois, une récession a suivi quand même.'''
+indices = [
+  '''« Après une inversion » : on ne garde que ces années-là.''',
+]
+solution = '''Six fois plus de récessions après une inversion que sans. Pour juger un signal, il faut les **deux** pourcentages : le premier seul ne prouve rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Après une inversion, quelle part des années a connu une récession, en % ?'''
+reponse = '75'
+unite = '%'
+verif = { calcul = '9/12*100' }
+solution = '''$9 / 12 = 75$ %.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'enonce:mauvais_total'
+retour = '''Tu as divisé par $60$. Combien d'années commençaient par une inversion ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:condition_a_l_envers'
+retour = '''Tu as divisé par les $15$ récessions. La question part des inversions.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Sans inversion, quelle part, en % ?'''
+reponse = '12.5'
+unite = '%'
+verif = { calcul = '6/48*100' }
+solution = '''$6 / 48 = 12{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:mauvais_total'
+retour = '''Tu as divisé par $60$. Combien d'années commençaient sans inversion ?'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:condition_a_l_envers'
+retour = '''Tu as divisé par les récessions. La question part des années sans inversion.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que conclus-tu ?'''
+solution = '''Le risque passe de $12{,}5$ à $75$ %. C'est beaucoup d'information. Il reste trois fausses alertes et six récessions sans prévenir.'''
+
+[[question.partie.choix]]
+texte = '''Le signal est utile, sans être ni complet ni sûr.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le signal est inutile, il a manqué six récessions.'''
+erreur = 'notion:signal_imparfait_rejete'
+retour = '''Compare tes deux pourcentages. Regarder la courbe t'apprend-il quelque chose ?'''
+
+[[question.partie.choix]]
+texte = '''Le signal est sûr, puisque le risque est six fois plus grand.'''
+erreur = 'notion:signal_pris_pour_certitude'
+retour = '''Que s'est-il passé trois fois sur douze ?'''
+
+[[question]]
+id = 'FIN-204.C6.E15'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-204:cycles_regimes']
+enonce = '''Exemple fictif. Un comité a retrouvé dix situations semblables à la sienne : $5$ ralentissements, $3$ expansions, $2$ stagflations. Actions puis obligations, en % : ralentissement $-20$ et $8$ ; expansion $12$ et $3$ ; stagflation $-10$ et $-5$. Il compare $60/40$ et $80/20$ (actions, puis obligations).'''
+indices = [
+  '''Calcule d'abord les trois résultats de chaque mélange.''',
+  '''Pèse ensuite chaque résultat par le nombre de cas.''',
+]
+solution = '''$60/40$ : $-3{,}5$ % en moyenne ; $80/20$ : $-5{,}9$ %. Avec si peu de cas, la moyenne est fragile. Le pire cas, lui, se lit directement : $-8{,}8$ contre $-14{,}4$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que donne le $80/20$ au ralentissement, en %, au dixième, avec son signe ?'''
+reponse = '-14.4'
+unite = '%'
+tolerance = '0.04'
+verif = { calcul = '0.8*(-20)+0.2*8' }
+solution = '''$-16 + 1{,}6 = -14{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '-8.8'
+erreur = 'enonce:mauvais_melange'
+retour = '''C'est le résultat de l'autre mélange.'''
+
+[[question.partie.piege]]
+reponse = '-6'
+erreur = 'notion:moyenne_sans_poids'
+retour = '''Les deux parts sont-elles égales ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''En moyenne sur les dix cas, que donne le $60/40$, en %, au dixième, avec son signe ?'''
+reponse = '-3.5'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(5*(-8.8)+3*8.4+2*(-8))/10' }
+solution = '''$-8{,}8$, $+8{,}4$ et $-8$ : $(5 \times (-8{,}8) + 3 \times 8{,}4 + 2 \times (-8)) / 10 \approx -3{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '-2.8'
+erreur = 'notion:moyenne_sans_poids'
+retour = '''Tu as fait la moyenne des trois temps. Sont-ils arrivés aussi souvent ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et le $80/20$, en %, au dixième, avec son signe ?'''
+reponse = '-5.9'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(5*(-14.4)+3*10.2+2*(-9))/10' }
+solution = '''$(5 \times (-14{,}4) + 3 \times 10{,}2 + 2 \times (-9)) / 10 \approx -5{,}9$ %.'''
+
+[[question.partie.piege]]
+reponse = '-4.4'
+erreur = 'notion:moyenne_sans_poids'
+retour = '''Pèse chaque temps par le nombre de fois où il est arrivé.'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le trésorier répond : « Dix cas, ce n'est rien. » Quelle réplique tient le mieux ?'''
+solution = '''Le doute n'est pas un argument pour prendre plus de risque. Il oblige à regarder ce que coûte chaque erreur.'''
+
+[[question.partie.choix]]
+texte = '''C'est vrai, et cela vaut aussi pour ceux qui disent que tout va bien.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''C'est faux, dix cas suffisent à fixer les chances de chaque temps.'''
+erreur = 'notion:petit_echantillon_pris_pour_loi'
+retour = '''Un onzième cas changerait-il beaucoup ta moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''C'est vrai, il faut donc garder le mélange qui rapporte en expansion.'''
+erreur = 'notion:doute_pris_pour_argument'
+retour = '''Le doute joue-t-il en faveur d'un seul camp ?'''

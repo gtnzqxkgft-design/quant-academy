@@ -214,7 +214,8 @@ def test_new_fiches_are_complete():
                                'PRO-501', 'REC-602')]
     assert len(new) == 38
     for module in new:
-        assert module.statut == ('brouillon' if module.id in ('PHYS-101', 'PHYS-102') else 'fiche'), module.id
+        assert module.statut == ('brouillon' if module.id in ('PHYS-101', 'PHYS-102', 'MATH-106', 'MATH-107') else
+                                 'fiche'), module.id
         # research report 04 §10.4: the level of a new fiche follows its phase
         assert module.niveau == ('fondamental' if module.phase == 1 else
                                  'intermediaire' if module.phase <= 3 else 'avance'), module.id
@@ -346,8 +347,8 @@ def test_diriger_fiches_are_complete():
     new = [m for m in c.modules.values() if m.departement == 'PRO' and m.optionnel]
     assert len(new) == 28
     for module in new:
-        # PRO-104 and PRO-107 are shared with the banking paths and open for writing
-        assert module.statut == ('brouillon' if module.id in ('PRO-104', 'PRO-107') else 'fiche'), module.id
+        # PRO-104, PRO-107 and PRO-203 are shared with other paths and open for writing
+        assert module.statut == ('brouillon' if module.id in ('PRO-104', 'PRO-107', 'PRO-203') else 'fiche'), module.id
         assert module.mois_debut >= 2, module.id
         assert module.niveau == ('fondamental' if module.phase == 1 else
                                  'intermediaire' if module.phase <= 3 else 'avance'), module.id

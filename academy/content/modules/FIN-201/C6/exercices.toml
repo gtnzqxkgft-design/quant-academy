@@ -1,0 +1,748 @@
+# FIN-201 C6 : exercices de niveau croissant. Sociétés et montants fictifs. Clés, jeux et pièges calculés par script.
+
+[[question]]
+id = 'FIN-201.C6.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Avec un taux de $<<k>>$ % et une croissance de $<<g>>$ %, une suite de flux sans fin vaut $<<v>>$ M€. Le taux passe à $<<l>>$ %. Le flux de l'an prochain ne change pas. Combien vaut-elle maintenant, en M€ ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'M€'
+verif = { calcul = '<<v>>*(<<k>>-<<g>>)/(<<l>>-<<g>>)' }
+indices = [
+  '''Inutile de chercher le flux : regarde comment l'écart $k - g$ change.''',
+]
+solution = '''L'écart passe de $<<e>>$ à $<<f>>$ points. Nouvelle valeur : $<<v>> \times \dfrac{<<e>>}{<<f>>} = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:rapport_inverse'
+retour = '''Ta valeur va dans le mauvais sens. Que fait un taux qui monte à une suite de flux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:taux_sans_croissance'
+retour = '''Tu as utilisé les deux taux. La croissance n'y est pour rien ?'''
+tolerance = '0.06'
+
+[[question.jeu]]
+valeurs = { v = '480', k = '8', g = '2', l = '7', e = '6', f = '5', r = '576', w1 = '400', w2 = '548.6' }
+
+[[question.jeu]]
+valeurs = { v = '360', k = '9', g = '2', l = '10', e = '7', f = '8', r = '315', w1 = '411.4', w2 = '324' }
+
+[[question.jeu]]
+valeurs = { v = '270', k = '7.5', g = '3', l = '8', e = '4.5', f = '5', r = '243', w1 = '300', w2 = '253.1' }
+
+[[question]]
+id = 'FIN-201.C6.E02'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une société sans dette versera $18$ M€ l'an prochain, puis $3$ % de plus chaque année, sans fin. Ton CMPC : $9$ %. Elle vaut donc $300$ M€.'''
+indices = [
+  '''Refais $\dfrac{F}{k - g}$ avec chaque taux.''',
+]
+solution = '''Un point de moins : $+60$ M€. Un point de plus : $-42{,}9$ M€. Le même point, deux effets.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut-elle à $8$ %, en M€ ?'''
+reponse = '360'
+tolerance = '0.5'
+unite = 'M€'
+verif = { calcul = '18/(0.08-0.03)' }
+solution = '''$\dfrac{18}{0{,}05} = 360$ M€.'''
+
+[[question.partie.piege]]
+reponse = '225'
+erreur = 'notion:taux_sans_croissance'
+retour = '''Tu as divisé par le taux seul.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et à $10$ % ? Au dixième.'''
+reponse = '257.1'
+tolerance = '0.1'
+unite = 'M€'
+verif = { calcul = '18/(0.10-0.03)' }
+solution = '''$\dfrac{18}{0{,}07} = 257{,}1$ M€.'''
+
+[[question.partie.piege]]
+reponse = '240'
+erreur = 'notion:symetrie_supposee'
+retour = '''Tu as retiré les $60$ M€ gagnés de l'autre côté. Refais la division.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''À $7$ %, la valeur monterait encore. De plus de $60$ M€, ou de moins ?'''
+solution = '''$\dfrac{18}{0{,}04} = 450$ M€ : $90$ de plus.'''
+
+[[question.partie.choix]]
+texte = '''De plus de $60$ M€'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''De moins de $60$ M€'''
+erreur = 'signe:courbe_a_l_envers'
+retour = '''L'écart passe de $5$ à $4$. Un point y pèse-t-il plus lourd, ou moins ?'''
+
+[[question.partie.choix]]
+texte = '''De $60$ M€ aussi'''
+erreur = 'notion:droite_supposee'
+retour = '''Fais la division avant de répondre.'''
+
+[[question]]
+id = 'FIN-201.C6.E03'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Tu remplis une table à la main. Flux : $9$ M€ dans un an, $10{,}2$ M€ dans deux ans, puis une croissance sans fin. Dette nette : $30$ M€. Actions : $8$ millions. Combien vaut une action dans la case « CMPC $<<k>>$ %, croissance $<<g>>$ % », en € ? Deux décimales.'''
+reponse = '<<r>>'
+tolerance = '0.03'
+unite = '€'
+verif = { calcul = '(9/<<h>>+10.2/<<e>>/<<h>>-30)/8' }
+indices = [
+  '''La formule, avec le flux de l'année 2, donne une valeur à la fin de l'année 1.''',
+]
+solution = '''Suite : $\dfrac{10{,}2}{<<e>>} = <<v>>$ M€ dans un an. Aujourd'hui : $\dfrac{9}{<<h>>} + \dfrac{<<v>>}{<<h>>} = <<x>> + <<y>>$. Une action : environ $<<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:valeur_terminale_non_ramenee'
+retour = '''Un des deux morceaux est encore daté de l'an prochain.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:dette_oubliee'
+retour = '''La banque attend ses $30$ M€.'''
+
+[[question.jeu]]
+valeurs = { k = '8.5', g = '2.5', h = '1.085', e = '0.06', v = '170', x = '8.29', y = '156.68', r = '16.87', w1 = '18.54', w2 = '20.62' }
+
+[[question.jeu]]
+valeurs = { k = '7.5', g = '2.5', h = '1.075', e = '0.05', v = '204', x = '8.37', y = '189.77', r = '21.02', w1 = '22.8', w2 = '24.77' }
+
+[[question]]
+id = 'FIN-201.C6.E04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une société sans dette, $5$ millions d'actions, versera $16$ M€ l'an prochain. Ton calcul : CMPC de $9$ %, croissance sans fin de $3$ %, soit $53{,}33$ € par action. Tu fais varier chaque hypothèse d'un demi-point, dans les deux sens.'''
+indices = [
+  '''Dans quel coin le taux est-il le plus haut et la croissance la plus basse ?''',
+]
+solution = '''De $45{,}71$ à $64{,}00$ € autour de $53{,}33$. Le haut est plus loin que le bas : une fourchette de DCF n'est pas centrée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la valeur la plus **basse** des neuf cases, en € ? Deux décimales.'''
+reponse = '45.71'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '16/(0.095-0.025)/5' }
+solution = '''$\dfrac{16}{0{,}07} = 228{,}6$ M€, soit $45{,}71$ €.'''
+
+[[question.partie.piege]]
+reponse = '49.23'
+erreur = 'methode:un_seul_cote_bouge'
+retour = '''Tu n'as bougé qu'une hypothèse. L'autre peut encore descendre.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la plus **haute**, en € ?'''
+reponse = '64'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '16/(0.085-0.035)/5' }
+solution = '''$\dfrac{16}{0{,}05} = 320$ M€, soit $64$ €.'''
+
+[[question.partie.piege]]
+reponse = '58.18'
+erreur = 'methode:un_seul_cote_bouge'
+retour = '''Tu n'as bougé qu'une hypothèse. L'autre peut encore monter.'''
+
+[[question]]
+id = 'FIN-201.C6.E14'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Un laboratoire attend le résultat d'un essai. Son action vaudrait $<<a>>$ € si l'essai échoue ($<<p>>$ % de chances), $<<b>>$ € s'il réussit à moitié ($<<q>>$ %), $<<c>>$ € s'il réussit ($<<s>>$ %). Quelle est sa valeur **moyenne**, chaque cas compté selon sa chance, en € ?'''
+reponse = '<<r>>'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '<<a>>*<<p>>/100+<<b>>*<<q>>/100+<<c>>*<<s>>/100' }
+indices = [
+  '''Multiplie chaque valeur par sa chance, puis additionne.''',
+]
+solution = '''$<<x>> + <<y>> + <<z>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_sans_les_chances'
+retour = '''Tu as divisé par trois, comme si les trois cas se valaient.'''
+
+[[question.jeu]]
+valeurs = { a = '6', p = '30', b = '22', q = '50', c = '41', s = '20', x = '1.8', y = '11', z = '8.2', r = '21', w1 = '23' }
+
+[[question.jeu]]
+valeurs = { a = '15', p = '30', b = '28', q = '60', c = '64', s = '10', x = '4.5', y = '16.8', z = '6.4', r = '27.7', w1 = '35.67' }
+
+[[question.jeu]]
+valeurs = { a = '4', p = '60', b = '30', q = '30', c = '90', s = '10', x = '2.4', y = '9', z = '9', r = '20.4', w1 = '41.33' }
+
+[[question]]
+id = 'FIN-201.C6.E05'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Un studio sort son jeu vidéo à Noël. Trois histoires pour son action, qui cote $13$ € : un échec, $3$ € ($50$ % de chances) ; un succès correct, $12$ € ($30$ %) ; un phénomène, $45$ € ($20$ %).'''
+indices = [
+  '''La plus probable, la moyenne, le cours : trois nombres différents.''',
+]
+solution = '''L'action vaut le plus souvent $3$ €, et $14{,}10$ € en moyenne. Le cours, $13$ €, est entre les deux, et n'a rien d'absurde.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la valeur moyenne, chaque histoire comptée selon sa chance, en € ?'''
+reponse = '14.1'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '0.5*3+0.3*12+0.2*45' }
+solution = '''$1{,}5 + 3{,}6 + 9 = 14{,}10$ €.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:moyenne_sans_les_chances'
+retour = '''Tu as divisé par trois. Un échec sur deux, un phénomène sur cinq : où est-ce ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'notion:plus_probable_prise_pour_moyenne'
+retour = '''C'est la plus probable, pas la moyenne.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la chance, en %, que l'action vaille **moins** que son cours ?'''
+reponse = '80'
+unite = '%'
+verif = { calcul = '50+30' }
+solution = '''L'échec et le succès correct sont sous $13$ € : $50 + 30 = 80$ %.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:question_inverse'
+retour = '''C'est la chance de valoir plus.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'enonce:cas_oublie'
+retour = '''$12$ €, est-ce plus ou moins que $13$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le cours est-il trop haut ?'''
+solution = '''La fréquence ne suffit pas : il faut aussi la taille de chaque cas.'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas le dire d'après les $80$ %.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : quatre fois sur cinq, on y perd.'''
+erreur = 'notion:frequence_prise_pour_valeur'
+retour = '''Combien perd-on alors ? Et combien gagne-t-on la cinquième fois ?'''
+
+[[question.partie.choix]]
+texte = '''Oui : le plus probable est $3$ €.'''
+erreur = 'notion:plus_probable_prise_pour_moyenne'
+retour = '''Le phénomène ne compte-t-il pour rien ?'''
+
+[[question]]
+id = 'FIN-201.C6.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une société de forage attend un test. Son action vaudrait $6$ € si le puits est sec ($40$ % de chances), $18$ € s'il est moyen ($40$ %), $50$ € s'il est riche ($20$ %). Elle cote $24$ €.'''
+indices = [
+  '''Un point de chance pris au puits sec et donné au puits riche : combien ajoute-t-il à la moyenne ?''',
+]
+solution = '''Le cours suppose dix points de chance de plus que toi pour le puits riche, si les trois valeurs sont justes. C'est ce nombre qu'il faut discuter.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la valeur moyenne, en €, avec tes chances ?'''
+reponse = '19.6'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '0.4*6+0.4*18+0.2*50' }
+solution = '''$2{,}4 + 7{,}2 + 10 = 19{,}60$ €.'''
+
+[[question.partie.piege]]
+reponse = '24.67'
+erreur = 'methode:moyenne_sans_les_chances'
+retour = '''Les trois puits ont-ils la même chance ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Tu gardes le puits moyen à $40$ %. Quelle chance de puits **riche**, en %, amène la moyenne au cours ?'''
+reponse = '30'
+tolerance = '0.1'
+unite = '%'
+verif = { calcul = '20+(24-19.6)/(50-6)*100' }
+solution = '''Un point déplacé ajoute $0{,}01 \times (50 - 6) = 0{,}44$ €. Il manque $4{,}40$ € : dix points, donc $30$ %.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:hausse_au_lieu_du_niveau'
+retour = '''C'est ce qu'il faut ajouter. D'où partait cette chance ?'''
+
+[[question.partie.piege]]
+reponse = '28.8'
+erreur = 'logique:chance_sans_contrepartie'
+retour = '''Tu as ajouté des chances sans en retirer ailleurs. Leur somme fait-elle encore $100$ % ?'''
+
+[[question]]
+id = 'FIN-201.C6.E07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. L'action d'une compagnie de ferries cote $<<p>>$ € ; il y en a $<<n>>$ millions. Dette nette : $<<d>>$ M€. Flux pour l'entreprise l'an prochain : $<<f>>$ M€, puis une croissance constante, sans fin. CMPC : $<<k>>$ %. Quelle croissance ce cours suppose-t-il, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '<<k>>-<<f>>/(<<p>>*<<n>>+<<d>>)*100' }
+indices = [
+  '''Du cours aux actions, des actions à l'entreprise.''',
+  '''Ensuite, $k - g = \dfrac{F}{VE}$.''',
+]
+solution = '''Entreprise : $<<p>> \times <<n>> + <<d>> = <<v>>$ M€. $\dfrac{<<f>>}{<<v>>}$, soit $<<e>>$ %. Donc $g = <<k>> - <<e>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<e>>'
+erreur = 'enonce:derniere_etape_oubliee'
+retour = '''Tu tiens l'écart $k - g$. Et $g$ ?'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'enonce:dette_oubliee'
+retour = '''Les ferries ont aussi été payés par la banque.'''
+tolerance = '0.06'
+
+[[question.jeu]]
+valeurs = { p = '20', n = '25', d = '100', f = '30', k = '8', v = '600', e = '5', r = '3', w = '2' }
+
+[[question.jeu]]
+valeurs = { p = '7.2', n = '50', d = '40', f = '20', k = '7.5', v = '400', e = '5', r = '2.5', w = '1.9' }
+
+[[question.jeu]]
+valeurs = { p = '110', n = '3', d = '70', f = '14', k = '9', v = '400', e = '3.5', r = '5.5', w = '4.8' }
+
+[[question]]
+id = 'FIN-201.C6.E08'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Un cours de $<<p>>$ € par action, $<<n>>$ millions d'actions, $<<d>>$ M€ de dette nette. Flux prévus : $<<a>>$ M€ dans un an, $<<b>>$ M€ dans deux ans. Année 3 : $<<c>>$ M€, puis une croissance constante, sans fin. CMPC : $<<k>>$ %. Quelle croissance le cours suppose-t-il, en %, au dixième ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '<<k>>-<<c>>/((<<p>>*<<n>>+<<d>>-<<a>>/<<h>>-<<b>>/<<h>>^2)*<<h>>^2)*100' }
+indices = [
+  '''Retire d'abord ce que valent les deux flux prévus, aujourd'hui.''',
+  '''La suite commence à la fin de l'année 2 : c'est à cette date qu'il faut la mesurer.''',
+]
+solution = '''Entreprise : $<<v>>$ M€. Les deux flux valent $<<x>>$ aujourd'hui, il reste $<<y>>$. À la fin de l'année 2 : $<<y>> \times <<h>>^2 = <<z>>$ M€. $\dfrac{<<c>>}{<<z>>}$, soit $<<e>>$ %, donc $g = <<k>> - <<e>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<e>>'
+erreur = 'enonce:derniere_etape_oubliee'
+retour = '''C'est l'écart $k - g$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:valeur_d_aujourd_hui'
+retour = '''Ta suite est encore vue d'aujourd'hui. Le flux du haut est-il celui de l'an prochain ?'''
+tolerance = '0.06'
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:flux_prevus_oublies'
+retour = '''Le cours paie aussi les deux flux prévus.'''
+
+[[question.jeu]]
+valeurs = { p = '22', n = '15', d = '30', k = '9', a = '12', b = '15', c = '15.6', h = '1.09', v = '360', x = '23.63', y = '336.37', z = '399.6', e = '3.9', r = '5.1', w1 = '4.4', w2 = '5.4' }
+
+[[question.jeu]]
+valeurs = { p = '40', n = '6', d = '50', k = '9.5', a = '14', b = '17', c = '18.6', h = '1.095', v = '290', x = '26.96', y = '263.04', z = '315.4', e = '5.9', r = '3.6', w1 = '2.4', w2 = '4.2' }
+
+[[question.jeu]]
+valeurs = { p = '12.5', n = '24', d = '80', k = '8.5', a = '16', b = '18', c = '19.9', h = '1.085', v = '380', x = '30.04', y = '349.96', z = '412', e = '4.8', r = '3.7', w1 = '2.8', w2 = '4.1' }
+
+[[question]]
+id = 'FIN-201.C6.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Un cours paie une chaîne de piscines $250$ M€, dettes comprises. CMPC : $8$ %. Croissance sans fin : $2$ %. Ventes de l'an prochain : $200$ M€. Le flux se calcule ainsi : REX après impôt de $25$ %, moins $3$ M€ pour les bassins nouveaux. Dans toute son histoire, sa marge de REX n'a pas dépassé $9$ %.'''
+indices = [
+  '''Pars de $250$ et remonte : quel flux, quel REX, quelle marge ?''',
+]
+solution = '''$12$ % de marge, quand le mieux a été $9$. Le cours peut avoir raison, mais il faut une cause. C'est elle que l'on va chercher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel **flux** l'an prochain faut-il pour justifier $250$ M€, en M€ ?'''
+reponse = '15'
+tolerance = '0.05'
+unite = 'M€'
+verif = { calcul = '250*(0.08-0.02)' }
+solution = '''$250 \times 0{,}06 = 15$ M€.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'notion:taux_sans_croissance'
+retour = '''Une société qui grandit peut verser moins l'an prochain. Où est $g$ ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'signe:croissance_ajoutee'
+retour = '''Le taux et la croissance s'ajoutent-ils, dans la formule ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel **REX** donne ce flux, en M€ ?'''
+reponse = '24'
+tolerance = '0.05'
+unite = 'M€'
+verif = { calcul = '(15+3)/0.75' }
+solution = '''$REX \times 0{,}75 - 3 = 15$, donc $REX = \dfrac{18}{0{,}75} = 24$ M€.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'signe:investissement_retire_deux_fois'
+retour = '''Les bassins ont été retirés. Pour revenir en arrière, on les ajoute ou on les retire ?'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:investissement_oublie'
+retour = '''Et les $3$ M€ de bassins ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle **marge** de REX ce cours suppose-t-il, en % ?'''
+reponse = '12'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '24/200*100' }
+solution = '''$\dfrac{24}{200} = 12$ %.'''
+
+[[question.partie.piege]]
+reponse = '7.5'
+erreur = 'enonce:flux_pris_pour_rex'
+retour = '''Tu as divisé le flux par les ventes. La marge porte sur le REX.'''
+
+[[question]]
+id = 'FIN-201.C6.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une société pèse $2$ % des ventes de son secteur. Un cours suppose qu'elle grandira de $5$ % par an, sans fin. Le secteur, lui, grandit de $3$ % par an.'''
+indices = [
+  '''Des hausses qui se suivent se multiplient.''',
+]
+solution = '''Deux points d'écart, cinquante ans : sa part passe de $2$ à plus de $5$ %. Et le calcul continue, sans fin. À un moment, la société serait le secteur entier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Par combien les ventes du **secteur** sont-elles multipliées en $50$ ans ? Au dixième.'''
+reponse = '4.4'
+tolerance = '0.05'
+verif = { calcul = '1.03^50' }
+solution = '''$1{,}03^{50} \approx 4{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'methode:hausses_additionnees'
+retour = '''Tu as additionné cinquante hausses. Chacune s'applique aussi aux précédentes.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle part du secteur la société pèse-t-elle alors, en % ? Au dixième.'''
+reponse = '5.2'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '2*(1.05/1.03)^50' }
+solution = '''$2 \times \left(\dfrac{1{,}05}{1{,}03}\right)^{50} \approx 5{,}2$ %.'''
+
+[[question.partie.piege]]
+reponse = '22.9'
+erreur = 'enonce:secteur_immobile'
+retour = '''Le secteur a grandi, lui aussi, pendant ces cinquante ans.'''
+tolerance = '0.1'
+
+[[question.partie.piege]]
+reponse = '5.4'
+erreur = 'methode:ecart_pris_pour_rapport'
+retour = '''Deux points d'écart, presque. Compare plutôt les deux multiplications.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que conclus-tu sur ces $5$ % ?'''
+solution = '''Une forte croissance se prévoit année par année. Sans fin, elle rejoint celle du secteur, ou passe dessous.'''
+
+[[question.partie.choix]]
+texte = '''Possible quelques années, pas sans fin.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Impossible, même une seule année.'''
+erreur = 'notion:une_annee_ou_sans_fin'
+retour = '''Des sociétés gagnent des parts chaque année. Quel mot change tout ?'''
+
+[[question.partie.choix]]
+texte = '''Raisonnable : $5$ % reste sous le CMPC.'''
+erreur = 'notion:condition_de_la_formule'
+retour = '''C'est ce qu'il faut pour que la formule donne un nombre. Est-ce une preuve ?'''
+
+[[question]]
+id = 'FIN-201.C6.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une société verse $20$ M€ l'an prochain, puis $2$ % de plus chaque année, sans fin. CMPC : $7$ %. Dette nette : $250$ M€. Elle a $5$ millions d'actions.'''
+indices = [
+  '''Entreprise d'abord, dette ensuite, actions à la fin.''',
+  '''Les actions ne valent plus rien quand l'entreprise vaut exactement sa dette.''',
+]
+solution = '''L'entreprise perd un sixième, l'action presque la moitié. La dette, qui ne bouge pas, concentre toute la perte sur les actionnaires. Trois points de CMPC suffisent à effacer la valeur.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut une action, en € ?'''
+reponse = '30'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '(20/(0.07-0.02)-250)/5' }
+solution = '''$\dfrac{20}{0{,}05} = 400$ M€, moins $250$ : $150$ M€, soit $30$ €.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:dette_oubliee'
+retour = '''La banque est servie avant.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le CMPC passe à $8$ %. De quel pourcentage l'action **baisse**-t-elle ? Au dixième.'''
+reponse = '44.4'
+tolerance = '0.1'
+unite = '%'
+verif = { calcul = '(30-(20/(0.08-0.02)-250)/5)/30*100' }
+solution = '''$\dfrac{20}{0{,}06} = 333{,}3$ M€, moins $250$ : $83{,}3$, soit $16{,}67$ €. Baisse : $\dfrac{13{,}33}{30} = 44{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '16.7'
+erreur = 'notion:entreprise_prise_pour_action'
+retour = '''C'est la baisse de l'entreprise. Qui la supporte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À partir de quel CMPC, en %, l'action ne vaut-elle **plus rien** ?'''
+reponse = '10'
+tolerance = '0.02'
+unite = '%'
+verif = { calcul = '20/250*100+2' }
+solution = '''Il faut $\dfrac{20}{k - 0{,}02} = 250$, donc $k - g = 8$ % et $k = 10$ %.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:derniere_etape_oubliee'
+retour = '''C'est l'écart $k - g$. Et la croissance ?'''
+
+[[question]]
+id = 'FIN-201.C6.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Une vendeuse te remet le DCF de sa société : $52$ € par action, pour un prix demandé de $50$ €.
+
+| | ses cinq dernières années | son modèle |
+|---|---|---|
+| marge de REX | de $7$ à $10$ % | $14$ % |
+| croissance | $2{,}5$ % (économie du pays) | $3{,}5$ % sans fin |
+| CMPC | | $7{,}2$ % |
+
+Chaque point de marge pèse $4{,}50$ € par action. Sa table fait varier le CMPC de $7{,}1$ à $7{,}3$ %.'''
+indices = [
+  '''Compare chaque hypothèse à quelque chose : le passé, l'économie, le pas de la table.''',
+  '''De quel côté penche chaque choix ?''',
+]
+solution = '''**Comment y penser.** Chaque ligne se compare à un repère, puis on regarde de quel côté penchent les écarts. Ici, tous du côté du vendeur.
+
+**À voix haute.** « Vos calculs sont justes, vos hypothèses poussent toutes vers le haut. Avec votre meilleure marge passée, je trouve trente-quatre euros : qu'est-ce qui vous mènera à quatorze pour cent ? »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec la **meilleure** marge des cinq dernières années, et rien d'autre de changé, combien vaudrait l'action, en € ?'''
+reponse = '34'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '52-(14-10)*4.5' }
+solution = '''$52 - 4 \times 4{,}50 = 34$ €.'''
+
+[[question.partie.piege]]
+reponse = '20.5'
+erreur = 'enonce:mauvaise_colonne'
+retour = '''Tu as pris la plus basse. Relis la question.'''
+
+[[question.partie.piege]]
+reponse = '47.5'
+erreur = 'calcul:un_seul_point'
+retour = '''Tu as retiré un seul point de marge. Combien séparent $14$ de $10$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que demandes-tu en premier ?'''
+solution = '''$18$ € par action tiennent à cette ligne : c'est elle qui décide du prix.'''
+
+[[question.partie.choix]]
+texte = '''Ce qui portera la marge à $14$ %.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le détail des calculs, case par case.'''
+erreur = 'methode:hypothese_avant_calcul'
+retour = '''Suppose que tout soit juste. Le modèle serait-il plus vrai ?'''
+
+[[question.partie.choix]]
+texte = '''Un rabais de $2$ €, vu l'écart de prix.'''
+erreur = 'notion:valeur_unique'
+retour = '''Tu acceptes donc $52$ € ? D'où viennent-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Sa table donne une fourchette très étroite. Que prouve-t-elle ?'''
+solution = '''Un dixième de point de chaque côté : personne n'estime un CMPC aussi finement. Il faut un pas que l'on puisse défendre.'''
+
+[[question.partie.choix]]
+texte = '''Que le pas de la table est minuscule.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Que la valeur est connue à peu près.'''
+erreur = 'notion:pas_de_la_table_ignore'
+retour = '''Refais-la avec un demi-point. La fourchette tiendrait-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Que le CMPC ne compte pas ici.'''
+erreur = 'notion:pas_de_la_table_ignore'
+retour = '''On ne l'a presque pas bougé. Que peut-on en dire ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Marge, croissance : qu'ont en commun ces deux choix ?'''
+solution = '''Une erreur isolée arrive. Des écarts tous du même côté racontent une intention.'''
+
+[[question.partie.choix]]
+texte = '''Ils poussent la valeur du même côté.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ils se compensent à peu près.'''
+erreur = 'signe:effets_opposes'
+retour = '''Plus de marge, plus de croissance : l'un retire-t-il ce que l'autre ajoute ?'''
+
+[[question.partie.choix]]
+texte = '''Ils ne changent que le CMPC.'''
+erreur = 'notion:taux_dans_le_flux'
+retour = '''La marge est-elle dans le taux, ou dans les flux ?'''
+
+[[question]]
+id = 'FIN-201.C6.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-201:sensibilite_valorisation']
+enonce = '''Exemple fictif. Un cours paie une entreprise $500$ M€. Flux attendu l'an prochain : $20$ M€, puis une croissance constante, sans fin. Deux analystes cherchent la croissance que ce cours suppose. Le premier prend un CMPC de $7$ %, la seconde de $9$ %.'''
+indices = [
+  '''Le cours fixe un seul nombre : l'écart $k - g$.''',
+]
+solution = '''Le cours ne donne ni $k$ ni $g$. Il donne leur écart, $\dfrac{20}{500} = 4$ %. Un point de plus sur l'un demande un point de plus sur l'autre : une croissance supposée ne se cite pas sans son taux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle croissance trouve le **premier**, en % ?'''
+reponse = '3'
+tolerance = '0.02'
+unite = '%'
+verif = { calcul = '7-20/500*100' }
+solution = '''$7 - 4 = 3$ %.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'enonce:derniere_etape_oubliee'
+retour = '''C'est l'écart $k - g$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'signe:croissance_ajoutee'
+retour = '''Une croissance au-dessus du taux : la suite vaudrait-elle $500$ M€ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la **seconde**, en % ?'''
+reponse = '5'
+tolerance = '0.02'
+unite = '%'
+verif = { calcul = '9-20/500*100' }
+solution = '''$9 - 4 = 5$ %.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'enonce:derniere_etape_oubliee'
+retour = '''C'est l'écart $k - g$.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Ils se disputent : « Le marché croit à $3$ % ! — Non, à $5$ % ! » Qui a raison ?'''
+solution = '''Chacun, avec son taux. Aucun, sans le dire.'''
+
+[[question.partie.choix]]
+texte = '''Les deux, chacun avec son taux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le premier, car $3$ % est plus prudent'''
+erreur = 'notion:hypothese_prise_pour_prevision'
+retour = '''Le cours a-t-il dit quelque chose de la prudence ?'''
+
+[[question.partie.choix]]
+texte = '''La seconde, car $9$ % est plus sûr'''
+erreur = 'notion:hypothese_prise_pour_prevision'
+retour = '''Le cours a-t-il dit quel taux il utilise ?'''

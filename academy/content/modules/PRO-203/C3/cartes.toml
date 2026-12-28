@@ -1,0 +1,1594 @@
+# PRO-203 C3 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# La marque de lampes, le logisticien et tous leurs chiffres sont fictifs. Multiplicateur 2 partout.
+# Nombres recalculés en Python, un par un et pour chaque jeu de valeurs ; fichier des cent contrôles : données simulées.
+# Faits réels : offres_finance_nb_lues, offres_finance_nb_tableur (K29).
+
+[[notion]]
+id = 'PRO-203.C3:tirage'
+titre = '''Savoir ce que le hasard change d'un contrôle à l'autre'''
+competence = 'PRO-203:echantillon'
+questions = ['P1', 'Q01', 'Q16']
+
+[[notion]]
+id = 'PRO-203.C3:marge'
+titre = '''Calculer une part observée et sa marge d'erreur'''
+competence = 'PRO-203:echantillon'
+questions = ['P2', 'E01', 'E02', 'E06', 'Q02', 'Q03', 'Q04', 'Q17']
+
+[[notion]]
+id = 'PRO-203.C3:trancher'
+titre = '''Dire si une limite est dépassée, respectée, ou si l'on ne sait pas'''
+competence = 'PRO-203:echantillon'
+questions = ['E07', 'E09', 'E12', 'Q05', 'Q06']
+
+[[notion]]
+id = 'PRO-203.C3:quatre-fois'
+titre = '''Choisir le nombre de cas à contrôler, et son prix'''
+competence = 'PRO-203:echantillon'
+questions = ['P3', 'E03', 'E08', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'PRO-203.C3:biais'
+titre = '''Reconnaître un tirage biaisé et trouver qui manque'''
+competence = 'PRO-203:echantillon'
+questions = ['E05', 'E10', 'Q10', 'Q11', 'Q12']
+
+[[notion]]
+id = 'PRO-203.C3:petits-nombres'
+titre = '''Lire un contrôle qui n'a rien trouvé'''
+competence = 'PRO-203:echantillon'
+questions = ['P4', 'E04', 'E11', 'Q13', 'Q14', 'Q15']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PRO-203.C3.P1'
+indices = ['''La formule de l'écart-type d'une part : la racine de $p(1-p)$ divisé par le nombre de colis tirés.''']
+solution = '''$\sqrt{\dfrac{0{,}1 \times 0{,}9}{225}} = \sqrt{0{,}0004} = 0{,}02$, soit $2$ points.'''
+
+[[point.piege]]
+reponse = '4.5'
+erreur = 'methode:nombre_au_lieu_de_part'
+retour = '''C'est l'écart-type du nombre de colis faux. Que faut-il en faire pour parler d'une part ?'''
+
+[[point.piege]]
+reponse = '0.02'
+erreur = 'unite:points'
+retour = '''Combien de points de pourcentage cela fait-il ?'''
+
+[[point.piege]]
+reponse = '0.04'
+erreur = 'methode:racine_oubliee'
+retour = '''Tu as divisé $0{,}09$ par $225$. Quelle opération manque avant de lire des points ?'''
+
+[[point]]
+id = 'PRO-203.C3.P2'
+indices = ['''La marge vaut deux écarts-types de la part observée.''']
+solution = '''Part : $\dfrac{40}{400} = 0{,}1$. Marge : $2\sqrt{\dfrac{0{,}1 \times 0{,}9}{400}} = 2 \times 0{,}015 = 0{,}03$, soit $3$ points.'''
+
+[[point.piege]]
+reponse = '1.5'
+erreur = 'methode:doubler_oublie'
+retour = '''C'est un seul écart-type. À combien d'écarts-types le hasard reste-t-il d'habitude ?'''
+
+[[point.piege]]
+reponse = '0.03'
+erreur = 'unite:points'
+retour = '''Combien de points de pourcentage cela fait-il ?'''
+
+[[point]]
+id = 'PRO-203.C3.P3'
+indices = ['''Mets la marge en écriture décimale, puis au carré, avant de diviser.''']
+solution = '''$n = \dfrac{4 \times 0{,}1 \times 0{,}9}{0{,}01^2} = \dfrac{0{,}36}{0{,}0001} = 3\,600$ colis.'''
+
+[[point.piege]]
+reponse = '900'
+erreur = 'methode:doubler_oublie'
+retour = '''Le $4$ de la formule a disparu. D'où venait-il ?'''
+
+[[point.piege]]
+reponse = '36'
+erreur = 'methode:carre_oublie'
+retour = '''Tu as divisé par la marge. Dans la formule, elle est au carré : pourquoi ?'''
+
+[[point]]
+id = 'PRO-203.C3.P4'
+indices = ['''Zéro cas observé : la formule de la marge ne sert à rien. Quel repère la remplace ?''']
+solution = '''$\dfrac{3}{1\,000} = 0{,}003 = 0{,}3$ %. Un taux plus élevé aurait presque sûrement montré au moins un cas.'''
+
+[[point.piege]]
+reponse = '0'
+erreur = 'notion:zero_observe'
+retour = '''Si le vrai taux était de $0{,}1$ %, serais-tu surpris de n'en voir aucun sur $1\,000$ ?'''
+
+[[point.piege]]
+reponse = '0.1'
+erreur = 'methode:un_sur_n'
+retour = '''Tu as pris un cas sur $1\,000$. À ce taux, ne rien voir arrive encore plus d'une fois sur trois.'''
+
+# ---------------- la mission
+
+[[question]]
+id = 'PRO-203.C3.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Tu travailles pour une marque de lampes (exemple fictif). Un logisticien a préparé $50\,000$ colis. Le contrat admet au plus $4$ % de colis faux sur l'ensemble ; au-delà, il doit $30\,000$ € de pénalité. Tu en as tiré $400$ au hasard : $20$ sont faux, soit $5$ %. Contrôler un colis coûte $1{,}50$ €. Que fais-tu ?'''
+solution = '''La marge est de $2{,}2$ points : le vrai taux peut aller de $2{,}8$ à $7{,}2$ %. La limite de $4$ % est dedans, donc ce contrôle ne prouve rien, ni pour toi ni pour lui. Avec $1\,900$ colis en tout, la marge tombe à $1$ point. Les $1\,500$ colis de plus coûtent $2\,250$ €, pour un enjeu de $30\,000$ €.'''
+
+[[question.choix]]
+texte = '''Je contrôle $1\,500$ colis de plus avant d'écrire'''
+correct = true
+
+[[question.choix]]
+texte = '''Je réclame ce soir : $5$ % dépasse la limite de $4$ %'''
+erreur = 'notion:marge_ignoree'
+retour = '''Et si tu avais tiré $400$ autres colis dans le même lot, aurais-tu encore trouvé $20$ faux ?'''
+
+[[question.choix]]
+texte = '''Je classe l'affaire : $5$ % est trop près de $4$ %'''
+erreur = 'notion:absence_de_preuve'
+retour = '''Tu n'as pas prouvé qu'il dépasse la limite. As-tu prouvé qu'il la respecte ?'''
+
+[[question.choix]]
+texte = '''Je fais contrôler les $50\,000$ colis avant d'écrire'''
+erreur = 'methode:cout_ignore'
+retour = '''Combien cela coûterait-il, à $1{,}50$ € le colis, et pour récupérer combien ?'''
+
+# ---------------- S1 : cent contrôles du même lot
+
+[[question]]
+id = 'PRO-203.C3.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''Un lot contient exactement $5$ % de colis faux. Deux contrôleurs y tirent chacun $400$ colis au hasard. Le premier compte $15$ faux, le second $26$. Faut-il soupçonner une erreur de comptage ?'''
+solution = '''On attend $20$ faux en moyenne, avec un écart-type de $4{,}4$ colis environ : $15$ et $26$ sont tous les deux à moins de deux écarts-types. Les deux comptages peuvent être justes.'''
+
+[[question.choix]]
+texte = '''Non : le hasard du tirage peut suffire à l'expliquer'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : le second en trouve presque le double du premier'''
+erreur = 'notion:ecart_juge_sans_hasard'
+retour = '''De combien un compte de $20$ colis bouge-t-il d'habitude, d'un tirage à l'autre ?'''
+
+[[question.choix]]
+texte = '''Oui : chacun aurait dû trouver $20$, à un ou deux près'''
+erreur = 'notion:moyenne_prise_pour_certitude'
+retour = '''$20$ est une moyenne. Lance $400$ fois un dé à vingt faces : le $1$ sort-il $20$ fois tout juste ?'''
+
+[[question.choix]]
+texte = '''Oui : le second a sûrement fouillé une mauvaise zone'''
+erreur = 'notion:cause_inventee'
+retour = '''L'énoncé dit que les colis sont tirés au hasard dans tout le lot. Que devient cette zone ?'''
+
+[[question]]
+id = 'PRO-203.C3.K03'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un lot de colis est déjà préparé. On y tire des colis au hasard, un par un, et on recalcule la part de faux : $10$ % après $100$ colis, $6$ % après $400$, $5{,}2$ % après $2\,000$. « Vous voyez, on progresse », dit le logisticien. Que montre cette baisse ?'''
+solution = '''Les colis sont tirés au hasard dans un lot qui ne change plus : l'ordre du tirage ne raconte rien sur le travail des équipes. Avec cent colis, quelques faux de plus ou de moins déplacent beaucoup la part. Avec deux mille, presque plus.'''
+
+[[question.choix]]
+texte = '''Rien sur les équipes : avec peu de colis, la part saute'''
+correct = true
+
+[[question.choix]]
+texte = '''Les équipes se trompent moins qu'au début'''
+erreur = 'notion:ordre_du_tirage'
+retour = '''Le premier colis tiré est-il le premier colis préparé ?'''
+
+[[question.choix]]
+texte = '''Le contrôleur se fatigue et laisse passer des erreurs'''
+erreur = 'notion:cause_inventee'
+retour = '''C'est possible, mais rien ne le montre. La courbe aurait-elle une autre allure avec un contrôleur infatigable ?'''
+
+[[question.choix]]
+texte = '''Les colis du début venaient d'une équipe moins soigneuse'''
+erreur = 'notion:tirage_au_hasard_oublie'
+retour = '''Les cent premiers colis tirés viennent-ils tous de la même équipe, dans un tirage au hasard ?'''
+
+[[question]]
+id = 'PRO-203.C3.K04'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un lot contient exactement $5$ % de colis faux ; le contrat en admet $4$ %. Cent contrôleurs tirent chacun $400$ colis au hasard et comptent juste. Combien, à peu près, trouveront $4$ % ou moins, et déclareront le lot en règle ?'''
+solution = '''Il faut trouver au plus $16$ faux, alors qu'on en attend $20$. Le calcul exact, avec la loi binomiale, donne $21$ chances sur $100$ : une vingtaine de contrôleurs sur cent.'''
+
+[[question.choix]]
+texte = '''Une vingtaine'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun, ou un seul'''
+erreur = 'methode:largeur_sous_estimee'
+retour = '''Un contrôleur qui compte $15$ faux sur $400$ : quelle part annonce-t-il ? Et cela arrive-t-il souvent ?'''
+
+[[question.choix]]
+texte = '''Quatre ou cinq'''
+erreur = 'enonce:colis_ou_controleurs'
+retour = '''$5$ % est la part des colis faux. Ici, on compte des contrôleurs : que doit trouver l'un d'eux pour se tromper ?'''
+
+[[question.choix]]
+texte = '''Une cinquantaine'''
+erreur = 'methode:largeur_surestimee'
+retour = '''La moitié environ tombe sous $5$ %, le vrai taux. La limite du contrat est-elle à $5$ % ?'''
+
+[[question]]
+id = 'PRO-203.C3.K05'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un lot contient $<<p>>$ % de colis faux. On en tire $<<n>>$ au hasard. Le **nombre** de faux a un écart-type de $<<s>>$ colis.'''
+indices = ['''Une part, c'est un nombre de colis divisé par le nombre de colis tirés. Et son écart-type ?''']
+solution = '''Diviser tous les résultats par $n$ divise aussi leur écart-type par $n$. L'écart-type d'une part est donc $\sqrt{\dfrac{p(1-p)}{n}}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est l'écart-type de la **part** de colis faux, en points ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'points'
+verif = { calcul = '100*racine(<<p>>/100*(1-<<p>>/100)/<<n>>)' }
+solution = '''$<<s>>$ colis sur $<<n>>$ : environ $<<r>>$ points sur cent.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:points'
+retour = '''C'est l'écriture décimale. Combien de points sur cent ?'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'methode:nombre_au_lieu_de_part'
+retour = '''Ce sont des colis. Rapporte-les aux colis tirés : que deviennent-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''En général, l'écart-type du **nombre** vaut $\sqrt{np(1-p)}$. Lequel est celui de la **part** ?'''
+solution = '''$\dfrac{\sqrt{np(1-p)}}{n} = \sqrt{\dfrac{np(1-p)}{n^2}} = \sqrt{\dfrac{p(1-p)}{n}}$, car $n = \sqrt{n^2}$.'''
+
+[[question.partie.choix]]
+texte = '''$\sqrt{\dfrac{p(1-p)}{n}}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\dfrac{\sqrt{p(1-p)}}{n}$'''
+erreur = 'calcul:racine_de_n'
+retour = '''Il y avait un $\sqrt n$ en haut. Que reste-t-il quand on le divise par $n$ ?'''
+
+[[question.partie.choix]]
+texte = '''$\sqrt{p(1-p)}$'''
+erreur = 'calcul:n_disparu'
+retour = '''Sans $n$, dix colis renseigneraient aussi bien que dix mille. Est-ce possible ?'''
+
+[[question.jeu]]
+valeurs = { p = '5', n = '400', s = '4.36', r = '1.1', w1 = '0.0109' }
+
+[[question.jeu]]
+valeurs = { p = '10', n = '900', s = '9', r = '1', w1 = '0.01' }
+
+[[question.jeu]]
+valeurs = { p = '20', n = '400', s = '8', r = '2', w1 = '0.02' }
+
+[[question]]
+id = 'PRO-203.C3.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Deux lots ont chacun $5$ % de colis faux. Le petit compte $5\,000$ colis, le grand $500\,000$. Dans chacun, tu tires $400$ colis au hasard. Où la part observée sera-t-elle la plus précise ?'''
+solution = '''L'écart-type d'une part est $\sqrt{\dfrac{p(1-p)}{n}}$, avec $n$ colis **tirés** : environ $1{,}1$ point dans les deux cas. La taille du lot n'y figure pas. Tirer $8$ % du petit lot améliore à peine la précision : l'écart-type y est plus petit de $4$ % environ, rien de visible.'''
+
+[[question.choix]]
+texte = '''À peu près autant dans les deux lots'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans le petit : on y a vu $8$ % des colis, pas $0{,}08$ %'''
+erreur = 'notion:part_du_lot'
+retour = '''Dans la formule de l'écart-type d'une part, où se trouve la taille du lot ?'''
+
+[[question.choix]]
+texte = '''Dans le grand : il y a beaucoup plus de colis'''
+erreur = 'notion:taille_du_lot'
+retour = '''Combien de colis as-tu ouverts dans le grand lot ? Et dans le petit ?'''
+
+# ---------------- S2 : cinq pour cent, à combien près
+
+[[question]]
+id = 'PRO-203.C3.K07'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un lot compte $50\,000$ colis. Tu en tires $400$ au hasard : $20$ sont faux. L'écart-type d'une telle part est de $1{,}1$ point environ. Quelle phrase peux-tu écrire au logisticien ?'''
+indices = ['''Le hasard reste à moins de deux écarts-types de la vraie valeur, environ $95$ fois sur $100$.''']
+solution = '''La part observée s'écarte d'habitude de la vraie de moins de deux écarts-types, soit $2{,}2$ points. On écrit donc la part **et** cet écart possible.'''
+
+[[question.choix]]
+texte = '''« Votre taux est de $5$ %, à environ $2$ points près. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Votre taux est de $5$ %, à environ $1$ point près. »'''
+erreur = 'methode:doubler_oublie'
+retour = '''À un seul écart-type, le hasard sort de la fourchette environ une fois sur trois. Est-ce assez sûr pour une réclamation ?'''
+
+[[question.choix]]
+texte = '''« Votre taux dépasse la limite de $4$ %. »'''
+erreur = 'notion:marge_ignoree'
+retour = '''Un vrai taux de $3{,}5$ % pourrait-il donner $5$ % dans un contrôle, par malchance ?'''
+
+[[question.choix]]
+texte = '''« $2\,500$ de vos $50\,000$ colis sont faux. »'''
+erreur = 'notion:extrapolation_sans_marge'
+retour = '''C'est $5$ % de $50\,000$. Un contrôleur qui aurait trouvé $15$ faux sur $400$ aurait annoncé combien de colis ?'''
+
+[[question]]
+id = 'PRO-203.C3.K08'
+type = 'probleme'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''On contrôle $<<n>>$ colis tirés au hasard : $<<p>>$ % sont faux, avec une marge de $<<m>>$ points. Donne l'intervalle.'''
+solution = '''On retire la marge, puis on l'ajoute : de $<<a>>$ à $<<b>>$ %. Les points s'ajoutent et se retirent directement à un pourcentage.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est sa borne basse, en % ?'''
+reponse = '<<a>>'
+unite = '%'
+verif = { calcul = '<<p>> - <<m>>' }
+solution = '''$<<p>> - <<m>> = <<a>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:points_pris_pour_pourcent'
+tolerance = '0.03'
+retour = '''Tu as retiré $<<m>>$ **pour cent** de la part. La marge est en points : que retire-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:marge_coupee_en_deux'
+retour = '''Tu as partagé la marge entre les deux côtés. Va-t-elle d'un bout à l'autre, ou du milieu au bout ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et sa borne haute, en % ?'''
+reponse = '<<b>>'
+unite = '%'
+verif = { calcul = '<<p>> + <<m>>' }
+solution = '''$<<p>> + <<m>> = <<b>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:points_pris_pour_pourcent'
+tolerance = '0.03'
+retour = '''Tu as ajouté $<<m>>$ **pour cent** de la part. Que dit l'unité de la marge ?'''
+
+[[question.partie.piege]]
+reponse = '<<w4>>'
+erreur = 'notion:marge_coupee_en_deux'
+retour = '''Seulement la moitié de la marge a été ajoutée. Où s'arrête l'intervalle, du côté haut ?'''
+
+[[question.jeu]]
+valeurs = { p = '8', m = '2.7', n = '400', a = '5.3', b = '10.7', w1 = '7.78', w2 = '6.65', w3 = '8.22', w4 = '9.35' }
+
+[[question.jeu]]
+valeurs = { p = '12', m = '3.8', n = '300', a = '8.2', b = '15.8', w1 = '11.54', w2 = '10.1', w3 = '12.46', w4 = '13.9' }
+
+[[question]]
+id = 'PRO-203.C3.K09'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Dans un contrôle, $5$ % des colis sont faux. Le calcul de la marge donne $0{,}022$. Quel intervalle écris-tu ?'''
+solution = '''$0{,}022$ en écriture décimale, c'est $2{,}2$ points. On les retire et on les ajoute à $5$ % : de $2{,}8$ à $7{,}2$ %.'''
+
+[[question.choix]]
+texte = '''De $2{,}8$ à $7{,}2$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''De $4{,}9$ à $5{,}1$ %'''
+erreur = 'unite:points_pris_pour_pourcent'
+retour = '''Tu as pris $2{,}2$ % **de** $5$ %. La part $0{,}05$ et la marge $0{,}022$ sont écrites dans la même unité : que faut-il retirer ?'''
+
+[[question.choix]]
+texte = '''De $4{,}978$ à $5{,}022$ %'''
+erreur = 'unite:decimal_et_pourcent'
+retour = '''Tu as mélangé une part en % et une marge en décimal. Mets les deux dans la même écriture.'''
+
+[[question.choix]]
+texte = '''De $3{,}9$ à $6{,}1$ %'''
+erreur = 'notion:marge_coupee_en_deux'
+retour = '''Tu as coupé la marge en deux. Est-elle la largeur totale, ou la distance du milieu à un bout ?'''
+
+[[question]]
+id = 'PRO-203.C3.K10'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''On tire $<<n>>$ colis au hasard : $<<k>>$ ont une étiquette illisible. La part observée est $\hat p = <<q>>$. Calcule la marge avec le multiplicateur $2$.'''
+indices = [
+  '''La marge est $2\sqrt{\dfrac{\hat p(1-\hat p)}{n}}$ : commence par ce qui est sous la racine.''',
+  '''Divise par le nombre de colis tirés avant de prendre la racine, puis double.''',
+]
+solution = '''$2\sqrt{\dfrac{<<v>>}{<<n>>}}$ donne une marge de $<<m>>$ points. La borne basse est $<<p>> - <<m>>$, soit $<<a>>$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $\hat p(1-\hat p)$ ?'''
+reponse = '<<v>>'
+verif = { calcul = '<<q>>*(1-<<q>>)' }
+solution = '''$<<q>> \times (1 - <<q>>) = <<v>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:complement'
+tolerance = '0.0001'
+retour = '''C'est $\hat p$ multiplié par lui-même. Quelle est la part des colis lisibles ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la marge, en points ? Arrondis au dixième.'''
+reponse = '<<m>>'
+tolerance = '0.1'
+unite = 'points'
+verif = { calcul = '200*racine(<<q>>*(1-<<q>>)/<<n>>)' }
+solution = '''$2\sqrt{\dfrac{<<v>>}{<<n>>}} \times 100$, soit environ $<<m>>$ points.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:doubler_oublie'
+retour = '''C'est un seul écart-type. Combien en faut-il pour couvrir $95$ tirages sur $100$ ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:points'
+retour = '''C'est l'écriture décimale. Combien de points sur cent ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la borne basse de l'intervalle, en % ? Arrondis au dixième.'''
+reponse = '<<a>>'
+tolerance = '0.1'
+unite = '%'
+verif = { calcul = '100*<<q>> - 200*racine(<<q>>*(1-<<q>>)/<<n>>)' }
+solution = '''$<<p>> - <<m>>$ donne environ $<<a>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:mauvaise_borne'
+tolerance = '0.11'
+retour = '''C'est la borne haute. De quel côté cherche-t-on ?'''
+
+[[question.jeu]]
+valeurs = { k = '60', n = '300', q = '0.2', p = '20', v = '0.16', m = '4.6', a = '15.4', b = '24.6', w1 = '0.04', w2 = '2.31', w3 = '0.0462' }
+
+[[question.jeu]]
+valeurs = { k = '64', n = '1600', q = '0.04', p = '4', v = '0.0384', m = '1', a = '3', b = '5', w1 = '0.0016', w2 = '0.49', w3 = '0.0098' }
+
+[[question.jeu]]
+valeurs = { k = '100', n = '625', q = '0.16', p = '16', v = '0.1344', m = '2.9', a = '13.1', b = '18.9', w1 = '0.0256', w2 = '1.47', w3 = '0.0293' }
+
+[[question]]
+id = 'PRO-203.C3.K11'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Une société a enregistré $40\,000$ factures. Un auditeur en tire $<<n>>$ au hasard : $<<k>>$ contiennent une erreur (exemple fictif). Quelle est la marge sur la part de factures fausses, en points ? Multiplicateur $2$, arrondis au dixième.'''
+reponse = '<<m>>'
+tolerance = '0.1'
+unite = 'points'
+verif = { calcul = '200*racine(<<k>>/<<n>>*(1-<<k>>/<<n>>)/<<n>>)' }
+indices = [
+  '''Commence par la part observée : $<<k>>$ sur $<<n>>$.''',
+  '''Des deux nombres $40\,000$ et $<<n>>$, un seul va sous la racine.''',
+]
+solution = '''Part observée : $\dfrac{<<k>>}{<<n>>} = <<q>>$. Marge : $2\sqrt{\dfrac{<<q>> \times (1 - <<q>>)}{<<n>>}}$, soit environ $<<m>>$ points.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Tu as un écart-type. Que reste-t-il à faire pour avoir la marge ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:taille_du_lot'
+retour = '''Tu as divisé par les $40\,000$ factures. Combien l'auditeur en a-t-il vraiment ouvertes ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:points'
+retour = '''L'énoncé demande des points. Comment passe-t-on de l'écriture décimale aux points ?'''
+
+[[question.jeu]]
+valeurs = { k = '10', n = '250', q = '0.04', m = '2.5', w1 = '1.24', w2 = '0.2', w3 = '0.0248' }
+
+[[question.jeu]]
+valeurs = { k = '27', n = '300', q = '0.09', m = '3.3', w1 = '1.65', w2 = '0.29', w3 = '0.033' }
+
+[[question]]
+id = 'PRO-203.C3.K12'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Fichier `cent-audits.csv` (données simulées) : cent contrôles de $400$ colis, tirés d'un lot qui a exactement $5$ % de colis faux. Calcule l'intervalle de chaque contrôle avec le multiplicateur $2$. Combien d'intervalles contiennent $5$ % ?'''
+reponse = '96'
+# Compté deux fois : en Python sur le fichier publié (96 ; 94 avec 1,96) et au tableur (cent-audits-corrige.xlsx).
+verif = { calcul = '100 - 4' }
+indices = [
+  '''Trois colonnes de plus : la part, la marge, puis un test. La marge change à chaque ligne.''',
+  '''Le test est vrai quand la part moins la marge est au plus $0{,}05$ **et** la part plus la marge au moins $0{,}05$.''',
+]
+solution = '''$96$ intervalles sur $100$ contiennent le vrai taux. Les quatre qui le manquent ont trouvé $8$, $9$, $11$ et $32$ colis faux : trop de chance, ou pas assez.'''
+
+[[question.piege]]
+reponse = '94'
+erreur = 'methode:multiplicateur_exact'
+retour = '''Tu as sans doute pris $1{,}96$ : c'est le nombre du tableur, et le calcul se tient. L'énoncé demande ici le multiplicateur $2$, un peu plus large. Que trouves-tu avec lui ?'''
+
+[[question.piege]]
+reponse = '95'
+erreur = 'methode:marge_unique'
+retour = '''As-tu donné la même marge aux cent contrôles ? Chacun ne connaît que sa propre part.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'enonce:complement'
+retour = '''Ce sont ceux qui le manquent. Que demande l'énoncé ?'''
+
+[[question.piege]]
+reponse = '62'
+erreur = 'methode:doubler_oublie'
+retour = '''Ta marge compte un seul écart-type. Que manque-t-il devant la racine ?'''
+
+[[question]]
+id = 'PRO-203.C3.K13'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Ton contrôle donne : « $5$ % de colis faux, intervalle de confiance à $95$ % : de $2{,}8$ à $7{,}2$ % ». Au sens strict, que désigne ce $95$ % ?'''
+solution = '''Le vrai taux ne bouge pas : il est dans **cet** intervalle, ou il n'y est pas. Ce qui change d'un contrôle à l'autre, c'est l'intervalle. La méthode en fabrique environ $95$ bons sur $100$, et rien ne dit si le tien fait partie des ratés.'''
+
+[[question.choix]]
+texte = '''La part des contrôles dont l'intervalle attrape le vrai taux'''
+correct = true
+
+[[question.choix]]
+texte = '''La probabilité que le vrai taux soit entre $2{,}8$ et $7{,}2$ %'''
+erreur = 'notion:probabilite_sur_le_parametre'
+retour = '''Le lot est préparé, son taux est fixé. Qu'est-ce qui dépend du hasard : lui, ou l'intervalle ?'''
+
+[[question.choix]]
+texte = '''La part des colis du lot qui sont justes, faux exclus'''
+erreur = 'notion:95_des_colis'
+retour = '''Les deux nombres se ressemblent par hasard. Avec $8$ % de colis faux, l'intervalle serait-il « à $92$ % » ?'''
+
+[[question.choix]]
+texte = '''La part des colis contrôlés sans erreur de comptage'''
+erreur = 'notion:erreur_de_mesure'
+retour = '''La marge suppose que l'on compte juste. D'où vient alors l'écart avec le vrai taux ?'''
+
+[[question]]
+id = 'PRO-203.C3.K14'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un contrôle donne un intervalle de $2{,}8$ à $7{,}2$ % de colis faux. Voici quatre contrats, avec quatre limites. Que peux-tu écrire dans chaque cas ?'''
+solution = '''On regarde où tombe la limite. En dessous de l'intervalle : dépassée. Au-dessus : respectée. Dedans : le contrôle ne tranche pas, même tout près d'un bord.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le contrat admet au plus $2$ %.'''
+solution = '''Tout l'intervalle est au-dessus de $2$ %.'''
+
+[[question.partie.choix]]
+texte = '''Limite dépassée'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Limite respectée'''
+erreur = 'notion:sens_de_la_limite'
+retour = '''Le plus petit taux plausible est $2{,}8$ %. Est-il en dessous de ce que le contrat admet ?'''
+
+[[question.partie.choix]]
+texte = '''On ne sait pas encore'''
+erreur = 'notion:limite_hors_intervalle'
+retour = '''Reste-t-il, dans l'intervalle, un seul taux qui respecterait ce contrat ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le contrat admet au plus $4$ %.'''
+solution = '''$3$ % respecterait la limite, $6$ % la dépasserait, et les deux sont plausibles.'''
+
+[[question.partie.choix]]
+texte = '''Limite dépassée'''
+erreur = 'notion:milieu_seul'
+retour = '''Tu regardes le milieu, $5$ %. Le vrai taux pourrait-il être de $3$ % ?'''
+
+[[question.partie.choix]]
+texte = '''Limite respectée'''
+erreur = 'notion:absence_de_preuve'
+retour = '''Le vrai taux pourrait-il être de $6$ % ?'''
+
+[[question.partie.choix]]
+texte = '''On ne sait pas encore'''
+correct = true
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le contrat admet au plus $8$ %.'''
+solution = '''Même le plus grand taux plausible, $7{,}2$ %, reste sous $8$ %.'''
+
+[[question.partie.choix]]
+texte = '''Limite dépassée'''
+erreur = 'notion:sens_de_la_limite'
+retour = '''Quel est le plus grand taux plausible ? Atteint-il $8$ % ?'''
+
+[[question.partie.choix]]
+texte = '''Limite respectée'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''On ne sait pas encore'''
+erreur = 'notion:limite_hors_intervalle'
+retour = '''Cherche un taux de l'intervalle qui dépasserait cette limite. En trouves-tu un ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le contrat admet au plus $7$ %.'''
+solution = '''$7{,}1$ % est encore plausible : c'est peu, mais la limite est dedans.'''
+
+[[question.partie.choix]]
+texte = '''Limite dépassée'''
+erreur = 'notion:borne_haute_seule'
+retour = '''Un bout de l'intervalle dépasse $7$ %. Et tout le reste ?'''
+
+[[question.partie.choix]]
+texte = '''Limite respectée'''
+erreur = 'notion:presque_dehors'
+retour = '''Presque tout l'intervalle est sous $7$ %. Presque tout, ou tout ?'''
+
+[[question.partie.choix]]
+texte = '''On ne sait pas encore'''
+correct = true
+
+[[question]]
+id = 'PRO-203.C3.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un contrôle donne $<<p>>$ % de colis faux, à $<<m>>$ points près. Quelle est la plus grande limite de contrat, en nombre entier de %, que tu peux dire **dépassée** ?'''
+reponse = '<<r>>'
+unite = '%'
+# r est la partie entière de la borne basse, g ce qui dépasse : vérifié en Python pour chaque jeu.
+verif = { calcul = '<<p>> - <<m>> - <<g>>' }
+indices = [
+  '''Une limite est dépassée si tout l'intervalle est au-dessus d'elle.''',
+  '''Calcule le bout de l'intervalle le plus favorable au logisticien.''',
+]
+solution = '''La borne basse vaut $<<p>> - <<m>> = <<a>>$ %. Une limite de $<<r>>$ % est en dessous, donc dépassée. Avec un point de plus, elle entrerait dans l'intervalle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:presque_dehors'
+retour = '''Compare $<<w1>>$ % à la borne basse, au dixième près. Est-elle vraiment en dessous ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mauvaise_borne'
+retour = '''Tu as utilisé la borne haute. Quel bout de l'intervalle faut-il comparer pour prouver un dépassement ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:milieu_seul'
+retour = '''Tu as retiré un point à la part observée. De combien peut-elle se tromper ?'''
+
+[[question.jeu]]
+valeurs = { p = '9', m = '2.9', a = '6.1', r = '6', g = '0.1', w1 = '7', w2 = '11', w3 = '8' }
+
+[[question.jeu]]
+valeurs = { p = '12', m = '3.2', a = '8.8', r = '8', g = '0.8', w1 = '9', w2 = '15', w3 = '11' }
+
+[[question.jeu]]
+valeurs = { p = '15', m = '3.6', a = '11.4', r = '11', g = '0.4', w1 = '12', w2 = '18', w3 = '14' }
+
+[[question]]
+id = 'PRO-203.C3.K16'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Ton contrôle place le taux de colis faux entre $2{,}8$ et $7{,}2$ %. Le logisticien répond : « Notre limite de $4$ % est dans votre fourchette. Nous respectons donc le contrat. » Que lui réponds-tu ?'''
+solution = '''$3$ % est dans la fourchette, $6$ % aussi. L'un respecte le contrat, l'autre non. Ne pas avoir prouvé une faute n'est pas avoir prouvé l'innocence.'''
+
+[[question.choix]]
+texte = '''« Ce contrôle ne prouve ni que vous le respectez, ni le contraire. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« C'est exact : tant que $4$ % est dedans, la limite est tenue. »'''
+erreur = 'notion:absence_de_preuve'
+retour = '''$6$ % est aussi dans la fourchette. Que dirait le logisticien de ce taux-là ?'''
+
+[[question.choix]]
+texte = '''« Non : le milieu, $5$ %, est au-dessus de $4$ %. Vous la dépassez. »'''
+erreur = 'notion:milieu_seul'
+retour = '''Le milieu est ton contrôle, pas le lot. Un autre tirage aurait-il eu le même milieu ?'''
+
+[[question.choix]]
+texte = '''« Non : le doute va jusqu'à $7{,}2$ %. La pénalité est due. »'''
+erreur = 'notion:borne_haute_seule'
+retour = '''Le doute descend aussi jusqu'à $2{,}8$ %. Pourquoi ne garder que le bout qui t'arrange ?'''
+
+# ---------------- S3 : le prix d'un point
+
+[[question]]
+id = 'PRO-203.C3.K17'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un contrôle de $<<n>>$ colis donne une marge trop large. Combien de colis faut-il contrôler **en tout** pour une marge **deux fois plus petite** ? On suppose que la part observée ne change pas.'''
+reponse = '<<r>>'
+unite = 'colis'
+verif = { calcul = '4*<<n>>' }
+indices = ['''Essaie avec le double de colis : par combien la racine est-elle divisée ? Est-ce assez ?''']
+solution = '''Le nombre de colis est sous une racine. Le doubler ne divise la marge que par $\sqrt 2 \approx 1{,}4$. Pour la diviser par $2$, il faut $4$ fois plus de colis : $4 \times <<n>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Tu as doublé. Calcule $\sqrt 2$ : la marge est-elle bien divisée par deux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:colis_en_plus'
+retour = '''C'est peut-être le nombre de colis à **ajouter**. Que demande l'énoncé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:sens_inverse'
+retour = '''Moins de colis donnerait une marge plus petite ? Regarde où se trouve $n$ dans la formule.'''
+
+[[question.jeu]]
+valeurs = { n = '400', r = '1600', w1 = '800', w2 = '1200', w3 = '200' }
+
+[[question.jeu]]
+valeurs = { n = '250', r = '1000', w1 = '500', w2 = '750', w3 = '125' }
+
+[[question.jeu]]
+valeurs = { n = '900', r = '3600', w1 = '1800', w2 = '2700', w3 = '450' }
+
+[[question]]
+id = 'PRO-203.C3.K18'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Tu attends environ $5$ % de colis faux. Combien de colis faut-il tirer au hasard pour que la marge ne dépasse plus $1$ point ? Multiplicateur $2$.'''
+reponse = '1900'
+tolerance = '80'
+unite = 'colis'
+verif = { calcul = '4*0.05*0.95/0.01^2' }
+indices = ['''Pour $400$ colis, la marge est de $2{,}2$ points. Il en faut donc plus, et pas seulement le double.''']
+solution = '''$2\sqrt{\dfrac{0{,}0475}{n}} = 0{,}01$ quand $n = 1\,900$. Vérifie : $0{,}0475 \div 1\,900 = 0{,}000025$, dont la racine est $0{,}005$ ; doublée, elle donne $0{,}01$.'''
+
+[[question.piege]]
+reponse = '475'
+erreur = 'methode:doubler_oublie'
+retour = '''Avec $475$ colis, la marge vaut encore $2$ points. As-tu oublié de doubler l'écart-type ?'''
+
+[[question.piege]]
+reponse = '800'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Avec deux fois plus de colis que $400$, la marge passe de $2{,}2$ à $1{,}5$ point. Est-ce assez ?'''
+
+[[question.piege]]
+reponse = '950'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''$475$ colis donnent $2$ points. Doubler les colis suffit-il à diviser la marge par deux ?'''
+
+[[question]]
+id = 'PRO-203.C3.K19'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''L'écart-type d'une part observée est $\sqrt{\dfrac{p(1-p)}{n}}$, pour $n$ colis tirés au hasard. La marge en vaut deux.'''
+solution = '''Un facteur placé sous la racine, au dénominateur, en sort sous forme de racine : $4$ sort en $\dfrac12$, et $<<r>>$ sort en $\dfrac{1}{<<d>>}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''On remplace $n$ par $4n$. Que vaut $\sqrt{\dfrac{p(1-p)}{4n}}$ ?'''
+solution = '''$\sqrt{\dfrac{1}{4} \times \dfrac{p(1-p)}{n}} = \dfrac12\sqrt{\dfrac{p(1-p)}{n}}$, car $\sqrt{\dfrac14} = \dfrac12$.'''
+
+[[question.partie.choix]]
+texte = '''$\dfrac12\sqrt{\dfrac{p(1-p)}{n}}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\dfrac14\sqrt{\dfrac{p(1-p)}{n}}$'''
+erreur = 'calcul:racine_oubliee'
+retour = '''Le $4$ est **sous** la racine. Que devient-il en sortant ?'''
+
+[[question.partie.choix]]
+texte = '''$2\sqrt{\dfrac{p(1-p)}{n}}$'''
+erreur = 'calcul:denominateur'
+retour = '''Le $4$ est au dénominateur. L'écart-type grandit-il quand on tire plus de colis ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et pour une marge $<<d>>$ fois plus petite, par combien faut-il multiplier le nombre de colis ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>^2' }
+solution = '''Il faut un nombre dont la racine est $<<d>>$ : $<<d>>^2 = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<d>>'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Remplace $n$ par $<<d>>n$ sous la racine. Que sort-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:double_au_lieu_du_carre'
+retour = '''Tu as pris le double de $<<d>>$. Quel nombre a pour racine $<<d>>$ ?'''
+
+[[question.jeu]]
+valeurs = { d = '3', r = '9', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { d = '5', r = '25', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { d = '10', r = '100', w1 = '20' }
+
+[[question]]
+id = 'PRO-203.C3.K20'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Pour fixer la taille d'un grand contrôle, la formule demande la part de colis faux, $0{,}05$. Mais ce contrôle n'a pas encore eu lieu. D'où vient ce nombre ?'''
+solution = '''Du petit contrôle déjà fait. Une valeur approchée suffit : elle sert à choisir une taille, pas à conclure. Sans aucune idée de la part, on prend $0{,}5$ : c'est le cas qui demande le plus de colis, donc le plus prudent.'''
+
+[[question.choix]]
+texte = '''Du premier contrôle : une valeur approchée suffit'''
+correct = true
+
+[[question.choix]]
+texte = '''Du contrat : on prend la limite qu'il fixe'''
+erreur = 'notion:limite_prise_pour_part'
+retour = '''Le contrat dit ce qui est permis. Dit-il ce que le lot contient ?'''
+
+[[question.choix]]
+texte = '''Du grand contrôle : on calcule la taille après l'avoir fait'''
+erreur = 'methode:taille_fixee_apres'
+retour = '''Comment saurais-tu alors combien de colis commander ?'''
+
+[[question.choix]]
+texte = '''De la marge voulue : c'est la même quantité'''
+erreur = 'notion:part_et_marge'
+retour = '''L'une dit combien de colis sont faux. Et l'autre ?'''
+
+[[question]]
+id = 'PRO-203.C3.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Environ $<<p>>$ % des lampes arrivent avec un abat-jour rayé. Combien de lampes faut-il tirer au hasard pour connaître cette part à $<<m>>$ points près ? Multiplicateur $2$.'''
+reponse = '<<r>>'
+tolerance = '<<t>>'
+unite = 'lampes'
+verif = { calcul = '4*<<p>>/100*(1-<<p>>/100)/(<<m>>/100)^2' }
+indices = [
+  '''Mets la part et la marge en écriture décimale avant de calculer.''',
+  '''La marge est au carré, au dénominateur : $n = \dfrac{4\hat p(1-\hat p)}{\text{marge}^2}$.''',
+]
+solution = '''$n = \dfrac{4 \times <<q>> \times (1 - <<q>>)}{<<d>>^2}$, soit $<<r>>$ lampes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Il manque le $4$, qui vient du multiplicateur $2$ mis au carré. Où l'as-tu perdu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:carre_oublie'
+retour = '''Tu as divisé par la marge, pas par son carré. Que faut-il faire pour enlever la racine ?'''
+
+[[question.jeu]]
+valeurs = { p = '10', m = '2.5', q = '0.1', d = '0.025', r = '576', t = '24', w1 = '144', w2 = '14.4' }
+
+[[question.jeu]]
+valeurs = { p = '20', m = '2', q = '0.2', d = '0.02', r = '1600', t = '64', w1 = '400', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { p = '5', m = '2.5', q = '0.05', d = '0.025', r = '304', t = '13', w1 = '76', w2 = '7.6' }
+
+[[question]]
+id = 'PRO-203.C3.K22'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Un collègue contrôle $100$ colis et calcule l'intervalle. Puis $100$ de plus, et il recalcule. Il prévoit d'aller au plus jusqu'à $2\,000$, et de s'arrêter **dès que** la limite de $4$ % sort de l'intervalle. Quel est le problème ?'''
+solution = '''Chaque calcul est juste, mais il y en a vingt. Dans une simulation où le lot a exactement $4$ % de colis faux, la limite sort de l'intervalle au moins une fois dans $29$ % des essais, au lieu de $5$ % environ pour un seul calcul à la fin.'''
+
+[[question.choix]]
+texte = '''À force de regarder, il finira souvent par voir un faux signal'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : chacun de ses intervalles est calculé correctement'''
+erreur = 'notion:regards_repetes'
+retour = '''Chaque intervalle rate environ $5$ fois sur $100$. Que se passe-t-il quand on tente sa chance vingt fois ?'''
+
+[[question.choix]]
+texte = '''Il risque de contrôler trop de colis, donc de payer trop cher'''
+erreur = 'enonce:question_de_cout'
+retour = '''Il s'arrête au contraire dès qu'il peut. Que vaut une conclusion prise à ce moment-là ?'''
+
+[[question.choix]]
+texte = '''Ses derniers intervalles seront plus larges que les premiers'''
+erreur = 'notion:sens_inverse'
+retour = '''Que fait la marge quand le nombre de colis augmente ?'''
+
+# ---------------- S4 : mille colis ne sauvent pas un mauvais tirage
+
+[[question]]
+id = 'PRO-203.C3.K23'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Tu as tiré $400$ colis au hasard dans tout le lot : $5$ % de faux, à $2{,}2$ points près. Le logisticien a contrôlé ses $1\,900$ premiers colis de la matinée : $2$ % de faux, à $0{,}6$ point près. Lequel des deux renseigne le mieux sur les $50\,000$ colis ?'''
+solution = '''La marge du logisticien est petite, mais elle décrit les colis de la matinée. Rien ne dit que l'après-midi et la nuit leur ressemblent. Ton contrôle est moins précis, mais il parle de tout le lot.'''
+
+[[question.choix]]
+texte = '''Le tien : il porte sur tout le lot'''
+correct = true
+
+[[question.choix]]
+texte = '''Le sien : il porte sur près de cinq fois plus de colis'''
+erreur = 'notion:nombre_sans_tirage'
+retour = '''Combien de ces $1\,900$ colis ont été préparés la nuit ?'''
+
+[[question.choix]]
+texte = '''Le sien : sa marge est plus de trois fois plus petite'''
+erreur = 'notion:marge_et_biais'
+retour = '''La marge mesure le hasard du tirage. A-t-il tiré au hasard ?'''
+
+[[question.choix]]
+texte = '''Les deux ensemble : $58$ faux sur $2\,300$, soit $2{,}5$ %'''
+erreur = 'methode:melange_de_sources'
+retour = '''Dans ce mélange, quelle place prennent les colis de la matinée ? Et dans le vrai lot ?'''
+
+[[question]]
+id = 'PRO-203.C3.K24'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Le jour, on prépare $<<j>>$ % des colis d'un lot, avec $<<a>>$ % d'erreurs. La nuit prépare tout le reste. Sur l'ensemble du lot, $<<t>>$ % des colis sont faux. Quel est le taux d'erreur de la nuit, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<t>> - <<j>>/100*<<a>>)/(1-<<j>>/100)' }
+indices = [
+  '''Imagine $1\,000$ colis : combien de faux en tout, et combien viennent du jour ?''',
+  '''Rapporte ensuite les faux de la nuit aux colis de la nuit.''',
+]
+solution = '''Sur $1\,000$ colis : $<<f>>$ faux en tout. Le jour en fait $<<g>>$, il en reste $<<h>>$ pour la nuit, sur $<<o>>$ colis : $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as fait comme si le jour et la nuit préparaient autant de colis. Est-ce le cas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:dernier_quotient_oublie'
+retour = '''C'est ce que la nuit ajoute au taux de l'ensemble. Sur combien de colis ces erreurs sont-elles faites ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:difference_directe'
+retour = '''Tu as retiré un taux de l'autre. Portent-ils sur le même nombre de colis ?'''
+
+[[question.jeu]]
+valeurs = { j = '70', a = '2', t = '5', r = '12', f = '50', g = '14', h = '36', o = '300', w1 = '8', w2 = '3.6', w3 = '3' }
+
+[[question.jeu]]
+valeurs = { j = '80', a = '3', t = '6', r = '18', f = '60', g = '24', h = '36', o = '200', w1 = '9', w2 = '3.6', w3 = '3' }
+
+[[question.jeu]]
+valeurs = { j = '60', a = '1', t = '3', r = '6', f = '30', g = '6', h = '24', o = '400', w1 = '5', w2 = '2.4', w3 = '2' }
+
+[[question]]
+id = 'PRO-203.C3.K25'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''On veut la part de colis faux sur $50\,000$ colis, préparés jour et nuit. Quatre façons de choisir ceux que l'on regarde. Dis si elles penchent d'un côté.'''
+solution = '''Une seule question : tous les colis avaient-ils la même chance d'être regardés ? Sinon, ceux qui manquent se trompent-ils autant que les autres ?'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un tableur tire $400$ numéros au hasard dans la liste des $50\,000$.'''
+solution = '''Chaque colis a la même chance d'être tiré.'''
+
+[[question.partie.choix]]
+texte = '''Tirage au hasard'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Trop peu de colis faux y entreront'''
+erreur = 'notion:biais_vu_partout'
+retour = '''Le tableur sait-il quels numéros correspondent à des colis faux ?'''
+
+[[question.partie.choix]]
+texte = '''Trop de colis faux y entreront'''
+erreur = 'notion:biais_vu_partout'
+retour = '''Quel colis a plus de chances qu'un autre dans une liste tirée au sort ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On ne regarde que les colis dont le client s'est plaint.'''
+solution = '''Un client content écrit rarement : les colis faux sont surreprésentés.'''
+
+[[question.partie.choix]]
+texte = '''Tirage au hasard'''
+erreur = 'notion:volontaires'
+retour = '''Un client qui a reçu la bonne lampe a-t-il une raison d'écrire ?'''
+
+[[question.partie.choix]]
+texte = '''Trop peu de colis faux y entreront'''
+erreur = 'notion:sens_du_biais'
+retour = '''Beaucoup de gens lésés se taisent, c'est vrai. Mais parmi ceux qui écrivent, qui trouve-t-on surtout ?'''
+
+[[question.partie.choix]]
+texte = '''Trop de colis faux y entreront'''
+correct = true
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le chef d'équipe choisit lui-même $400$ colis « bien représentatifs », et son équipe sera notée dessus.'''
+solution = '''Il écartera, même sans le vouloir, les colis qui ont l'air ratés.'''
+
+[[question.partie.choix]]
+texte = '''Tirage au hasard'''
+erreur = 'notion:choix_a_l_oeil'
+retour = '''Choisir « bien » est-il la même chose que laisser le sort choisir ?'''
+
+[[question.partie.choix]]
+texte = '''Trop peu de colis faux y entreront'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Trop de colis faux y entreront'''
+erreur = 'notion:sens_du_biais'
+retour = '''Quel résultat arrange la personne qui choisit ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''On découpe le lot en dix tranches d'horaires de $5\,000$ colis, et on en tire $40$ au sort dans chacune.'''
+solution = '''Tous les colis gardent la même chance, $40$ sur $5\,000$, et aucune tranche ne peut manquer.'''
+
+[[question.partie.choix]]
+texte = '''Tirage au hasard'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Trop peu de colis faux y entreront'''
+erreur = 'notion:biais_vu_partout'
+retour = '''La nuit a-t-elle ses tranches, elle aussi ?'''
+
+[[question.partie.choix]]
+texte = '''Trop de colis faux y entreront'''
+erreur = 'notion:biais_vu_partout'
+retour = '''Calcule la chance d'un colis de jour, puis celle d'un colis de nuit. Laquelle est la plus grande ?'''
+
+[[question]]
+id = 'PRO-203.C3.K26'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un nouveau modèle de lampe part en rayon. On en tire $60$ au hasard : aucune n'est fausse. La formule de la marge donne zéro. Quelle phrase écris-tu ?'''
+solution = '''Avec $60$ lampes, un taux de $2$ % ne montrerait rien près d'une fois sur trois. Zéro **observé** laisse donc de la place pour quelques pour cent.'''
+
+[[question.choix]]
+texte = '''« Aucune erreur vue ; le vrai taux peut atteindre quelques pour cent. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Le taux d'erreur de ce modèle est de $0$ %, à $0$ point près. »'''
+erreur = 'notion:zero_observe'
+retour = '''Une seule lampe tirée, et juste, donnerait aussi une marge de zéro. La croirais-tu ?'''
+
+[[question.choix]]
+texte = '''« Le taux d'erreur est au plus d'une lampe sur $60$, soit $1{,}7$ %. »'''
+erreur = 'methode:un_sur_n'
+retour = '''Si le vrai taux était de $2$ %, trouverait-on forcément une lampe fausse sur $60$ ?'''
+
+[[question.choix]]
+texte = '''« Avec $60$ lampes, on ne peut rien dire du taux d'erreur. »'''
+erreur = 'notion:prudence_excessive'
+retour = '''Si une lampe sur trois était fausse, en aurais-tu vu soixante bonnes de suite ?'''
+
+[[question]]
+id = 'PRO-203.C3.K27'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Supposons que $<<p>>$ % des lampes d'un modèle soient fausses. On en tire $<<n>>$ au hasard. Quelle est la probabilité de n'en voir **aucune** fausse ?'''
+reponse = '<<r>>'
+tolerance = '0.006'
+forme = 'probabilite'
+verif = { calcul = '(1-<<p>>/100)^<<n>>' }
+indices = ['''Il faut une lampe juste, puis encore une, $<<n>>$ fois de suite : que fait-on avec ces probabilités ?''']
+solution = '''Une lampe est juste avec une probabilité de $<<q>>$. Pour $<<n>>$ lampes de suite : $<<q>>^{<<n>>} \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<q>>'
+erreur = 'methode:une_seule_lampe'
+retour = '''C'est la probabilité pour **une** lampe. Combien doivent être justes ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:complement'
+retour = '''C'est la probabilité d'en voir au moins une. Que demande l'énoncé ?'''
+
+[[question.jeu]]
+valeurs = { p = '2', n = '60', q = '0.98', r = '0.298', w1 = '0.702' }
+
+[[question.jeu]]
+valeurs = { p = '3', n = '60', q = '0.97', r = '0.161', w1 = '0.839' }
+
+[[question.jeu]]
+valeurs = { p = '1', n = '100', q = '0.99', r = '0.366', w1 = '0.634' }
+
+[[question]]
+id = 'PRO-203.C3.K28'
+type = 'nombre'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''On tire $<<n>>$ lampes au hasard : aucune n'est fausse. Jusqu'à quel vrai taux ce résultat reste-t-il plausible, en % ? Utilise le repère « $3$ sur $n$ ».'''
+reponse = '<<r>>'
+tolerance = '0.02'
+unite = '%'
+verif = { calcul = '3/<<n>>*100' }
+indices = ['''Le repère donne une part en écriture décimale. L'énoncé la demande en %.''']
+solution = '''$\dfrac{3}{<<n>>} \times 100 = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_sur_n'
+retour = '''Tu as pris un cas sur $<<n>>$. À ce taux, ne rien voir arriverait encore plus d'une fois sur trois. Quel numérateur donne le repère ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''C'est une écriture décimale. Combien cela fait-il pour cent ?'''
+
+[[question.jeu]]
+valeurs = { n = '150', r = '2', w1 = '0.67', w2 = '0.02' }
+
+[[question.jeu]]
+valeurs = { n = '600', r = '0.5', w1 = '0.17', w2 = '0.005' }
+
+[[question.jeu]]
+valeurs = { n = '250', r = '1.2', w1 = '0.4', w2 = '0.012' }
+
+[[question]]
+id = 'PRO-203.C3.K29'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Fin décembre 2026, nous avons lu et compté $12$ offres d'alternance en finance, surtout de grandes banques : $9$ citent un tableur ou une suite bureautique, soit $75$ %.'''
+solution = '''La marge serait de $25$ points, même avec un vrai tirage au hasard. Et ces offres n'ont pas été tirées au hasard : ce sont celles que nous avons trouvées. On peut décrire les douze, pas toutes les autres.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle serait la marge, en points, si ces offres avaient été tirées au hasard ? Multiplicateur $2$.'''
+reponse = '25'
+tolerance = '0.6'
+unite = 'points'
+verif = { calcul = '200*racine(9/12*(1-9/12)/12)' }
+solution = '''$2\sqrt{\dfrac{0{,}75 \times 0{,}25}{12}} = 2\sqrt{0{,}015625} = 0{,}25$, soit $25$ points.'''
+
+[[question.partie.piege]]
+reponse = '12.5'
+erreur = 'methode:doubler_oublie'
+retour = '''C'est un écart-type. Et la marge ?'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'unite:points'
+retour = '''En points sur cent, cela donne combien ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Quelle phrase peux-tu publier ?'''
+solution = '''Celle qui décrit les douze offres lues, sans parler des autres.'''
+
+[[question.partie.choix]]
+texte = '''« Parmi les douze offres lues, neuf citent un tableur. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Trois offres de finance sur quatre citent un tableur. »'''
+erreur = 'notion:generalisation'
+retour = '''« Offres de finance » : lesquelles ? Toutes, ou celles qui ont été lues ?'''
+
+[[question.partie.choix]]
+texte = '''« Entre la moitié et la totalité des offres de finance citent un tableur. »'''
+erreur = 'notion:marge_et_biais'
+retour = '''C'est l'intervalle d'un tirage au hasard. Comment ces offres ont-elles été choisies ?'''
+
+[[question]]
+id = 'PRO-203.C3.K30'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Un contrôle porte sur $<<n>>$ colis, tirés au hasard dans tout un lot. $<<k>>$ sont faux. Multiplicateur $2$, arrondis au dixième.'''
+indices = [
+  '''Garde la part en écriture décimale, avec quatre chiffres au moins, jusqu'à la fin du calcul.''',
+  '''La marge est ici tout près d'un point.''',
+]
+solution = '''Part : $<<k>> \div <<n>>$, soit $<<p>>$ %. Marge : $<<m>>$ point environ. L'intervalle va de $<<a>>$ à $<<b>>$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part des colis est fausse, en % ?'''
+reponse = '<<p>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '<<k>>/<<n>>*100' }
+solution = '''$<<k>> \div <<n>> \times 100$, soit environ $<<p>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''L'énoncé demande un pourcentage. Que faut-il encore faire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la borne basse de l'intervalle, en % ?'''
+reponse = '<<a>>'
+tolerance = '0.1'
+unite = '%'
+verif = { calcul = '100*<<k>>/<<n>> - 200*racine(<<k>>/<<n>>*(1-<<k>>/<<n>>)/<<n>>)' }
+solution = '''$<<p>> - <<m>>$ donne environ $<<a>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:mauvaise_borne'
+tolerance = '0.11'
+retour = '''C'est l'autre bout. Lequel est le plus favorable au logisticien ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:doubler_oublie'
+tolerance = '0.11'
+retour = '''Tu as retiré un seul écart-type. Combien en compte la marge ?'''
+
+[[question.jeu]]
+valeurs = { k = '104', n = '1900', p = '5.5', m = '1', a = '4.4', b = '6.5', w1 = '0.055', w2 = '4.95' }
+
+[[question.jeu]]
+valeurs = { k = '133', n = '1900', p = '7', m = '1.2', a = '5.8', b = '8.2', w1 = '0.07', w2 = '6.41' }
+
+[[question.jeu]]
+valeurs = { k = '57', n = '1900', p = '3', m = '0.8', a = '2.2', b = '3.8', w1 = '0.03', w2 = '2.61' }
+
+[[question]]
+id = 'PRO-203.C3.K31'
+type = 'ordre'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Voici les cinq phrases d'une réclamation. Range-les de la première à la dernière : chacune s'appuie sur celle qui la précède.'''
+elements = [
+  '''Nous avons tiré $1\,900$ colis au hasard, de jour comme de nuit.''',
+  '''Parmi eux, $104$ sont faux, soit $5{,}5$ %.''',
+  '''À un point près, ce résultat place votre taux entre $4{,}4$ et $6{,}5$ %.''',
+  '''Toute cette fourchette dépasse la limite de $4$ % prévue au contrat.''',
+  '''Nous demandons donc la pénalité de $30\,000$ €.''',
+]
+indices = ['''« Parmi eux », « ce résultat », « cette fourchette », « donc » : chaque mot renvoie à une phrase déjà écrite.''']
+solution = '''Le tirage, le comptage, la marge, la comparaison, la demande. La méthode vient d'abord : c'est elle que l'on attaque en premier, et c'est elle qui tient tout le reste.'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:conclusion_avant_preuve'
+retour = '''« Donc » : quelle phrase prouve que la pénalité est due ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:comparaison_sans_intervalle'
+retour = '''« Cette fourchette » : a-t-elle déjà été donnée au lecteur ?'''
+
+# ---------------- S5 : comme en entretien
+
+[[question]]
+id = 'PRO-203.C3.K32'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Un sondage tire $<<n>>$ personnes au hasard. Près de la moitié répond « oui ». Quelle est la marge, en points ? Multiplicateur $2$, arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.1'
+unite = 'points'
+verif = { calcul = '200*racine(0.25/<<n>>)' }
+indices = [
+  '''Remplace la part par $0{,}5$ : que vaut $\hat p(1-\hat p)$ ?''',
+  '''La racine de $0{,}25$ est un nombre rond. Multipliée par $2$, elle disparaît.''',
+]
+solution = '''**Comment y penser.** $\hat p(1-\hat p) = 0{,}25$, dont la racine est $0{,}5$ ; doublée, elle fait $1$. Il reste $\dfrac{1}{\sqrt n}$, soit $\dfrac{1}{\sqrt{<<n>>}}$, donc $<<r>>$ points.
+
+**À voix haute :** « Pour une part proche de la moitié, la marge est un sur racine de $n$ : ici environ $<<r>>$ points. Cela suppose un vrai tirage au hasard. »'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''C'est la moitié de la marge. Qu'as-tu oublié de faire à la fin ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:racine_oubliee'
+retour = '''Tu as divisé par $n$, pas par sa racine. Combien vaut-elle à peu près ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', r = '3.2', w1 = '1.58', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { n = '600', r = '4.1', w1 = '2.04', w2 = '0.17' }
+
+[[question.jeu]]
+valeurs = { n = '1500', r = '2.6', w1 = '1.29', w2 = '0.07' }
+
+[[question]]
+id = 'PRO-203.C3.K33'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''« Nous avons tiré $<<n>>$ dossiers au hasard, aucun n'est faux. Pouvez-vous garantir zéro erreur au conseil d'administration ? »'''
+indices = ['''Pense au repère « $3$ sur $n$ », dans un sens puis dans l'autre.''']
+solution = '''**Comment y penser.** Zéro observé laisse passer jusqu'à $3$ sur $n$. Pour annoncer moins de $<<c>>$ %, on cherche $n$ tel que $3$ sur $n$ vaille $<<c>>$ %.
+
+**À voix haute :** « Je peux dire que le taux est sans doute sous $<<r>>$ %, pas qu'il est nul. Pour descendre sous $<<c>>$ %, il faudrait $<<z>>$ dossiers sans une seule erreur. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Jusqu'à quel taux d'erreur ce résultat reste-t-il plausible, en % ?'''
+reponse = '<<r>>'
+tolerance = '0.03'
+unite = '%'
+verif = { calcul = '3/<<n>>*100' }
+solution = '''$\dfrac{3}{<<n>>} \times 100 = <<r>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:zero_observe'
+retour = '''Avec un seul dossier tiré, et juste, garantirais-tu zéro ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_sur_n'
+retour = '''À un sur $<<n>>$, ne rien voir arriverait plus d'une fois sur trois. Est-ce déjà invraisemblable ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de dossiers tirés, tous justes, pour pouvoir annoncer « au plus $<<c>>$ % » ?'''
+reponse = '<<z>>'
+unite = 'dossiers'
+verif = { calcul = '3/(<<c>>/100)' }
+solution = '''$3 \div <<d>> = <<z>>$ dossiers.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''Tu as divisé $3$ par $<<c>>$. Ce nombre est en % : que devient-il en écriture décimale ?'''
+
+[[question.jeu]]
+valeurs = { n = '300', c = '0.1', r = '1', z = '3000', d = '0.001', w1 = '0.33', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { n = '500', c = '0.2', r = '0.6', z = '1500', d = '0.002', w1 = '0.2', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { n = '200', c = '0.5', r = '1.5', z = '600', d = '0.005', w1 = '0.5', w2 = '6' }
+
+[[question]]
+id = 'PRO-203.C3.K34'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:echantillon']
+enonce = '''Une marque livre $<<n>>$ colis à autant de clients, dont $<<f>>$ colis faux (exemple fictif). $<<u>>$ % des clients lésés réclament. $<<e>>$ % des autres réclament aussi, à tort.'''
+indices = [
+  '''Compte les réclamations en deux groupes : celles des clients lésés, celles des autres.''',
+  '''Un petit pourcentage d'un très grand groupe peut faire beaucoup de monde.''',
+]
+solution = '''**Comment y penser.** $<<x>>$ réclamations justifiées et $<<y>>$ à tort : $<<s>>$ en tout, dont $<<r>>$ % de vrais colis faux.
+
+**À voix haute :** « Les réclamations mélangent des oublis et des erreurs de clients. Elles servent à repérer un problème, pas à mesurer un taux : pour cela, je tirerais des colis au hasard. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de réclamations la marque reçoit-elle ?'''
+reponse = '<<s>>'
+unite = 'réclamations'
+verif = { calcul = '<<f>>*<<u>>/100 + (<<n>>-<<f>>)*<<e>>/100' }
+solution = '''$<<x>> + <<y>> = <<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<x>>'
+erreur = 'enonce:groupe_oublie'
+retour = '''Ce sont celles des clients lésés. Qui d'autre réclame ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvais_total'
+retour = '''Tu as pris $<<e>>$ % de tous les colis. L'énoncé parle « des autres » : combien sont-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Parmi ces réclamations, quelle part concerne vraiment un colis faux, en % ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.06'
+unite = '%'
+verif = { calcul = '100*(<<f>>*<<u>>/100)/(<<f>>*<<u>>/100 + (<<n>>-<<f>>)*<<e>>/100)' }
+solution = '''$<<x>> \div <<s>>$, soit environ $<<r>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'notion:conditionnelle_inversee'
+retour = '''C'est la part des lésés qui réclament. La question part des réclamations : quel est le nouveau total ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:rapport_des_deux_groupes'
+retour = '''Tu as divisé un groupe par l'autre. Par quel total faut-il diviser ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« Notre taux d'erreur, c'est le nombre de réclamations divisé par le nombre de colis », dit le service client. Que réponds-tu ?'''
+solution = '''Ce rapport oublie les lésés silencieux et ajoute ceux qui réclament à tort. Il peut tomber au-dessus ou au-dessous du vrai taux, et aucune marge ne le corrige.'''
+
+[[question.partie.choix]]
+texte = '''« Il mesure qui écrit, pas ce qui a été livré. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« C'est juste, et la marge est minuscule : il y a tant de colis. »'''
+erreur = 'notion:nombre_sans_tirage'
+retour = '''Ces réclamations ont-elles été tirées au hasard parmi les colis ?'''
+
+[[question.partie.choix]]
+texte = '''« Il est trop haut, puisque certains réclament à tort. »'''
+erreur = 'notion:sens_du_biais'
+retour = '''Et les clients lésés qui n'écrivent pas : de quel côté poussent-ils ce nombre ?'''
+
+[[question.jeu]]
+valeurs = { n = '100000', f = '5000', u = '40', e = '1', x = '2000', y = '950', s = '2950', r = '67.8', w1 = '3000', w2 = '210.5' }
+
+[[question.jeu]]
+valeurs = { n = '200000', f = '6000', u = '50', e = '2', x = '3000', y = '3880', s = '6880', r = '43.6', w1 = '7000', w2 = '77.3' }
+
+[[question]]
+id = 'PRO-203.C3.K35'
+type = 'qcm'
+niveau = 4
+competences = ['PRO-203:echantillon']
+enonce = '''Deux entrepôts ont été contrôlés au hasard. A : $4$ % de colis faux, à $1{,}3$ point près. B : $5$ % à $2{,}2$ points près. Ton directeur veut tout déplacer chez A. « Lequel est le meilleur ? »'''
+solution = '''**Comment y penser.** L'écart est de $1$ point. Chaque part, à elle seule, peut se tromper de plus que cela : à $4{,}5$ % tous les deux, ces résultats n'auraient rien d'étonnant.
+
+**À voix haute :** « Je ne sais pas encore : un point d'écart, avec plus d'un point de marge de chaque côté. Avant de déménager, je ferais contrôler plus de colis dans les deux. »'''
+
+[[question.choix]]
+texte = '''On ne sait pas : l'écart est plus petit que chacune des marges'''
+correct = true
+
+[[question.choix]]
+texte = '''A : son taux est plus bas, et il est mesuré plus finement'''
+erreur = 'notion:marge_ignoree'
+retour = '''Le vrai taux de A pourrait-il être de $5$ %, et celui de B de $4$ % ?'''
+
+[[question.choix]]
+texte = '''Ils se valent : les deux intervalles se recouvrent largement'''
+erreur = 'notion:absence_de_preuve'
+retour = '''Ne pas voir de différence, est-ce avoir vu qu'il n'y en a pas ?'''
+
+[[question.choix]]
+texte = '''B, sans doute : avec une marge pareille, il descend à $2{,}8$ %'''
+erreur = 'notion:borne_choisie'
+retour = '''Tu as gardé le bout de B qui l'arrange. Et l'autre bout ?'''
+
+[[question]]
+id = 'PRO-203.C3.K36'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:echantillon']
+enonce = '''Un prêteur suit $<<n>>$ prêts pendant un an : $<<k>>$ ne sont pas remboursés (exemple fictif). Il veut annoncer le taux de défaut de l'an prochain, avec une marge. Multiplicateur $2$.'''
+indices = [
+  '''Commence comme pour des colis : la part, puis la marge.''',
+  '''Un colis faux n'en rend pas un autre faux. Et un prêt impayé, une mauvaise année ?''',
+]
+solution = '''**Comment y penser.** La formule donne $<<m>>$ point, mais elle suppose des cas **sans lien**. Une récession fait tomber beaucoup de prêts ensemble : les $<<n>>$ prêts comptent alors pour bien moins.
+
+**À voix haute :** « La marge calculée est de $<<m>>$ point, et elle est trop belle. Une seule année ne montre pas ce que fait une crise : je regarderais plusieurs années, pas seulement plus de prêts. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle marge donne la formule, en point ? Arrondis au dixième.'''
+reponse = '<<m>>'
+tolerance = '0.03'
+unite = 'point'
+verif = { calcul = '200*racine(<<k>>/<<n>>*(1-<<k>>/<<n>>)/<<n>>)' }
+solution = '''Part : $<<q>>$. $2\sqrt{\dfrac{<<q>> \times (1 - <<q>>)}{<<n>>}} \times 100$, soit $<<m>>$ point.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Un écart-type, pas deux. Que manque-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Selon la même formule, combien de prêts faudrait-il suivre pour une marge deux fois plus petite ?'''
+reponse = '<<z>>'
+unite = 'prêts'
+verif = { calcul = '4*<<n>>' }
+solution = '''$4 \times <<n>> = <<z>>$ prêts.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Avec le double, la marge est divisée par $1{,}4$ seulement. D'où vient ce $1{,}4$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une récession peut frapper tous les emprunteurs la même année. L'incertitude réelle sur l'an prochain est :'''
+solution = '''Plus grande. Des prêts qui tombent ensemble ne sont pas autant de tirages séparés.'''
+
+[[question.partie.choix]]
+texte = '''Plus grande : ces prêts peuvent tomber ensemble'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Plus petite : des prêts liés se prévoient mieux'''
+erreur = 'notion:lien_mal_compris'
+retour = '''Si tous les prêts suivaient le même sort, combien de tirages aurais-tu vraiment observés ?'''
+
+[[question.partie.choix]]
+texte = '''La même : la formule ne regarde que leur nombre'''
+erreur = 'notion:hypothese_oubliee'
+retour = '''D'où vient la formule ? Que suppose-t-elle entre deux cas ?'''
+
+[[question.jeu]]
+valeurs = { n = '2400', k = '96', q = '0.04', m = '0.8', z = '9600', w1 = '0.4', w2 = '4800' }
+
+[[question.jeu]]
+valeurs = { n = '1600', k = '16', q = '0.01', m = '0.5', z = '6400', w1 = '0.25', w2 = '3200' }

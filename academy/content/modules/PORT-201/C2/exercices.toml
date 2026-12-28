@@ -1,0 +1,658 @@
+# PORT-201 C2 : exercices de niveau croissant. Fonds, sociétés et montants fictifs.
+
+[[question]]
+id = 'PORT-201.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:diversification']
+enonce = '''Un fonds détient $<<n>>$ titres. Combien de cases de son tableau $\Sigma$ sont des covariances entre titres différents ?'''
+reponse = '<<x>>'
+verif = { calcul = '<<n>>*(<<n>>-1)' }
+indices = [
+  '''Combien de cases sur une ligne ? Combien de lignes ?''',
+  '''Retire celles où un titre est face à lui-même.''',
+]
+solution = '''$<<n>>^2 - <<n>> = <<x>>$ cases.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:diagonale_oubliee'
+retour = '''Ton compte contient aussi les variances. Combien sont-elles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:paires_au_lieu_de_cases'
+retour = '''Chaque paire de titres apparaît deux fois dans le tableau. Où ?'''
+
+[[question.jeu]]
+valeurs = { n = '12', x = '132', w1 = '144', w2 = '66' }
+
+[[question.jeu]]
+valeurs = { n = '30', x = '870', w1 = '900', w2 = '435' }
+
+[[question.jeu]]
+valeurs = { n = '60', x = '3540', w1 = '3600', w2 = '1770' }
+
+[[question]]
+id = 'PORT-201.C2.E02'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:diversification']
+enonce = '''Pour remplir le tableau $\Sigma$ de $<<n>>$ titres, un analyste doit estimer chaque variance, et chaque covariance **une seule fois** (la case $(i, j)$ et la case $(j, i)$ contiennent le même nombre). Combien de nombres différents doit-il estimer ?'''
+reponse = '<<x>>'
+verif = { calcul = '<<n>>*(<<n>>+1)/2' }
+indices = [
+  '''Combien de variances ? Combien de paires de titres ?''',
+  '''Le nombre de paires est la moitié du nombre de cases hors de la diagonale.''',
+]
+solution = '''$<<n>>$ variances et $\dfrac{<<n>> \times (<<n>> - 1)}{2} = <<w1>>$ covariances : $<<x>>$ nombres. C'est le prix caché d'un grand fonds : tous ces nombres sont estimés, donc incertains.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:compte_en_double'
+retour = '''Tu as compté toutes les cases. Combien contiennent un nombre déjà estimé ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:variances_oubliees'
+retour = '''Tu as les covariances. Et la diagonale ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', x = '55', w1 = '45', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '24', x = '300', w1 = '276', w2 = '576' }
+
+[[question.jeu]]
+valeurs = { n = '100', x = '5050', w1 = '4950', w2 = '10000' }
+
+[[question]]
+id = 'PORT-201.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Quatre titres, un quart de l'argent sur chacun. Leur tableau est $$\Sigma = \begin{pmatrix} 0{,}04 & 0{,}01 & 0{,}03 & 0{,}025 \\ 0{,}01 & 0{,}09 & 0{,}04 & -0{,}015 \\ 0{,}03 & 0{,}04 & 0{,}16 & 0{,}03 \\ 0{,}025 & -0{,}015 & 0{,}03 & 0{,}11 \end{pmatrix}$$'''
+indices = [
+  '''La diagonale d'abord, le reste ensuite.''',
+  '''Le tableau est symétrique : six paires suffisent pour la moyenne des covariances.''',
+]
+solution = '''$\bar v = 0{,}1$ et $\bar c = 0{,}02$. Variance : $\dfrac{0{,}1}{4} + \dfrac34 \times 0{,}02 = 0{,}04$, soit $20$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la variance moyenne ?'''
+reponse = '0.1'
+verif = { calcul = '(0.04+0.09+0.16+0.11)/4' }
+solution = '''$\dfrac{0{,}04 + 0{,}09 + 0{,}16 + 0{,}11}{4} = 0{,}1$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'calcul:somme_au_lieu_de_moyenne'
+retour = '''C'est la somme de la diagonale. Combien de variances y a-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la covariance moyenne entre titres différents ?'''
+reponse = '0.02'
+verif = { calcul = '2*(0.01+0.03+0.025+0.04-0.015+0.03)/12' }
+solution = '''Six paires : $0{,}01 + 0{,}03 + 0{,}025 + 0{,}04 - 0{,}015 + 0{,}03 = 0{,}12$. Moyenne : $\dfrac{0{,}12}{6} = 0{,}02$.'''
+
+[[question.partie.piege]]
+reponse = '0.04'
+erreur = 'calcul:compte_en_double'
+retour = '''As-tu additionné douze cases et divisé par six ? Choisis : douze sur douze, ou six sur six.'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'calcul:mauvais_diviseur'
+retour = '''Tu as additionné six cases. Par combien les as-tu divisées ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la volatilité du portefeuille, en % ?'''
+reponse = '20'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt(0.1/4+0.75*0.02)' }
+solution = '''$0{,}025 + 0{,}015 = 0{,}04$, et $\sqrt{0{,}04} = 20$ %.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'unite:variance_prise_pour_volatilite'
+retour = '''C'est la variance en pour cent. Que reste-t-il à faire ?'''
+
+[[question.partie.piege]]
+reponse = '15.8'
+erreur = 'enonce:covariances_oubliees'
+retour = '''Tu n'as gardé que la diagonale. Que valent les douze autres cases ?'''
+
+[[question]]
+id = 'PORT-201.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Un fonds minier répartit son argent à parts égales entre $<<n>>$ mines. Chacune a $<<s>>$ % de volatilité, et une corrélation de $<<r>>$ avec chacune des autres, car toutes vendent des métaux. Quelle est la volatilité du fonds, en %, arrondie au dixième ?'''
+reponse = '<<x>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt((<<s>>/100)^2*(<<r>>+(1-<<r>>)/<<n>>))' }
+indices = [
+  '''Travaille en variances jusqu'à la dernière ligne.''',
+  '''Quelle fraction des cases sont des variances ?''',
+]
+solution = '''Variance d'un titre : $<<v>>$. Covariance de deux titres : $<<r>> \times <<v>> = <<c>>$. Variance du fonds : $\dfrac{<<v>>}{<<n>>} + \left(1 - \dfrac{1}{<<n>>}\right) \times <<c>> = <<t>>$. Volatilité : $<<x>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_de_n_sans_condition'
+retour = '''Ces mines vendent toutes des métaux. Où ce lien est-il dans ton calcul ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:variances_oubliees'
+retour = '''C'est le plancher. Le fonds y est-il déjà, avec ce nombre de mines ?'''
+
+[[question.jeu]]
+valeurs = { s = '60', r = '0.2', n = '16', v = '0.36', c = '0.072', t = '0.09', x = '30', w1 = '15', w2 = '26.8' }
+
+[[question.jeu]]
+valeurs = { s = '60', r = '0.12', n = '9', v = '0.36', c = '0.0432', t = '0.0784', x = '28', w1 = '20', w2 = '20.8' }
+
+[[question.jeu]]
+valeurs = { s = '45', r = '0.1', n = '15', v = '0.2025', c = '0.02025', t = '0.0324', x = '18', w1 = '11.6', w2 = '14.2' }
+
+[[question]]
+id = 'PORT-201.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Une fondation veut une volatilité de $<<t>>$ % ou moins. Elle choisit des titres de $<<s>>$ % de volatilité, corrélés deux à deux à $<<r>>$, à parts égales. Combien lui en faut-il au minimum ?'''
+reponse = '<<x>>'
+verif = { manuel = '''entier par excès de (v - c)/(cible au carré - c), recalculé par script''' }
+indices = [
+  '''Le but est-il seulement possible ? Calcule d'abord le plancher.''',
+  '''Isole le morceau qui contient $n$.''',
+]
+solution = '''Covariance : $<<c>>$, le morceau qui reste. Le morceau qui fond vaut $\dfrac{<<g>>}{n}$. Cible : $<<b2>> - <<c>> = <<p>>$. Il faut $n \geq \dfrac{<<g>>}{<<p>>} \approx <<q>>$, donc $<<x>>$ titres.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:entier_en_dessous'
+retour = '''Avec ce nombre, on est encore juste au-dessus de la limite. Que faire d'un nombre de titres non entier ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:racine_de_n_sans_condition'
+retour = '''Sans lien entre les titres, tu aurais raison. Que coûte la corrélation ?'''
+
+[[question.jeu]]
+valeurs = { s = '50', r = '0.25', t = '28', c = '0.0625', g = '0.1875', b2 = '0.0784', p = '0.0159', q = '11.8', x = '12', w1 = '11', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { s = '35', r = '0.2', t = '18', c = '0.0245', g = '0.098', b2 = '0.0324', p = '0.0079', q = '12.4', x = '13', w1 = '12', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { s = '60', r = '0.1', t = '22', c = '0.036', g = '0.324', b2 = '0.0484', p = '0.0124', q = '26.1', x = '27', w1 = '26', w2 = '8' }
+
+[[question]]
+id = 'PORT-201.C2.E06'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. La volatilité du marché est de $<<m>>$ %. Un titre lui répond avec une sensibilité de $<<b>>$, et porte en plus un risque propre de $<<e>>$ % de volatilité, sans lien avec le marché. Quelle est sa volatilité totale, en % ?'''
+reponse = '<<x>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = 'sqrt((<<b>>*<<m>>)^2+<<e>>^2)' }
+indices = [
+  '''Quelle volatilité le marché lui transmet-il ?''',
+  '''Deux côtés d'un angle droit : cherche le troisième côté.''',
+]
+solution = '''Part commune : $<<b>> \times <<m>> = <<c>>$ %. Total : $\sqrt{<<c>>^2 + <<e>>^2} = <<x>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilites_additionnees'
+retour = '''Les mauvais jours du marché et ceux de la société tombent-ils toujours ensemble ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:sensibilite_oubliee'
+retour = '''Tu as transmis au titre toute la volatilité du marché. Que fait la sensibilité ?'''
+
+[[question.jeu]]
+valeurs = { b = '1.5', m = '18', e = '36', c = '27', x = '45', w1 = '63', w2 = '40.2' }
+
+[[question.jeu]]
+valeurs = { b = '0.5', m = '16', e = '15', c = '8', x = '17', w1 = '23', w2 = '21.9' }
+
+[[question.jeu]]
+valeurs = { b = '1.25', m = '20', e = '60', c = '25', x = '65', w1 = '85', w2 = '63.2' }
+
+[[question]]
+id = 'PORT-201.C2.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Une plaquette annonce : « Notre fonds détient $64$ banques d'un même pays, à parts égales. Chaque action a une volatilité de $40$ %. Grâce à $64$ lignes, le risque est divisé par huit : $5$ %. » Tu sais que la corrélation moyenne entre ces banques est de $0{,}5$.'''
+indices = [
+  '''Quelle règle la plaquette a-t-elle appliquée ?''',
+  '''Cette règle demande une condition. Est-elle remplie par des banques d'un même pays ?''',
+]
+solution = '''La plaquette divise par $\sqrt{64}$, comme si les banques n'avaient aucun lien. Avec une corrélation de $0{,}5$ : $0{,}16 \times \left(0{,}5 + \dfrac{0{,}5}{64}\right) = 0{,}08125$, soit $28{,}5$ %, tout près du plancher de $28{,}3$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la vraie volatilité du fonds, en %, arrondie au dixième ?'''
+reponse = '28.5'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '40*sqrt(0.5+0.5/64)' }
+solution = '''$40 \times \sqrt{0{,}5 + \dfrac{0{,}5}{64}} \approx 28{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:racine_de_n_sans_condition'
+retour = '''C'est le chiffre de la plaquette. Où est la corrélation ?'''
+
+[[question.partie.piege]]
+reponse = '28.3'
+erreur = 'enonce:variances_oubliees'
+retour = '''C'est le plancher, pour un nombre immense de banques. Il y en a $64$ : le calcul complet donne un peu plus.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'calcul:racine_oubliee'
+retour = '''Tu as multiplié $40$ par $0{,}5$. Passe par les variances.'''
+
+[[question.partie]]
+id = 'b'
+type = 'ouverte'
+enonce = '''Écris au responsable de la plaquette, en deux ou trois phrases : dis ce qui est faux, pourquoi, et ce qui rendrait vraiment le fonds moins risqué.'''
+criteres = [
+  '''La réponse dit que diviser par huit suppose des banques sans aucun lien entre elles.''',
+  '''Elle donne la bonne volatilité, environ $28{,}5$ %, ou le plancher, environ $28{,}3$ %.''',
+  '''Elle nomme au moins une cause commune aux banques d'un même pays : les taux, la récession ou l'immobilier par exemple.''',
+  '''Elle propose des titres moins liés, d'autres secteurs ou d'autres pays, et pas seulement plus de banques.''',
+]
+solution = '''Réponse type. « Diviser par huit suppose que ces banques n'ont aucun lien, alors qu'elles vivent des mêmes taux et de la même économie. Avec une corrélation de $0{,}5$, le fonds est à $28{,}5$ % et ne descendra pas sous $28{,}3$ %, même avec mille banques. Pour réduire le risque, il faut des titres d'autres secteurs ou d'autres pays, moins liés à ceux-là. »'''
+
+[[question]]
+id = 'PORT-201.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Un fonds détient vingt titres à parts égales : dix sociétés du café, dix sociétés du bâtiment. Chaque titre a une variance de $0{,}16$. Covariance de deux titres du **même** métier : $0{,}06$. Covariance de deux titres de métiers **différents** : $0{,}01$.'''
+indices = [
+  '''Dessine le tableau de $400$ cases et coupe-le en quatre carrés.''',
+  '''Trois paquets, cette fois : la diagonale, les cases d'un même métier, les cases qui croisent les deux métiers.''',
+]
+solution = '''$20 \times 0{,}16 + 180 \times 0{,}06 + 200 \times 0{,}01 = 16$ ; divisé par $400$ : $0{,}04$, soit $20$ %. Avec vingt sociétés du café : $25{,}5$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de cases croisent deux titres différents du même métier ?'''
+reponse = '180'
+verif = { calcul = '2*(10*10-10)' }
+solution = '''Deux carrés de $10 \times 10$, sans leur diagonale : $2 \times 90 = 180$.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'enonce:un_seul_metier'
+retour = '''Tu as compté un seul métier. Combien y en a-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'enonce:diagonale_oubliee'
+retour = '''Dans ces deux carrés, quelles cases sont des variances ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de cases croisent les deux métiers ?'''
+reponse = '200'
+verif = { calcul = '2*10*10' }
+solution = '''Deux carrés de $10 \times 10$ : $200$. Vérification : $20 + 180 + 200 = 400$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'calcul:paires_au_lieu_de_cases'
+retour = '''Café en ligne et bâtiment en colonne, oui. Et l'inverse ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la volatilité du fonds, en % ?'''
+reponse = '20'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt((20*0.16+180*0.06+200*0.01)/400)' }
+solution = '''$\dfrac{3{,}2 + 10{,}8 + 2}{400} = 0{,}04$, soit $20$ %.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'unite:variance_prise_pour_volatilite'
+retour = '''C'est la variance en pour cent. Prends-en la racine.'''
+
+[[question.partie.piege]]
+reponse = '8.9'
+erreur = 'enonce:covariances_oubliees'
+retour = '''Tu n'as gardé que la diagonale. Que pèsent les $380$ autres cases ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Et avec vingt sociétés du café, toutes à $0{,}06$ de covariance, en %, arrondi au dixième ?'''
+reponse = '25.5'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt(0.16/20+0.95*0.06)' }
+solution = '''$\dfrac{0{,}16}{20} + 0{,}95 \times 0{,}06 = 0{,}065$, soit $25{,}5$ %. Le second métier retire plus de cinq points, sans une ligne de plus.'''
+
+[[question.partie.piege]]
+reponse = '24.5'
+erreur = 'enonce:variances_oubliees'
+retour = '''C'est le plancher du café. Vingt titres y sont-ils déjà ?'''
+
+[[question]]
+id = 'PORT-201.C2.E09'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Un fonds à parts égales détient $<<n>>$ titres de $<<s>>$ % de volatilité. En temps calme, leur corrélation est de $<<r1>>$. Pendant une crise, elle passe à $<<r2>>$ ; supposons que la volatilité de chaque titre ne change pas. De combien de **points** la volatilité du fonds monte-t-elle ? Arrondis au dixième.'''
+reponse = '<<x>>'
+tolerance = '0.1'
+verif = { calcul = '<<s>>*sqrt(<<r2>>+(1-<<r2>>)/<<n>>)-<<s>>*sqrt(<<r1>>+(1-<<r1>>)/<<n>>)' }
+indices = [
+  '''Deux fois le même calcul, avec deux corrélations.''',
+  '''La soustraction vient en dernier, une fois les deux racines prises.''',
+]
+solution = '''Temps calme : $<<a>>$ %. Crise : $<<b>>$ %. La volatilité du fonds monte de $<<x>>$ points, alors qu'aucun titre n'est devenu plus agité. Dans une vraie crise, les volatilités des titres montent en général aussi : l'effet est alors plus fort.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:variances_oubliees'
+retour = '''Tu as comparé les deux planchers. Avec si peu de titres, le fonds y est-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:niveau_au_lieu_du_gain'
+retour = '''C'est le niveau atteint pendant la crise. D'où partait-on ?'''
+
+[[question.jeu]]
+valeurs = { s = '50', r1 = '0.2', r2 = '0.6', n = '5', a = '30', b = '41.2', x = '11.2', w1 = '16.4', w2 = '41.2' }
+
+[[question.jeu]]
+valeurs = { s = '30', r1 = '0.1', r2 = '0.6', n = '6', a = '15', b = '24.5', x = '9.5', w1 = '13.8', w2 = '24.5' }
+
+[[question.jeu]]
+valeurs = { s = '60', r1 = '0.2', r2 = '0.5', n = '16', a = '30', b = '43.7', x = '13.7', w1 = '15.6', w2 = '43.7' }
+
+[[question]]
+id = 'PORT-201.C2.E10'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Suivre un laboratoire coûte $20\,000$ € d'analyse par an. Volatilité du fonds : $50$ % avec un laboratoire, $24{,}7$ % avec dix, $21{,}0$ % avec cinquante-deux. Utilise ces valeurs arrondies.'''
+indices = [
+  '''Pour chaque étape : combien de laboratoires en plus ? combien de points en moins ?''',
+]
+solution = '''De un à dix : $180\,000$ € pour $25{,}3$ points, environ $7$ k€ le point. De dix à cinquante-deux : $840\,000$ € pour $3{,}7$ points, environ $227$ k€ le point : plus de trente fois plus cher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''En passant de un à dix laboratoires, combien coûte en moyenne chaque point de volatilité retiré, en k€ (milliers d'euros), arrondi à l'unité ?'''
+reponse = '7'
+tolerance = '0.5'
+unite = 'k€'
+verif = { calcul = '9*20/(50-24.7)' }
+solution = '''Neuf laboratoires de plus : $180$ k€. $\dfrac{180}{25{,}3} \approx 7$ k€ le point.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:premier_laboratoire_compte'
+retour = '''Tu as compté dix laboratoires. Combien en a-t-on **ajouté** ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et de dix à cinquante-deux laboratoires, en k€, arrondi à l'unité ?'''
+reponse = '227'
+tolerance = '0.5'
+unite = 'k€'
+verif = { calcul = '42*20/(24.7-21)' }
+solution = '''Quarante-deux laboratoires : $840$ k€. $\dfrac{840}{3{,}7} \approx 227$ k€ le point.'''
+
+[[question.partie.piege]]
+reponse = '281'
+erreur = 'enonce:premier_laboratoire_compte'
+retour = '''Tu as compté les cinquante-deux. Les dix premiers étaient déjà là.'''
+
+[[question.partie.piege]]
+reponse = '29'
+erreur = 'enonce:mauvais_depart'
+retour = '''De quelle volatilité part-on dans cette étape ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La gérante a $840\,000$ € de budget. Selon ce modèle, quelle dépense s'attaque au plus gros morceau de risque qui reste ?'''
+solution = '''À dix laboratoires, la variance est de $0{,}061$, dont $0{,}04$ de part commune. C'est elle qu'il faut viser, et seule une moindre dépendance au marché la réduit.'''
+
+[[question.partie.choix]]
+texte = '''Chercher des laboratoires moins liés au marché, ou en couvrir une partie'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ajouter quarante-deux laboratoires semblables aux premiers'''
+erreur = 'notion:plancher_ignore'
+retour = '''Ce choix retire moins de quatre points. Quel morceau laisse-t-il intact ?'''
+
+[[question.partie.choix]]
+texte = '''Mieux étudier les dix laboratoires, pour réduire leur corrélation'''
+erreur = 'notion:connaissance_et_risque_confondus'
+retour = '''Une analyse change-t-elle les liens entre deux sociétés ?'''
+
+[[question.partie.choix]]
+texte = '''Mettre tout l'argent sur le laboratoire le mieux étudié'''
+erreur = 'notion:diversification_niee'
+retour = '''Quelle est la volatilité d'un laboratoire seul ?'''
+
+[[question]]
+id = 'PORT-201.C2.E11'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Un fonds place $40$ % de son argent sur un titre et $2$ % sur chacun des trente autres. Tous ont une volatilité de $40$ % : part commune de variance $0{,}04$, la même pour tous, et part propre de variance $0{,}12$, sans lien d'un titre à l'autre.'''
+indices = [
+  '''La part commune ne dépend pas de la répartition. Et la part propre ?''',
+  '''Dans la variance, une part propre est multipliée par le carré du poids du titre.''',
+]
+solution = '''Somme des carrés des poids : $0{,}16 + 30 \times 0{,}0004 = 0{,}172$. Variance : $0{,}04 + 0{,}12 \times 0{,}172 = 0{,}06064$, soit $24{,}6$ %. Un fonds à parts égales aurait la même somme avec $\dfrac{1}{0{,}172} \approx 5{,}8$ titres.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la somme des carrés des poids ?'''
+reponse = '0.172'
+tolerance = '0.0005'
+verif = { calcul = '0.4^2+30*0.02^2' }
+solution = '''$0{,}4^2 + 30 \times 0{,}02^2 = 0{,}16 + 0{,}012 = 0{,}172$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:carres_oublies'
+retour = '''C'est la somme des poids. L'énoncé demande leurs carrés.'''
+
+[[question.partie.piege]]
+reponse = '0.16'
+erreur = 'enonce:petites_lignes_oubliees'
+retour = '''Tu as la grosse ligne. Et les trente autres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la volatilité du fonds, en %, arrondie au dixième ?'''
+reponse = '24.6'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt(0.04+0.12*(0.4^2+30*0.02^2))' }
+solution = '''$\sqrt{0{,}04 + 0{,}12 \times 0{,}172} = \sqrt{0{,}06064} \approx 24{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '20.9'
+erreur = 'enonce:parts_egales_supposees'
+retour = '''C'est le résultat avec trente et une parts égales. Le sont-elles ?'''
+
+[[question.partie.piege]]
+reponse = '14.4'
+erreur = 'enonce:part_commune_oubliee'
+retour = '''Tu n'as que la part propre. Le marché ne touche-t-il pas ce fonds ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À parts égales, combien de titres donneraient la même somme des carrés des poids ? Arrondis à l'entier le plus proche.'''
+reponse = '6'
+tolerance = '0.3'
+verif = { calcul = '1/(0.4^2+30*0.02^2)' }
+solution = '''Avec $n$ parts égales, la somme vaut $n \times \dfrac{1}{n^2} = \dfrac1n$. Donc $n = \dfrac{1}{0{,}172} \approx 5{,}8$ : trente et une lignes qui n'en valent que six.'''
+
+[[question.partie.piege]]
+reponse = '31'
+erreur = 'notion:nombre_pris_pour_diversification'
+retour = '''C'est le nombre de lignes. Que vaut la somme des carrés avec trente et une parts égales ?'''
+
+[[question]]
+id = 'PORT-201.C2.E12'
+type = 'probleme'
+niveau = 4
+competences = ['PORT-201:diversification']
+enonce = '''$n$ titres ($n \geq 2$) ont la même volatilité $\sigma$ et, deux à deux, la même corrélation $r$. On les achète à parts égales.'''
+indices = [
+  '''Écris la variance du fonds, puis divise-la par $\sigma^2$.''',
+  '''Une variance est positive ou nulle. Traduis cette condition sur $r$.''',
+]
+solution = '''$\dfrac{\sigma_p^2}{\sigma^2} = \dfrac1n + \left(1 - \dfrac1n\right)r \geq 0$. On multiplie par $n$ : $1 + (n - 1)r \geq 0$, donc $r \geq -\dfrac{1}{n - 1}$. Plus les titres sont nombreux, moins ils peuvent s'opposer tous.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Exprime $\dfrac{\sigma_p^2}{\sigma^2}$ en fonction de $n$ et de $r$. Tape seulement l'expression.'''
+reponse = '1/n+(1-1/n)*r'
+variables = ['n', 'r']
+verif = { calcul = '(n+n*(n-1)*r)/n^2' }
+solution = '''$\bar v = \sigma^2$ et $\bar c = r\sigma^2$ dans la formule, puis on divise par $\sigma^2$.'''
+
+[[question.partie.piege]]
+reponse = '1/n'
+erreur = 'enonce:covariances_oubliees'
+retour = '''Cela suppose $r = 0$. Ajoute le paquet des covariances.'''
+
+[[question.partie.piege]]
+reponse = '1/n+r'
+erreur = 'calcul:part_des_cases_oubliee'
+retour = '''Quelle fraction des cases sont des covariances ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Quelle est la plus petite valeur de $r$ que la formule autorise, en fonction de $n$ ? Tape seulement l'expression.'''
+reponse = '-1/(n-1)'
+variables = ['n']
+verif = { calcul = '1/(1-n)' }
+solution = '''$1 + (n - 1)r \geq 0$ et $n - 1 > 0$, donc $r \geq -\dfrac{1}{n - 1}$.'''
+
+[[question.partie.piege]]
+reponse = '-1/n'
+erreur = 'calcul:un_de_moins'
+retour = '''Remplace $r$ par ta valeur : la variance est-elle nulle ?'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'notion:opposition_par_paires'
+retour = '''Cela marche pour deux titres. Essaie avec trois.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Un rapport donne onze titres dont toutes les corrélations valent $-0{,}15$. Quelle était la plus basse possible ?'''
+reponse = '-0.1'
+verif = { calcul = '-1/(11-1)' }
+solution = '''$-\dfrac{1}{11 - 1} = -0{,}1$. Avec $-0{,}15$, la variance du fonds serait négative : le rapport est faux.'''
+
+[[question.partie.piege]]
+reponse = '-0.09'
+erreur = 'calcul:un_de_moins'
+retour = '''Tu as pris $-\dfrac{1}{11}$. Reprends la condition : combien d'autres titres chacun a-t-il en face de lui ?'''
+
+[[question]]
+id = 'PORT-201.C2.E13'
+type = 'probleme'
+niveau = 4
+competences = ['PORT-201:diversification']
+enonce = '''Exemple fictif. Des laboratoires à parts égales ont chacun une part commune de variance $0{,}04$, identique pour tous, et une part propre de variance $0{,}21$, sans lien d'un laboratoire à l'autre. La gérante trouve son fonds « bien diversifié » quand la part propre pèse au plus $5$ % de sa variance.'''
+indices = [
+  '''Avec $n$ laboratoires, combien vaut la part propre du fonds ? Et sa variance totale ?''',
+  '''Écris l'inégalité, puis multiplie les deux côtés par le dénominateur.''',
+]
+solution = '''Il faut $\dfrac{0{,}21/n}{0{,}04 + 0{,}21/n} \leq 0{,}05$, donc $0{,}95 \times \dfrac{0{,}21}{n} \leq 0{,}05 \times 0{,}04$ et $n \geq 99{,}75$ : cent laboratoires. Le fonds est alors à $20{,}5$ % : « bien diversifié » ne veut pas dire « peu risqué ».'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec dix laboratoires, quelle part de la variance du fonds est propre aux laboratoires, en %, arrondie au dixième ?'''
+reponse = '34.4'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*0.021/(0.04+0.021)' }
+solution = '''$\dfrac{0{,}021}{0{,}04 + 0{,}021} = \dfrac{0{,}021}{0{,}061} \approx 34{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '84'
+erreur = 'enonce:un_seul_titre'
+retour = '''C'est la part propre d'un laboratoire seul. Que devient-elle dans un fonds de dix ?'''
+
+[[question.partie.piege]]
+reponse = '52.5'
+erreur = 'calcul:mauvais_total'
+retour = '''Tu as comparé la part propre à la part commune. Rapporte-la au total.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de laboratoires faut-il au minimum pour que le fonds soit « bien diversifié » au sens de la gérante ?'''
+reponse = '100'
+verif = { manuel = '''19 × 0,21/0,04 = 99,75, entier par excès : 100''' }
+solution = '''$\dfrac{0{,}21}{n} \leq \dfrac{0{,}05}{0{,}95} \times 0{,}04$ donne $n \geq 99{,}75$, soit cent.'''
+
+[[question.partie.piege]]
+reponse = '99'
+erreur = 'calcul:entier_en_dessous'
+retour = '''Avec un laboratoire de moins, la part propre est-elle à $5$ % ou moins ?'''
+
+[[question.partie.piege]]
+reponse = '105'
+erreur = 'calcul:mauvais_total'
+retour = '''Tu as comparé la part propre à $5$ % de la part commune. L'énoncé dit : de la variance du fonds.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est alors la volatilité du fonds, en %, arrondie au dixième ?'''
+reponse = '20.5'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '100*sqrt(0.04+0.21/100)' }
+solution = '''$\sqrt{0{,}04 + 0{,}0021} \approx 20{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:part_et_nombre_confondus'
+retour = '''C'est le seuil choisi par la gérante. La volatilité du fonds se calcule avec les deux parts.'''

@@ -1,7 +1,7 @@
 ## Les états financiers : qui les publie et ce qu'ils décrivent {#S1}
 
 :::presentation
-Acheter une action, c'est acheter une part d'une entreprise (chapitre C1). Ce que vaut cette part dépend de ce que l'entreprise possède, de ce qu'elle doit, de ce qu'elle gagne et de l'argent qu'elle encaisse réellement. Ces informations sont publiées chaque année dans les états financiers, des documents chiffrés et normalisés que lisent les analystes, les gérants de portefeuille, les banquiers et les agences de notation. Ce chapitre est une première lecture : tu apprendras à situer les trois états principaux (le bilan, le compte de résultat et le tableau des flux de trésorerie), à dire ce que chacun mesure, à voir comment ils se raccordent et à lire une marge. La technique comptable (module FIN-102), la lecture détaillée des comptes publiés (module FIN-103) et l'analyse d'entreprise (module FIN-104) viendront ensuite ; ici, l'objectif est de savoir où chercher un chiffre et comment l'interpréter sans contresens. Les termes anglais sont donnés entre parenthèses : c'est la langue de la rubrique Financial Statement Analysis du niveau I du programme CFA et des rapports annuels des grands groupes.
+Acheter une action, c'est acheter une part d'une entreprise (chapitre C1). Ce que vaut cette part dépend de ce que l'entreprise possède, de ce qu'elle doit, de ce qu'elle gagne et de l'argent qu'elle encaisse réellement. Ces informations sont publiées chaque année dans les états financiers, des documents chiffrés et normalisés que lisent les analystes, les gérants de portefeuille, les banquiers et les agences de notation. Ce chapitre est une première lecture : tu apprendras à situer les trois états principaux (le bilan, le compte de résultat et le tableau des flux de trésorerie), à dire ce que chacun mesure, à voir comment ils se raccordent et à lire une marge. La technique comptable, la lecture détaillée des comptes publiés et l'analyse d'entreprise viendront ensuite, dans trois modules ; ici, l'objectif est de savoir où chercher un chiffre et comment l'interpréter sans contresens. Les termes anglais sont donnés entre parenthèses : c'est la langue de la rubrique Financial Statement Analysis du niveau I du programme CFA et des rapports annuels des grands groupes.
 :::
 
 :::objectifs
@@ -29,7 +29,7 @@ Les **états financiers** (financial statements) sont les documents chiffrés et
 Ils sont accompagnés de **notes annexes** (notes), qui expliquent les méthodes comptables utilisées et détaillent chaque poste.
 :::
 
-Un jeu complet d'états financiers en IFRS comprend aussi un état des variations des capitaux propres ; tu le rencontreras dans le module FIN-103. Un analyste lit toujours les notes annexes : un chiffre dont on ignore la définition est une source d'erreur, pas une information.
+Un jeu complet d'états financiers en IFRS comprend aussi un état du résultat global et un état des variations des capitaux propres ; tu les rencontreras en lisant des comptes consolidés. Un analyste lit toujours les notes annexes : un chiffre dont on ignore la définition est une source d'erreur, pas une information.
 
 Pour ne jamais confondre les trois états, il suffit d'une distinction que tu utilises déjà sans la nommer.
 
@@ -70,7 +70,7 @@ Les capitaux propres sont, par définition, ce qui reste de l'actif une fois tou
 $$\text{Actif} = \text{Capitaux propres} + \text{Dettes}.$$
 :::
 
-Cette égalité n'est pas une propriété à démontrer : elle découle directement de la définition des capitaux propres. Chaque opération est enregistrée de façon à la préserver ; c'est le principe de la comptabilité en partie double. Le module FIN-102 t'apprend à suivre une opération dans le bilan sans tenir de journal ; les écritures elles-mêmes sont dans un module facultatif, FIN-109.
+Cette égalité n'est pas une propriété à démontrer : elle découle directement de la définition des capitaux propres. Chaque opération est enregistrée de façon à la préserver ; c'est le principe de la comptabilité en partie double. Un prochain module t'apprend à suivre une opération dans le bilan sans tenir de journal ; les écritures elles-mêmes sont dans un module facultatif.
 
 Attention au vocabulaire. En français, le mot **passif** désigne toute la colonne de droite, capitaux propres compris ; en anglais, liabilities ne désigne que les dettes. Une phrase comme « le passif s'élève à… » est donc ambiguë : vérifie toujours si les capitaux propres sont inclus.
 
@@ -82,9 +82,9 @@ Les postes du bilan sont rangés en grandes rubriques.
 | **Actif courant** (current assets) : stocks de marchandises (inventories), créances clients (trade receivables), trésorerie et équivalents de trésorerie (cash and cash equivalents) | **Dettes non courantes** (non-current liabilities) : emprunts bancaires et obligations remboursables dans plus d'un an |
 | | **Dettes courantes** (current liabilities) : dettes fournisseurs (trade payables), part des emprunts à rembourser dans l'année, dettes fiscales et sociales |
 
-« Courant » signifie, en simplifiant, que l'actif sera transformé en trésorerie, ou que la dette sera payée, dans les douze mois ou au cours du cycle d'exploitation normal, le temps qui sépare l'achat des matières de l'encaissement des ventes. « Non courant » signifie au-delà. Cette séparation permet par exemple de vérifier que l'entreprise a assez d'actifs courants pour payer ses dettes courantes ; tu l'étudieras dans le module FIN-104.
+« Courant » signifie, en simplifiant, que l'actif sera transformé en trésorerie, ou que la dette sera payée, dans les douze mois ou au cours du cycle d'exploitation normal, le temps qui sépare l'achat des matières de l'encaissement des ventes. « Non courant » signifie au-delà. Cette séparation permet par exemple de vérifier que l'entreprise a assez d'actifs courants pour payer ses dettes courantes ; tu l'étudieras avec l'analyse d'entreprise.
 
-Ce tableau rejoint le chapitre C1. Les obligations qu'une entreprise a émises figurent dans ses dettes, le plus souvent non courantes : les obligataires sont ses créanciers. Les actionnaires ont droit aux capitaux propres : ce sont les créanciers résiduels, payés après tous les autres. Dans un groupe, une partie des capitaux propres peut revenir aux actionnaires minoritaires de certaines filiales (intérêts minoritaires, non-controlling interests) ; le reste, la part du groupe, revient aux actionnaires de la société mère.
+Ce tableau rejoint le chapitre C1. Les obligations qu'une entreprise a émises figurent dans ses dettes, le plus souvent non courantes : les obligataires sont ses créanciers. Les actionnaires ont droit aux capitaux propres : ils ne sont pas créanciers mais propriétaires, servis après tous les créanciers (residual claim). Dans un groupe, une partie des capitaux propres peut revenir aux actionnaires minoritaires de certaines filiales (intérêts minoritaires, non-controlling interests) ; le reste, la part du groupe, revient aux actionnaires de la société mère.
 
 **Valeur comptable et valeur de marché.** Les capitaux propres du bilan sont une valeur comptable (book value). Ils ne sont pas égaux à la capitalisation boursière du chapitre C1, qui est une valeur de marché. Les immobilisations sont en général inscrites au bilan à leur coût d'acquisition, diminué de l'usure constatée depuis ; une marque que l'entreprise a créée elle-même, aussi célèbre soit-elle, n'y figure pas. Le marché, lui, évalue les bénéfices futurs qu'il attend de l'entreprise. Pour une entreprise rentable dont la valeur repose sur des marques ou un savoir-faire, la capitalisation dépasse souvent de loin les capitaux propres. Comparer les deux est l'objet de ratios de valorisation que tu verras plus loin dans le cursus.
 
@@ -174,9 +174,9 @@ Si $F_{\text{act}}$, $F_{\text{inv}}$ et $F_{\text{fin}}$ désignent les flux ne
 $$\Delta T = F_{\text{act}} + F_{\text{inv}} + F_{\text{fin}}, \qquad \text{donc} \qquad T_1 = T_0 + \Delta T.$$
 :::
 
-Chaque flux est un flux net. Par exemple, une entreprise qui achète des machines pour 150 et vend un entrepôt 20 a un flux d'investissement de $-150 + 20 = -130$. Deux précisions de lecture. Les normes laissent aux sociétés un choix de classement pour quelques lignes, comme les intérêts payés ou les dividendes versés : vérifie les intitulés avant de comparer deux sociétés. Et un groupe international ajoute une ligne qui mesure l'effet des variations des cours de change sur sa trésorerie (le chapitre C3 étudie l'effet de la devise sur un rendement). Dans ce chapitre, les dividendes versés sont rangés dans le financement et il n'y a pas d'effet de change.
+Chaque flux est un flux net. Par exemple, une entreprise qui achète des machines pour 150 et vend un entrepôt 20 a un flux d'investissement de $-150 + 20 = -130$. Deux précisions de lecture. Pour les exercices ouverts avant le 1er janvier 2027, les normes IFRS laissent aux sociétés un choix de classement pour quelques lignes, comme les intérêts payés ou les dividendes versés : vérifie les intitulés avant de comparer deux sociétés. Ensuite, la norme IFRS 18 range ces deux lignes dans le financement pour la plupart des sociétés, banques et assimilées exceptées. Et un groupe international ajoute une ligne qui mesure l'effet des variations des cours de change sur sa trésorerie (le chapitre C3 étudie l'effet de la devise sur un rendement). Dans ce chapitre, les dividendes versés sont rangés dans le financement et il n'y a pas d'effet de change.
 
-Le signe des trois flux raconte une histoire. Une entreprise mûre et rentable a en général un flux d'activité positif, un flux d'investissement négatif, parce qu'elle renouvelle et agrandit ses équipements, et un flux de financement négatif, parce qu'elle rembourse des dettes et verse des dividendes. Une jeune entreprise en croissance a souvent un flux d'activité faible ou négatif, et finance ses investissements par des emprunts ou des augmentations de capital : son flux de financement est alors positif. La différence entre le flux d'activité et les investissements, appelée **flux de trésorerie disponible** (free cash flow), est l'un des chiffres que les investisseurs suivent le plus ; ses définitions précises varient, et tu l'étudieras dans le module FIN-103.
+Le signe des trois flux raconte une histoire. Une entreprise mûre et rentable a en général un flux d'activité positif, un flux d'investissement négatif, parce qu'elle renouvelle et agrandit ses équipements, et un flux de financement négatif, parce qu'elle rembourse des dettes et verse des dividendes. Une jeune entreprise en croissance a souvent un flux d'activité faible ou négatif, et finance ses investissements par des emprunts ou des augmentations de capital : son flux de financement est alors positif. La différence entre le flux d'activité et les investissements, appelée **flux de trésorerie disponible** (free cash flow), est l'un des chiffres que les investisseurs suivent le plus ; ses définitions précises varient, et tu l'étudieras avec les comptes publiés.
 
 :::exemple titre="Lire un tableau des flux de trésorerie"
 Exemple fictif. Pendant l'exercice, la société Epsilon a encaissé 1 000 millions d'euros de ses clients, payé 780 millions d'euros à ses fournisseurs et à ses salariés et 40 millions d'euros d'impôt. Elle a acheté des machines pour 150 millions d'euros et vendu un entrepôt 20 millions d'euros. Elle a obtenu un nouvel emprunt de 60 millions d'euros, remboursé 50 millions d'euros d'un ancien emprunt et versé 30 millions d'euros de dividendes. Sa trésorerie valait 70 millions d'euros au début de l'exercice. Calcule les trois flux, la variation de la trésorerie et la trésorerie de fin d'exercice.
@@ -226,7 +226,7 @@ En résumé, le bilan est le point d'arrivée des deux autres états :
 - tableau des flux, puis variation de la trésorerie, puis trésorerie du bilan (lien 2) ;
 - investissements du tableau des flux et amortissements du compte de résultat, puis immobilisations du bilan (lien 3).
 
-Enfin, la plupart des groupes présentent leur flux lié à l'activité en partant du résultat net, qu'ils corrigent des charges sans sortie d'argent, comme les amortissements, et des décalages de paiement : c'est la méthode indirecte, que tu pratiqueras dans le module FIN-103. Elle montre, ligne à ligne, ce qui sépare le résultat de la trésorerie.
+Enfin, la plupart des groupes présentent leur flux lié à l'activité en partant du résultat net, qu'ils corrigent des charges sans sortie d'argent, comme les amortissements, et des décalages de paiement : c'est la méthode indirecte, que tu pratiqueras dans un prochain module. Elle montre, ligne à ligne, ce qui sépare le résultat de la trésorerie.
 
 :::exemple titre="Relier les trois états"
 Exemple fictif. Au 31 décembre de l'année $N$, le bilan de la société Zêta indique, en millions d'euros : capitaux propres 400, trésorerie 60, immobilisations nettes 520. Pendant l'année $N+1$, Zêta réalise un résultat net de 70 et verse 25 de dividendes. Son tableau des flux indique un flux lié à l'activité de 110, un flux d'investissement de $-90$ (achats de machines payés comptant, aucune cession) et un flux de financement de $-35$ (dividendes de 25 et remboursement d'emprunt de 10). La dotation aux amortissements de l'année vaut 60, et aucun autre mouvement ne touche les capitaux propres. Calcule les capitaux propres, la trésorerie et les immobilisations nettes au 31 décembre de l'année $N+1$, puis commente.
@@ -269,18 +269,18 @@ Comme on retranche des charges en descendant la cascade, on a en général $m_b 
 :::methode titre="Lire une marge en trois règles"
 1. **Compare ce qui est comparable.** Les marges dépendent du modèle d'affaires : un distributeur alimentaire vend de gros volumes avec une faible marge sur chaque produit ; une maison de luxe vend cher des produits dont le coût de fabrication est faible par rapport au prix. Comparer leurs marges ne dit pas laquelle est la mieux gérée. Compare une entreprise à ses concurrents directs, et à elle-même d'un exercice à l'autre.
 2. **Mesure les écarts en points.** Une marge nette qui passe de $8\,\%$ à $7{,}5\,\%$ baisse de $0{,}5$ point de pourcentage (chapitre C1), soit une baisse relative de $\dfrac{0{,}5}{8} = 6{,}25\,\%$. Les deux chiffres sont justes mais ne donnent pas la même information : écris « points » pour une différence entre deux pourcentages.
-3. **Une marge n'est pas un rendement.** La marge nette rapporte le résultat aux ventes. Elle ne dit rien de ce que gagne un actionnaire, qui dépend du prix payé pour l'action (chapitre C3), ni de la rentabilité des capitaux propres (return on equity), qui rapporte le résultat net aux capitaux propres et que tu étudieras dans le module FIN-104. Une entreprise très rentable achetée trop cher peut être un mauvais placement.
+3. **Une marge n'est pas un rendement.** La marge nette rapporte le résultat aux ventes. Elle ne dit rien de ce que gagne un actionnaire, qui dépend du prix payé pour l'action (chapitre C3), ni de la rentabilité des capitaux propres (return on equity), qui rapporte le résultat net aux capitaux propres et que tu étudieras avec l'analyse d'entreprise. Une entreprise très rentable achetée trop cher peut être un mauvais placement.
 :::
 
 :::exemple titre="Calculer et comparer des marges"
-Exemple fictif. La société Thêta a réalisé, l'année $N$, un chiffre d'affaires de 500 millions d'euros, un résultat opérationnel de 60 millions d'euros et un résultat net de 40 millions d'euros. L'année $N+1$, ces chiffres sont respectivement 560, 61,6 et 42 millions d'euros. Calcule les marges opérationnelle et nette des deux années, leur variation en points, et la croissance du chiffre d'affaires et du résultat net, en %. Que conclus-tu ?
+Exemple fictif. La société Thêta a réalisé, l'année $N$, un chiffre d'affaires de 500 millions d'euros, un résultat opérationnel de 60 millions d'euros et un résultat net de 35 millions d'euros. L'année $N+1$, ces chiffres sont respectivement 560, 61,6 et 36,4 millions d'euros. Calcule les marges opérationnelle et nette des deux années, leur variation en points, et la croissance du chiffre d'affaires et du résultat net, en %. Que conclus-tu ?
 
 --- solution ---
 
-1. Année $N$ : $m_o = \dfrac{60}{500} = 0{,}12$, soit $12\,\%$ ; $m_n = \dfrac{40}{500} = 0{,}08$, soit $8\,\%$.
-2. Année $N+1$ : $m_o = \dfrac{61{,}6}{560} = 0{,}11$, soit $11\,\%$ ; $m_n = \dfrac{42}{560} = 0{,}075$, soit $7{,}5\,\%$.
-3. Variations : la marge opérationnelle perd $12 - 11 = 1$ point, la marge nette perd $8 - 7{,}5 = 0{,}5$ point.
-4. Croissance : chiffre d'affaires $\dfrac{560}{500} - 1 = 0{,}12$, soit $+12\,\%$ ; résultat net $\dfrac{42}{40} - 1 = 0{,}05$, soit $+5\,\%$.
+1. Année $N$ : $m_o = \dfrac{60}{500} = 0{,}12$, soit $12\,\%$ ; $m_n = \dfrac{35}{500} = 0{,}07$, soit $7\,\%$.
+2. Année $N+1$ : $m_o = \dfrac{61{,}6}{560} = 0{,}11$, soit $11\,\%$ ; $m_n = \dfrac{36{,}4}{560} = 0{,}065$, soit $6{,}5\,\%$.
+3. Variations : la marge opérationnelle perd $12 - 11 = 1$ point, la marge nette perd $7 - 6{,}5 = 0{,}5$ point.
+4. Croissance : chiffre d'affaires $\dfrac{560}{500} - 1 = 0{,}12$, soit $+12\,\%$ ; résultat net $\dfrac{36{,}4}{35} - 1 = 0{,}04$, soit $+4\,\%$.
 
 Conclusion : le bénéfice a augmenté, mais moins vite que les ventes ; les charges ont donc crû plus vite que le chiffre d'affaires, et chaque euro vendu rapporte un peu moins. Un analyste cherche alors la cause : hausse du coût des matières, prix baissés pour gagner des parts de marché, embauches avant une croissance attendue. Les comptes posent la question ; ils n'y répondent pas toujours.
 :::
@@ -303,7 +303,7 @@ Sur 100 euros de ventes de l'exercice 2023, il est resté environ 17,61 euros de
 Ce fichier, `comptes_exemples.csv`, a été extrait d'une base de données de marché et n'a pas été rapproché ligne à ligne du rapport annuel ; le fichier `SOURCES.md` du dossier de données en décrit les limites. Pour juger cette marge, il faudrait la comparer à celles des autres exercices de LVMH et à celles de ses concurrents du luxe : un chiffre isolé ne suffit pas. Enfin, cette marge décrit le passé : elle ne dit rien des marges futures, ni de ce que rapportera l'action.
 :::
 
-Le programme suivant retrouve ces chiffres dans le fichier gelé ; lis-le comme un aperçu. Il lit le fichier avec le module `csv` du chapitre C4 du module INFO-101, mais avec `csv.DictReader` au lieu de `csv.reader` : `csv.DictReader` lit chaque ligne du fichier comme un dictionnaire dont les clés sont les noms des colonnes (`ticker`, `exercice`, `poste`, `valeur`) : `ligne['poste']` donne le contenu de la colonne `poste` de cette ligne. La boucle `for` parcourt les lignes ; la première condition `if` ne garde que celles de LVMH (identifiant `MC.PA` dans le fichier : le code de LVMH à la bourse de Paris, `MC`, suivi du suffixe `.PA` de la base de données d'origine) pour l'exercice 2023 ; les deux suivantes repèrent le chiffre d'affaires et le résultat net ; `float` convertit le texte lu en nombre. Retiens l'idée : chaque chiffre d'entreprise de ce cursus peut être recalculé à partir des données.
+Le programme suivant retrouve ces chiffres dans le fichier gelé ; lis-le comme un aperçu. Il lit le fichier avec le module `csv` de Python (tu l'apprendras dans le premier module de programmation), mais avec `csv.DictReader` au lieu de `csv.reader` : `csv.DictReader` lit chaque ligne du fichier comme un dictionnaire dont les clés sont les noms des colonnes (`ticker`, `exercice`, `poste`, `valeur`) : `ligne['poste']` donne le contenu de la colonne `poste` de cette ligne. La boucle `for` parcourt les lignes ; la première condition `if` ne garde que celles de LVMH (identifiant `MC.PA` dans le fichier : le code de LVMH à la bourse de Paris, `MC`, suivi du suffixe `.PA` de la base de données d'origine) pour l'exercice 2023 ; les deux suivantes repèrent le chiffre d'affaires et le résultat net ; `float` convertit le texte lu en nombre. Retiens l'idée : chaque chiffre d'entreprise de ce cursus peut être recalculé à partir des données.
 
 :::python
 ```python
@@ -334,7 +334,21 @@ Marge nette 2023 : 17.61 %
 ```
 :::
 
-## Synthèse et sources {#S7}
+## Comme en entretien {#S7}
+
+Devant des comptes, un recruteur n'attend pas une récitation. Il attend un chiffre, une explication et une question.
+
+:::exemple titre="Bénéfice record, caisse presque vide"
+Exemple fictif, en millions d'euros. Arcandelle, qui fabrique des consoles de jeux portables, passe de 750 à 1 000 de ventes et de 60 à 75 de bénéfice. Sa trésorerie passe de 90 à 20. Dans l'année : amortissement 40, stocks en hausse de 50, créances clients en hausse de 95 (de 100 à 195), machines achetées 75, emprunt reçu 60, dividendes versés 25. Où est passé l'argent, et que faut-il demander à la société ?
+
+--- solution ---
+
+1. **Comment y penser.** On part du bénéfice et on descend jusqu'à la trésorerie. L'amortissement est une charge qui n'a fait sortir aucun argent cette année : on le rajoute. Les stocks et les créances en hausse sont de l'argent qui n'est pas encore revenu : on les retire. Flux lié à l'activité : $75 + 40 - 50 - 95 = -30$.
+2. Machines : $-75$. Banques et actionnaires : $60 - 25 = 35$. Variation de la trésorerie : $-30 - 75 + 35 = -70$. On retrouve bien le passage de $90$ à $20$.
+3. Le plus gros poste est chez les clients. Si les créances avaient suivi les ventes, elles vaudraient $100 \times \dfrac{1\,000}{750} \approx 133$ : environ $62$ millions d'euros de créances ne s'expliquent pas par la croissance.
+4. Marge nette : $\dfrac{60}{750} = 8\,\%$, puis $\dfrac{75}{1\,000} = 7{,}5\,\%$ : elle perd un demi-point malgré le record.
+5. **À voix haute.** « Le bénéfice est réel, mais une bonne partie n'est pas encore encaissée : les créances clients ont presque doublé alors que les ventes montaient d'un tiers. Je demanderais si les magasins paient plus tard ou si beaucoup de livraisons datent de décembre, et quand cet argent rentrera. »
+:::
 
 :::resume
 - Pour situer un chiffre, distingue les stocks, mesurés à une date (le bilan), et les flux, mesurés sur l'exercice (le compte de résultat et le tableau des flux de trésorerie).
@@ -347,6 +361,8 @@ Marge nette 2023 : 17.61 %
 
 :::references
 - [vernimmen] couvre : en français, l'analyse financière de l'entreprise, dont la lecture du bilan, du compte de résultat et du tableau de flux de trésorerie, les soldes intermédiaires et les marges ; c'est la lecture recommandée pour prolonger ce chapitre, à un niveau plus avancé.
+- [loreal-urd-2025] couvre : un vrai compte de résultat consolidé, celui de L'Oréal pour 2025, d'où viennent les montants réels des cartes (coût des ventes, publicité et promotion, recherche).
+- [reglement-ue-2026-338] couvre : la norme IFRS 18, applicable aux exercices ouverts à partir du 1er janvier 2027, et le classement des intérêts et des dividendes versés dans le tableau des flux.
 - [openstax-finance] couvre : en anglais, une présentation des trois états financiers et de leurs liens, puis des ratios qui mesurent la santé financière d'une entreprise, dont les marges ; manuel gratuit, avec le vocabulaire des normes américaines.
 - [cfa-programme] couvre : au niveau I, la rubrique Financial Statement Analysis, qui traite de la lecture du bilan, du compte de résultat et du tableau des flux de trésorerie et des ratios de rentabilité ; c'est la référence professionnelle du vocabulaire anglais de ce chapitre.
 :::

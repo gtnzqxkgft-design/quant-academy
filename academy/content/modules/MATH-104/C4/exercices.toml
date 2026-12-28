@@ -1,0 +1,568 @@
+# Exercices de MATH-104.C4 : par parties, changement de variable, fraction coupée, choix de l'outil.
+# L'antibiotique et le ressort sont des exemples fictifs aux valeurs plausibles.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python (intégration numérique).
+
+[[question]]
+id = 'MATH-104.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-104:techniques_integration']
+enonce = '''Une courbe monte du point $(<<a>> \, ; <<b>>)$ au point $(<<c>> \, ; <<d>>)$. L'aire entre la courbe et l'axe horizontal vaut $<<s>>$. Que vaut l'aire entre la courbe et l'axe vertical ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>*<<d>> - <<a>>*<<b>> - <<s>>' }
+indices = [
+  '''Dessine le grand rectangle, puis le petit qui part de l'origine.''',
+  '''Les deux aires réunies font $<<c>> \times <<d>> - <<a>> \times <<b>>$.''',
+]
+solution = '''Les deux aires se partagent $<<c>> \times <<d>> - <<a>> \times <<b>> = <<k>>$. Il reste $<<k>> - <<s>> = <<r>>$. C'est la formule du cours : le crochet, moins l'aire connue.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:petit_rectangle_oublie'
+retour = '''Tu as tout pris au grand rectangle. Qu'y a-t-il en bas à gauche, sous le point de départ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:differences_multipliees'
+retour = '''Tu as pris le rectangle entre les deux points. La surface cherchée va-t-elle jusqu'à l'axe vertical ?'''
+
+[[question.piege]]
+reponse = '<<k>>'
+erreur = 'enonce:total_au_lieu_du_reste'
+retour = '''C'est le total des deux aires. Laquelle connais-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', c = '5', d = '7', s = '10', k = '33', r = '23', w1 = '25', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '4', d = '8', s = '12', k = '29', r = '17', w1 = '20', w2 = '3' }
+
+[[question]]
+id = 'MATH-104.C4.E02'
+type = 'expression'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_0^1 (2x + 3)e^x\,\mathrm{d}x$. Donne la valeur exacte.'''
+reponse = '3e - 1'
+verif = { calcul = '5*exp(1) - 3 - 2*(exp(1) - 1)' }
+indices = [
+  '''Quel facteur devient un simple nombre quand on le dérive ?''',
+  '''$u = 2x + 3$, $u' = 2$, $v = e^x$.''',
+  '''Le crochet vaut $5e - 3$.''',
+]
+solution = '''$\big[(2x+3)e^x\big]_0^1 - \int_0^1 2e^x\,\mathrm{d}x = (5e - 3) - 2(e - 1) = 3e - 1 \approx 7{,}15$.'''
+
+[[question.piege]]
+reponse = '3e - 5'
+erreur = 'signe:parenthese_mal_ouverte'
+retour = '''On retire $2(e - 1)$. Développe : que devient le $-1$ ?'''
+
+[[question.piege]]
+reponse = '4e - 2'
+erreur = 'methode:derivee_de_u_mal_calculee'
+retour = '''Tu as retiré une seule fois $e - 1$. Que vaut $u'$ ?'''
+
+[[question.piege]]
+reponse = '5e - 3'
+erreur = 'methode:reste_oublie'
+retour = '''C'est le crochet. Que dit la suite de la formule ?'''
+
+[[question]]
+id = 'MATH-104.C4.E03'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-104:techniques_integration']
+enonce = '''On cherche $\int_0^1 x^2 e^x\,\mathrm{d}x$. Un seul passage par parties ne suffit pas : le carré descend d'un cran à chaque fois.'''
+indices = [
+  '''$u = x^2$, $u' = 2x$, $v = e^x$.''',
+  '''L'intégrale qui reste est $2\int_0^1 xe^x\,\mathrm{d}x$. Recommence.''',
+]
+solution = '''Premier passage : $\big[x^2e^x\big]_0^1 - 2\int_0^1 xe^x\,\mathrm{d}x = e - 2\int_0^1 xe^x\,\mathrm{d}x$. Second passage : $\int_0^1 xe^x\,\mathrm{d}x = 1$. Total : $e - 2 \approx 0{,}72$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Avec $u = x^2$, que vaut le crochet $\big[x^2 e^x\big]_0^1$ ?'''
+reponse = 'e'
+verif = { calcul = '1*exp(1) - 0' }
+solution = '''$1 \times e - 0 = e$.'''
+
+[[question.partie.piege]]
+reponse = 'e - 1'
+erreur = 'calcul:facteur_nul_oublie'
+retour = '''En $0$, que vaut $x^2e^x$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Que vaut l'intégrale qui reste, $\int_0^1 2xe^x\,\mathrm{d}x$ ?'''
+reponse = '2'
+verif = { calcul = '2*(exp(1) - (exp(1) - 1))' }
+solution = '''$2\left(\big[xe^x\big]_0^1 - \int_0^1 e^x\,\mathrm{d}x\right) = 2(e - e + 1) = 2$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''C'est $\int_0^1 xe^x\,\mathrm{d}x$. Relis l'intégrale demandée : qu'y a-t-il devant $x$ ?'''
+
+[[question.partie.piege]]
+reponse = '-2'
+erreur = 'signe:parenthese_mal_ouverte'
+retour = '''$2xe^x$ est positif sur l'intervalle. Reprends l'ouverture de la parenthèse.'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+enonce = '''Donne $\int_0^1 x^2 e^x\,\mathrm{d}x$.'''
+reponse = 'e - 2'
+verif = { calcul = 'exp(1) - 2' }
+solution = '''Le crochet moins ce qui reste : $e - 2$.'''
+
+[[question.partie.piege]]
+reponse = 'e + 2'
+erreur = 'signe:reste_ajoute'
+retour = '''$x^2e^x \leq e$ sur $[0 \, ; 1]$. L'intégrale peut-elle dépasser $e$ ?'''
+
+[[question.partie.piege]]
+reponse = 'e - 1'
+erreur = 'calcul:facteur_deux_oublie'
+retour = '''Que retires-tu : $\int_0^1 xe^x\,\mathrm{d}x$ ou son double ?'''
+
+[[question]]
+id = 'MATH-104.C4.E04'
+type = 'expression'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_2^{<<b>>} \ln x\,\mathrm{d}x$. Donne la valeur exacte. (On rappelle que $\ln <<b>> = <<j>>\ln 2$.)'''
+reponse = '<<r>>ln(2) - <<m>>'
+verif = { calcul = '<<b>>*ln(<<b>>) - <<b>> - (2*ln(2) - 2)' }
+indices = [
+  '''Une primitive de $\ln x$ est $x\ln x - x$.''',
+  '''En $<<b>>$ : $<<b>>\ln <<b>> - <<b>> = <<k>>\ln 2 - <<b>>$. Et en $2$ ?''',
+]
+solution = '''$\big[x\ln x - x\big]_2^{<<b>>} = (<<k>>\ln 2 - <<b>>) - (2\ln 2 - 2) = <<r>>\ln 2 - <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<k>>ln(2) - <<b>>'
+erreur = 'calcul:valeur_en_bas_oubliee'
+retour = '''Tu t'es arrêté à la borne du haut. Que vaut la primitive en $2$ ?'''
+
+[[question.piege]]
+reponse = '<<r>>ln(2) - <<w>>'
+erreur = 'signe:parenthese_mal_ouverte'
+retour = '''Le bas se retire en entier. Quel signe prend son dernier terme ?'''
+
+[[question.piege]]
+reponse = '1/<<b>> - 1/2'
+erreur = 'notion:derivee_au_lieu_de_primitive'
+retour = '''Ton résultat est négatif. De quoi $\dfrac{1}{x}$ est-il la dérivée ou la primitive ?'''
+
+[[question.jeu]]
+valeurs = { b = '4', j = '2', k = '8', r = '6', m = '2', w = '6' }
+
+[[question.jeu]]
+valeurs = { b = '8', j = '3', k = '24', r = '22', m = '6', w = '10' }
+
+[[question]]
+id = 'MATH-104.C4.E05'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Exemple fictif. Un ressort résiste avec une force de $<<k>>x$ newtons quand on l'étire de $x$ **centimètres**. L'énergie nécessaire, en joules, est l'aire sous la force quand la longueur est en **mètres**. Combien de joules pour l'étirer de $0$ à $<<l>>$ cm ?'''
+reponse = '<<r>>'
+unite = 'J'
+verif = { calcul = '<<k>>*<<l>>^2/2/100' }
+indices = [
+  '''Commence par l'aire en newtons × centimètres.''',
+  '''Un centimètre vaut $0{,}01$ m. Que devient la largeur de chaque tranche ?''',
+]
+solution = '''$\int_0^{<<l>>} <<k>>x\,\mathrm{d}x = \dfrac{<<k>> \times <<l>>^2}{2} = <<a>>$ N·cm. Un centimètre vaut $0{,}01$ m : la largeur est divisée par $100$, la force ne change pas. L'énergie vaut $<<r>>$ J.'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'unite:centimetres_au_lieu_de_metres'
+retour = '''C'est l'aire en newtons × centimètres. Et en newtons × mètres ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:triangle_oublie'
+retour = '''La force n'est pas maximale tout le long. Quelle est la forme de la surface ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion_deux_fois'
+retour = '''Tu as divisé deux fois par $100$. La force, en newtons, change-t-elle quand on change l'unité de longueur ?'''
+
+[[question.jeu]]
+valeurs = { k = '3', l = '4', a = '24', r = '0.24', w1 = '0.48', w2 = '0.0024' }
+
+[[question.jeu]]
+valeurs = { k = '5', l = '6', a = '90', r = '0.9', w1 = '1.8', w2 = '0.009' }
+
+[[question]]
+id = 'MATH-104.C4.E06'
+type = 'expression'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_1^{<<b>>} \dfrac{\mathrm{d}x}{<<a>>x - <<c>>}$. Donne la valeur exacte.'''
+reponse = 'ln(<<m>>)/<<a>>'
+verif = { calcul = '(ln(<<a>>*<<b>> - <<c>>) - ln(<<a>> - <<c>>))/<<a>>' }
+indices = [
+  '''Pose $u = <<a>>x - <<c>>$. Où va $u$ quand $x$ va de $1$ à $<<b>>$ ?''',
+  '''$\mathrm{d}x = \dfrac{\mathrm{d}u}{<<a>>}$.''',
+]
+solution = '''$u$ va de $1$ à $<<m>>$ et $\mathrm{d}x = \dfrac{\mathrm{d}u}{<<a>>}$ : $\dfrac{1}{<<a>>}\int_1^{<<m>>} \dfrac{\mathrm{d}u}{u} = \dfrac{\ln <<m>>}{<<a>>}$.'''
+
+[[question.piege]]
+reponse = 'ln(<<m>>)'
+erreur = 'methode:largeur_non_corrigee'
+retour = '''Dérive $\ln(<<a>>x - <<c>>)$ : quel nombre apparaît en haut ?'''
+
+[[question.piege]]
+reponse = '<<a>>ln(<<m>>)'
+erreur = 'fraction:facteur_inverse'
+retour = '''$u$ avance $<<a>>$ fois plus vite que $x$. Faut-il multiplier ou diviser ?'''
+
+[[question.piege]]
+reponse = 'ln(<<b>>)/<<a>>'
+erreur = 'methode:anciennes_bornes'
+retour = '''Que vaut $u$ quand $x = <<b>>$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '1', m = '9' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', c = '2', m = '4' }
+
+[[question]]
+id = 'MATH-104.C4.E07'
+type = 'fraction'
+niveau = 3
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_0^4 x\sqrt{x^2 + 9}\,\mathrm{d}x$. Donne une fraction irréductible.'''
+reponse = '98/3'
+verif = { calcul = '(5^3 - 3^3)/3' }
+indices = [
+  '''De quoi $x$ est-il presque la dérivée ?''',
+  '''$u = x^2 + 9$ va de $9$ à $25$, et $x\,\mathrm{d}x = \dfrac{\mathrm{d}u}{2}$.''',
+  '''Une primitive de $\sqrt{u}$ est $\dfrac{2}{3}u\sqrt{u}$.''',
+]
+solution = '''$\dfrac{1}{2}\int_9^{25} \sqrt{u}\,\mathrm{d}u = \dfrac{1}{2} \times \dfrac{2}{3}\big[u\sqrt{u}\big]_9^{25} = \dfrac{125 - 27}{3} = \dfrac{98}{3} \approx 32{,}67$.'''
+
+[[question.piege]]
+reponse = '196/3'
+erreur = 'methode:largeur_non_corrigee'
+retour = '''$\mathrm{d}u = 2x\,\mathrm{d}x$. Combien de $x\,\mathrm{d}x$ as-tu dans l'intégrale ?'''
+
+[[question.piege]]
+reponse = '8/3'
+erreur = 'methode:anciennes_bornes'
+retour = '''Tu as intégré $\sqrt{u}$ de $0$ à $4$. Où est $u$ quand $x = 0$ ?'''
+
+[[question.piege]]
+reponse = '125/3'
+erreur = 'calcul:valeur_en_bas_oubliee'
+retour = '''La borne du bas ne donne pas $0$. Que vaut $u\sqrt{u}$ au départ ?'''
+
+[[question]]
+id = 'MATH-104.C4.E08'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_1^{e^<<k>>} \dfrac{\ln x}{x}\,\mathrm{d}x$. Donne un entier.'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>^2/2' }
+indices = [
+  '''La dérivée de $\ln x$ est dans la formule. Où ?''',
+  '''$u = \ln x$ va de $0$ à $<<k>>$.''',
+]
+solution = '''$u = \ln x$ et $\mathrm{d}u = \dfrac{\mathrm{d}x}{x}$ : $\int_0^{<<k>>} u\,\mathrm{d}u = \dfrac{<<k>>^2}{2} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<k>>'
+erreur = 'enonce:borne_au_lieu_de_l_integrale'
+retour = '''C'est la nouvelle borne du haut. Que reste-t-il à intégrer jusque-là ?'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'methode:primitive_sans_un_demi'
+retour = '''Dérive $u^2$ : obtiens-tu $u$ ?'''
+
+[[question.jeu]]
+valeurs = { k = '4', r = '8', w = '16' }
+
+[[question.jeu]]
+valeurs = { k = '6', r = '18', w = '36' }
+
+[[question]]
+id = 'MATH-104.C4.E09'
+type = 'expression'
+niveau = 2
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_1^{<<b>>} \dfrac{\mathrm{d}x}{x(x + 2)}$. Donne la valeur exacte.'''
+reponse = 'ln(<<n>>/<<d>>)/2'
+verif = { calcul = '(ln(<<b>>/(<<b>> + 2)) - ln(1/3))/2' }
+indices = [
+  '''$\dfrac{1}{x} - \dfrac{1}{x+2}$ donne presque la bonne fraction. À quel facteur près ?''',
+  '''Une primitive est $\dfrac{1}{2}\ln\dfrac{x}{x+2}$.''',
+]
+solution = '''$\dfrac{1}{x(x+2)} = \dfrac{1}{2}\left(\dfrac{1}{x} - \dfrac{1}{x+2}\right)$. Donc $\dfrac{1}{2}\left(\ln\dfrac{<<b>>}{<<c>>} - \ln\dfrac{1}{3}\right) = \dfrac{1}{2}\ln\dfrac{<<n>>}{<<d>>}$.'''
+
+[[question.piege]]
+reponse = 'ln(<<n>>/<<d>>)'
+erreur = 'fraction:facteur_oublie'
+retour = '''Teste ta découpe en $x = 1$. Obtiens-tu $\dfrac{1}{3}$ ?'''
+
+[[question.piege]]
+reponse = 'ln(<<b>>/<<c>>)/2'
+erreur = 'calcul:valeur_en_bas_oubliee'
+retour = '''Ce nombre est négatif. Que vaut la primitive au départ, en $1$ ?'''
+
+[[question.piege]]
+reponse = '2ln(<<n>>/<<d>>)'
+erreur = 'fraction:facteur_inverse'
+retour = '''La différence $\dfrac{1}{x} - \dfrac{1}{x+2}$ est-elle trop grande ou trop petite ?'''
+
+[[question.jeu]]
+valeurs = { b = '3', c = '5', n = '9', d = '5' }
+
+[[question.jeu]]
+valeurs = { b = '2', c = '4', n = '3', d = '2' }
+
+[[question]]
+id = 'MATH-104.C4.E10'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-104:techniques_integration']
+enonce = '''Exemple fictif, modèle simplifié. La concentration d'un antibiotique est $c(t) = 6t\,e^{-t/3}$ mg/L au bout de $t$ heures. Il agit si l'exposition des $12$ premières heures atteint $45$ mg·h/L. On prend $u = 6t$.'''
+indices = [
+  '''Une primitive de $e^{-t/3}$ est $-3e^{-t/3}$.''',
+  '''$u'v = 6 \times (-3e^{-t/3}) = -18e^{-t/3}$, qui remonte en $54e^{-t/3}$.''',
+]
+solution = '''Crochet : $\big[-18t\,e^{-t/3}\big]_0^{12} = -216e^{-4}$. Reste : $\big[54e^{-t/3}\big]_0^{12} = 54e^{-4} - 54$. Exposition : $-216e^{-4} - 54e^{-4} + 54 = 54 - 270e^{-4} \approx 49{,}05$ mg·h/L. Le seuil de $45$ est atteint.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Le crochet $\big[uv\big]_0^{12}$, en valeur exacte'''
+reponse = '-216e^(-4)'
+verif = { calcul = '6*12*(-3)*exp(-12/3)' }
+solution = '''$72 \times (-3e^{-4}) = -216e^{-4}$, et $0$ en $0$.'''
+
+[[question.partie.piege]]
+reponse = '216e^(-4)'
+erreur = 'signe:primitive_exponentielle'
+retour = '''Dérive ton $v$ : retrouves-tu $e^{-t/3}$, ou son opposé ?'''
+
+[[question.partie.piege]]
+reponse = '-24e^(-4)'
+erreur = 'notion:derivee_au_lieu_de_primitive'
+retour = '''Tu as divisé par $3$. Pour compenser le $-\dfrac{1}{3}$ qui sort en dérivant, que faut-il faire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''L'exposition, en mg·h/L, arrondie au centième'''
+reponse = '49.05'
+tolerance = '0.006'
+verif = { calcul = '54 - 270*exp(-4)' }
+solution = '''$54 - 270e^{-4} \approx 54 - 4{,}95 = 49{,}05$.'''
+
+[[question.partie.piege]]
+reponse = '51.03'
+erreur = 'signe:parenthese_mal_ouverte'
+retour = '''Combien de $e^{-4}$ as-tu au total, une fois la parenthèse ouverte ?'''
+
+[[question.partie.piege]]
+reponse = '-56.97'
+erreur = 'signe:reste_ajoute'
+retour = '''Une exposition négative est-elle possible ? Relis la formule.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que conclus-tu ?'''
+solution = '''$49{,}05 \geq 45$ : l'exposition suffit.'''
+
+[[question.partie.choix]]
+texte = '''Le seuil est atteint'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le seuil n'est pas atteint'''
+erreur = 'enonce:comparaison'
+retour = '''Compare ton exposition à $45$. Laquelle est la plus grande ?'''
+
+[[question.partie.choix]]
+texte = '''Impossible à dire : l'écart est trop faible'''
+erreur = 'enonce:seuil_strict'
+retour = '''L'exposition est connue au centième. De combien s'écarte-t-elle de $45$ ?'''
+
+[[question]]
+id = 'MATH-104.C4.E11'
+type = 'fraction'
+niveau = 4
+competences = ['MATH-104:techniques_integration']
+enonce = '''Calcule $\int_0^1 x^2(1 - x)^3\,\mathrm{d}x$ **sans développer le cube**. Donne une fraction irréductible.'''
+reponse = '1/60'
+verif = { calcul = '1/4 - 2/5 + 1/6' }
+indices = [
+  '''Donne la plus grosse puissance à une seule lettre.''',
+  '''Avec $u = 1 - x$ : $x^2 = (1 - u)^2$, bien plus facile à développer qu'un cube.''',
+  '''$\int_0^1 (1 - 2u + u^2)u^3\,\mathrm{d}u$.''',
+]
+solution = '''$u = 1 - x$ et $\mathrm{d}x = -\mathrm{d}u$ ; les bornes se retournent, et le signe moins les remet dans l'ordre. $\int_0^1 (1-u)^2u^3\,\mathrm{d}u = \int_0^1 (u^3 - 2u^4 + u^5)\,\mathrm{d}u = \dfrac{1}{4} - \dfrac{2}{5} + \dfrac{1}{6} = \dfrac{1}{60}$. Deux passages par parties mènent au même nombre.'''
+
+[[question.piege]]
+reponse = '-1/60'
+erreur = 'signe:bornes_retournees'
+retour = '''La fonction est positive. Quand $x$ va de $0$ à $1$, dans quel sens va $u$ ?'''
+
+[[question.piege]]
+reponse = '1/12'
+erreur = 'methode:produit_des_integrales'
+retour = '''Tu as multiplié deux intégrales. Essaie cette règle avec $x \times x$.'''
+
+[[question.piege]]
+reponse = '5/12'
+erreur = 'calcul:double_produit_oublie'
+retour = '''Développe $(1-u)^2$ : combien de termes ?'''
+
+[[question]]
+id = 'MATH-104.C4.E12'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-104:techniques_integration']
+enonce = '''$f$ est continue sur $[a \, ; b]$. On veut prouver que $\int_a^b f(a + b - x)\,\mathrm{d}x = \int_a^b f(x)\,\mathrm{d}x$, puis s'en servir. On pose $u = a + b - x$.'''
+indices = [
+  '''Que vaut $u$ en $x = a$ ? Et en $x = b$ ?''',
+  '''Retourner les bornes change le signe ; $\mathrm{d}x = -\mathrm{d}u$ aussi.''',
+  '''Pour le calcul : $1 + 3 = 4$. Remplace $x$ par $4 - x$, puis additionne.''',
+]
+solution = '''$\int_a^b f(a+b-x)\,\mathrm{d}x = -\int_b^a f(u)\,\mathrm{d}u = \int_a^b f(u)\,\mathrm{d}u$ : l'égalité est prouvée. Pour $I = \int_1^3 \dfrac{x^2}{x^2 + (4-x)^2}\,\mathrm{d}x$, on a aussi $I = \int_1^3 \dfrac{(4-x)^2}{(4-x)^2 + x^2}\,\mathrm{d}x$. La somme des deux fractions vaut $1$ : $2I = 3 - 1 = 2$, donc $I = 1$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quand $x$ va de $a$ à $b$, où va $u = a + b - x$ ?'''
+solution = '''En $x = a$ : $u = b$. En $x = b$ : $u = a$.'''
+
+[[question.partie.choix]]
+texte = '''De $a$ à $b$'''
+erreur = 'methode:anciennes_bornes'
+retour = '''Remplace $x$ par $a$ dans $a + b - x$. Que reste-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''De $b$ à $a$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''De $-a$ à $-b$'''
+erreur = 'calcul:decalage_oublie'
+retour = '''Tu as oublié $a + b$. Que vaut $a + b - a$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''$\mathrm{d}x = -\mathrm{d}u$ : que devient $\int_a^b f(a+b-x)\,\mathrm{d}x$ ?'''
+solution = '''Le signe moins retourne les bornes : $-\int_b^a f = \int_a^b f$.'''
+
+[[question.partie.choix]]
+texte = '''$-\int_b^a f(u)\,\mathrm{d}u$, donc $\int_a^b f(u)\,\mathrm{d}u$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$-\int_b^a f(u)\,\mathrm{d}u$, donc $-\int_a^b f(u)\,\mathrm{d}u$'''
+erreur = 'signe:bornes_retournees'
+retour = '''Quand on échange les bornes d'une intégrale, que devient son signe ?'''
+
+[[question.partie.choix]]
+texte = '''$\int_b^a f(u)\,\mathrm{d}u$, donc $-\int_a^b f(u)\,\mathrm{d}u$'''
+erreur = 'signe:signe_de_du_oublie'
+retour = '''Où est passé le signe de $\mathrm{d}x = -\mathrm{d}u$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+enonce = '''Calcule $\int_1^3 \dfrac{x^2}{x^2 + (4 - x)^2}\,\mathrm{d}x$.'''
+reponse = '1'
+verif = { calcul = '(3 - 1)/2' }
+solution = '''Les deux écritures s'additionnent en $\int_1^3 1\,\mathrm{d}x = 2$. Chacune vaut $1$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:double_non_divise'
+retour = '''C'est la somme de deux intégrales égales. Et une seule ?'''
+
+[[question.partie.piege]]
+reponse = '1/2'
+erreur = 'notion:valeur_et_integrale'
+retour = '''C'est la hauteur au milieu. Quelle est la longueur de l'intervalle ?'''
+
+[[question]]
+id = 'MATH-104.C4.E13'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-104:techniques_integration']
+enonce = '''Deux intégrales presque jumelles : $J = \int_1^2 xe^x\,\mathrm{d}x$ et $K = \int_1^2 xe^{x^2}\,\mathrm{d}x$. Elles ne demandent pas le même outil.'''
+indices = [
+  '''Dans laquelle vois-tu, à un facteur près, la dérivée de l'exposant ?''',
+  '''L'autre est un produit de deux familles : par parties.''',
+]
+solution = '''$J$ par parties : $\big[xe^x\big]_1^2 - \int_1^2 e^x\,\mathrm{d}x = (2e^2 - e) - (e^2 - e) = e^2$. $K$ avec $u = x^2$, de $1$ à $4$ : $\dfrac{1}{2}\int_1^4 e^u\,\mathrm{d}u = \dfrac{e^4 - e}{2}$. Un petit carré dans l'exposant, et tout change.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Laquelle se fait par changement de variable ?'''
+solution = '''Dans $K$, l'exposant $x^2$ a pour dérivée $2x$, et $x$ est là.'''
+
+[[question.partie.choix]]
+texte = '''$J$'''
+erreur = 'methode:produit_confondu_avec_derivee'
+retour = '''L'exposant de $J$ est $x$. Sa dérivée est-elle $x$ ?'''
+
+[[question.partie.choix]]
+texte = '''$K$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'methode:produit_confondu_avec_derivee'
+retour = '''Dans chacune, dérive l'exposant. Retrouves-tu $x$ à chaque fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''La valeur exacte de $J$'''
+reponse = 'e^2'
+verif = { calcul = '2*exp(2) - exp(1) - (exp(2) - exp(1))' }
+solution = '''Les deux $e$ de la borne $1$ se compensent : $e^2$.'''
+
+[[question.partie.piege]]
+reponse = 'e^2 - 2e'
+erreur = 'signe:parenthese_mal_ouverte'
+retour = '''On retire $e^2 - e$ en entier. Que devient $-e$ ?'''
+
+[[question.partie.piege]]
+reponse = '2e^2 - e'
+erreur = 'methode:reste_oublie'
+retour = '''C'est le crochet. Que reste-t-il à retirer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+enonce = '''La valeur exacte de $K$'''
+reponse = '(e^4 - e)/2'
+verif = { calcul = '(exp(4) - exp(1))/2' }
+solution = '''$u = x^2$, bornes $1$ et $4$, $x\,\mathrm{d}x = \dfrac{\mathrm{d}u}{2}$.'''
+
+[[question.partie.piege]]
+reponse = 'e^4 - e'
+erreur = 'methode:largeur_non_corrigee'
+retour = '''Combien vaut $x\,\mathrm{d}x$ en fonction de $\mathrm{d}u$ ?'''
+
+[[question.partie.piege]]
+reponse = '(e^2 - e)/2'
+erreur = 'methode:anciennes_bornes'
+retour = '''Quand $x = 2$, où en est $u = x^2$ ?'''

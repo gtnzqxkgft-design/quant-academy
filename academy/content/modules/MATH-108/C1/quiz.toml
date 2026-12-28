@@ -1,0 +1,556 @@
+# Quiz de MATH-108.C1 : réserve de questions, 8 tirées à chaque quiz. Le club de plongée est un exemple fictif.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python, par énumération.
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'MATH-108.C1.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-108:quantificateurs']
+enonce = '''Le carnet du club dit : « Samedi, il a plu **ou** il y a eu du vent. » Un témoin prouve que le carnet se trompe. Quel temps faisait-il samedi ?'''
+solution = '''Un « ou » n'est faux que si ses deux morceaux sont faux. La négation est donc : il n'a pas plu **et** il n'y a pas eu de vent.'''
+
+[[question.choix]]
+texte = '''Pas de pluie, ou bien pas de vent'''
+erreur = 'logique:et_ou_confondus'
+retour = '''Imagine de la pluie sans vent. Le carnet dirait-il faux ?'''
+
+[[question.choix]]
+texte = '''Pas de pluie, et pas de vent non plus'''
+correct = true
+
+[[question.choix]]
+texte = '''De la pluie et du vent en même temps'''
+erreur = 'logique:ou_exclusif'
+retour = '''Avec les deux, y a-t-il au moins l'un des deux ?'''
+
+[[question.choix]]
+texte = '''De la pluie, mais pas de vent du tout'''
+erreur = 'enonce:information_ajoutee'
+retour = '''Dans ce cas, le carnet dirait-il vrai ou faux ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q02'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-108:quantificateurs']
+enonce = '''Les bouteilles du club sont numérotées de $1$ à $<<n>>$. Cette semaine, on révise celles dont le numéro est un multiple de $2$ **ou** un multiple de $5$. Combien de bouteilles révise-t-on ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>> + <<b>> - <<c>>' }
+solution = '''$<<a>>$ multiples de $2$, $<<b>>$ multiples de $5$. Les $<<c>>$ multiples de $10$ ont été comptés deux fois : $<<a>> + <<b>> - <<c>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'calcul:double_compte'
+retour = '''La bouteille $10$ est dans tes deux listes. Combien de fois l'as-tu comptée ?'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'logique:ou_exclusif'
+retour = '''La bouteille $10$ vérifie les deux conditions. Faut-il la réviser ?'''
+
+[[question.piege]]
+reponse = '<<c>>'
+erreur = 'logique:et_ou_confondus'
+retour = '''Tu as gardé celles qui vérifient les deux conditions. Que demande le mot « ou » ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', a = '10', b = '4', c = '2', r = '12', s = '14', x = '10' }
+
+[[question.jeu]]
+valeurs = { n = '30', a = '15', b = '6', c = '3', r = '18', s = '21', x = '15' }
+
+[[question.jeu]]
+valeurs = { n = '50', a = '25', b = '10', c = '5', r = '30', s = '35', x = '25' }
+
+[[question]]
+id = 'MATH-108.C1.Q03'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Parmi les entiers de $1$ à $<<N>>$, combien rendent **fausse** la phrase « $n$ est un multiple de $<<m>>$ ou $n \geq <<k>>$ » ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>> - 1 - <<u>>' }
+solution = '''Il faut que les deux morceaux soient faux : $n < <<k>>$ **et** $n$ non multiple de $<<m>>$. De $1$ à $<<h>>$, on enlève $<<u>>$ multiples de $<<m>>$ : il reste $<<r>>$ entiers.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'enonce:vrai_au_lieu_de_faux'
+retour = '''Tu as compté ceux qui rendent la phrase vraie. Combien reste-t-il d'entiers ?'''
+
+[[question.piege]]
+reponse = '<<h>>'
+erreur = 'logique:cas_oublie'
+retour = '''Tu as compté tous les entiers plus petits que $<<k>>$. Que dit la phrase pour $n = <<m>>$ ?'''
+
+[[question.jeu]]
+valeurs = { m = '3', k = '10', N = '16', r = '6', h = '9', u = '3', w = '10' }
+
+[[question.jeu]]
+valeurs = { m = '4', k = '13', N = '20', r = '9', h = '12', u = '3', w = '11' }
+
+[[question.jeu]]
+valeurs = { m = '5', k = '21', N = '30', r = '16', h = '20', u = '4', w = '14' }
+
+[[question]]
+id = 'MATH-108.C1.Q04'
+type = 'ensemble'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Règle du club : « si l'on plonge de nuit, alors on porte une lampe ». Cinq plongeurs t'ont laissé un message incomplet :
+
+1. « J'ai une lampe. »
+2. « Je plonge de nuit. »
+3. « Je n'ai pas de lampe. »
+4. « Je plonge de jour. »
+5. « Je plonge de jour, et je n'ai pas de lampe. »
+
+Lesquels faut-il rappeler, et seulement ceux-là, pour savoir si la règle est respectée ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 3}'
+verif = { manuel = '''Seuls 2 (peut être sans lampe) et 3 (peut plonger de nuit) peuvent trahir la règle.''' }
+solution = '''Un fautif plonge de nuit **et** sans lampe. Le 2 est peut-être sans lampe, le 3 plonge peut-être de nuit. Les autres ne peuvent pas être en faute.'''
+
+[[question.piege]]
+reponse = '{1 ; 2}'
+erreur = 'logique:reciproque'
+retour = '''Le plongeur 1 a une lampe. Que pourrait-il te répondre qui rompe la règle ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'logique:cas_oublie'
+retour = '''Et si le plongeur 3 te répondait qu'il plonge de nuit ?'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 5}'
+erreur = 'methode:controle_inutile'
+retour = '''Le plongeur 5 a tout dit. Peut-il encore être en faute ?'''
+
+[[question.piege]]
+reponse = '{3}'
+erreur = 'logique:cas_oublie'
+retour = '''Le plongeur 2 part de nuit. Que ne sais-tu pas encore sur lui ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q05'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-108:quantificateurs']
+enonce = '''$P$ et $Q$ peuvent être chacune vraie ou fausse, ce qui fait quatre cas. Dans combien de ces cas $P \Leftrightarrow Q$ est-elle vraie ?'''
+reponse = '2'
+verif = { calcul = '4 - 2' }
+solution = '''$P \Leftrightarrow Q$ demande les deux sens. Elle est vraie quand $P$ et $Q$ sont vraies toutes les deux, ou fausses toutes les deux : $2$ cas.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'logique:reciproque'
+retour = '''C'est le compte de $P \Rightarrow Q$ seule. Que faut-il en plus ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'logique:hypothese_fausse'
+retour = '''Si $P$ et $Q$ sont fausses toutes les deux, l'une des deux flèches est-elle trahie ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q06'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Les palmes sont rangées dans des casiers numérotés de $1$ à $<<N>>$. Quelqu'un affirme : « si le numéro est un multiple de $3$, alors il est pair ». Combien de casiers trahissent cette phrase ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<t>> - <<p>>' }
+solution = '''Un traître est un multiple de $3$ qui est impair. Il y a $<<t>>$ multiples de $3$, dont $<<p>>$ sont pairs : il reste $<<t>> - <<p>> = <<r>>$ traîtres.'''
+
+[[question.piege]]
+reponse = '<<p>>'
+erreur = 'enonce:vrai_au_lieu_de_faux'
+retour = '''Ceux-là vérifient l'hypothèse et la conclusion. Trahissent-ils la phrase ?'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'logique:hypothese_et_conclusion'
+retour = '''Le casier $6$ est dans ta liste. Trahit-il la phrase ?'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:vrai_au_lieu_de_faux'
+retour = '''Tu as compté les casiers qui respectent la phrase.'''
+
+[[question.jeu]]
+valeurs = { N = '22', r = '4', t = '7', p = '3', v = '18' }
+
+[[question.jeu]]
+valeurs = { N = '28', r = '5', t = '9', p = '4', v = '23' }
+
+[[question.jeu]]
+valeurs = { N = '40', r = '7', t = '13', p = '6', v = '33' }
+
+[[question]]
+id = 'MATH-108.C1.Q07'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''« Si la mer est agitée, alors la sortie est annulée. » Quelle phrase dit exactement la même chose ?'''
+solution = '''On retourne la flèche et on nie les deux morceaux : sortie maintenue, donc mer non agitée. Les deux phrases sont trahies par le même fait : mer agitée et sortie maintenue.'''
+
+[[question.choix]]
+texte = '''Si la sortie est annulée, alors la mer est agitée'''
+erreur = 'logique:reciproque'
+retour = '''La sortie peut-elle être annulée pour une panne de bateau ?'''
+
+[[question.choix]]
+texte = '''Si la mer est calme, alors la sortie a lieu'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''Mer calme, moniteur malade : la phrase de départ interdit-elle d'annuler ?'''
+
+[[question.choix]]
+texte = '''Si la sortie a lieu, alors la mer est calme'''
+correct = true
+
+[[question.choix]]
+texte = '''La mer est agitée et la sortie a lieu'''
+erreur = 'logique:negation_implication'
+retour = '''Ce fait confirme-t-il la phrase de départ, ou la trahit-il ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q08'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''« Pour tout réel $x$, si $x^2 > <<c>>$, alors $x < -<<a>>$. » Cette phrase est fausse. Quel est le plus petit **entier** qui la trahit ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>> + 1' }
+solution = '''Il faut $x^2 > <<c>>$ et $x \geq -<<a>>$. Entre $-<<a>>$ et $<<a>>$, le carré ne dépasse pas $<<c>>$. Le premier entier qui convient est $<<r>>$, dont le carré vaut $<<e>>$.'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'inegalite:stricte_et_large'
+retour = '''Calcule son carré. Dépasse-t-il strictement $<<c>>$ ?'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'logique:hypothese_et_conclusion'
+retour = '''Ce nombre vérifie l'hypothèse et la conclusion. Trahit-il la phrase ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', c = '9', r = '4', e = '16', w = '-4' }
+
+[[question.jeu]]
+valeurs = { a = '4', c = '16', r = '5', e = '25', w = '-5' }
+
+[[question.jeu]]
+valeurs = { a = '6', c = '36', r = '7', e = '49', w = '-7' }
+
+[[question]]
+id = 'MATH-108.C1.Q09'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Soit $n$ un entier. Quelle condition est **nécessaire** pour que $n$ soit un multiple de $12$, sans être suffisante ?'''
+solution = '''Tout multiple de $12$ est un multiple de $4$ : c'est nécessaire. Mais $8$ est un multiple de $4$ sans être un multiple de $12$ : ce n'est pas suffisant. « Multiple de $24$ » est suffisant, pas nécessaire ; « multiple de $3$ et de $4$ » est équivalent.'''
+
+[[question.choix]]
+texte = '''$n$ est un multiple de $4$'''
+correct = true
+
+[[question.choix]]
+texte = '''$n$ est un multiple de $24$'''
+erreur = 'logique:necessaire_et_suffisant'
+retour = '''$12$ est un multiple de $12$. Est-il un multiple de $24$ ?'''
+
+[[question.choix]]
+texte = '''$n$ est un multiple de $5$'''
+erreur = 'logique:cas_oublie'
+retour = '''Essaie avec $n = 12$.'''
+
+[[question.choix]]
+texte = '''$n$ est un multiple de $3$ et de $4$'''
+erreur = 'logique:necessaire_et_suffisant'
+retour = '''Trouves-tu un multiple de $3$ et de $4$ qui ne soit pas un multiple de $12$ ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q10'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''« Pour tout entier $n \geq 1$, le nombre $<<b>>^n + <<c>>$ est premier. » Cette phrase est fausse. Quel est le plus petit contre-exemple ?'''
+reponse = '<<r>>'
+verif = { calcul = 'log(<<v>> - <<c>>)/log(<<b>>)' }
+solution = '''On essaie dans l'ordre : les premiers résultats sont premiers. Pour $n = <<r>>$, on obtient $<<u>> + <<c>> = <<v>> = <<f>> \times <<g>>$ : c'est le premier échec.'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:n_et_sa_valeur'
+retour = '''C'est la valeur du nombre qui n'est pas premier. Quel $n$ la donne ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'calcul:premier_terme'
+retour = '''Calcule le nombre pour $n = 1$ : quels sont ses diviseurs ?'''
+
+[[question.jeu]]
+valeurs = { b = '3', c = '2', r = '5', v = '245', f = '5', g = '49', u = '243' }
+
+[[question.jeu]]
+valeurs = { b = '2', c = '9', r = '4', v = '25', f = '5', g = '5', u = '16' }
+
+[[question.jeu]]
+valeurs = { b = '2', c = '15', r = '7', v = '143', f = '11', g = '13', u = '128' }
+
+[[question]]
+id = 'MATH-108.C1.Q11'
+type = 'ensemble'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Ces cinq phrases sont vraies. Lesquelles se prouvent avec **un seul** exemple ?
+
+1. Pour tout entier $n$, $n^2 + 1 > 0$.
+2. Il existe un entier $n$ tel que $7n = 91$.
+3. Aucun entier $n$ ne vérifie $2n = 7$.
+4. Tout multiple de $10$ est pair.
+5. Il existe un réel $x$ tel que $x^2 = x$.
+
+Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 5}'
+verif = { manuel = '''2 : n = 13 ; 5 : x = 0 ou x = 1. Les phrases 1, 3 et 4 portent sur une infinité de cas.''' }
+solution = '''$n = 13$ prouve la 2, $x = 1$ prouve la 5. Les phrases 1 et 4 disent « pour tout ». La 3 aussi, sous un autre habit : « pour tout entier $n$, $2n \neq 7$ ».'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 5}'
+erreur = 'logique:il_existe_et_pour_tout'
+retour = '''« Aucun entier ne vérifie » : combien d'entiers cette phrase surveille-t-elle ?'''
+
+[[question.piege]]
+reponse = '{1 ; 4}'
+erreur = 'logique:il_existe_et_pour_tout'
+retour = '''Tu vérifies la phrase 4 avec $20$. Que sais-tu alors de $30$ ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'logique:cas_oublie'
+retour = '''Cherche un réel égal à son propre carré.'''
+
+[[question]]
+id = 'MATH-108.C1.Q12'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Quelle est la négation de « Aucun plongeur n'a dépassé $40$ m » ?'''
+solution = '''« Aucun n'a dépassé » veut dire « pour tout plongeur, il n'a pas dépassé ». On échange et on nie la fin : « il existe un plongeur qui a dépassé », c'est-à-dire au moins un.'''
+
+[[question.choix]]
+texte = '''Tous les plongeurs ont dépassé $40$ m'''
+erreur = 'logique:contraire_trop_fort'
+retour = '''Si un seul plongeur a dépassé $40$ m, la phrase de départ est-elle encore vraie ?'''
+
+[[question.choix]]
+texte = '''Au moins un plongeur n'a pas dépassé $40$ m'''
+erreur = 'logique:contraire_mal_pris'
+retour = '''Un débutant est resté à $5$ m. La phrase de départ devient-elle fausse ?'''
+
+[[question.choix]]
+texte = '''Au moins un plongeur a dépassé $40$ m'''
+correct = true
+
+[[question.choix]]
+texte = '''Un seul plongeur a dépassé $40$ m'''
+erreur = 'enonce:information_ajoutee'
+retour = '''Et si trois plongeurs l'ont fait ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q13'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Exemple fictif. En vendant $n$ sorties dans l'année, le club a pour résultat $<<m>>n - <<p>>$ €. Il promet : « à partir de $<<d>>$ sorties vendues, on ne perd pas d'argent ». Combien de valeurs de $n$ trahissent cette promesse ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<l>> - <<d>> + 1' }
+solution = '''Il faut $n \geq <<d>>$ et $<<m>>n - <<p>> < 0$. Le dernier entier qui convient est $<<l>>$. De $<<d>>$ à $<<l>>$, les deux compris, il y a $<<l>> - <<d>> + 1 = <<r>>$ valeurs.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:bornes_comptees'
+retour = '''De $3$ à $5$, combien d'entiers ? Refais ton compte de la même façon.'''
+
+[[question.piege]]
+reponse = '<<l>>'
+erreur = 'logique:hypothese_oubliee'
+retour = '''Tu as compté depuis le début. À partir de quand la promesse parle-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<s>>'
+erreur = 'logique:hypothese_oubliee'
+retour = '''C'est le premier nombre de sorties qui suffit. On demande combien de valeurs trahissent.'''
+
+[[question.jeu]]
+valeurs = { m = '24', p = '5000', d = '190', l = '208', r = '19', w = '18', s = '209' }
+
+[[question.jeu]]
+valeurs = { m = '15', p = '2480', d = '150', l = '165', r = '16', w = '15', s = '166' }
+
+[[question.jeu]]
+valeurs = { m = '32', p = '7100', d = '200', l = '221', r = '22', w = '21', s = '222' }
+
+[[question]]
+id = 'MATH-108.C1.Q14'
+type = 'ensemble'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''Donne l'ensemble des réels $x$ qui rendent **fausse** la phrase « $x \geq <<a>>$ et $x < <<b>>$ ».'''
+reponse = ']-inf ; <<a>>[ U [<<b>> ; +inf['
+verif = { inequation = '(x - (<<b>>))/(x - (<<a>>)) >= 0', inconnue = 'x' }
+solution = '''La négation est « $x < <<a>>$ **ou** $x \geq <<b>>$ ». Les bornes changent de camp : $<<a>>$ rendait la phrase vraie, il n'est pas dans l'ensemble ; $<<b>>$ la rendait fausse, il y est.'''
+
+[[question.piege]]
+reponse = '[<<a>> ; <<b>>['
+erreur = 'enonce:vrai_au_lieu_de_faux'
+retour = '''Ce sont les réels qui rendent la phrase vraie.'''
+
+[[question.piege]]
+reponse = ']-inf ; <<a>>] U ]<<b>> ; +inf['
+erreur = 'inegalite:stricte_et_large'
+retour = '''Teste les deux bornes une par une : la phrase est-elle vraie pour elles ?'''
+
+[[question.piege]]
+reponse = 'vide'
+erreur = 'logique:et_ou_confondus'
+retour = '''Prends un très grand nombre. La phrase est-elle vraie pour lui ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '8' }
+
+[[question.jeu]]
+valeurs = { a = '-2', b = '5' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '6' }
+
+[[question]]
+id = 'MATH-108.C1.Q15'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-108:quantificateurs']
+enonce = '''Tu annonces un entier $y \geq 1$. **Ensuite**, l'autre choisit un entier $x$ de $1$ à $<<b>>$. Tu gagnes si $y$ est un multiple de $x$. Quel est le plus petit $y$ qui te fait gagner quel que soit son choix ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<r>>' }
+solution = '''Il te faut un même $y$ multiple de tous les entiers de $1$ à $<<b>>$. Le plus petit est $<<r>>$. S'il choisissait d'abord, répondre $y = x$ suffirait.'''
+
+[[question.piege]]
+reponse = '<<f>>'
+erreur = 'methode:pas_le_plus_petit'
+retour = '''Ce nombre gagne. Un plus petit gagne-t-il aussi ?'''
+
+[[question.piege]]
+reponse = '<<b>>'
+erreur = 'logique:ordre_des_quantificateurs'
+retour = '''Il répond $x = 3$. Ton $y$ en est-il un multiple ?'''
+
+[[question.jeu]]
+valeurs = { b = '4', r = '12', f = '24' }
+
+[[question.jeu]]
+valeurs = { b = '5', r = '60', f = '120' }
+
+[[question]]
+id = 'MATH-108.C1.Q16'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-108:quantificateurs']
+enonce = '''On sait que : « pour chaque plongée du mois, il existe un moniteur qui l'a surveillée ». Que peut-on en déduire à coup sûr ?'''
+solution = '''« Pour chaque plongée, il existe un moniteur » dit que personne n'a plongé sans surveillance. Le moniteur peut changer à chaque fois, et certains ont pu ne rien surveiller.'''
+
+[[question.choix]]
+texte = '''Un moniteur a surveillé toutes les plongées'''
+erreur = 'logique:ordre_des_quantificateurs'
+retour = '''Le moniteur du mardi et celui du jeudi sont-ils la même personne ?'''
+
+[[question.choix]]
+texte = '''Il n'y a pas eu de plongée sans moniteur'''
+correct = true
+
+[[question.choix]]
+texte = '''Chaque moniteur a surveillé une plongée'''
+erreur = 'logique:reciproque'
+retour = '''Un moniteur en vacances tout le mois rend-il la phrase fausse ?'''
+
+[[question.choix]]
+texte = '''Il y a autant de moniteurs que de plongées'''
+erreur = 'enonce:information_ajoutee'
+retour = '''Un même moniteur peut-il surveiller deux plongées ?'''
+
+[[question]]
+id = 'MATH-108.C1.Q17'
+type = 'ensemble'
+niveau = 3
+competences = ['MATH-108:quantificateurs']
+enonce = '''Lesquelles de ces phrases sont vraies ?
+
+1. $\forall x \in \mathbb{R}, \exists y \in \mathbb{R}, x + y = 0$
+2. $\exists y \in \mathbb{R}, \forall x \in \mathbb{R}, x + y = 0$
+3. $\exists y \in \mathbb{R}, \forall x \in \mathbb{R}, xy = 0$
+4. $\forall x \in \mathbb{N}, \exists y \in \mathbb{N}, x + y = 0$
+5. $\forall x \in \mathbb{R}, \exists y \in \mathbb{R}, y^2 = x$
+
+Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 3}'
+verif = { manuel = '''1 : y = -x. 2 : fausse. 3 : y = 0. 4 : fausse pour x = 1. 5 : fausse pour x = -1.''' }
+solution = '''1 : on répond $y = -x$. 2 : un même $y$ ne peut pas être l'opposé de tous les réels. 3 : $y = 0$ convient à tous. 4 : pour $x = 1$, il faudrait $y = -1$, qui n'est pas un entier naturel. 5 : pour $x = -1$, aucun carré ne convient.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3}'
+erreur = 'logique:ordre_des_quantificateurs'
+retour = '''Dans la phrase 2, tu annonces $y$ d'abord. Il répond $x = 1$, puis $x = 2$. Gagnes-tu à chaque fois ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 4}'
+erreur = 'enonce:ensemble_oublie'
+retour = '''Dans la phrase 4, quel entier naturel réponds-tu à $x = 1$ ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 5}'
+erreur = 'racine:negatif_oublie'
+retour = '''Dans la phrase 5, il choisit $x = -1$. Que réponds-tu ?'''
+
+[[question.piege]]
+reponse = '{1}'
+erreur = 'logique:cas_oublie'
+retour = '''Dans la phrase 3, cherche un $y$ qui annule tous les produits.'''
+
+[[question]]
+id = 'MATH-108.C1.Q18'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-108:quantificateurs']
+enonce = '''Règle du club : « si un bloc a plus de cinq ans, alors il a été contrôlé cette année ». Chaque étiquette ne porte qu'une information. $<<A>>$ étiquettes donnent un âge, dont $<<a>>$ de plus de cinq ans. $<<C>>$ autres disent si le bloc a été contrôlé : c'est oui pour $<<c>>$ d'entre elles. Combien de blocs faut-il examiner, au minimum, pour vérifier la règle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>> + <<C>> - <<c>>' }
+solution = '''Un fautif a plus de cinq ans **et** n'est pas contrôlé. On examine les $<<a>>$ blocs de plus de cinq ans et les $<<C>> - <<c>> = <<n>>$ blocs non contrôlés : $<<a>> + <<n>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'logique:reciproque'
+retour = '''Tu examines des blocs déjà contrôlés. Peuvent-ils rompre la règle ?'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'logique:cas_oublie'
+retour = '''Un bloc non contrôlé peut-il avoir dix ans ?'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'methode:controle_inutile'
+retour = '''Un bloc de deux ans peut-il rompre la règle ?'''
+
+[[question.jeu]]
+valeurs = { A = '15', a = '5', C = '11', c = '7', n = '4', r = '9', w = '12', t = '26' }
+
+[[question.jeu]]
+valeurs = { A = '14', a = '5', C = '9', c = '2', n = '7', r = '12', w = '7', t = '23' }
+
+[[question.jeu]]
+valeurs = { A = '20', a = '6', C = '14', c = '9', n = '5', r = '11', w = '15', t = '34' }

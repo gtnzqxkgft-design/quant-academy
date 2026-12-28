@@ -1,0 +1,739 @@
+# FIN-204 C5 : exercices. Pays, cours et taux fictifs. Clés, jeux et pièges recalculés par script.
+# Taux à un an, intérêts en fin d'année ; en dessous d'un an, intérêts simples sur 360 jours. Pas de frais, sauf dans E02 et E06.
+
+[[question]]
+id = 'FIN-204.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. Une nuit dans une auberge de Kyoto coûte $<<y>>\,000$ yens. USD/JPY $= <<j>>$ (yens pour un dollar) et EUR/USD $= <<s>>$. Combien coûte cette nuit en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '0.4'
+verif = { calcul = '<<y>>*1000/<<j>>/<<s>>' }
+indices = [
+  '''Passe d'abord des yens aux dollars.''',
+  '''Un euro vaut plus d'un dollar : as-tu plus ou moins d'euros que de dollars ?''',
+]
+solution = '''$<<y>>\,000 / <<j>> = <<d>>$ dollars, puis $<<d>> / <<s>> = <<r>>$ €. On divise deux fois : on remonte de la monnaie comptée vers l'unité.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:etape_oubliee'
+retour = '''Ce sont des dollars. Il reste une frontière à passer : laquelle ?'''
+tolerance = '0.5'
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:multiplication_au_lieu_de_division'
+retour = '''Au dernier pas, as-tu écrit les unités ? Des dollars, fois des dollars par euro ?'''
+tolerance = '0.5'
+
+[[question.jeu]]
+valeurs = { y = '56', j = '140', s = '1.25', d = '400', r = '320', w1 = '400', w2 = '500' }
+
+[[question.jeu]]
+valeurs = { y = '82', j = '160', s = '1.25', d = '512.5', r = '410', w1 = '512.5', w2 = '640.6' }
+
+[[question.jeu]]
+valeurs = { y = '63', j = '150', s = '1.05', d = '420', r = '400', w1 = '420', w2 = '441' }
+
+[[question]]
+id = 'FIN-204.C5.E02'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. Une banque affiche **deux** cours EUR/USD : $1{,}1190$ et $1{,}1215$. Au premier, elle t'**achète** un euro ; au second, elle t'en **vend** un. L'écart entre les deux la paie : c'est l'**écart achat-vente** (*spread*).'''
+indices = [
+  '''Quand tu donnes des euros, la banque les achète. Quel cours s'applique ?''',
+  '''Au retour, elle te vend des euros. Lequel ?''',
+]
+solution = '''$100\,000 \times 1{,}1190 = 111\,900$ dollars, puis $111\,900 / 1{,}1215 \approx 99\,777$ €. L'aller-retour coûte environ $223$ € sans qu'aucun cours ait bougé. Les frais d'une boucle se cachent là.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Tu changes $100\,000$ €. Combien de dollars reçois-tu ?'''
+reponse = '111900'
+tolerance = '1'
+verif = { calcul = '100000*1.1190' }
+solution = '''La banque achète tes euros à $1{,}1190$ : $111\,900$ dollars.'''
+
+[[question.partie.piege]]
+reponse = '112150'
+erreur = 'notion:mauvais_cote_de_l_ecart'
+retour = '''Ce cours est celui où elle **vend** l'euro. Lui en achètes-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Tu changes d'avis et tu rachètes des euros avec tous ces dollars. Combien d'euros as-tu perdus dans l'aller-retour, à l'euro près ?'''
+reponse = '223'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '100000-111900/1.1215' }
+solution = '''$111\,900 / 1{,}1215 \approx 99\,777$ € : il manque environ $223$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:ecart_achat_vente_oublie'
+retour = '''Rachètes-tu les euros au cours où tu les as vendus ?'''
+
+[[question.partie.piege]]
+reponse = '250'
+erreur = 'enonce:perte_en_dollars'
+retour = '''C'est l'écart en dollars. À combien d'euros cela correspond-il ?'''
+
+[[question]]
+id = 'FIN-204.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. $S = 1{,}06$ dollar pour un euro. Taux annuels : $3$ % en euros, $4{,}5$ % en dollars. Durée : $180$ jours sur une année de $360$, intérêts simples. Un cambiste emprunte $2$ millions d'euros et fait la boucle complète.'''
+indices = [
+  '''Réduis chaque taux à six mois.''',
+  '''Le terme juste rend égales la dette et les dollars ramenés en euros.''',
+]
+solution = '''Dette : $2\,000\,000 \times 1{,}015 = 2\,030\,000$ €. Dollars : $2\,120\,000 \times 1{,}0225 = 2\,167\,700$. Le terme sans argent gratuit est leur quotient : $\approx 1{,}0678$. Il ne dépend pas du montant.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'euros devra-t-il rendre, en milliers d'euros ?'''
+reponse = '2030'
+unite = 'k€'
+tolerance = '0.5'
+verif = { calcul = '2000*(1+0.03/2)' }
+solution = '''$3$ % par an font $1{,}5$ % en six mois : $2\,030$ milliers d'euros.'''
+
+[[question.partie.piege]]
+reponse = '2060'
+erreur = 'enonce:taux_annuel_non_reduit'
+retour = '''L'emprunt dure-t-il un an ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de dollars aura-t-il au bout de six mois, en milliers de dollars ?'''
+reponse = '2167.7'
+tolerance = '0.5'
+verif = { calcul = '2000*1.06*(1+0.045/2)' }
+solution = '''$2\,000 \times 1{,}06 = 2\,120$, puis $2\,120 \times 1{,}0225 = 2\,167{,}7$ milliers de dollars.'''
+
+[[question.partie.piege]]
+reponse = '2045'
+erreur = 'enonce:conversion_oubliee'
+retour = '''As-tu changé les euros en dollars avant de les placer ?'''
+
+[[question.partie.piege]]
+reponse = '2215.4'
+erreur = 'enonce:taux_annuel_non_reduit'
+retour = '''Le placement dure-t-il un an ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel cours à terme ne lui laisse ni gain ni perte ? Quatre décimales.'''
+reponse = '1.0678'
+tolerance = '0.00007'
+verif = { calcul = '2167.7/2030' }
+solution = '''$2\,167{,}7 / 2\,030 \approx 1{,}0678$.'''
+
+[[question.partie.piege]]
+reponse = '1.0754'
+erreur = 'enonce:taux_annuel_non_reduit'
+retour = '''C'est le terme à un an. Combien de temps dure la boucle ?'''
+tolerance = '0.0002'
+
+[[question.partie.piege]]
+reponse = '1.0522'
+erreur = 'methode:taux_inverses'
+retour = '''Le dollar rapporte plus. Vaut-il plus, ou moins, à terme ?'''
+tolerance = '0.0002'
+
+[[question]]
+id = 'FIN-204.C5.E04'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. USD/JPY $= 160$ au comptant : $160$ yens pour un dollar. Taux à un an : $1$ % en yens, $5$ % en dollars. Il n'y a plus d'euro : à toi de replacer les lettres.'''
+indices = [
+  '''Laquelle des deux monnaies est l'unité ?''',
+  '''Refais la boucle avec un dollar emprunté.''',
+]
+solution = '''L'unité est le dollar, la monnaie comptée est le yen. $F = 160 \times \frac{1{,}01}{1{,}05} \approx 153{,}90$ yens pour un dollar. Le dollar rapporte plus, il vaut moins à terme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quel taux va au numérateur ?'''
+solution = '''USD/JPY compte des yens : le taux du yen va en haut.'''
+
+[[question.partie.choix]]
+texte = '''Celui du dollar, comme avec l'euro'''
+erreur = 'notion:formule_recitee_sans_les_unites'
+retour = '''Avec EUR/USD, on comptait des dollars. Que compte-t-on ici ?'''
+
+[[question.partie.choix]]
+texte = '''Celui du yen, la monnaie que l'on compte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le plus élevé des deux taux'''
+erreur = 'methode:regle_inventee'
+retour = '''Et si demain le yen rapportait plus que le dollar, la formule changerait-elle de sens ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le terme à un an, en yens pour un dollar, au dixième ?'''
+reponse = '153.9'
+tolerance = '0.06'
+verif = { calcul = '160*1.01/1.05' }
+solution = '''$160 \times \frac{1{,}01}{1{,}05} \approx 153{,}9$ yens pour un dollar.'''
+
+[[question.partie.piege]]
+reponse = '166.3'
+erreur = 'methode:taux_inverses'
+retour = '''Avec ton cours, le dollar rapporte plus et vaut plus à terme. Qui dirait non ?'''
+tolerance = '0.1'
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Comment dit-on ce résultat ?'''
+solution = '''Le dollar vaut moins à terme qu'au comptant : il est en déport face au yen.'''
+
+[[question.partie.choix]]
+texte = '''Le dollar est en déport, le yen en report'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le dollar est en report, le yen en déport'''
+erreur = 'signe:report_deport_inverses'
+retour = '''Laquelle des deux monnaies vaut plus à terme qu'au comptant ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux monnaies sont en déport'''
+erreur = 'logique:deux_baisses_reciproques'
+retour = '''Si le dollar vaut moins de yens, que vaut un yen en dollars ?'''
+
+[[question]]
+id = 'FIN-204.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. À la même seconde, pour la même date, la banque Nord te **vend** l'euro à terme à $1{,}0950$ dollar. La banque Sud te l'**achète** à terme à $1{,}0980$. Tu n'as pas un sou.'''
+indices = [
+  '''À qui achètes-tu l'euro ? À qui le vends-tu ?''',
+  '''Le jour de l'échange, écris ce qui entre et ce qui sort.''',
+]
+solution = '''Tu promets à Nord d'acheter un million d'euros à $1{,}0950$, et à Sud de les lui revendre à $1{,}0980$. Le jour venu, tu encaisses $1\,098\,000$ dollars et tu en paies $1\,095\,000$. Il reste $3\,000$ dollars, sans emprunt, sans placement et sans taux : seule compte la différence des deux promesses.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que signes-tu ce matin ?'''
+solution = '''On achète au moins cher et on revend au plus cher : achat à Nord, vente à Sud.'''
+
+[[question.partie.choix]]
+texte = '''Un achat à Sud et une vente à Nord'''
+erreur = 'signe:arbitrage_a_l_envers'
+retour = '''Chaque banque a dit ce qu'elle propose. Sud te vend-elle des euros ?'''
+
+[[question.partie.choix]]
+texte = '''Un achat à Nord et une vente à Sud'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rien : il faudrait connaître les deux taux'''
+erreur = 'notion:donnee_inutile_reclamee'
+retour = '''Si les deux promesses se dénouent le même jour, as-tu besoin d'emprunter ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de dollars gagnes-tu sur $1$ million d'euros ?'''
+reponse = '3000'
+tolerance = '1'
+verif = { calcul = '1000000*(1.0980-1.0950)' }
+solution = '''$1\,098\,000 - 1\,095\,000 = 3\,000$ dollars.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'unite:points_de_change'
+retour = '''C'est l'écart en points. Combien vaut un point sur un million d'euros ?'''
+
+[[question.partie.piege]]
+reponse = '-3000'
+erreur = 'signe:arbitrage_a_l_envers'
+retour = '''Encaisses-tu $1{,}0980$, ou le paies-tu ?'''
+
+[[question]]
+id = 'FIN-204.C5.E06'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. Terme EUR/USD à un an coté $1{,}26$. Un stagiaire calcule avec les cours moyens : $S = 1{,}22$, $2$ % en euros, $5$ % en dollars. Il trouve le terme coté trop haut et propose la boucle « emprunter des dollars, placer $1$ million d'euros, les revendre à terme ». Mais la vraie salle de marché te fait payer l'euro $1{,}2215$, te prête des dollars à $5{,}2$ % et ne paie que $1{,}75$ % sur les euros.'''
+indices = [
+  '''Dans un an : que rapportent les euros revendus ? Que faut-il rendre en dollars ?''',
+  '''Refais exactement le même calcul avec les trois vrais nombres.''',
+  '''Pour le seuil, cherche le terme qui rend égales la recette et la dette.''',
+]
+solution = '''En théorie : $1\,020\,000 \times 1{,}26 - 1\,220\,000 \times 1{,}05 = +4\,200$ dollars. En vrai : $1\,017\,500 \times 1{,}26 - 1\,221\,500 \times 1{,}052 = -2\,968$ dollars. Le terme devrait dépasser $1{,}2629$ pour que la boucle paie. Entre $1{,}2559$ et $1{,}2629$, l'écart existe et personne ne peut le ramasser.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec les cours moyens du stagiaire, combien rapporterait la boucle, en milliers de dollars, au dixième ?'''
+reponse = '4.2'
+tolerance = '0.05'
+verif = { calcul = '1020*1.26-1220*1.05' }
+solution = '''$1\,020 \times 1{,}26 = 1\,285{,}2$ ; $1\,220 \times 1{,}05 = 1\,281$. Il reste $4{,}2$ milliers de dollars.'''
+
+[[question.partie.piege]]
+reponse = '-4.2'
+erreur = 'signe:arbitrage_a_l_envers'
+retour = '''Que vaut la recette ? Que vaut la dette ? Dans quel ordre les soustrais-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et avec les vraies conditions, en milliers de dollars, au dixième, avec son signe ?'''
+reponse = '-3'
+tolerance = '0.05'
+verif = { calcul = '1017.5*1.26-1221.5*1.052' }
+solution = '''$1\,017{,}5 \times 1{,}26 = 1\,282{,}05$ ; $1\,221{,}5 \times 1{,}052 = 1\,285{,}018$. Il manque $3$ milliers de dollars.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'signe:perte_lue_comme_un_gain'
+retour = '''Compare la recette et la dette : laquelle est la plus grande ?'''
+
+[[question.partie.piege]]
+reponse = '2.6'
+erreur = 'enonce:une_condition_sur_trois'
+retour = '''Tu as corrigé le cours. Les deux taux ont-ils changé, eux aussi ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À partir de quel terme coté cette boucle commence-t-elle vraiment à payer ? Quatre décimales.'''
+reponse = '1.2629'
+tolerance = '0.0001'
+verif = { calcul = '1221.5*1.052/1017.5' }
+solution = '''$1\,285{,}018 / 1\,017{,}5 \approx 1{,}2629$ dollar pour un euro.'''
+
+[[question.partie.piege]]
+reponse = '1.2559'
+erreur = 'enonce:cours_moyens_utilises'
+retour = '''C'est le terme calculé sans frais. Que deviennent les trois vrais nombres ?'''
+tolerance = '0.0002'
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Que réponds-tu au stagiaire ?'''
+solution = '''Un écart plus petit que les frais n'est pas un arbitrage. C'est pourquoi de petits écarts à la parité peuvent durer.'''
+
+[[question.partie.choix]]
+texte = '''« Double le montant, le gain couvrira les frais. »'''
+erreur = 'logique:frais_supposes_fixes'
+retour = '''Ici, chaque euro de plus paie aussi ses frais. Que devient une perte quand on la double ?'''
+
+[[question.partie.choix]]
+texte = '''« L'écart est réel, mais nos frais sont plus grands que lui. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Fais la boucle dans l'autre sens, elle gagnera. »'''
+erreur = 'logique:perte_dans_un_sens_gain_dans_l_autre'
+retour = '''Dans l'autre sens, tu achèterais l'euro à terme à $1{,}26$, déjà trop cher, et tu paierais encore des frais. Que reste-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''« La parité couverte est fausse. »'''
+erreur = 'notion:hypotheses_oubliees'
+retour = '''Sous quelle hypothèse l'as-tu démontrée ?'''
+
+[[question]]
+id = 'FIN-204.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. Un fonds emprunte $1$ million d'euros à $2{,}5$ %, les change à $1{,}14$ et place les dollars à $6$ % pendant un an, sans couverture. Son directeur veut voir trois avenirs avant de signer.'''
+indices = [
+  '''Les dollars au bout d'un an ne dépendent pas du cours final. Calcule-les une fois pour toutes.''',
+  '''Convertis au cours final, puis retire la dette.''',
+]
+solution = '''Dans un an : $1\,140\,000 \times 1{,}06 = 1\,208\,400$ dollars, et une dette de $1\,025\,000$ €. À $1{,}06$ : $+115\,000$ €. À $1{,}20$ : $-18\,000$ €. Le seuil est à $1{,}1789$ : c'est le terme. Trois avenirs, une seule ligne à changer dans le calcul.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le dollar se renforce : EUR/USD finit à $1{,}06$. Quel résultat, en milliers d'euros ?'''
+reponse = '115'
+unite = 'k€'
+tolerance = '0.5'
+verif = { calcul = '1208.4/1.06-1025' }
+solution = '''$1\,208{,}4 / 1{,}06 = 1\,140$ ; moins $1\,025$ : $115$ milliers d'euros.'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'enonce:cours_final_ignore'
+retour = '''C'est le résultat si le cours ne bouge pas. Où finit-il ?'''
+
+[[question.partie.piege]]
+reponse = '1140'
+erreur = 'enonce:emprunt_oublie'
+retour = '''C'est ce qu'il a en main. Que doit-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le dollar faiblit : EUR/USD finit à $1{,}20$. Quel résultat, en milliers d'euros, avec son signe ?'''
+reponse = '-18'
+unite = 'k€'
+tolerance = '0.05'
+verif = { calcul = '1208.4/1.20-1025' }
+solution = '''$1\,208{,}4 / 1{,}20 = 1\,007$ ; moins $1\,025$ : $-18$ milliers d'euros.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'signe:perte_lue_comme_un_gain'
+retour = '''Le fonds a-t-il plus, ou moins, que sa dette ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À quel cours final ne gagne-t-il ni ne perd-il rien ? Quatre décimales.'''
+reponse = '1.1789'
+tolerance = '0.0001'
+verif = { calcul = '1208.4/1025' }
+solution = '''$1\,208{,}4 / 1\,025 \approx 1{,}1789$ : exactement le terme à un an.'''
+
+[[question.partie.piege]]
+reponse = '1.14'
+erreur = 'enonce:ecart_des_taux_oublie'
+retour = '''Si le cours ne bouge pas, gagne-t-il quelque chose ?'''
+tolerance = '0.0002'
+
+[[question.partie.piege]]
+reponse = '1.2084'
+erreur = 'enonce:cout_de_l_emprunt_oublie'
+retour = '''Combien d'euros doit-il rendre : un million, ou davantage ?'''
+tolerance = '0.0002'
+
+[[question]]
+id = 'FIN-204.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. La parité des pouvoirs d'achat est à $1{,}15$ dollar pour un euro. Pendant dix ans, les prix montent de $3$ % par an aux États-Unis et de $1{,}5$ % par an en Europe. Dans dix ans, le marché cote $1{,}20$.'''
+indices = [
+  '''Que devient la parité en une seule année ?''',
+  '''Dix années de suite : une puissance.''',
+]
+solution = '''Chaque année, la parité est multipliée par $\frac{1{,}03}{1{,}015}$. En dix ans : $\left(\frac{1{,}03}{1{,}015}\right)^{10} \approx 1{,}158$, et la parité atteint environ $1{,}33$. Le cours a monté, et pourtant l'euro est devenu bon marché : il a monté moins vite que les étiquettes ne le demandaient.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la parité dans dix ans ? Deux décimales, calculatrice permise.'''
+reponse = '1.33'
+tolerance = '0.006'
+verif = { calcul = '1.15*(1.03/1.015)^10' }
+solution = '''$1{,}15 \times \left(\frac{1{,}03}{1{,}015}\right)^{10} \approx 1{,}33$.'''
+
+[[question.partie.piege]]
+reponse = '1.17'
+erreur = 'enonce:une_seule_annee'
+retour = '''C'est la parité après un an. Combien d'années passent ?'''
+
+[[question.partie.piege]]
+reponse = '1.55'
+erreur = 'enonce:une_inflation_oubliee'
+retour = '''Et les prix européens, pendant ces dix ans ?'''
+
+[[question.partie.piege]]
+reponse = '0.99'
+erreur = 'methode:inflations_inversees'
+retour = '''Le panier américain a le plus monté. Faut-il plus, ou moins, de dollars pour un euro ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''À $1{,}20$ dans dix ans, que dirait-on de l'euro ?'''
+solution = '''Le marché le cote sous la parité : il est sous-évalué, alors même qu'il a monté depuis le départ.'''
+
+[[question.partie.choix]]
+texte = '''Surévalué : il est passé de $1{,}15$ à $1{,}20$.'''
+erreur = 'notion:hausse_prise_pour_surevaluation'
+retour = '''À quoi compare-t-on un cours pour le dire trop cher : au cours d'hier, ou à la parité du jour ?'''
+
+[[question.partie.choix]]
+texte = '''Sous-évalué : la parité est montée plus haut que lui.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Au bon prix : la parité finit par s'imposer.'''
+erreur = 'notion:parite_mecanique'
+retour = '''Compare les deux nombres : sont-ils égaux ?'''
+
+[[question]]
+id = 'FIN-204.C5.E09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. Un panier coûte $100$ € en Europe. $<<v>>$ € y vont à des objets qui voyagent (téléphones, vêtements) : une fois convertis, ils coûtent la même chose dans le pays B. Le reste ne voyage pas (loyer, coiffeur, restaurant) : dans le pays B, il ne coûte que $<<k>>$ % du prix européen. De combien de % le panier est-il moins cher dans le pays B ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '100-(<<v>>+(100-<<v>>)*<<k>>/100)' }
+indices = [
+  '''Sépare le panier en deux morceaux.''',
+  '''Lequel des deux coûte moins cher là-bas ?''',
+]
+solution = '''Ce qui voyage : $<<v>>$ €. Ce qui ne voyage pas : $<<n>> \times <<k>>/100$. Total : $<<t>>$ €, soit $<<r>>$ % de moins. Le pays B paraît bon marché, et aucun marchand ne peut en profiter : les objets qui voyagent sont déjà au même prix.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_sans_poids'
+retour = '''Cette baisse touche-t-elle tout le panier ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:prix_au_lieu_de_l_ecart'
+retour = '''C'est le prix du panier là-bas. De combien est-il moins cher ?'''
+
+[[question.jeu]]
+valeurs = { v = '60', n = '40', k = '50', t = '80', r = '20', w1 = '50', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { v = '50', n = '50', k = '40', t = '70', r = '30', w1 = '60', w2 = '70' }
+
+[[question.jeu]]
+valeurs = { v = '30', n = '70', k = '80', t = '86', r = '14', w1 = '20', w2 = '86' }
+
+[[question]]
+id = 'FIN-204.C5.E10'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Pays A (fictif), en Md€. Le compte courant est en **déficit** de $<<c>>$. Biens vendus : $<<a>>$ ; biens achetés : $<<b>>$ ; services : $+<<s>>$ ; dons et transferts : $-<<t>>$. Une ligne s'est effacée : les revenus du travail et du capital. Combien valait-elle, avec son signe ?'''
+reponse = '<<r>>'
+unite = 'Md€'
+tolerance = '0.01'
+verif = { calcul = '-<<c>>-(<<a>>-<<b>>+<<s>>-<<t>>)' }
+indices = [
+  '''Additionne les trois lignes que tu connais.''',
+  '''Que faut-il ajouter pour arriver au total ?''',
+]
+solution = '''Les trois lignes connues donnent $<<a>> - <<b>> + <<s>> - <<t>>$, soit $<<k>>$. Il faut arriver à $-<<c>>$ : la ligne effacée vaut $<<r>>$ Md€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:ligne_manquante'
+retour = '''Remets ta valeur dans la somme : tombes-tu sur le total ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:transferts'
+retour = '''Les dons et transferts sont-ils une entrée, ou une sortie ?'''
+
+[[question.jeu]]
+valeurs = { c = '18', a = '240', b = '270', s = '15', t = '7', k = '-22', r = '4', w1 = '-4', w2 = '-10' }
+
+[[question.jeu]]
+valeurs = { c = '9', a = '510', b = '498', s = '16', t = '5', k = '23', r = '-32', w1 = '32', w2 = '-42' }
+
+[[question.jeu]]
+valeurs = { c = '26', a = '330', b = '372', s = '20', t = '8', k = '-30', r = '4', w1 = '-4', w2 = '-12' }
+
+[[question]]
+id = 'FIN-204.C5.E11'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-204:change']
+enonce = '''Pays A (fictif), en Md€, monnaie ancrée à l'euro. Compte courant : $+30$. Compte de capital : $0$. Pendant l'année, ses habitants et ses banques placent $22$ de plus à l'étranger que les étrangers ne placent chez lui. Erreurs et omissions nulles.'''
+indices = [
+  '''Un excédent courant, c'est de l'argent que le monde doit au pays. Où va-t-il ?''',
+  '''Qui achète les euros que personne ne garde, quand le cours est promis ?''',
+]
+solution = '''Le monde lui devait $30$. Ses habitants en ont replacé $22$ à l'étranger. Les $8$ qui restent sont des euros dont personne n'a voulu contre la monnaie du pays : la banque centrale les a achetés, et ses réserves montent de $8$. Un excédent se finance aussi : le pays prête au reste du monde.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Dans l'ensemble, que fait ce pays vis-à-vis du reste du monde ?'''
+solution = '''Il reçoit plus qu'il ne dépense : il place la différence à l'étranger.'''
+
+[[question.partie.choix]]
+texte = '''Il lui prête, ou lui achète des actifs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il lui emprunte, ou lui vend des actifs'''
+erreur = 'signe:excedent_et_financement'
+retour = '''Qui a de l'argent en trop dans cette histoire ?'''
+
+[[question.partie.choix]]
+texte = '''Rien : un excédent n'a pas besoin d'être financé'''
+erreur = 'notion:balance_non_bouclee'
+retour = '''Cet argent existe. Qui le détient à la fin de l'année ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De combien varient les réserves de la banque centrale, avec leur signe ?'''
+reponse = '8'
+unite = 'Md€'
+verif = { calcul = '30-22' }
+solution = '''$30 - 22 = 8$ Md€ de réserves en plus.'''
+
+[[question.partie.piege]]
+reponse = '-8'
+erreur = 'signe:variation_de_reserves'
+retour = '''Des euros entrent en trop. La banque centrale en achète-t-elle, ou en vend-elle ?'''
+
+[[question.partie.piege]]
+reponse = '52'
+erreur = 'signe:placements_a_l_etranger'
+retour = '''Quand un habitant achète un actif étranger, des euros entrent-ils, ou sortent-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Et si la banque centrale n'avait rien fait, avec un change flottant ?'''
+solution = '''Trop d'euros cherchent la monnaie du pays : son prix monte. C'est ce que la banque centrale a empêché en achetant les euros.'''
+
+[[question.partie.choix]]
+texte = '''La monnaie du pays aurait tendu à baisser'''
+erreur = 'signe:offre_et_demande_de_monnaie'
+retour = '''Tout le monde veut échanger des euros contre cette monnaie. Que fait son prix ?'''
+
+[[question.partie.choix]]
+texte = '''La monnaie du pays aurait tendu à monter'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le cours serait resté au même endroit'''
+erreur = 'notion:fixe_pris_pour_naturel'
+retour = '''Qui tenait le cours ?'''
+
+[[question]]
+id = 'FIN-204.C5.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-204:change']
+enonce = '''Exemple fictif. La monnaie du pays B est ancrée à l'euro. Un vendredi, une rumeur court : dans le mois, une chance sur deux que la monnaie perde $10$ % ; sinon, rien ne bouge. Un placement en euros rapporte $0{,}25$ % **par mois**. Tu es à la banque centrale, et tu cherches le taux qui retiendrait les placeurs.'''
+indices = [
+  '''De combien la monnaie baisse-t-elle **en moyenne**, si la chute arrive une fois sur deux ?''',
+  '''Le placement dans la monnaie B doit rattraper celui en euros, une fois cette baisse moyenne passée.''',
+  '''Douze mois d'intérêts simples donnent l'ordre de grandeur annuel.''',
+]
+solution = '''En moyenne, la monnaie perdrait $5$ %. Pour retenir un placeur que le risque ne gêne pas : $(1+i) \times 0{,}95 = 1{,}0025$, donc $i \approx 5{,}5$ % par mois, soit plus de $60$ % par an. À ce prix, plus personne n'emprunte dans le pays. Voilà pourquoi un ancrage peut tomber alors que les caisses ne sont pas vides : c'est l'économie qui ne tient plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle baisse attends-tu en moyenne, en % ?'''
+reponse = '5'
+unite = '%'
+verif = { calcul = '0.5*10+0.5*0' }
+solution = '''La moitié du temps $10$ %, la moitié du temps $0$ : $5$ % en moyenne.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:pire_cas_pris_pour_moyenne'
+retour = '''C'est la chute, quand elle arrive. Arrive-t-elle à chaque fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel taux **mensuel** rend les deux placements équivalents en moyenne, en %, au dixième ?'''
+reponse = '5.5'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '(1.0025/0.95-1)*100' }
+solution = '''$1{,}0025 / 0{,}95 \approx 1{,}0553$ : environ $5{,}5$ % par mois.'''
+
+[[question.partie.piege]]
+reponse = '5.3'
+erreur = 'enonce:rendement_en_euros_oublie'
+retour = '''Tu as compensé la baisse. Et ce que le placeur gagnerait en euros ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''En intérêts simples, à quel taux **annuel** cela correspond-il, en %, à l'unité ? Pars de ton taux arrondi.'''
+reponse = '66'
+unite = '%'
+tolerance = '0.6'
+verif = { calcul = '5.5*12' }
+solution = '''$5{,}5 \times 12 = 66$ % par an.'''
+
+[[question.partie.piege]]
+reponse = '5.5'
+erreur = 'unite:taux_mensuel_pris_pour_annuel'
+retour = '''C'est le taux d'un mois. Combien de mois dans l'année ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le lundi, la banque centrale abandonne l'ancrage, alors qu'il lui restait des réserves. Quelle explication tient ?'''
+solution = '''À $66$ % par an, aucune entreprise ne peut se financer. Le marché sait que la banque centrale ne tiendra pas ce taux longtemps, et la rumeur se nourrit d'elle-même.'''
+
+[[question.partie.choix]]
+texte = '''Elle s'est trompée : des réserves suffisent toujours.'''
+erreur = 'notion:reserves_seules'
+retour = '''Les réserves tiennent quelque temps. Que se passe-t-il ensuite, si chacun croit à la chute ?'''
+
+[[question.partie.choix]]
+texte = '''Le taux qu'il aurait fallu tenir aurait étouffé le pays.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La rumeur était vraie, sinon personne n'y aurait cru.'''
+erreur = 'logique:croyance_prise_pour_preuve'
+retour = '''La rumeur décrivait-elle une chute déjà décidée, ou l'a-t-elle rendue plus probable ?'''
+
+[[question.partie.choix]]
+texte = '''Un ancrage dure un mois au plus, par définition.'''
+erreur = 'enonce:condition_inventee'
+retour = '''Un ancrage peut tenir des décennies. Qu'est-ce qui l'a rendu trop cher ce mois-là ?'''
+
+[[question]]
+id = 'FIN-204.C5.E13'
+type = 'ordre'
+niveau = 2
+competences = ['FIN-204:change']
+enonce = '''Le pays B (fictif) promet un cours fixe et laisse circuler l'argent. Range l'histoire, de la cause à la conséquence.'''
+elements = [
+  '''Sa banque centrale baisse ses taux sous ceux de l'euro''',
+  '''Les placements en euros deviennent plus rentables que les siens''',
+  '''Les placeurs vendent sa monnaie contre des euros''',
+  '''Pour tenir le cours, elle fournit ces euros sur ses réserves''',
+  '''Les réserves approchent de leur plancher''',
+  '''Elle laisse filer le cours''',
+]
+indices = [
+  '''Qui agit en premier : le marché, ou la banque centrale ?''',
+  '''On n'entame les réserves que si quelqu'un demande des euros.''',
+]
+solution = '''Chaque ligne produit la suivante. À la dernière, une promesse est tombée : on ne garde pas à la fois un cours fixe, des capitaux libres et des taux à soi.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:consequence_avant_cause'
+retour = '''À qui fournit-elle des euros, si personne n'en demande encore ?'''
+
+[[question.piege]]
+reponse = '6 avant 5'
+erreur = 'logique:consequence_avant_cause'
+retour = '''Pourquoi lâcherait-elle, tant qu'il lui reste de quoi tenir ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:consequence_avant_cause'
+retour = '''Qu'est-ce qui donne envie aux placeurs de partir ?'''
+

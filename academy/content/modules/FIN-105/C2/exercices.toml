@@ -1,0 +1,567 @@
+# FIN-105 C2 : exercices, du plus simple au plus exigeant. Montfaune, son port et son hôpital sont fictifs. Nombres calculés par script.
+
+[[question]]
+id = 'FIN-105.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. L'hôpital de Montfaune émet $2\,000$ titres de $1\,000$ € de nominal, à $3{,}2$ % par an, remboursés dans douze ans. Quelle somme doit-il avoir en caisse pour l'échéance de la douzième année, en euros ?'''
+indices = [
+  '''Combien d'argent a-t-il emprunté en tout ?''',
+  '''Le dernier jour, deux paiements tombent ensemble.''',
+]
+reponse = '2064000'
+unite = '€'
+verif = { calcul = '2000*1000*1.032' }
+solution = '''Nominal emprunté : $2\,000 \times 1\,000 = 2\,000\,000$ €. Dernier coupon : $3{,}2$ %, soit $64\,000$ €. L'hôpital doit avoir $2\,064\,000$ €. C'est pour cela qu'un emprunteur prépare longtemps à l'avance la dernière année.'''
+
+[[question.piege]]
+reponse = '2000000'
+erreur = 'enonce:dernier_coupon_oublie'
+retour = '''La douzième année a-t-elle aussi son coupon ?'''
+
+[[question.piege]]
+reponse = '64000'
+erreur = 'enonce:remboursement_oublie'
+retour = '''C'est ce qu'il paie une année ordinaire. Que doit-il rendre en plus ?'''
+
+[[question.piege]]
+reponse = '2768000'
+erreur = 'enonce:total_au_lieu_de_la_derniere_annee'
+retour = '''Tu as additionné douze coupons. Combien tombent la douzième année ?'''
+
+[[question]]
+id = 'FIN-105.C2.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. Une mutuelle dispose de $50\,000$ €. Les titres du port de Montfaune ont un nominal de $1\,000$ € et cotent $96{,}40$, juste après un coupon. Frais ignorés, combien de titres entiers peut-elle acheter au maximum ?'''
+indices = [
+  '''Combien d'euros coûte un seul titre ?''',
+  '''On n'achète pas une fraction de titre.''',
+]
+reponse = '51'
+verif = { calcul = '51' }
+solution = '''Un titre coûte $96{,}40$ % de $1\,000$ €, soit $964$ €. $50\,000 / 964 \approx 51{,}9$ : elle achète $51$ titres pour $49\,164$ €. Il lui reste $836$ €, pas assez pour un de plus.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'notion:cote_oubliee'
+retour = '''Tu as compté $1\,000$ € par titre. Est-ce le prix, ou le nominal ?'''
+
+[[question.piege]]
+reponse = '518'
+erreur = 'unite:cote_prise_pour_des_euros'
+retour = '''Un titre de $1\,000$ € coûterait-il moins de cent euros ?'''
+
+[[question.piege]]
+reponse = '52'
+erreur = 'calcul:arrondi_au_dessus'
+retour = '''Combien coûtent $52$ titres ?'''
+
+[[question]]
+id = 'FIN-105.C2.E03'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. Le port de Montfaune paie un coupon de $2{,}19$ % par an. Tu vends $40$ titres de $1\,000$ € de nominal, $250$ jours après le dernier coupon, dans une année de $365$ jours. Combien d'euros de coupon couru l'acheteur te doit-il en tout ?'''
+indices = [
+  '''Commence par le coupon annuel d'un seul titre.''',
+  '''Quelle fraction de l'année as-tu attendue ?''',
+]
+reponse = '600'
+tolerance = '0.5'
+unite = '€'
+verif = { calcul = '40*1000*0.0219*250/365' }
+solution = '''Coupon annuel des $40$ titres : $40\,000 \times 2{,}19$ %, soit $876$ €. Tu as attendu $250$ jours sur $365$ : $876 \times 250 / 365 = 600$ €.'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'enonce:un_seul_titre'
+retour = '''C'est le couru d'un titre. Combien en vends-tu ?'''
+
+[[question.piege]]
+reponse = '876'
+erreur = 'methode:coupon_entier'
+retour = '''As-tu attendu toute l'année ?'''
+
+[[question.piege]]
+reponse = '276'
+erreur = 'enonce:jours_restants'
+retour = '''Ces jours-là, c'est l'acheteur qui les attendra. Et les tiens ?'''
+
+[[question]]
+id = 'FIN-105.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. L'emprunt de la piscine verse $<<c>>$ % par an pendant encore $<<T>>$ ans, le prochain coupon dans un an. Le marché exige $<<r>>$ % par an. Calcule son prix, au centième.'''
+indices = [
+  '''Avant de calculer, dis de quel côté de $100$ tu vas tomber.''',
+  '''Une rente pour les coupons, une division pour le nominal.''',
+]
+reponse = '<<P>>'
+tolerance = '0.03'
+verif = { calcul = '<<c>>*(1-(1+<<r>>/100)^(-<<T>>))/(<<r>>/100)+100/(1+<<r>>/100)^<<T>>' }
+solution = '''$A_{<<T>>} = <<a>>$. Coupons : $<<x>>$. Nominal ramené : $<<y>>$. Prix : $<<P>>$. Vérifie avec le raccourci : $100 + (<<c>> - <<r>>) \times <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:nominal_non_actualise'
+retour = '''Le nominal attend la dernière année. L'as-tu ramené ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:coupons_non_actualises'
+retour = '''Tes coupons ont-ils voyagé jusqu'à aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:coupons_oublies'
+retour = '''Que verse l'emprunt avant le remboursement ?'''
+
+[[question.jeu]]
+valeurs = { c = '3.5', r = '5.5', T = '14', a = '9.5896', x = '33.56', y = '47.26', P = '80.82', w1 = '133.56', w2 = '96.26', w3 = '47.26' }
+
+[[question.jeu]]
+valeurs = { c = '5.5', r = '4', T = '15', a = '11.1184', x = '61.15', y = '55.53', P = '116.68', w1 = '161.15', w2 = '138.03', w3 = '55.53' }
+
+[[question]]
+id = 'FIN-105.C2.E05'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. L'hôpital a émis il y a quatre ans un emprunt à dix ans, à $4{,}5$ % par an. Le quatrième coupon vient d'être versé. Le marché exige aujourd'hui $6$ % par an. Quel est le prix du titre, au centième ?'''
+indices = [
+  '''Barre dans l'échéancier ce qui est déjà payé. Que reste-t-il ?''',
+]
+reponse = '92.62'
+tolerance = '0.03'
+verif = { calcul = '4.5*(1-1.06^(-6))/0.06+100/1.06^6' }
+solution = '''Les quatre premiers coupons sont partis : ils ne comptent plus. Il reste six ans. $A_6 = 4{,}9173$, donc $P = 100 - 1{,}5 \times 4{,}9173 = 92{,}62$. Un prix ne regarde que l'avenir du titre.'''
+
+[[question.piege]]
+reponse = '88.96'
+erreur = 'enonce:annees_deja_passees'
+retour = '''Tu as compté dix ans. Combien de coupons restent à venir ?'''
+
+[[question.piege]]
+reponse = '94.80'
+erreur = 'enonce:annees_ecoulees'
+retour = '''Tu as pris les années passées. Qui les paierait encore ?'''
+
+[[question.piege]]
+reponse = '97.12'
+erreur = 'notion:coupon_ajoute'
+retour = '''Le coupon d'aujourd'hui a déjà été versé. L'acheteur le touchera-t-il ?'''
+
+[[question]]
+id = 'FIN-105.C2.E06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. Le port a deux emprunts à dix ans, et chacun vient de verser son coupon. Le premier verse $4{,}5$ % et cote exactement $100$. Le second verse $6$ %. Quel est le prix du second, au centième ?'''
+indices = [
+  '''L'énoncé cache le taux exigé. Quel titre le révèle ?''',
+  '''Combien de points de coupon le second a-t-il en plus ?''',
+]
+reponse = '111.87'
+tolerance = '0.03'
+verif = { calcul = '100+1.5*(1-1.045^(-10))/0.045' }
+solution = '''Le premier est au pair : le marché exige $4{,}5$ % pour le port, à dix ans. Le second verse $1{,}5$ de plus par an. $A_{10} = 7{,}9127$, donc $P = 100 + 1{,}5 \times 7{,}9127 = 111{,}87$.'''
+
+[[question.piege]]
+reponse = '115'
+erreur = 'methode:ecart_non_actualise'
+retour = '''Dix suppléments de $1{,}5$, tous aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '101.5'
+erreur = 'calcul:une_seule_annee'
+retour = '''Le supplément n'arrive-t-il qu'une fois ?'''
+
+[[question.piege]]
+reponse = '88.13'
+erreur = 'signe:sens_de_l_ecart'
+retour = '''Un plus gros coupon ferait-il baisser le prix ?'''
+
+[[question.piege]]
+reponse = '133.33'
+erreur = 'methode:tout_proportionnel_au_coupon'
+retour = '''Tu as comparé les coupons. Le nominal rendu grandit-il aussi ?'''
+
+[[question]]
+id = 'FIN-105.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. Juste après un coupon, un titre à $<<T>>$ ans vaut $<<P>>$. Le marché exige $<<r>>$ % par an, et $A_{<<T>>} = <<a>>$. Le taux nominal est effacé sur ta copie. Retrouve-le, en %, au dixième.'''
+indices = [
+  '''L'écart avec $100$ est la valeur d'une petite rente. Laquelle ?''',
+  '''Quel versement annuel donne cette valeur, avec le facteur fourni ?''',
+]
+reponse = '<<c>>'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '<<r>>+(<<P>>-100)/<<a>>' }
+solution = '''L'écart avec le pair vaut $<<P>> - 100 = <<d>>$. C'est une rente de $<<T>>$ versements : chacun vaut $<<d>> / <<a>> \approx <<s>>$. Le coupon s'écarte donc du taux exigé de $<<s>>$ par an : $<<c>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens_de_l_ecart'
+retour = '''Le titre est-il au-dessus ou en dessous de $100$ ? Que dit cela du coupon ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:ecart_non_actualise'
+retour = '''Tu as divisé par le nombre d'années. Pourquoi te donne-t-on un facteur plus petit ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:ecart_au_lieu_du_coupon'
+retour = '''C'est l'écart avec le taux exigé. Et le coupon lui-même ?'''
+
+[[question.jeu]]
+valeurs = { T = '15', r = '4.5', a = '10.7395', P = '78.52', d = '-21.48', s = '-2.0001', c = '2.5', w1 = '6.5', w2 = '3.07', w3 = '2' }
+
+[[question.jeu]]
+valeurs = { T = '9', r = '5', a = '7.1078', P = '110.66', d = '10.66', s = '1.4998', c = '6.5', w1 = '3.5', w2 = '6.18', w3 = '1.5' }
+
+[[question]]
+id = 'FIN-105.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. Le port de Montfaune a un titre de $2\,000$ € de nominal, à $5{,}84$ % par an, affiché $103{,}15$ pied de coupon. Le dernier coupon date de $100$ jours, dans une année de $365$ jours. La caisse dispose de $52\,000$ €. Frais ignorés.'''
+indices = [
+  '''Travaille sur un seul titre jusqu'à connaître son vrai prix.''',
+]
+solution = '''Couru : $32$ € par titre. Prix payé : $2\,063 + 32 = 2\,095$ €. $52\,000 / 2\,095 \approx 24{,}8$ : la caisse achète $24$ titres pour $50\,280$ €. Avec le prix affiché seul, elle en aurait commandé $25$, et le virement aurait été refusé.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le coupon couru d'un titre, en euros ?'''
+reponse = '32'
+tolerance = '0.05'
+unite = '€'
+verif = { calcul = '2000*0.0584*100/365' }
+solution = '''Coupon annuel : $116{,}80$ €. Couru : $116{,}80 \times 100 / 365 = 32$ €.'''
+
+[[question.partie.piege]]
+reponse = '1.6'
+erreur = 'unite:couru_pour_cent'
+retour = '''C'est le couru pour $100$ de nominal. Et pour un titre ?'''
+
+[[question.partie.piege]]
+reponse = '84.8'
+erreur = 'enonce:jours_restants'
+retour = '''Tu as compté les jours à venir. Combien ont déjà passé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'euros un titre coûte-t-il vraiment ?'''
+reponse = '2095'
+tolerance = '0.1'
+unite = '€'
+verif = { calcul = '2000*1.0315+32' }
+solution = '''$103{,}15$ % de $2\,000$ € font $2\,063$ €. Avec le couru : $2\,095$ €.'''
+
+[[question.partie.piege]]
+reponse = '2063'
+erreur = 'enonce:couru_oublie'
+retour = '''C'est le prix affiché, en euros. Que doit-on encore au vendeur ?'''
+
+[[question.partie.piege]]
+reponse = '2031'
+erreur = 'signe:couru_retire'
+retour = '''Le couru s'ajoute-t-il à la facture, ou en sort-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de titres entiers la caisse peut-elle acheter au maximum ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''$52\,000 / 2\,095 \approx 24{,}8$, donc $24$ titres.'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'enonce:couru_oublie_dans_le_budget'
+retour = '''Combien coûtent $25$ titres, couru compris ?'''
+
+[[question.partie.piege]]
+reponse = '26'
+erreur = 'notion:cote_oubliee'
+retour = '''Tu as compté $2\,000$ € par titre. Est-ce ce que l'on paie ?'''
+
+[[question]]
+id = 'FIN-105.C2.E09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. L'emprunt de la patinoire verse $2{,}5$ % par an. Juste après son dernier coupon, il lui restait neuf ans. Le marché exige $4{,}5$ % par an et n'a pas changé d'avis. $219$ jours ont passé, dans une année de $365$ jours. Quel prix pied de coupon l'écran affiche-t-il, au centième ?'''
+indices = [
+  '''Que valait-il le jour du dernier coupon ?''',
+  '''Fais avancer cette valeur au taux exigé, puis enlève ce qui appartient au vendeur.''',
+]
+reponse = '86.25'
+tolerance = '0.03'
+verif = { calcul = '(100-2*(1-1.045^(-9))/0.045)*1.045^0.6-2.5*219/365' }
+solution = '''Au dernier coupon : $100 - 2 \times 7{,}2688 = 85{,}46$. $219 / 365 = 0{,}6$ an plus tard : $85{,}46 \times 1{,}045^{0{,}6} = 87{,}75$. Couru : $2{,}5 \times 0{,}6 = 1{,}50$. Prix affiché : $86{,}25$.'''
+
+[[question.piege]]
+reponse = '87.75'
+erreur = 'enonce:prix_plein_au_lieu_du_pied'
+retour = '''C'est ce que l'on paie. Que montre l'écran ?'''
+
+[[question.piege]]
+reponse = '83.96'
+erreur = 'methode:valeur_non_avancee'
+retour = '''Tu es parti de la valeur du dernier coupon. A-t-elle dormi pendant $219$ jours ?'''
+
+[[question.piege]]
+reponse = '85.46'
+erreur = 'enonce:date_du_dernier_coupon'
+retour = '''C'est le prix d'il y a $219$ jours. Et aujourd'hui ?'''
+
+[[question]]
+id = 'FIN-105.C2.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. Deux emprunts de l'hôpital viennent de verser leur coupon. Le marché exige $5$ % pour les deux, et tous deux cotent $90$. Le premier rembourse dans cinq ans, le second dans quinze. On donne $A_5 = 4{,}3295$ et $A_{15} = 10{,}3797$.'''
+indices = [
+  '''Un rabais de $10$, c'est la valeur d'une rente de coupons manquants.''',
+]
+solution = '''Le rabais de $10$ paie les coupons qui manquent. Sur cinq ans, il faut $2{,}31$ de manque par an, donc un coupon de $2{,}69$ %. Sur quinze ans, $0{,}96$ suffit : coupon de $4{,}04$ %. Même prix, deux titres très différents.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''De combien le coupon du premier est-il en dessous de $5$, par an, au centième ?'''
+reponse = '2.31'
+tolerance = '0.01'
+verif = { calcul = '10/4.3295' }
+solution = '''$10 / 4{,}3295 = 2{,}31$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:ecart_non_actualise'
+retour = '''Tu as partagé le rabais en cinq parts égales. Les coupons manquants arrivent-ils tous aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '2.69'
+erreur = 'enonce:coupon_au_lieu_de_l_ecart'
+retour = '''C'est le coupon. On demande ce qui lui manque.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Même question pour le second, au centième.'''
+reponse = '0.96'
+tolerance = '0.01'
+verif = { calcul = '10/10.3797' }
+solution = '''$10 / 10{,}3797 = 0{,}96$.'''
+
+[[question.partie.piege]]
+reponse = '0.67'
+erreur = 'methode:ecart_non_actualise'
+retour = '''Un manque dans quinze ans pèse-t-il autant qu'un manque l'an prochain ?'''
+
+[[question.partie.piege]]
+reponse = '4.04'
+erreur = 'enonce:coupon_au_lieu_de_l_ecart'
+retour = '''C'est le coupon. On demande ce qui lui manque.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi le second a-t-il un plus gros coupon, au même prix ?'''
+solution = '''Un petit manque répété quinze fois vaut autant qu'un grand manque répété cinq fois.'''
+
+[[question.partie.choix]]
+texte = '''Son petit manque dure plus longtemps'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le marché exige davantage pour quinze ans'''
+erreur = 'enonce:taux_exige_commun'
+retour = '''Relis l'énoncé : quel taux est exigé pour chacun ?'''
+
+[[question.partie.choix]]
+texte = '''Il est remboursé plus que $100$ à la fin'''
+erreur = 'enonce:remboursement_identique'
+retour = '''Que rend l'hôpital à la fin, pour $100$ de nominal ?'''
+
+[[question]]
+id = 'FIN-105.C2.E11'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. Deux vendeurs proposent la même obligation, le même jour. Le premier annonce $98{,}35$ pied de coupon. Le second annonce $100$ « tout compris ». Le coupon est de $4{,}38$ % par an, le dernier date de $150$ jours, dans une année de $365$ jours. La caisse veut $200\,000$ € de nominal. Combien d'euros économise-t-elle en choisissant le moins cher ?'''
+indices = [
+  '''Les deux annonces parlent-elles du même prix ?''',
+  '''Ramène les deux au prix réellement payé, pour $100$, puis passe à la ligne.''',
+]
+reponse = '300'
+tolerance = '1'
+unite = '€'
+verif = { calcul = '200000*(98.35+4.38*150/365-100)/100' }
+solution = '''Couru : $4{,}38 \times 150 / 365 = 1{,}80$. Chez le premier, on paie $98{,}35 + 1{,}80 = 100{,}15$. Chez le second, $100$. Le second est moins cher de $0{,}15$ pour $100$, soit $300$ € sur la ligne.'''
+
+[[question.piege]]
+reponse = '3300'
+erreur = 'methode:pied_et_plein_compares'
+retour = '''Tu as comparé $98{,}35$ et $100$. Comprennent-ils la même chose ?'''
+
+[[question.piege]]
+reponse = '0.15'
+erreur = 'unite:ecart_pour_cent'
+retour = '''C'est l'écart pour $100$ de nominal. Combien en achète-t-on ?'''
+
+[[question.piege]]
+reponse = '3600'
+erreur = 'enonce:couru_au_lieu_de_l_ecart'
+retour = '''C'est le coupon couru de toute la ligne. Et l'écart entre les deux factures ?'''
+
+[[question]]
+id = 'FIN-105.C2.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif. La région de Montfaune a quatre titres, tous sûrs de la même façon. Trois sont sans coupon, de nominal $100$ : ils rendent $100$ dans un an, deux ans et trois ans, et cotent $97$, $93{,}50$ et $89{,}60$. Le quatrième verse $5$ % par an pendant trois ans et cote $102{,}90$. Aucun taux exigé n'est donné. On peut vendre des titres que l'on n'a pas encore.'''
+indices = [
+  '''Le titre à coupons est une file de trois sommes. Laquelle achèterais-tu avec chaque zéro-coupon ?''',
+  '''Compare la facture des morceaux et celle du titre entier.''',
+]
+solution = '''Les morceaux valent $0{,}05 \times 97 + 0{,}05 \times 93{,}50 + 1{,}05 \times 89{,}60 = 103{,}605$. Le titre entier coûte $102{,}90$. On l'achète, on vend les morceaux : ses versements paient chaque engagement, date par date. Il reste $0{,}705$ pour $100$, soit $70\,500$ € sur dix millions. Dès que tout le monde le fait, l'écart disparaît.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien coûte, morceau par morceau, une file identique au titre à $5$ %, pour $100$ de nominal, au millième ?'''
+reponse = '103.605'
+tolerance = '0.005'
+verif = { calcul = '0.05*97+0.05*93.5+1.05*89.6' }
+solution = '''$4{,}85 + 4{,}675 + 94{,}08 = 103{,}605$.'''
+
+[[question.partie.piege]]
+reponse = '99.125'
+erreur = 'enonce:dernier_coupon_oublie'
+retour = '''La troisième année, le titre ne verse-t-il que $100$ ?'''
+
+[[question.partie.piege]]
+reponse = '280.1'
+erreur = 'methode:titres_entiers'
+retour = '''Tu as acheté trois titres entiers. Combien faut-il de chacun pour recevoir $5$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que fait-on ?'''
+solution = '''Deux files identiques, deux prix : on achète la moins chère et on vend l'autre.'''
+
+[[question.partie.choix]]
+texte = '''On achète le titre à $5$ %, on vend les morceaux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''On vend le titre à $5$ %, on achète les morceaux'''
+erreur = 'signe:sens_de_l_operation'
+retour = '''Laquelle des deux files coûte le moins cher ?'''
+
+[[question.partie.choix]]
+texte = '''On attend : sans taux exigé, on ne peut rien dire'''
+erreur = 'notion:taux_indispensable'
+retour = '''As-tu utilisé un taux pour comparer les deux factures ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Sur $10\,000\,000$ € de nominal, combien d'euros gagne-t-on tout de suite ?'''
+reponse = '70500'
+tolerance = '500'
+unite = '€'
+verif = { calcul = '10000000*(103.605-102.9)/100' }
+solution = '''$0{,}705$ pour $100$ : $70\,500$ €.'''
+
+[[question.partie.piege]]
+reponse = '705000'
+erreur = 'calcul:facteur_dix'
+retour = '''Combien de fois $100$ € dans dix millions ?'''
+
+[[question.partie.piege]]
+reponse = '0.705'
+erreur = 'unite:ecart_pour_cent'
+retour = '''C'est le gain pour $100$ de nominal. Et pour la ligne ?'''
+
+[[question]]
+id = 'FIN-105.C2.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-105:prix_obligation']
+enonce = '''Exemple fictif, pour $100$ de nominal. Pour séduire les habitants, Montfaune émet un titre à huit ans dont le coupon grimpe : $3$ % par an les quatre premières années, $5$ % par an les quatre suivantes. Le marché exige $4$ % par an. On donne $A_4 = 3{,}6299$ et $A_8 = 6{,}7327$. « En moyenne, $4$ % : il vaut $100$ », dit l'adjoint aux finances.'''
+indices = [
+  '''Compare ce titre à un voisin qui verserait $4$ chaque année. Que manque-t-il, que reste-t-il en trop, et quand ?''',
+  '''La valeur des années $5$ à $8$ : prends huit années, retire les quatre premières.''',
+]
+solution = '''Un titre à $4$ % vaudrait $100$. Celui-ci verse $1$ de moins pendant quatre ans, ce qui coûte $3{,}63$ aujourd'hui, puis $1$ de plus pendant quatre ans, ce qui vaut $3{,}10$. Prix : $100 - 3{,}63 + 3{,}10 = 99{,}47$. Une moyenne de coupons oublie les dates : l'euro qui manque tôt pèse plus que l'euro qui arrive tard.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien valent aujourd'hui les quatre coupons trop petits : combien manque-t-il, au centième ?'''
+reponse = '3.63'
+tolerance = '0.01'
+verif = { calcul = '(1-1.04^(-4))/0.04' }
+solution = '''Il manque $1$ par an pendant quatre ans : $1 \times 3{,}6299 = 3{,}63$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:flux_non_actualises'
+retour = '''Ces quatre manques arrivent-ils tous aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '10.89'
+erreur = 'enonce:coupon_au_lieu_de_l_ecart'
+retour = '''Tu as pris le coupon entier. De combien est-il trop petit ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien valent aujourd'hui les quatre suppléments des années $5$ à $8$, au centième ?'''
+reponse = '3.10'
+tolerance = '0.01'
+verif = { calcul = '(1-1.04^(-8))/0.04-(1-1.04^(-4))/0.04' }
+solution = '''$6{,}7327 - 3{,}6299 = 3{,}10$.'''
+
+[[question.partie.piege]]
+reponse = '3.63'
+erreur = 'methode:attente_oubliee'
+retour = '''Ces quatre versements commencent-ils l'an prochain ?'''
+
+[[question.partie.piege]]
+reponse = '6.73'
+erreur = 'enonce:huit_annees'
+retour = '''Le supplément dure-t-il huit ans ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le prix du titre, au centième ?'''
+reponse = '99.47'
+tolerance = '0.02'
+verif = { calcul = '100-(1-1.04^(-4))/0.04+(1-1.04^(-8))/0.04-(1-1.04^(-4))/0.04' }
+solution = '''$100 - 3{,}63 + 3{,}10 = 99{,}47$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:moyenne_des_coupons'
+retour = '''La moyenne ne regarde pas les dates. Que préfères-tu : un euro tôt, ou un euro tard ?'''
+
+[[question.partie.piege]]
+reponse = '100.53'
+erreur = 'signe:sens_de_l_ecart'
+retour = '''Lequel pèse le plus aujourd'hui : ce qui manque, ou ce qui dépasse ?'''

@@ -13,7 +13,7 @@ Un cours de bourse ne dit presque rien à lui seul : savoir combien vaut une act
 - Calculer la moyenne et l'écart-type empirique d'une série de rendements, en divisant par $n - 1$, et interpréter une volatilité annualisée.
 :::
 
-Pourquoi ne pas comparer directement des prix ? Une action qui passe de 10 à 12 euros et une autre qui passe de 500 à 510 euros ont gagné respectivement 2 et 10 euros par action, mais la première a bien mieux récompensé son acheteur : chaque euro investi y est devenu 1,20 euro, contre 1,02 euro pour la seconde (exemple fictif). Le rendement mesure le gain **par euro investi** : c'est un nombre sans unité, qui permet de comparer des placements de prix, de tailles et même de devises différents.
+Pourquoi ne pas comparer directement des prix ? Une action qui passe de 10 à 12 euros et une autre qui passe de 500 à 510 euros ont gagné respectivement 2 et 10 euros par action, mais la première a bien mieux récompensé son acheteur : chaque euro investi y est devenu 1,20 euro, contre 1,02 euro pour la seconde (exemple fictif). Le rendement mesure le gain **par euro investi** : c'est un nombre sans unité, qui permet de comparer des placements de prix et de tailles très différents. Quand les devises diffèrent aussi, il faut d'abord tout ramener dans la même : c'est l'objet de la section *L'effet de la devise*.
 
 Dans tout le chapitre, on note $P_0$ le prix d'un actif à la date de départ d'une période et $P_1$ son prix à la date d'arrivée. Une période peut être une séance de bourse, un mois, une année ; un rendement n'a de sens qu'accompagné de sa période.
 
@@ -23,7 +23,7 @@ $$r = \dfrac{P_1 - P_0}{P_0} = \dfrac{P_1}{P_0} - 1,$$
 où $P_0$ est le prix de l'actif à la date de départ et $P_1$ son prix à la date d'arrivée, exprimés dans la même devise. On écrit $r$ en décimal dans les calculs ($r = 0{,}05$) et en pourcentage pour le lire ($5\,\%$). Un rendement positif est un gain, un rendement négatif une perte.
 :::
 
-Les deux écritures sont égales : $\dfrac{P_1 - P_0}{P_0} = \dfrac{P_1}{P_0} - \dfrac{P_0}{P_0} = \dfrac{P_1}{P_0} - 1$. La première se lit « gain divisé par la mise », la seconde « rapport des prix, moins 1 ». Le prix d'une action ne peut pas devenir négatif ($P_1 \geq 0$), donc $r \geq -1$ : on ne peut pas perdre plus de $100\,\%$ de sa mise en achetant une action, ce que traduit la responsabilité limitée vue au chapitre C1.
+Les deux écritures sont égales : $\dfrac{P_1 - P_0}{P_0} = \dfrac{P_1}{P_0} - \dfrac{P_0}{P_0} = \dfrac{P_1}{P_0} - 1$. La première se lit « gain divisé par la mise », la seconde « rapport des prix, moins 1 ». Le prix d'une action ne peut pas devenir négatif ($P_1 \geq 0$), donc $r \geq -1$ : on ne peut pas perdre plus de $100\,\%$ de sa mise en achetant une action avec son propre argent, sans emprunter. C'est ce que traduit la responsabilité limitée de l'actionnaire.
 
 Un actif peut aussi verser de l'argent pendant la période : un dividende pour une action, un coupon pour une obligation. Ce revenu fait partie de ce que le placement a rapporté.
 
@@ -35,7 +35,7 @@ Le premier terme est le **rendement de prix** (price return), la plus-value ou m
 
 La décomposition n'est qu'un découpage de la fraction : $\dfrac{P_1 + D - P_0}{P_0} = \dfrac{P_1 - P_0}{P_0} + \dfrac{D}{P_0}$. Retiens les conventions de ce calcul : le revenu est compté une fois, sans être replacé pendant la période ; les frais et les impôts sont ignorés. Sur une longue durée, un investisseur réinvestit ses dividendes, et l'on mesure alors sa performance en composant les rendements de chaque période (section suivante).
 
-Le chapitre C1 a présenté deux façons de suivre un même panier d'actions. Un **indice de prix**, comme le S&P 500 ou le CAC 40 publiés chaque jour, ne mesure que le rendement de prix. Un **cours ajusté** des dividendes, comme celui de SPY dans les fichiers de l'académie, est recalculé comme si chaque dividende avait été réinvesti : le rendement simple calculé sur des cours ajustés est donc un rendement total.
+Le chapitre sur les actions, les obligations et les indices a présenté deux façons de suivre un même panier d'actions. Un **indice de prix**, comme le S&P 500 ou le CAC 40 publiés chaque jour, ne mesure que le rendement de prix. Un **cours ajusté** des dividendes, comme celui de SPY dans les fichiers de l'académie, est recalculé comme si chaque dividende avait été réinvesti : le rendement simple calculé sur des cours ajustés est donc un rendement total.
 
 :::exemple titre="Rendement total d'une action"
 Exemple fictif. Tu achètes une action 40 EUR le 2 janvier. Elle verse un dividende de 1,20 EUR en mai, et tu la revends 43 EUR le 31 décembre. Calcule son rendement de prix, son rendement du dividende et son rendement total sur l'année, en %.
@@ -59,7 +59,7 @@ Exemple fictif : une action achetée 50 EUR verse un dividende de 2 EUR pendant 
 
 ## Composer des rendements successifs {#S2}
 
-Un actif gagne $r_1$ sur une première période, puis $r_2$ sur la suivante. Quel est son rendement sur les deux périodes réunies ? L'intuition « on additionne » est fausse, et ce chapitre t'apprend pourquoi. L'outil est le coefficient multiplicateur du module MATH-101 (chapitre C1) : augmenter une valeur de $r$ revient à la multiplier par $1 + r$.
+Un actif gagne $r_1$ sur une première période, puis $r_2$ sur la suivante. Quel est son rendement sur les deux périodes réunies ? L'intuition « on additionne » est fausse, et ce chapitre t'apprend pourquoi. L'outil est le coefficient multiplicateur du cours d'algèbre : augmenter une valeur de $r$ revient à la multiplier par $1 + r$.
 
 :::definition id=def-rendement-brut titre="Rendement brut"
 Le **rendement brut** (gross return) d'une période est le coefficient multiplicateur $1 + r = \dfrac{P_1}{P_0}$, où $r$ est le rendement simple de la période. Il dit par quel nombre la valeur du placement a été multipliée : $P_1 = P_0 (1 + r)$. Un rendement brut de $1{,}05$ correspond à un gain de $5\,\%$ ; un rendement brut de $0{,}80$ à une perte de $20\,\%$.
@@ -148,7 +148,7 @@ Ces chiffres décrivent le passé d'un indice ; ils ne disent rien des années �
 Données réelles ci-dessus : de combien, en %, le S&P 500 devait-il monter depuis sa clôture du 2009-03-09 pour retrouver sa clôture du 2007-10-09 ? Calcule à partir des deux niveaux de l'indice, puis arrondis au centième.
 :::
 
-Sur des rendements journaliers, la différence entre addition et composition est faible, mais elle ne disparaît pas. Le programme suivant lit les 251 cours de clôture ajustés de SPY du fichier `spy_2025.csv`, calcule le rendement de chaque séance, puis compare la somme des rendements à leur composition. Comme au chapitre C1, c'est un aperçu de ce que tu apprendras au chapitre C4 du module INFO-101 : lis-le ligne par ligne sans chercher à l'écrire seul. La ligne `cours = [float(ligne['SPY']) for ligne in lignes]` construit la liste des cours en convertissant chaque texte du fichier en nombre. Les éléments d'une liste sont numérotés à partir de $0$ : `cours[0]` est le premier cours, `cours[i - 1]` le cours qui précède `cours[i]`, et `len(cours)` le nombre de cours. La boucle `for i in range(1, len(cours))` donne à `i` les valeurs $1, 2, \dots, 250$ : chaque séance sauf la première, qui n'a pas de veille. `rendements.append(...)` ajoute un élément à la fin de la liste ; `sum` additionne les éléments d'une liste. Le dernier calcul compare directement le dernier cours au premier : la propriété de composition prévoit qu'il donne le même résultat que le produit des rendements bruts.
+Sur des rendements journaliers, la différence entre addition et composition est faible, mais elle ne disparaît pas. Le programme suivant lit les 251 cours de clôture ajustés de SPY du fichier `spy_2025.csv`, calcule le rendement de chaque séance, puis compare la somme des rendements à leur composition. C'est un aperçu de ce que tu apprendras dans le cours de Python : lis-le ligne par ligne sans chercher à l'écrire seul. La ligne `cours = [float(ligne['SPY']) for ligne in lignes]` construit la liste des cours en convertissant chaque texte du fichier en nombre. Les éléments d'une liste sont numérotés à partir de $0$ : `cours[0]` est le premier cours, `cours[i - 1]` le cours qui précède `cours[i]`, et `len(cours)` le nombre de cours. La boucle `for i in range(1, len(cours))` donne à `i` les valeurs $1, 2, \dots, 250$ : chaque séance sauf la première, qui n'a pas de veille. `rendements.append(...)` ajoute un élément à la fin de la liste ; `sum` additionne les éléments d'une liste. Le dernier calcul compare directement le dernier cours au premier : la propriété de composition prévoit qu'il donne le même résultat que le produit des rendements bruts.
 
 :::python
 ```python
@@ -195,7 +195,7 @@ Si un placement a le rendement total $R$ sur une durée de $T$ années ($T > 0$,
 $$r_a = (1 + R)^{1/T} - 1.$$
 :::
 
-La formule vient de la composition : $T$ années au même taux $r_a$ donnent le rendement brut $(1 + r_a)^T$, que l'on égale au rendement brut réel $1 + R$, puis on prend la racine $T$-ième, ce qui est possible car $1 + R > 0$ (module MATH-101, chapitre C2). Quand $T$ n'est pas entier, par exemple $T = 1{,}5$ pour dix-huit mois, la puissance $(1 + R)^{1/T}$ se calcule de la même façon à la calculatrice ; sa définition rigoureuse viendra avec l'exponentielle et le logarithme dans le module MATH-102.
+La formule vient de la composition : $T$ années au même taux $r_a$ donnent le rendement brut $(1 + r_a)^T$, que l'on égale au rendement brut réel $1 + R$, puis on prend la racine $T$-ième, ce qui est possible car $1 + R > 0$. Quand $T$ n'est pas entier, par exemple $T = 1{,}5$ pour dix-huit mois, la puissance $(1 + R)^{1/T}$ se calcule de la même façon à la calculatrice ; sa définition rigoureuse viendra avec l'exponentielle et le logarithme.
 
 Le même raisonnement convertit des rendements entre périodes de longueurs différentes, à condition de composer et non de multiplier par le nombre de périodes :
 
@@ -215,9 +215,9 @@ avec égalité seulement si $r_1 = r_2$.
 
 1. Pose $a = 1 + r_1$ et $b = 1 + r_2$ : ce sont deux nombres strictement positifs. Par composition et par définition du taux annuel moyen, $(1 + r_a)^2 = ab$, avec $1 + r_a > 0$.
 2. La moyenne des rendements s'écrit $1 + \dfrac{r_1 + r_2}{2} = \dfrac{2 + r_1 + r_2}{2} = \dfrac{a + b}{2}$.
-3. On calcule la différence des carrés avec l'identité remarquable $(a + b)^2 = a^2 + 2ab + b^2$ (module MATH-101, chapitre C3) :
+3. On calcule la différence des carrés avec l'identité remarquable $(a + b)^2 = a^2 + 2ab + b^2$ :
 $$\left(\dfrac{a + b}{2}\right)^2 - ab = \dfrac{a^2 + 2ab + b^2 - 4ab}{4} = \dfrac{a^2 - 2ab + b^2}{4} = \dfrac{(a - b)^2}{4} \geq 0.$$
-4. Donc $(1 + r_a)^2 \leq \left(\dfrac{a + b}{2}\right)^2$. Les deux nombres $1 + r_a$ et $\dfrac{a + b}{2}$ sont positifs, et pour des nombres positifs les carrés sont rangés dans le même ordre que les nombres (module MATH-101, chapitre C2) : $1 + r_a \leq \dfrac{a + b}{2} = 1 + \dfrac{r_1 + r_2}{2}$. On retranche $1$.
+4. Donc $(1 + r_a)^2 \leq \left(\dfrac{a + b}{2}\right)^2$. Les deux nombres $1 + r_a$ et $\dfrac{a + b}{2}$ sont positifs, et pour des nombres positifs les carrés sont rangés dans le même ordre que les nombres : $1 + r_a \leq \dfrac{a + b}{2} = 1 + \dfrac{r_1 + r_2}{2}$. On retranche $1$.
 5. Il y a égalité si et seulement si $(a - b)^2 = 0$, c'est-à-dire $a = b$, soit $r_1 = r_2$.
 :::
 
@@ -324,7 +324,7 @@ Voici le graphique des deux séries en base 100 de l'exemple. L'axe vertical est
         an 0   an 1   an 2   an 3   an 4
 ```
 
-Sur un tel graphique, à axe vertical régulier, une même hausse en % paraît plus haute quand elle part d'un niveau élevé : passer de $100$ à $110$ et de $200$ à $220$ sont deux hausses de $10\,\%$, mais la seconde occupe deux fois plus de hauteur. Sur de longues périodes, les graphiques professionnels utilisent souvent une échelle logarithmique, où des variations égales en % ont la même hauteur ; tu la comprendras après le chapitre sur les logarithmes du module MATH-102.
+Sur un tel graphique, à axe vertical régulier, une même hausse en % paraît plus haute quand elle part d'un niveau élevé : passer de $100$ à $110$ et de $200$ à $220$ sont deux hausses de $10\,\%$, mais la seconde occupe deux fois plus de hauteur. Sur de longues périodes, les graphiques professionnels utilisent souvent une échelle logarithmique, où des variations égales en % ont la même hauteur ; tu la comprendras après le chapitre sur les logarithmes.
 
 :::point id=P5 type=nombre reponse="-10" unite="%"
 Exemple fictif : sur un graphique en base 100, un fonds vaut 140 au 30 juin et 126 au 31 décembre. Quel est son rendement sur le second semestre, en % ?
@@ -363,7 +363,7 @@ Rendement de A de l'année 2 à l'année 4 : 35.00 %
 
 Un investisseur dont la monnaie est l'euro qui achète un ETF coté en dollars, comme SPY, fait en réalité deux placements : il achète des dollars avec ses euros, puis l'ETF avec ses dollars. À la revente, il reconvertit ses dollars en euros. Son rendement dépend donc du rendement de l'ETF en dollars et de l'évolution du dollar face à l'euro.
 
-Rappel du chapitre C1 : le cours EUR/USD, noté $S$, est le nombre de dollars pour un euro. Un montant de $V$ dollars vaut donc $\dfrac{V}{S}$ euros : si $S = 1{,}25$, alors $100$ dollars valent $\dfrac{100}{1{,}25} = 80$ euros (exemple fictif). Quand $S$ monte, l'euro s'apprécie et chaque dollar vaut moins d'euros.
+Rappel : le cours EUR/USD, noté $S$, est le nombre de dollars pour un euro. Un montant de $V$ dollars vaut donc $\dfrac{V}{S}$ euros : si $S = 1{,}25$, alors $100$ dollars valent $\dfrac{100}{1{,}25} = 80$ euros (exemple fictif). Quand $S$ monte, l'euro s'apprécie et chaque dollar vaut moins d'euros.
 
 :::propriete id=prop-devise titre="Rendement en euros d'un actif coté en dollars"
 Note $r_{\text{USD}}$ le rendement d'un actif en dollars sur une période, $S_0$ et $S_1$ le cours EUR/USD au début et à la fin de la période, et $s = \dfrac{S_1}{S_0} - 1$ la variation de ce cours. Le rendement $r_{\text{EUR}}$ du même placement pour un investisseur en euros vérifie
@@ -399,7 +399,7 @@ La baisse de l'euro a ajouté un gain : chaque dollar rapatrié vaut plus d'euro
 :::
 
 :::point id=P6 type=nombre reponse="1.76" tolerance="0.005" unite="%"
-Exemple fictif : un ETF gagne 6 % en dollars sur un an, pendant que le cours EUR/USD passe de 1,20 à 1,25. Quel est le rendement en euros, en %, arrondi au centième ?
+Exemple fictif : un fonds coté en dollars gagne $6$ % dans cette monnaie sur un an, pendant que le cours EUR/USD passe de $1{,}20$ à $1{,}25$. Quel est son rendement pour toi, qui comptes en euros ? Réponds en %, arrondi au centième.
 :::
 
 :::finance faits="spy_cours_2024_12_31,spy_cours_2025_12_31,spy_var_2025_pct,eurusd_fin_2024,eurusd_fin_2025,eurusd_var_2025_pct,spy_var_2025_eur_pct"
@@ -447,7 +447,7 @@ Contrôle : 4.28 %
 
 Une série de rendements, par exemple les rendements journaliers d'une action sur un an, pose deux questions : quel est le rendement typique, et de combien les rendements s'en écartent-ils ? La première question mène à la moyenne, la seconde à l'écart-type, la mesure de risque la plus utilisée en finance.
 
-**Notation** (le symbole $\sum$ a déjà servi au chapitre C2, pour le prix moyen d'exécution). Pour une série $r_1, r_2, \dots, r_n$, on écrit $\displaystyle\sum_{i=1}^{n} r_i$ (lire « somme des $r_i$ pour $i$ allant de $1$ à $n$ ») à la place de $r_1 + r_2 + \dots + r_n$. La lettre $i$ est un compteur : elle prend successivement les valeurs $1, 2, \dots, n$. Par exemple, $\displaystyle\sum_{i=1}^{3} i^2 = 1 + 4 + 9 = 14$.
+**Notation** (le symbole $\sum$ a déjà servi pour le prix moyen d'exécution d'un ordre). Pour une série $r_1, r_2, \dots, r_n$, on écrit $\displaystyle\sum_{i=1}^{n} r_i$ (lire « somme des $r_i$ pour $i$ allant de $1$ à $n$ ») à la place de $r_1 + r_2 + \dots + r_n$. La lettre $i$ est un compteur : elle prend successivement les valeurs $1, 2, \dots, n$. Par exemple, $\displaystyle\sum_{i=1}^{3} i^2 = 1 + 4 + 9 = 14$.
 
 :::definition id=def-moyenne titre="Moyenne d'une série de rendements"
 La **moyenne** (arithmétique) de $n$ rendements $r_1, \dots, r_n$ est
@@ -477,7 +477,7 @@ $$s^2 = \dfrac{1}{n - 1} \sum_{i=1}^{n} (r_i - \bar r)^2, \qquad s = \sqrt{s^2}.
 On divise par $n - 1$, et non par $n$. L'écart-type s'exprime dans la même unité que les rendements : en % si les rendements sont en %. En finance, l'écart-type des rendements s'appelle la **volatilité** (volatility).
 :::
 
-Attention à la notation : à partir d'ici, $s$ désigne l'écart-type empirique, la notation habituelle en statistique. Il n'a rien à voir avec la variation $s$ du cours EUR/USD de la section *L'effet de la devise*, ni avec la fourchette $s = a - b$ du chapitre C2 ; le contexte dit toujours de laquelle il s'agit.
+Attention à la notation : à partir d'ici, $s$ désigne l'écart-type empirique, la notation habituelle en statistique. Il n'a rien à voir avec la variation $s$ du cours EUR/USD de la section *L'effet de la devise*, ni avec la fourchette $s = a - b$ d'un carnet d'ordres ; le contexte dit toujours de laquelle il s'agit.
 
 Pourquoi $n - 1$ ? La propriété suivante donne la clé.
 
@@ -498,7 +498,7 @@ $$(r_i - a)^2 = (r_i - \bar r)^2 + 2 (r_i - \bar r)(\bar r - a) + (\bar r - a)^2
 5. Comme $n (\bar r - a)^2 \geq 0$, avec égalité seulement si $a = \bar r$, la somme est la plus petite pour $a = \bar r$.
 :::
 
-Le rendement moyen « vrai » d'un actif, celui qu'on observerait sur une infinité de périodes, est inconnu ; le module PROB-101 l'appellera l'espérance. On ne connaît que $\bar r$, calculée sur les mêmes données que les écarts. D'après la propriété, la somme des carrés des écarts à $\bar r$ est plus petite que la somme des carrés des écarts à la vraie moyenne, sauf si les deux moyennes coïncident : diviser cette somme par $n$ sous-estimerait donc la dispersion. On admet ici, et tu le démontreras en probabilités, que diviser par $n - 1$ corrige exactement ce biais en moyenne. Autre façon de le voir : les $n$ écarts ont une somme nulle, donc seuls $n - 1$ d'entre eux sont libres, le dernier se déduisant des autres. Avec $250$ rendements, la différence entre les deux divisions est minime ; avec $4$ ou $5$ rendements, elle est importante.
+Le rendement moyen « vrai » d'un actif, celui qu'on observerait sur une infinité de périodes, est inconnu ; en probabilités, il s'appelle l'espérance. On ne connaît que $\bar r$, calculée sur les mêmes données que les écarts. D'après la propriété, la somme des carrés des écarts à $\bar r$ est plus petite que la somme des carrés des écarts à la vraie moyenne, sauf si les deux moyennes coïncident : diviser cette somme par $n$ sous-estimerait donc la dispersion. On admet ici, et tu le démontreras en probabilités, que pour des rendements indépendants et de même loi, diviser par $n - 1$ corrige exactement, en moyenne, le biais de la variance. Autre façon de le voir : les $n$ écarts ont une somme nulle, donc seuls $n - 1$ d'entre eux sont libres, le dernier se déduisant des autres. Avec $250$ rendements, la différence entre les deux divisions est minime ; avec $4$ ou $5$ rendements, elle est importante.
 
 :::methode titre="Calculer un écart-type à la main"
 1. Calcule la moyenne $\bar r$.
@@ -530,7 +530,7 @@ Avec une division par $n = 5$, on aurait trouvé $\sqrt{5{,}2} \approx 2{,}28\,\
 :::
 
 :::point id=P7 type=nombre reponse="4" unite="%"
-Exemple fictif : trois rendements mensuels valent -1 %, 3 % et 7 %. Quel est leur écart-type empirique, avec division par n - 1, en % ?
+Exemple fictif : trois rendements mensuels valent $-1$ %, $3$ % et $7$ %. Quel est leur écart-type empirique, avec division par $n - 1$, en % ?
 :::
 
 L'écart-type dépend de la période des rendements : celui de rendements journaliers n'est pas comparable à celui de rendements mensuels. Pour comparer, on l'annualise.
@@ -539,7 +539,7 @@ L'écart-type dépend de la période des rendements : celui de rendements journa
 Si $s$ est l'écart-type empirique de rendements journaliers, la **volatilité annualisée** est $\sigma_a = s \sqrt{252}$, où $252$ est le nombre conventionnel de séances de bourse dans une année. Pour des rendements mensuels, $\sigma_a = s \sqrt{12}$.
 :::
 
-Le facteur $\sqrt{252}$, et non $252$, vient d'un modèle. Le rendement annuel se compose à partir des rendements journaliers, mais ceux-ci sont petits, et la section *Composer des rendements successifs* a montré que leur somme donne alors une valeur approchée du résultat composé. Or, si les rendements de séances différentes sont indépendants et de même loi, l'écart-type d'une somme de $T$ rendements est $\sqrt{T}$ fois celui d'un seul rendement. Tu le démontreras en probabilités ; ici, c'est une convention de calcul, déjà rencontrée dans le module MATH-101 (chapitre C2). Quand les rendements de séances successives ne sont pas indépendants, par exemple pendant une crise, la règle n'est qu'une approximation.
+Le facteur $\sqrt{252}$, et non $252$, vient d'un modèle. Le rendement annuel se compose à partir des rendements journaliers, mais ceux-ci sont petits, et la section *Composer des rendements successifs* a montré que leur somme donne alors une valeur approchée du résultat composé. Or, si les rendements de séances différentes sont indépendants et de même loi, l'écart-type d'une somme de $T$ rendements est $\sqrt{T}$ fois celui d'un seul rendement. Tu le démontreras en probabilités ; ici, c'est une convention de calcul. Quand les rendements de séances successives ne sont pas indépendants, par exemple pendant une crise, la règle n'est qu'une approximation.
 
 :::finance faits="spy_2025_nb_rendements,spy_2025_moyenne_pct,spy_2025_ecart_type_pct,spy_2025_vol_annualisee_pct,spy_2025_min_pct,spy_2025_max_pct"
 Les 251 cours ajustés de SPY du 2024-12-31 au 2025-12-31 donnent 250 rendements journaliers. Leur moyenne vaut 0,0727 % par séance et leur écart-type empirique, avec division par $n - 1$, 1,2275 % par séance. La volatilité annualisée vaut $1{,}2275 \times \sqrt{252} \approx 19{,}49$, soit 19,49 %.
@@ -585,13 +585,13 @@ Plus fort : 10.50 % le 2025-04-09
 ```
 :::
 
-Aperçu, à ne pas apprendre maintenant : voici la même analyse avec la bibliothèque pandas, que tu étudieras dans le module INFO-104. `pd.read_csv` lit le fichier en reconnaissant les dates (`parse_dates`), `pct_change()` calcule le rendement de chaque séance par rapport à la précédente, et `dropna()` retire la première séance, qui n'a pas de veille. Attention : la méthode `std()` de pandas divise par $n - 1$, comme `statistics.stdev`, alors que d'autres bibliothèques divisent par $n$ par défaut. Vérifie toujours la convention d'un outil avant de citer un écart-type.
+Aperçu, à ne pas apprendre maintenant : voici la même analyse avec la bibliothèque pandas, que tu étudieras plus tard. `pd.read_csv` lit le fichier en reconnaissant les dates (`parse_dates`), `pct_change()` calcule le rendement de chaque séance par rapport à la précédente, et `dropna()` retire la première séance, qui n'a pas de veille. Attention : la méthode `std()` de pandas divise par $n - 1$, comme `statistics.stdev`, alors que d'autres bibliothèques divisent par $n$ par défaut. Vérifie toujours la convention d'un outil avant de citer un écart-type.
 
 :::python
 ```python
 import pandas as pd
 
-# Aperçu : la même analyse avec pandas (module INFO-104)
+# Aperçu : la même analyse avec pandas
 cours = pd.read_csv('spy_2025.csv', parse_dates=['date'], index_col='date')['SPY']
 rendements = cours.pct_change().dropna()   # la première séance n'a pas de veille
 print(f"Nombre de rendements : {len(rendements)}")
@@ -607,7 +607,20 @@ Variation sur l'année : 17.72 %
 ```
 :::
 
-## Synthèse et sources {#S7}
+## Comme en entretien {#S7}
+
+En entretien, le chiffre qu'on te tend est souvent exact. On attend de toi la question qui manque : dividendes compris ? sur quelle durée ? dans quelle monnaie ? depuis quelle date ? avec quelle agitation ?
+
+:::exemple titre="Deux chiffres qui ne se comparent pas"
+Exemple fictif. « Le fonds A a gagné $21\,\%$ en deux ans. Le fonds B a gagné $10{,}5\,\%$ par an en moyenne, sur les deux mêmes années. Lequel a fait le mieux ? »
+
+--- solution ---
+
+1. A : $1{,}21^{1/2} - 1 = 1{,}10 - 1 = 0{,}10$, soit un taux annuel moyen de $10\,\%$.
+2. B, si ses deux années sont égales : $1{,}105^2 \approx 1{,}221$, soit $22{,}1\,\%$ en deux ans. B est devant.
+3. B, si ses années sont $+31\,\%$ puis $-10\,\%$, de même moyenne : $1{,}31 \times 0{,}90 = 1{,}179$, soit $17{,}9\,\%$ en deux ans. B est derrière.
+4. À dire : « Je ne peux pas encore trancher. La moyenne de B ne dit pas ce que son client a touché. Je demande ses deux années, puis je compare les deux taux annuels moyens. »
+:::
 
 :::resume
 - Rendement simple : $r = \dfrac{P_1}{P_0} - 1$ ; rendement total : $r = \dfrac{P_1 + D - P_0}{P_0}$, rendement de prix plus rendement du revenu. Un rendement se donne toujours avec sa période.
@@ -623,5 +636,5 @@ Variation sur l'année : 17.72 %
 - [bkm-investments] couvre : le rendement sur la période de détention, les moyennes arithmétique et géométrique des rendements, l'annualisation et l'écart-type des rendements historiques ; en anglais, à un niveau plus avancé que ce chapitre.
 - [cfa-programme] couvre : au niveau I, la rubrique Quantitative Methods, qui traite des mesures de rendement (rendement sur la période de détention, moyennes arithmétique et géométrique, rendements annualisés) et des mesures statistiques de la dispersion des rendements ; c'est la référence professionnelle du vocabulaire de ce chapitre, en anglais.
 - [openstax-finance] couvre : la mesure du rendement et du risque d'un placement, dont la moyenne et l'écart-type de rendements historiques ; manuel gratuit en anglais, à lire après ce chapitre.
-- [mit-18-05] couvre : la moyenne et la variance d'échantillon, avec division par n - 1, et les outils de probabilité et de statistique qui justifient ce choix ; en anglais, à étudier plus tard dans le cursus, après le module PROB-101.
+- [mit-18-05] couvre : la moyenne et la variance d'échantillon, avec division par n - 1, et les outils de probabilité et de statistique qui justifient ce choix ; en anglais, à étudier plus tard dans le cursus, après un premier cours de probabilités.
 :::

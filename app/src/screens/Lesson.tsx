@@ -411,6 +411,7 @@ export function Lesson({ id }: { id: string }) {
             {testedElsewhere !== null && !asideNow && !test && (
               <SectionTestedElsewhere passed={knownElsewhere} onNext={() => void goAfter(testedElsewhere)} />
             )}
+            {cursor === 0 && !asideNow && !test && entry?.module.relu === false && <p className="qa-hint mb-3" data-relu="non">Chapitre contrôlé par programme, pas encore relu.</p>}
             {!asideNow && !test && !knownElsewhere && <ResumeOffer chapterId={chapter.id} slots={slots} cursor={cursor ?? 0} onGo={setCursor} />}
             {events !== undefined && !asideNow && !test && (
               <KnownBar aside={isAside && cursor === 0} chapter={cursor === 0 && !isAside && !understood(learner, chapter.id)

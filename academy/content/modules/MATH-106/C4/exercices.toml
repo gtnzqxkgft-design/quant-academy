@@ -1,0 +1,591 @@
+# Exercices de MATH-106.C4 : radians, sinus et cosinus, petits angles, petits taux, produits et limites.
+# Donnée réelle (faits.toml) : rayon nominal de la Terre. Roue, chariot, tour et banques sont des exemples fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'MATH-106.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Exemple fictif. Sur une grande roue de $<<R>>$ m de rayon, une nacelle avance de $<<d>>$ m le long du cercle. De combien de **radians** la roue a-t-elle tourné ?'''
+reponse = '<<r>>'
+unite = 'rad'
+tolerance = '0.001'
+verif = { calcul = '<<d>>/<<R>>' }
+indices = [
+  '''Pour un angle de $1$ radian, le chemin est égal au rayon.''',
+  '''Combien de rayons y a-t-il dans $<<d>>$ m ?''',
+]
+solution = '''L'angle en radians est le chemin divisé par le rayon : $\dfrac{<<d>>}{<<R>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Si la nacelle avance deux fois plus, l'angle doit-il diminuer ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:degres'
+retour = '''C'est l'angle en degrés. Quelle unité est demandée ?'''
+tolerance = '0.2'
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:part_de_tour'
+retour = '''C'est la part d'un tour. Combien de radians dans un tour ?'''
+
+[[question.jeu]]
+valeurs = { R = '25', d = '10', r = '0.4', w1 = '2.5', w2 = '22.9', w3 = '0.064' }
+
+[[question.jeu]]
+valeurs = { R = '35', d = '21', r = '0.6', w1 = '1.667', w2 = '34.4', w3 = '0.095' }
+
+[[question.jeu]]
+valeurs = { R = '16', d = '20', r = '1.25', w1 = '0.8', w2 = '71.6', w3 = '0.199' }
+
+[[question]]
+id = 'MATH-106.C4.E02'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-106:developpements_usuels']
+enonce = '''On calcule $\sin 0{,}6$ à la main, en radians, avec $x - \dfrac{x^3}{6}$.'''
+indices = [
+  '''Calcule d'abord $0{,}6^3$.''',
+  '''Ce polynôme d'ordre $3$ est aussi celui d'ordre $4$ : pourquoi ?''',
+]
+solution = '''$0{,}6 - 0{,}036 = 0{,}564$, avec une erreur d'au plus $\dfrac{0{,}6^5}{120} \approx 0{,}00065$. La vraie valeur, $0{,}56464$, est un peu au-dessus : le terme oublié, $\dfrac{x^5}{120}$, est positif.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle valeur trouve-t-on ?'''
+reponse = '0.564'
+tolerance = '0.0004'
+verif = { calcul = '0.6 - 0.6^3/6' }
+solution = '''$0{,}6^3 = 0{,}216$, et $\dfrac{0{,}216}{6} = 0{,}036$. On trouve $0{,}564$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'methode:ordre_insuffisant'
+retour = '''Et le terme en $x^3$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.528'
+erreur = 'calcul:factorielle'
+retour = '''Que vaut $3!$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.636'
+erreur = 'signe:alternance'
+retour = '''Quel est le signe devant $x^3$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle borne de l'erreur peut-on garantir ? Réponds en **dix-millièmes**, au dixième près, avec la meilleure borne.'''
+reponse = '6.5'
+tolerance = '0.06'
+verif = { calcul = '10000*0.6^5/120' }
+solution = '''Le terme en $x^4$ est nul : on est à l'ordre $4$. $\dfrac{0{,}6^5}{120} = 0{,}000648$, soit $6{,}5$ dix-millièmes.'''
+
+[[question.partie.piege]]
+reponse = '54'
+erreur = 'calcul:rang_decale'
+retour = '''C'est $\dfrac{x^4}{24}$. Le terme en $x^4$ du sinus est-il nul ?'''
+tolerance = '0.5'
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La valeur trouvée est-elle au-dessus ou au-dessous de la vraie ?'''
+solution = '''Le premier terme oublié, $\dfrac{x^5}{120}$, est positif, et les suivants sont bien plus petits : la vraie valeur est au-dessus.'''
+
+[[question.partie.choix]]
+texte = '''Au-dessous : le premier terme oublié est positif'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Au-dessus : le dernier terme gardé est négatif'''
+erreur = 'signe:reste'
+retour = '''Ce terme-là est déjà compté. Quel est le signe de ce qui manque ?'''
+
+[[question.partie.choix]]
+texte = '''Impossible à dire sans calculatrice'''
+erreur = 'notion:signe_du_reste'
+retour = '''Écris le terme en $x^5$. Que dit son signe ?'''
+
+[[question]]
+id = 'MATH-106.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-106:developpements_usuels']
+enonce = '''On veut $\cos 0{,}4$ avec une erreur **garantie** d'au plus $10^{-<<p>>}$, en utilisant les polynômes du cosinus en $0$. Quel est le plus petit degré possible ?'''
+reponse = '<<r>>'
+verif = { manuel = '''Bornes recalculées avec Python : 0.4^4/24 = 1.07e-3 ; 0.4^6/720 = 5.7e-6 ; 0.4^8/40320 = 1.6e-8 ; seuils 10^-5 et 10^-7.''' }
+indices = [
+  '''Une puissance sur deux manque : après le degré $2$, on passe au degré $4$.''',
+  '''L'erreur au degré $2$ est d'au plus $\dfrac{x^4}{4!}$, et non $\dfrac{x^3}{3!}$.''',
+]
+solution = '''Le polynôme de degré $2$ garantit $\dfrac{0{,}4^4}{24} \approx 1{,}1 \times 10^{-3}$ ; celui de degré $4$, $\dfrac{0{,}4^6}{720} \approx 5{,}7 \times 10^{-6}$ ; celui de degré $6$, $\dfrac{0{,}4^8}{40\,320} \approx 1{,}6 \times 10^{-8}$. Le premier qui passe sous $10^{-<<p>>}$ est celui de degré $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:rang_decale'
+retour = '''Écris le premier terme oublié, puis calcule sa valeur en $0{,}4$. Passe-t-il sous le seuil ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:ordre_insuffisant'
+retour = '''Calcule la borne pour ce degré. Tient-elle la promesse ?'''
+
+[[question.jeu]]
+valeurs = { p = '5', r = '4', w1 = '6', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { p = '7', r = '6', w1 = '8', w2 = '4' }
+
+[[question]]
+id = 'MATH-106.C4.E04'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Exemple fictif. Un chariot en panne est tiré par deux câbles, de même force $F$. Chaque câble s'écarte de $<<g>>$ degrés de la direction du chariot, l'un à gauche, l'autre à droite. La force utile est $2F\cos\theta$ au lieu de $2F$. Quelle part de la force est perdue, en % ? Utilise l'approximation, et donne deux décimales.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.045'
+verif = { calcul = '100*(<<g>>*pi/180)^2/2' }
+indices = [
+  '''La part perdue est $\dfrac{2F - 2F\cos\theta}{2F}$.''',
+  '''Convertis l'angle en radians avant d'utiliser $\dfrac{\theta^2}{2}$.''',
+]
+solution = '''La part perdue est $1 - \cos\theta \approx \dfrac{\theta^2}{2}$, avec $\theta \approx <<t>>$ radian : environ $<<r>>\,\%$. Deux câbles presque alignés ne perdent presque rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:erreur_au_premier_ordre'
+retour = '''C'est l'angle, écrit en %. Le cosinus a-t-il un terme en $\theta$ ?'''
+tolerance = '0.2'
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:moitie_oubliee'
+retour = '''Relis le terme d'ordre $2$ du cosinus.'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'unite:degres'
+retour = '''Peut-on perdre plus de $100$ % de la force ?'''
+
+[[question.jeu]]
+valeurs = { g = '9', t = '0.1571', r = '1.23', w1 = '15.7', w2 = '2.47', w3 = '4050' }
+
+[[question.jeu]]
+valeurs = { g = '15', t = '0.2618', r = '3.43', w1 = '26.2', w2 = '6.85', w3 = '11250' }
+
+[[question.jeu]]
+valeurs = { g = '18', t = '0.3142', r = '4.93', w1 = '31.4', w2 = '9.87', w3 = '16200' }
+
+[[question]]
+id = 'MATH-106.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Depuis une plage, un laser part bien à l'horizontale, au ras de l'eau. À $<<d>>$ km, de combien de mètres la mer s'est-elle dérobée sous le rayon ? Rayon de la Terre : $6\,378$ km ; l'air est ignoré. Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = 'm'
+tolerance = '0.05'
+verif = { calcul = '1000*<<d>>^2/(2*6378.1)' }
+indices = [
+  '''$d$ est presque un chemin sur un cercle de rayon $R$ : quel est l'angle, en radians ?''',
+  '''La mer s'est écartée d'environ $R(1 - \cos\theta)$. Développe le cosinus à l'ordre $2$.''',
+]
+solution = '''Vu du centre de la Terre, l'angle est $\theta = \dfrac{d}{R}$. La Terre s'écarte de $R(1 - \cos\theta) \approx \dfrac{R\theta^2}{2} = \dfrac{d^2}{2R}$. Ici, $\dfrac{<<d>>^2}{2 \times 6\,378}$ km, soit environ $<<v>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:moitie_oubliee'
+retour = '''Relis le terme d'ordre $2$ du cosinus.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:metres_et_kilometres'
+retour = '''C'est le résultat en kilomètres. Et en mètres ?'''
+
+[[question.jeu]]
+valeurs = { d = '5', r = '2', v = '1.96', w1 = '3.9', w2 = '0.002' }
+
+[[question.jeu]]
+valeurs = { d = '10', r = '7.8', v = '7.84', w1 = '15.7', w2 = '0.0078' }
+
+[[question.jeu]]
+valeurs = { d = '3', r = '0.7', v = '0.71', w1 = '1.4', w2 = '0.0007' }
+
+[[question]]
+id = 'MATH-106.C4.E06'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Exemple fictif. Tu places $<<C>>$ € pendant un an. La banque A verse $<<i>>$ % à la fin de l'année. La banque B applique $<<i>>$ % en **taux continu** : elle multiplie le capital par $e^{<<r>>}$. Combien d'euros de plus la banque B rapporte-t-elle, **environ** ? Utilise le développement d'ordre $2$.'''
+reponse = '<<v>>'
+unite = '€'
+tolerance = '3'
+verif = { calcul = '<<C>>*<<r>>^2/2' }
+indices = [
+  '''La banque A multiplie par $1 + r$, la banque B par $e^r \approx 1 + r + \dfrac{r^2}{2}$.''',
+  '''Fais la différence, puis multiplie par le capital.''',
+]
+solution = '''$e^r - (1 + r) \approx \dfrac{r^2}{2}$. L'écart est donc d'environ $<<C>> \times \dfrac{<<r>>^2}{2} = <<v>>$ €. Le calcul exact donne $<<x>>$ € : le terme en $r^3$ explique le reste.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:moitie_oubliee'
+retour = '''Relis le terme d'ordre $2$ de l'exponentielle.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:interets_au_lieu_de_l_ecart'
+retour = '''Ce sont les intérêts de la banque A. Et la différence entre les deux ?'''
+tolerance = '4'
+
+[[question.piege]]
+reponse = '0'
+erreur = 'methode:ordre_insuffisant'
+retour = '''À l'ordre $1$, les deux banques se confondent. Et à l'ordre $2$ ?'''
+
+[[question.jeu]]
+valeurs = { C = '100000', i = '5', r = '0.05', v = '125', x = '127', w1 = '250', w2 = '5000' }
+
+[[question.jeu]]
+valeurs = { C = '50000', i = '6', r = '0.06', v = '90', x = '92', w1 = '180', w2 = '3000' }
+
+[[question.jeu]]
+valeurs = { C = '200000', i = '4', r = '0.04', v = '160', x = '162', w1 = '320', w2 = '8000' }
+
+[[question]]
+id = 'MATH-106.C4.E07'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Un revenu continu et un versement de fin d'année, de même montant annuel, n'ont pas le même prix. Leur rapport est $\dfrac{r}{e^r - 1}$, où $r$ est le taux continu. On lit souvent qu'il vaut environ $1 - \dfrac{r}{2}$. Démontre-le, et trouve le terme suivant.'''
+indices = [
+  '''Pour finir à l'ordre $2$ après une division par $x$, à quel ordre faut-il commencer ?''',
+  '''$r^2$ apparaît à deux endroits : dans $-u$ et dans $u^2$.''',
+  '''$r = 0{,}05$ : calcule les trois termes.''',
+]
+solution = '''$\dfrac{r}{e^r - 1} = \dfrac{1}{1 + \frac{r}{2} + \frac{r^2}{6} + o(r^2)} = 1 - \dfrac{r}{2} + \dfrac{r^2}{12} + o(r^2)$. Les versements de fin d'année attendent en moyenne une demi-année : leur prix est plus bas d'environ $\dfrac{r}{2}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Développe $\dfrac{e^x - 1}{x}$ à l'ordre $2$ (avec `x` à la place de $r$).'''
+reponse = '''1 + x/2 + x^2/6'''
+variables = ['x']
+verif = { calcul = '1 + x/2 + x^2/6' }
+solution = '''$e^x - 1 = x + \dfrac{x^2}{2} + \dfrac{x^3}{6} + o(x^3)$. On divise par $x$ : $1 + \dfrac{x}{2} + \dfrac{x^2}{6}$.'''
+
+[[question.partie.piege]]
+reponse = '''1 + x/2'''
+erreur = 'methode:ordre_insuffisant'
+retour = '''Il manque le terme en $x^2$. D'où vient-il, avant la division ?'''
+
+[[question.partie.piege]]
+reponse = '''1 + x + x^2/2'''
+erreur = 'enonce:division_oubliee'
+retour = '''C'est $e^x$ lui-même. Retire $1$, puis divise par $x$.'''
+
+[[question.partie.piege]]
+reponse = '''x + x^2/2 + x^3/6'''
+erreur = 'enonce:division_oubliee'
+retour = '''C'est le haut de la fraction. Que reste-t-il après la division ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'fraction'
+enonce = '''On pose $u = \dfrac{r}{2} + \dfrac{r^2}{6}$, et $\dfrac{1}{1+u} = 1 - u + u^2 + o(u^2)$. Quel est le coefficient de $r^2$ dans le résultat ?'''
+reponse = '1/12'
+verif = { calcul = '1/4 - 1/6' }
+solution = '''$-u$ apporte $-\dfrac{1}{6}$ ; $u^2$ apporte $\left(\dfrac{1}{2}\right)^2 = \dfrac{1}{4}$. Total : $\dfrac{1}{4} - \dfrac{1}{6} = \dfrac{1}{12}$.'''
+
+[[question.partie.piege]]
+reponse = '-1/6'
+erreur = 'methode:produit_incomplet'
+retour = '''C'est la part de $-u$. Que contient $u^2$ ?'''
+
+[[question.partie.piege]]
+reponse = '1/4'
+erreur = 'methode:produit_incomplet'
+retour = '''C'est la part de $u^2$. Que contient $-u$ ?'''
+
+[[question.partie.piege]]
+reponse = '5/12'
+erreur = 'signe:alternance'
+retour = '''Quel est le signe devant $u$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Au taux de $5$ %, que vaut ce rapport ? Donne quatre décimales.'''
+reponse = '0.9752'
+tolerance = '0.0001'
+verif = { calcul = '1 - 0.05/2 + 0.05^2/12' }
+solution = '''$1 - 0{,}025 + \dfrac{0{,}0025}{12} \approx 0{,}9752$. La valeur exacte est $0{,}97521$.'''
+
+[[question.partie.piege]]
+reponse = '0.975'
+erreur = 'methode:ordre_insuffisant'
+retour = '''C'est l'ordre $1$. Ajoute le terme que tu viens de trouver.'''
+
+[[question.partie.piege]]
+reponse = '1.0252'
+erreur = 'signe:alternance'
+retour = '''Un versement qui arrive plus tard peut-il valoir plus ?'''
+
+[[question]]
+id = 'MATH-106.C4.E08'
+type = 'expression'
+niveau = 3
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Développe $e^x \ln(1+x)$ à l'ordre $3$, près de $x = 0$.'''
+reponse = '''x + x^2/2 + x^3/3'''
+variables = ['x']
+verif = { calcul = 'x + (1 - 1/2)*x^2 + (1/3 - 1/2 + 1/2)*x^3' }
+indices = [
+  '''Écris les deux facteurs, puis ramasse les termes puissance par puissance.''',
+  '''Trois produits donnent un $x^3$ : lesquels ?''',
+]
+solution = '''$\left(1 + x + \dfrac{x^2}{2}\right)\left(x - \dfrac{x^2}{2} + \dfrac{x^3}{3}\right)$. En $x^2$ : $1 - \dfrac{1}{2} = \dfrac{1}{2}$. En $x^3$ : $\dfrac{1}{3} - \dfrac{1}{2} + \dfrac{1}{2} = \dfrac{1}{3}$. Résultat : $x + \dfrac{x^2}{2} + \dfrac{x^3}{3} + o(x^3)$.'''
+
+[[question.piege]]
+reponse = '''x - x^2/2 + x^3/3'''
+erreur = 'methode:produit_incomplet'
+retour = '''C'est le logarithme seul. Qu'apportent les termes $x$ et $\dfrac{x^2}{2}$ de l'exponentielle ?'''
+
+[[question.piege]]
+reponse = '''x + x^2/2'''
+erreur = 'methode:ordre_insuffisant'
+retour = '''Il manque le terme en $x^3$. Quels produits le donnent ?'''
+
+[[question.piege]]
+reponse = '''x - x^3/4'''
+erreur = 'methode:coefficients_multiplies'
+retour = '''Tu as multiplié les coefficients de même rang. Développe vraiment le produit.'''
+
+[[question.piege]]
+reponse = '''x + x^2/2 - x^3/6'''
+erreur = 'methode:produit_incomplet'
+retour = '''Pour $x^3$, trois produits comptent. Lequel as-tu oublié ?'''
+
+[[question]]
+id = 'MATH-106.C4.E09'
+type = 'expression'
+niveau = 2
+competences = ['MATH-106:developpements_usuels']
+enonce = '''On sait que $\dfrac{1}{1+u} = 1 - u + u^2 + o(u^2)$ près de $0$. Développe $\dfrac{1}{1 + x^2}$ à l'ordre $4$.'''
+reponse = '''1 - x^2 + x^4'''
+variables = ['x']
+verif = { calcul = '1 - x^2 + (x^2)^2' }
+indices = [
+  '''Qui joue le rôle de $u$ ? Tend-il vers $0$ ?''',
+  '''$(x^2)^2 = x^4$.''',
+]
+solution = '''$u = x^2$ tend vers $0$. On remplace : $1 - x^2 + (x^2)^2 = 1 - x^2 + x^4$. Pour $x = 0{,}1$ : $0{,}9901$, comme la calculatrice.'''
+
+[[question.piege]]
+reponse = '''1 - x + x^2'''
+erreur = 'methode:remplacement_oublie'
+retour = '''C'est le développement de $\dfrac{1}{1+x}$. Que devient-il quand on met $x^2$ à la place ?'''
+
+[[question.piege]]
+reponse = '''1 - x^2'''
+erreur = 'methode:ordre_insuffisant'
+retour = '''Jusqu'à quelle puissance l'énoncé demande-t-il d'aller ?'''
+
+[[question.piege]]
+reponse = '''1 + x^2 + x^4'''
+erreur = 'signe:alternance'
+retour = '''$\dfrac{1}{1+x^2}$ peut-il dépasser $1$ ?'''
+
+[[question]]
+id = 'MATH-106.C4.E10'
+type = 'expression'
+niveau = 3
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Quelle est la limite de $\dfrac{x\cos x - \sin x}{x^3}$ quand $x$ tend vers $0$ ?'''
+reponse = '-1/3'
+forme = 'limite'
+verif = { calcul = '-1/2 + 1/6' }
+indices = [
+  '''Le bas est $x^3$ : jusqu'à quel ordre développer le haut ?''',
+  '''$x\cos x$ : multiplie le développement du cosinus par $x$.''',
+]
+solution = '''$x\cos x = x - \dfrac{x^3}{2} + o(x^3)$ et $\sin x = x - \dfrac{x^3}{6} + o(x^3)$. La différence vaut $\left(-\dfrac{1}{2} + \dfrac{1}{6}\right)x^3 + o(x^3)$ : la limite est $-\dfrac{1}{3}$.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'methode:ordre_insuffisant'
+retour = '''Avec $\cos x \approx 1$ et $\sin x \approx x$, le haut disparaît. Va plus loin.'''
+
+[[question.piege]]
+reponse = '-2/3'
+erreur = 'signe:difference'
+retour = '''On soustrait $-\dfrac{x^3}{6}$. Quel signe apparaît ?'''
+
+[[question.piege]]
+reponse = '1/3'
+erreur = 'signe:difference'
+retour = '''Quel morceau est le plus grand : $\dfrac{x^3}{2}$ ou $\dfrac{x^3}{6}$ ? Lequel est retiré ?'''
+
+[[question.piege]]
+reponse = '-1/2'
+erreur = 'methode:terme_oublie'
+retour = '''Tu as développé $x\cos x$. Et le sinus ?'''
+
+[[question]]
+id = 'MATH-106.C4.E11'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Quand $x$ tend vers $0$, $\dfrac{1}{(\sin x)^2}$ et $\dfrac{1}{x^2}$ tendent tous deux vers l'infini. On cherche la limite de leur **différence**.'''
+indices = [
+  '''Mets au carré $x - \dfrac{x^3}{6}$. Quels produits dépassent $x^4$ ?''',
+  '''Sers-toi du développement précédent, et surveille la parenthèse.''',
+  '''En bas, un seul terme suffit : $x^2 \times x^2$.''',
+]
+solution = '''$\dfrac{1}{(\sin x)^2} - \dfrac{1}{x^2} = \dfrac{x^2 - (\sin x)^2}{x^2 (\sin x)^2}$. Le haut vaut $\dfrac{x^4}{3} + o(x^4)$, le bas $x^4 + o(x^4)$ : la différence tend vers $\dfrac{1}{3}$. Deux infinis se soustraient, et il reste un tiers.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Développe $(\sin x)^2$ à l'ordre $4$.'''
+reponse = '''x^2 - x^4/3'''
+variables = ['x']
+verif = { calcul = 'x^2 - 2*x*x^3/6' }
+solution = '''$\left(x - \dfrac{x^3}{6}\right)^2 = x^2 - 2 \times x \times \dfrac{x^3}{6} + o(x^4) = x^2 - \dfrac{x^4}{3} + o(x^4)$.'''
+
+[[question.partie.piege]]
+reponse = 'x^2'
+erreur = 'methode:ordre_insuffisant'
+retour = '''Il manque le terme en $x^4$. Quel produit le donne ?'''
+
+[[question.partie.piege]]
+reponse = '''x^2 - x^4/6'''
+erreur = 'calcul:double_produit'
+retour = '''Dans $(a - b)^2$, combien de fois apparaît $ab$ ?'''
+
+[[question.partie.piege]]
+reponse = '''x^2 + x^6/36'''
+erreur = 'calcul:double_produit'
+retour = '''Le carré d'une différence est-il la somme des carrés ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''On met les deux fractions au même dénominateur. À l'ordre $4$, que vaut le **haut**, $x^2 - (\sin x)^2$ ?'''
+reponse = 'x^4/3'
+variables = ['x']
+verif = { calcul = 'x^2 - (x^2 - x^4/3)' }
+solution = '''$x^2 - \left(x^2 - \dfrac{x^4}{3}\right) = \dfrac{x^4}{3}$.'''
+
+[[question.partie.piege]]
+reponse = '-x^4/3'
+erreur = 'signe:parenthese'
+retour = '''On retire $(\sin x)^2$ tout entier. Que devient le signe de son second terme ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:ordre_insuffisant'
+retour = '''Les $x^2$ s'annulent. Que reste-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'expression'
+enonce = '''Quelle est la limite de la différence ?'''
+reponse = '1/3'
+forme = 'limite'
+verif = { calcul = '1/3' }
+solution = '''Le bas, $x^2(\sin x)^2$, vaut $x^4 + o(x^4)$. Le quotient tend vers $\dfrac{1}{3}$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:infini_moins_infini'
+retour = '''Deux quantités infinies sont-elles forcément égales ? Calcule la différence pour $x = 0{,}1$.'''
+
+[[question.partie.piege]]
+reponse = '+inf'
+erreur = 'notion:infini_moins_infini'
+retour = '''Divise le haut que tu as trouvé par $x^4$.'''
+
+[[question.partie.piege]]
+reponse = '-1/3'
+erreur = 'signe:parenthese'
+retour = '''Quel est le plus grand, $\dfrac{1}{(\sin x)^2}$ ou $\dfrac{1}{x^2}$ ?'''
+
+[[question]]
+id = 'MATH-106.C4.E12'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Un site affirme : « près de $0$, $\sin x \approx x - \dfrac{x^2}{6}$ ». **Sans rien dériver**, comment voir que c'est faux ?'''
+indices = [
+  '''Compare $\sin(-x)$ et $\sin x$ sur la roue.''',
+]
+solution = '''Le sinus est impair : changer $x$ en $-x$ doit changer le signe du résultat. Or $\dfrac{x^2}{6}$ garde le même signe. Un polynôme du sinus ne peut contenir que des puissances impaires.'''
+
+[[question.choix]]
+texte = '''Le sinus est impair, et $x^2$ ne change pas de signe avec $x$'''
+correct = true
+
+[[question.choix]]
+texte = '''Le coefficient de $x^2$ devrait être $\dfrac{1}{2}$, puisque $2! = 2$'''
+erreur = 'methode:mauvais_controle'
+retour = '''Remplace $\dfrac{1}{6}$ par $\dfrac{1}{2}$. La formule respecte-t-elle $\sin(-x) = -\sin x$ ?'''
+
+[[question.choix]]
+texte = '''Un développement du sinus doit commencer par $1$, pas par $x$'''
+erreur = 'notion:sinus_et_cosinus'
+retour = '''Quelle est la hauteur de la nacelle au départ, en $x = 0$ ?'''
+
+[[question.choix]]
+texte = '''Pour un petit $x$, le sinus est plus grand que $x$'''
+erreur = 'signe:sens_de_l_erreur'
+retour = '''Le chemin parcouru sur la roue peut-il être plus court que la hauteur gagnée ?'''
+
+[[question]]
+id = 'MATH-106.C4.E13'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-106:developpements_usuels']
+enonce = '''Exemple fictif. De ta fenêtre, une tour de $<<H>>$ m de haut, vue de bas en haut, occupe un angle de $<<g>>$ degrés. À quelle distance est-elle, en mètres ? Confonds sa hauteur avec un petit arc de cercle centré sur toi, et arrondis à la dizaine.'''
+reponse = '<<r>>'
+unite = 'm'
+tolerance = '6'
+verif = { calcul = '<<H>>/(<<g>>*pi/180)' }
+indices = [
+  '''Tu es au centre d'un grand cercle, et la tour est un petit morceau de ce cercle.''',
+  '''Angle en radians $=$ longueur de l'arc $\div$ rayon. Qui est le rayon, ici ?''',
+]
+solution = '''$<<g>>$ degrés font $<<t>>$ radian. L'angle est la hauteur divisée par la distance, donc la distance est $\dfrac{<<H>>}{<<t>>} \approx <<r>>$ m. Les astronomes mesurent ainsi la taille des planètes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:degres'
+retour = '''Dans cette formule, en quelle unité doit être l'angle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:multiplier_au_lieu_de_diviser'
+retour = '''Une tour vue sous un angle plus petit est-elle plus proche ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'calcul:tour_ou_demi_tour'
+retour = '''Vérifie ta conversion : combien de radians font 180 degrés ?'''
+
+[[question.jeu]]
+valeurs = { H = '60', g = '3', t = '0.0524', r = '1146', w1 = '20', w2 = '3.14', w3 = '573' }
+
+[[question.jeu]]
+valeurs = { H = '150', g = '9', t = '0.1571', r = '955', w1 = '16.7', w2 = '23.56', w3 = '477' }
+
+[[question.jeu]]
+valeurs = { H = '100', g = '4', t = '0.0698', r = '1432', w1 = '25', w2 = '6.98', w3 = '716' }

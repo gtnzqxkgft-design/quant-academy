@@ -1,0 +1,628 @@
+# PRO-203 C8 : exercices, du plus simple au plus difficile. Exemples fictifs, valeurs recalculées en fractions exactes.
+
+[[question]]
+id = 'PRO-203.C8.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Une buvette ouvre pour un concert. Beau temps, $<<a>>$ % : $+<<ga>>$ k€. Temps couvert, $<<b>>$ % : $+<<gb>>$ k€. Orage, $<<c>>$ % : $-<<l>>$ k€. Combien vaut cette ouverture en moyenne, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '(<<a>>*<<ga>> + <<b>>*<<gb>> - <<c>>*<<l>>)/100' }
+indices = [
+  '''Un rond à trois branches se traite comme un rond à deux : chaque montant, pesé par sa chance.''',
+]
+solution = '''$\frac{<<a>> \times <<ga>> + <<b>> \times <<gb>> - <<c>> \times <<l>>}{100} = <<x>> + <<y>> - <<z>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:echecs_oublies'
+retour = '''Et les jours d'orage ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as donné le même poids aux trois temps. Sont-ils aussi fréquents ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', ga = '80', b = '30', gb = '20', c = '20', l = '40', x = '40', y = '6', z = '8', r = '38', w1 = '46', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '40', ga = '90', b = '35', gb = '10', c = '25', l = '60', x = '36', y = '3.5', z = '15', r = '24.5', w1 = '39.5', w2 = '13.3' }
+
+[[question.jeu]]
+valeurs = { a = '30', ga = '110', b = '50', gb = '12', c = '20', l = '80', x = '33', y = '6', z = '16', r = '23', w1 = '39', w2 = '14' }
+
+[[question]]
+id = 'PRO-203.C8.E02'
+type = 'ordre'
+niveau = 2
+competences = ['PRO-203:arbre']
+enonce = '''On veut le prix maximal d'une étude qui se trompe parfois. Remets les calculs dans l'ordre.'''
+elements = [
+  '''Compter, sur cent cas, les avis favorables et défavorables''',
+  '''Après chaque avis, calculer ce que vaut « agir »''',
+  '''Après chaque avis, garder la meilleure branche : agir, ou $0$''',
+  '''Faire la moyenne sur les cent cas''',
+  '''Retrancher ce que vaut la meilleure décision sans étude''',
+]
+indices = [
+  '''On ne peut choisir une branche qu'après avoir calculé ce qu'elle vaut.''',
+]
+solution = '''On part du bout de l'arbre et l'on revient vers la racine : compter, évaluer, choisir, faire la moyenne. La soustraction vient à la fin : l'étude vaut ce qu'elle **ajoute**.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'notion:moyenne_avant_choix'
+retour = '''Si tu fais la moyenne avant de choisir, que comptes-tu pour les cas où l'on renonce ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:soustraction_trop_tot'
+retour = '''De quoi retranches-tu, si la valeur avec étude n'est pas encore connue ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:chance_apres_avis_inconnue'
+retour = '''Pour évaluer « agir » après un avis, de quels nombres as-tu besoin ?'''
+
+[[question]]
+id = 'PRO-203.C8.E03'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un vigneron peut planter un cépage nouveau : $<<p>>$ % de chances de gagner $<<g>>$ k€, sinon il perd $<<l>>$ k€. Une analyse de la parcelle dit « favorable » $<<a>>$ fois sur $100$ si le cépage convient, et $<<b>>$ fois sur $100$ s'il ne convient pas. Après un avis défavorable, mieux vaut renoncer.'''
+indices = [
+  '''Pour la dernière question, compte sur cent parcelles : quatre tas.''',
+]
+solution = '''Trois nombres suffisent : $<<s>>$ sans rien savoir, $<<t>>$ en sachant tout, $<<v>>$ avec l'analyse. Le prix maximal de l'analyse, $<<r>>$ k€, reste sous celui de la certitude, $<<u>>$ k€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Sans rien savoir, combien vaut « planter », en k€ ?'''
+reponse = '<<s>>'
+unite = 'k€'
+verif = { calcul = '(<<p>>*<<g>> - (100-<<p>>)*<<l>>)/100' }
+solution = '''$\frac{<<p>> \times <<g>> - <<q>> \times <<l>>}{100} = <<s>>$ k€.'''
+
+[[question.partie.piege]]
+reponse = '<<t>>'
+erreur = 'enonce:echecs_oublies'
+retour = '''Et quand le cépage ne convient pas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel serait le prix maximal d'une réponse **certaine**, en k€ ?'''
+reponse = '<<u>>'
+unite = 'k€'
+verif = { calcul = '(100-<<p>>)*<<l>>/100' }
+solution = '''$\frac{<<p>> \times <<g>>}{100} - <<s>> = <<t>> - <<s>> = <<u>>$ k€.'''
+
+[[question.partie.piege]]
+reponse = '<<t>>'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''Que valait déjà le projet, sans cette réponse ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le prix maximal de l'analyse, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.05'
+verif = { calcul = '(<<p>>*<<a>>*<<g>> - (100-<<p>>)*<<b>>*<<l>>)/10000 - (<<p>>*<<g>> - (100-<<p>>)*<<l>>)/100' }
+solution = '''Sur $100$ parcelles, on plante sur $<<x>>$ bonnes et $<<y>>$ mauvaises : $\frac{<<x>> \times <<g>> - <<y>> \times <<l>>}{100} = <<v>>$ k€. Moins $<<s>>$ : $<<r>>$ k€.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''C'est la valeur avec l'analyse. Combien ajoute-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '<<u>>'
+erreur = 'notion:plafond_pris_pour_valeur'
+retour = '''C'est le prix d'une certitude. L'analyse se trompe-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { p = '50', q = '50', g = '130', l = '110', a = '80', b = '40', x = '40', y = '20', s = '10', t = '65', u = '55', v = '30', r = '20' }
+
+[[question.jeu]]
+valeurs = { p = '30', q = '70', g = '200', l = '50', a = '80', b = '30', x = '24', y = '21', s = '25', t = '60', u = '35', v = '37.5', r = '12.5' }
+
+[[question.jeu]]
+valeurs = { p = '60', q = '40', g = '110', l = '90', a = '75', b = '25', x = '45', y = '10', s = '30', t = '66', u = '36', v = '40.5', r = '10.5' }
+
+[[question]]
+id = 'PRO-203.C8.E04'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un cirque ouvre une date de plus : $<<p>>$ % de chances de gagner $<<g>>$ k€. Sinon, il perd une somme que l'on ne connaît pas encore. Jusqu'à quelle perte, en k€, l'ouverture reste-t-elle rentable en moyenne ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<p>>*<<g>>/(100-<<p>>)' }
+indices = [
+  '''Écris que le gain moyen est nul, avec la perte comme inconnue.''',
+]
+solution = '''Les gains apportent $\frac{<<p>> \times <<g>>}{100} = <<x>>$ k€ en moyenne. Les pertes tombent $<<q>>$ fois sur $100$ : la perte peut atteindre $\frac{100 \times <<x>>}{<<q>>} = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'methode:division_oubliee'
+retour = '''C'est ce que les gains apportent en moyenne. La perte arrive-t-elle à chaque fois ?'''
+
+[[question.piege]]
+reponse = '<<g>>'
+erreur = 'notion:une_chance_sur_deux'
+retour = '''Perdre autant que l'on gagne ne s'équilibre qu'à une chance sur deux. Est-ce le cas ?'''
+
+[[question.jeu]]
+valeurs = { p = '40', q = '60', g = '90', x = '36', r = '60' }
+
+[[question.jeu]]
+valeurs = { p = '25', q = '75', g = '120', x = '30', r = '40' }
+
+[[question.jeu]]
+valeurs = { p = '60', q = '40', g = '50', x = '30', r = '75' }
+
+[[question]]
+id = 'PRO-203.C8.E05'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Une laiterie veut lancer un yaourt : $75$ % de chances de gagner $160$ k€, sinon $100$ k€ de perte. Sans rien savoir, elle le lance : $+95$ k€ en moyenne. On lui propose deux tests.
+
+- **Test A** : bon $80$ fois sur $100$ si le yaourt plaît, $40$ fois sur $100$ s'il ne plaît pas.
+- **Test B** : bon $96$ fois sur $100$ si le yaourt plaît, $20$ fois sur $100$ s'il ne plaît pas.'''
+indices = [
+  '''Pour chaque test, compte les mauvais résultats sur cent yaourts.''',
+]
+solution = '''Après un mauvais test A, on lance quand même : il ne vaut rien. Après un mauvais test B, on renonce, et on a raison $20$ fois sur $23$ : il vaut jusqu'à $15{,}2$ k€. Ce qui compte n'est pas le bon résultat, mais ce que l'on fait du mauvais.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Après un **mauvais** test A, combien vaut « lancer quand même », en k€ ?'''
+reponse = '30'
+unite = 'k€'
+verif = { calcul = '(15*160-15*100)/30' }
+solution = '''Mauvais tests sur $100$ yaourts : $15$ qui plaisent, $15$ qui ne plaisent pas. $\frac{15 \times 160 - 15 \times 100}{30} = 30$ k€.'''
+
+[[question.partie.piege]]
+reponse = '900'
+erreur = 'enonce:total_au_lieu_de_la_moyenne'
+retour = '''C'est le total. Sur combien de yaourts ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:mauvais_total'
+retour = '''Tu as divisé par cent. Combien de yaourts ont eu un mauvais test ?'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'enonce:avis_ignore'
+retour = '''C'est la valeur avant le test. Que reste-t-il comme chances, après un mauvais résultat ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que vaut le test A pour décider ?'''
+solution = '''On lance après un bon résultat, et on lance aussi après un mauvais. La décision ne bouge pas.'''
+
+[[question.partie.choix]]
+texte = '''Rien'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$30$ k€'''
+erreur = 'notion:valeur_du_projet_prise_pour_celle_de_l_etude'
+retour = '''C'est ce que rapporte le lancement. Le test y a-t-il ajouté quelque chose ?'''
+
+[[question.partie.choix]]
+texte = '''Moins que B, mais plus que zéro'''
+erreur = 'notion:information_sans_decision'
+retour = '''Cite un résultat du test A qui te ferait renoncer.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le prix maximal du test B, en k€ ?'''
+reponse = '15.2'
+unite = 'k€'
+verif = { calcul = '(20*100-3*160)/100' }
+solution = '''Mauvais tests B : $3$ yaourts qui plaisent, $20$ qui ne plaisent pas. On renonce. Évité : $20 \times 100 = 2\,000$. Manqué : $3 \times 160 = 480$. Reste $1\,520$ pour $100$ yaourts : $15{,}2$ k€.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:occasions_manquees_oubliees'
+retour = '''Tu as compté les échecs évités. Le test B refuse-t-il aussi de bons yaourts ?'''
+
+[[question.partie.piege]]
+reponse = '110.2'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''C'est la valeur du projet avec le test B. Et sans test ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'notion:plafond_pris_pour_valeur'
+retour = '''C'est le prix d'une certitude. Le test B se trompe-t-il ?'''
+
+[[question]]
+id = 'PRO-203.C8.E06'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un oncle adore donner son avis sur les chevaux à acheter. Quand un cheval est bon, il dit « bon » $<<a>>$ fois sur $100$ seulement. Quand il est mauvais, il dit « bon » $<<b>>$ fois sur $100$. Un achat rapporte $<<g>>$ k€ si le cheval est bon, $<<p>>$ fois sur $100$ ; sinon, on perd $<<l>>$ k€. Combien vaut son avis au plus, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.05'
+verif = { calcul = '(<<p>>*(100-<<a>>)*<<g>> - (100-<<p>>)*(100-<<b>>)*<<l>>)/10000 - (<<p>>*<<g>> - (100-<<p>>)*<<l>>)/100' }
+indices = [
+  '''Quand il dit « mauvais », le cheval est le plus souvent… quoi ?''',
+  '''Après chaque avis, demande-toi quelle décision rapporte le plus. Rien ne t'oblige à lui obéir.''',
+]
+solution = '''Il se trompe bien plus souvent qu'il n'a raison : fais le contraire de ce qu'il dit. Sur $100$ chevaux, il refuse $<<x>>$ bons et $<<y>>$ mauvais. Achète ceux-là : $\frac{<<x>> \times <<g>> - <<y>> \times <<l>>}{100} = <<v>>$ k€. Sans lui, acheter vaut $<<s>>$. Il vaut $<<v>> - <<s>> = <<r>>$ k€.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:information_fausse_sans_valeur'
+retour = '''Une erreur aussi régulière ne t'apprend-elle rien ?'''
+
+[[question.piege]]
+reponse = '<<v>>'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''C'est la valeur de l'achat une fois son avis retourné. Que valait-il sans lui ?'''
+
+[[question.jeu]]
+valeurs = { p = '50', g = '120', l = '100', a = '10', b = '90', x = '45', y = '5', s = '10', v = '49', r = '39' }
+
+[[question.jeu]]
+valeurs = { p = '40', g = '200', l = '100', a = '20', b = '80', x = '32', y = '12', s = '20', v = '52', r = '32' }
+
+[[question.jeu]]
+valeurs = { p = '30', g = '250', l = '100', a = '10', b = '90', x = '27', y = '7', s = '5', v = '60.5', r = '55.5' }
+
+[[question]]
+id = 'PRO-203.C8.E07'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un forage a $40$ % de chances de rapporter $300$ k€, sinon $-150$ k€ ; forer tout de suite vaut $30$ k€ en moyenne. L'étude de la géologue dit « favorable » $80$ fois sur $100$ avec de l'eau et $30$ fois sur $100$ sans. Elle vaut $39$ k€. La géologue peut améliorer **un seul** de ces deux nombres, de dix points.'''
+indices = [
+  '''Refais le compte sur cent terrains. Un seul des deux tas change à chaque fois.''',
+]
+solution = '''Dix points sur les terrains avec de l'eau : $4$ réussites de plus à $300$, soit $+12$ k€. Dix points sur les terrains secs : $6$ trous de moins à $150$, soit $+9$ k€. Les terrains secs sont plus nombreux, mais chaque erreur y coûte deux fois moins.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Si elle passe à $90$ fois sur $100$ quand il y a de l'eau, que vaut l'étude, en k€ ?'''
+reponse = '51'
+unite = 'k€'
+verif = { calcul = '(36*300-18*150)/100-30' }
+solution = '''$\frac{36 \times 300 - 18 \times 150}{100} - 30 = 81 - 30 = 51$ k€.'''
+
+[[question.partie.piege]]
+reponse = '81'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''C'est la valeur avec l'étude. Et sans ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si elle descend plutôt à $20$ fois sur $100$ quand il n'y en a pas, que vaut l'étude, en k€ ?'''
+reponse = '48'
+unite = 'k€'
+verif = { calcul = '(32*300-12*150)/100-30' }
+solution = '''$\frac{32 \times 300 - 12 \times 150}{100} - 30 = 78 - 30 = 48$ k€.'''
+
+[[question.partie.piege]]
+reponse = '78'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''C'est la valeur avec l'étude. Et sans ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le premier progrès rapporte plus. Pourquoi ?'''
+solution = '''$4 \times 300 = 1\,200$ contre $6 \times 150 = 900$, sur cent terrains. On multiplie le nombre d'erreurs corrigées par ce que chacune coûte.'''
+
+[[question.partie.choix]]
+texte = '''Il corrige moins d'erreurs, mais de plus chères'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il corrige des erreurs plus nombreuses'''
+erreur = 'enonce:nombres_inverses'
+retour = '''Dix points de $40$, dix points de $60$ : lequel est le plus grand ?'''
+
+[[question.partie.choix]]
+texte = '''Une étude à $90$ % est plus proche de la certitude'''
+erreur = 'notion:precision_prise_pour_valeur'
+retour = '''Dix points de mieux d'un côté ou de l'autre : pourquoi l'un vaudrait-il plus ?'''
+
+[[question]]
+id = 'PRO-203.C8.E08'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un menuisier a $80$ k€ et doit en garder $30$ pour vivre et payer son atelier. Il ne peut choisir qu'un projet.
+
+- **A** : une chance sur deux de gagner $200$ k€, sinon $-120$. Des amis acceptent d'en prendre une part.
+- **B** : $60$ % de chances de gagner $60$ k€, sinon $-40$. Seul.
+- **C** : $45$ % de chances de gagner $90$ k€, sinon $-50$. Seul.'''
+indices = [
+  '''D'abord le pire cas de chaque projet, ensuite les moyennes.''',
+]
+solution = '''Il peut perdre $50$ k€. A seul est écarté. Avec la part permise, $41{,}7$ %, A vaut $16{,}7$ k€ en moyenne, moins que B à $20$. C vaut $13$. Le projet le plus rentable sur le papier n'est donc pas le sien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de A peut-il prendre au plus, en % ? Arrondis au dixième.'''
+reponse = '41.7'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '50/120*100' }
+solution = '''Perte supportable : $80 - 30 = 50$ k€. $\frac{50}{120} \approx 41{,}7$ %.'''
+
+[[question.partie.piege]]
+reponse = '66.7'
+tolerance = '0.1'
+erreur = 'enonce:reserve_oubliee'
+retour = '''Tu as pris ses $80$ k€. Peut-il tout perdre ?'''
+
+[[question.partie.piege]]
+reponse = '58.3'
+tolerance = '0.1'
+erreur = 'enonce:part_des_autres'
+retour = '''C'est la part de ses amis.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec cette part, combien vaut A pour lui en moyenne, en k€ ? Arrondis au dixième.'''
+reponse = '16.7'
+unite = 'k€'
+tolerance = '0.06'
+verif = { calcul = '50/120*(0.5*200-0.5*120)' }
+solution = '''A vaut $\frac{200 - 120}{2} = 40$ k€ en entier. Sa part : $\frac{50}{120} \times 40 \approx 16{,}7$ k€.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:part_oubliee'
+retour = '''C'est A tout entier. Touche-t-il tout ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que choisit-il ?'''
+solution = '''B vaut $0{,}6 \times 60 - 0{,}4 \times 40 = 20$ k€, C vaut $0{,}45 \times 90 - 0{,}55 \times 50 = 13$ k€. Les trois options lui laissent de quoi vivre : la moyenne décide.'''
+
+[[question.partie.choix]]
+texte = '''B, seul'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''A, avec ses amis'''
+erreur = 'methode:deuxieme_temps_oublie'
+retour = '''Compare sa part de A à ce que vaut B.'''
+
+[[question.partie.choix]]
+texte = '''C, seul'''
+erreur = 'enonce:gain_le_plus_haut'
+retour = '''$90$ dépasse $60$, mais à quelle fréquence ?'''
+
+[[question.partie.choix]]
+texte = '''A, tout seul'''
+erreur = 'notion:moyenne_pour_une_seule_fois'
+retour = '''Que lui reste-t-il, une fois sur deux ?'''
+
+[[question]]
+id = 'PRO-203.C8.E09'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Une fabrique de jouets hésite à lancer une toupie pour Noël : une chance sur deux de gagner $180$ k€, sinon $140$ k€ de perte. Une étude dit « favorable » $90$ fois sur $100$ si la toupie doit plaire, $30$ fois sur $100$ sinon. Mais attendre l'étude fait perdre deux semaines de ventes : le gain tombe à $160$ k€. La perte ne change pas.'''
+indices = [
+  '''Deux branches, deux gains différents : $180$ sans attendre, $160$ après l'étude.''',
+  '''Compte sur cent toupies pour la branche avec étude.''',
+]
+solution = '''L'étude ajoute $51 - 20 = 31$ k€, et non $40$. Le retard coûte $20$ k€ sur les $45$ bonnes toupies que l'étude laisse passer : $9$ k€ en moyenne. Une information a un prix affiché, et un prix caché : le temps.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Si elle décide aujourd'hui, combien vaut la meilleure décision, en k€ ?'''
+reponse = '20'
+unite = 'k€'
+verif = { calcul = '(180-140)/2' }
+solution = '''$\frac{180 - 140}{2} = 20$ k€ : elle lance.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:retard_compte_trop_tot'
+retour = '''Si elle décide aujourd'hui, subit-elle le retard ?'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'enonce:echecs_oublies'
+retour = '''Et si la toupie ne plaît pas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si elle attend l'étude, combien vaut le projet, en k€, avant de la payer ?'''
+reponse = '51'
+unite = 'k€'
+verif = { calcul = '(45*160-15*140)/100' }
+solution = '''Favorables sur $100$ : $45$ bonnes, $15$ mauvaises. $\frac{45 \times 160 - 15 \times 140}{100} = 51$ k€. Après un avis défavorable, elle renonce.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:retard_oublie'
+retour = '''As-tu compté le gain d'avant, ou celui d'après l'attente ?'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:erreurs_de_l_analyse_oubliees'
+retour = '''Ce serait vrai avec une étude infaillible. Se trompe-t-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel prix maximal peut-elle payer cette étude, en k€ ?'''
+reponse = '31'
+unite = 'k€'
+verif = { calcul = '51-20' }
+solution = '''$51 - 20 = 31$ k€.'''
+
+[[question.partie.piege]]
+reponse = '51'
+erreur = 'notion:valeur_sans_information_oubliee'
+retour = '''Que gagnait-elle en décidant aujourd'hui ?'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:retard_oublie'
+retour = '''C'est le prix d'une étude livrée tout de suite. Et le retard ?'''
+
+[[question.partie.piege]]
+reponse = '41'
+erreur = 'enonce:retard_compte_deux_fois'
+retour = '''Sans étude, le gain tombe-t-il aussi à $160$ ?'''
+
+[[question]]
+id = 'PRO-203.C8.E10'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Une coopérative fruitière possède $4$ M€. Chaque année, il y a une chance sur $100$ que sa chambre froide lâche en pleine récolte et que tout pourrisse : elle perdrait alors $5$ M€ de fruits. Une machine de secours supprime ce risque pour $60$ k€ par an.'''
+indices = [
+  '''Compare la perte à ce que la coopérative possède.''',
+  '''Que devient une moyenne quand on ne peut pas recommencer ?''',
+]
+solution = '''La moyenne dit « ne paie pas » : $50$ k€ de perte attendue contre $60$ k€ de secours. Mais la coopérative n'a que $4$ M€ : une seule panne la ferme, et elle n'aura pas de deuxième essai pour que la moyenne se fasse. Elle paie. Un grand groupe, qui a des centaines de chambres froides et peut encaisser la panne, a le droit de regarder la moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Sans secours, combien perd-elle par an en moyenne, en k€ ?'''
+reponse = '50'
+unite = 'k€'
+verif = { calcul = '0.01*5000' }
+solution = '''$0{,}01 \times 5\,000 = 50$ k€ par an.'''
+
+[[question.partie.piege]]
+reponse = '5000'
+erreur = 'enonce:perte_entiere'
+retour = '''C'est la perte de l'année de la panne. Arrive-t-elle chaque année ?'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:mauvais_montant'
+retour = '''Tu as pris ce qu'elle possède. Combien coûte la panne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité d'au moins une panne en $20$ ans, sans lien d'une année à l'autre ? Arrondis au centième.'''
+forme = 'probabilite'
+reponse = '0.18'
+tolerance = '0.006'
+verif = { calcul = '1-0.99^20' }
+solution = '''Aucune panne : $0{,}99^{20} \approx 0{,}82$. Au moins une : $1 - 0{,}82 = 0{,}18$.'''
+
+[[question.partie.piege]]
+reponse = '0.82'
+erreur = 'methode:contraire_oublie'
+retour = '''C'est la probabilité de vingt années tranquilles.'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:probabilites_additionnees'
+retour = '''Tu as additionné vingt fois $1$ %. Et si la panne arrivait deux fois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le trésorier conclut : « $60$ k€ pour éviter $50$ k€ de perte moyenne, c'est non. » Que lui réponds-tu ?'''
+solution = '''Son calcul est juste. Mais une panne coûte $5$ M€ et la coopérative n'en a que $4$ : elle ferme. Elle paie $10$ k€ de plus que la moyenne pour ne pas courir ce risque.'''
+
+[[question.partie.choix]]
+texte = '''« Juste en moyenne, mais une seule panne nous ferme »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Ton calcul est faux : $5$ M€, c'est plus que $60$ k€ »'''
+erreur = 'notion:prix_compare_a_la_perte'
+retour = '''La panne arrive-t-elle chaque année ? Son calcul de moyenne tient.'''
+
+[[question.partie.choix]]
+texte = '''« D'accord : $99$ années sur $100$, il ne se passe rien »'''
+erreur = 'notion:frequence_sans_montant'
+retour = '''Et la centième, avec quoi la coopérative paie-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''« D'accord : la moyenne tranche, petite ou grande entreprise »'''
+erreur = 'notion:moyenne_pour_une_seule_fois'
+retour = '''Après une panne, la coopérative sera-t-elle encore là pour attendre la moyenne ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Un groupe très riche possède $300$ chambres froides pareilles, sans lien entre elles. On lui propose le même secours, au même prix pour chacune. Que peut-il se permettre ?'''
+solution = '''Il attend environ $3$ pannes par an, soit $15$ M€, contre $18$ M€ de secours. Il peut payer ces pannes, et elles sont assez nombreuses pour que la moyenne ait un sens : il a le droit de la suivre.'''
+
+[[question.partie.choix]]
+texte = '''Suivre la moyenne, et se passer du secours'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rien de plus : il a trois cents fois plus de pannes à craindre'''
+erreur = 'notion:regroupement_sans_effet'
+retour = '''Il attend trois pannes par an. Peut-il les payer ?'''
+
+[[question.partie.choix]]
+texte = '''Équiper une seule chambre froide, la plus chère'''
+erreur = 'enonce:installations_pareilles'
+retour = '''Elles se ressemblent toutes. Pourquoi celle-là ?'''
+
+[[question]]
+id = 'PRO-203.C8.E11'
+type = 'nombre'
+niveau = 4
+competences = ['PRO-203:arbre']
+enonce = '''Exemple fictif. Un projet rapporte $<<g>>$ k€ ou en coûte $<<l>>$. Une étude dit « favorable » $<<a>>$ fois sur $100$ s'il est bon, et $<<b>>$ fois sur $100$ s'il est mauvais. À partir de quelle chance de succès, en %, cette étude ne vaut-elle **plus rien**, même gratuite ? Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*(100-<<b>>)*<<l>>/((100-<<a>>)*<<g>> + (100-<<b>>)*<<l>>)' }
+indices = [
+  '''Quand une étude cesse-t-elle de compter ? Pense à ce que tu fais après un avis défavorable.''',
+  '''Appelle $x$ le nombre de projets bons sur cent, et écris que « agir » vaut zéro après un avis défavorable.''',
+]
+solution = '''Elle ne vaut plus rien quand on agit même après un avis défavorable. Avec $x$ projets bons sur $100$, les avis défavorables en contiennent $\frac{<<c>>}{100}x$ bons et $\frac{<<d>>}{100}(100 - x)$ mauvais. Équilibre : $<<c>>x \times <<g>> = <<d>>(100 - x) \times <<l>>$, soit $<<x>>x = <<y>>(100 - x)$ et $x$ vaut $<<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.1'
+erreur = 'notion:bascule_sans_etude'
+retour = '''C'est la chance où l'on hésite **sans** étude : là, elle vaut le plus cher. Où cesse-t-elle de compter ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.1'
+erreur = 'enonce:montants_oublies'
+retour = '''Tu as compté les projets sans leurs montants. Un succès manqué coûte-t-il autant qu'un échec ?'''
+
+[[question.jeu]]
+valeurs = { a = '80', b = '30', c = '20', d = '70', g = '300', l = '150', x = '6000', y = '10500', r = '63.6', w1 = '33.3', w2 = '77.8' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '20', c = '10', d = '80', g = '200', l = '100', x = '2000', y = '8000', r = '80', w1 = '33.3', w2 = '88.9' }
+
+[[question.jeu]]
+valeurs = { a = '75', b = '25', c = '25', d = '75', g = '150', l = '90', x = '3750', y = '6750', r = '64.3', w1 = '37.5', w2 = '75' }

@@ -437,6 +437,7 @@ class Module:
     chapitres: tuple[Chapter, ...]
     examen: ExamSpec | None
     dossier: DossierSpec | None
+    relu: bool = True              # False: written and checked by program, not read again yet
 
     @property
     def phase(self) -> int:

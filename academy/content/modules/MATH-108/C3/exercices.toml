@@ -1,0 +1,1020 @@
+# Exercices de MATH-108.C3 : récurrence simple et forte, inégalités, fausses récurrences.
+# Les levures, les placements, la cour et les tablettes sont des exemples fictifs.
+# Toutes les valeurs des jeux et des pièges ont été recalculées avec Python.
+
+[[question]]
+id = 'MATH-108.C3.E01'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''On pose des jetons en carré. Un carré de côté $n$ en demande $n^2$. Pour passer au carré suivant, on ajoute un coin en équerre.'''
+indices = ['''Dessine un carré de $3$ sur $3$ et complète-le en $4$ sur $4$. Combien de jetons neufs ?''', '''Pour la somme : combien de nombres impairs contient-elle ?''']
+solution = '''Chaque équerre est un nombre impair : $1$, puis $3$, puis $5$… Donc $1 + 3 + 5 + \dots + (2n - 1) = n^2$. Par récurrence : $1 = 1^2$, et $n^2 + (2n + 1) = (n + 1)^2$. Ici, $<<d>> = 2 \times <<n>> - 1$, et la somme vaut $<<n>>^2 = <<r>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''Combien de jetons pour passer du côté $n$ au côté $n + 1$ ?'''
+reponse = '2n + 1'
+variables = ['n']
+verif = { calcul = '(n + 1)^2 - n^2' }
+solution = '''$(n + 1)^2 - n^2 = 2n + 1$.'''
+
+[[question.partie.piege]]
+reponse = '2n'
+erreur = 'calcul:coin_oublie'
+retour = '''Essaie $n = 1$ : de $1$ jeton à $4$. Combien en ajoutes-tu ?'''
+
+[[question.partie.piege]]
+reponse = '2n + 2'
+erreur = 'calcul:coin_compte_deux_fois'
+retour = '''Le jeton du coin appartient aux deux branches de l'équerre. L'as-tu compté deux fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut $1 + 3 + 5 + \dots + <<d>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<d>> + 1)/2)^2' }
+solution = '''Il y a $<<n>>$ impairs de $1$ à $<<d>>$ : la somme est $<<n>>^2 = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:nombre_de_termes'
+retour = '''Teste ta méthode sur $1 + 3 + 5$. Trouves-tu $9$ ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:tous_les_entiers'
+retour = '''As-tu additionné aussi les nombres pairs ?'''
+
+[[question.jeu]]
+valeurs = { d = '99', n = '50', r = '2500', w1 = '9801', w2 = '4950' }
+
+[[question.jeu]]
+valeurs = { d = '39', n = '20', r = '400', w1 = '1521', w2 = '780' }
+
+[[question.jeu]]
+valeurs = { d = '59', n = '30', r = '900', w1 = '3481', w2 = '1770' }
+
+[[question]]
+id = 'MATH-108.C3.E02'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''On empile des boulets en pyramide : $1$ en haut, puis un carré de $4$, puis de $9$, etc. On veut prouver, pour $n \geq 1$ : $1^2 + 2^2 + \dots + n^2 = \dfrac{n(n + 1)(2n + 1)}{6}$.'''
+indices = ['''$\dfrac{n(n + 1)(2n + 1)}{6} + (n + 1)^2$ : mets $\dfrac{n + 1}{6}$ en facteur.''']
+solution = '''$P(1)$ : $\dfrac{1 \times 2 \times 3}{6} = 1$. Hérédité : $\dfrac{(n + 1)}{6}\left(2n^2 + 7n + 6\right)$, et $2n^2 + 7n + 6 = (n + 2)(2n + 3)$. C'est la formule au rang $n + 1$, car $2(n + 1) + 1 = 2n + 3$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''On ajoute $(n + 1)^2$ à la formule, puis on met $\dfrac{n + 1}{6}$ en facteur. Que reste-t-il dans la parenthèse ? Développe.'''
+reponse = '2n^2 + 7n + 6'
+variables = ['n']
+verif = { calcul = 'n*(2*n + 1) + 6*(n + 1)' }
+solution = '''$n(2n + 1) + 6(n + 1) = 2n^2 + 7n + 6$.'''
+
+[[question.partie.piege]]
+reponse = '2n^2 + n + 1'
+erreur = 'fraction:meme_denominateur'
+retour = '''$(n + 1)^2 = \dfrac{6(n + 1)^2}{6}$. Où est passé ce $6$ ?'''
+
+[[question.partie.piege]]
+reponse = '2n^2 + 7n + 1'
+erreur = 'calcul:distributivite'
+retour = '''Développe $6(n + 1)$ : le $6$ multiplie-t-il les deux termes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Que devient le facteur $2n + 1$ de la formule quand on remplace $n$ par $n + 1$ ?'''
+reponse = '2n + 3'
+variables = ['n']
+verif = { calcul = '2*(n + 1) + 1' }
+solution = '''$2(n + 1) + 1 = 2n + 3$.'''
+
+[[question.partie.piege]]
+reponse = '2n + 2'
+erreur = 'calcul:remplacement_partiel'
+retour = '''Remplace $n$ par $n + 1$ **dans une parenthèse**. Que donne $2(n + 1) + 1$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de boulets dans une pyramide de $<<n>>$ étages ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>> + 1)*(2*<<n>> + 1)/6' }
+solution = '''$\dfrac{<<n>> \times <<n1>> \times <<n2>>}{6} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:un_seul_etage'
+retour = '''C'est l'étage du bas. Et ceux du dessus ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:division_oubliee'
+retour = '''Essaie avec un seul étage : $1 \times 2 \times 3$. Combien de boulets ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', n1 = '11', n2 = '21', r = '385', w1 = '100', w2 = '2310' }
+
+[[question.jeu]]
+valeurs = { n = '12', n1 = '13', n2 = '25', r = '650', w1 = '144', w2 = '3900' }
+
+[[question.jeu]]
+valeurs = { n = '20', n1 = '21', n2 = '41', r = '2870', w1 = '400', w2 = '17220' }
+
+[[question]]
+id = 'MATH-108.C3.E03'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Une crêpe géante, coupée par des coups de couteau bien droits, d'un bord à l'autre. On veut le plus de parts possible, sans déplacer les morceaux.'''
+indices = ['''Un coup neuf croise au mieux toutes les coupes précédentes. Combien de parts traverse-t-il alors ?''']
+solution = '''Le coup numéro $n + 1$ croise au mieux les $n$ autres : il traverse $n + 1$ parts et les coupe en deux. On part de $1$ part, puis on ajoute $1 + 2 + \dots + n$ : $1 + \dfrac{n(n + 1)}{2}$. Pour $<<c>>$ coups : $1 + <<s>> = <<r>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de parts, au mieux, avec $3$ coups ?'''
+reponse = '7'
+verif = { calcul = '1 + 1 + 2 + 3' }
+solution = '''$1$, puis $2$, puis $4$, puis $7$ : le troisième coup traverse trois parts.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'logique:cas_particulier'
+retour = '''Tu as doublé à chaque coup. Le troisième peut-il traverser les quatre parts ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'enonce:coupes_par_le_centre'
+retour = '''Tous tes coups passent-ils par le centre ? Décale le troisième.'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''$n$ coups font $S$ parts au mieux. Combien avec $n + 1$ coups ? Réponds avec `S` et `n`.'''
+reponse = 'S + n + 1'
+variables = ['S', 'n']
+verif = { calcul = 'S + n + 1' }
+solution = '''Le coup neuf croise $n$ coupes, donc traverse $n + 1$ parts.'''
+
+[[question.partie.piege]]
+reponse = '2S'
+erreur = 'logique:cas_particulier'
+retour = '''De $4$ parts, on passe à $7$. As-tu doublé ?'''
+
+[[question.partie.piege]]
+reponse = 'S + n'
+erreur = 'calcul:decalage_d_un'
+retour = '''Une coupe qui en croise une autre traverse combien de parts ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de parts, au mieux, avec $<<c>>$ coups ?'''
+reponse = '<<r>>'
+verif = { calcul = '1 + <<c>>*(<<c>> + 1)/2' }
+solution = '''$1 + \dfrac{<<c>> \times <<c1>>}{2} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<s>>'
+erreur = 'logique:initialisation_oubliee'
+retour = '''Avant le premier coup, combien de parts a la crêpe ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'logique:cas_particulier'
+retour = '''Doubler à chaque coup : est-ce vrai au troisième ?'''
+
+[[question.jeu]]
+valeurs = { c = '10', c1 = '11', s = '55', r = '56', w = '1024' }
+
+[[question.jeu]]
+valeurs = { c = '6', c1 = '7', s = '21', r = '22', w = '64' }
+
+[[question.jeu]]
+valeurs = { c = '12', c1 = '13', s = '78', r = '79', w = '4096' }
+
+[[question]]
+id = 'MATH-108.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''On veut prouver que $4^n - 1$ est un multiple de $3$ pour tout entier naturel $n$.'''
+indices = ['''$4^{n + 1} = 4 \times 4^n$, et $4^n = 3k + 1$.''']
+solution = '''$P(0)$ : $4^0 - 1 = 0 = 3 \times 0$. Soit $n$ tel que $4^n = 3k + 1$, avec $k$ entier. Alors $4^{n + 1} - 1 = 4(3k + 1) - 1 = 12k + 3 = 3(4k + 1)$, et $4k + 1$ est un entier. Donc $P(n + 1)$ est vraie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle initialisation convient à l'énoncé ?'''
+solution = '''« Tout entier naturel » commence à $0$.'''
+
+[[question.partie.choix]]
+texte = '''$4^0 - 1 = 0$, et $0 = 3 \times 0$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$4^1 - 1 = 3$, et $3 = 3 \times 1$'''
+erreur = 'logique:mauvais_depart'
+retour = '''C'est juste. Mais l'énoncé commence-t-il à $1$ ?'''
+
+[[question.partie.choix]]
+texte = '''$4^0 - 1 = 3$, et $3 = 3 \times 1$'''
+erreur = 'puissance:exposant_nul'
+retour = '''Que vaut $4^0$ ?'''
+
+[[question.partie.choix]]
+texte = '''$4^0 - 1 = -1$, et l'on part donc de $1$'''
+erreur = 'puissance:exposant_nul'
+retour = '''$4^0$ vaut-il $0$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''On suppose $4^n = 3k + 1$, avec $k$ entier. Complète : $4^{n + 1} - 1 = 3 \times (\dots)$. Tape seulement ce qui remplace les points.'''
+reponse = '4k + 1'
+variables = ['k']
+verif = { calcul = '(4*(3*k + 1) - 1)/3' }
+solution = '''$4(3k + 1) - 1 = 12k + 3 = 3(4k + 1)$.'''
+
+[[question.partie.piege]]
+reponse = '4k'
+erreur = 'calcul:distributivite'
+retour = '''Essaie $k = 1$ : $4 \times 4 - 1$. Que donne ta formule ?'''
+
+[[question.partie.piege]]
+reponse = '12k + 3'
+erreur = 'calcul:facteur_oublie'
+retour = '''C'est $4^{n + 1} - 1$ en entier. Que reste-t-il une fois le $3$ sorti ?'''
+
+[[question.partie.piege]]
+reponse = 'k + 1'
+erreur = 'puissance:produit_ou_somme'
+retour = '''De $4^n$ à $4^{n + 1}$, ajoute-t-on $3$, ou multiplie-t-on par $4$ ?'''
+
+[[question]]
+id = 'MATH-108.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Une copie veut prouver, pour tout entier naturel $n$, $P(n)$ : « $1 + 5 + 25 + \dots + 5^n = \dfrac{5^{n + 1} - 1}{4}$ ».
+
+1. $P(0)$ est vraie : $\dfrac{5 - 1}{4} = 1$.
+2. Soit $n$ un entier naturel tel que $P(n)$ soit vraie.
+3. Au rang suivant, la somme vaut $\dfrac{5^{n + 2} - 1}{4}$.
+4. On retire $5^{n + 1}$ des deux côtés : la somme jusqu'à $5^n$ vaut $\dfrac{5^{n + 1} - 1}{4}$.
+5. C'est bien $P(n)$, donc tout concorde : $P(n + 1)$ est vraie.'''
+indices = ['''Pour chaque ligne, demande-toi : « comment le sait-il ? »''']
+solution = '''La ligne $3$ **est** $P(n + 1)$ : la copie part du but et redescend vers ce qu'elle savait déjà. Il suffit de la remonter : on part de $P(n)$, on ajoute $5^{n + 1}$, et $\dfrac{5^{n + 1} - 1}{4} + 5^{n + 1} = \dfrac{5 \times 5^{n + 1} - 1}{4} = \dfrac{5^{n + 2} - 1}{4}$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le numéro de la première ligne que rien ne justifie ?'''
+reponse = '3'
+verif = { calcul = '2 + 1' }
+solution = '''Rien ne dit que la formule tient déjà au rang $n + 1$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'logique:mauvaise_ligne'
+retour = '''Retirer le même nombre des deux côtés est permis. D'où vient l'égalité de départ ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'logique:mauvaise_ligne'
+retour = '''Une ligne d'avant était déjà sans appui. Laquelle ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'logique:mauvaise_ligne'
+retour = '''Supposer $P(n)$ pour un $n$ : n'est-ce pas le début habituel ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Comment réparer la copie ?'''
+solution = '''Au brouillon, partir du but est permis. Sur la copie, on fait le trajet dans l'autre sens.'''
+
+[[question.partie.choix]]
+texte = '''Partir de $P(n)$, ajouter $5^{n + 1}$, arriver à $P(n + 1)$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Supposer $P(n)$ et $P(n + 1)$ dès la ligne $2$'''
+erreur = 'logique:hypothese_et_conclusion'
+retour = '''Que resterait-il alors à prouver ?'''
+
+[[question.partie.choix]]
+texte = '''Vérifier aussi $P(1)$, $P(2)$ et $P(3)$ à la main'''
+erreur = 'logique:cas_particulier'
+retour = '''La marche de $n$ à $n + 1$ serait-elle prouvée pour autant ?'''
+
+[[question]]
+id = 'MATH-108.C3.E06'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''Une colonie de levures augmente de $<<t>>$ % par heure.'''
+indices = ['''Bernoulli avec $x = \dfrac{<<t>>}{100}$.''']
+solution = '''Au moins $1 + <<n>> \times \dfrac{<<t>>}{100} = <<r>>$ fois. Pour doubler à coup sûr, il suffit que $n \times \dfrac{<<t>>}{100} \geq 1$, donc $n = <<q>>$. En réalité, elle double plus tôt : $<<v>>$ heures suffisent. Un plancher est prudent, pas précis.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Selon Bernoulli, par combien est-elle au moins multipliée en $<<n>>$ heures ?'''
+reponse = '<<r>>'
+verif = { calcul = '1 + <<n>>*<<t>>/100' }
+solution = '''$1 + <<n>> \times \dfrac{<<t>>}{100} = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:hausse_au_lieu_du_facteur'
+retour = '''C'est ce qui s'ajoute. Que devient la colonie du départ ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:pourcentage'
+retour = '''$<<t>>$ %, est-ce $<<t>>$ ou $\dfrac{<<t>>}{100}$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le plus petit nombre entier d'heures pour lequel Bernoulli garantit qu'elle a au moins doublé ?'''
+reponse = '<<q>>'
+verif = { calcul = '<<q>>' }
+solution = '''$1 + n \times \dfrac{<<t>>}{100} \geq 2$ donne $n \geq <<qx>>$, donc $n = <<q>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<v>>'
+erreur = 'enonce:vraie_valeur'
+retour = '''C'est la vraie durée. Et celle que **Bernoulli** garantit ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:hausse_de_deux'
+retour = '''Doubler, est-ce ajouter $2$ fois la colonie, ou $1$ fois ?'''
+
+[[question.jeu]]
+valeurs = { t = '4', n = '50', r = '3', w1 = '2', w2 = '201', q = '25', qx = '25', v = '18', w3 = '50' }
+
+[[question.jeu]]
+valeurs = { t = '8', n = '50', r = '5', w1 = '4', w2 = '401', q = '13', qx = '12.5', v = '10', w3 = '25' }
+
+[[question.jeu]]
+valeurs = { t = '10', n = '30', r = '4', w1 = '3', w2 = '301', q = '10', qx = '10', v = '8', w3 = '20' }
+
+[[question]]
+id = 'MATH-108.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Quand $x > 0$, l'inégalité de Bernoulli devient **stricte** à partir d'un certain rang : $(1 + x)^n > 1 + nx$.'''
+indices = ['''Compare les deux côtés pour $n = 0$, $n = 1$, puis $n = 2$.''']
+solution = '''$n = 0$ : $1 = 1$. $n = 1$ : $1 + x = 1 + x$. $n = 2$ : $1 + 2x + x^2 > 1 + 2x$. L'hérédité est la même qu'avant, mais le départ est $2$. Sur $<<c>>$ € placés deux ans à $<<t>>$ %, les intérêts des intérêts valent $<<c>> \times x^2 = <<r>>$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À quel rang faut-il démarrer la récurrence ?'''
+reponse = '2'
+verif = { calcul = '1 + 1' }
+solution = '''En $0$ et en $1$, il y a égalité.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Pour $n = 0$, a-t-on $1 > 1$ ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'inegalite:large_ou_stricte'
+retour = '''Pour $n = 1$, les deux côtés sont-ils différents ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''À ce rang, de combien $(1 + x)^2$ dépasse-t-il $1 + 2x$ ?'''
+reponse = 'x^2'
+variables = ['x']
+verif = { calcul = '(1 + x)^2 - (1 + 2*x)' }
+solution = '''$1 + 2x + x^2 - 1 - 2x = x^2$.'''
+
+[[question.partie.piege]]
+reponse = '2x'
+erreur = 'calcul:identite'
+retour = '''Développe $(1 + x)^2$ en entier, puis retire $1 + 2x$.'''
+
+[[question.partie.piege]]
+reponse = '2x^2'
+erreur = 'calcul:identite'
+retour = '''Développe $(1 + x)(1 + x)$. Combien de fois $x^2$ apparaît-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''On place $<<c>>$ € pendant deux ans à $<<t>>$ % par an (exemple fictif). Combien rapportent les **intérêts des intérêts**, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<c>>*(<<t>>/100)^2' }
+solution = '''$<<c>> \times \left(\dfrac{<<t>>}{100}\right)^2 = <<r>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:tous_les_interets'
+retour = '''C'est le gain total. Quelle part vient des intérêts simples ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:une_annee'
+retour = '''Ce sont les intérêts d'une année. Et les intérêts **de ces intérêts** ?'''
+
+[[question.jeu]]
+valeurs = { c = '500', t = '10', r = '5', w1 = '105', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { c = '2500', t = '4', r = '4', w1 = '204', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { c = '800', t = '5', r = '2', w1 = '82', w2 = '40' }
+
+[[question]]
+id = 'MATH-108.C3.E08'
+type = 'ordre'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''« $2^n \geq n + 1$ pour tout entier naturel $n$. » Remets la preuve en ordre, l'initialisation d'abord.'''
+elements = [
+  '''$P(n)$ : « $2^n \geq n + 1$ ». $2^0 = 1$ et $0 + 1 = 1$ : $P(0)$ est vraie''',
+  '''Soit $n$ un entier naturel tel que $2^n \geq n + 1$''',
+  '''En doublant, $2^{n + 1} \geq 2n + 2$''',
+  '''Or $2n + 2 \geq n + 2$, car $n \geq 0$. Donc $2^{n + 1} \geq n + 2$''',
+  '''Par récurrence, $2^n \geq n + 1$ pour tout entier naturel $n$''',
+]
+indices = ['''Une ligne qui commence par « en doublant » a besoin d'une inégalité à doubler.''', '''Le but de l'hérédité est $2^{n + 1} \geq n + 2$ : c'est sa dernière ligne.''']
+solution = '''On double, puis on jette $n$, qui est positif. C'est Bernoulli avec $x = 1$, sans le dire. Et le but, $P(n + 1)$, s'écrit $2^{n + 1} \geq (n + 1) + 1$.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:hypothese_oubliee'
+retour = '''On double quelle inégalité ? Qui l'a donnée ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:mauvaise_ligne'
+retour = '''D'où sort ce $2n + 2$ ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'enonce:ordre_impose'
+retour = '''L'énoncé demande l'initialisation d'abord. Laquelle est-ce ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:hypothese_et_conclusion'
+retour = '''Le but est $2^{n + 1} \geq n + 2$. L'a-t-on déjà atteint ?'''
+
+[[question]]
+id = 'MATH-108.C3.E09'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''On note $n!$ (« factorielle $n$ ») le produit $1 \times 2 \times 3 \times \dots \times n$. Ainsi $3! = 6$. On compare $n!$ et $2^n$, pour $n \geq 1$.'''
+indices = ['''$(n + 1)! = (n + 1) \times n!$, et $2^{n + 1} = 2 \times 2^n$. Quel facteur est le plus grand ?''']
+solution = '''$1 < 2$, $2 < 4$, $6 < 8$, puis $24 > 16$. Hérédité : si $n! > 2^n$, alors $(n + 1)! > (n + 1) \times 2^n \geq 2 \times 2^n$, dès que $n + 1 \geq 2$. La marche tient dès $1$, mais le premier étage vrai est $4$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le plus petit $n \geq 1$ pour lequel $n! > 2^n$ ?'''
+reponse = '4'
+verif = { calcul = '3 + 1' }
+solution = '''$4! = 24$ et $2^4 = 16$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'calcul:tableau'
+retour = '''$3! = 6$. Et $2^3$ ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:pas_le_premier'
+retour = '''$120 > 32$, c'est vrai. Et à l'étage $4$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le plus petit $n \geq 1$ à partir duquel la **marche**, « si $n! > 2^n$, alors $(n + 1)! > 2^{n + 1}$ », est prouvée par ce calcul ?'''
+reponse = '1'
+verif = { calcul = '2 - 1' }
+solution = '''Il faut $n + 1 \geq 2$, c'est-à-dire $n \geq 1$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'logique:heredite_et_etage'
+retour = '''C'est le premier étage vrai. La marche a-t-elle besoin qu'il soit vrai pour être juste ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:decalage_d_un'
+retour = '''Il faut $n + 1 \geq 2$. Que vaut $n$, au moins ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut $<<m>>! \div <<k>>!$ ? Ne calcule pas les factorielles.'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>*(<<m>> - 1)' }
+solution = '''$<<m>>! = <<m>> \times <<j>> \times <<k>>!$ : il reste $<<m>> \times <<j>> = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<m>>'
+erreur = 'calcul:facteur_oublie'
+retour = '''De $<<k>>!$ à $<<m>>!$, combien de facteurs ajoute-t-on ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:somme_au_lieu_du_produit'
+retour = '''Une factorielle multiplie. As-tu additionné ?'''
+
+[[question.jeu]]
+valeurs = { m = '20', k = '18', j = '19', r = '380', w = '39' }
+
+[[question.jeu]]
+valeurs = { m = '12', k = '10', j = '11', r = '132', w = '23' }
+
+[[question.jeu]]
+valeurs = { m = '30', k = '28', j = '29', r = '870', w = '59' }
+
+[[question]]
+id = 'MATH-108.C3.E10'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''Une copie affirme, pour tout $n \geq 1$, $P(n)$ : « $1 + 2 + \dots + n = \dfrac{n(n + 1)}{2} + <<c>>$ ». Elle prouve l'hérédité : on ajoute $n + 1$ des deux côtés, et on retrouve la formule au rang $n + 1$, avec le même $<<c>>$.'''
+indices = ['''Calcule les deux côtés pour $n = 1$.''']
+solution = '''Pour $n = 1$ : $1$ à gauche, $1 + <<c>> = <<r>>$ à droite. L'hérédité est juste, et transmet fidèlement une erreur de $<<c>>$. Une marche sans premier étage ne prouve rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut le côté droit pour $n = 1$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '1*2/2 + <<c>>' }
+solution = '''$\dfrac{1 \times 2}{2} + <<c>> = <<r>>$, et le côté gauche vaut $1$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'enonce:mauvais_cote'
+retour = '''C'est le côté gauche. Et le droit ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:division_oubliee'
+retour = '''As-tu divisé $1 \times 2$ par $2$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Peut-on sauver la copie en démarrant plus haut, par exemple à $n = 10$ ?'''
+solution = '''Au rang $10$, la vraie somme est $55$, et la copie annonce $55 + <<c>>$.'''
+
+[[question.partie.choix]]
+texte = '''Non : la formule est décalée de $<<c>>$ à chaque rang'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : l'hérédité est juste, il suffit de trouver un départ'''
+erreur = 'logique:initialisation_oubliee'
+retour = '''Calcule $1 + 2 + 3$, puis la formule de la copie. Trouves-tu un départ ?'''
+
+[[question.partie.choix]]
+texte = '''Non : l'hérédité contient une erreur de calcul'''
+erreur = 'logique:heredite_et_etage'
+retour = '''Refais l'hérédité : $\dfrac{n(n + 1)}{2} + <<c>> + (n + 1)$. Que trouves-tu ?'''
+
+[[question.jeu]]
+valeurs = { c = '3', r = '4', w = '5' }
+
+[[question.jeu]]
+valeurs = { c = '5', r = '6', w = '7' }
+
+[[question.jeu]]
+valeurs = { c = '8', r = '9', w = '10' }
+
+[[question]]
+id = 'MATH-108.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-108:recurrence']
+enonce = '''« Deux entiers naturels sont égaux dès qu'on connaît le plus grand des deux. » $P(n)$ : « si le plus grand des entiers naturels $a$ et $b$ est $n$, alors $a = b$ ».
+
+1. $P(0)$ est vraie : si le plus grand est $0$, les deux valent $0$.
+2. Soit $n \geq 0$ tel que $P(n)$ soit vraie. On prend $a$ et $b$ dont le plus grand est $n + 1$.
+3. Alors le plus grand des nombres $a - 1$ et $b - 1$ est $n$.
+4. D'après $P(n)$, $a - 1 = b - 1$.
+5. Donc $a = b$, et $P(n + 1)$ est vraie.'''
+indices = ['''Joue la preuve de $0$ à $1$, avec deux entiers différents dont le plus grand est $1$.''']
+solution = '''Prends $a = 1$ et $b = 0$. Le plus grand de $0$ et $-1$ est bien $0$ : la ligne $3$ est juste. Mais $-1$ n'est pas un entier naturel, et $P(0)$ ne parle que d'entiers naturels. La ligne $4$ applique une phrase à un nombre dont elle ne dit rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le numéro de la première ligne que les précédentes ne justifient pas ?'''
+reponse = '4'
+verif = { calcul = '3 + 1' }
+solution = '''$P(n)$ exige deux entiers **naturels**. $b - 1$ en est-il un quand $b = 0$ ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'logique:mauvaise_ligne'
+retour = '''Retirer $1$ aux deux nombres retire $1$ au plus grand. Est-ce faux ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'logique:mauvaise_ligne'
+retour = '''On ajoute $1$ des deux côtés. La faute est-elle là, ou juste avant ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:mauvaise_ligne'
+retour = '''Deux entiers naturels au plus égaux à $0$ : lesquels ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'logique:mauvaise_ligne'
+retour = '''C'est le début habituel. Qu'y a-t-il de faux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le passage de $0$ à $1$ casse avec $a = 1$. Pour quelle valeur de $b$ ?'''
+reponse = '0'
+verif = { calcul = '1 - 1' }
+solution = '''$a = 1$ et $b = 0$ : le plus grand est $1$, et ils sont différents.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:contre_exemple_qui_confirme'
+retour = '''Avec $b = 1$, a-t-on $a = b$ ? Est-ce que cela casse quelque chose ?'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'enonce:condition_oubliee'
+retour = '''$b$ doit être un entier naturel. Quelle valeur de $b$ donne $b - 1 = -1$ ?'''
+
+[[question]]
+id = 'MATH-108.C3.E12'
+type = 'ensemble'
+niveau = 2
+competences = ['MATH-108:recurrence']
+enonce = '''On a prouvé deux choses : $P(2)$ est vraie ; et, pour tout entier $n \geq 2$, si $P(n)$ est vraie, alors $P(n + 3)$ est vraie. Lesquelles de ces phrases sont **sûrement** vraies ? Écris les numéros.
+
+1. $P(3)$
+2. $P(5)$
+3. $P(9)$
+4. $P(11)$
+5. $P(302)$'''
+reponse = '{2 ; 4 ; 5}'
+forme = 'numeros'
+verif = { equation = '(x-2)*(x-4)*(x-5)=0' }
+indices = ['''Pars de $2$ et monte de $3$ en $3$.''']
+solution = '''On atteint $2$, $5$, $8$, $11$, $14$… : les nombres de la forme $2 + 3k$. Et $302 = 2 + 3 \times 100$. Pour $3$ et $9$, on ne sait rien : ni vrai, ni faux.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 4 ; 5}'
+erreur = 'logique:mauvaise_marche'
+retour = '''De $2$, la marche mène à $5$. Qui s'occupe de $3$ ?'''
+
+[[question.piege]]
+reponse = '{2 ; 4}'
+erreur = 'enonce:recherche_incomplete'
+retour = '''$302 - 2$ est-il un multiple de $3$ ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'enonce:recherche_incomplete'
+retour = '''De $5$, où mène la marche ? Et ensuite ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3}'
+erreur = 'enonce:question_inversee'
+retour = '''Ce sont ceux dont on ne sait rien. Et les autres ?'''
+
+[[question]]
+id = 'MATH-108.C3.E13'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Un autre manège n'accepte que des jetons de $<<a>>$ € et de $<<b>>$ €.'''
+indices = ['''Fais monter des files de $<<a>>$ en $<<a>>$, à partir des multiples de $<<b>>$.''']
+solution = '''$<<r>>$ ne se paie pas : qu'on lui retire zéro, un ou plusieurs jetons de $<<b>>$, il ne reste jamais un multiple de $<<a>>$. Les $<<a>>$ prix suivants, de $<<w3>>$ à $<<f>>$, se paient tous ; le dernier est $<<j>> \times <<b>>$. Un jeton de $<<a>>$ fait monter ces $<<a>>$ files, et la récurrence forte conclut.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''On recule d'un jeton de $<<a>>$. Combien de départs qui se suivent faut-il ?'''
+reponse = '<<a>>'
+verif = { calcul = '<<a>>' }
+solution = '''Une file par reste : $<<a>>$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:un_seul_depart'
+retour = '''D'un seul départ, atteins-tu tous les prix en montant de $<<a>>$ en $<<a>>$ ?'''
+
+[[question.partie.piege]]
+reponse = '<<b>>'
+erreur = 'enonce:mauvais_jeton'
+retour = '''De combien recule-t-on : de $<<a>>$, ou de $<<b>>$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le plus grand prix entier impossible à payer ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>> - <<a>> - <<b>>' }
+solution = '''$<<r>>$ est impossible, et tous les prix de $<<w3>>$ à $<<f>>$ se paient.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:produit'
+retour = '''$<<w1>> = <<a>> \times <<b>>$ : il se paie. Cherche plus bas.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:recherche_incomplete'
+retour = '''$<<w2>>$ est impossible, en effet. As-tu continué assez loin ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'calcul:borne_exclue'
+retour = '''Essaie $<<w3>>$ : une solution existe. Et juste en dessous ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '9', r = '23', f = '27', j = '3', w1 = '36', w2 = '19', w3 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '8', r = '27', f = '32', j = '4', w1 = '40', w2 = '22', w3 = '28' }
+
+[[question]]
+id = 'MATH-108.C3.E14'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Une tablette de chocolat de $<<l>>$ rangées de $<<k>>$ carrés. À chaque geste, on prend **un** morceau et on le casse en deux, le long d'une rainure. On veut tous les carrés séparés, en un minimum de gestes.'''
+indices = ['''Combien de morceaux y a-t-il avant le premier geste ? Et après chaque geste ?''']
+solution = '''Quel que soit l'ordre, il faut $n - 1$ gestes pour $n$ carrés. Récurrence forte : un morceau de $n$ carrés se casse en $a$ et $b$, avec $a + b = n$. Il faut $1 + (a - 1) + (b - 1) = n - 1$ gestes. Ici, $<<n>> - 1 = <<r>>$. On peut casser au hasard : le compte sera le même.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''On suppose qu'un morceau de $a$ carrés demande $a - 1$ gestes, et un morceau de $b$ carrés $b - 1$. Combien pour un morceau de $a + b$ carrés que l'on casse d'abord en $a$ et $b$ ?'''
+reponse = 'a + b - 1'
+variables = ['a', 'b']
+verif = { calcul = '1 + (a - 1) + (b - 1)' }
+solution = '''$1 + (a - 1) + (b - 1) = a + b - 1$.'''
+
+[[question.partie.piege]]
+reponse = 'a + b - 2'
+erreur = 'logique:etape_oubliee'
+retour = '''As-tu compté le premier geste ?'''
+
+[[question.partie.piege]]
+reponse = 'a + b'
+erreur = 'calcul:un_oublie'
+retour = '''Essaie $a = 1$ et $b = 1$ : deux carrés. Combien de gestes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de gestes pour cette tablette ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<l>>*<<k>> - 1' }
+solution = '''$<<l>> \times <<k>> - 1 = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<n>>'
+erreur = 'calcul:un_oublie'
+retour = '''Essaie avec deux carrés. Combien de gestes ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'enonce:plusieurs_morceaux_a_la_fois'
+retour = '''Chaque geste casse **un** seul morceau. Les as-tu empilés ?'''
+
+[[question.jeu]]
+valeurs = { l = '4', k = '6', n = '24', r = '23', w = '8' }
+
+[[question.jeu]]
+valeurs = { l = '5', k = '8', n = '40', r = '39', w = '11' }
+
+[[question.jeu]]
+valeurs = { l = '6', k = '10', n = '60', r = '59', w = '14' }
+
+[[question]]
+id = 'MATH-108.C3.E15'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-108:recurrence']
+enonce = '''Une cour carrée de $2^n$ sur $2^n$ dalles. La foraine a posé une statue sur **une** dalle, n'importe laquelle. On veut couvrir tout le reste avec des tapis en équerre de $3$ dalles, sans chevauchement.'''
+indices = ['''Coupe la cour en quatre carrés égaux. Un seul contient la statue. Où poser un tapis pour qu'il manque **une** dalle à chacun des trois autres ?''']
+solution = '''$P(n)$ : « une cour de $2^n$ sur $2^n$, privée d'une dalle quelconque, se couvre ». Pour $n = 0$, il n'y a que la statue. Pour monter, on coupe en quatre et on pose un tapis au centre : il prend une dalle à chacun des trois carrés sans statue. Il manque alors une dalle à chacun des quatre, et $P(n)$ s'applique quatre fois. Ici : $\dfrac{<<c>>^2 - 1}{3} = <<r>>$ tapis.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de tapis pour une cour de $<<c>>$ sur $<<c>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>^2 - 1)/3' }
+solution = '''$<<c>>^2 - 1 = <<d>>$ dalles à couvrir, par $3$ : $<<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<d>>'
+erreur = 'calcul:division_oubliee'
+retour = '''C'est le nombre de dalles. Combien en couvre un tapis ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:fois_quatre'
+retour = '''Quatre quarts, et quel tapis en plus, au centre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Après le tapis posé au centre, combien de dalles manque-t-il à **chacun** des quatre carrés, statue comprise ?'''
+reponse = '1'
+verif = { calcul = '4/4' }
+solution = '''Un carré a perdu la dalle de la statue, les trois autres une dalle du tapis.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:total_au_lieu_de_chacun'
+retour = '''Le tapis couvre trois dalles en tout. Combien dans chaque carré ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'logique:cas_oublie'
+retour = '''Le tapis touche trois carrés. Et le quatrième, celui de la statue ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi faut-il écrire « une dalle **quelconque** » dans $P(n)$, et non « une dalle au milieu » ?'''
+solution = '''En demandant plus, on suppose plus : l'hypothèse devient assez forte pour servir.'''
+
+[[question.partie.choix]]
+texte = '''Le tapis du centre prend aux carrés une dalle de coin'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La foraine pourrait déplacer sa statue pendant les travaux'''
+erreur = 'enonce:raison_hors_sujet'
+retour = '''À quelle ligne de l'hérédité ce déplacement servirait-il ?'''
+
+[[question.partie.choix]]
+texte = '''Une cour de $2^n$ sur $2^n$ n'a pas de dalle au centre exact'''
+erreur = 'logique:mauvais_diagnostic'
+retour = '''C'est vrai. Mais où sont les trois dalles que le tapis du centre enlève ?'''
+
+[[question.jeu]]
+valeurs = { c = '8', d = '63', r = '21', w = '20' }
+
+[[question.jeu]]
+valeurs = { c = '16', d = '255', r = '85', w = '84' }
+
+[[question.jeu]]
+valeurs = { c = '32', d = '1023', r = '341', w = '340' }
+
+[[question]]
+id = 'MATH-108.C3.E16'
+type = 'probleme'
+niveau = 4
+competences = ['MATH-108:recurrence']
+enonce = '''« Prends $n$ droites du plan, deux à deux non parallèles, avec $n \geq 2$ : elles passent toutes par un même point. » Dessine-en trois : c'est faux. Pourtant, voici une preuve.
+
+1. Deux droites non parallèles se coupent en un point : $P(2)$ est vraie.
+2. Soit $n \geq 2$ tel que $P(n)$ soit vraie. On prend $n + 1$ droites.
+3. Les $n$ premières passent par un même point A, les $n$ dernières par un même point B.
+4. Les droites communes aux deux groupes passent par A et par B. Donc A et B sont le même point.
+5. Donc $P(n + 1)$ est vraie.'''
+indices = ['''Joue la preuve avec trois droites. Combien sont dans les deux groupes ?''']
+solution = '''Avec $n = 2$, une seule droite est commune : A et B sont deux points de cette droite, et rien ne les oblige à être confondus. Deux droites communes, non parallèles, les auraient forcés à l'être. La marche casse de $2$ à $3$, et toutes les suivantes sont justes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quand $n = 2$, combien de droites sont dans les deux groupes à la fois ?'''
+reponse = '1'
+verif = { calcul = '3 - 2' }
+solution = '''Trois droites : celle du milieu.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:un_seul_bout'
+retour = '''Trois droites en tout. La première est-elle dans le second groupe ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'calcul:un_seul_bout'
+retour = '''Les deux premières, puis les deux dernières. Laquelle est dans les deux groupes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de droites communes faudrait-il, au moins, pour que la ligne $4$ soit juste ?'''
+reponse = '2'
+verif = { calcul = '1 + 1' }
+solution = '''Deux droites non parallèles n'ont qu'un point commun : A et B y seraient tous les deux.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:points_d_une_droite'
+retour = '''Une droite contient A et B. Cela les oblige-t-il à être confondus ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:pas_le_plus_petit'
+retour = '''Trois suffisent. Et deux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la seule valeur de $n$ pour laquelle le passage de $n$ à $n + 1$ casse ?'''
+reponse = '2'
+verif = { calcul = '1 + 1' }
+solution = '''Il y a $n - 1$ droites communes : il en faut deux, donc $n \geq 3$. Seul $n = 2$ échoue.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:n_et_n_plus_un'
+retour = '''Trois droites, c'est $n + 1$. Que vaut $n$ ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'enonce:condition_oubliee'
+retour = '''La phrase commence à deux droites. Le premier passage part de quel $n$ ?'''
+
+[[question]]
+id = 'MATH-108.C3.E17'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-108:recurrence']
+enonce = '''Une copie vérifie $P(1)$, puis passe de $P(n)$ à $P(n + 1)$ par un calcul qui divise par $n - <<c>>$. Tout le reste est juste, pour tout $n \geq 1$.'''
+indices = ['''Pour quel $n$ divise-t-on par zéro ? Quel passage tombe alors ?''']
+solution = '''Pour $n = <<c>>$, on divise par $0$ : le passage de $<<c>>$ à $<<r>>$ n'est pas prouvé. Tous les autres le sont. Il suffit donc de vérifier $P(<<r>>)$ à la main : la file repart de là, et ne s'arrête plus. Une fausse preuve se répare parfois en une ligne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le dernier étage que la copie atteint ?'''
+reponse = '<<c>>'
+verif = { calcul = '<<c>>' }
+solution = '''De $1$ à $<<c>>$, aucune division par $0$.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'logique:mauvaise_marche'
+retour = '''Pour arriver à $<<r>>$, de quel étage part-on ? Par combien divise-t-on alors ?'''
+
+[[question.partie.piege]]
+reponse = '<<w>>'
+erreur = 'calcul:division_par_un_negatif'
+retour = '''De $<<w>>$ à $<<c>>$, on divise par $-1$. Est-ce interdit ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:contraire_trop_fort'
+retour = '''Le passage de $1$ à $2$ divise-t-il par $0$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On a le droit de vérifier **un seul** étage de plus à la main. Lequel choisir pour que $P(n)$ soit prouvée pour tout $n \geq 1$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>> + 1' }
+solution = '''$P(<<r>>)$ relance la file : les passages suivants divisent par $1$, $2$, $3$…'''
+
+[[question.partie.piege]]
+reponse = '<<c>>'
+erreur = 'enonce:etage_deja_prouve'
+retour = '''Cet étage est déjà atteint. Lequel manque juste après ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:pas_le_premier'
+retour = '''La file repartirait de $<<w2>>$. Et $<<r>>$, qui le prouve ?'''
+
+[[question.jeu]]
+valeurs = { c = '5', r = '6', w = '4', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { c = '8', r = '9', w = '7', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { c = '12', r = '13', w = '11', w2 = '14' }

@@ -1,0 +1,531 @@
+# PRO-203 C3 : exercices, du plus simple au plus dur. Exemples fictifs, multiplicateur 2 partout, valeurs recalculées en Python.
+
+[[question]]
+id = 'PRO-203.C3.E01'
+type = 'ordre'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''Tu as tiré des colis au hasard et compté les faux. Range les gestes qui mènent à la marge, du premier au dernier.'''
+elements = [
+  '''Diviser le nombre de faux par le nombre de colis tirés : la part''',
+  '''Multiplier cette part par ce qui lui manque pour faire $1$''',
+  '''Diviser ce produit par le nombre de colis tirés''',
+  '''Prendre la racine carrée du quotient''',
+  '''Doubler cette racine''',
+]
+indices = [
+  '''Lis la formule $2\sqrt{\dfrac{\hat p(1-\hat p)}{n}}$ de l'intérieur vers l'extérieur.''',
+  '''Le $2$ est devant la racine : quand intervient-il ?''',
+]
+solution = '''On part de ce qui est sous la racine, le produit puis la division. On prend ensuite la racine, et l'on double en dernier.'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre_racine'
+retour = '''Le $2$ est devant la racine. Si tu doubles avant, que devient-il en sortant ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_racine'
+retour = '''Regarde où est $n$ dans la formule : sous la racine, ou dehors ?'''
+
+[[question]]
+id = 'PRO-203.C3.E02'
+type = 'nombre'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''Un jardinier sème et vérifie $<<n>>$ graines tirées au hasard dans un sac : $<<k>>$ ne germent pas. Quelle est la marge sur la part de mauvaises graines, en points ? Multiplicateur $2$, arrondis au dixième.'''
+reponse = '<<m>>'
+tolerance = '0.1'
+unite = 'points'
+verif = { calcul = '200*racine(<<k>>/<<n>>*(1-<<k>>/<<n>>)/<<n>>)' }
+indices = [
+  '''Calcule d'abord la part de mauvaises graines, puis ce qui est sous la racine.''',
+  '''Après la racine, il reste deux gestes : doubler, puis passer en points.''',
+]
+solution = '''Part : $\dfrac{<<k>>}{<<n>>} = <<q>>$. $2\sqrt{\dfrac{<<q>> \times (1 - <<q>>)}{<<n>>}} \times 100$, soit $<<m>>$ points.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Relis la formule de gauche à droite : quel nombre est devant la racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:points'
+retour = '''Une marge de $<<w2>>$ point serait minuscule. Es-tu encore en écriture décimale ?'''
+
+[[question.jeu]]
+valeurs = { k = '75', n = '500', q = '0.15', m = '3.2', w1 = '1.6', w2 = '0.0319' }
+
+[[question.jeu]]
+valeurs = { k = '144', n = '576', q = '0.25', m = '3.6', w1 = '1.8', w2 = '0.0361' }
+
+[[question]]
+id = 'PRO-203.C3.E03'
+type = 'nombre'
+niveau = 1
+competences = ['PRO-203:echantillon']
+enonce = '''Environ $<<p>>$ % des visiteurs d'un site partent avant de payer. Combien de visites faut-il tirer au hasard pour connaître cette part à $<<m>>$ points près ? Multiplicateur $2$.'''
+reponse = '<<r>>'
+tolerance = '<<t>>'
+unite = 'visites'
+verif = { calcul = '4*<<p>>/100*(1-<<p>>/100)/(<<m>>/100)^2' }
+indices = [
+  '''$n = \dfrac{4\hat p(1-\hat p)}{\text{marge}^2}$, avec tout en écriture décimale.''',
+  '''Contrôle ton résultat : remets-le dans la formule de la marge.''',
+]
+solution = '''$\dfrac{4 \times <<q>> \times (1 - <<q>>)}{<<d>>^2} = <<r>>$ visites.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Remets $<<w1>>$ dans la formule de la marge : trouves-tu bien $<<m>>$ points ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:carre_oublie'
+retour = '''La marge figure deux fois au dénominateur. Combien de fois l'as-tu utilisée ?'''
+
+[[question.jeu]]
+valeurs = { p = '20', m = '4', q = '0.2', d = '0.04', r = '400', t = '16', w1 = '100', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { p = '50', m = '2', q = '0.5', d = '0.02', r = '2500', t = '101', w1 = '625', w2 = '50' }
+
+[[question]]
+id = 'PRO-203.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Une école vérifie $150$ calculatrices tirées au hasard dans son stock : $6$ sont en panne.'''
+indices = [
+  '''Applique la formule, puis demande-toi si elle a le droit de servir ici.''',
+  '''Compte les calculatrices de chaque sorte.''',
+]
+solution = '''La formule donne $4$ % à $3{,}2$ points près. Mais elle demande une dizaine de cas de chaque sorte, et il n'y a que six pannes. L'ordre de grandeur reste utile ; les décimales, non.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle marge donne la formule, en points ? Multiplicateur $2$, arrondis au dixième.'''
+reponse = '3.2'
+tolerance = '0.1'
+unite = 'points'
+verif = { calcul = '200*racine(6/150*(1-6/150)/150)' }
+solution = '''$2\sqrt{\dfrac{0{,}04 \times 0{,}96}{150}} = 0{,}032$, soit $3{,}2$ points.'''
+
+[[question.partie.piege]]
+reponse = '1.6'
+erreur = 'methode:doubler_oublie'
+retour = '''Il te reste un geste après la racine. Lequel ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que faut-il écrire à côté de ce résultat ?'''
+solution = '''Six pannes seulement : le nombre de cas de l'une des deux sortes est trop petit pour faire confiance à la formule.'''
+
+[[question.partie.choix]]
+texte = '''« Six pannes, c'est peu : à prendre comme un ordre de grandeur. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Cent cinquante calculatrices : l'échantillon est assez grand. »'''
+erreur = 'notion:grand_echantillon_seul'
+retour = '''La taille totale suffit-elle ? Combien de pannes portent tout le calcul ?'''
+
+[[question.partie.choix]]
+texte = '''« Moins de dix pannes : ce contrôle n'apprend rien. »'''
+erreur = 'notion:prudence_excessive'
+retour = '''Si la moitié du stock était en panne, aurait-on vu $6$ pannes sur $150$ ?'''
+
+[[question]]
+id = 'PRO-203.C3.E05'
+type = 'ensemble'
+forme = 'numeros'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un musée veut estimer la part de ses visiteurs venus de loin. Quelles méthodes donnent à chaque visiteur de l'année la **même chance** d'être interrogé ? Écris les numéros.
+
+1. Interroger tous les visiteurs du 15 août.
+2. Tirer au sort $500$ billets parmi tous ceux de l'année.
+3. Laisser un questionnaire à la sortie, pour ceux qui le veulent.
+4. Tirer au sort $500$ numéros dans la liste complète des entrées, puis appeler ces visiteurs jusqu'à les joindre tous.
+5. Interroger les groupes, qui sont faciles à arrêter.'''
+reponse = '{2 ; 4}'
+verif = { calcul = '{2 ; 4}' }
+indices = [
+  '''Pour chaque méthode, cherche un visiteur qui n'aurait eu aucune chance d'être interrogé.''',
+  '''Un jour de vacances ressemble-t-il à un mardi de novembre ?''',
+]
+solution = '''Les méthodes $2$ et $4$ tirent dans la liste de toute l'année. La $1$ ne voit qu'un jour de vacances, la $3$ ne garde que les volontaires, la $5$ oublie les visiteurs seuls.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 4}'
+erreur = 'notion:moment_favorise'
+retour = '''Tous les visiteurs du 15 août, c'est beaucoup. Quelle chance avait un visiteur de novembre ?'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 4}'
+erreur = 'notion:volontaires'
+retour = '''Qui remplit un questionnaire quand personne ne le lui demande ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'enonce:liste_incomplete'
+retour = '''Une autre méthode tire aussi dans la liste de toute l'année. Laquelle ?'''
+
+[[question]]
+id = 'PRO-203.C3.E06'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Contrôle A : $90$ défauts sur $900$ pièces. Contrôle B : $320$ défauts sur $1\,600$ pièces. Les deux marges valent $2$ points. B porte pourtant sur bien plus de pièces. Pourquoi n'est-il pas plus précis ?'''
+indices = ['''Compare ce qui est sous la racine : $\hat p(1-\hat p)$ pour A, puis pour B.''']
+solution = '''Pour A : $0{,}1 \times 0{,}9 = 0{,}09$ divisé par $900$. Pour B : $0{,}2 \times 0{,}8 = 0{,}16$ divisé par $1\,600$. Les deux quotients valent $0{,}0001$. Plus la part est proche de la moitié, plus il faut de pièces pour la même marge.'''
+
+[[question.choix]]
+texte = '''Sa part, $20$ %, est plus proche de la moitié, et varie donc plus'''
+correct = true
+
+[[question.choix]]
+texte = '''Il y a trop de défauts pour que la formule reste valable'''
+erreur = 'notion:condition_inversee'
+retour = '''La formule craint-elle les cas trop nombreux, ou les cas trop rares ?'''
+
+[[question.choix]]
+texte = '''Au-delà d'un millier de pièces, la marge ne diminue plus'''
+erreur = 'notion:plancher_imaginaire'
+retour = '''Pour une même part, passe de $1\,600$ à $6\,400$ pièces. Que devient la racine ?'''
+
+[[question]]
+id = 'PRO-203.C3.E07'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:echantillon']
+enonce = '''Un rapport écrit : « Notre contrôle place le taux de panne entre $1{,}5$ et $4{,}5$ %. Notre objectif de $2$ % est donc atteint. » Par quoi remplacer la seconde phrase ?'''
+indices = ['''Cherche dans l'intervalle un taux qui respecterait l'objectif, puis un taux qui le dépasserait.''']
+solution = '''$2$ % est dans l'intervalle. Un taux de $1{,}8$ % est possible, un taux de $4$ % aussi. La bonne phrase dit ce que l'on ignore et ce qu'il faudrait faire.'''
+
+[[question.choix]]
+texte = '''« Ce contrôle ne dit pas si l'objectif de $2$ % est atteint. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Notre objectif de $2$ % est probablement atteint. »'''
+erreur = 'notion:absence_de_preuve'
+retour = '''Quelle partie de l'intervalle est sous $2$ % : la plus grande, ou la plus petite ?'''
+
+[[question.choix]]
+texte = '''« Notre objectif de $2$ % n'est pas atteint : le milieu est à $3$ %. »'''
+erreur = 'notion:milieu_seul'
+retour = '''Le vrai taux est-il forcément au milieu ?'''
+
+[[question]]
+id = 'PRO-203.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Un éditeur a fait vérifier $<<n>>$ livres tirés au hasard : $<<k>>$ ont une page mal imprimée. Une vérification coûte $<<prix>>$ € par livre. L'éditeur veut une marge deux fois plus petite.'''
+indices = [
+  '''Une marge deux fois plus petite ne demande pas deux fois plus de livres.''',
+  '''Une partie des livres est déjà vérifiée, donc déjà payée.''',
+]
+solution = '''Marge actuelle : $<<m>>$ points. Pour $<<h>>$ points, il faut $4 \times <<n>> = <<z>>$ livres, donc $<<s>>$ de plus, soit $<<c>>$ €. Reste à comparer ce prix à ce que l'erreur ferait perdre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la marge actuelle, en points ? Multiplicateur $2$.'''
+reponse = '<<m>>'
+tolerance = '0.15'
+unite = 'points'
+verif = { calcul = '200*racine(<<k>>/<<n>>*(1-<<k>>/<<n>>)/<<n>>)' }
+solution = '''$2\sqrt{\dfrac{<<q>> \times (1 - <<q>>)}{<<n>>}} \times 100 = <<m>>$ points.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:doubler_oublie'
+retour = '''Est-ce la marge, ou un seul écart-type ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de livres faut-il vérifier **en plus** ?'''
+reponse = '<<s>>'
+unite = 'livres'
+verif = { calcul = '4*<<n>> - <<n>>' }
+solution = '''$<<z>> - <<n>> = <<s>>$ livres.'''
+
+[[question.partie.piege]]
+reponse = '<<z>>'
+erreur = 'enonce:total_au_lieu_du_supplement'
+retour = '''C'est le nombre total de livres. Lesquels sont déjà vérifiés ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Cela ferait deux fois plus de livres en tout. Par combien la marge serait-elle divisée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien coûte ce complément, en € ?'''
+reponse = '<<c>>'
+unite = '€'
+verif = { calcul = '3*<<n>>*<<prix>>' }
+solution = '''$<<s>> \times <<prix>> = <<c>>$ €.'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:deja_paye'
+retour = '''Tu as payé tous les livres. Une partie l'est déjà : laquelle ?'''
+
+[[question.jeu]]
+valeurs = { k = '80', n = '400', prix = '0.8', q = '0.2', m = '4', h = '2', z = '1600', s = '1200', c = '960', w1 = '2', w2 = '1280', w3 = '400' }
+
+[[question.jeu]]
+valeurs = { k = '10', n = '100', prix = '1.2', q = '0.1', m = '6', h = '3', z = '400', s = '300', c = '360', w1 = '3', w2 = '480', w3 = '100' }
+
+[[question]]
+id = 'PRO-203.C3.E09'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Une marque de chaussures promet au plus $10$ % de paires retournées. On tire $750$ ventes au hasard : $105$ paires ont été retournées. Multiplicateur $2$.'''
+indices = [
+  '''La part observée, la marge, puis la place de la promesse par rapport à l'intervalle.''',
+  '''Garde deux chiffres après la virgule pour la marge avant d'arrondir les bornes.''',
+]
+solution = '''Part : $\dfrac{105}{750} = 14$ %. Marge : $2{,}5$ points. De $11{,}5$ à $16{,}5$ % : la promesse de $10$ % est sous tout l'intervalle, elle n'est pas tenue.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part des paires a été retournée, en % ?'''
+reponse = '14'
+unite = '%'
+verif = { calcul = '105/750*100' }
+solution = '''$105 \div 750 = 0{,}14$.'''
+
+[[question.partie.piege]]
+reponse = '0.14'
+erreur = 'unite:pourcentage_decimal'
+retour = '''Combien de paires sur cent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la borne basse de l'intervalle, en % ? Arrondis au dixième.'''
+reponse = '11.5'
+tolerance = '0.1'
+unite = '%'
+verif = { calcul = '14 - 200*racine(0.14*0.86/750)' }
+solution = '''$2\sqrt{\dfrac{0{,}14 \times 0{,}86}{750}} \approx 0{,}0253$ ; $14 - 2{,}5 = 11{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '12.7'
+erreur = 'methode:doubler_oublie'
+retour = '''La borne est à deux écarts-types de la part. Combien en as-tu retiré ?'''
+
+[[question.partie.piege]]
+reponse = '16.5'
+erreur = 'enonce:mauvaise_borne'
+tolerance = '0.11'
+retour = '''C'est le bout du haut. Pour accuser la marque, lequel faut-il regarder ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que peux-tu écrire à la marque ?'''
+solution = '''Même le taux le plus favorable de l'intervalle, $11{,}5$ %, dépasse $10$ %.'''
+
+[[question.partie.choix]]
+texte = '''« Votre promesse n'est pas tenue. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Votre promesse est tenue. »'''
+erreur = 'notion:sens_de_la_limite'
+retour = '''« Au plus $10$ % » : le taux le plus bas de l'intervalle respecte-t-il cette promesse ?'''
+
+[[question.partie.choix]]
+texte = '''« Il nous faut plus de ventes pour trancher. »'''
+erreur = 'notion:limite_hors_intervalle'
+retour = '''$10$ % est-il dans l'intervalle ?'''
+
+[[question]]
+id = 'PRO-203.C3.E10'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:echantillon']
+enonce = '''Une usine tourne le jour ($<<j>>$ % des pièces) et la nuit ($<<i>>$ %). Le contrôleur a tiré au hasard $500$ pièces de jour et $500$ pièces de nuit. Il trouve $<<a>>$ % de défauts le jour et $<<b>>$ % la nuit.'''
+indices = [
+  '''Dans son échantillon, la nuit pèse la moitié. Combien pèse-t-elle dans l'usine ?''',
+  '''Rends à chaque équipe son vrai poids : deux produits, une somme.''',
+]
+solution = '''Le mélange brut donne $<<b1>>$ %, car la nuit y pèse la moitié. Avec les vrais poids : $<<g>> + <<h>> = <<r>>$ %. Un échantillon mal équilibré se répare, à condition de savoir **quel** groupe est trop présent.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de défauts trouve-t-il s'il mélange simplement ses $1\,000$ pièces, en % ?'''
+reponse = '<<b1>>'
+unite = '%'
+verif = { calcul = '(<<a>> + <<b>>)/2' }
+solution = '''Les deux groupes ont la même taille : $(<<a>> + <<b>>) \div 2 = <<b1>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<r>>'
+erreur = 'enonce:vrai_poids_trop_tot'
+retour = '''Tu as déjà corrigé les poids. Que donne le mélange brut de $500$ et $500$ pièces ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est sa meilleure estimation pour l'ensemble de l'usine, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<j>>/100*<<a>> + <<i>>/100*<<b>>' }
+solution = '''$<<j>>$ % des pièces à $<<a>>$ %, plus $<<i>>$ % des pièces à $<<b>>$ % : $<<g>> + <<h>> = <<r>>$ %.'''
+
+[[question.partie.piege]]
+reponse = '<<b1>>'
+erreur = 'notion:mauvais_poids'
+retour = '''La nuit fait-elle vraiment la moitié de la production ?'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:poids_echanges'
+retour = '''Tu as donné au jour le poids de la nuit. Relis les deux pourcentages de production.'''
+
+[[question.jeu]]
+valeurs = { j = '80', i = '20', a = '1.5', b = '9', r = '3', b1 = '5.25', g = '1.2', h = '1.8', w1 = '7.5' }
+
+[[question.jeu]]
+valeurs = { j = '60', i = '40', a = '2.5', b = '10', r = '5.5', b1 = '6.25', g = '1.5', h = '4', w1 = '7' }
+
+[[question]]
+id = 'PRO-203.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:echantillon']
+enonce = '''Un client reçoit un très grand lot de pièces, dont $<<p>>$ % sont défectueuses. Sa règle : il en tire $<<n>>$ au hasard et **refuse** tout le lot dès qu'il en voit une seule mauvaise.'''
+indices = [
+  '''Cherche d'abord la chance de ne voir aucune mauvaise pièce.''',
+  '''Le repère « $3$ sur $n$ » vient de là : avec lui, ne rien voir n'arrive plus qu'environ $5$ fois sur $100$.''',
+]
+solution = '''Aucune mauvaise pièce : $<<q>>^{<<n>>} \approx <<o>>$. Le lot est donc refusé avec une probabilité de $<<r>>$. Avec $<<z>>$ pièces, il le serait environ $95$ fois sur $100$. La règle paraît sévère, mais elle laisse passer beaucoup de lots tant que l'on tire peu de pièces.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que ce lot soit refusé ?'''
+reponse = '<<r>>'
+tolerance = '0.006'
+forme = 'probabilite'
+verif = { calcul = '1 - (1-<<p>>/100)^<<n>>' }
+solution = '''$1 - <<q>>^{<<n>>} \approx 1 - <<o>> = <<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<o>>'
+erreur = 'enonce:complement'
+retour = '''C'est la probabilité que le lot passe. Que faut-il en faire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de pièces devrait-il tirer pour refuser un tel lot environ $95$ fois sur $100$ ? Utilise le repère « $3$ sur $n$ ».'''
+reponse = '<<z>>'
+tolerance = '3'
+unite = 'pièces'
+verif = { calcul = '3/(<<p>>/100)' }
+solution = '''On veut que $3$ sur $n$ vaille $<<p>>$ % : $n = 3 \div (<<p>> \div 100) = <<z>>$ pièces.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:un_sur_n'
+retour = '''Il y aurait alors une mauvaise pièce en moyenne. Suffit-elle pour en voir une $95$ fois sur $100$ ?'''
+
+[[question.jeu]]
+valeurs = { p = '1', n = '150', q = '0.99', o = '0.221', r = '0.779', z = '300', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { p = '2', n = '80', q = '0.98', o = '0.199', r = '0.801', z = '150', w1 = '50' }
+
+[[question]]
+id = 'PRO-203.C3.E12'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:echantillon']
+enonce = '''Deux collègues ont contrôlé le même stock, chacun avec son tirage au hasard. Le premier trouve $30$ boîtes abîmées sur $500$. Le second, $45$ sur $1\,000$. L'assureur rembourse si plus de $4$ % des boîtes du stock sont abîmées. Multiplicateur $2$.'''
+indices = [
+  '''Deux tirages au hasard dans le même stock peuvent être réunis en un seul.''',
+  '''Pour la dernière question, pars de la part réunie et cherche la marge qui sortirait $4$ % de l'intervalle.''',
+]
+solution = '''Ensemble : $75$ sur $1\,500$, soit $5$ %, à $1{,}1$ point près. De $3{,}9$ à $6{,}1$ % : $4$ % est encore dedans, de très peu. À $5$ %, une marge d'un point demande $1\,900$ boîtes : il en manque $400$. La limite serait alors tout juste au bord : mieux vaut en prévoir un peu plus, et fixer ce nombre **avant** d'ouvrir les boîtes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la part de boîtes abîmées, les deux contrôles réunis, en % ?'''
+reponse = '5'
+unite = '%'
+verif = { calcul = '(30+45)/(500+1000)*100' }
+solution = '''$75 \div 1\,500 = 5$ %.'''
+
+[[question.partie.piege]]
+reponse = '5.25'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as fait la moyenne de $6$ % et de $4{,}5$ %. Les deux contrôles ont-ils la même taille ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la borne basse de l'intervalle, en % ? Arrondis au dixième.'''
+reponse = '3.9'
+tolerance = '0.06'
+unite = '%'
+verif = { calcul = '5 - 200*racine(0.0475/1500)' }
+solution = '''$2\sqrt{\dfrac{0{,}0475}{1\,500}} \approx 0{,}0113$ ; $5 - 1{,}1 = 3{,}9$ %.'''
+
+[[question.partie.piege]]
+reponse = '4.4'
+erreur = 'methode:doubler_oublie'
+retour = '''Avec un seul écart-type, la limite semble dehors. Combien en faut-il retirer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de boîtes faut-il tirer **en plus** pour ramener la marge à $1$ point, si la part ne change pas ?'''
+reponse = '400'
+tolerance = '80'
+unite = 'boîtes'
+verif = { calcul = '4*0.0475/0.01^2 - 1500' }
+solution = '''$\dfrac{4 \times 0{,}0475}{0{,}0001} = 1\,900$ boîtes en tout, donc $400$ de plus.'''
+
+[[question.partie.piege]]
+reponse = '1900'
+erreur = 'enonce:total_au_lieu_du_supplement'
+retour = '''C'est le total. Combien de boîtes les deux collègues ont-ils déjà ouvertes ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Avec les deux contrôles réunis, et rien d'autre, qu'écris-tu à l'assureur ?'''
+solution = '''$3{,}9$ % est encore plausible : la preuve n'est pas faite, mais on sait ce qu'elle coûterait.'''
+
+[[question.partie.choix]]
+texte = '''Rien encore : je propose de contrôler quelques centaines de boîtes de plus'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une demande : la part réunie, $5$ %, dépasse nettement la limite de $4$ %'''
+erreur = 'notion:milieu_seul'
+retour = '''Que devient cette demande si l'assureur calcule la borne basse ?'''
+
+[[question.partie.choix]]
+texte = '''Une demande appuyée sur le seul premier contrôle, qui donne $6$ %'''
+erreur = 'notion:choix_du_resultat'
+retour = '''Calcule la marge de ce premier contrôle. Et pourquoi taire le second ?'''

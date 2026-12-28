@@ -297,7 +297,7 @@ Deux leçons. Avant de comparer deux performances, vérifie qu'elles mesurent la
 La différence entre deux pourcentages s'exprime en **points de pourcentage**. Si un taux passe de 3 % à 5 %, il gagne 2 points ; en valeur relative, il augmente de $\dfrac{5 - 3}{3} \approx 66{,}67\,\%$. Confondre les deux est une erreur fréquente dans la presse financière.
 
 :::point id=P4 type=nombre reponse="1.33" unite="points"
-Avec les chiffres de 2025 ci-dessus, de combien de points de pourcentage la variation du cours ajusté de SPY dépasse-t-elle celle du S&P 500 ?
+En 2025, le S&P 500, indice de prix, a progressé de 16,39 %. SPY, un fonds qui le copie, a progressé de 17,72 %, dividendes réinvestis. De combien de points de pourcentage le second dépasse-t-il le premier ?
 :::
 
 Les niveaux de clôture du CAC 40 viennent d'un fichier de données gelées, `cac40_fin_annee.csv`, qui contient une ligne par fin d'année. Le programme suivant est un aperçu de ce que tu apprendras au chapitre C4 du module INFO-101 : il lit ce fichier avec le module `csv` de la bibliothèque standard, puis recalcule la variation de 2025. `csv.DictReader`, une variante du lecteur `csv.reader` que présente ce chapitre INFO-101.C4, lit chaque ligne comme un dictionnaire dont les clés sont les noms de colonnes, `lignes[-1]` désigne la dernière ligne et `float` convertit un texte en nombre. Retiens surtout l'idée : chaque chiffre de marché de ce cursus peut être recalculé à partir des données.

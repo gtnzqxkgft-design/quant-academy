@@ -1,0 +1,728 @@
+# Exercices de niveau croissant. Tous les exemples sont fictifs.
+
+[[question]]
+id = 'FIN-203.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Une commune place $<<M>>$ M€ sur un titre sans coupon à $<<a>>$ ans, au taux de $<<x>>$ %. Elle doit payer une école dans $<<h>>$ ans. Dès le lendemain, tous les taux passent à $<<y>>$ % et y restent. Combien aura-t-elle le jour de payer, en M€, au centième ?'''
+reponse = '<<r>>'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '<<M>>*(1+<<x>>/100)^<<a>>*(1+<<y>>/100)^(<<h>>-<<a>>)' }
+indices = [
+  '''Trace une ligne du temps. Jusqu'à quelle année le premier taux est-il acquis ?''',
+]
+solution = '''$<<a>>$ ans au taux du titre, puis $<<k>>$ ans au nouveau taux : $<<M>> \times <<mx>>^{<<a>>} \times <<my>>^{<<k>>} = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:reinvestissement_oublie'
+retour = '''Le premier taux dure-t-il jusqu'au jour de payer ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:taux_change_trop_tot'
+retour = 'Le titre est déjà acheté. À quel taux ?'
+
+[[question.jeu]]
+valeurs = { M = '12', a = '3', x = '4', h = '8', y = '2.5', mx = '1.04', my = '1.025', k = '5', r = '15.27', w1 = '16.42', w2 = '14.62' }
+
+[[question.jeu]]
+valeurs = { M = '30', a = '2', x = '3', h = '6', y = '4.5', mx = '1.03', my = '1.045', k = '4', r = '37.95', w1 = '35.82', w2 = '39.07' }
+
+[[question.jeu]]
+valeurs = { M = '18', a = '4', x = '5', h = '6', y = '3', mx = '1.05', my = '1.03', k = '2', r = '23.21', w1 = '24.12', w2 = '21.49' }
+
+[[question]]
+id = 'FIN-203.C4.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un fonds d'obligations courtes a une duration de $<<a>>$ ans, un fonds d'obligations longues une duration de $<<b>>$ ans. Quelle part mettre dans le fonds court, en %, pour obtenir une duration de $<<h>>$ ans ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.1'
+verif = { calcul = '(<<b>>-<<h>>)/(<<b>>-<<a>>)*100' }
+indices = [
+  '''La duration d'un portefeuille est la moyenne des durations, pesée par les montants.''',
+]
+solution = '''$\dfrac{<<b>> - <<h>>}{<<b>> - <<a>>} = \dfrac{<<d1>>}{<<d2>>} = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids_inverses'
+retour = 'Refais la moyenne avec cette part : retrouves-tu la cible ?'
+
+[[question.jeu]]
+valeurs = { a = '2.5', b = '12.5', h = '6', r = '65', w1 = '35', d1 = '6.5', d2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '1.8', b = '9.8', h = '4.2', r = '70', w1 = '30', d1 = '5.6', d2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '3.4', b = '15.4', h = '12.4', r = '25', w1 = '75', d1 = '3', d2 = '12' }
+
+[[question]]
+id = 'FIN-203.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Une université doit $24$ M€ dans $8$ ans. Taux : $2{,}5$ %, le même pour toutes les durées. Titres sans coupon à $5$ ans et à $20$ ans. Immunise cette dette, puis contrôle ton travail.'''
+indices = [
+  '''Deux conditions : le montant d'aujourd'hui, puis la date moyenne.''',
+  '''Pour le contrôle, multiplie chaque part par $\left(\frac{1{,}025}{1{,}04}\right)^t$, puis capitalise huit ans à $4$ %.''',
+]
+solution = '''$19{,}70$ M€ aujourd'hui, $80$ % à $5$ ans, $3{,}94$ M€ à $20$ ans. Après un saut du taux à $4$ %, il reste $24{,}09$ M€ dans huit ans : la dette est couverte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien faut-il aujourd'hui, en M€, au centième ?'''
+reponse = '19.70'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '24/1.025^8' }
+solution = '$\dfrac{24}{1{,}025^8} = 19{,}70$ M€.'
+
+[[question.partie.piege]]
+reponse = '21.21'
+erreur = 'enonce:mauvaise_date'
+retour = 'La dette est-elle due dans cinq ans ?'
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = 'Quelle part à $5$ ans, en % ?'
+reponse = '80'
+unite = '%'
+verif = { calcul = '(20-8)/(20-5)*100' }
+solution = '$5w + 20(1 - w) = 8$ donne $15w = 12$.'
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:poids_inverses'
+retour = '''De combien d'années chaque titre manque-t-il la date ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = 'Combien à $20$ ans, en M€, au centième ?'
+reponse = '3.94'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '0.2*24/1.025^8' }
+solution = '$0{,}2 \times 19{,}698 = 3{,}94$ M€.'
+
+[[question.partie.piege]]
+reponse = '4.8'
+erreur = 'temps:montant_futur_reparti'
+retour = 'Tu as pris $20$ % de $24$ M€. Quel total faut-il partager ?'
+
+[[question.partie.piege]]
+reponse = '15.76'
+erreur = 'enonce:part_du_titre_court'
+retour = '''C'est la part placée à $5$ ans.'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Dès demain, le taux saute à $4$ %. Combien y aura-t-il dans $8$ ans, en M€, au centième ?'''
+reponse = '24.09'
+unite = 'M€'
+tolerance = '0.02'
+verif = { calcul = '24/1.025^8*(0.8*(1.025/1.04)^5+0.2*(1.025/1.04)^20)*1.04^8' }
+solution = '''Le titre à $5$ ans pèse $14{,}65$ M€ après le choc, celui à $20$ ans $2{,}95$ M€. Leur somme, capitalisée huit ans à $4$ %, dépasse un peu $24$ M€.'''
+
+[[question.partie.piege]]
+reponse = '26.96'
+erreur = 'notion:baisse_des_prix_oubliee'
+retour = '''Le taux monte dès demain. Que valent les deux titres juste après ?'''
+
+[[question]]
+id = 'FIN-203.C4.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un fonds doit $<<G>>$ M€ dans $<<h>>$ ans. Son portefeuille a exactement cette duration, mais il ne vaut que $<<A>>$ M€. Le taux est de $<<y>>$ %. Combien faut-il ajouter **aujourd'hui** pour que la dette soit immunisée, en M€, au centième ?'''
+reponse = '<<r>>'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '<<G>>/(1+<<y>>/100)^<<h>>-<<A>>' }
+indices = [
+  'Compare deux montants du même jour.',
+]
+solution = '''La dette vaut $\dfrac{<<G>>}{<<m>>^{<<h>>}} = <<v>>$ M€ aujourd'hui. Il manque $<<v>> - <<A>> = <<r>>$ M€, à placer avec la même duration.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:manque_a_la_fin'
+retour = '''C'est ce qui manquera à la fin. Combien verser dès aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:dates_melangees'
+retour = '''Tu soustrais un montant d'aujourd'hui d'un montant futur. Que faut-il faire avant ?'''
+
+[[question.jeu]]
+valeurs = { G = '35', h = '8', y = '3', A = '26', m = '1.03', v = '27.63', r = '1.63', w1 = '2.06', w2 = '9.00' }
+
+[[question.jeu]]
+valeurs = { G = '45', h = '10', y = '4', A = '28', m = '1.04', v = '30.40', r = '2.40', w1 = '3.55', w2 = '17.00' }
+
+[[question.jeu]]
+valeurs = { G = '18', h = '5', y = '2', A = '15.5', m = '1.02', v = '16.30', r = '0.80', w1 = '0.89', w2 = '2.50' }
+
+[[question]]
+id = 'FIN-203.C4.E05'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Une métropole doit $80$ M€ dans $4$ ans pour un tramway. Elle possède $71{,}08$ M€, ce qu'il faut à $3$ %. Titres sans coupon à $1$ an et à $7$ ans. Dès demain, tous les taux passent à $5$ % et y restent. Combien dans $4$ ans, en M€, au centième ?'''
+indices = [
+  '''Titre court : un an à $3$ %, puis trois ans à $5$ %. Titre long : il reste trois ans quand on le vend.''',
+]
+solution = '''Tout court : $84{,}75$ M€. Tout long : $75{,}52$ M€. Moitié-moitié : $80{,}13$ M€. La moitié de chaque met la date moyenne à $4$ ans.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = 'Tout à $1$ an ?'
+reponse = '84.75'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '80/1.03^4*1.03*1.05^3' }
+solution = '$71{,}079 \times 1{,}03 \times 1{,}05^3 = 84{,}75$ M€.'
+
+[[question.partie.piege]]
+reponse = '86.40'
+erreur = 'temps:taux_change_trop_tot'
+retour = 'La première année, à quel taux le titre est-il placé ?'
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = 'Tout à $7$ ans ?'
+reponse = '75.52'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '80/1.03^4*1.03^7/1.05^3' }
+solution = '$\dfrac{71{,}079 \times 1{,}03^7}{1{,}05^3} = 75{,}52$ M€.'
+
+[[question.partie.piege]]
+reponse = '87.42'
+erreur = 'notion:valeur_a_terme_prise_pour_un_prix'
+retour = '''C'est ce que le titre verse dans sept ans. Quel prix trois ans avant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = 'Moitié sur chacun ?'
+reponse = '80.13'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '80/1.03^4*(1.03*1.05^3+1.03^7/1.05^3)/2' }
+solution = 'La moyenne des deux résultats : $80{,}13$ M€.'
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:protection_supposee_exacte'
+retour = '''C'est presque cela. Fais la moyenne de tes deux premiers résultats.'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Si les taux tombaient plutôt à $1$ %, quel placement laisserait moins de $80$ M€ ?'''
+solution = '''À $1$ %, le court donne $75{,}43$ M€, le long $84{,}85$ M€, le mélange $80{,}14$ M€.'''
+
+[[question.partie.choix]]
+texte = 'Seulement tout à $1$ an'
+correct = true
+
+[[question.partie.choix]]
+texte = 'Seulement tout à $7$ ans'
+erreur = 'notion:sens_prix_taux'
+retour = '''Quand les taux baissent, que devient le prix du titre long le jour de la vente ?'''
+
+[[question.partie.choix]]
+texte = 'Les trois'
+erreur = 'notion:compensation_oubliee'
+retour = 'Le manque du titre court est-il seul dans le mélange ?'
+
+[[question]]
+id = 'FIN-203.C4.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Une dette tombe dans $6$ ans. Portefeuille : $6$ M€ d'un titre sans coupon à $3$ ans et $6$ M€ d'un titre à $9$ ans. Dès le lendemain, le taux passe de $4$ à $2{,}5$ %.'''
+indices = [
+  '''Chaque titre est multiplié par $\left(\frac{1{,}04}{1{,}025}\right)^t$.''',
+  '''À cible égale à $6$ ans, chaque titre doit porter la moitié du total.''',
+]
+solution = '''Le court vaut $6{,}27$ M€, le long $6{,}84$ M€. Duration : $6{,}13$ ans. On déplace $0{,}29$ M€ du long vers le court.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = 'Quelle est la nouvelle duration, en années, au centième ?'
+reponse = '6.13'
+unite = 'ans'
+tolerance = '0.01'
+verif = { calcul = '''(3*(1.04/1.025)^3+9*(1.04/1.025)^9)/((1.04/1.025)^3+(1.04/1.025)^9)''' }
+solution = '''$\dfrac{3 \times 6{,}267 + 9 \times 6{,}838}{13{,}105} = 6{,}13$ ans.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'notion:poids_figes'
+retour = '''Avec les montants de la veille, oui. Que valent les deux titres maintenant ?'''
+
+[[question.partie.piege]]
+reponse = '5.87'
+erreur = 'methode:poids_inverses'
+retour = '''Quel titre a le plus grossi ? De quel côté va donc la moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = 'Que faire pour revenir à $6$ ans ?'
+solution = '''Le portefeuille s'est allongé : on le raccourcit.'''
+
+[[question.partie.choix]]
+texte = 'Vendre du titre long, acheter du titre court'
+correct = true
+
+[[question.partie.choix]]
+texte = 'Vendre du titre court, acheter du titre long'
+erreur = 'signe:sens_du_reequilibrage'
+retour = '''Après cette opération, la duration s'approche-t-elle de $6$ ?'''
+
+[[question.partie.choix]]
+texte = 'Garder tel quel : le portefeuille a pris de la valeur'
+erreur = 'notion:passif_oublie'
+retour = '''La dette aussi vaut plus cher à $2{,}5$ %. Et si les taux remontent demain ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = 'Quel montant déplacer, en M€, au centième ?'
+reponse = '0.29'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '6*((1.04/1.025)^9-(1.04/1.025)^3)/2' }
+solution = '$\dfrac{6{,}838 - 6{,}267}{2} = 0{,}29$ M€.'
+
+[[question.partie.piege]]
+reponse = '0.57'
+erreur = 'methode:ecart_entier'
+retour = '''Déplace ce montant : lequel des deux titres devient alors le plus gros ?'''
+
+[[question]]
+id = 'FIN-203.C4.E07'
+type = 'qcm'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Un mélange de titres sans coupon à $2$ et à $10$ ans est réglé sur une somme due dans $5$ ans. Un an passe, et le taux n'a pas bougé. La somme est maintenant due dans $4$ ans. Que faut-il faire ?'''
+indices = [
+  '''Dans un an, les titres sont à $1$ an et à $9$ ans. Refais la moyenne.''',
+]
+solution = '''Les deux titres ont grossi du même pourcentage : les parts sont intactes. Toutes les dates ont reculé d'un an, donc la moyenne aussi. Il faudra agir quand le taux bougera, ou quand le premier titre sera remboursé.'''
+
+[[question.choix]]
+texte = '''Rien pour l'instant'''
+correct = true
+
+[[question.choix]]
+texte = 'Vendre du titre long, devenu trop long'
+erreur = 'temps:dates_figees'
+retour = '''De combien d'années sa date s'est-elle rapprochée ? Et celle de la dette ?'''
+
+[[question.choix]]
+texte = 'Acheter du titre long, car le court finit bientôt'
+erreur = 'temps:moyenne_non_recalculee'
+retour = '''Refais la moyenne avec $1$ an et $9$ ans, et les mêmes parts. Où tombe-t-elle ?'''
+
+[[question]]
+id = 'FIN-203.C4.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Taux de départ : $2$ %. Chloé place tout sur un titre sans coupon à $7$ ans. David place la moitié à $3$ ans et la moitié à $11$ ans. De combien leur portefeuille varie-t-il, en %, au centième ? Écris le signe si c'est une perte.'''
+indices = [
+  '''Un titre à $t$ ans est multiplié par $\left(\frac{1{,}02}{1 + y}\right)^t$.''',
+  'David : la moyenne des deux moitiés.',
+]
+solution = '''Choc parallèle : Chloé $-6{,}60$ %, David $-6{,}53$ %. Courbe qui se tord : Chloé $0$, David perd $0{,}77$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = 'Chloé, si tous les taux passent à $3$ % ?'
+reponse = '-6.60'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '((1.02/1.03)^7-1)*100' }
+solution = '$\left(\dfrac{1{,}02}{1{,}03}\right)^7 - 1 = -6{,}60$ %.'
+
+[[question.partie.piege]]
+reponse = '-7'
+erreur = 'notion:regle_trop_grossiere'
+retour = '''Sept ans fois un point, c'est une première estimation. Recalcule le prix.'''
+
+[[question.partie.piege]]
+reponse = '6.60'
+erreur = 'signe:perte_positive'
+retour = 'Le taux monte. Le portefeuille gagne-t-il ou perd-il ?'
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = 'David, si tous les taux passent à $3$ % ?'
+reponse = '-6.53'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '((1.02/1.03)^3+(1.02/1.03)^11-2)/2*100' }
+solution = '$-2{,}88$ % et $-10{,}18$ % : en moyenne $-6{,}53$ %.'
+
+[[question.partie.piege]]
+reponse = '-13.06'
+erreur = 'calcul:moitie_oubliee'
+retour = '''Chaque titre ne reçoit que la moitié de l'argent.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''David, si le taux à $3$ ans passe à $1{,}8$ % et celui à $11$ ans à $2{,}2$ %, celui à $7$ ans restant à $2$ % ?'''
+reponse = '-0.77'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '((1.02/1.018)^3+(1.02/1.022)^11-2)/2*100' }
+solution = '''$+0{,}59$ % et $-2{,}13$ % : en moyenne $-0{,}77$ %. Chloé, elle, ne perd rien.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:mouvements_compenses'
+retour = '''Vingt points de base comptent-ils autant à $3$ ans qu'à $11$ ans ?'''
+
+[[question.partie.piege]]
+reponse = '-2.13'
+erreur = 'calcul:moitie_oubliee'
+retour = '''C'est le titre à $11$ ans seul.'''
+
+[[question]]
+id = 'FIN-203.C4.E09'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un portefeuille de $<<v>>$ M€ a une duration modifiée de $<<d>>$. On le couvre en vendant à découvert un titre de duration modifiée $<<x>>$, par lots de $100\,000$ €. Combien de lots ?'''
+reponse = '<<r>>'
+unite = 'lots'
+verif = { calcul = '<<v>>*1000000*<<d>>/(100000*<<x>>)' }
+indices = [
+  '''Calcule d'abord les deux DV01, puis divise.''',
+]
+solution = '''DV01 du portefeuille : $<<p>>$ €. DV01 d'un lot : $<<q>>$ €. $\dfrac{<<p>>}{<<q>>} = <<r>>$ lots.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:euro_pour_euro'
+retour = '''Tu as égalé les montants. Les deux titres réagissent-ils autant au taux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:durations_inversees'
+retour = '''Le titre vendu réagit plus fort. Faut-il en vendre plus d'euros, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { v = '14', d = '5', x = '7', p = '7000', q = '70', r = '100', w1 = '140', w2 = '196' }
+
+[[question.jeu]]
+valeurs = { v = '9', d = '4', x = '6', p = '3600', q = '60', r = '60', w1 = '90', w2 = '135' }
+
+[[question.jeu]]
+valeurs = { v = '24', d = '3', x = '8', p = '7200', q = '80', r = '90', w1 = '240', w2 = '640' }
+
+[[question]]
+id = 'FIN-203.C4.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un portefeuille de $5$ M€ a une duration modifiée de $7$. Un collègue a vendu à découvert $40$ lots d'un titre dont le DV01 est de $50$ € par lot. Tous les taux prennent $25$ points de base.'''
+indices = [
+  '''Combien d'euros par point de base chaque côté fait-il bouger ?''',
+]
+solution = '''DV01 du portefeuille : $3\,500$ €. Couverture : $40 \times 50 = 2\,000$ €. Il reste $1\,500$ € par point de base à découvert, soit $-37\,500$ € à $+25$. Il manque $30$ lots.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le résultat total, en € ? Écris le signe si c'est une perte.'''
+reponse = '-37500'
+unite = '€'
+verif = { calcul = '(40*50-5000000*7*0.0001)*25' }
+solution = '$-3\,500 \times 25 + 2\,000 \times 25 = -37\,500$ €.'
+
+[[question.partie.piege]]
+reponse = '-87500'
+erreur = 'enonce:couverture_oubliee'
+retour = '''C'est la perte du portefeuille seul.'''
+
+[[question.partie.piege]]
+reponse = '37500'
+erreur = 'signe:perte_positive'
+retour = '''Le côté le plus sensible est-il celui qui gagne ou celui qui perd ?'''
+
+[[question.partie.piege]]
+reponse = '-137500'
+erreur = 'signe:couverture_comptee_en_perte'
+retour = '''Quand les taux montent, un titre vendu à découvert fait-il perdre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de lots faut-il vendre **en plus** pour être couvert ?'''
+reponse = '30'
+unite = 'lots'
+verif = { calcul = '5000000*7*0.0001/50-40' }
+solution = '$3\,500 / 50 = 70$ lots, moins les $40$ déjà vendus.'
+
+[[question.partie.piege]]
+reponse = '70'
+erreur = 'enonce:total_au_lieu_du_supplement'
+retour = '''C'est le total nécessaire. Combien sont déjà vendus ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'notion:euro_pour_euro'
+retour = 'As-tu comparé des millions, ou des euros par point de base ?'
+
+[[question]]
+id = 'FIN-203.C4.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un fonds détient $12$ M€ d'obligations courtes, duration modifiée $2$, et $10$ M€ d'obligations longues, duration modifiée $8$. Il se couvre avec un seul titre, à échéance moyenne, dont le DV01 est de $65$ € par lot.'''
+indices = [
+  'Additionne les DV01, pas les durations.',
+  '''Au dernier calcul, il y a trois lignes, chacune avec son propre mouvement de taux.''',
+]
+solution = '''DV01 : $2\,400 + 8\,000 = 10\,400$ €, donc $160$ lots. La courbe se pentifie : le court gagne $24\,000$ €, le long perd $200\,000$ €, la couverture gagne $52\,000$ €. Total : $-124\,000$ €, avec un DV01 nul.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = 'Quel est le DV01 total du fonds, en € ?'
+reponse = '10400'
+unite = '€'
+verif = { calcul = '12000000*2*0.0001+10000000*8*0.0001' }
+solution = '$2\,400 + 8\,000 = 10\,400$ €.'
+
+[[question.partie.piege]]
+reponse = '11000'
+erreur = 'methode:moyenne_simple'
+retour = '''Tu as multiplié $22$ M€ par une moyenne de $5$. Les deux lignes ont-elles le même poids ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = 'Combien de lots vendre ?'
+reponse = '160'
+unite = 'lots'
+verif = { calcul = '10400/65' }
+solution = '$10\,400 / 65 = 160$.'
+
+[[question.partie.piege]]
+reponse = '220'
+erreur = 'notion:euro_pour_euro'
+retour = '''As-tu mis des euros en face d'euros ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le taux court perd $10$ points de base, le moyen en prend $5$, le long en prend $25$. Résultat total, en €, avec le signe ?'''
+reponse = '-124000'
+unite = '€'
+verif = { calcul = '2400*10-8000*25+10400*5' }
+solution = '$+24\,000 - 200\,000 + 52\,000 = -124\,000$ €.'
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:choc_parallele_suppose'
+retour = '''Les trois taux ont-ils bougé d'autant ?'''
+
+[[question.partie.piege]]
+reponse = '-172000'
+erreur = 'signe:taux_court'
+retour = '''Le taux court a baissé. Dans quel sens va le prix de ces obligations ?'''
+
+[[question.partie.piege]]
+reponse = '-228000'
+erreur = 'signe:couverture_comptee_en_perte'
+retour = '''Le taux du titre vendu a monté. Est-ce une perte pour celui qui l'a vendu ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = 'Quelle couverture aurait ramené ce résultat à zéro ?'
+solution = '''Chaque risque a alors son vis-à-vis, qui reçoit le même mouvement que lui.'''
+
+[[question.partie.choix]]
+texte = '''Un titre court pour $2\,400$ € de DV01, un titre long pour $8\,000$ €'''
+correct = true
+
+[[question.partie.choix]]
+texte = 'Le même titre moyen, pour un DV01 deux fois plus grand'
+erreur = 'methode:taille_au_lieu_de_date'
+retour = '''Avec le double, la couverture gagnerait $104\,000$ €. Le fonds seul en perd combien ?'''
+
+[[question.partie.choix]]
+texte = 'Un seul titre long, pour $10\,400$ € de DV01'
+erreur = 'methode:risques_melanges'
+retour = '''Le taux long prend $25$ points de base, le court en perd $10$. Combien gagnerait chaque ligne ?'''
+
+[[question]]
+id = 'FIN-203.C4.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Une dette de $12$ M€ tombait dans $6$ ans. Avec un taux de $4$ %, on l'a immunisée par $60$ % à $2$ ans et $40$ % à $12$ ans, en titres sans coupon. Deux ans passent, le taux est resté à $4$ %. Le premier titre vient d'être remboursé. On trouve maintenant un titre à $1$ an ; le long a encore $10$ ans devant lui.'''
+indices = [
+  'La dette tombe maintenant dans $4$ ans.',
+  '''Calcule combien le long **doit** peser, puis compare à ce qu'il pèse.''',
+]
+solution = '''La dette vaut $10{,}26$ M€, le titre long $4{,}10$ M€. Il faut $66{,}7$ % à $1$ an, donc un tiers sur le long : on en vend $0{,}68$ M€. Un remboursement oblige à refaire tout le réglage, même si le taux n'a pas bougé.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut la dette aujourd'hui, en M€, au centième ?'''
+reponse = '10.26'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '12/1.04^4' }
+solution = '$\dfrac{12}{1{,}04^4} = 10{,}26$ M€.'
+
+[[question.partie.piege]]
+reponse = '9.48'
+erreur = 'temps:date_non_mise_a_jour'
+retour = '''C'était sa valeur il y a deux ans. Et maintenant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = 'Que vaut le titre long, en M€, au centième ?'
+reponse = '4.10'
+unite = 'M€'
+tolerance = '0.01'
+verif = { calcul = '0.4*12/1.04^6*1.04^2' }
+solution = '''$40$ % de $9{,}484$ M€, capitalisés deux ans à $4$ % : $4{,}10$ M€.'''
+
+[[question.partie.piege]]
+reponse = '3.79'
+erreur = 'temps:date_non_mise_a_jour'
+retour = '''C'est le montant investi au départ. Deux ans ont passé.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = 'Quelle part faut-il maintenant à $1$ an, en %, au dixième ?'
+reponse = '66.7'
+unite = '%'
+tolerance = '0.1'
+verif = { calcul = '(10-4)/(10-1)*100' }
+solution = '$\dfrac{10 - 4}{10 - 1} = \dfrac{6}{9} = 66{,}7$ %.'
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'temps:parts_figees'
+retour = '''C'était la part avec des titres à $2$ et $12$ ans.'''
+
+[[question.partie.piege]]
+reponse = '33.3'
+erreur = 'methode:poids_inverses'
+retour = 'Refais la moyenne : $4$ est-il plus près de $1$ ou de $10$ ?'
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = 'Combien de titre long faut-il vendre, en M€, au centième ?'
+reponse = '0.68'
+unite = 'M€'
+tolerance = '0.02'
+verif = { calcul = '0.4*12/1.04^4-12/1.04^4/3' }
+solution = '''Il doit peser $10{,}258 / 3 = 3{,}42$ M€ et en pèse $4{,}10$ : on vend $0{,}68$ M€.'''
+
+[[question.partie.piege]]
+reponse = '3.42'
+erreur = 'enonce:cible_au_lieu_de_l_ecart'
+retour = '''C'est ce qu'il doit rester. Combien en possède-t-on ?'''
+
+[[question]]
+id = 'FIN-203.C4.E13'
+type = 'ensemble'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Voici cinq phrases entendues au conseil d'un fonds :
+
+1. Un titre court peut être un mauvais choix pour une dette lointaine.
+2. Avec la bonne duration, le montant placé au départ importe peu.
+3. Un portefeuille réparti peut avoir la même duration qu'un portefeuille concentré.
+4. Après une forte hausse des taux, un mélange réglé garde sa duration.
+5. Avec un DV01 nul, on peut perdre si les taux courts et longs se séparent.
+
+Lesquelles sont vraies ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{1 ; 3 ; 5}'
+verif = { equation = '(x-1)*(x-3)*(x-5)=0' }
+indices = [
+  'Pour chaque phrase, cherche un cas qui la fait tomber.',
+]
+solution = '''1 : l'argent devra être replacé à un taux inconnu. 3 : c'est le cas d'Ana et de Basile. 5 : le DV01 nul suppose un même mouvement partout. La phrase 2 oublie la première condition ; la phrase 4 oublie que les poids changent.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 5}'
+erreur = 'notion:premiere_condition_oubliee'
+retour = '''Avec la moitié de la somme et la bonne duration, paie-t-on la dette ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 4 ; 5}'
+erreur = 'notion:poids_figes'
+retour = '''La hausse fait-elle perdre autant aux deux titres du mélange ?'''
+
+[[question.piege]]
+reponse = '{3 ; 5}'
+erreur = 'notion:titre_court_pris_pour_sur'
+retour = '''Relis la première phrase : à quel taux replacera-t-on l'argent du titre court ?'''
+
+[[question]]
+id = 'FIN-203.C4.E14'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-203:gestion_taux']
+enonce = '''Exemple fictif. Un portefeuille contient $<<A>>$ M€ d'un titre sans coupon à $<<a>>$ ans et $<<B>>$ M€ d'un titre sans coupon à $<<b>>$ ans. Le lendemain, le taux passe de $<<y>>$ à $<<z>>$ %. Quelle est sa nouvelle duration, en années, au centième ?'''
+reponse = '<<r>>'
+unite = 'ans'
+tolerance = '0.01'
+verif = { calcul = '''(<<a>>*<<A>>*((1+<<y>>/100)/(1+<<z>>/100))^<<a>>+<<b>>*<<B>>*((1+<<y>>/100)/(1+<<z>>/100))^<<b>>)/(<<A>>*((1+<<y>>/100)/(1+<<z>>/100))^<<a>>+<<B>>*((1+<<y>>/100)/(1+<<z>>/100))^<<b>>)''' }
+indices = [
+  '''Recalcule d'abord la valeur de chaque titre, puis la moyenne des dates.''',
+]
+solution = '''Chaque titre est multiplié par $\left(\dfrac{<<m>>}{<<n>>}\right)^t$ : il reste $<<u>>$ M€ et $<<v>>$ M€. Duration : $\dfrac{<<a>> \times <<u>> + <<b>> \times <<v>>}{<<u>> + <<v>>} = <<r>>$ ans.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:poids_figes'
+retour = '''C'est la duration de la veille. Que valent les deux titres maintenant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:poids_inverses'
+retour = 'Quel montant va avec quelle date ?'
+
+[[question.jeu]]
+valeurs = { a = '2', A = '5', b = '7', B = '5', y = '4', z = '2', m = '1.04', n = '1.02', u = '5.198', v = '5.728', r = '4.62', w1 = '4.50', w2 = '4.38' }
+
+[[question.jeu]]
+valeurs = { a = '2', A = '8', b = '12', B = '3', y = '2', z = '4.5', m = '1.02', n = '1.045', u = '7.622', v = '2.244', r = '4.27', w1 = '4.73', w2 = '9.73' }
+
+[[question.jeu]]
+valeurs = { a = '3', A = '4', b = '10', B = '6', y = '5', z = '3', m = '1.05', n = '1.03', u = '4.238', v = '7.272', r = '7.42', w1 = '7.20', w2 = '5.58' }

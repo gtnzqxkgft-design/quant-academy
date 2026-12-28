@@ -1,0 +1,712 @@
+# Frontière efficiente : exercices. Titres et clients fictifs ; une période, ni frais ni impôts.
+
+[[question]]
+id = 'PORT-201.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un titre A : $2$ % espérés, volatilité $6$ %. Un titre B : $8$ % espérés, volatilité $20$ %. Covariance : $-0{,}0042$. Tu dessines sur papier la courbe de leurs mélanges, avec cinq points : $0$, $25$, $50$, $75$ et $100$ % de B.'''
+indices = [
+  '''Fais une petite table : part, rendement, variance, volatilité.''',
+  '''Le terme commun est négatif : il retire du risque.''',
+]
+solution = '''Les cinq points (volatilité ; rendement) : $(6\,; 2)$, $(5{,}4\,; 3{,}5)$, $(9{,}4\,; 5)$, $(14{,}5\,; 6{,}5)$, $(20\,; 8)$. Relie-les par une courbe : elle part vers la gauche, puis revient.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le rendement espéré à $25$ % de B, en % ?'''
+reponse = '3.5'
+unite = '%'
+verif = { calcul = '0.75*2+0.25*8' }
+solution = '''$0{,}75 \times 2 + 0{,}25 \times 8 = 3{,}5$ %.'''
+
+[[question.partie.piege]]
+reponse = '6.5'
+erreur = 'enonce:parts_echangees'
+retour = '''Quelle part multiplie $8$ % ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:moyenne_simple'
+retour = '''Les parts sont-elles égales ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la volatilité à $25$ % de B, en %, au dixième ?'''
+reponse = '5.4'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*racine(0.75^2*(6/100)^2+0.25^2*(20/100)^2+2*0.25*0.75*(-0.35)*(6/100)*(20/100))' }
+solution = '''$0{,}5625 \times 0{,}0036 + 0{,}0625 \times 0{,}04 - 0{,}375 \times 0{,}0042 = 0{,}00295$ ; racine : $5{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '9.5'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne pesée des volatilités. Passe par la variance.'''
+
+[[question.partie.piege]]
+reponse = '6.7'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À $50$ % de B, en %, au dixième ?'''
+reponse = '9.4'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*racine(0.5^2*(6/100)^2+0.5^2*(20/100)^2+2*0.5*0.5*(-0.35)*(6/100)*(20/100))' }
+solution = '''$0{,}25 \times 0{,}0036 + 0{,}25 \times 0{,}04 - 0{,}5 \times 0{,}0042 = 0{,}0088$ ; racine : $9{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est le trait droit entre les deux points.'''
+
+[[question.partie.piege]]
+reponse = '10.4'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''D'après tes points, où est à peu près le mélange le moins risqué ?'''
+solution = '''De $0$ à $25$ %, la volatilité est passée de $6$ à $5{,}4$ ; à $50$ %, elle est déjà à $9{,}4$. Le creux est entre $0$ et $25$ % : la formule dit $15$ %.'''
+
+[[question.partie.choix]]
+texte = '''Entre $0$ et $25$ % de B'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''À $0$ % de B'''
+erreur = 'notion:calme_pris_pour_creux'
+retour = '''À $25$ %, la volatilité est-elle plus haute ou plus basse qu'au départ ?'''
+
+[[question.partie.choix]]
+texte = '''Entre $25$ et $50$ % de B'''
+erreur = 'methode:lecture'
+retour = '''Teste $30$ % : la courbe monte-t-elle déjà ?'''
+
+[[question.partie.choix]]
+texte = '''À $50$ % de B'''
+erreur = 'notion:parts_equilibrees'
+retour = '''Compare la volatilité à $50$ % et à $25$ %.'''
+
+[[question]]
+id = 'PORT-201.C3.E02'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un titre A : volatilité $12$ %. Un titre B : volatilité $20$ %. Corrélation : $-0{,}2$. On cherche le mélange le moins risqué.'''
+indices = [
+  '''Commence par la covariance.''',
+  '''Pour la part de B, la variance de A vient en haut.''',
+]
+solution = '''$70$ % de A et $30$ % de B, pour $9{,}3$ % de volatilité : moins que chacun des deux titres.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la covariance, en décimal, à quatre décimales ?'''
+reponse = '-0.0048'
+verif = { calcul = '-0.2*0.12*0.2' }
+solution = '''$-0{,}2 \times 0{,}12 \times 0{,}20 = -0{,}0048$.'''
+
+[[question.partie.piege]]
+reponse = '0.0048'
+erreur = 'signe:covariance_negative'
+retour = '''Quel est le signe de la corrélation ?'''
+
+[[question.partie.piege]]
+reponse = '-0.048'
+erreur = 'calcul:virgule'
+retour = '''Combien font $0{,}12 \times 0{,}20$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle part de B faut-il, en décimal ?'''
+reponse = '0.3'
+verif = { calcul = '(0.0144+0.0048)/(0.0144+0.04+0.0096)' }
+solution = '''$\dfrac{0{,}0144 + 0{,}0048}{0{,}0144 + 0{,}04 + 0{,}0096} = \dfrac{0{,}0192}{0{,}064} = 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '0.7'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de A.'''
+
+[[question.partie.piege]]
+reponse = '0.21'
+erreur = 'signe:covariance_negative'
+retour = '''Retirer un nombre négatif, est-ce ajouter ou enlever ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est alors la volatilité, en %, au centième ?'''
+reponse = '9.30'
+unite = '%'
+tolerance = '0.005'
+verif = { calcul = '100*racine(0.7^2*(12/100)^2+0.3^2*(20/100)^2+2*0.3*0.7*(-0.2)*(12/100)*(20/100))' }
+solution = '''$0{,}49 \times 0{,}0144 + 0{,}09 \times 0{,}04 - 0{,}42 \times 0{,}0048 = 0{,}00864$ ; racine : $9{,}30$ %.'''
+
+[[question.partie.piege]]
+reponse = '14.4'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne pesée des volatilités.'''
+
+[[question.partie.piege]]
+reponse = '10.32'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question]]
+id = 'PORT-201.C3.E03'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Le titre A a une variance de $<<v1>>$, le titre B de $<<v2>>$. Leur covariance est de $<<c>>$. Quelle part de B donne le mélange le moins risqué, en décimal, au centième ?'''
+indices = [
+  '''En haut, la variance de l'autre titre, moins la covariance.''',
+  '''En bas, les deux variances, moins deux fois la covariance.''',
+]
+reponse = '<<e>>'
+tolerance = '0.005'
+verif = { calcul = '(<<v1>>-(<<c>>))/(<<v1>>+<<v2>>-2*(<<c>>))' }
+solution = '''$\dfrac{<<n>>}{<<d>>} = <<e>>$ : en haut, la variance de A moins la covariance.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de A. Quelle variance vient en haut pour B ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:inverse_des_volatilites'
+retour = '''Tu as pesé par les volatilités. La formule prend les variances.'''
+
+[[question.jeu]]
+valeurs = { c = '-0.0018', v1 = '0.0144', v2 = '0.09', e = '0.15', w1 = '0.85', n = '0.0162', d = '0.108', w2 = '0.29' }
+
+[[question.jeu]]
+valeurs = { c = '0', v1 = '0.0064', v2 = '0.0576', e = '0.1', w1 = '0.9', n = '0.0064', d = '0.064', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { c = '0.00045', v1 = '0.0025', v2 = '0.0081', e = '0.21', w1 = '0.79', n = '0.00205', d = '0.0097', w2 = '0.36' }
+
+[[question]]
+id = 'PORT-201.C3.E04'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un titre A a une volatilité de $<<s>>$ %, un titre B de $<<t>>$ %. Leur corrélation est de $<<r>>$. La vente à découvert est **interdite**. Quelle part de B donne le mélange le moins risqué, en décimal, au centième ?'''
+indices = [
+  '''Compare la corrélation au rapport des deux volatilités.''',
+  '''Si la formule donne une part négative, quel est le bord le plus proche ?''',
+]
+reponse = '<<e>>'
+tolerance = '0.005'
+verif = { calcul = '(((<<s>>)^2-(<<r>>)*<<s>>*<<t>>)/((<<s>>)^2+(<<t>>)^2-2*(<<r>>)*<<s>>*<<t>>) + racine((((<<s>>)^2-(<<r>>)*<<s>>*<<t>>)/((<<s>>)^2+(<<t>>)^2-2*(<<r>>)*<<s>>*<<t>>))^2))/2' }
+solution = '''Le seuil est $<<s>>/<<t>> \approx <<k>>$, et la formule donne $<<f>>$. Une part négative est interdite : on s'arrêterait alors à $0$. Ici, la réponse est $<<e>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:part_impossible_ou_mauvais_titre'
+retour = '''Relis l'énoncé : ce nombre est-il permis, et est-ce bien la part de B ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'notion:parts_equilibrees'
+retour = '''Rien ne pousse vers le milieu. Compare d'abord la corrélation au rapport des volatilités.'''
+
+[[question.jeu]]
+valeurs = { s = '9', t = '10', r = '0.95', k = '0.9', f = '-0.45', e = '0', w1 = '-0.45' }
+
+[[question.jeu]]
+valeurs = { s = '9', t = '10', r = '0.6', k = '0.9', f = '0.37', e = '0.37', w1 = '0.63' }
+
+[[question.jeu]]
+valeurs = { s = '11', t = '16', r = '0.75', k = '0.69', f = '-0.1', e = '0', w1 = '-0.1' }
+
+[[question.jeu]]
+valeurs = { s = '11', t = '16', r = '0.45', k = '0.69', f = '0.19', e = '0.19', w1 = '0.81' }
+
+[[question]]
+id = 'PORT-201.C3.E05'
+type = 'ensemble'
+niveau = 2
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Huit fonds, notés (volatilité ; rendement espéré), en % :
+
+1. $(4\,; 2)$
+2. $(6\,; 3)$
+3. $(6\,; 5)$
+4. $(10\,; 6)$
+5. $(9\,; 7)$
+6. $(15\,; 7)$
+7. $(12\,; 10)$
+8. $(16\,; 9)$
+
+Lesquels restent après avoir barré les fonds dominés ? Écris les numéros.'''
+indices = [
+  '''Range-les du plus calme au plus agité.''',
+  '''En avançant, barre chaque fonds qui ne rapporte pas plus que le meilleur déjà vu.''',
+]
+forme = 'numeros'
+reponse = '{1 ; 3 ; 5 ; 7}'
+verif = { equation = '(x-1)*(x-3)*(x-5)*(x-7)=0' }
+solution = '''Le $3$ bat le $2$ ; le $5$ bat le $4$ et le $6$ ; le $7$ bat le $8$. Restent $1$, $3$, $5$, $7$ : du plus calme au plus agité, chacun rapporte plus que le précédent.'''
+
+[[question.piege]]
+reponse = '{2 ; 4 ; 6 ; 8}'
+erreur = 'enonce:question_inversee'
+retour = '''Ce sont ceux que l'on barre. Lesquels restent ?'''
+
+[[question.piege]]
+reponse = '{3 ; 5 ; 7}'
+erreur = 'notion:rendement_seul'
+retour = '''Qui est aussi calme que le $1$ ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 5 ; 6 ; 7}'
+erreur = 'notion:meme_rendement_oublie'
+retour = '''Le $5$ et le $6$ rapportent autant. Lequel est le plus calme ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 5 ; 7 ; 8}'
+erreur = 'methode:paire_oubliee'
+retour = '''Compare le $7$ et le $8$ des deux côtés.'''
+
+[[question]]
+id = 'PORT-201.C3.E06'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Une association veut espérer $5{,}6$ % par an. Elle dispose d'un fonds A ($2$ % espérés, volatilité $12$ %) et d'un fonds B ($8$ %, volatilité $30$ %). Corrélation : $-0{,}05$.'''
+indices = [
+  '''Le rendement espéré du mélange est une droite en fonction de la part.''',
+  '''Un mélange est efficient si personne ne rapporte autant avec moins de risque.''',
+]
+solution = '''$60$ % de B, pour $18{,}4$ % de volatilité. C'est un mélange efficient, ce qui ne dit pas qu'il convient à cette association.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de B faut-il, en décimal ?'''
+reponse = '0.6'
+verif = { calcul = '(5.6-2)/(8-2)' }
+solution = '''$2 + 6x = 5{,}6$ donne $x = 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'enonce:parts_echangees'
+retour = '''C'est la part de A.'''
+
+[[question.partie.piege]]
+reponse = '0.7'
+erreur = 'methode:rapport_simple'
+retour = '''$5{,}6/8$ suppose que A ne rapporte rien.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle volatilité accepte-t-elle alors, en %, au dixième ?'''
+reponse = '18.4'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*racine(0.4^2*(12/100)^2+0.6^2*(30/100)^2+2*0.6*0.4*(-0.05)*(12/100)*(30/100))' }
+solution = '''Covariance : $-0{,}0018$. $0{,}16 \times 0{,}0144 + 0{,}36 \times 0{,}09 - 0{,}48 \times 0{,}0018 = 0{,}03384$ ; racine : $18{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '22.8'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne pesée des volatilités.'''
+
+[[question.partie.piege]]
+reponse = '18.6'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le mélange le moins risqué contient $15$ % de B. Celui de l'association est-il efficient ?'''
+solution = '''$60$ % est au-dessus de $15$ % : pour rapporter plus que ce mélange, il faut accepter plus de risque. Avec deux titres seulement, aucun autre mélange ne donne $5{,}6$ %.'''
+
+[[question.partie.choix]]
+texte = '''Oui : il est au-dessus du creux.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : il n'est pas le moins risqué.'''
+erreur = 'notion:efficient_egale_moins_risque'
+retour = '''Le mélange le moins risqué rapporte-t-il autant ?'''
+
+[[question.partie.choix]]
+texte = '''Non : il est trop agité.'''
+erreur = 'notion:risque_eleve_condamne'
+retour = '''Qui rapporte autant avec moins de risque ?'''
+
+[[question.partie.choix]]
+texte = '''Oui : tout mélange est efficient.'''
+erreur = 'notion:toute_la_courbe_efficiente'
+retour = '''Et celui à $5$ % de B ?'''
+
+[[question]]
+id = 'PORT-201.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Trois titres n'ont aucun lien deux à deux. A et B ont chacun une volatilité de $<<s>>$ %, C de $<<t>>$ %. Quelle part de C donne le mélange le moins risqué des trois, en décimal, au centième ?'''
+indices = [
+  '''Deux des trois titres se ressemblent : mets-les dans une boîte.''',
+  '''Quelle est la variance d'une moitié-moitié de deux titres sans lien ?''',
+]
+reponse = '<<e>>'
+tolerance = '0.005'
+verif = { calcul = '((<<s>>)^2/2)/((<<s>>)^2/2+(<<t>>)^2)' }
+solution = '''A et B jouent le même rôle : réunis à parts égales, leur variance est de $<<v1>>/2 = <<vb>>$. Face à C ($<<v2>>$), la formule donne $\dfrac{<<vb>>}{<<vb>> + <<v2>>} \approx <<e>>$ pour C.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:boite_oubliee'
+retour = '''C'est la réponse face à un seul des deux titres. Que devient la variance quand on les réunit ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:inverse_des_volatilites'
+retour = '''Tu as pesé par les volatilités. Refais-le avec les variances.'''
+
+[[question.piege]]
+reponse = '0.33'
+erreur = 'notion:parts_equilibrees'
+retour = '''Les trois titres sont-ils aussi agités ?'''
+
+[[question.jeu]]
+valeurs = { s = '10', t = '15', v1 = '0.01', vb = '0.005', v2 = '0.0225', e = '0.18', w1 = '0.31', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { s = '30', t = '10', v1 = '0.09', vb = '0.045', v2 = '0.01', e = '0.82', w1 = '0.9', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { s = '20', t = '15', v1 = '0.04', vb = '0.02', v2 = '0.0225', e = '0.47', w1 = '0.64', w2 = '0.4' }
+
+[[question]]
+id = 'PORT-201.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un portefeuille P rapporte $4$ % en espérance, avec une variance de $0{,}0081$. Un fonds C rapporte aussi $4$ %, avec une variance de $0{,}0144$. Leur covariance est de $0{,}0027$.'''
+indices = [
+  '''Traite P comme un seul titre.''',
+  '''Pour la dernière question, compare les deux volatilités.''',
+]
+solution = '''C, seul, est dominé par P. Mélangé à P, il fait passer la volatilité de $9$ à $8$ %, sans toucher au rendement espéré.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de C rend le mélange de P et C le moins risqué, en %, au dixième ?'''
+reponse = '31.6'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*(0.0081-0.0027)/(0.0081+0.0144-0.0054)' }
+solution = '''$\dfrac{0{,}0081 - 0{,}0027}{0{,}0081 + 0{,}0144 - 0{,}0054} = \dfrac{0{,}0054}{0{,}0171} \approx 31{,}6$ %.'''
+
+[[question.partie.piege]]
+reponse = '68.4'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de P.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:titre_domine_inutile'
+retour = '''C est dominé quand il est seul. Et dans un mélange ?'''
+
+[[question.partie.piege]]
+reponse = '36'
+erreur = 'methode:covariance_oubliee'
+retour = '''La covariance n'est pas nulle.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On met $30$ % de C. Quelle est la volatilité de l'ensemble, en %, au dixième ?'''
+reponse = '8.0'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*racine(0.49*0.0081+0.09*0.0144+0.42*0.0027)' }
+solution = '''$0{,}49 \times 0{,}0081 + 0{,}09 \times 0{,}0144 + 0{,}42 \times 0{,}0027 = 0{,}0064$ ; racine : $8{,}0$ %.'''
+
+[[question.partie.piege]]
+reponse = '9.9'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne pesée des volatilités.'''
+
+[[question.partie.piege]]
+reponse = '7.3'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À partir de quelle corrélation avec P le fonds C ne servirait-il plus à réduire le risque ? Réponds en décimal.'''
+reponse = '0.75'
+verif = { calcul = '9/12' }
+solution = '''Volatilités : $9$ % et $12$ %. Seuil : $9/12 = 0{,}75$. La corrélation actuelle est de $0{,}25$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'enonce:correlation_actuelle'
+retour = '''C'est leur corrélation d'aujourd'hui. Jusqu'où peut-elle monter ?'''
+
+[[question.partie.piege]]
+reponse = '0.56'
+erreur = 'notion:variances_au_lieu_de_volatilites'
+retour = '''Tu as divisé les variances.'''
+
+[[question]]
+id = 'PORT-201.C3.E09'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un client détient un titre A : $2$ % espérés, volatilité $8$ %. Un titre B rapporte $10$ % en espérance, avec une volatilité de $20$ %. Corrélation : $-0{,}05$. Il accepte d'ajouter du B, à condition de ne pas prendre plus de risque qu'aujourd'hui.'''
+indices = [
+  '''Où est le creux ?''',
+  '''Une parabole a la même hauteur à égale distance de son creux.''',
+]
+solution = '''Jusqu'à $30$ % de B : le même risque qu'au départ, et $4{,}4$ % espérés au lieu de $2$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de B donne le mélange le moins risqué, en décimal ?'''
+reponse = '0.15'
+verif = { calcul = '(0.0064+0.0008)/(0.0064+0.04+0.0016)' }
+solution = '''Covariance : $-0{,}0008$. $\dfrac{0{,}0064 + 0{,}0008}{0{,}0064 + 0{,}04 + 0{,}0016} = \dfrac{0{,}0072}{0{,}048} = 0{,}15$.'''
+
+[[question.partie.piege]]
+reponse = '0.85'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de A.'''
+
+[[question.partie.piege]]
+reponse = '0.29'
+erreur = 'notion:inverse_des_volatilites'
+retour = '''Tu as pesé par les volatilités.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la part maximale de B qui respecte sa condition, en décimal ?'''
+reponse = '0.3'
+verif = { calcul = '2*0.15' }
+solution = '''La variance est une parabole, symétrique autour de $0{,}15$. Elle retrouve sa hauteur de départ en $0{,}30$.'''
+
+[[question.partie.piege]]
+reponse = '0.15'
+erreur = 'notion:creux_pris_pour_limite'
+retour = '''Là, il prend moins de risque qu'aujourd'hui. Il reste de la marge.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:risque_additionne'
+retour = '''La volatilité monte-t-elle dès le premier pas ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel rendement espéré obtient-il à cette limite, en % ?'''
+reponse = '4.4'
+unite = '%'
+verif = { calcul = '0.7*2+0.3*10' }
+solution = '''$0{,}7 \times 2 + 0{,}3 \times 10 = 4{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '7.6'
+erreur = 'enonce:parts_echangees'
+retour = '''Quelle part multiplie $10$ % ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'notion:moyenne_simple'
+retour = '''Les parts sont-elles égales ?'''
+
+[[question]]
+id = 'PORT-201.C3.E10'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un portefeuille de $<<m>>$ M€ contient $<<p>>$ % d'un fonds d'actions. Son rendement espéré a été estimé, mais il pourrait être plus bas de $<<d>>$ points. De combien d'euros le gain annuel espéré du portefeuille baisserait-il ?'''
+indices = [
+  '''De combien de points le rendement espéré de l'ensemble baisse-t-il ?''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<m>>*1000000*<<p>>/100*<<d>>/100' }
+solution = '''Le portefeuille perd $<<p>>$ % de $<<d>>$ points, soit $<<g>>$ point. Sur $<<m>>$ M€ : $<<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:part_oubliee'
+retour = '''Tout le portefeuille n'est pas dans ce fonds. Quelle part l'est ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:zeros'
+retour = '''Un point, c'est un centième. Combien de zéros ?'''
+
+[[question.jeu]]
+valeurs = { p = '40', d = '2', m = '10', r = '80000', g = '0.8', w1 = '200000', w2 = '800000' }
+
+[[question.jeu]]
+valeurs = { p = '25', d = '3', m = '8', r = '60000', g = '0.75', w1 = '240000', w2 = '600000' }
+
+[[question.jeu]]
+valeurs = { p = '60', d = '1', m = '5', r = '30000', g = '0.6', w1 = '50000', w2 = '300000' }
+
+[[question]]
+id = 'PORT-201.C3.E11'
+type = 'probleme'
+niveau = 4
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Un logiciel affiche : « Allocation la moins risquée : $92{,}31$ % de A, $7{,}69$ % de B. » Volatilités : A $15$ %, B $18$ %. Corrélation estimée sur les trois dernières années : $0{,}8$. Sur les trois années précédentes, elle valait $0{,}6$.'''
+indices = [
+  '''Un seul nombre change entre les deux périodes.''',
+  '''Pour la note : que sait-on vraiment, et à combien près ?''',
+]
+solution = '''La part de B passe de $8$ à $28$ % quand la corrélation passe de $0{,}8$ à $0{,}6$. Les deux décimales affichées ne disent rien de la fiabilité du nombre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Refais le calcul avec une corrélation de $0{,}6$. Quelle part de B obtient-on, en décimal ?'''
+reponse = '0.28'
+tolerance = '0.005'
+verif = { calcul = '(0.0225-0.0162)/(0.0225+0.0324-0.0324)' }
+solution = '''Covariance : $0{,}6 \times 0{,}15 \times 0{,}18 = 0{,}0162$. $\dfrac{0{,}0225 - 0{,}0162}{0{,}0225 + 0{,}0324 - 0{,}0324} = \dfrac{0{,}0063}{0{,}0225} = 0{,}28$.'''
+
+[[question.partie.piege]]
+reponse = '0.72'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de A.'''
+
+[[question.partie.piege]]
+reponse = '0.08'
+erreur = 'notion:correlation_ignoree'
+retour = '''C'est la part affichée. Quelle corrélation dois-tu utiliser ?'''
+
+[[question.partie.piege]]
+reponse = '0.16'
+erreur = 'methode:facteur_deux_oublie'
+retour = '''En bas, la covariance se retire deux fois.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On suit le logiciel ($8$ % de B), et la corrélation est finalement de $0{,}6$. Quelle est la volatilité, en %, au dixième ?'''
+reponse = '14.7'
+unite = '%'
+tolerance = '0.05'
+verif = { calcul = '100*racine(0.92^2*(15/100)^2+0.08^2*(18/100)^2+2*0.08*0.92*(0.6)*(15/100)*(18/100))' }
+solution = '''$0{,}8464 \times 0{,}0225 + 0{,}0064 \times 0{,}0324 + 0{,}1472 \times 0{,}0162 = 0{,}0216$ ; racine : $14{,}7$ %. Avec $28$ % de B, on aurait eu $14{,}4$ %.'''
+
+[[question.partie.piege]]
+reponse = '15.2'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''C'est la moyenne pesée des volatilités.'''
+
+[[question.partie.piege]]
+reponse = '13.9'
+erreur = 'methode:covariance_oubliee'
+retour = '''Il manque le terme commun.'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Un collègue veut recopier ces parts, décimales comprises, dans une note à un client. Que lui réponds-tu, en trois ou quatre phrases ?'''
+criteres = [
+  '''J'ai dit que les parts dépendent d'une corrélation estimée, et qu'elle a changé d'une période à l'autre.''',
+  '''J'ai donné les deux résultats : environ $8$ % et $28$ % de B.''',
+  '''J'ai dit que l'écart de risque entre ces deux choix est petit : trois dixièmes de point de volatilité.''',
+  '''J'ai proposé une présentation honnête : une fourchette, ou des parts arrondies avec leurs hypothèses.''',
+]
+solution = '''« Ces décimales viennent d'une corrélation mesurée sur trois ans. Avec les trois années d'avant, le même calcul donne $28$ % de B au lieu de $8$. La bonne nouvelle : entre les deux, la volatilité ne change que de trois dixièmes de point. Écrivons une fourchette, et disons sur quoi elle repose. »'''
+
+[[question]]
+id = 'PORT-201.C3.E12'
+type = 'probleme'
+niveau = 4
+competences = ['PORT-201:frontiere_efficiente']
+enonce = '''Exemple fictif. Deux titres : A, volatilité $10$ % ; B, volatilité $16$ %. On ne connaît pas leur corrélation $\rho$. Vente à découvert permise.'''
+indices = [
+  '''Écris la part de B en fonction de $\rho$, en points au carré.''',
+  '''Une part de $0{,}2$ : multiplie les deux côtés par le bas de la fraction.''',
+]
+solution = '''La part de B dans le mélange le moins risqué est $\dfrac{100 - 160\rho}{356 - 320\rho}$ : $38$ % au mieux, $20$ % à $\rho = 0{,}3$, zéro à $\rho = 0{,}625$, puis négative.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pour quelle corrélation la part de B dans le mélange le moins risqué est-elle exactement de $20$ % ?'''
+reponse = '0.3'
+tolerance = '0.005'
+verif = { calcul = '(100-0.2*356)/(160-0.2*320)' }
+solution = '''En points au carré : $\dfrac{100 - 160\rho}{356 - 320\rho} = 0{,}2$ donne $100 - 160\rho = 71{,}2 - 64\rho$, donc $28{,}8 = 96\rho$ et $\rho = 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '0.18'
+erreur = 'methode:denominateur_fige'
+retour = '''En bas aussi, la corrélation intervient.'''
+
+[[question.partie.piege]]
+reponse = '0.625'
+erreur = 'notion:seuil_confondu'
+retour = '''Là, la part de B est nulle. On la veut à $0{,}2$.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pour quelle corrélation cette part est-elle nulle ? Réponds en décimal, au millième.'''
+reponse = '0.625'
+verif = { calcul = '10/16' }
+solution = '''Le haut s'annule : $100 = 160\rho$, $\rho = 0{,}625$. C'est le rapport des volatilités.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:correlation_nulle_comme_seuil'
+retour = '''À $\rho = 0$, la part est de $100/356$. Est-elle nulle ?'''
+
+[[question.partie.piege]]
+reponse = '0.391'
+erreur = 'notion:variances_au_lieu_de_volatilites'
+retour = '''Tu as divisé les variances.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Vers quelle valeur monte-t-elle quand la corrélation descend jusqu'à $-1$ ? Réponds en décimal, au centième.'''
+reponse = '0.38'
+tolerance = '0.005'
+verif = { calcul = '(100+160)/(356+320)' }
+solution = '''$\dfrac{260}{676} = \dfrac{10}{26} \approx 0{,}38$. À $-1$, les parts qui annulent le risque suivent les volatilités : $\sigma_1/(\sigma_1 + \sigma_2)$.'''
+
+[[question.partie.piege]]
+reponse = '0.28'
+erreur = 'methode:correlation_nulle'
+retour = '''C'est la valeur à $\rho = 0$. Descends jusqu'à $-1$.'''
+
+[[question.partie.piege]]
+reponse = '0.62'
+erreur = 'methode:variance_du_titre_lui_meme'
+retour = '''C'est la part de A.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'notion:parts_equilibrees'
+retour = '''Deux titres opposés se compensent-ils à parts égales, s'ils n'ont pas la même agitation ?'''

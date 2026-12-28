@@ -1,0 +1,1369 @@
+# PRO-203 C6 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Le réseau d'eau, le vendeur, la banque et tous leurs chiffres sont fictifs. Fichier de 5 000 vannes : données simulées.
+# Vannes saines : loi normale (40 ; 6) dB ; fuites : loi normale (60 ; 6) dB. Nombres recalculés en Python, jeu par jeu.
+
+[[notion]]
+id = 'PRO-203.C6:quatre-cas'
+titre = '''Ranger une alarme ou un silence dans l'une des quatre cases'''
+competence = 'PRO-203:changement'
+questions = ['P1', 'E01', 'E03', 'Q01', 'Q02', 'Q03', 'Q04']
+
+[[notion]]
+id = 'PRO-203.C6:alarmes-justes'
+titre = '''Calculer la part d'alarmes justes en comptant des cas'''
+competence = 'PRO-203:changement'
+questions = ['P2', 'E02', 'E05', 'Q05', 'Q18']
+
+[[notion]]
+id = 'PRO-203.C6:agir'
+titre = '''Trouver la chance à partir de laquelle il faut agir'''
+competence = 'PRO-203:changement'
+questions = ['P3', 'E04', 'E11', 'Q06', 'Q07', 'Q08']
+
+[[notion]]
+id = 'PRO-203.C6:rarete'
+titre = '''Expliquer pourquoi un problème rare donne beaucoup de fausses alarmes'''
+competence = 'PRO-203:changement'
+questions = ['P4', 'E06', 'E13', 'Q09', 'Q10']
+
+[[notion]]
+id = 'PRO-203.C6:reglage'
+titre = '''Lire les deux erreurs d'un seuil avec la courbe en cloche'''
+competence = 'PRO-203:normale'
+questions = ['P5', 'E07', 'E08', 'E12', 'Q11', 'Q12', 'Q13', 'Q14']
+
+[[notion]]
+id = 'PRO-203.C6:cout-reglage'
+titre = '''Choisir un réglage selon le prix de chaque erreur'''
+competence = 'PRO-203:changement'
+questions = ['P6', 'E09', 'E10', 'Q15', 'Q16', 'Q17']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PRO-203.C6.P1'
+indices = [
+  '''Sépare d'abord les vannes qui fuient et les vannes saines.''',
+  '''Deux groupes sonnent. Lequel oublies-tu ?''',
+]
+solution = '''Fuites qui sonnent : $60 \times 0{,}8 = 48$. Vannes saines qui sonnent : $2\,940 \times 0{,}05 = 147$. En tout : $48 + 147 = 195$ alarmes.'''
+
+[[point.piege]]
+reponse = '48'
+erreur = 'enonce:alarmes_justes_seules'
+retour = '''Tu as compté les fuites qui sonnent. Sont-elles les seules à sonner ?'''
+
+[[point.piege]]
+reponse = '198'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''À combien de vannes as-tu appliqué les $5$ % ? Toutes peuvent-elles donner une fausse alarme ?'''
+
+[[point]]
+id = 'PRO-203.C6.P2'
+indices = ['''L'équipe se déplace à chaque alarme. Quel est alors le total ?''']
+solution = '''On divise par toutes les alarmes : $\dfrac{72}{320} = 0{,}225$, soit $22{,}5$ %. Avec les $90$ fuites en bas, on aurait la part détectée, $80$ %.'''
+
+[[point.piege]]
+reponse = '80'
+erreur = 'notion:part_detectee'
+retour = '''C'est la part des fuites qui ont sonné. L'équipe, elle, part de quoi ?'''
+
+[[point.piege]]
+reponse = '28.1'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as mis toutes les fuites au numérateur. Lesquelles ont sonné ?'''
+
+[[point]]
+id = 'PRO-203.C6.P3'
+indices = ['''Que coûtent cent vérifications ? Combien d'incidents ignorés coûteraient autant ?''']
+solution = '''$\dfrac{350}{5\,000} = 0{,}07$ : à partir de $7$ alarmes justes sur $100$, vérifier coûte moins cher qu'ignorer.'''
+
+[[point.piege]]
+reponse = '14.3'
+tolerance = '0.05'
+erreur = 'methode:rapport_inverse'
+retour = '''Tu as divisé dans l'autre sens. Si l'incident devenait plus grave, ton seuil monterait-il ou descendrait-il ?'''
+
+[[point.piege]]
+reponse = '50'
+erreur = 'notion:seuil_un_sur_deux'
+retour = '''Une chance sur deux conviendrait si l'incident coûtait deux fois la vérification. Combien coûte-t-il ici ?'''
+
+[[point]]
+id = 'PRO-203.C6.P4'
+indices = ['''Compte les deux sortes d'alarmes sur $10\,000$ vannes, puis divise.''']
+solution = '''$300$ fuites : $285$ alarmes justes. $9\,700$ vannes saines : $485$ fausses. $\dfrac{285}{285 + 485} = \dfrac{285}{770} \approx 37{,}0$ %.'''
+
+[[point.piege]]
+reponse = '95'
+erreur = 'notion:part_detectee'
+retour = '''$95$ % des fuites sonnent. Cela dit-il combien d'alarmes sont des fuites ?'''
+
+[[point.piege]]
+reponse = '58.8'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as comparé les justes aux fausses. Le total des alarmes contient-il aussi les justes ?'''
+
+[[point.piege]]
+reponse = '36.3'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''Combien de vannes sont saines ? Les $5$ % ne portent que sur elles.'''
+
+[[point]]
+id = 'PRO-203.C6.P5'
+indices = [
+  '''La fonction donne la part **sous** le seuil. Qui sonne ?''',
+  '''Combien de vannes sont saines ?''',
+]
+solution = '''Part des vannes saines qui sonnent : $1 - 0{,}8413 = 0{,}1587$. En nombre : $9\,900 \times 0{,}1587 \approx 1\,571$.'''
+
+[[point.piege]]
+reponse = '8329'
+tolerance = '3'
+erreur = 'notion:cote_du_seuil'
+retour = '''Tu as compté les vannes qui se taisent. De quel côté du trait sonne-t-on ?'''
+
+[[point.piege]]
+reponse = '1587'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''As-tu pris toutes les vannes, ou seulement celles qui sont saines ?'''
+
+[[point]]
+id = 'PRO-203.C6.P6'
+indices = ['''Deux erreurs, deux prix, une addition.''']
+solution = '''$180 \times 150 + 7 \times 6\,000 = 27\,000 + 42\,000 = 69\,000$ €.'''
+
+[[point.piege]]
+reponse = '42000'
+erreur = 'enonce:verifications_oubliees'
+retour = '''Il manque un des deux prix. Qui paie les déplacements pour rien ?'''
+
+[[point.piege]]
+reponse = '27000'
+erreur = 'enonce:manques_oublies'
+retour = '''Tu as payé les vérifications. Et les fuites passées inaperçues ?'''
+
+# ---------------- la mission
+
+[[question]]
+id = 'PRO-203.C6.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Cette nuit, un capteur écoute les $10\,000$ vannes d'un réseau d'eau ; $1$ sur $100$ fuit. Il signale $95$ % des fuites, mais sonne aussi pour $5$ % des vannes saines. Il vient de sonner. Creuser coûte $2\,000$ €, réparation comprise. Laisser une fuite jusqu'au prochain contrôle en coûte $8\,000$. Tu envoies la pelleteuse ?'''
+solution = '''Sur $10\,000$ vannes : $95$ alarmes justes et $495$ fausses. La fuite est là $95$ fois sur $590$, soit $16{,}1$ %. Attendre coûte donc en moyenne $0{,}161 \times 8\,000 \approx 1\,290$ €, moins que $2\,000$. Il faudrait $25$ % pour creuser. Mais il manquait une réponse à la liste : envoyer quelqu'un écouter à pied, pour $120$ €. À ce prix, on vérifie chaque alarme.'''
+
+[[question.choix]]
+texte = '''Oui : la fuite est là $95$ fois sur $100$, autant creuser tout de suite'''
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''$95$ % des fuites sonnent. Mais parmi tout ce qui sonne, combien de vannes fuient ?'''
+
+[[question.choix]]
+texte = '''Oui : la fuite n'est pas sûre, mais elle coûte quatre fois plus cher'''
+erreur = 'methode:prix_unitaires_compares'
+retour = '''Combien de trous faudrait-il creuser pour éviter une seule fuite ?'''
+
+[[question.choix]]
+texte = '''Non : la fuite est là une fois sur six, trop peu pour ce prix'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : ce capteur sonne trop souvent, son alarme n'apprend rien'''
+erreur = 'notion:alarme_sans_information'
+retour = '''Avant l'alarme, la chance d'une fuite était de $1$ sur $100$. Est-elle restée la même ?'''
+
+# ---------------- S1 : 95 % de quoi ?
+
+[[question]]
+id = 'PRO-203.C6.K02'
+type = 'nombre'
+niveau = 1
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Un boîtier vide ne sonne jamais. Il « surveille » $<<n>>$ vannes, dont $<<f>>$ fuient. Pour quelle part des vannes a-t-il raison, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<n>>-<<f>>)/<<n>>*100' }
+indices = ['''Il se tait partout. Devant combien de vannes le silence est-il la bonne réponse ?''']
+solution = '''Il se tait devant les $<<s>>$ vannes saines, à raison. $\dfrac{<<s>>}{<<n>>} = <<r>>$ %. Il rate les $<<f>>$ fuites, toutes.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:silence_juste_oublie'
+retour = '''Il est inutile, oui. Mais quand il se tait devant une vanne saine, a-t-il tort ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:complement'
+retour = '''C'est la part des vannes où il se trompe. Que demande l'énoncé ?'''
+
+[[question.jeu]]
+valeurs = { f = '100', n = '10000', r = '99', s = '9900', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { f = '120', n = '4000', r = '97', s = '3880', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { f = '50', n = '2500', r = '98', s = '2450', w1 = '2' }
+
+[[question]]
+id = 'PRO-203.C6.K03'
+type = 'qcm'
+niveau = 1
+competences = ['PRO-203:changement']
+enonce = '''Le capteur écrit chacune de ses alarmes dans un journal. Au matin, tu le relis. Quelle **erreur** n'y a laissé aucune trace ?'''
+solution = '''Un manqué est un silence : rien n'est écrit. Qui ne lit que le journal ne voit donc que les fausses alarmes, et croit que l'appareil sonne trop. Les fuites ratées, il faut aller les chercher ailleurs.'''
+
+[[question.choix]]
+texte = '''Le manqué'''
+correct = true
+
+[[question.choix]]
+texte = '''La fausse alarme'''
+erreur = 'notion:fausse_alarme'
+retour = '''Une fausse alarme a réveillé quelqu'un. Le capteur l'a-t-il écrite ?'''
+
+[[question.choix]]
+texte = '''Le silence juste'''
+erreur = 'notion:erreur_ou_non'
+retour = '''Il ne laisse pas de trace non plus. Mais le capteur s'est-il trompé ?'''
+
+[[question.choix]]
+texte = '''Aucune : les deux y sont'''
+erreur = 'notion:manque_visible'
+retour = '''Qu'écrit un capteur quand il se tait ?'''
+
+[[question]]
+id = 'PRO-203.C6.K04'
+type = 'probleme'
+niveau = 1
+competences = ['PRO-203:changement']
+enonce = '''Quatre nuits sur le réseau (exemple fictif). Dans quelle case ranges-tu chacune ?'''
+solution = '''On regarde d'abord si ça a sonné, ensuite si la vanne fuyait. Un appareil débranché se tait : devant une fuite, c'est un manqué comme un autre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le capteur sonne. On creuse : la conduite est sèche.'''
+solution = '''Il a sonné, la vanne était saine : fausse alarme.'''
+
+[[question.partie.choix]]
+texte = '''Fausse alarme'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Manqué'''
+erreur = 'notion:deux_erreurs_confondues'
+retour = '''C'est bien une erreur. Mais le capteur s'est-il tu ?'''
+
+[[question.partie.choix]]
+texte = '''Alarme juste'''
+erreur = 'notion:case_mal_lue'
+retour = '''Qu'a-t-on trouvé au fond du trou ?'''
+
+[[question.partie.choix]]
+texte = '''Silence juste'''
+erreur = 'enonce:sonnerie_oubliee'
+retour = '''Pourquoi a-t-on creusé cette nuit-là ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Nuit calme. À midi, la chaussée s'affaisse : l'eau coulait depuis la veille.'''
+solution = '''La vanne fuyait et rien n'a sonné : manqué.'''
+
+[[question.partie.choix]]
+texte = '''Fausse alarme'''
+erreur = 'notion:deux_erreurs_confondues'
+retour = '''Quelqu'un a-t-il été réveillé ?'''
+
+[[question.partie.choix]]
+texte = '''Manqué'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Alarme juste'''
+erreur = 'enonce:sonnerie_inventee'
+retour = '''La fuite existait. Le capteur l'a-t-il dit ?'''
+
+[[question.partie.choix]]
+texte = '''Silence juste'''
+erreur = 'notion:case_mal_lue'
+retour = '''Le silence y est. Que se passait-il sous la chaussée pendant ce temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Rien ne sonne. Le contrôle annuel trouve la vanne en bon état.'''
+solution = '''Pas de bruit, pas de fuite : silence juste. C'est le cas le plus fréquent, et personne n'en parle.'''
+
+[[question.partie.choix]]
+texte = '''Fausse alarme'''
+erreur = 'enonce:sonnerie_inventee'
+retour = '''Une fausse alarme commence par une alarme. Y en a-t-il eu une ?'''
+
+[[question.partie.choix]]
+texte = '''Manqué'''
+erreur = 'notion:silence_pris_pour_erreur'
+retour = '''Y avait-il quelque chose à signaler ?'''
+
+[[question.partie.choix]]
+texte = '''Alarme juste'''
+erreur = 'notion:case_mal_lue'
+retour = '''Le capteur a raison, oui. En sonnant, ou en se taisant ?'''
+
+[[question.partie.choix]]
+texte = '''Silence juste'''
+correct = true
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Fatigué des sonneries, quelqu'un a débranché l'appareil. La vanne fuit toute la nuit.'''
+solution = '''La raison du silence ne change rien : une fuite, pas d'alarme, c'est un manqué.'''
+
+[[question.partie.choix]]
+texte = '''Fausse alarme'''
+erreur = 'notion:cause_et_case_confondues'
+retour = '''Ce sont elles qui l'ont poussé à débrancher. Mais cette nuit-ci, que s'est-il passé ?'''
+
+[[question.partie.choix]]
+texte = '''Manqué'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Alarme juste'''
+erreur = 'enonce:appareil_debranche'
+retour = '''Un appareil débranché peut-il sonner ?'''
+
+[[question.partie.choix]]
+texte = '''Silence juste'''
+erreur = 'notion:silence_excuse'
+retour = '''Le silence s'explique. Cela le rend-il juste ?'''
+
+[[question]]
+id = 'PRO-203.C6.K05'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Un capteur écoute $10\,000$ vannes ; $1$ % fuient. Il signale $95$ % des fuites et sonne aussi pour $5$ % des vannes saines.'''
+solution = '''Fausses alarmes : $495$. Silences justes : $9\,405$. Alarmes en tout : $590$, dont $95$ justes.'''
+indices = [
+  '''À quelles vannes les $5$ % s'appliquent-ils ?''',
+]
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fausses alarmes ?'''
+reponse = '495'
+verif = { calcul = '(10000-100)*0.05' }
+solution = '''$9\,900 \times 0{,}05 = 495$.'''
+
+[[question.partie.piege]]
+reponse = '500'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''Tu as pris $5$ % de toutes les vannes. Une vanne qui fuit peut-elle donner une **fausse** alarme ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de silences justes ?'''
+reponse = '9405'
+verif = { calcul = '(10000-100)*0.95' }
+solution = '''$9\,900 - 495 = 9\,405$.'''
+
+[[question.partie.piege]]
+reponse = '9410'
+erreur = 'notion:manques_comptes_justes'
+retour = '''C'est le nombre de vannes silencieuses. Se taisent-elles toutes à raison ?'''
+
+[[question.partie.piege]]
+reponse = '9900'
+erreur = 'enonce:fausses_alarmes_oubliees'
+retour = '''Ce sont toutes les vannes saines. Sont-elles toutes restées silencieuses ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien d'alarmes en tout, justes et fausses ?'''
+reponse = '590'
+verif = { calcul = '100*0.95+(10000-100)*0.05' }
+solution = '''$95 + 495 = 590$.'''
+
+[[question.partie.piege]]
+reponse = '595'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''Reprends les fausses alarmes : combien de vannes sont saines ?'''
+
+[[question]]
+id = 'PRO-203.C6.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Cette nuit, $9\,410$ vannes sont restées silencieuses ; $5$ d'entre elles fuyaient. La vanne $214$ fait partie des silencieuses. Quelle est la chance qu'elle fuie ?'''
+solution = '''On divise par les **silences** : $\dfrac{5}{9\,410} \approx 0{,}05$ %, soit une chance sur $1\,900$ environ. Les $5$ % de fuites ratées, eux, se comptent parmi les $100$ fuites.'''
+
+[[question.choix]]
+texte = '''$5$ %, puisqu'il rate $5$ fuites sur $100$'''
+erreur = 'notion:mauvais_total'
+retour = '''Cinq fuites ratées, oui. Mais parmi combien de vannes silencieuses ?'''
+
+[[question.choix]]
+texte = '''$1$ %, comme n'importe quelle vanne du réseau'''
+erreur = 'notion:alarme_sans_information'
+retour = '''Avant l'écoute, c'était vrai. Le silence ne t'a-t-il rien appris ?'''
+
+[[question.choix]]
+texte = '''Environ $1$ chance sur $1\,900$'''
+correct = true
+
+[[question.choix]]
+texte = '''Zéro, puisque le capteur s'est tu'''
+erreur = 'notion:manque_ignore'
+retour = '''Le capteur se tait-il à raison devant toutes les vannes ?'''
+
+# ---------------- S2 : fouiller, ou attendre ?
+
+[[question]]
+id = 'PRO-203.C6.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. En une nuit, un capteur a donné $<<j>>$ alarmes justes et $<<x>>$ fausses. On creuse partout où il a sonné. Sur cent trous, combien trouvent une fuite ? Arrondis à l'unité.'''
+reponse = '<<r>>'
+tolerance = '0.5'
+verif = { calcul = '<<j>>/(<<j>>+<<x>>)*100' }
+indices = ['''Combien de trous a-t-on creusés en tout ?''']
+solution = '''Trous creusés : $<<j>> + <<x>> = <<a>>$. Avec une fuite au fond : $<<j>>$. $\dfrac{<<j>>}{<<a>>} \approx <<r>>$ sur cent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as divisé les justes par les fausses. Combien de trous y a-t-il en tout ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:complement'
+retour = '''Ce sont les trous où l'on ne trouve rien. Que demande l'énoncé ?'''
+
+[[question.piege]]
+reponse = '95'
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''C'est le nombre du vendeur : la part des fuites qui sonnent. Ici, on part des trous. Combien y en a-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '590', j = '95', r = '16', w1 = '19', w2 = '84', x = '495' }
+
+[[question.jeu]]
+valeurs = { a = '125', j = '40', r = '32', w1 = '47', w2 = '68', x = '85' }
+
+[[question.jeu]]
+valeurs = { a = '80', j = '60', r = '75', w1 = '300', w2 = '25', x = '20' }
+
+[[question]]
+id = 'PRO-203.C6.K08'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Dans un magasin, $<<n>>$ clients passent le portique antivol ; $<<p>>$ % partent sans payer. Le portique sonne pour $<<d>>$ % d'entre eux, et pour $<<f>>$ % des clients honnêtes. Quelle est la part de sonneries justes, en % ? Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.06'
+verif = { calcul = '(<<n>>*<<p>>/100*<<d>>/100)/(<<n>>*<<p>>/100*<<d>>/100+(<<n>>-<<n>>*<<p>>/100)*<<f>>/100)*100' }
+indices = [
+  '''Sépare les clients en deux groupes, puis compte les sonneries de chaque groupe.''',
+  '''Toutes les sonneries vont au dénominateur.''',
+]
+solution = '''Voleurs : $<<c>>$, dont $<<j>>$ font sonner. Clients honnêtes : $<<h>>$, dont $<<x>>$ font sonner. Part juste : $\dfrac{<<j>>}{<<j>> + <<x>>} \approx <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<d>>'
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''C'est la part des voleurs qui font sonner. Que vois-tu, toi, quand le portique sonne ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''Tu as appliqué le dernier pourcentage à tous les clients. À qui s'applique-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as comparé les justes aux fausses. Quel est le total des sonneries ?'''
+
+[[question.jeu]]
+valeurs = { c = '100', d = '80', f = '3', h = '4900', j = '80', n = '5000', p = '2', r = '35.2', w1 = '34.8', w2 = '54.4', x = '147' }
+
+[[question.jeu]]
+valeurs = { c = '120', d = '75', f = '5', h = '3880', j = '90', n = '4000', p = '3', r = '31.7', w1 = '31.0', w2 = '46.4', x = '194' }
+
+[[question.jeu]]
+valeurs = { c = '100', d = '60', f = '4', h = '1900', j = '60', n = '2000', p = '5', r = '44.1', w1 = '42.9', w2 = '78.9', x = '76' }
+
+[[question]]
+id = 'PRO-203.C6.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif : $5\,000$ vannes, $2$ % fuient. Un capteur signale $90$ % des fuites et sonne pour $10$ % des vannes saines. Un stagiaire écrit :
+
+1. Vannes qui fuient : $5\,000 \times 0{,}02 = 100$
+2. Alarmes justes : $100 \times 0{,}90 = 90$
+3. Fausses alarmes : $5\,000 \times 0{,}10 = 500$
+4. Part d'alarmes justes : $90 \div 590 \approx 15{,}3$ %
+
+Quelle est la **première** ligne fausse ? Tape son numéro.'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = ['''Pour chaque pourcentage, demande : de quel groupe ?''']
+solution = '''Ligne 3 : les $10$ % portent sur les $4\,900$ vannes saines, soit $490$ fausses alarmes. La ligne 4 devient $90 \div 580 \approx 15{,}5$ %.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:erreur_heritee'
+retour = '''Son résultat est faux, oui. Mais la division est bien posée. D'où vient le nombre faux ?'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'notion:part_detectee'
+retour = '''$90$ % des fuites sonnent, et il y en a $100$. Que lui reproches-tu ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'calcul:pourcentage'
+retour = '''Refais ce produit : combien font $2$ % de $5\,000$ ?'''
+
+[[question]]
+id = 'PRO-203.C6.K10'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Sur $100$ alarmes, $<<k>>$ cachent une vraie fuite. Creuser coûte $<<c>>$ € à chaque alarme. Une fuite ignorée coûte $<<g>>$ €. Combien coûte en tout la décision de ne creuser **nulle part**, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<k>>*<<g>>' }
+indices = ['''Si l'on ne creuse nulle part, qui paie quoi ?''']
+solution = '''On ne paie que les fuites ignorées : $<<k>> \times <<g>> = <<r>>$ €. Creuser partout coûterait $100 \times <<c>> = <<t>>$ €. Compare les deux totaux : le plus petit donne la décision.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:toutes_les_alarmes'
+retour = '''Tu as compté cent fuites. Combien d'alarmes en cachent vraiment une ?'''
+
+[[question.piege]]
+reponse = '<<t>>'
+erreur = 'enonce:mauvaise_decision'
+retour = '''C'est le prix de creuser partout. Et si l'on ne creuse pas ?'''
+
+[[question.jeu]]
+valeurs = { c = '2000', g = '8000', k = '16', r = '128000', t = '200000', w1 = '800000' }
+
+[[question.jeu]]
+valeurs = { c = '2500', g = '9000', k = '30', r = '270000', t = '250000', w1 = '900000' }
+
+[[question.jeu]]
+valeurs = { c = '600', g = '9000', k = '8', r = '72000', t = '60000', w1 = '900000' }
+
+[[question]]
+id = 'PRO-203.C6.K11'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Creuser coûte $2\,000$ €. Sous une rue très passante, une fuite ignorée coûterait $16\,000$ € au lieu de $8\,000$. À partir de quelle part d'alarmes justes faut-il creuser ?'''
+solution = '''$\dfrac{2\,000}{16\,000} = 12{,}5$ %. Plus l'erreur est grave, moins il faut être sûr pour agir. Dans cette rue, une alarme juste $16$ fois sur $100$ suffit : on creuse.'''
+
+[[question.choix]]
+texte = '''$12{,}5$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''$25$ %, comme ailleurs'''
+erreur = 'notion:seuil_fixe'
+retour = '''Combien de fuites à $16\,000$ € coûtent autant que cent fouilles ?'''
+
+[[question.choix]]
+texte = '''$50$ %, deux fois plus'''
+erreur = 'signe:sens_du_seuil'
+retour = '''La fuite devient plus grave. Faut-il être plus sûr de soi pour creuser, ou moins ?'''
+
+[[question.choix]]
+texte = '''$100$ %, pour un tel prix'''
+erreur = 'notion:certitude_exigee'
+retour = '''Pendant que tu attends d'être sûr, que risque la rue ?'''
+
+[[question]]
+id = 'PRO-203.C6.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. L'alarme d'une pompe de sous-sol sonne. Envoyer un technicien coûte $<<c>>$ €. Ignorer une vraie panne coûte $<<g>>$ € de dégâts. À partir de quelle part d'alarmes justes faut-il l'envoyer, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<c>>/<<g>>*100' }
+indices = ['''Imagine cent alarmes. Combien de vraies pannes coûtent autant que cent déplacements ?''']
+solution = '''$\dfrac{<<c>>}{<<g>>} = <<r>>$ % : au-dessus, le déplacement coûte moins cher en moyenne que les dégâts évités.'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'notion:seuil_un_sur_deux'
+retour = '''Une chance sur deux conviendrait si la panne coûtait deux fois le déplacement. Combien coûte-t-elle ici ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.05'
+erreur = 'methode:rapport_inverse'
+retour = '''Tu as divisé les dégâts par le déplacement. Si les dégâts doublaient, ton seuil monterait-il ?'''
+
+[[question.jeu]]
+valeurs = { c = '150', g = '3000', r = '5', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { c = '900', g = '4500', r = '20', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { c = '420', g = '1200', r = '35', w1 = '2.86' }
+
+[[question]]
+id = 'PRO-203.C6.K13'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Une banque accorde $100$ petits prêts. Chaque client qui rembourse lui rapporte $300$ €. Chaque client qui ne rembourse pas lui coûte $6\,000$ €. Il y en a $<<m>>$ de cette seconde sorte. Quel est le résultat du groupe, en € ? Écris le signe si c'est une perte.'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(100-<<m>>)*300-<<m>>*6000' }
+indices = ['''Compte d'abord les clients qui remboursent.''']
+solution = '''Gains : $<<b>> \times 300 = <<g>>$ €. Pertes : $<<m>> \times 6\,000 = <<p>>$ €. Résultat : $<<g>> - <<p>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:tous_les_clients_rapportent'
+retour = '''Tu as compté $300$ € pour les cent clients. Tous ont-ils remboursé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:resultat_inverse'
+retour = '''Les deux montants sont bons. Lequel retire-t-on de l'autre ?'''
+
+[[question.piege]]
+reponse = '<<g>>'
+erreur = 'enonce:pertes_oubliees'
+retour = '''Ce sont les gains seuls. Que font les autres clients ?'''
+
+[[question.jeu]]
+valeurs = { b = '95', g = '28500', m = '5', p = '30000', r = '-1500', w1 = '0', w2 = '1500' }
+
+[[question.jeu]]
+valeurs = { b = '97', g = '29100', m = '3', p = '18000', r = '11100', w1 = '12000', w2 = '-11100' }
+
+[[question.jeu]]
+valeurs = { b = '96', g = '28800', m = '4', p = '24000', r = '4800', w1 = '6000', w2 = '-4800' }
+
+# ---------------- S3 : plus c'est rare, plus elle ment
+
+[[question]]
+id = 'PRO-203.C6.K14'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Un capteur signale $95$ % des fuites et sonne pour $5$ % des vannes saines. Là où $1$ vanne sur $100$ fuit, $16$ % de ses alarmes sont justes. On le pose dans un vieux quartier, où $5$ vannes sur $100$ fuient. Quelle part de ses alarmes y est juste ?'''
+solution = '''Sur $10\,000$ vannes : $500$ fuites, dont $475$ sonnent. $9\,500$ vannes saines, dont $475$ sonnent aussi. Autant de justes que de fausses : $50$ %.'''
+
+[[question.choix]]
+texte = '''$16$ %, puisque c'est le même capteur'''
+erreur = 'notion:part_juste_attachee_a_l_appareil'
+retour = '''Le capteur est le même. Compte les fuites qui sonnent sur $10\,000$ vannes : est-ce encore $95$ ?'''
+
+[[question.choix]]
+texte = '''$50$ %, une alarme sur deux'''
+correct = true
+
+[[question.choix]]
+texte = '''$80$ %, cinq fois $16$ %'''
+erreur = 'methode:proportion_abusive'
+retour = '''Il y a cinq fois plus d'alarmes justes. Le total des alarmes est-il resté le même ?'''
+
+[[question.choix]]
+texte = '''$95$ %, puisqu'il signale $95$ % des fuites'''
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''Ce nombre part des fuites. La question part de quoi ?'''
+
+[[question]]
+id = 'PRO-203.C6.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Un capteur écoute $10\,000$ vannes. Il signale $90$ % des fuites et sonne pour $10$ % des vannes saines. Combien de vannes doivent fuir pour qu'une alarme soit aussi souvent juste que fausse ?'''
+reponse = '1000'
+unite = 'vannes'
+verif = { equation = '0.9*x = 0.1*(10000-x)' }
+indices = ['''Écris le nombre d'alarmes justes et le nombre de fausses pour $x$ fuites.''']
+solution = '''Avec $x$ fuites : $0{,}9x$ alarmes justes et $0{,}1(10\,000 - x)$ fausses. Elles sont égales quand $0{,}9x = 1\,000 - 0{,}1x$, donc $x = 1\,000$, soit $10$ % des vannes.'''
+
+[[question.piege]]
+reponse = '900'
+erreur = 'enonce:alarmes_au_lieu_de_fuites'
+retour = '''C'est le nombre d'alarmes de chaque sorte à cet endroit. Combien de fuites y a-t-il alors ?'''
+
+[[question.piege]]
+reponse = '5000'
+erreur = 'notion:une_vanne_sur_deux'
+retour = '''Avec autant de fuites que de vannes saines, combien d'alarmes justes et combien de fausses ?'''
+
+[[question]]
+id = 'PRO-203.C6.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Un capteur signale $95$ % des fuites et sonne pour $5$ % des vannes saines. Dans un quartier de $10\,000$ vannes, $<<p>>$ % fuient. Quelle part de ses alarmes est juste, en % ? Arrondis au dixième.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.06'
+verif = { calcul = '(100*<<p>>*0.95)/(100*<<p>>*0.95+(10000-100*<<p>>)*0.05)*100' }
+indices = ['''Compte les deux sortes d'alarmes, puis divise par leur somme.''']
+solution = '''$<<c>>$ fuites, donc $<<j>>$ alarmes justes. $<<h>>$ vannes saines, donc $<<x>>$ fausses. Part juste : $\dfrac{<<j>>}{<<j>> + <<x>>} \approx <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '95'
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''C'est la part des fuites qui sonnent. Cherche la part des alarmes qui viennent d'une fuite.'''
+
+[[question.piege]]
+reponse = '16.1'
+tolerance = '0.2'
+erreur = 'notion:part_juste_attachee_a_l_appareil'
+retour = '''Ce résultat vaut là où $1$ vanne sur $100$ fuit. Combien fuient ici ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:fausses_sur_le_total'
+retour = '''As-tu pris $5$ % des $10\,000$ vannes ? Lesquelles peuvent donner une fausse alarme ?'''
+
+[[question.jeu]]
+valeurs = { c = '2000', h = '8000', j = '1900', p = '20', r = '82.6', w1 = '79.2', x = '400' }
+
+[[question.jeu]]
+valeurs = { c = '1000', h = '9000', j = '950', p = '10', r = '67.9', w1 = '65.5', x = '450' }
+
+[[question.jeu]]
+valeurs = { c = '200', h = '9800', j = '190', p = '2', r = '27.9', w1 = '27.5', x = '490' }
+
+[[question]]
+id = 'PRO-203.C6.K17'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Deux communes ont le même capteur. Contrôlés en atelier, les deux exemplaires signalent $95$ % des fuites et sonnent pour $5$ % des vannes saines. En montagne, $60$ alarmes sur $100$ sont justes ; en plaine, $20$ sur $100$. Le maire de la plaine veut être remboursé. Qu'est-ce qui explique cet écart ?'''
+solution = '''L'appareil est hors de cause : l'atelier a trouvé les mêmes nombres. Il reste la fréquence des fuites. Environ $7$ vannes sur $100$ fuient en montagne, et un peu plus de $1$ sur $100$ en plaine. Le nombre de vannes, lui, multiplie les justes et les fausses de la même façon.'''
+
+[[question.choix]]
+texte = '''Les fuites sont plus rares en plaine qu'en montagne'''
+correct = true
+
+[[question.choix]]
+texte = '''Le capteur de la plaine entend moins bien les fuites'''
+erreur = 'enonce:controle_atelier'
+retour = '''Qu'a trouvé l'atelier en contrôlant les deux exemplaires ?'''
+
+[[question.choix]]
+texte = '''La plaine a plus de vannes, donc plus de fausses alarmes'''
+erreur = 'notion:taille_du_reseau'
+retour = '''Avec deux fois plus de vannes, que deviennent aussi les alarmes justes ?'''
+
+[[question.choix]]
+texte = '''En plaine, une fuite sur cinq seulement est signalée'''
+erreur = 'notion:deux_parts_confondues'
+retour = '''$20$ sur $100$, c'est la part de quoi : des fuites, ou des alarmes ?'''
+
+[[question]]
+id = 'PRO-203.C6.K18'
+type = 'ensemble'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Creuser dès l'alarme n'est rentable que si au moins $25$ alarmes sur $100$ sont justes. Le capteur signale $95$ % des fuites et sonne pour $5$ % des vannes saines. Part des vannes qui fuient, par quartier :
+
+1. Le quartier neuf : $0{,}5$ %
+2. Le centre : $2{,}5$ %
+3. Le port : $4$ %
+4. La colline : $1{,}5$ %
+
+Dans quels quartiers creuser dès l'alarme ? Écris les numéros.'''
+forme = 'numeros'
+reponse = '{2 ; 3}'
+verif = { equation = '(x-2)*(x-3)=0' }
+indices = [
+  '''Raisonne sur $10\,000$ vannes dans chaque quartier.''',
+  '''Une alarme sur quatre est juste quand il y a trois fausses pour une juste.''',
+]
+solution = '''Sur $10\,000$ vannes, justes et fausses :
+- quartier neuf : $47{,}5$ et $497{,}5$, soit $8{,}7$ % ;
+- centre : $237{,}5$ et $487{,}5$, soit $32{,}8$ % ;
+- port : $380$ et $480$, soit $44{,}2$ % ;
+- colline : $142{,}5$ et $492{,}5$, soit $22{,}4$ %.
+
+Seuls le centre et le port dépassent $25$ %.'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 4}'
+erreur = 'calcul:quartier_limite'
+retour = '''Reprends la colline : combien d'alarmes justes, combien de fausses sur $10\,000$ vannes ?'''
+
+[[question.piege]]
+reponse = '{3}'
+erreur = 'calcul:quartier_limite'
+retour = '''Refais le compte du centre. As-tu besoin qu'une alarme sur deux soit juste ?'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 4}'
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''Le capteur est le même partout. La part d'alarmes **justes** l'est-elle aussi ?'''
+
+# ---------------- S4 : un seul bouton
+
+[[question]]
+id = 'PRO-203.C6.K19'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:normale']
+enonce = '''Exemple fictif. Le bruit des $<<n>>$ vannes saines d'un réseau suit une courbe en cloche centrée sur $<<m>>$ décibels (dB). Le capteur sonne dès que le bruit atteint le seuil. On règle le seuil sur $<<m>>$ dB. Combien de vannes saines sonnent, environ ?'''
+reponse = '<<r>>'
+unite = 'vannes'
+tolerance = '1'
+verif = { calcul = '<<n>>/2' }
+indices = ['''Où se trouve le sommet de la cloche ? Quelle part des vannes est à sa droite ?''']
+solution = '''Une cloche est symétrique : la moitié des vannes est au-dessus de son centre. $\dfrac{<<n>>}{2} = <<r>>$ fausses alarmes.'''
+
+[[question.piege]]
+reponse = '<<n>>'
+erreur = 'notion:moyenne_prise_pour_tous'
+retour = '''$<<m>>$ dB est le bruit moyen. Toutes les vannes saines font-elles exactement ce bruit ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:vannes_saines_silencieuses'
+retour = '''Une vanne saine n'est pas muette. Combien font plus de $<<m>>$ dB ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:regle_des_68'
+retour = '''$68$ %, c'est entre un écart-type en dessous et un écart-type au-dessus. Ici, on veut tout ce qui est à droite du centre.'''
+
+[[question.jeu]]
+valeurs = { m = '40', n = '9900', r = '4950', w1 = '6732' }
+
+[[question.jeu]]
+valeurs = { m = '35', n = '6400', r = '3200', w1 = '4352' }
+
+[[question.jeu]]
+valeurs = { m = '45', n = '3000', r = '1500', w1 = '2040' }
+
+[[question]]
+id = 'PRO-203.C6.K20'
+type = 'qcm'
+niveau = 1
+competences = ['PRO-203:normale']
+enonce = '''Un capteur sonne quand le bruit atteint le seuil. Les vannes saines font environ $40$ dB, les fuites environ $60$ dB. On monte le seuil de $50$ à $54$ dB. Que se passe-t-il ?'''
+solution = '''Le trait part vers la droite. Moins de vannes saines le dépassent : moins de fausses alarmes. Mais plus de fuites restent à sa gauche : plus de manqués.'''
+
+[[question.choix]]
+texte = '''Moins de fausses alarmes, plus de fuites manquées'''
+correct = true
+
+[[question.choix]]
+texte = '''Moins de fausses alarmes, moins de fuites manquées'''
+erreur = 'notion:gagner_des_deux_cotes'
+retour = '''Une fuite à $52$ dB sonnait avant. Et maintenant ?'''
+
+[[question.choix]]
+texte = '''Plus de fausses alarmes, moins de fuites manquées'''
+erreur = 'signe:sens_du_bouton'
+retour = '''Une vanne saine à $51$ dB : sonne-t-elle avant ? Et après ?'''
+
+[[question.choix]]
+texte = '''Plus de fausses alarmes, plus de fuites manquées'''
+erreur = 'signe:sens_du_bouton'
+retour = '''Prends une vanne saine à $51$ dB et suis-la quand le trait passe à $54$.'''
+
+[[question]]
+id = 'PRO-203.C6.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:normale']
+enonce = '''Exemple fictif. Un autre appareil écoute chaque vanne $41$ fois et compte les sifflements. Une vanne saine siffle $4$ fois sur $10$, une fuite $6$ fois sur $10$. Il sonne à partir d'un certain nombre de sifflements. Quel nombre rend les fausses alarmes et les manqués aussi fréquents ?'''
+reponse = '21'
+unite = 'sifflements'
+verif = { manuel = 'Loi binomiale (41 ; 0,4) et (41 ; 0,6), calculée en Python : au seuil 21, 9,7 % de chaque côté ; à 20, 16,1 et 5,3 ; à 22, 5,3 et 16,1.' }
+indices = [
+  '''Combien de sifflements attend-on en moyenne d'une vanne saine ? D'une fuite ?''',
+  '''Où faut-il couper entre ces deux moyennes ?''',
+]
+solution = '''Une vanne saine siffle en moyenne $41 \times 0{,}4 = 16{,}4$ fois, une fuite $24{,}6$ fois. Le milieu est à $20{,}5$. Sonner à partir de $21$, c'est couper juste là : les deux erreurs valent $9{,}7$ %.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'methode:cote_du_milieu'
+retour = '''Tu es tout près. À ce réglage, laquelle des deux erreurs reste la plus fréquente ?'''
+
+[[question.piege]]
+reponse = '16'
+erreur = 'enonce:moyenne_des_vannes_saines'
+retour = '''C'est ce que fait une vanne saine d'ordinaire. Combien de vannes saines sonneraient alors ?'''
+
+[[question.piege]]
+reponse = '25'
+erreur = 'enonce:moyenne_des_fuites'
+retour = '''C'est ce que fait une fuite d'ordinaire. Combien de fuites resteraient sous ce nombre ?'''
+
+[[question]]
+id = 'PRO-203.C6.K22'
+type = 'qcm'
+niveau = 2
+competences = ['PRO-203:normale']
+enonce = '''Vannes saines : moyenne $40$ dB. Fuites : moyenne $60$ dB. Seuil : $50$ dB. Pour les fausses alarmes, on écrit `=1-LOI.NORMALE.N(50;40;6;VRAI)`. Pour les manqués, `=LOI.NORMALE.N(50;60;6;VRAI)`. Pourquoi ce « $1 -$ » au début de la première formule seulement ?'''
+solution = '''`LOI.NORMALE.N` donne la part des valeurs **sous** le seuil. Un manqué est une fuite sous le seuil : on lit directement. Une fausse alarme est une vanne saine au-dessus : il faut le reste, donc $1$ moins la fonction.'''
+
+[[question.choix]]
+texte = '''La fonction compte à gauche du trait, et une fausse alarme est à droite'''
+correct = true
+
+[[question.choix]]
+texte = '''Une fausse alarme est une erreur, donc on la retire du total des vannes'''
+erreur = 'logique:raison_sans_lien'
+retour = '''Un manqué est aussi une erreur. Pourquoi n'aurait-il pas droit au même traitement ?'''
+
+[[question.choix]]
+texte = '''Les vannes saines sont bien plus nombreuses que les vannes qui fuient'''
+erreur = 'notion:part_et_nombre_confondus'
+retour = '''La fonction rend une part, entre $0$ et $1$. Le nombre de vannes y entre-t-il ?'''
+
+[[question.choix]]
+texte = '''Le seuil est plus grand que la moyenne, donc le résultat serait négatif'''
+erreur = 'notion:sortie_de_la_fonction'
+retour = '''Une part de vannes peut-elle être négative ? Que compte la fonction ?'''
+
+[[question]]
+id = 'PRO-203.C6.K23'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:normale']
+enonce = '''Exemple fictif : $9\,900$ vannes saines et $100$ fuites. Seuil à $54$ dB. La part des vannes saines **sous** le seuil est $0{,}9902$. La part des fuites **sous** le seuil est $0{,}1587$.'''
+solution = '''Environ $97$ fausses alarmes et $16$ manqués, donc $84$ alarmes justes. Part d'alarmes justes : $\dfrac{84}{181} \approx 46$ %, contre $17$ % à $50$ dB.'''
+indices = [
+  '''Combien de fuites sonnent encore ?''',
+]
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fausses alarmes, à l'unité ?'''
+reponse = '97'
+tolerance = '1'
+verif = { calcul = '9900*(1-0.9902)' }
+solution = '''$1 - 0{,}9902 = 0{,}0098$, et $9\,900 \times 0{,}0098 \approx 97$.'''
+
+[[question.partie.piege]]
+reponse = '9803'
+erreur = 'notion:cote_du_seuil'
+retour = '''Celles-là sont sous le seuil. Sonnent-elles ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fuites manquées, à l'unité ?'''
+reponse = '16'
+tolerance = '0.5'
+verif = { calcul = '100*0.1587' }
+solution = '''$100 \times 0{,}1587 \approx 16$ : elles sont sous le seuil, donc silencieuses.'''
+
+[[question.partie.piege]]
+reponse = '84'
+erreur = 'enonce:complement'
+retour = '''Ce sont les fuites qui sonnent encore. Et les autres ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle part des alarmes est juste, en %, à l'unité ?'''
+reponse = '46'
+unite = '%'
+tolerance = '0.5'
+verif = { calcul = '84/(84+97)*100' }
+solution = '''$100 - 16 = 84$ alarmes justes, $97$ fausses : $\dfrac{84}{84 + 97} \approx 46$ %.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'enonce:manques_pris_pour_justes'
+retour = '''Tu as mis les manqués au numérateur. Ont-ils sonné ?'''
+
+[[question.partie.piege]]
+reponse = '87'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as divisé les justes par les fausses. Quel est le nombre total d'alarmes ?'''
+
+[[question]]
+id = 'PRO-203.C6.K24'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:normale']
+enonce = '''Fichier `ecoute-5000-vannes.csv`, données simulées. Le capteur sonne si `bruit_db` vaut $52$ **ou plus**. Parmi les alarmes de cette nuit, quelle part correspond à une fuite confirmée (`fuite` = oui), en % ? Arrondis au dixième.'''
+reponse = '29.4'
+unite = '%'
+tolerance = '0.06'
+verif = { calcul = '45/153*100' }
+indices = ['''Deux comptages suffisent : `NB.SI.ENS(B:B;">=52")`, puis le même avec une condition de plus sur la colonne C.''']
+solution = '''`=NB.SI.ENS(B:B;">=52")` donne $153$ alarmes. `=NB.SI.ENS(B:B;">=52";C:C;"oui")` donne $45$ alarmes justes. $\dfrac{45}{153} \approx 29{,}4$ %.'''
+
+[[question.piege]]
+reponse = '29.8'
+erreur = 'enonce:seuil_strict'
+retour = '''As-tu compté les vannes à $52$ dB tout juste ? Le capteur sonne « ou plus ».'''
+
+[[question.piege]]
+reponse = '90'
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''Tu as divisé par les $50$ fuites. La question porte sur les alarmes.'''
+
+[[question.piege]]
+reponse = '41.7'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as divisé les justes par les fausses. Quel est le total des alarmes ?'''
+
+# ---------------- S5 : le prix de chaque erreur
+
+[[question]]
+id = 'PRO-203.C6.K25'
+type = 'nombre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Une nuit, un capteur donne $<<a>>$ alarmes, dont $<<j>>$ justes. Pour $<<v>>$ € par alarme, une technicienne va écouter la vanne et tranche sans se tromper. Chaque fuite trouvée ainsi fait économiser $<<g>>$ €, réparation payée. Que rapporte l'opération, vérifications déduites, en € ? Écris le signe si c'est une perte.'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<j>>*<<g>>-<<a>>*<<v>>' }
+indices = ['''Combien d'alarmes la technicienne va-t-elle vérifier ? Sait-elle d'avance lesquelles sont justes ?''']
+solution = '''Économies : $<<j>> \times <<g>> = <<e>>$ €. Vérifications : $<<a>> \times <<v>> = <<c>>$ €. Résultat : $<<e>> - <<c>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:fausses_alarmes_seules'
+retour = '''Tu n'as payé que les vérifications inutiles. Les alarmes justes ne se vérifient-elles pas aussi ?'''
+
+[[question.piege]]
+reponse = '<<e>>'
+erreur = 'enonce:verifications_oubliees'
+retour = '''Ce sont les économies seules. Qui paie les déplacements ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:resultat_inverse'
+retour = '''Les deux totaux sont bons. Lequel est un gain ?'''
+
+[[question.jeu]]
+valeurs = { a = '590', c = '70800', e = '570000', g = '6000', j = '95', r = '499200', v = '120', w1 = '510600', w2 = '-499200' }
+
+[[question.jeu]]
+valeurs = { a = '200', c = '30000', e = '24000', g = '1200', j = '20', r = '-6000', v = '150', w1 = '-3000', w2 = '6000' }
+
+[[question.jeu]]
+valeurs = { a = '400', c = '32000', e = '225000', g = '2500', j = '90', r = '193000', v = '80', w1 = '200200', w2 = '-193000' }
+
+[[question]]
+id = 'PRO-203.C6.K26'
+type = 'ordre'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Vérifier une fausse alarme coûte $100$ €. Un manqué coûte $5\,000$ €. Range ces quatre réglages du moins cher au plus cher.'''
+elements = [
+  '''$300$ fausses alarmes, $2$ manqués''',
+  '''$100$ fausses alarmes, $8$ manqués''',
+  '''$50$ fausses alarmes, $11$ manqués''',
+  '''$700$ fausses alarmes, $0$ manqué''',
+]
+indices = ['''Un manqué coûte autant que combien de fausses alarmes ?''']
+solution = '''Un manqué coûte autant que $50$ fausses alarmes. Totaux : $30\,000 + 10\,000 = 40\,000$ € ; $10\,000 + 40\,000 = 50\,000$ € ; $5\,000 + 55\,000 = 60\,000$ € ; $70\,000 + 0 = 70\,000$ €.'''
+
+[[question.piege]]
+reponse = '4 avant 1'
+erreur = 'notion:zero_manque_a_tout_prix'
+retour = '''Zéro manqué, c'est tentant. Combien coûtent ses $700$ déplacements ?'''
+
+[[question.piege]]
+reponse = '3 avant 1'
+erreur = 'notion:erreurs_comptees_sans_prix'
+retour = '''Il fait peu d'erreurs. Mais combien valent onze manqués ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'calcul:total_mal_compare'
+retour = '''De l'un à l'autre : $50$ fausses alarmes de moins, trois manqués de plus. Que préfères-tu payer ?'''
+
+[[question]]
+id = 'PRO-203.C6.K27'
+type = 'probleme'
+niveau = 2
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Vérifier une fausse alarme coûte $120$ €. Une fuite manquée coûte $6\,000$ € de plus qu'une fuite trouvée. À $50$ dB : $473$ fausses alarmes, $5$ manqués, donc $86\,760$ €. À $52$ dB : $225$ et $9$. À $54$ dB : $97$ et $16$.'''
+solution = '''$86\,760$ €, $81\,000$ €, $107\,640$ €. Le premier cran économise $248$ vérifications ($29\,760$ €) et laisse passer $4$ fuites ($24\,000$ €) : on y gagne. Le second économise $15\,360$ € et en perd $42\,000$ : on s'arrête à $52$ dB. Le réglage du vendeur n'était pas le tien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien coûtent les erreurs à $52$ dB, en € ?'''
+reponse = '81000'
+unite = '€'
+verif = { calcul = '225*120+9*6000' }
+solution = '''$27\,000 + 54\,000 = 81\,000$ €.'''
+
+[[question.partie.piege]]
+reponse = '54000'
+erreur = 'enonce:verifications_oubliees'
+retour = '''Tu as payé les fuites. Et les $225$ déplacements pour rien ?'''
+
+[[question.partie.piege]]
+reponse = '1351080'
+erreur = 'enonce:prix_echanges'
+retour = '''Quel prix va avec quelle erreur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et à $54$ dB, en € ?'''
+reponse = '107640'
+unite = '€'
+verif = { calcul = '97*120+16*6000' }
+solution = '''$11\,640 + 96\,000 = 107\,640$ €.'''
+
+[[question.partie.piege]]
+reponse = '96000'
+erreur = 'enonce:verifications_oubliees'
+retour = '''Peu de fausses alarmes, mais il en reste. Combien coûtent-elles ?'''
+
+[[question]]
+id = 'PRO-203.C6.K28'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif, $10\,000$ vannes écoutées. À $52$ dB : $225$ fausses alarmes et $9$ fuites manquées. À $58$ dB : $13$ fausses alarmes et $37$ fuites manquées. Vérifier coûte $120$ €, une fuite manquée $6\,000$ € de plus qu'une fuite trouvée. Quel réglage gardes-tu ?'''
+solution = '''À $52$ dB : $225 \times 120 + 9 \times 6\,000 = 81\,000$ €. À $58$ dB : $13 \times 120 + 37 \times 6\,000 = 223\,560$ €. Le second fait $50$ erreurs au lieu de $234$, et coûte presque trois fois plus : il a échangé des erreurs bon marché contre des erreurs chères.'''
+
+[[question.choix]]
+texte = '''$52$ dB : ses erreurs coûtent presque trois fois moins'''
+correct = true
+
+[[question.choix]]
+texte = '''$58$ dB : il fait presque cinq fois moins d'erreurs'''
+erreur = 'notion:erreurs_comptees_sans_prix'
+retour = '''Une fausse alarme et une fuite manquée coûtent-elles le même prix ?'''
+
+[[question.choix]]
+texte = '''$58$ dB : l'équipe se déplace beaucoup moins pour rien'''
+erreur = 'enonce:manques_oublies'
+retour = '''Vrai pour l'équipe. Et les $37$ fuites, qui les paie ?'''
+
+[[question.choix]]
+texte = '''L'un ou l'autre : chacun gagne d'un côté et perd de l'autre'''
+erreur = 'methode:totaux_non_calcules'
+retour = '''Gagner et perdre, oui, mais combien ? Calcule les deux totaux.'''
+
+[[question]]
+id = 'PRO-203.C6.K29'
+type = 'nombre'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Erreurs d'un capteur sur $10\,000$ vannes, selon le seuil :
+- $48$ dB : $903$ fausses alarmes, $2$ manqués ;
+- $50$ dB : $473$ et $5$ ;
+- $52$ dB : $225$ et $9$ ;
+- $54$ dB : $97$ et $16$ ;
+- $56$ dB : $38$ et $25$.
+
+Vérifier une fausse alarme coûte $<<v>>$ €. Un manqué coûte $<<g>>$ € de plus qu'une fuite trouvée. Quel seuil coûte le moins cher, en dB ?'''
+reponse = '<<r>>'
+unite = 'dB'
+verif = { manuel = 'Cinq totaux par jeu, calculés en Python avec les nombres arrondis puis avec les valeurs exactes de la loi normale : même minimum.' }
+indices = [
+  '''Compare deux crans voisins, pas cinq totaux. Avance tant que tu y gagnes.''',
+  '''De $48$ à $50$ dB, $430$ fausses alarmes disparaissent et $3$ fuites passent en plus. Le gain couvre-t-il la perte ?''',
+]
+solution = '''Totaux, de $48$ à $56$ dB : $<<a>>$ € ; $<<b>>$ € ; $<<c>>$ € ; $<<d>>$ € ; $<<e>>$ €. Le plus petit est à $<<r>>$ dB. Le raccourci donne le même résultat : on monte d'un cran tant que les vérifications économisées valent plus que les manqués ajoutés.'''
+
+[[question.piege]]
+reponse = '56'
+erreur = 'notion:erreurs_comptees_sans_prix'
+retour = '''C'est le réglage qui fait le moins d'erreurs. Combien coûtent ses $25$ manqués ?'''
+
+[[question.piege]]
+reponse = '52'
+erreur = 'notion:reglage_universel'
+retour = '''Il convenait à d'autres prix. As-tu refait les totaux avec ceux-ci ?'''
+
+[[question.jeu]]
+valeurs = { a = '188360', b = '256760', c = '387000', d = '651640', e = '1004560', g = '40000', r = '48', v = '120' }
+
+[[question.jeu]]
+valeurs = { a = '553800', b = '313800', c = '189000', d = '154200', e = '172800', g = '6000', r = '54', v = '600' }
+
+[[question.jeu]]
+valeurs = { a = '132360', b = '116760', c = '135000', d = '203640', e = '304560', g = '12000', r = '50', v = '120' }
+
+# ---------------- S6 : comme en entretien
+
+[[question]]
+id = 'PRO-203.C6.K30'
+type = 'probleme'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. $10\,000$ vannes, $1$ % fuient. Un capteur signale $95$ % des fuites et sonne pour $5$ % des vannes saines. Le vendeur peut soit faire tomber ces $5$ % à $1$ %, soit faire monter les $95$ % à $99$ %. Que devient la part d'alarmes justes ?'''
+solution = '''**Comment y penser.** Une fraction change surtout par ce qui pèse le plus : ici, $495$ fausses alarmes contre $95$ justes. **Comment le dire.** « Je prends la première : une alarme sur deux deviendrait juste, au lieu d'une sur six. La seconde ne trouve que quatre fuites de plus. Je la choisirais seulement là où une fuite manquée coûte très cher. »'''
+indices = [
+  '''Refais seulement le compte des fausses alarmes.''',
+]
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec $1$ % de fausses alarmes chez les vannes saines, en %, au dixième ?'''
+reponse = '49.0'
+unite = '%'
+tolerance = '0.06'
+verif = { calcul = '95/(95+99)*100' }
+solution = '''$9\,900 \times 0{,}01 = 99$ fausses, $95$ justes : $\dfrac{95}{194} \approx 49{,}0$ %.'''
+
+[[question.partie.piege]]
+reponse = '96.0'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Tu as divisé les justes par les fausses. Quel est le total des alarmes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec $99$ % des fuites signalées, en %, au dixième ?'''
+reponse = '16.7'
+unite = '%'
+tolerance = '0.06'
+verif = { calcul = '99/(99+495)*100' }
+solution = '''$99$ justes, $495$ fausses : $\dfrac{99}{594} \approx 16{,}7$ %. Presque rien n'a changé.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:rapport_mal_forme'
+retour = '''Le total des alarmes contient les justes et les fausses. L'as-tu mis en bas ?'''
+
+[[question]]
+id = 'PRO-203.C6.K31'
+type = 'qcm'
+niveau = 3
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Dans une banque, $2$ clients sur $100$ ne remboursent pas leur prêt. Un modèle doit les repérer. Son auteur annonce : « Il a raison $97$ fois sur $100$. » Qu'en penses-tu ?'''
+solution = '''**Comment y penser.** Compare d'abord à un modèle qui ne fait rien : accepter tout le monde donne raison $98$ fois sur $100$. **Comment le dire.** « Ce score mélange deux erreurs qui n'ont pas le même prix. Je voudrais les quatre cases, puis le coût de chacune. »'''
+
+[[question.choix]]
+texte = '''Ce score ne prouve rien : accepter tout le monde ferait $98$ sur $100$'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est solide : il ne se trompe que pour $3$ clients sur $100$'''
+erreur = 'notion:avoir_souvent_raison'
+retour = '''Combien de fois se trompe quelqu'un qui dit oui à tout le monde ?'''
+
+[[question.choix]]
+texte = '''C'est solide, à condition d'avoir été testé sur assez de clients'''
+erreur = 'notion:taille_de_l_essai'
+retour = '''Un essai plus grand donnerait un score plus précis. Mesurerait-il autre chose ?'''
+
+[[question.choix]]
+texte = '''C'est trop peu : il faut attendre une version qui dépasse $99$ sur $100$'''
+erreur = 'notion:score_seul'
+retour = '''À $99$, combien de mauvais clients arrête-t-il ? Le score te le dit-il ?'''
+
+[[question]]
+id = 'PRO-203.C6.K32'
+type = 'qcm'
+niveau = 4
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Essai du vendeur : $100$ vannes qui fuient et $100$ vannes saines. Ont sonné : $95$ fuites et $5$ vannes saines. « Vous voyez, $95$ alarmes sur $100$ sont justes. » Sur ton réseau, $1$ vanne sur $100$ fuit. Que réponds-tu ?'''
+solution = '''**Comment y penser.** Sur le banc, une vanne sur deux fuit : $\dfrac{95}{95 + 5} = 95$ %. Sur le réseau, il y a $99$ vannes saines pour une fuite, donc $99$ fois plus d'occasions de sonner pour rien : la part tombe à $16$ %. **Comment le dire.** « Votre calcul est juste, pour un réseau où une vanne sur deux fuit. Refaites-le avec mes proportions. »'''
+
+[[question.choix]]
+texte = '''C'est exact sur votre banc, où une vanne sur deux fuit ; pas chez moi'''
+correct = true
+
+[[question.choix]]
+texte = '''Votre calcul est faux : il fallait diviser par les $200$ vannes de l'essai'''
+erreur = 'methode:mauvais_total'
+retour = '''Il parle des alarmes. Combien y en a-t-il eu pendant l'essai ?'''
+
+[[question.choix]]
+texte = '''Votre essai est trop petit : refaites-le sur $10\,000$ vannes'''
+erreur = 'notion:taille_de_l_essai'
+retour = '''Avec $5\,000$ fuites et $5\,000$ vannes saines, quelle part trouverait-il ?'''
+
+[[question.choix]]
+texte = '''C'est exact partout : le capteur ne change pas en sortant de l'atelier'''
+erreur = 'notion:part_juste_attachee_a_l_appareil'
+retour = '''Le capteur reste le même. Et les vannes qu'il écoute ?'''
+
+[[question]]
+id = 'PRO-203.C6.K33'
+type = 'probleme'
+niveau = 4
+competences = ['PRO-203:normale']
+enonce = '''Exemple fictif. L'équipe ne peut vérifier que $100$ alarmes par nuit, prises au hasard parmi celles qui ont sonné. À $50$ dB : $568$ alarmes, dont $95$ justes. À $56$ dB : $113$ alarmes, dont $75$ justes. Combien de fuites trouve-t-elle en moyenne, à l'unité ?'''
+solution = '''**Comment y penser.** Ce qui manque n'est plus le bruit, ce sont les bras. Chaque vérification doit donc valoir le plus possible. À $56$ dB, le capteur rate plus de fuites, et l'équipe en trouve quatre fois plus. Vérifier d'abord les vannes les plus bruyantes reviendrait presque au même. **Comment le dire.** « Je règle l'alarme sur ce que mon équipe peut vérifier, pas sur ce que l'appareil peut entendre. »'''
+indices = [
+  '''Quelle part des alarmes est juste ?''',
+]
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec le seuil à $50$ dB ?'''
+reponse = '17'
+tolerance = '0.5'
+verif = { calcul = '100*95/568' }
+solution = '''$\dfrac{95}{568} \approx 16{,}7$ % des alarmes sont justes : environ $17$ fuites sur cent vérifications.'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'enonce:capacite_oubliee'
+retour = '''Pour trouver les $95$, il faudrait vérifier toutes les alarmes. Combien l'équipe en vérifie-t-elle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec le seuil à $56$ dB ?'''
+reponse = '66'
+tolerance = '0.5'
+verif = { calcul = '100*75/113' }
+solution = '''$\dfrac{75}{113} \approx 66{,}4$ % : environ $66$ fuites.'''
+
+[[question.partie.piege]]
+reponse = '75'
+erreur = 'enonce:capacite_oubliee'
+retour = '''Il y a encore un peu plus d'alarmes que de vérifications. L'équipe les fait-elle toutes ?'''
+
+[[question]]
+id = 'PRO-203.C6.K34'
+type = 'qcm'
+niveau = 4
+competences = ['PRO-203:changement']
+enonce = '''Exemple fictif. Sur ce réseau, $95$ alarmes sur $590$ sont justes. Creuser coûte $2\,000$ €, écouter à pied $120$ €, ignorer une fuite $8\,000$ €. Le capteur vient de sonner. Que réponds-tu au vendeur ?'''
+solution = '''Une alarme sur six est juste. C'est trop peu pour creuser, car il faudrait une chance sur quatre. C'est bien assez pour écouter à pied : $120$ €, pour une chance sur six d'arrêter une fuite. Et débrancher obligerait à écouter $10\,000$ vannes au lieu de $590$ : $1\,200\,000$ € au lieu de $70\,800$.'''
+
+[[question.choix]]
+texte = '''« Ici, une alarme sur six est juste. J'envoie quelqu'un écouter, et je creuse seulement s'il entend de l'eau. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Il se trompe pour $5$ vannes sur $100$, donc la fuite est presque sûre. Je fais écouter par prudence, puis je creuse. »'''
+erreur = 'notion:part_detectee_prise_pour_part_juste'
+retour = '''La première phrase parle des vannes. Parmi les **alarmes**, combien sont justes ?'''
+
+[[question.choix]]
+texte = '''« Je creuse dès qu'une alarme a plus d'une chance sur quatre d'être juste. C'est le cas ici, la pelleteuse part. »'''
+erreur = 'calcul:seuil_mal_compare'
+retour = '''Le seuil est bon. Et combien vaut $95$ sur $590$ ?'''
+
+[[question.choix]]
+texte = '''« Cinq alarmes sur six sont fausses. Je débranche le capteur et je fais écouter toutes les vannes à pied. »'''
+erreur = 'notion:alarme_sans_information'
+retour = '''Combien de vannes faudrait-il écouter sans lui ? À quel prix ?'''

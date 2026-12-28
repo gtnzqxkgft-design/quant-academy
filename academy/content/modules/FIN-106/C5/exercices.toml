@@ -1,0 +1,699 @@
+# FIN-106 C5 : exercices. Sociétés fictives. Clés, pièges et jeux calculés par script.
+
+[[question]]
+id = 'FIN-106.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif. Une société bénéficiaire doit $<<d>>$ M€ à $<<i>>\ \%$. Son bénéfice est imposé à $<<tau>>\ \%$. Combien d'impôt ses intérêts lui évitent-ils **cette année**, en M€ ?'''
+reponse = '''<<r>>'''
+unite = '''M€'''
+tolerance = '''0.004'''
+verif = { calcul = '<<d>>*<<i>>/100*<<tau>>/100' }
+indices = [
+  '''Calcule les intérêts de l'année, puis la part que l'État ne prend plus.''',
+]
+solution = '''Intérêts : $<<d>> \times <<i>>\ \% = <<it>>$ M€. Impôt évité : $<<it>> \times <<tau>>\ \% = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:interets_pris_pour_l_economie'
+retour = '''Ce sont les intérêts. Quelle part revient sous forme d'impôt en moins ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:valeur_perpetuelle'
+retour = '''Tu as compté toutes les années d'un coup. Et cette année seulement ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:complement_du_taux'
+retour = '''C'est ce que les intérêts coûtent vraiment, impôt déduit. On cherche l'autre part.'''
+
+[[question.jeu]]
+valeurs = { d = '70', i = '6', tau = '25', it = '4.2', r = '1.05', w1 = '4.2', w2 = '17.5', w3 = '3.15' }
+
+[[question.jeu]]
+valeurs = { d = '150', i = '4', tau = '30', it = '6', r = '1.8', w1 = '6', w2 = '45', w3 = '4.2' }
+
+[[question.jeu]]
+valeurs = { d = '48', i = '5', tau = '25', it = '2.4', r = '0.6', w1 = '2.4', w2 = '12', w3 = '1.8' }
+
+[[question]]
+id = 'FIN-106.C5.E02'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt. Une société gagne $<<rex>>$ M€ par an avant intérêts et compte $<<nb>>$ millions d'actions. Elle emprunte $<<d>>$ M€ à $<<i>>\ \%$ et rachète $<<m>>$ millions d'actions. Quel est son nouveau bénéfice par action, en € ?'''
+reponse = '''<<r>>'''
+unite = '''€'''
+tolerance = '''0.005'''
+verif = { calcul = '(<<rex>>-<<d>>*<<i>>/100)/(<<nb>>-<<m>>)' }
+indices = [
+  '''Deux choses changent : le bénéfice, et le nombre d'actions.''',
+]
+solution = '''Bénéfice : $<<rex>> - <<it>> = <<b>>$ M€. Actions : $<<nb>> - <<m>> = <<k>>$ millions. Bénéfice par action : $<<r>>$ €, contre $<<av>>$ € avant. La hausse ne dit rien sur la valeur de l'action.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:interets_oublies'
+retour = '''Le nombre d'actions est à jour. Et le bénéfice ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:actions_rachetees_comptees'
+retour = '''Des actions ont été rachetées. Reçoivent-elles encore une part ?'''
+
+[[question.jeu]]
+valeurs = { rex = '15', nb = '6', d = '50', i = '4', m = '2', it = '2', b = '13', k = '4', r = '3.25', av = '2.5', w1 = '3.75', w2 = '2.17' }
+
+[[question.jeu]]
+valeurs = { rex = '9', nb = '4.5', d = '40', i = '5', m = '2', it = '2', b = '7', k = '2.5', r = '2.8', av = '2', w1 = '3.6', w2 = '1.56' }
+
+[[question.jeu]]
+valeurs = { rex = '24', nb = '8', d = '90', i = '4', m = '3', it = '3.6', b = '20.4', k = '5', r = '4.08', av = '3', w1 = '4.8', w2 = '2.55' }
+
+[[question]]
+id = 'FIN-106.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt. Une société a $80$ M€ de capitaux propres et aucune dette. Selon l'année, son résultat d'exploitation va de $4$ à $12$ M€. Elle emprunte $30$ M€ à $4\ \%$ et rachète des actions : il lui reste $50$ M€ de capitaux propres.'''
+indices = [
+  '''Écart de ROE : ROE de la bonne année moins ROE de la mauvaise.''',
+  '''Les intérêts se retirent des deux années. Que deviennent-ils dans la différence ?''',
+]
+solution = '''L'écart passe de $10$ à $16$ points : il est multiplié par $1 + \dfrac{30}{50} = 1{,}6$. Le niveau du taux ne joue pas, seulement le fait qu'il soit fixe.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avant l'emprunt, combien de points séparent le ROE de la bonne année et celui de la mauvaise ?'''
+reponse = '''10'''
+unite = '''points'''
+verif = { calcul = '(12-4)/80*100' }
+solution = '''$15 - 5 = 10$ points.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'unite:montant_pris_pour_un_taux'
+retour = '''Ce sont des millions. Rapporte-les aux capitaux propres.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et après l'emprunt ?'''
+reponse = '''16'''
+unite = '''points'''
+verif = { calcul = '((12-1.2)-(4-1.2))/50*100' }
+solution = '''$\dfrac{10{,}8}{50} - \dfrac{2{,}8}{50} = 21{,}6 - 5{,}6 = 16$ points.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:ecart_sans_dette'
+retour = '''L'écart en millions n'a pas bougé. Mais par quoi le divises-tu ?'''
+
+[[question.partie.piege]]
+reponse = '13.6'
+erreur = 'enonce:interets_retires_une_fois'
+retour = '''As-tu retiré les intérêts de la bonne année seulement ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La banque demande finalement $7\ \%$ au lieu de $4\ \%$. Que devient ce dernier écart ?'''
+solution = '''Les deux ROE baissent du même nombre de points, donc l'écart reste de $16$ points.'''
+
+[[question.partie.choix]]
+texte = '''Il ne change pas.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il augmente.'''
+erreur = 'notion:niveau_et_ecart_confondus'
+retour = '''Refais les deux ROE à $7\ \%$. De combien baisse chacun ?'''
+
+[[question.partie.choix]]
+texte = '''Il diminue.'''
+erreur = 'notion:niveau_et_ecart_confondus'
+retour = '''Les deux années paient la même somme en plus. Que devient leur différence ?'''
+
+[[question]]
+id = 'FIN-106.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt. Sans dette, l'activité d'une société exige $<<k0>>\ \%$. Elle emprunte à $<<kd>>\ \%$, et ses actionnaires exigent désormais $<<ke>>\ \%$. Combien vaut son rapport $\dfrac{D}{E}$ ?'''
+reponse = '''<<r>>'''
+tolerance = '''0.004'''
+verif = { calcul = '(<<ke>>-<<k0>>)/(<<k0>>-<<kd>>)' }
+indices = [
+  '''Écris $k_e = k_0 + (k_0 - k_d) \times \dfrac{D}{E}$ avec les nombres connus.''',
+  '''Isole le rapport.''',
+]
+solution = '''$<<ke>> = <<k0>> + <<s>> \times \dfrac{D}{E}$, donc $\dfrac{D}{E} = \dfrac{<<p>>}{<<s>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:ecart_oublie'
+retour = '''Tu as divisé par le taux de la dette. Quel écart la formule multiplie-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:rapport_inverse'
+retour = '''Remets ton rapport dans la formule : retrouves-tu le rendement exigé ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:dette_sur_total'
+retour = '''C'est la part de la dette dans le total. L'énoncé compare la dette aux actions.'''
+
+[[question.jeu]]
+valeurs = { k0 = '9', kd = '5', ke = '12', p = '3', s = '4', r = '0.75', w1 = '0.6', w2 = '1.33', w3 = '0.43' }
+
+[[question.jeu]]
+valeurs = { k0 = '11', kd = '7', ke = '13', p = '2', s = '4', r = '0.5', w1 = '0.29', w2 = '2', w3 = '0.33' }
+
+[[question.jeu]]
+valeurs = { k0 = '12', kd = '7', ke = '16', p = '4', s = '5', r = '0.8', w1 = '0.57', w2 = '1.25', w3 = '0.44' }
+
+[[question]]
+id = 'FIN-106.C5.E05'
+type = 'ordre'
+niveau = 2
+competences = ['FIN-106:structure_capital']
+enonce = '''Une société sans dette annonce qu'elle va emprunter, pour toujours, et racheter des actions. Il y a un impôt, mais pas de coûts de détresse. On cherche combien d'actions resteront. Range les calculs dans un ordre qui marche.'''
+elements = [
+  '''Bénéfice après impôt, sans dette''',
+  '''Valeur sans dette : ce bénéfice, divisé par $k_0$''',
+  '''Valeur avec dette : on ajoute $\tau D$''',
+  '''Cours du jour de l'annonce : on divise par toutes les actions''',
+  '''Actions rachetées : la dette, divisée par ce cours''',
+]
+indices = [
+  '''Pour savoir combien d'actions on rachète, il faut un prix de rachat.''',
+  '''Ce prix tient déjà compte de l'économie d'impôt.''',
+]
+solution = '''On part du bénéfice, on l'actualise, on ajoute l'économie d'impôt, on en tire le cours de l'annonce, puis le nombre d'actions rachetées. Il reste à soustraire.'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'temps:rachat_avant_le_prix'
+retour = '''À quel prix les rachètes-tu ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'temps:cours_d_avant_l_annonce'
+retour = '''Le jour de l'annonce, que sait déjà le marché ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:total_avant_la_base'
+retour = '''À quoi ajoutes-tu l'économie d'impôt ?'''
+
+[[question]]
+id = 'FIN-106.C5.E06'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt ni coûts de détresse. Une société gagne $12$ M€ par an, sans fin. Sans dette, ses actionnaires exigent $8\ \%$. Elle compte $6$ millions d'actions. Elle emprunte $50$ M€ à $4\ \%$ et rachète des actions, à leur juste prix.'''
+indices = [
+  '''Commence par la valeur totale : elle ne bouge pas.''',
+  '''$k_e$ se calcule avec les actions qui restent.''',
+]
+solution = '''$V = 150$, $E = 100$, $k_e = 8 + 4 \times 0{,}5 = 10\ \%$. Le bénéfice par action monte d'un quart, le rendement exigé aussi : le cours reste à $25$ €, comme avant ($150$ M€ pour $6$ millions d'actions).'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien valent les actions qui restent, en M€ ?'''
+reponse = '''100'''
+unite = '''M€'''
+verif = { calcul = '12/0.08-50' }
+solution = '''$\dfrac{12}{0{,}08} - 50 = 100$ M€.'''
+
+[[question.partie.piege]]
+reponse = '150'
+erreur = 'notion:valeur_totale_prise_pour_les_actions'
+retour = '''Tous ces millions sont-ils aux actionnaires, après l'emprunt ?'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'signe:dette_ajoutee'
+retour = '''Où est parti l'argent emprunté ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel rendement exigent-elles, en % ?'''
+reponse = '''10'''
+unite = '''%'''
+verif = { calcul = '8+(8-4)*50/100' }
+solution = '''$8 + (8 - 4) \times \dfrac{50}{100} = 10\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '9.33'
+erreur = 'notion:dette_sur_total'
+retour = '''Compare la dette aux actions, pas à la valeur totale.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'signe:prime_retiree'
+retour = '''Plus de dette, donc moins de risque ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le bénéfice par action passe de $2$ à $2{,}50$ €. Quel cours obtiens-tu avec ce bénéfice et le bon rendement, en € ?'''
+reponse = '''25'''
+unite = '''€'''
+verif = { calcul = '2.5/((8+(8-4)*0.5)/100)' }
+solution = '''$\dfrac{2{,}50}{0{,}10} = 25$ €. Sans dette, c'était $\dfrac{2}{0{,}08} = 25$ €.'''
+
+[[question.partie.piege]]
+reponse = '31.25'
+erreur = 'notion:rendement_exige_fixe'
+retour = '''Tu as gardé l'ancien rendement. Qui l'accepterait encore ?'''
+
+[[question.partie.piege]]
+reponse = '62.5'
+erreur = 'notion:taux_confondus'
+retour = '''Ce taux est celui de la banque. À qui appartient ce bénéfice ?'''
+
+[[question]]
+id = 'FIN-106.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt. Deux jumelles gagnent $6$ M€ par an avant intérêts. U n'a pas de dette : ses actions valent $60$ M€. L doit $20$ M€ à $5\ \%$, et ses actions valent $36$ M€. Cette fois, c'est donc L la moins chère. Tu possèdes $10\ \%$ de U.'''
+indices = [
+  '''Pour reconstituer une société sans dette, il faut effacer sa dette : devenir aussi son prêteur.''',
+  '''Achète la même part de ses actions **et** de sa dette.''',
+]
+solution = '''$10\ \%$ des actions de L et $10\ \%$ de sa dette coûtent $3{,}6 + 2 = 5{,}6$ M€, et rapportent $0{,}5 + 0{,}1 = 0{,}6$ M€. Tu vends ta part de U pour $6$ M€ et gardes $0{,}4$ M€. Acheter actions et dette ensemble, c'est racheter toute la recette.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien coûtent $10\ \%$ des actions de L et $10\ \%$ de sa dette, en M€ ?'''
+reponse = '''5.6'''
+unite = '''M€'''
+verif = { calcul = '0.1*36+0.1*20' }
+solution = '''$3{,}6 + 2 = 5{,}6$ M€.'''
+
+[[question.partie.piege]]
+reponse = '3.6'
+erreur = 'enonce:dette_oubliee'
+retour = '''Avec les seules actions, tu portes le risque de la dette. Que faut-il acheter en plus ?'''
+
+[[question.partie.piege]]
+reponse = '1.6'
+erreur = 'signe:dette_retiree'
+retour = '''Tu achètes cette part de dette, ou tu la dois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien ce panier rapporte-t-il par an, en M€ ?'''
+reponse = '''0.6'''
+unite = '''M€'''
+verif = { calcul = '0.1*(6-20*0.05)+0.1*20*0.05' }
+solution = '''$0{,}10 \times (6 - 1) + 0{,}10 \times 1 = 0{,}6$ M€.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'enonce:interets_recus_oublies'
+retour = '''Tu es aussi prêteur, maintenant. Que reçoit un prêteur ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'signe:interets_retires'
+retour = '''Les intérêts de ta part de dette : les paies-tu, ou les reçois-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Tu vends tes $10\ \%$ de U et tu achètes ce panier. Combien gardes-tu en poche, en M€ ?'''
+reponse = '''0.4'''
+unite = '''M€'''
+verif = { calcul = '0.1*60-0.1*36-0.1*20' }
+solution = '''$6 - 5{,}6 = 0{,}4$ M€, pour un revenu inchangé.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'enonce:gain_de_toute_la_societe'
+retour = '''C'est l'écart entre les deux sociétés entières. Quelle part en as-tu ?'''
+
+[[question.partie.piege]]
+reponse = '2.4'
+erreur = 'enonce:dette_oubliee'
+retour = '''Ton panier contient deux choses. As-tu payé la seconde ?'''
+
+[[question]]
+id = 'FIN-106.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif. Une société bénéficiaire emprunte $60$ M€ à $5\ \%$. Elle rembourse $20$ M€ à la fin de chaque année, pendant trois ans. L'impôt est de $25\ \%$. On actualise l'économie d'impôt à $5\ \%$.'''
+indices = [
+  '''Les intérêts d'une année se calculent sur ce qui reste dû au début de l'année.''',
+  '''Actualise les trois économies une par une.''',
+]
+solution = '''Dette au début de chaque année : $60$, $40$, $20$. Intérêts : $3$, $2$, $1$. Économies : $0{,}75$, $0{,}5$, $0{,}25$. Valeur actuelle : $\dfrac{0{,}75}{1{,}05} + \dfrac{0{,}5}{1{,}05^2} + \dfrac{0{,}25}{1{,}05^3} = 1{,}38$ M€. La formule $\tau D$ aurait annoncé $15$ M€.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel impôt les intérêts évitent-ils la **deuxième** année, en M€ ?'''
+reponse = '''0.5'''
+unite = '''M€'''
+verif = { calcul = '(60-20)*0.05*0.25' }
+solution = '''Il reste $40$ M€ : $40 \times 5\ \% \times 25\ \% = 0{,}5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '0.75'
+erreur = 'enonce:remboursement_oublie'
+retour = '''Combien doit-elle encore, au début de la deuxième année ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:interets_pris_pour_l_economie'
+retour = '''Ce sont les intérêts. Il manque un pourcentage.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut aujourd'hui l'économie des trois années, en M€ ? Arrondis au centième.'''
+reponse = '''1.38'''
+unite = '''M€'''
+tolerance = '''0.01'''
+verif = { calcul = '0.75/1.05+0.5/1.05**2+0.25/1.05**3' }
+solution = '''$0{,}714 + 0{,}454 + 0{,}216 = 1{,}38$ M€.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'temps:dette_supposee_perpetuelle'
+retour = '''Cette dette aura disparu dans trois ans. Ta formule le sait-elle ?'''
+
+[[question.partie.piege]]
+reponse = '1.5'
+erreur = 'temps:flux_non_actualises'
+retour = '''Tu as additionné trois années différentes sans les ramener à aujourd'hui.'''
+
+[[question.partie.piege]]
+reponse = '2.04'
+erreur = 'enonce:remboursement_oublie'
+retour = '''Tu as compté trois fois la première année. La dette baisse, pourtant.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Et si les $60$ M€ étaient remboursés en une seule fois, au bout de trois ans ?'''
+solution = '''La dette resterait de $60$ M€ pendant trois ans : trois économies de $0{,}75$, soit $2{,}04$ M€ aujourd'hui.'''
+
+[[question.partie.choix]]
+texte = '''L'économie d'impôt vaudrait plus.'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'économie d'impôt vaudrait moins.'''
+erreur = 'notion:montant_et_duree'
+retour = '''La deuxième année, sur quelle somme paierait-elle des intérêts ?'''
+
+[[question.partie.choix]]
+texte = '''Elle vaudrait autant : même montant, même durée.'''
+erreur = 'notion:montant_et_duree'
+retour = '''Même montant au départ. Et au milieu ?'''
+
+[[question]]
+id = 'FIN-106.C5.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, impôt de $25\ \%$, dette perpétuelle. Une société vaut $90$ M€ sans dette. Ses coûts de détresse, en valeur d'aujourd'hui, sont estimés à $0{,}5$ M€ pour une dette de $20$ M€, à $3$ pour $40$, à $7$ pour $60$, à $16$ pour $80$.'''
+indices = [
+  '''Valeur sans dette, plus un quart de la dette, moins les coûts.''',
+  '''Fais le calcul pour les quatre dettes avant de choisir.''',
+]
+solution = '''$90 + 5 - 0{,}5 = 94{,}5$ ; $90 + 10 - 3 = 97$ ; $90 + 15 - 7 = 98$ ; $90 + 20 - 16 = 94$. Le meilleur niveau est $60$ M€. Au-delà, $20$ M€ de dette de plus rapportent $5$ et coûtent $9$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut la société avec $40$ M€ de dette, en M€ ?'''
+reponse = '''97'''
+unite = '''M€'''
+verif = { calcul = '90+0.25*40-3' }
+solution = '''$90 + 10 - 3 = 97$ M€.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'enonce:detresse_oubliee'
+retour = '''Il manque un terme. Que coûte la peur des accidents ?'''
+
+[[question.partie.piege]]
+reponse = '127'
+erreur = 'notion:dette_entiere_ajoutee'
+retour = '''Tu as ajouté la dette. Que fallait-il ajouter ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Laquelle des quatre dettes donne la plus grande valeur ?'''
+solution = '''$60$ M€ : la société y vaut $98$ M€, le maximum du tableau.'''
+
+[[question.partie.choix]]
+texte = '''$20$ M€'''
+erreur = 'methode:cout_minimal'
+retour = '''C'est la moins risquée. L'énoncé demande la plus grande valeur.'''
+
+[[question.partie.choix]]
+texte = '''$40$ M€'''
+erreur = 'methode:arret_trop_tot'
+retour = '''Compare avec la ligne suivante. Monte-t-on encore ?'''
+
+[[question.partie.choix]]
+texte = '''$60$ M€'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$80$ M€'''
+erreur = 'enonce:detresse_oubliee'
+retour = '''Elle évite le plus d'impôt. Et après les coûts ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''De combien la valeur change-t-elle entre $60$ et $80$ M€ de dette, en M€ ? Écris le signe.'''
+reponse = '''-4'''
+unite = '''M€'''
+verif = { calcul = '(90+0.25*80-16)-(90+0.25*60-7)' }
+solution = '''$+5$ d'impôt évité, $-9$ de coûts : $-4$ M€.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'signe:sens_inverse'
+retour = '''Monte-t-elle, ou descend-elle ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:detresse_oubliee'
+retour = '''Tu n'as compté que le bon côté de la balance.'''
+
+[[question]]
+id = 'FIN-106.C5.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, impôt de $25\ \%$. Une société gagne $16$ M€ par an avant intérêts et impôt, sans fin. Sans dette, ses actionnaires exigent $12\ \%$ après impôt. Elle emprunte $40$ M€ à $5\ \%$, pour toujours, et rachète des actions.'''
+indices = [
+  '''L'impôt d'abord, l'actualisation ensuite.''',
+  '''Pour $k_e$, prends la valeur des actions **après** le rachat.''',
+]
+solution = '''$V_U = 100$, $V_L = 110$, $E = 70$ M€. $k_e = 12 + 7 \times 0{,}75 \times \dfrac{40}{70} = 15\ \%$. Vérification : le bénéfice est de $(16 - 2) \times 0{,}75 = 10{,}5$ M€, et $\dfrac{10{,}5}{70} = 15\ \%$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut la société sans dette, en M€ ?'''
+reponse = '''100'''
+unite = '''M€'''
+verif = { calcul = '16*0.75/0.12' }
+solution = '''$\dfrac{16 \times 0{,}75}{0{,}12} = 100$ M€.'''
+
+[[question.partie.piege]]
+reponse = '133.3'
+tolerance = '0.1'
+erreur = 'enonce:impot_oublie'
+retour = '''Combien reste-t-il aux actionnaires, une fois l'État servi ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que valent les actions après le rachat, en M€ ?'''
+reponse = '''70'''
+unite = '''M€'''
+verif = { calcul = '16*0.75/0.12+0.25*40-40' }
+solution = '''$100 + 10 - 40 = 70$ M€.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:economie_d_impot_oubliee'
+retour = '''Tu as oublié ce que l'État a cessé de prendre.'''
+
+[[question.partie.piege]]
+reponse = '110'
+erreur = 'notion:valeur_totale_prise_pour_les_actions'
+retour = '''Qui possède $40$ M€ là-dedans ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel rendement leurs propriétaires exigent-ils, en % ?'''
+reponse = '''15'''
+unite = '''%'''
+verif = { calcul = '12+(12-5)*0.75*40/70' }
+solution = '''$12 + (12 - 5) \times 0{,}75 \times \dfrac{40}{70} = 15\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'enonce:impot_oublie'
+retour = '''C'est la formule du monde sans impôt.'''
+
+[[question.partie.piege]]
+reponse = '13.91'
+erreur = 'notion:dette_sur_total'
+retour = '''Compare la dette aux actions, et non à la valeur totale.'''
+
+[[question.partie.piege]]
+reponse = '15.5'
+erreur = 'enonce:actions_sans_economie_d_impot'
+retour = '''Tes actions valent-elles vraiment $60$ M€ ?'''
+
+[[question]]
+id = 'FIN-106.C5.E11'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, sans impôt. Une actionnaire possède $3$ M€ d'actions d'une société sans dette, dont l'activité exige $9\ \%$. Elle voudrait que la société s'endette à $4\ \%$, jusqu'à $\dfrac{D}{E} = 0{,}8$. Le conseil refuse. Elle peut emprunter à $4\ \%$, elle aussi.'''
+indices = [
+  '''Elle veut, sur son propre argent, le même rapport entre dette et mise.''',
+  '''Son rendement : ce que rapportent toutes ses actions, moins ses intérêts, divisé par ses $3$ M€.''',
+]
+solution = '''Elle emprunte $0{,}8 \times 3 = 2{,}4$ M€ et achète d'autres actions. Ses $5{,}4$ M€ d'actions rapportent $0{,}486$ M€ ; elle paie $0{,}096$ ; il reste $0{,}39$, soit $13\ \%$ de $3$ M€. C'est exactement $9 + (9 - 4) \times 0{,}8$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien doit-elle emprunter elle-même pour se retrouver dans la même situation, en M€ ?'''
+reponse = '''2.4'''
+unite = '''M€'''
+verif = { calcul = '0.8*3' }
+solution = '''$0{,}8 \times 3 = 2{,}4$ M€.'''
+
+[[question.partie.piege]]
+reponse = '1.33'
+erreur = 'notion:dette_sur_total'
+retour = '''Vérifie : cette dette, divisée par sa mise, donne-t-elle le rapport voulu ?'''
+
+[[question.partie.piege]]
+reponse = '5.4'
+erreur = 'enonce:total_place'
+retour = '''C'est tout ce qu'elle aura en actions. Quelle part vient de la banque ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel rendement moyen obtient-elle alors sur ses $3$ M€, en % ?'''
+reponse = '''13'''
+unite = '''%'''
+verif = { calcul = '((3+2.4)*0.09-2.4*0.04)/3*100' }
+solution = '''$\dfrac{5{,}4 \times 0{,}09 - 2{,}4 \times 0{,}04}{3} = 13\ \%$.'''
+
+[[question.partie.piege]]
+reponse = '16.2'
+erreur = 'enonce:interets_personnels_oublies'
+retour = '''Sa banque a-t-elle été payée ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'notion:levier_ignore'
+retour = '''C'est le rendement de l'activité. Elle n'y a pas mis que son argent.'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Explique, en trois ou quatre phrases, pourquoi elle ne devrait pas payer plus cher les actions d'une société qui s'endette à sa place.'''
+criteres = [
+  '''Elle obtient seule le même rendement et le même risque.''',
+  '''Ce qu'elle peut faire elle-même, au même taux, ne mérite pas de supplément de prix.''',
+  '''Une condition est citée : même taux pour elle et pour la société, pas d'impôt, ou pas de détresse.''',
+]
+solution = '''« En empruntant elle-même, elle obtient le même rendement moyen, avec les mêmes secousses. La société ne lui offre donc rien qu'elle ne puisse fabriquer. Payer un supplément serait payer un service qu'elle se rend gratuitement. Cela suppose qu'elle emprunte au même taux que la société, et que l'impôt ne favorise pas l'une des deux dettes. »'''
+
+[[question]]
+id = 'FIN-106.C5.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-106:structure_capital']
+enonce = '''Exemple fictif, impôt de $25\ \%$, dette perpétuelle à $5\ \%$. Une société vaut $150$ M€ sans dette et compte $10$ millions d'actions. Elle hésite entre trois dettes, pour racheter des actions. Coûts de détresse en valeur d'aujourd'hui : $2$ M€ pour une dette de $40$ M€, $8$ pour $80$, $24$ pour $120$. Bénéfice par action attendu, hors détresse : $1{,}81$ €, $2{,}37$ € et $4{,}55$ €.'''
+indices = [
+  '''Classe les trois dettes par la valeur de la société, pas par le bénéfice par action.''',
+  '''Le jour de l'annonce, les $10$ millions d'actions existent encore.''',
+]
+solution = '''Valeurs : $150 + 10 - 2 = 158$ ; $150 + 20 - 8 = 162$ ; $150 + 30 - 24 = 156$ M€. La dette de $80$ M€ l'emporte, et l'action vaut $16{,}20$ € dès l'annonce. Le bénéfice par action désigne $120$ M€ : il se trompe de gagnant.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle dette recommandes-tu ?'''
+solution = '''$80$ M€ : la société vaut $162$ M€, la plus grande des trois valeurs.'''
+
+[[question.partie.choix]]
+texte = '''$40$ M€'''
+erreur = 'methode:cout_minimal'
+retour = '''Ce sont les coûts les plus faibles. Calcule les trois valeurs.'''
+
+[[question.partie.choix]]
+texte = '''$80$ M€'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$120$ M€'''
+erreur = 'notion:bpa_pris_pour_la_valeur'
+retour = '''Tu as suivi le bénéfice par action, ou l'impôt évité. Combien vaut la société dans ce cas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec ce choix, combien vaut une action le jour de l'annonce, en € ?'''
+reponse = '''16.2'''
+unite = '''€'''
+verif = { calcul = '(150+0.25*80-8)/10' }
+solution = '''$\dfrac{162}{10} = 16{,}20$ €.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'enonce:detresse_oubliee'
+retour = '''Le marché pense aussi aux accidents.'''
+
+[[question.partie.piege]]
+reponse = '8.2'
+erreur = 'temps:dette_deja_versee'
+retour = '''Tu as retiré la dette, mais gardé toutes les actions. Quel jour sommes-nous ?'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'temps:cours_d_avant_l_annonce'
+retour = '''C'est le cours d'hier. Que vient d'apprendre le marché ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Un administrateur préfère $120$ M€ : « Le bénéfice par action y est presque deux fois plus grand. » Réponds-lui en trois phrases.'''
+criteres = [
+  '''Le bénéfice par action monte surtout parce qu'il reste peu d'actions, chacune bien plus risquée.''',
+  '''La comparaison se fait sur la valeur : $162$ contre $156$ M€.''',
+  '''La raison de l'écart est donnée : les coûts de détresse dépassent l'impôt évité en plus.''',
+]
+solution = '''« À $120$ M€, le bénéfice se partage entre très peu d'actions, et chacune porte un risque bien plus grand : ce chiffre ne mesure donc pas la valeur. La société y vaudrait $156$ M€, contre $162$ avec $80$ M€ de dette. Les $40$ derniers millions évitent $10$ M€ d'impôt, mais ajoutent $16$ M€ de coûts de détresse. »'''

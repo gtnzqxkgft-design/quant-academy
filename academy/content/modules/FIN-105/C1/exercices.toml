@@ -1,0 +1,721 @@
+# FIN-105 C1 : exercices de niveau croissant. Personnes et sociétés fictives. Nombres recalculés par script.
+
+[[question]]
+id = 'FIN-105.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un club te rendra une caution de $<<f>>$ € dans $<<n>>$ ans. L'argent rapporte $<<t>>$ % par an. Combien vaudra cette promesse **dans $<<m>>$ ans**, en € ? Arrondis à l'euro.'''
+indices = [
+  '''D'où part-on, où va-t-on ?''',
+  '''Compte les années entre les deux dates, puis choisis : multiplier ou diviser.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '<<f>>/(1+<<t>>/100)^(<<n>>-<<m>>)' }
+solution = '''De l'année $<<n>>$ à l'année $<<m>>$, on recule de $<<k>>$ ans : $\dfrac{<<f>>}{<<q>>^{<<k>>}} = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_date_d_arrivee'
+retour = '''Tu es allé jusqu'à aujourd'hui. À quelle date faut-il s'arrêter ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:duree_du_voyage'
+retour = '''Place les deux dates sur une frise. Quelle distance y a-t-il entre elles ?'''
+
+[[question.jeu]]
+valeurs = { f = '5000', n = '6', m = '2', t = '4', r = '4274', w1 = '3952', w2 = '4623', q = '1.04', k = '4' }
+
+[[question.jeu]]
+valeurs = { f = '12000', n = '9', m = '4', t = '3', r = '10351', w1 = '9197', w2 = '10662', q = '1.03', k = '5' }
+
+[[question.jeu]]
+valeurs = { f = '7000', n = '5', m = '3', t = '6', r = '6230', w1 = '5231', w2 = '5877', q = '1.06', k = '2' }
+
+[[question]]
+id = 'FIN-105.C1.E02'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un stagiaire cherche la valeur, aujourd'hui, de $12\,000$ € dus dans trois ans, à $5$ % par an. Voici son brouillon.
+
+1. Le versement tombe dans trois ans : il faut reculer de trois ans.
+2. Reculer d'un an, c'est retirer $5$ %.
+3. Pour trois ans, je retire donc $15$ %, soit $1\,800$ €.
+4. La somme vaut aujourd'hui $10\,200$ €.'''
+indices = [
+  '''Teste chaque ligne sur un cas simple : $105$ € dans un an, à $5$ %.''',
+]
+solution = '''La ligne $2$ est la première fausse : reculer d'un an, c'est **diviser** par $1{,}05$. Les lignes $3$ et $4$ en découlent. La bonne valeur est $\dfrac{12\,000}{1{,}05^3} = 10\,366$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le numéro de la **première** ligne fausse ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Avancer de $5$ % multiplie par $1{,}05$ ; revenir divise par $1{,}05$, et ne retire pas $5$ %.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:erreur_vue_trop_tard'
+retour = '''Cette ligne est fausse, mais elle vient d'une autre. Laquelle ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:erreur_vue_trop_tard'
+retour = '''Le résultat est faux, oui. Remonte à la phrase qui l'a rendu faux.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:sens_du_voyage'
+retour = '''Un versement futur, vu d'aujourd'hui : faut-il aller vers le passé ou vers le futur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la bonne valeur, en € ? Arrondis à l'euro.'''
+reponse = '10366'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '12000/1.05^3' }
+solution = '''$\dfrac{12\,000}{1{,}05^3} = 10\,366$ €.'''
+
+[[question.partie.piege]]
+reponse = '10288'
+erreur = 'notion:reculer_pris_pour_retirer'
+retour = '''Tu as retiré $5$ % trois fois. Multiplie ta réponse par $1{,}05^3$ : retrouves-tu $12\,000$ ?'''
+
+[[question.partie.piege]]
+reponse = '13892'
+erreur = 'methode:sens_du_voyage'
+retour = '''La somme vaut-elle plus aujourd'hui que dans trois ans ?'''
+
+[[question]]
+id = 'FIN-105.C1.E03'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un club paie un terrain $<<v>>$ € en $<<n>>$ versements annuels **égaux**, le premier dans un an, à $<<t>>$ % par an. Quel est le montant de chaque versement, en € ? Arrondis à l'euro.'''
+indices = [
+  '''Le vendeur accepte les versements s'ils valent le prix aujourd'hui.''',
+  '''Écris $C \times A_n = \dots$ et isole $C$.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '<<tol>>'
+verif = { calcul = '<<v>>*(<<t>>/100)/(1-(1+<<t>>/100)^(-<<n>>))' }
+solution = '''Le prix est la valeur de la rente : $C \times A_{<<n>>} = <<v>>$, avec $A_{<<n>>} = <<a>>$. Donc $C = \dfrac{<<v>>}{<<a>>} = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:interets_oublies'
+retour = '''Tu partages le prix sans payer d'intérêts. Le vendeur attend-il gratuitement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:tout_place_des_le_debut'
+retour = '''Tu fais courir les intérêts sur tout le prix jusqu'au dernier jour. Que doit-on encore après le premier versement ?'''
+
+[[question.jeu]]
+valeurs = { v = '50000', n = '8', t = '5', r = '7736', tol = '4', w1 = '6250', w2 = '9234', a = '6.4632' }
+
+[[question.jeu]]
+valeurs = { v = '84000', n = '12', t = '4', r = '8950', tol = '4', w1 = '7000', w2 = '11207', a = '9.3851' }
+
+[[question.jeu]]
+valeurs = { v = '27000', n = '6', t = '7', r = '5664', tol = '3', w1 = '4500', w2 = '6753', a = '4.7665' }
+
+[[question]]
+id = 'FIN-105.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un diffuseur versera $<<c>>$ € par an pendant $<<n>>$ ans, le premier versement dans $<<d>>$ ans. Le taux est de $<<t>>$ % par an. Combien valent ces droits aujourd'hui, en € ? Arrondis à l'euro.'''
+indices = [
+  '''Dessine la frise et pose le premier versement.''',
+  '''Applique la formule, note sa date, puis recule.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '<<tol>>'
+verif = { calcul = '<<c>>*(1-(1+<<t>>/100)^(-<<n>>))/(<<t>>/100)/(1+<<t>>/100)^(<<d>>-1)' }
+solution = '''À l'année $<<k>>$, un an avant le premier versement, la file vaut $<<c>> \times A_{<<n>>} = <<v>>$ €. Ramenée de $<<k>>$ ans : $<<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:decalage_d_une_annee'
+retour = '''Tu as divisé une fois de trop. À quelle date la formule pose-t-elle la valeur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:differe_oublie'
+retour = '''Cette valeur se lit à l'année qui précède le premier versement. Et aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:attente_comptee_en_versements'
+retour = '''Tu as compté des versements pendant l'attente. Que paie le diffuseur la première année ?'''
+
+[[question.jeu]]
+valeurs = { c = '45000', n = '7', d = '4', t = '3', r = '256572', tol = '128', w1 = '249099', w2 = '280363', w3 = '383859', k = '3', v = '280363' }
+
+[[question.jeu]]
+valeurs = { c = '16000', n = '12', d = '5', t = '6', r = '106253', tol = '53', w1 = '100238', w2 = '134142', w3 = '161694', k = '4', v = '134142' }
+
+[[question.jeu]]
+valeurs = { c = '70000', n = '5', d = '8', t = '4', r = '236811', tol = '118', w1 = '227703', w2 = '311628', w3 = '656955', k = '7', v = '311628' }
+
+[[question]]
+id = 'FIN-105.C1.E05'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif, impôts et frais ignorés. Un club hésite pour son minibus, à $4$ % par an.
+
+**Achat** : $42\,000$ € aujourd'hui, et on le revend $12\,000$ € dans cinq ans.
+
+**Location** : $6\,200$ € par an pendant cinq ans, le premier loyer **tout de suite**.'''
+indices = [
+  '''Amène chaque somme à aujourd'hui, avec son signe.''',
+  '''Pour la location, regarde bien la date du premier loyer.''',
+]
+solution = '''Achat : $42\,000 - 9\,863 = 32\,137$ €. Location : $28\,705$ €. La location coûte moins cher, alors que l'addition brute disait le contraire : $30\,000$ € contre $31\,000$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut aujourd'hui le prix de revente, en € ? Arrondis à l'euro.'''
+reponse = '9863'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '12000/1.04^5' }
+solution = '''$\dfrac{12\,000}{1{,}04^5} = 9\,863$ €.'''
+
+[[question.partie.piege]]
+reponse = '12000'
+erreur = 'temps:recul_oublie'
+retour = '''Le club touche cet argent dans cinq ans. Que vaut-il ce soir ?'''
+
+[[question.partie.piege]]
+reponse = '9600'
+erreur = 'methode:taux_multiplie_par_la_duree'
+retour = '''Cinq fois $4$ %, retirés d'un coup. Cinq reculs, est-ce la même chose ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien l'achat coûte-t-il en tout, vu d'aujourd'hui, en € ? Arrondis à l'euro.'''
+reponse = '32137'
+unite = '€'
+tolerance = '1'
+verif = { calcul = '42000 - 12000/1.04^5' }
+solution = '''$42\,000 - 9\,863 = 32\,137$ €.'''
+
+[[question.partie.piege]]
+reponse = '30000'
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''Tu as soustrait un euro de dans cinq ans à un euro d'aujourd'hui.'''
+
+[[question.partie.piege]]
+reponse = '51863'
+erreur = 'signe:revente_ajoutee'
+retour = '''La revente est-elle une dépense pour le club ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien la location coûte-t-elle en tout, vue d'aujourd'hui, en € ? Arrondis à l'euro.'''
+reponse = '28705'
+unite = '€'
+tolerance = '14'
+verif = { calcul = '6200*(1-1.04^(-5))/0.04*1.04' }
+solution = '''Un an avant le premier loyer : $6\,200 \times 4{,}4518 = 27\,601$ €. Avancé d'un an : $28\,705$ €.'''
+
+[[question.partie.piege]]
+reponse = '27601'
+erreur = 'temps:versement_immediat'
+retour = '''La formule suppose un premier loyer dans un an. Quand tombe-t-il ici ?'''
+
+[[question.partie.piege]]
+reponse = '31000'
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''Les cinq loyers sont-ils payés le même jour ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Que conseilles-tu ?'''
+solution = '''L'achat fait tout payer aujourd'hui, la location étale. À $4$ %, étaler vaut plus que les $1\,000$ € d'écart apparent.'''
+
+[[question.partie.choix]]
+texte = '''Louer : c'est environ $3\,400$ € de moins, vu d'aujourd'hui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Acheter : $30\,000$ € net contre $31\,000$ € de loyers'''
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''Ces deux totaux mélangent des dates. Reprends tes réponses b et c.'''
+
+[[question.partie.choix]]
+texte = '''Les deux se valent : l'écart est trop petit pour compter'''
+erreur = 'calcul:ecart_mal_lu'
+retour = '''Soustrais tes deux réponses. Combien trouves-tu ?'''
+
+[[question]]
+id = 'FIN-105.C1.E06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Tu verses $<<m>>$ € à la fin de chaque **mois** pendant $<<n>>$ ans, à $<<t>>$ % par an : $100$ € deviennent $<<cent>>$ € en un an. Combien as-tu juste après le dernier versement, en € ? Arrondis à l'euro, et garde tous les chiffres du taux mensuel.'''
+indices = [
+  '''Quel taux pour un mois ?''',
+  '''Calcule la valeur aujourd'hui, puis fais-la avancer jusqu'au dernier versement.''',
+]
+reponse = '<<r>>'
+unite = '€'
+tolerance = '3'
+verif = { calcul = '<<m>>*((1+<<t>>/100)^<<n>>-1)/((1+<<t>>/100)^(1/12)-1)' }
+solution = '''Taux du mois : $<<q>>^{1/12} - 1$, soit environ $<<i>>$ %. Sur $<<k>>$ mois, la valeur à la fin est $<<m>> \times \dfrac{<<q>>^{<<n>>} - 1}{<<q>>^{1/12} - 1} = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:interets_oublies'
+retour = '''C'est ce que tu as versé. Et les intérêts des premiers mois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:taux_divise_par_les_periodes'
+retour = '''Tu as divisé le taux par douze. Enchaîne douze mois : retrouves-tu exactement $<<t>>$ % ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'temps:versements_regroupes_en_fin_d_annee'
+retour = '''Tu as attendu décembre pour déposer toute l'année. Les versements de janvier travaillent plus longtemps.'''
+
+[[question.jeu]]
+valeurs = { m = '200', n = '5', t = '4', r = '13236', w1 = '12000', w2 = '13260', w3 = '12999', q = '1.04', cent = '104', i = '0.3274', k = '60' }
+
+[[question.jeu]]
+valeurs = { m = '350', n = '8', t = '3', r = '37859', w1 = '33600', w2 = '37922', w3 = '37348', q = '1.03', cent = '103', i = '0.2466', k = '96' }
+
+[[question.jeu]]
+valeurs = { m = '120', n = '10', t = '6', r = '19497', w1 = '14400', w2 = '19666', w3 = '18980', q = '1.06', cent = '106', i = '0.4868', k = '120' }
+
+[[question]]
+id = 'FIN-105.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Une fondation place $<<v>>$ k€ à $<<t>>$ % par an et verse une bourse de $<<c>>$ k€ à la fin de chaque année. Combien de bourses **complètes** peut-elle verser ?'''
+indices = [
+  '''La somme placée est le prix d'une rente. Laquelle ?''',
+  '''Isole la puissance, puis prends le logarithme des deux côtés.''',
+]
+reponse = '<<r>>'
+unite = 'bourses'
+verif = { calcul = '<<r>>*(1+(<<v>>-<<c>>*(1-(1+<<t>>/100)^(-<<r>>))/(<<t>>/100))/abs(<<v>>-<<c>>*(1-(1+<<t>>/100)^(-<<r>>))/(<<t>>/100)))/2*(1+(<<c>>*(1-(1+<<t>>/100)^(-<<r>>-1))/(<<t>>/100)-<<v>>)/abs(<<c>>*(1-(1+<<t>>/100)^(-<<r>>-1))/(<<t>>/100)-<<v>>))/2' }
+solution = '''$<<c>> \times A_n = <<v>>$ donne $<<q>>^{-n} = <<u>>$, donc $n = \dfrac{-\ln(<<u>>)}{\ln(<<q>>)} = <<x>>$. On garde l'entier en dessous : $<<r>>$ bourses.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:interets_oublies'
+retour = '''Tu as laissé l'argent dormir. Que rapporte-t-il entre deux bourses ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:arrondi_dans_le_mauvais_sens'
+retour = '''La dernière bourse serait-elle entière ?'''
+
+[[question.jeu]]
+valeurs = { v = '120', c = '15', t = '5', r = '10', w1 = '8', w2 = '11', q = '1.05', u = '0.6', x = '10.47' }
+
+[[question.jeu]]
+valeurs = { v = '300', c = '25', t = '3', r = '15', w1 = '12', w2 = '16', q = '1.03', u = '0.64', x = '15.1' }
+
+[[question.jeu]]
+valeurs = { v = '200', c = '14', t = '4', r = '21', w1 = '14', w2 = '22', q = '1.04', u = '0.4286', x = '21.6' }
+
+[[question]]
+id = 'FIN-105.C1.E08'
+type = 'ordre'
+niveau = 3
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Quatre contrats versent $1\,000$ € par an, à un taux de $5$ %. Range-les du **moins** cher au **plus** cher, vus d'aujourd'hui.'''
+indices = [
+  '''Pour chaque contrat : $A_n$, puis le voyage jusqu'à aujourd'hui.''',
+  '''Attention à la date où la formule pose la valeur.''',
+]
+elements = [
+  '''$5$ versements, le premier ce soir''',
+  '''$10$ versements, le premier dans dix ans''',
+  '''$8$ versements, le premier dans un an''',
+  '''$10$ versements, le premier dans trois ans''',
+]
+solution = '''$A_5 \times 1{,}05$ donne $4\,546$ € ; $\dfrac{A_{10}}{1{,}05^9}$ donne $4\,977$ € ; $A_8$ donne $6\,463$ € ; $\dfrac{A_{10}}{1{,}05^2}$ donne $7\,004$ €. Le nombre de versements ne suffit pas, l'attente non plus.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'temps:differe_oublie'
+retour = '''Dix versements, mais dans dix ans. Combien valent-ils une fois ramenés à ce soir ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'calcul:attente_surestimee'
+retour = '''Deux ans d'attente en plus, mais deux versements en plus. Calcule les deux.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'calcul:attente_sous_estimee'
+retour = '''Calcule les deux : neuf ans de recul pèsent-ils plus que cinq versements de différence ?'''
+
+[[question]]
+id = 'FIN-105.C1.E09'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un contrat de formateur paie $<<c>>$ k€ dans un an, puis $<<g>>$ % de plus chaque année, $<<n>>$ versements en tout. Le taux n'est que de $<<t>>$ % par an : la hausse le **dépasse**. Combien vaut le contrat aujourd'hui, en k€ ? Arrondis au dixième.'''
+indices = [
+  '''La formule demande seulement que la hausse et le taux soient différents.''',
+  '''Un quotient de deux nombres négatifs est positif.''',
+]
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '<<tol>>'
+verif = { calcul = '<<c>>*(((1+<<g>>/100)/(1+<<t>>/100))^<<n>>-1)/((<<g>>-<<t>>)/100)' }
+solution = '''Le haut et le bas de la fraction sont négatifs tous les deux : $V = <<c>> \times \dfrac{1 - \left(\frac{<<h>>}{<<q>>}\right)^{<<n>>}}{<<q>> - <<h>>} = <<r>>$ k€. C'est plus que $\dfrac{<<n>> \times <<c>>}{<<q>>}$, car chaque versement vaut plus que le précédent, vu d'aujourd'hui.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''Tu as additionné les versements futurs. Il faut les ramener à aujourd'hui.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:hausse_oubliee'
+retour = '''Que deviennent les $<<g>>$ % de hausse ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:cas_d_egalite_applique_a_tort'
+retour = '''Ce calcul vaut quand la hausse **égale** le taux. Est-ce le cas ?'''
+
+[[question.jeu]]
+valeurs = { c = '40', g = '7', t = '3', n = '6', r = '256.8', tol = '0.1', w1 = '286.1', w2 = '216.7', w3 = '233', h = '1.07', q = '1.03' }
+
+[[question.jeu]]
+valeurs = { c = '30', g = '8', t = '5', n = '7', r = '218', tol = '0.1', w1 = '267.7', w2 = '173.6', w3 = '200', h = '1.08', q = '1.05' }
+
+[[question.jeu]]
+valeurs = { c = '80', g = '5', t = '2', n = '4', r = '327.8', tol = '0.2', w1 = '344.8', w2 = '304.6', w3 = '313.7', h = '1.05', q = '1.02' }
+
+[[question]]
+id = 'FIN-105.C1.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un restaurateur a emprunté $90$ k€ sur dix ans à $5$ % par an, remboursés par dix paiements annuels égaux. Juste après le quatrième paiement, un héritage lui permet de tout rembourser. La banque ne demande aucune pénalité.'''
+indices = [
+  '''Le prêt et les paiements se valent, le jour de l'emprunt.''',
+  '''La dette restante est la valeur des paiements restants.''',
+]
+solution = '''Paiement annuel : $11{,}655$ k€. Dette après quatre ans : $11{,}655 \times A_6 = 59{,}16$ k€. Avec $40$ % des paiements, on n'a remboursé que $34$ % du capital.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le paiement annuel, en k€ ? Arrondis au millième.'''
+reponse = '11.655'
+unite = 'k€'
+tolerance = '0.006'
+verif = { calcul = '90*0.05/(1-1.05^(-10))' }
+solution = '''$\dfrac{90}{A_{10}} = \dfrac{90}{7{,}7217} = 11{,}655$ k€.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'notion:interets_oublies'
+retour = '''$90 / 10$ : la banque prête-t-elle gratuitement ?'''
+
+[[question.partie.piege]]
+reponse = '13.5'
+erreur = 'notion:remboursement_lineaire'
+retour = '''Tu comptes $5$ % de $90$ k€ chaque année. Doit-il encore $90$ k€ après le premier paiement ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien doit-il encore, juste après le quatrième paiement, en k€ ? Arrondis au dixième.'''
+reponse = '59.2'
+unite = 'k€'
+tolerance = '0.1'
+verif = { calcul = '90*(1-1.05^(-6))/(1-1.05^(-10))' }
+solution = '''$11{,}655 \times 5{,}0757 = 59{,}2$ k€.'''
+
+[[question.partie.piege]]
+reponse = '54'
+erreur = 'notion:remboursement_lineaire'
+retour = '''Six dixièmes du prêt : c'est supposer que chaque paiement rend la même part de capital.'''
+
+[[question.partie.piege]]
+reponse = '69.9'
+erreur = 'notion:interets_futurs_comptes'
+retour = '''Tu lui fais payer aussi les intérêts des six ans à venir. S'il rembourse ce soir, les doit-il ?'''
+
+[[question.partie.piege]]
+reponse = '41.3'
+erreur = 'methode:paiements_deja_faits'
+retour = '''C'est la valeur de quatre paiements. Lesquels faut-il compter, ceux du passé ou ceux qui restent ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''S'il ne remboursait pas, combien d'intérêts paierait-il la **cinquième** année, en k€ ? Arrondis au centième.'''
+reponse = '2.96'
+unite = 'k€'
+tolerance = '0.01'
+verif = { calcul = '90*(1-1.05^(-6))/(1-1.05^(-10))*0.05' }
+solution = '''$5$ % de ce qu'il doit encore : $0{,}05 \times 59{,}16 = 2{,}96$ k€.'''
+
+[[question.partie.piege]]
+reponse = '4.5'
+erreur = 'methode:interets_sur_le_capital_initial'
+retour = '''Les intérêts se calculent sur la dette du moment. Combien doit-il à cette date ?'''
+
+[[question]]
+id = 'FIN-105.C1.E11'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif, impôts ignorés. À son départ en retraite, une kinésithérapeute a le choix : $180\,000$ € tout de suite, ou $11\,000$ € par an tant qu'elle vivra, le premier versement dans un an. Son argent rapporte $3$ % par an, à risque égal.'''
+indices = [
+  '''Quelle rente de durée finie vaut $180\,000$ € ?''',
+  '''Pour « jamais », compare le capital avec une rente sans fin.''',
+]
+solution = '''À $3$ %, la rente rattrape le capital vers la vingt-troisième année. Si l'argent rapporte $6{,}11$ % ou plus, elle ne le rattrape jamais. Le choix dépend donc du taux et de la durée de vie, que personne ne connaît.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Au bout de combien d'années la rente vaut-elle autant que le capital, vue d'aujourd'hui ? Arrondis au dixième.'''
+reponse = '22.8'
+unite = 'ans'
+tolerance = '0.1'
+verif = { calcul = '-ln(1-0.03*180/11)/ln(1.03)' }
+solution = '''$11\,000 \times A_n = 180\,000$ donne $1{,}03^{-n} = 1 - 0{,}03 \times \dfrac{180}{11} = 0{,}5091$, donc $n = 22{,}8$ ans.'''
+
+[[question.partie.piege]]
+reponse = '16.4'
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''$180 / 11$ : tu additionnes des versements de dates différentes.'''
+
+[[question.partie.piege]]
+reponse = '94.6'
+erreur = 'methode:rente_traitee_comme_une_somme'
+retour = '''Tu as résolu $1{,}03^n = A_n$. Quelle est l'expression de $A_n$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À partir de quel taux annuel la rente ne rattrape-t-elle **jamais** le capital, même si elle vit très longtemps ? En %, arrondi au centième.'''
+reponse = '6.11'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = '100*11/180' }
+solution = '''Sans fin, la rente vaut $\dfrac{11\,000}{r}$. Elle reste sous $180\,000$ € dès que $r \geq \dfrac{11}{180}$, soit $6{,}11$ %.'''
+
+[[question.partie.piege]]
+reponse = '16.36'
+erreur = 'methode:rapport_inverse'
+retour = '''Quel taux fait rapporter $11\,000$ € par an à $180\,000$ € ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:taux_de_l_enonce_recopie'
+retour = '''À $3$ %, tu viens de trouver une durée finie. Il faut donc un autre taux.'''
+
+[[question.partie]]
+id = 'c'
+type = 'ouverte'
+enonce = '''Elle te demande quoi choisir. Réponds en trois phrases, sans décider à sa place.'''
+criteres = [
+  '''La réponse cite la durée d'équilibre, environ vingt-trois ans.''',
+  '''Elle dit dans quel sens joue le taux : plus il est haut, plus le capital l'emporte.''',
+  '''Elle dit ce que la rente apporte et que le calcul ne montre pas : un revenu qui dure autant que la vie.''',
+]
+solution = '''« Tant que ton argent rapporte $3$ %, la rente devient meilleure si tu vis plus de vingt-trois ans environ. Plus tu peux placer haut sans risque supplémentaire, plus le capital gagne ; au-delà de six pour cent environ, la rente ne le rattrape plus. La rente te protège contre une chose que le capital ne couvre pas : vivre plus longtemps que prévu. »'''
+
+[[question]]
+id = 'FIN-105.C1.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un contrat d'entraîneur prévoit $50$ k€ dans un an et $54$ k€ dans deux ans. Le club propose de tout solder ce soir pour $95$ k€. On cherche le taux annuel $r$ caché dans cette offre. On pose $q = \dfrac{1}{1 + r}$.'''
+indices = [
+  '''Écris que $95$ k€ ce soir valent les deux salaires, vus d'aujourd'hui.''',
+  '''C'est un trinôme en $q$ : garde la racine positive.''',
+]
+solution = '''$50 q + 54 q^2 = 95$ : une équation du second degré. $q = 0{,}9419$, donc $r = 6{,}17$ % par an. C'est le taux que l'entraîneur paierait pour être soldé tout de suite. Si son argent rapporte moins, il a intérêt à refuser.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut $q$ ? Arrondis à quatre décimales.'''
+reponse = '0.9419'
+tolerance = '0.0002'
+verif = { calcul = '(-50+(50^2+4*54*95)^(1/2))/(2*54)' }
+solution = '''Discriminant : $50^2 + 4 \times 54 \times 95 = 23\,020$. Racine positive : $\dfrac{-50 + 151{,}723}{108} = 0{,}9419$.'''
+
+[[question.partie.piege]]
+reponse = '0.9135'
+erreur = 'notion:dates_differentes_additionnees'
+retour = '''Tu as divisé $95$ par $104$ : les deux salaires attendent-ils aussi longtemps ?'''
+
+[[question.partie.piege]]
+reponse = '0.9558'
+erreur = 'methode:tout_recule_de_deux_ans'
+retour = '''Tu as fait attendre deux ans aux $104$ k€. Le premier salaire attend-il deux ans ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le taux annuel caché, en % ? Arrondis au dixième.'''
+reponse = '6.2'
+unite = '%'
+tolerance = '0.1'
+verif = { calcul = '100*(2*54/(-50+(50^2+4*54*95)^(1/2))-1)' }
+solution = '''$\dfrac{1}{q} - 1 = 6{,}17$ %.'''
+
+[[question.partie.piege]]
+reponse = '9.5'
+erreur = 'methode:hausse_totale_prise_pour_taux'
+retour = '''C'est l'écart entre les deux totaux, sans regarder les dates.'''
+
+[[question.partie.piege]]
+reponse = '4.7'
+erreur = 'methode:hausse_totale_divisee'
+retour = '''Tu as partagé l'écart en deux ans. Les $50$ k€ attendent-ils deux ans ?'''
+
+[[question.partie.piege]]
+reponse = '5.8'
+erreur = 'methode:complement_pris_pour_le_taux'
+retour = '''$q = \dfrac{1}{1 + r}$ : comment retrouve-t-on $r$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'argent de l'entraîneur rapporte $4$ % par an, à risque égal. Doit-il accepter les $95$ k€ ?'''
+solution = '''À $4$ %, les deux salaires valent $\dfrac{50}{1{,}04} + \dfrac{54}{1{,}04^2} = 98{,}0$ k€. L'offre en donne $95$.'''
+
+[[question.partie.choix]]
+texte = '''Non : à $4$ %, ses deux salaires valent plus de $95$ k€'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : le taux caché dépasse $4$ %, il y gagne'''
+erreur = 'signe:taux_cache_mal_lu'
+retour = '''Le taux caché est celui que **lui** paie pour être soldé tout de suite. Emprunterais-tu à ce prix ?'''
+
+[[question.partie.choix]]
+texte = '''Oui : $95$ k€ ce soir valent mieux que $104$ k€ plus tard'''
+erreur = 'notion:prix_de_l_attente_oublie'
+retour = '''Combien valent ces $104$ k€ une fois ramenés à ce soir, à $4$ % ?'''
+
+[[question]]
+id = 'FIN-105.C1.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-105:valeur_temps']
+enonce = '''Exemple fictif. Un musée peut louer une salle pour $n$ ans, ou pour toujours. Le loyer annuel est fixe, le premier tombe dans un an. On compare la valeur du bail de $n$ ans à celle du bail sans fin, au même taux $r$.'''
+indices = [
+  '''Écris les deux valeurs, puis leur rapport : que se simplifie-t-il ?''',
+  '''Moitié, trois quarts : que vaut alors $(1 + r)^n$ ?''',
+]
+solution = '''La part des $n$ premières années est $1 - (1 + r)^{-n}$ : le loyer disparaît. La moitié est atteinte au bout du temps de doublement, les trois quarts au bout de deux fois ce temps. À $4$ % : $17{,}7$ et $35{,}3$ ans.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle part du bail sans fin les $n$ premières années représentent-elles ?'''
+solution = '''$C \times \dfrac{1 - (1+r)^{-n}}{r}$ divisé par $\dfrac{C}{r}$ : il reste $1 - (1 + r)^{-n}$.'''
+
+[[question.partie.choix]]
+texte = '''$1 - (1 + r)^{-n}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$(1 + r)^{-n}$'''
+erreur = 'calcul:complement_oublie'
+retour = '''Prends $n$ très grand : cette part devrait aller vers $1$. Est-ce le cas ?'''
+
+[[question.partie.choix]]
+texte = '''$\dfrac{1 - (1 + r)^{-n}}{r}$'''
+erreur = 'methode:division_incomplete'
+retour = '''C'est la valeur du bail pour un loyer de $1$. Par quoi reste-t-il à la diviser ?'''
+
+[[question.partie.choix]]
+texte = '''Cela dépend du loyer $C$'''
+erreur = 'notion:rapport_sans_dimension'
+retour = '''Double le loyer. Que deviennent les deux valeurs, et leur rapport ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À $4$ %, combien d'années font la **moitié** du bail sans fin ? Arrondis au dixième.'''
+reponse = '17.7'
+unite = 'ans'
+tolerance = '0.1'
+verif = { calcul = 'ln(2)/ln(1.04)' }
+solution = '''$1{,}04^{-n} = \dfrac{1}{2}$, donc $1{,}04^n = 2$ : c'est le temps de doublement, $17{,}7$ ans.'''
+
+[[question.partie.piege]]
+reponse = '12.5'
+erreur = 'methode:interets_simples'
+retour = '''$50 / 4$ : tu as additionné des pourcentages. Que devient $1{,}04^n$ ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'notion:prix_pris_pour_une_duree'
+retour = '''$1 / 0{,}04$ donne le prix du bail sans fin en nombre de loyers. Et la durée qui en fait la moitié ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À $4$ %, combien d'années en font les **trois quarts** ? Arrondis au dixième.'''
+reponse = '35.3'
+unite = 'ans'
+tolerance = '0.1'
+verif = { calcul = 'ln(4)/ln(1.04)' }
+solution = '''$1{,}04^{-n} = \dfrac{1}{4}$, donc $1{,}04^n = 4$ : doubler deux fois, $35{,}3$ ans.'''
+
+[[question.partie.piege]]
+reponse = '26.5'
+erreur = 'notion:valeur_proportionnelle_a_la_duree'
+retour = '''Une fois et demie la durée de la moitié : chaque année pèse-t-elle autant ?'''
+
+[[question.partie.piege]]
+reponse = '7.3'
+erreur = 'calcul:complement_oublie'
+retour = '''Tu as résolu $1{,}04^{-n} = \dfrac{3}{4}$. Quelle part manque-t-il à un bail qui en fait les trois quarts ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le taux passe de $4$ % à $8$ %. Que devient la durée qui fait la moitié du bail sans fin ?'''
+solution = '''$\dfrac{\ln 2}{\ln 1{,}08} = 9{,}0$ ans, au lieu de $17{,}7$. Un taux élevé écrase les loyers lointains.'''
+
+[[question.partie.choix]]
+texte = '''Elle raccourcit : environ neuf ans'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle ne change pas : la moitié reste la moitié'''
+erreur = 'notion:taux_ignore'
+retour = '''Refais le calcul de la question b avec $1{,}08$.'''
+
+[[question.partie.choix]]
+texte = '''Elle double : environ trente-cinq ans'''
+erreur = 'signe:sens_du_taux'
+retour = '''Avec un taux plus haut, un loyer lointain pèse-t-il plus, ou moins ?'''

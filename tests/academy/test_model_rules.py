@@ -59,7 +59,7 @@ SPEC_FIELDS: dict[type, list[tuple[str, object]]] = {
         'id', 'titre', 'departement', 'matiere', 'niveau', 'semestre', 'mois_debut', 'mois_fin', 'heures',
         'statut', 'evaluation', 'optionnel', 'prerequis', 'prerequis_critiques', 'objectifs', 'theorie',
         'demonstrations', 'projet_titre', 'projet_id', 'references', 'master_recoupe', 'master_note',
-        'competences', 'chapitres', 'examen', 'dossier')],
+        'competences', 'chapitres', 'examen', 'dossier')] + [('relu', True)],
     Department: [(name, R) for name in ('id', 'numero', 'titre', 'objectif', 'piste', 'separe', 'matieres')],
     Reference: [(name, R) for name in ('id', 'type', 'titre', 'institution', 'auteurs', 'url', 'verifie_le', 'note')],
     Fact: [(name, R) for name in ('id', 'valeur', 'tolerance', 'affichage', 'fichiers', 'description')],

@@ -1,0 +1,1466 @@
+# PORT-201 C4 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Mutuelle, fonds Cobalt et Voile : tout est fictif, sauf la performance et la volatilité de SPY en 2025 (faits.toml).
+
+[[notion]]
+id = 'PORT-201.C4:droite'
+titre = '''Mélanger un fonds et un placement sans risque'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P1', 'E01', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'PORT-201.C4:sharpe'
+titre = '''Comparer deux fonds avec le ratio de Sharpe'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P2', 'E02', 'E03', 'Q04', 'Q05', 'Q06', 'Q18']
+
+[[notion]]
+id = 'PORT-201.C4:levier'
+titre = '''Mesurer ce que l'emprunt ajoute au gain et à la perte'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P3', 'E04', 'E05', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'PORT-201.C4:tangent'
+titre = '''Trouver le portefeuille tangent de deux fonds'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P4', 'E06', 'E08', 'E09', 'Q10', 'Q13', 'Q17']
+
+[[notion]]
+id = 'PORT-201.C4:test-tangent'
+titre = '''Prouver qu'un portefeuille est tangent'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P5', 'E07', 'E12', 'Q11', 'Q12']
+
+[[notion]]
+id = 'PORT-201.C4:separation'
+titre = '''Répartir un capital entre le panier tangent et le compte'''
+competence = 'PORT-201:sharpe_tangent'
+questions = ['P6', 'E10', 'E11', 'Q14', 'Q15', 'Q16']
+
+# ---------------- points de contrôle de la leçon : indices, solution, pièges
+
+[[point]]
+id = 'PORT-201.C4.P1'
+indices = [
+  '''Le compte bouge-t-il ?''',
+  '''La volatilité de l'ensemble est celle du fonds, multipliée par une part. Laquelle ?''',
+]
+solution = '''Seul le fonds bouge : $0{,}35 \times 18 = 6{,}3$ %.'''
+
+[[point.piege]]
+reponse = '11.7'
+erreur = 'notion:part_du_compte'
+retour = '''Quelle part du capital est vraiment exposée au hasard ?'''
+
+[[point.piege]]
+reponse = '18'
+erreur = 'notion:dosage_ignore'
+retour = '''C'est la volatilité du fonds seul. Tout l'argent y est-il ?'''
+
+[[point.piege]]
+reponse = '8.25'
+erreur = 'notion:taux_dans_la_volatilite'
+retour = '''Un rendement connu d'avance ajoute-t-il de l'agitation ?'''
+
+[[point]]
+id = 'PORT-201.C4.P2'
+indices = [
+  '''Que rapporterait l'argent sans prendre aucun risque ?''',
+  '''Points gagnés au-dessus de ce taux, par point de volatilité.''',
+]
+solution = '''$(7{,}8 - 2{,}2) / 14 = 5{,}6 / 14 = 0{,}40$ : chaque point de volatilité rapporte $0{,}40$ point.'''
+
+[[point.piege]]
+reponse = '0.557'
+tolerance = '0.004'
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''Le compte donnait déjà $2{,}2$ %. Est-ce le mérite du fonds ?'''
+
+[[point.piege]]
+reponse = '2.5'
+erreur = 'methode:rapport_inverse'
+retour = '''Veut-on des points gagnés par point de risque, ou l'inverse ?'''
+
+[[point.piege]]
+reponse = '5.6'
+erreur = 'methode:division_oubliee'
+retour = '''C'est l'excédent. Combien de risque a-t-il fallu pour l'obtenir ?'''
+
+[[point]]
+id = 'PORT-201.C4.P3'
+indices = [
+  '''Quelle part de son capital est placée dans le fonds : moins ou plus de $100$ % ?''',
+  '''Compte en M€ : ce que rapportent les $18$, puis ce que coûtent les $6$.''',
+]
+solution = '''Le fonds rapporte $0{,}07 \times 18 = 1{,}26$ M€, l'emprunt coûte $0{,}03 \times 6 = 0{,}18$ M€. Reste $1{,}08$ M€ sur $12$ : $9$ %. Avec la formule : $y = 1{,}5$ et $3 + 1{,}5 \times 4 = 9$ %.'''
+
+[[point.piege]]
+reponse = '10.5'
+erreur = 'enonce:interets_oublies'
+retour = '''Tu as le gain du fonds. Et les intérêts de l'emprunt ?'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:gain_sur_le_total'
+retour = '''Tu as rapporté le gain aux $18$ M€. À qui appartiennent $6$ d'entre eux ?'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'methode:part_empruntee_seule'
+retour = '''Tu n'as compté que les $6$ M€ empruntés. Combien d'argent est placé dans le fonds ?'''
+
+[[point]]
+id = 'PORT-201.C4.P4'
+indices = [
+  '''L'excédent est une moyenne. La volatilité, non.''',
+  '''Sans lien : la variance du mélange est la somme de deux carrés.''',
+]
+solution = '''Excédent : $(4 + 5) / 2 = 4{,}5$. Volatilité : $\sqrt{6^2 + 7{,}5^2} = \sqrt{92{,}25} \approx 9{,}60$. Pente : $4{,}5 / 9{,}60 \approx 0{,}47$, mieux que $0{,}33$ pour chaque fonds seul.'''
+
+[[point.piege]]
+reponse = '0.333'
+erreur = 'notion:moyenne_des_volatilites'
+retour = '''Tu as fait la moyenne des deux volatilités. Est-ce vrai pour deux fonds sans lien ?'''
+
+[[point.piege]]
+reponse = '0.234'
+erreur = 'methode:poids_non_eleves_au_carre'
+retour = '''Chaque fonds ne pèse que la moitié. Où est ce poids dans ta variance ?'''
+
+[[point]]
+id = 'PORT-201.C4.P5'
+indices = [
+  '''Au tangent, quel rapport est le même pour les deux fonds ?''',
+]
+solution = '''Premier fonds : $4 / 0{,}008 = 500$ points par unité de covariance. Le second doit faire autant : $500 \times 0{,}018 = 9$ %.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'notion:excedents_egaux'
+retour = '''Ce fonds ajoute plus de risque que le premier. Se contenterait-on du même excédent ?'''
+
+[[point.piege]]
+reponse = '1.78'
+tolerance = '0.005'
+erreur = 'methode:rapport_inverse'
+retour = '''Avec plus de covariance, faut-il plus d'excédent, ou moins ?'''
+
+[[point]]
+id = 'PORT-201.C4.P6'
+indices = [
+  '''Quelle part de son capital va dans le panier, pour atteindre $4$ % de volatilité ?''',
+  '''Puis quelle part du panier va dans le second fonds ?''',
+]
+solution = '''$y = 4 / 12 = 1/3$, soit $30\,000$ € dans le panier. Second fonds : $0{,}3 \times 30\,000 = 9\,000$ €.'''
+
+[[point.piege]]
+reponse = '27000'
+erreur = 'enonce:compte_oublie'
+retour = '''Tu as placé tout son capital dans le panier. Quelle serait sa volatilité ?'''
+
+[[point.piege]]
+reponse = '21000'
+erreur = 'enonce:autre_fonds'
+retour = '''Voilà la somme pour le premier fonds.'''
+
+[[point.piege]]
+reponse = '18000'
+erreur = 'notion:part_du_compte'
+retour = '''Tu es parti de l'argent laissé au compte. Combien va dans le panier ?'''
+
+# ---------------- questions des cartes
+
+[[question]]
+id = 'PORT-201.C4.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Une mutuelle place $40$ M€. Son règlement : la volatilité de l'ensemble (l'écart-type de son rendement annuel) ne dépasse pas $6$ %. Elle prend **un seul** fonds et laisse le reste sur un compte sans risque, à $2$ %. Voile : $7{,}5$ % espérés, volatilité $20$ %. Cobalt : $5{,}5$ % espérés, volatilité $10$ %. Quel fonds lui donne le plus grand rendement espéré ?'''
+solution = '''Voile : on ne peut en prendre que $6 / 20 = 30$ %. Rendement : $2 + 0{,}30 \times 5{,}5 = 3{,}65$ %. Cobalt : on peut en prendre $6 / 10 = 60$ %. Rendement : $2 + 0{,}60 \times 3{,}5 = 4{,}10$ %. Le fonds qui rapporte le moins, seul, rapporte le plus à la mutuelle.'''
+
+[[question.choix]]
+texte = '''Cobalt : le règlement permet d'en prendre deux fois plus.'''
+correct = true
+
+[[question.choix]]
+texte = '''Voile : deux points de plus par an, cela se voit même avec une petite part.'''
+erreur = 'notion:plus_fort_rendement'
+retour = '''Quelle part de Voile peut-on prendre sans dépasser $6$ % ?'''
+
+[[question.choix]]
+texte = '''Les deux se valent : même risque pour l'ensemble, donc même gain.'''
+erreur = 'notion:risque_fixe_le_gain'
+retour = '''À $6$ % de volatilité, combien de points au-dessus de $2$ % donne chaque fonds ?'''
+
+[[question.choix]]
+texte = '''Ni l'un ni l'autre : même Cobalt, à $10$ %, dépasse le règlement.'''
+erreur = 'notion:dosage_ignore'
+retour = '''Si la moitié de l'argent reste sur le compte, quelle est la volatilité de l'ensemble ?'''
+
+[[question]]
+id = 'PORT-201.C4.K02'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Le fonds Voile a un rendement espéré de $7{,}5$ % et une volatilité de $20$ %. Un compte rapporte $2$ %, sans aucune variation. On met $40$ % de son argent dans Voile et $60$ % sur le compte. Où se place l'ensemble ?'''
+solution = '''Rendement : $0{,}4 \times 7{,}5 + 0{,}6 \times 2 = 4{,}2$ %. Volatilité : le compte ne bouge pas, donc seuls les $40$ % de Voile comptent : $0{,}4 \times 20 = 8$ %.'''
+
+[[question.choix]]
+texte = '''Au point B : volatilité $8$ %, rendement $4{,}2$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Au point A : volatilité $12$ %, rendement $4{,}2$ %'''
+erreur = 'notion:part_du_compte'
+retour = '''Tu as utilisé la part du compte. Est-ce elle qui s'agite ?'''
+
+[[question.choix]]
+texte = '''Au point C : volatilité $5$ %, rendement $4{,}2$ %'''
+erreur = 'notion:diversification_avec_le_compte'
+retour = '''Pour gagner en calme, il faut deux placements qui bougent. Que fait le compte ?'''
+
+[[question.choix]]
+texte = '''Au point D : volatilité $8$ %, rendement $5{,}3$ %'''
+erreur = 'calcul:parts_inversees'
+retour = '''Quelle part de l'argent rapporte $7{,}5$ %, et quelle part rapporte $2$ % ?'''
+
+[[question]]
+id = 'PORT-201.C4.K03'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. On place $40$ % de son argent dans un fonds risqué et $60$ % sur un compte. Avant de commencer, la banque annonce que le compte rapportera $3$ % au lieu de $2$ %. Qu'est-ce qui change pour l'ensemble ?'''
+solution = '''Chaque année possible gagne $0{,}6$ point, la bonne comme la mauvaise. La moyenne monte de $0{,}6$ point. Les écarts à la moyenne, eux, sont les mêmes : la volatilité ne bouge pas.'''
+
+[[question.choix]]
+texte = '''Le rendement espéré monte, la volatilité reste la même.'''
+correct = true
+
+[[question.choix]]
+texte = '''Le rendement espéré et la volatilité montent tous les deux.'''
+erreur = 'notion:constante_ajoute_du_risque'
+retour = '''Si toutes les années gagnent la même chose, leurs écarts à la moyenne changent-ils ?'''
+
+[[question.choix]]
+texte = '''Rien : un compte sans risque ne compte pas dans le calcul.'''
+erreur = 'notion:compte_ignore'
+retour = '''Il pèse $60$ % de l'argent. N'apporte-t-il rien à la moyenne ?'''
+
+[[question.choix]]
+texte = '''Le rendement espéré monte, et la volatilité baisse.'''
+erreur = 'notion:rendement_reduit_le_risque'
+retour = '''Dans $V(aX + b)$, où se trouve $b$ ?'''
+
+[[question]]
+id = 'PORT-201.C4.K04'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Tu auras besoin de ton argent dans un an exactement, en euros. Lequel de ces placements ressemble le plus à un actif sans risque, pour toi ?'''
+solution = '''Un prêt d'un an, remboursé dans un an, dans ta monnaie : tu sais aujourd'hui ce que tu toucheras. Les trois autres dépendent d'un prix que personne ne connaît : celui de l'obligation, du dollar ou de l'or. Il reste l'inflation, que ce prêt ne couvre pas.'''
+
+[[question.choix]]
+texte = '''Un prêt d'un an, en euros, à un État jugé très solide'''
+correct = true
+
+[[question.choix]]
+texte = '''Un prêt de dix ans au même État, que tu revendras dans un an'''
+erreur = 'notion:duree_ignoree'
+retour = '''À quel prix le revendras-tu si les taux ont monté entre-temps ?'''
+
+[[question.choix]]
+texte = '''Un compte en dollars à taux fixe, que tu convertiras dans un an'''
+erreur = 'notion:monnaie_ignoree'
+retour = '''Combien d'euros vaudra un dollar dans un an ?'''
+
+[[question.choix]]
+texte = '''De l'or, gardé dans un coffre pendant un an'''
+erreur = 'notion:solidite_prise_pour_certitude'
+retour = '''L'or ne s'abîme pas. Et son prix de vente, le connais-tu ?'''
+
+[[question]]
+id = 'PORT-201.C4.K05'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Voile : $7{,}5$ % espérés, volatilité $20$ %. Une moitié dans Voile, l'autre sur un compte à $2$ % : $4{,}75$ % espérés, volatilité $10$ %. Le trésorier : « Risque divisé par deux, et je garde bien plus de la moitié du rendement. Le compte me diversifie ! » Qu'est-ce qui cloche ?'''
+solution = '''Sans rien risquer, il gagne déjà $2$ %. Voile ajoutait $5{,}5$ points ; le mélange en ajoute $2{,}75$. Le gain **au-dessus du compte** et la volatilité ont été divisés par deux, tous les deux. Il n'y a pas d'affaire.'''
+
+[[question.choix]]
+texte = '''Au-dessus des $2$ % du compte, le gain aussi est divisé par deux.'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : en mélangeant, on perd du risque plus vite que du rendement.'''
+erreur = 'notion:diversification_avec_le_compte'
+retour = '''De combien Voile dépassait-il le compte ? Et le mélange ?'''
+
+[[question.choix]]
+texte = '''La volatilité : elle reste à $20$ %, car Voile est toujours là.'''
+erreur = 'notion:dosage_ignore'
+retour = '''Que devient $V(aX + b)$ quand $a = 0{,}5$ ?'''
+
+[[question.choix]]
+texte = '''Le rendement : la moitié de $7{,}5$ %, c'est $3{,}75$ %.'''
+erreur = 'notion:compte_ignore'
+retour = '''L'autre moitié de l'argent ne rapporte-t-elle rien ?'''
+
+[[question]]
+id = 'PORT-201.C4.K06'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Une caisse de secours accepte $<<c>>$ % de volatilité pour l'ensemble, et utilise tout ce risque. Elle partage son argent entre un fonds ($<<e>>$ % espérés, volatilité $<<s>>$ %) et un compte à $<<f>>$ %. Quel rendement espéré obtient-elle, en % ?'''
+indices = [
+  '''Quelle part du fonds donne exactement la volatilité permise ?''',
+  '''Pars du taux du compte, puis ajoute la même part de l'excédent.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<f>>+<<c>>/<<s>>*(<<e>>-<<f>>)' }
+solution = '''Part dans le fonds : $y = <<c>> / <<s>> = <<y>>$. Rendement : $<<f>> + <<y>> \times (<<e>> - <<f>>) = <<f>> + <<y>> \times <<x>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:compte_ignore'
+retour = '''Et l'argent resté sur le compte, que rapporte-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:part_du_compte'
+retour = '''Tu as inversé les deux parts. Laquelle est dans le fonds ?'''
+
+[[question.piege]]
+reponse = '<<e>>'
+erreur = 'notion:dosage_ignore'
+retour = '''C'est le rendement du fonds seul. Sa volatilité respecte-t-elle la limite ?'''
+
+[[question.jeu]]
+valeurs = { c = '9', s = '15', e = '7', f = '2', y = '0.6', x = '5', r = '5', w1 = '4.2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { c = '4', s = '16', e = '12', f = '2', y = '0.25', x = '10', r = '4.5', w1 = '3', w2 = '9.5' }
+
+[[question.jeu]]
+valeurs = { c = '6', s = '15', e = '8.5', f = '3', y = '0.4', x = '5.5', r = '5.2', w1 = '3.4', w2 = '6.3' }
+
+[[question]]
+id = 'PORT-201.C4.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un compte rapporte $2$ %. On le mélange avec un seul fonds, et l'on dose pour que l'ensemble ait $4$ % de volatilité. Cobalt : $5{,}5$ % espérés, volatilité $10$ %. Voile : $7{,}5$ % espérés, volatilité $20$ %. De combien de points le mélange avec Cobalt dépasse-t-il le mélange avec Voile ?'''
+indices = [
+  '''Quelle part de chaque fonds donne $4$ % de volatilité ?''',
+  '''Lis le rendement sur chaque droite, puis fais la différence.''',
+]
+reponse = '0.3'
+unite = 'points'
+verif = { calcul = '(2+0.4*3.5)-(2+0.2*5.5)' }
+solution = '''Avec Cobalt, il en faut $40$ % : $2 + 0{,}4 \times 3{,}5 = 3{,}4$ %. Avec Voile, $20$ % : $2 + 0{,}2 \times 5{,}5 = 3{,}1$ %. À risque égal, Cobalt donne $0{,}3$ point de plus.'''
+
+[[question.piege]]
+reponse = '-2'
+erreur = 'notion:plus_fort_rendement'
+retour = '''Tu compares les fonds seuls. Ont-ils la même volatilité ?'''
+
+[[question.piege]]
+reponse = '3.4'
+erreur = 'enonce:une_seule_droite'
+retour = '''Voilà le mélange avec Cobalt. De combien dépasse-t-il l'autre ?'''
+
+[[question.piege]]
+reponse = '-0.3'
+erreur = 'signe:difference_inversee'
+retour = '''Lequel des deux mélanges rapporte le plus ?'''
+
+[[question.piege]]
+reponse = '0.075'
+erreur = 'enonce:ecart_des_pentes'
+retour = '''C'est l'écart pour un seul point de volatilité. Combien en prend-on ?'''
+
+[[question]]
+id = 'PORT-201.C4.K08'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un fonds a un rendement espéré de $<<e>>$ % et une volatilité de $<<s>>$ %. Le taux sans risque est de $<<f>>$ %. Quel est son ratio de Sharpe, en nombre décimal ?'''
+indices = [
+  '''De combien le fonds dépasse-t-il le taux sans risque ?''',
+  '''La pente : ce que l'on monte, divisé par ce que l'on avance.''',
+]
+reponse = '<<r>>'
+verif = { calcul = '(<<e>>-<<f>>)/<<s>>' }
+solution = '''Excédent : $<<e>> - <<f>> = <<x>>$ points. Pente : $<<x>> / <<s>> = <<r>>$. Un point de volatilité rapporte $<<r>>$ point.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.004'
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''D'où part la droite : de zéro, ou du taux sans risque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.005'
+erreur = 'methode:rapport_inverse'
+retour = '''Tu as des points de risque par point gagné. Que veut-on comparer ?'''
+
+[[question.piege]]
+reponse = '<<x>>'
+erreur = 'methode:division_oubliee'
+retour = '''C'est l'excédent. Combien de volatilité a-t-il coûté ?'''
+
+[[question.jeu]]
+valeurs = { e = '8', s = '15', f = '2', x = '6', r = '0.4', w1 = '0.533', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { e = '6.5', s = '18', f = '2', x = '4.5', r = '0.25', w1 = '0.361', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { e = '9', s = '20', f = '3', x = '6', r = '0.3', w1 = '0.45', w2 = '3.33' }
+
+[[question]]
+id = 'PORT-201.C4.K09'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un compte rapporte $2$ %. Brise : $2{,}5$ % espérés, volatilité $2$ %. Houle : $6$ % espérés, volatilité $10$ %. Une collègue divise le rendement par la volatilité : $1{,}25$ pour Brise, $0{,}60$ pour Houle. Mélangé au compte, à risque égal, quel fonds rapporte le plus ?'''
+solution = '''Au-dessus du compte, Brise gagne $0{,}5$ point pour $2$ de volatilité : $0{,}25$. Houle en gagne $4$ pour $10$ : $0{,}40$. À $2$ % de volatilité, $20$ % de Houle donnent $2 + 0{,}4 \times 2 = 2{,}8$ %, contre $2{,}5$ % pour Brise.'''
+
+[[question.choix]]
+texte = '''Houle : $0{,}40$ point gagné par point de risque, contre $0{,}25$'''
+correct = true
+
+[[question.choix]]
+texte = '''Brise : son score est deux fois plus grand'''
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''Quel score ce calcul donne-t-il au compte, qui rapporte $2$ % sans volatilité ?'''
+
+[[question.choix]]
+texte = '''Brise : à $2$ % de volatilité, on ne peut pas trouver mieux'''
+erreur = 'notion:dosage_ignore'
+retour = '''Mélange Houle et le compte jusqu'à $2$ % de volatilité. Qu'obtiens-tu ?'''
+
+[[question.choix]]
+texte = '''Houle, parce que $6$ % dépassent $2{,}5$ %'''
+erreur = 'notion:plus_fort_rendement'
+retour = '''Avec cette règle, Voile aurait battu Cobalt. Que faut-il égaliser d'abord ?'''
+
+[[question]]
+id = 'PORT-201.C4.K10'
+type = 'ordre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''On place une part $y$ de son argent dans un fonds $A$, de volatilité $\sigma_A$ et de ratio de Sharpe $S_A$. Le reste va sur un compte au taux $r_f$. Mets les étapes dans l'ordre pour montrer que rendement espéré et volatilité sont liés par une droite.'''
+indices = [
+  '''La lettre $y$ doit disparaître. Quelle formule la donne toute seule ?''',
+]
+elements = [
+  '''Le compte ne bouge pas : la volatilité de l'ensemble est $\sigma = y\,\sigma_A$''',
+  '''On isole la part placée dans le fonds : $y = \sigma / \sigma_A$''',
+  '''On remplace $y$ dans l'excédent $E - r_f = y\,(E(R_A) - r_f)$''',
+  '''On regroupe : $E - r_f = \sigma \times (E(R_A) - r_f) / \sigma_A$''',
+  '''On reconnaît une droite : $E = r_f + S_A\,\sigma$''',
+]
+solution = '''On part de la volatilité, qui donne $y$. On remplace $y$ dans le rendement. Il ne reste que $E$ et $\sigma$, liés par une droite de pente $S_A$, qui part de $r_f$.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:substitution_trop_tot'
+retour = '''Pour remplacer $y$, il faut d'abord savoir ce qu'il vaut. Quelle ligne le dit ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:formule_sortie_de_nulle_part'
+retour = '''De quelle égalité cette valeur de $y$ est-elle tirée ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:regroupement_trop_tot'
+retour = '''Comment $\sigma$ est-il arrivé dans cette ligne ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:conclusion_avant_calcul'
+retour = '''Quelle ligne fait apparaître la pente ?'''
+
+[[question]]
+id = 'PORT-201.C4.K11'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. On prête et on emprunte à $2$ %. Cobalt a un rendement espéré de $5{,}5$ % et une volatilité de $10$ %. Peut-on espérer $9$ % par an avec Cobalt pour seul fonds ?'''
+solution = '''Avec $100$ € à soi et $100$ € empruntés, Cobalt rapporte en moyenne $2 \times 5{,}5 = 11$ €. Les intérêts prennent $2$ €. Il reste $9$ € pour $100$ € : $9$ %. La volatilité est de $20$ %.'''
+
+[[question.choix]]
+texte = '''Oui, en empruntant une somme égale à son capital'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : un fonds à $5{,}5$ % ne peut pas donner davantage'''
+erreur = 'notion:part_limitee_a_cent'
+retour = '''Et si l'on plaçait dans ce fonds plus d'argent que l'on n'en a ?'''
+
+[[question.choix]]
+texte = '''Oui, en gardant Cobalt deux ans au lieu d'un'''
+erreur = 'notion:duree_prise_pour_levier'
+retour = '''Deux ans rapportent plus. Rapportent-ils plus **par an** ?'''
+
+[[question.choix]]
+texte = '''Oui, en empruntant la moitié de son capital'''
+erreur = 'calcul:levier_insuffisant'
+retour = '''Avec $1{,}5$ fois Cobalt, combien reste-t-il après les intérêts ?'''
+
+[[question]]
+id = 'PORT-201.C4.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Une caisse possède $<<k>>$ M€. Elle en emprunte $<<b>>$ à $2$ %, et place le tout dans un fonds dont le rendement espéré est de $<<e>>$ %. Quel rendement espère-t-elle sur **son** argent, en % ?'''
+indices = [
+  '''Combien de fois son capital est placé dans le fonds ?''',
+  '''Les intérêts de l'emprunt sont à payer.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '((<<k>>+<<b>>)*<<e>>-<<b>>*2)/<<k>>' }
+solution = '''Part placée : $y = <<t>> / <<k>> = <<y>>$. Rendement : $2 + <<y>> \times (<<e>> - 2) = 2 + <<y>> \times <<x>> = <<r>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:interets_oublies'
+retour = '''La banque ne prête pas gratuitement. Que lui dois-tu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:part_empruntee_seule'
+retour = '''Tu n'as compté que l'argent emprunté. Combien est placé en tout ?'''
+
+[[question.piege]]
+reponse = '<<e>>'
+erreur = 'notion:part_limitee_a_cent'
+retour = '''C'est le rendement du fonds. L'emprunt n'aurait rien changé ?'''
+
+[[question.jeu]]
+valeurs = { k = '10', b = '5', e = '6', t = '15', y = '1.5', r = '8', x = '4', w1 = '9', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { k = '10', b = '8', e = '7', t = '18', y = '1.8', r = '11', x = '5', w1 = '12.6', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { k = '20', b = '5', e = '8', t = '25', y = '1.25', r = '9.5', x = '6', w1 = '10', w2 = '3.5' }
+
+[[question]]
+id = 'PORT-201.C4.K13'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. On prête à $2$ %, mais on emprunte à $4$ %. Cobalt : $5{,}5$ % espérés, volatilité $10$ %. Voile : $7{,}5$ % espérés, volatilité $20$ %. Pour dépasser $10$ % de volatilité avec Cobalt, il faut emprunter. À partir de quelle volatilité de l'ensemble, en %, un mélange de Voile et du compte rapporte-t-il autant que Cobalt à crédit ?'''
+indices = [
+  '''À $20$ % de volatilité, que donne Cobalt acheté pour deux fois son capital ? Et Voile seul ?''',
+  '''Écris les deux droites, puis cherche où elles se croisent.''',
+]
+reponse = '16'
+unite = '%'
+verif = { calcul = '(4-2)/(5.5/20-1.5/10)' }
+solution = '''Cobalt à crédit : chaque part empruntée laisse $5{,}5 - 4 = 1{,}5$ point pour $10$ de volatilité, donc $E = 4 + 0{,}15\,\sigma$. Voile : $E = 2 + 0{,}275\,\sigma$. Égalité : $2 = 0{,}125\,\sigma$, soit $\sigma = 16$ %, et $6{,}4$ % espérés des deux côtés.'''
+
+[[question.piege]]
+reponse = '6.4'
+erreur = 'enonce:rendement_lu'
+retour = '''C'est le rendement au croisement. La question porte sur la volatilité.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'methode:voile_seul'
+retour = '''À $20$ %, Voile est déjà devant. Recule un peu.'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'methode:debut_de_l_emprunt'
+retour = '''À $10$ %, Cobalt donne $5{,}5$ %. Combien donne Voile au même risque ?'''
+
+[[question]]
+id = 'PORT-201.C4.K14'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un président possède $100\,000$ €, en emprunte autant à $4$ %, et place le tout dans Cobalt. Cette année-là, Cobalt perd $12$ %. Quel est le rendement sur **son** argent, en %, avec le signe ?'''
+indices = [
+  '''Sur quelle somme la baisse s'applique-t-elle ?''',
+  '''Une mauvaise année dispense-t-elle de payer la banque ?''',
+]
+reponse = '-28'
+unite = '%'
+verif = { calcul = '2*(-12)-4' }
+solution = '''Cobalt perd $0{,}12 \times 200\,000 = 24\,000$ €. Les intérêts coûtent $4\,000$ €. En tout, $-28\,000$ € sur $100\,000$ : $-28$ %.'''
+
+[[question.piege]]
+reponse = '-12'
+erreur = 'notion:perte_du_fonds_seule'
+retour = '''C'est la perte du fonds. Combien d'argent y avait-il placé ?'''
+
+[[question.piege]]
+reponse = '-24'
+erreur = 'enonce:interets_oublies'
+retour = '''Et les intérêts de l'emprunt ?'''
+
+[[question.piege]]
+reponse = '-20'
+erreur = 'signe:interets_ajoutes'
+retour = '''Les intérêts sont-ils reçus, ou payés ?'''
+
+[[question.piege]]
+reponse = '28'
+erreur = 'signe:perte_sans_signe'
+retour = '''A-t-il gagné ou perdu cette année-là ?'''
+
+[[question]]
+id = 'PORT-201.C4.K15'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Cobalt a un ratio de Sharpe de $0{,}35$, Voile de $0{,}275$. La corrélation de leurs rendements est de $0{,}25$. Un portefeuille tout en Cobalt remplace la moitié de Cobalt par du Voile. Que devient son ratio de Sharpe ?'''
+solution = '''L'excédent se mélange en moyenne. La volatilité, elle, tombe **sous** la moyenne, car les deux fonds ne bougent pas toujours ensemble. Le quotient peut donc dépasser les deux. Ici, il vaut environ $0{,}37$ : $4{,}5$ % d'excédent pour $12{,}25$ % de volatilité.'''
+
+[[question.choix]]
+texte = '''Il dépasse $0{,}35$ : le mélange bat le meilleur des deux.'''
+correct = true
+
+[[question.choix]]
+texte = '''Il tombe entre $0{,}275$ et $0{,}35$, comme toute moyenne.'''
+erreur = 'notion:moyenne_des_ratios'
+retour = '''La volatilité d'un mélange est-elle la moyenne des deux volatilités ?'''
+
+[[question.choix]]
+texte = '''Il tombe sous $0{,}275$ : Voile apporte surtout du risque.'''
+erreur = 'notion:risque_juge_seul'
+retour = '''Voile perd-il toujours les mêmes jours que Cobalt ?'''
+
+[[question.choix]]
+texte = '''Il reste à $0{,}35$ : le meilleur fonds donne le ton.'''
+erreur = 'notion:melange_sans_effet'
+retour = '''La moitié de l'argent a changé de fonds. L'excédent peut-il rester le même ?'''
+
+[[question]]
+id = 'PORT-201.C4.K16'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Cobalt : excédent $3{,}5$ %, volatilité $10$ %. Voile : excédent $5{,}5$ %, volatilité $20$ %. Corrélation : $0{,}25$. Moitié-moitié, on trouve $4{,}5$ % d'excédent et $12{,}25$ % de volatilité. D'où vient l'amélioration du ratio de Sharpe ?'''
+solution = '''$4{,}5$ est exactement la moyenne de $3{,}5$ et $5{,}5$. La moyenne des volatilités serait $15$ %, et la pente $0{,}30$. Le mélange n'en a que $12{,}25$ : tout le progrès vient de là.'''
+
+[[question.choix]]
+texte = '''La volatilité du mélange est plus basse que la moyenne des deux.'''
+correct = true
+
+[[question.choix]]
+texte = '''L'excédent du mélange est plus haut que la moyenne des deux.'''
+erreur = 'calcul:moyenne_des_excedents'
+retour = '''Refais la moyenne de $3{,}5$ et $5{,}5$. Que trouves-tu ?'''
+
+[[question.choix]]
+texte = '''La volatilité du mélange est plus basse que celle de chaque fonds.'''
+erreur = 'enonce:comparaison_fausse'
+retour = '''Compare $12{,}25$ % à la volatilité de Cobalt.'''
+
+[[question.choix]]
+texte = '''Une corrélation positive fait monter le rendement espéré.'''
+erreur = 'notion:correlation_dans_la_moyenne'
+retour = '''Où entre la corrélation : dans la moyenne, ou dans la variance ?'''
+
+[[question]]
+id = 'PORT-201.C4.K17'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Cobalt : excédent $3{,}5$ %, volatilité $10$ %. Voile : excédent $5{,}5$ %, volatilité $20$ %. Corrélation : $0{,}25$. On essaie toutes les parts de Cobalt, de $0$ à $1$, par pas de $0{,}05$ ; le reste va dans Voile. Quelle part de Cobalt donne le plus grand ratio de Sharpe, en nombre décimal ?'''
+indices = [
+  '''La pente monte, puis redescend. Cherche où elle change de sens.''',
+  '''Compare trois dosages voisins, au millième près.''',
+]
+reponse = '0.75'
+verif = { calcul = '(3.5*400-50*5.5)/((3.5*400-50*5.5)+(5.5*100-50*3.5))' }
+solution = '''À $0{,}75$ : excédent $0{,}75 \times 3{,}5 + 0{,}25 \times 5{,}5 = 4$ %, volatilité $10$ %, pente $0{,}400$. À $0{,}70$ comme à $0{,}80$ : $0{,}398$. La volatilité est celle de Cobalt seul, avec un demi-point d'excédent en plus.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:meilleur_fonds_seul'
+retour = '''Tout en Cobalt, la pente vaut $0{,}35$. Un peu de Voile fait-il mieux ?'''
+
+[[question.piege]]
+reponse = '0.25'
+erreur = 'enonce:autre_fonds'
+retour = '''C'est la part de Voile, ou celle de Cobalt ?'''
+
+[[question.piege]]
+reponse = '0.875'
+tolerance = '0.026'
+erreur = 'notion:variance_minimale_prise_pour_tangent'
+retour = '''Ce dosage est le moins agité. A-t-il la plus grande pente ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'methode:partage_egal'
+retour = '''Essaie un peu plus de Cobalt. La pente monte-t-elle encore ?'''
+
+[[question]]
+id = 'PORT-201.C4.K18'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''L'œil d'un marin est à $20$ m au-dessus de la mer. Sommet A : $80$ m, à $1$ km. Sommet B : $300$ m, à $4$ km. Sommet C : $500$ m, à $8$ km. Un rayon part de l'œil à l'horizontale et se relève lentement. Quel sommet touche-t-il en dernier, avant de passer au-dessus de tout ? (Courbure de la Terre ignorée.)'''
+solution = '''Depuis l'œil : A monte de $60$ m en $1$ km, B de $280$ m en $4$ km, soit $70$ m par km, C de $480$ m en $8$ km, soit $60$ m par km. B a la plus grande pente : il cache le ciel plus longtemps que les autres.'''
+
+[[question.choix]]
+texte = '''Le sommet B, ni le plus haut ni le plus proche'''
+correct = true
+
+[[question.choix]]
+texte = '''Le sommet C, le plus haut des trois'''
+erreur = 'notion:plus_fort_rendement'
+retour = '''Il est à $8$ km. De combien monte-t-on par kilomètre pour l'atteindre ?'''
+
+[[question.choix]]
+texte = '''Le sommet A : $80$ mètres en un seul kilomètre'''
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''L'œil n'est pas au niveau de la mer. De combien A le dépasse-t-il ?'''
+
+[[question.choix]]
+texte = '''Les sommets A et C, en même temps'''
+erreur = 'methode:comparaison_incomplete'
+retour = '''Ces deux-là ont bien la même pente. Et le troisième ?'''
+
+[[question]]
+id = 'PORT-201.C4.K19'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Voici les quatre meilleurs mélanges de deux fonds.
+
+| Volatilité | Rendement espéré |
+|---|---|
+| $8$ % | $4{,}6$ % |
+| $10$ % | $6$ % |
+| $14$ % | $7{,}4$ % |
+| $20$ % | $8{,}9$ % |
+
+Le taux sans risque est de $<<f>>$ %. Quelle est la volatilité, en %, de celui qui sert de portefeuille tangent ?'''
+indices = [
+  '''La droite part du taux sans risque. Calcule la pente jusqu'à chaque mélange.''',
+]
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<r>>' }
+solution = '''Les pentes, de haut en bas : environ $<<p1>>$, $<<p2>>$, $<<p3>>$ et $<<p4>>$. La plus grande est celle du mélange à $<<r>>$ % de volatilité. Avec un autre taux sans risque, la droite part d'un autre point, et le tangent peut changer.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:une_seule_colonne'
+retour = '''As-tu comparé les quatre pentes, ou regardé une seule colonne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''As-tu bien retiré le taux sans risque de chaque rendement ?'''
+
+[[question.jeu]]
+valeurs = { f = '2', r = '10', w1 = '20', w2 = '8', p1 = '0.325', p2 = '0.4', p3 = '0.386', p4 = '0.345' }
+
+[[question.jeu]]
+valeurs = { f = '3.5', r = '14', w1 = '20', w2 = '10', p1 = '0.137', p2 = '0.25', p3 = '0.279', p4 = '0.27' }
+
+[[question.jeu]]
+valeurs = { f = '4.5', r = '20', w1 = '8', w2 = '14', p1 = '0.012', p2 = '0.15', p3 = '0.207', p4 = '0.22' }
+
+[[question]]
+id = 'PORT-201.C4.K20'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Deux paniers de Cobalt et de Voile. Le moins risqué ($87{,}5$ % de Cobalt) a un ratio de Sharpe de $0{,}387$. L'autre ($75$ % de Cobalt) a un ratio de $0{,}400$. La mutuelle, prudente, veut $6$ % de volatilité en tout et laisse le reste sur un compte. Quel panier lui rapporte le plus ?'''
+solution = '''Avec le compte, les deux paniers se dosent à $6$ % de volatilité. Le risque est alors identique : seule la pente les départage, et $0{,}400 > 0{,}387$. La prudence se règle avec le compte, pas avec le panier.'''
+
+[[question.choix]]
+texte = '''Celui à $75$ % : à risque égal, sa pente donne davantage.'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui à $87{,}5$ % : la prudence demande le panier le moins risqué.'''
+erreur = 'notion:variance_minimale_prise_pour_tangent'
+retour = '''La volatilité de l'ensemble est déjà fixée. Qu'est-ce qui distingue encore les deux paniers ?'''
+
+[[question.choix]]
+texte = '''Peu importe : une fois dilués à six pour cent, ils se valent.'''
+erreur = 'notion:risque_fixe_le_gain'
+retour = '''Pour $6$ points de volatilité, combien de points donne chaque pente ?'''
+
+[[question.choix]]
+texte = '''Celui à $75$ %, car sa volatilité est la plus petite.'''
+erreur = 'enonce:panier_confondu'
+retour = '''Relis : lequel des deux est le moins risqué ?'''
+
+[[question]]
+id = 'PORT-201.C4.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Tout l'argent est dans Cobalt, dont la volatilité est de $10$ %. On emprunte un peu au taux sans risque pour ajouter une goutte de Voile, $1$ % du capital. Le portefeuille gagne $0{,}055$ point d'excédent. Sa volatilité passe à environ $10{,}05$ %. Sur cette goutte, combien de points d'excédent rapporte chaque point de volatilité ajouté ?'''
+indices = [
+  '''De combien la volatilité a-t-elle augmenté ?''',
+  '''La pente de la goutte seule : ce qu'elle ajoute en excédent, divisé par ce qu'elle ajoute en volatilité.''',
+]
+reponse = '1.1'
+verif = { calcul = '0.055/(10.05-10)' }
+solution = '''La goutte ajoute $0{,}055$ point d'excédent et $0{,}05$ point de volatilité : $0{,}055 / 0{,}05 = 1{,}1$. C'est bien plus que $0{,}35$, la pente de Cobalt. D'où vient $10{,}05$ ? De la variance. Elle vaut $0{,}01$ au départ, et gagne presque uniquement $2 \times 0{,}01 \times 0{,}005$ : deux fois la dose, fois la covariance de Voile avec le portefeuille.'''
+
+[[question.piege]]
+reponse = '0.275'
+erreur = 'notion:risque_juge_seul'
+retour = '''C'est la pente de Voile tout seul. Combien de volatilité ajoute-t-il **ici** ?'''
+
+[[question.piege]]
+reponse = '0.91'
+tolerance = '0.005'
+erreur = 'methode:rapport_inverse'
+retour = '''Tu as la volatilité par point d'excédent. Renverse la question.'''
+
+[[question.piege]]
+reponse = '0.0055'
+tolerance = '0.0001'
+erreur = 'methode:division_par_le_total'
+retour = '''Tu as divisé par toute la volatilité. De combien a-t-elle augmenté ?'''
+
+[[question]]
+id = 'PORT-201.C4.K22'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un portefeuille contient $50$ % de Cobalt et $50$ % de Voile. Excédents : $0{,}035$ et $0{,}055$. Variances : $0{,}01$ et $0{,}04$. Covariance entre les deux fonds : $0{,}005$.'''
+solution = '''Cobalt rapporte $4{,}67$ par unité de covariance, Voile $2{,}44$. Au tangent, les deux rapports seraient égaux : ici, il manque du Cobalt.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la covariance de Cobalt avec ce portefeuille ?'''
+reponse = '0.0075'
+verif = { calcul = '0.5*0.01+0.5*0.005' }
+solution = '''Première ligne de $\Sigma w$ : $0{,}5 \times 0{,}01 + 0{,}5 \times 0{,}005 = 0{,}0075$.'''
+
+[[question.partie.piege]]
+reponse = '0.005'
+erreur = 'notion:covariance_entre_fonds'
+retour = '''C'est sa covariance avec Voile. Et avec la moitié de lui-même ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Divise l'excédent de Cobalt par sa covariance avec le portefeuille, qui vaut $0{,}0075$. Arrondis au centième.'''
+reponse = '4.67'
+tolerance = '0.005'
+verif = { calcul = '0.035/0.0075' }
+solution = '''$0{,}035 / 0{,}0075 \approx 4{,}67$.'''
+
+[[question.partie.piege]]
+reponse = '0.21'
+erreur = 'methode:rapport_inverse'
+retour = '''On veut l'excédent **par** unité de covariance. Qui divise qui ?'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'notion:variance_au_lieu_de_covariance'
+retour = '''Tu as divisé par la variance de Cobalt. Le portefeuille contient aussi du Voile.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Fais de même pour Voile, dont la covariance avec le portefeuille vaut $0{,}0225$. Arrondis au centième.'''
+reponse = '2.44'
+tolerance = '0.005'
+verif = { calcul = '0.055/0.0225' }
+solution = '''$0{,}055 / 0{,}0225 \approx 2{,}44$. Voile est moins bien payé que Cobalt : ce portefeuille en contient trop.'''
+
+[[question.partie.piege]]
+reponse = '7.33'
+erreur = 'enonce:mauvaise_covariance'
+retour = '''Tu as gardé la covariance de Cobalt. Quelle est celle de Voile ?'''
+
+[[question.partie.piege]]
+reponse = '1.375'
+tolerance = '0.006'
+erreur = 'notion:variance_au_lieu_de_covariance'
+retour = '''Tu as divisé par la variance de Voile. Sa covariance avec le portefeuille est donnée.'''
+
+[[question]]
+id = 'PORT-201.C4.K23'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un portefeuille contient deux fonds. Le premier a un rendement excédentaire de $<<a>>$ % et une covariance de $<<c>>$ avec le portefeuille. Le second a un rendement excédentaire de $<<b>>$ %. Quelle doit être la covariance du second avec le portefeuille pour que celui-ci soit tangent ?'''
+indices = [
+  '''Écris le rapport du premier fonds. Le second doit avoir le même.''',
+]
+reponse = '<<r>>'
+verif = { calcul = '<<b>>*<<c>>/<<a>>' }
+solution = '''Le premier fonds rapporte $<<a>> / <<c>> = <<k>>$ points par unité de covariance. Le second doit faire pareil : $<<b>> / <<k>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<c>>'
+erreur = 'notion:covariances_egales'
+retour = '''Les deux fonds ne rapportent pas autant. Peuvent-ils ajouter autant de risque ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.0001'
+erreur = 'methode:rapport_inverse'
+retour = '''Celui qui rapporte plus peut-il ajouter plus de risque, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', c = '0.006', b = '4.5', r = '0.009', k = '500', w1 = '0.004' }
+
+[[question.jeu]]
+valeurs = { a = '2', c = '0.008', b = '5', r = '0.02', k = '250', w1 = '0.0032' }
+
+[[question.jeu]]
+valeurs = { a = '6', c = '0.012', b = '3.5', r = '0.007', k = '500', w1 = '0.0206' }
+
+[[question]]
+id = 'PORT-201.C4.K24'
+type = 'ordre'
+niveau = 4
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''$T$ est le portefeuille tangent, de ratio de Sharpe $S_T$. On veut montrer qu'une petite dose d'un de ses titres n'est jamais mieux payée que $S_T$. Mets le raisonnement dans l'ordre.'''
+indices = [
+  '''Une preuve par l'absurde : on agit, on suppose, on tire une conséquence, on se cogne.''',
+]
+elements = [
+  '''On ajoute à $T$ une petite dose d'un titre, payée en empruntant au taux $r_f$''',
+  '''On divise ce que la dose ajoute en excédent par ce qu'elle ajoute en volatilité''',
+  '''Supposons que ce quotient dépasse $S_T$''',
+  '''Le nouveau portefeuille a alors une pente plus raide que celle de $T$''',
+  '''C'est impossible, car $T$ a la plus grande pente : la supposition était fausse''',
+]
+solution = '''C'est une preuve par l'absurde. Ajouter à $T$ quelque chose de mieux payé que sa pente relèverait cette pente. Si la dose était moins bien payée, il suffirait d'en **vendre** une. Les deux sont impossibles : le rapport vaut donc $S_T$ pour chaque titre.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:quotient_non_defini'
+retour = '''« Ce quotient » : lequel ? Quelle phrase le fabrique ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:consequence_avant_supposition'
+retour = '''Pourquoi la pente serait-elle plus raide ? Quelle phrase le suppose ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:conclusion_avant_contradiction'
+retour = '''Qu'est-ce qui est impossible ? Il faut l'avoir dit avant.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:dose_non_ajoutee'
+retour = '''De quelle dose parle-t-on ? Commence par l'ajouter.'''
+
+[[question]]
+id = 'PORT-201.C4.K25'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Pour deux fonds A et B, égaliser les rapports conduit au système $10z_1 - 5z_2 = <<p>>$ et $-5z_1 + 40z_2 = <<q>>$. Quelle est la part de A dans le portefeuille tangent, en nombre décimal ?'''
+indices = [
+  '''Double la seconde ligne, puis ajoute-la à la première.''',
+  '''Les poids d'un portefeuille ont une somme égale à $1$.''',
+]
+reponse = '<<r>>'
+verif = { calcul = '((40*<<p>>+5*<<q>>)/375)/((40*<<p>>+5*<<q>>)/375+(5*<<p>>+10*<<q>>)/375)' }
+solution = '''On double la seconde ligne et on l'ajoute à la première : $75z_2 = <<p>> + 2 \times <<q>>$, donc $z_2 = <<b>>$, puis $z_1 = <<a>>$. Leur somme est $<<t>>$. Part de A : $<<a>> / <<t>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<a>>'
+erreur = 'methode:somme_non_ramenee_a_un'
+retour = '''C'est $z_1$. La somme de $z_1$ et $z_2$ vaut-elle $1$ ?'''
+
+[[question.piege]]
+reponse = '<<w>>'
+erreur = 'enonce:autre_fonds'
+retour = '''Voilà la part de B.'''
+
+[[question.jeu]]
+valeurs = { p = '55', q = '85', a = '7', b = '3', t = '10', r = '0.7', w = '0.3' }
+
+[[question.jeu]]
+valeurs = { p = '20', q = '65', a = '3', b = '2', t = '5', r = '0.6', w = '0.4' }
+
+[[question.jeu]]
+valeurs = { p = '70', q = '40', a = '8', b = '2', t = '10', r = '0.8', w = '0.2' }
+
+[[question]]
+id = 'PORT-201.C4.K26'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Trois personnes ont les mêmes prévisions sur Cobalt et Voile. Elles prêtent et empruntent au même taux. La première accepte $3$ % de volatilité, la deuxième $10$ %, la troisième $20$ %. Chacune veut le plus grand rendement espéré possible. Que dit le calcul ?'''
+solution = '''À chaque niveau de risque, la droite la plus raide est au-dessus des autres. Les trois personnes prennent donc le même dosage, trois quarts de Cobalt et un quart de Voile. La première en prend peu, la troisième emprunte pour en prendre deux fois son capital.'''
+
+[[question.choix]]
+texte = '''Le même dosage pour les trois, en quantités différentes'''
+correct = true
+
+[[question.choix]]
+texte = '''Plus de Cobalt pour la première, plus de Voile pour la troisième'''
+erreur = 'notion:gout_du_risque_dans_le_panier'
+retour = '''Avec ces deux dosages, la pente est-elle aussi forte qu'au tangent ?'''
+
+[[question.choix]]
+texte = '''Le mélange le moins risqué pour la première, le tangent pour les autres'''
+erreur = 'notion:variance_minimale_prise_pour_tangent'
+retour = '''La première veut $3$ % de volatilité. Un panier, même calme, y suffit-il sans le compte ?'''
+
+[[question.choix]]
+texte = '''Le même dosage pour les deux premières ; Voile seul pour la troisième'''
+erreur = 'notion:part_limitee_a_cent'
+retour = '''La troisième peut emprunter. Comment atteindre $20$ % avec un panier à $10$ % ?'''
+
+[[question]]
+id = 'PORT-201.C4.K27'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. La mutuelle place $40$ M€, avec $6$ % de volatilité pour l'ensemble. Son panier contient $75$ % de Cobalt et $25$ % de Voile : $6$ % espérés, volatilité $10$ %. Le reste va sur un compte à $2$ %.'''
+solution = '''$18$ M€ dans Cobalt, $6$ dans Voile, $16$ au compte, pour $4{,}4$ % espérés.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de M€ vont dans le panier ?'''
+reponse = '24'
+unite = 'M€'
+verif = { calcul = '6/10*40' }
+solution = '''$y = 6 / 10 = 0{,}6$, et $0{,}6 \times 40 = 24$ M€.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'notion:part_du_compte'
+retour = '''C'est ce qui reste au compte.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:dosage_ignore'
+retour = '''Tout dans le panier : quelle serait la volatilité ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le panier reçoit $24$ M€. Combien de M€ vont dans Cobalt ?'''
+reponse = '18'
+unite = 'M€'
+verif = { calcul = '0.75*24' }
+solution = '''$0{,}75 \times 24 = 18$ M€.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:compte_oublie'
+retour = '''Tu es parti de $40$ M€. Combien sont dans le panier ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'enonce:autre_fonds'
+retour = '''Voilà la somme pour Voile.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel rendement la mutuelle peut-elle espérer sur l'ensemble, en % ?'''
+reponse = '4.4'
+unite = '%'
+verif = { calcul = '2+0.6*(6-2)' }
+solution = '''$2 + 0{,}6 \times (6 - 2) = 4{,}4$ %, soit $1{,}76$ M€ par an en moyenne.'''
+
+[[question.partie.piege]]
+reponse = '3.6'
+erreur = 'notion:compte_ignore'
+retour = '''Et les $16$ M€ restés au compte ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'notion:dosage_ignore'
+retour = '''C'est le rendement du panier seul.'''
+
+[[question]]
+id = 'PORT-201.C4.K28'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Le panier tangent contient $75$ % de Cobalt et $25$ % de Voile ; sa volatilité est de $10$ %. Une sociétaire place $<<c>>$ € de son argent et accepte $<<s>>$ % de volatilité. Elle peut prêter ou emprunter au même taux. Combien d'euros place-t-elle dans Voile ?'''
+indices = [
+  '''D'abord le robinet : quelle part de son argent va dans le panier ?''',
+  '''Ensuite la recette : quelle part du panier va dans Voile ?''',
+]
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<s>>/10*<<c>>*0.25' }
+solution = '''$y = <<s>> / 10 = <<y>>$, soit $<<t>>$ € dans le panier. Un quart va dans Voile : $0{,}25 \times <<t>> = <<r>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:dosage_ignore'
+retour = '''Tu as mis tout son argent dans le panier, ni plus ni moins. Quelle volatilité aurait-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:panier_entier'
+retour = '''C'est la somme du panier entier. Quelle part va dans Voile ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:autre_fonds'
+retour = '''Voilà la somme placée dans Cobalt.'''
+
+[[question.jeu]]
+valeurs = { c = '200000', s = '4', y = '0.4', t = '80000', r = '20000', w1 = '50000', w2 = '80000', w3 = '60000' }
+
+[[question.jeu]]
+valeurs = { c = '80000', s = '12', y = '1.2', t = '96000', r = '24000', w1 = '20000', w2 = '96000', w3 = '72000' }
+
+[[question.jeu]]
+valeurs = { c = '120000', s = '5', y = '0.5', t = '60000', r = '15000', w1 = '30000', w2 = '60000', w3 = '45000' }
+
+[[question]]
+id = 'PORT-201.C4.K29'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. La mutuelle détient le portefeuille tangent et un compte. **Robinet** : la part de son capital placée dans le panier. **Recette** : le dosage de Cobalt et de Voile dans le panier. Que faire après chaque nouvelle ? (On raisonne en parts, pas en euros.)'''
+solution = '''Le goût du risque et le règlement tournent le robinet. Les prévisions et le taux sans risque changent la recette. La taille du capital ne change aucune des deux parts.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le règlement est durci : $4$ % de volatilité au lieu de $6$ %.'''
+solution = '''Les fonds n'ont pas changé, le tangent non plus. On en prend moins : $40$ % au lieu de $60$ %.'''
+
+[[question.partie.choix]]
+texte = '''Tourner le robinet'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Refaire la recette'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Les prévisions sur les fonds ont-elles changé ?'''
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+erreur = 'notion:robinet_et_recette'
+retour = '''La volatilité actuelle respecte-t-elle encore le règlement ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On revoit la prévision de Voile : $6{,}5$ % espérés au lieu de $7{,}5$ %.'''
+solution = '''L'excédent de Voile baisse : les deux rapports du test ne sont plus égaux. Il faut recalculer le dosage.'''
+
+[[question.partie.choix]]
+texte = '''Tourner le robinet'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Au tangent, les deux rapports étaient égaux. Le sont-ils encore ?'''
+
+[[question.partie.choix]]
+texte = '''Refaire la recette'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Voile rapporte moins pour le même risque. Mérite-t-il la même place ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La mutuelle reçoit $10$ M€ de plus, avec le même règlement.'''
+solution = '''Mêmes prévisions, même règlement : mêmes parts. Seuls les montants en euros grandissent.'''
+
+[[question.partie.choix]]
+texte = '''Tourner le robinet'''
+erreur = 'notion:robinet_et_recette'
+retour = '''La volatilité est en %. Dépend-elle de la taille du capital ?'''
+
+[[question.partie.choix]]
+texte = '''Refaire la recette'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Les fonds ont-ils changé ?'''
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+correct = true
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le taux sans risque passe de $2$ % à $3$ %.'''
+solution = '''La droite part de plus haut, et touche la frontière ailleurs. Les excédents deviennent $2{,}5$ et $4{,}5$ : la part de Cobalt descend vers $70$ %.'''
+
+[[question.partie.choix]]
+texte = '''Tourner le robinet'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Le point de départ de la droite a bougé. Touche-t-elle encore la courbe au même endroit ?'''
+
+[[question.partie.choix]]
+texte = '''Refaire la recette'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Dans le test, que devient l'excédent de chaque fonds ?'''
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''L'assemblée vote : la mutuelle peut prendre un peu plus de risque.'''
+solution = '''C'est un goût, pas une prévision : on garde le panier, on en prend davantage.'''
+
+[[question.partie.choix]]
+texte = '''Tourner le robinet'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Refaire la recette'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Ce vote change-t-il ce que l'on attend des fonds ?'''
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+erreur = 'notion:robinet_et_recette'
+retour = '''Que lui permet le vote ?'''
+
+[[question]]
+id = 'PORT-201.C4.K30'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''En 2025, le fonds SPY a gagné $17{,}72$ % en dollars, dividendes compris, avec une volatilité annualisée de $19{,}49$ %. On suppose un taux sans risque de $4$ % en dollars. Quel a été son ratio de Sharpe cette année-là, arrondi au centième ?'''
+indices = [
+  '''Retire d'abord ce que donnait un placement sans risque en dollars.''',
+]
+reponse = '0.7'
+tolerance = '0.005'
+verif = { calcul = '(17.72-4)/19.49' }
+solution = '''$(17{,}72 - 4) / 19{,}49 = 13{,}72 / 19{,}49 \approx 0{,}70$. On remplace ici le rendement espéré par le rendement constaté : c'est un ratio **mesuré après coup**.'''
+
+[[question.piege]]
+reponse = '0.909'
+erreur = 'notion:taux_sans_risque_oublie'
+retour = '''Un placement sans risque en dollars rapportait déjà quelque chose. Combien ?'''
+
+[[question.piege]]
+reponse = '1.42'
+erreur = 'methode:rapport_inverse'
+retour = '''On veut les points gagnés par point de volatilité.'''
+
+[[question]]
+id = 'PORT-201.C4.K31'
+type = 'ensemble'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Le résultat « tout le monde prend le même panier » vient d'un modèle. Voici six phrases.
+
+1. On prête et on emprunte au même taux.
+2. Tout le monde accepte le même risque.
+3. On connaît les moyennes, les volatilités et les corrélations.
+4. Les fonds ne perdent jamais d'argent.
+5. On peut emprunter autant que l'on veut.
+6. La volatilité suffit à décrire le risque.
+
+Lesquelles le modèle suppose-t-il ? Écris les numéros.'''
+indices = [
+  '''Pour chaque phrase : si elle est fausse, le calcul s'écroule-t-il ?''',
+]
+forme = 'numeros'
+reponse = '{1 ; 3 ; 5 ; 6}'
+verif = { equation = '(x-1)*(x-3)*(x-5)*(x-6)=0' }
+solution = '''Le modèle a besoin de 1 et 5 pour que la droite continue, tout droit, après le tangent ; de 3 pour calculer le panier ; de 6 pour classer les placements avec deux nombres. Il n'a pas besoin de 2 : c'est justement son intérêt. Quant à 4, une volatilité non nulle dit le contraire.'''
+
+[[question.piege]]
+reponse = '{1 ; 2 ; 3 ; 5 ; 6}'
+erreur = 'notion:meme_gout_du_risque'
+retour = '''La veuve prudente et le jeune patron acceptaient-ils le même risque ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 5}'
+erreur = 'notion:volatilite_dit_tout'
+retour = '''Le ratio de Sharpe résume le risque par un seul nombre. Lequel ?'''
+
+[[question.piege]]
+reponse = '{1 ; 3 ; 6}'
+erreur = 'notion:emprunt_illimite'
+retour = '''Jusqu'où va la droite, après le tangent ?'''
+
+[[question.piege]]
+reponse = '{1 ; 5 ; 6}'
+erreur = 'notion:previsions_connues'
+retour = '''Avec quels nombres as-tu calculé le panier ? D'où venaient-ils ?'''
+
+[[question]]
+id = 'PORT-201.C4.K32'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Fonds A : $12$ % espérés, volatilité $24$ %. Fonds B : $6$ % espérés, volatilité $8$ %. Un client veut espérer $12$ %. Il prête et emprunte à $2$ %. S'il atteint ces $12$ % avec le fonds B et un emprunt, quelle volatilité supporte-t-il, en % ?'''
+indices = [
+  '''Compare d'abord les deux ratios de Sharpe.''',
+  '''De combien de points d'excédent a-t-il besoin, et combien B en donne-t-il ?''',
+]
+reponse = '20'
+unite = '%'
+verif = { calcul = '(12-2)/(6-2)*8' }
+solution = '''**Comment y penser.** Les pentes d'abord : A, $10 / 24 \approx 0{,}42$ ; B, $4 / 8 = 0{,}5$. B est plus raide. Pour $10$ points d'excédent avec B : $y = 10 / 4 = 2{,}5$. Volatilité : $2{,}5 \times 8 = 20$ %, contre $24$ % avec A.
+
+**À voix haute.** « On peut viser douze pour cent avec moins de risque : deux fois et demie le fonds B, à crédit. Mais cela suppose d'emprunter à deux pour cent, et de supporter les pertes qui vont avec. »'''
+
+[[question.piege]]
+reponse = '16'
+erreur = 'enonce:interets_oublies'
+retour = '''Deux fois $6$ font bien $12$. Et les intérêts de l'emprunt ?'''
+
+[[question.piege]]
+reponse = '24'
+erreur = 'enonce:autre_fonds'
+retour = '''C'est la volatilité du fonds A. Le client passe par B.'''
+
+[[question.piege]]
+reponse = '2.5'
+erreur = 'methode:levier_non_converti'
+retour = '''C'est la part placée dans B. Quelle volatilité cela donne-t-il ?'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'notion:levier_sans_risque'
+retour = '''Il en prend plusieurs fois son capital. La volatilité reste-t-elle la même ?'''
+
+[[question]]
+id = 'PORT-201.C4.K33'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Calculé sur des rendements **mensuels**, un fonds a un ratio de Sharpe de $0{,}15$. On suppose les mois de même loi et sans lien entre eux, et l'on additionne leurs rendements. Quel est son ratio de Sharpe annuel, arrondi au centième ?'''
+indices = [
+  '''Par combien l'excédent est-il multiplié sur douze mois ? Et la volatilité ?''',
+]
+reponse = '0.52'
+tolerance = '0.005'
+verif = { calcul = '0.15*sqrt(12)' }
+solution = '''**Comment y penser.** Sur un an, l'excédent est multiplié par $12$, la variance aussi, donc la volatilité par $\sqrt{12}$. Le quotient est multiplié par $12 / \sqrt{12} = \sqrt{12}$ : $0{,}15 \times 3{,}464 \approx 0{,}52$.
+
+**À voix haute.** « Je multiplie par racine de douze, pas par douze : environ un demi. C'est vrai si les mois sont sans lien, ce qu'il faut vérifier. »'''
+
+[[question.piege]]
+reponse = '1.8'
+erreur = 'notion:volatilite_non_annualisee'
+retour = '''Tu as multiplié l'excédent par douze. Et la volatilité, est-elle restée mensuelle ?'''
+
+[[question.piege]]
+reponse = '0.15'
+erreur = 'notion:ratio_sans_periode'
+retour = '''L'excédent et la volatilité grandissent-ils à la même vitesse avec la durée ?'''
+
+[[question.piege]]
+reponse = '0.043'
+erreur = 'methode:division_par_racine'
+retour = '''Sur un an, qu'est-ce qui grandit le plus vite : le gain moyen, ou le risque ?'''
+
+[[question]]
+id = 'PORT-201.C4.K34'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Deux stratégies ont des rendements **sans lien**. Leurs ratios de Sharpe sont $0{,}3$ et $0{,}4$. On peut les doser librement. Quel est le plus grand ratio de Sharpe possible pour un mélange des deux ?'''
+indices = [
+  '''Sans lien : que devient la variance d'une somme ?''',
+  '''Prends $3$ de volatilité pour la première et $4$ pour la seconde. Que trouves-tu ?''',
+]
+reponse = '0.5'
+verif = { calcul = 'sqrt(0.3^2+0.4^2)' }
+solution = '''**Comment y penser.** Dose chaque stratégie par sa volatilité : $a$ pour la première, $b$ pour la seconde. Excédent : $0{,}3a + 0{,}4b$. Volatilité : $\sqrt{a^2 + b^2}$, car elles sont sans lien. L'inégalité de Cauchy-Schwarz donne $0{,}3a + 0{,}4b \leq \sqrt{0{,}3^2 + 0{,}4^2} \times \sqrt{a^2 + b^2}$. Le ratio ne dépasse donc pas $\sqrt{0{,}25} = 0{,}5$, atteint par exemple pour $a = 3$ et $b = 4$.
+
+**À voix haute.** « Sans lien, les ratios s'ajoutent comme les côtés d'un triangle rectangle : trois, quatre, cinq. Un demi. »'''
+
+[[question.piege]]
+reponse = '0.7'
+erreur = 'notion:ratios_additionnes'
+retour = '''Les excédents s'ajoutent. Les volatilités s'ajoutent-elles aussi simplement ?'''
+
+[[question.piege]]
+reponse = '0.35'
+erreur = 'notion:moyenne_des_ratios'
+retour = '''Une moyenne serait sous $0{,}4$. À quoi servirait alors de mélanger ?'''
+
+[[question.piege]]
+reponse = '0.4'
+erreur = 'notion:meilleur_fonds_seul'
+retour = '''Ajoute une goutte de la première à la seconde. Que devient la pente ?'''
+
+[[question]]
+id = 'PORT-201.C4.K35'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Ton portefeuille a un ratio de Sharpe de $0{,}40$. On te propose un fonds dont le ratio n'est que de $0{,}10$. Tu prêtes et empruntes au même taux. Sous quelle corrélation avec ton portefeuille une petite dose de ce fonds améliore-t-elle ton ratio ?'''
+indices = [
+  '''Que rapporte la goutte ? Qu'ajoute-t-elle à la volatilité du portefeuille ?''',
+  '''La covariance avec le portefeuille est $\rho \times \sigma \times \sigma_p$.''',
+]
+reponse = '0.25'
+verif = { calcul = '0.10/0.40' }
+solution = '''**Comment y penser.** Une goutte $h$ du fonds ajoute $h \times 0{,}10 \times \sigma$ d'excédent, où $\sigma$ est sa volatilité, et environ $h \times \rho \times \sigma$ de volatilité à l'ensemble. Quotient : $0{,}10 / \rho$. La goutte aide si $0{,}10 / \rho > 0{,}40$, donc si $\rho < 0{,}25$. Si $\rho \leq 0$, elle aide encore plus.
+
+**À voix haute.** « Je ne le juge pas seul, je le juge avec ce que j'ai déjà. S'il bouge assez peu comme mon portefeuille, ici moins de vingt-cinq pour cent de corrélation, une petite dose m'améliore. »'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:correlation_nulle_exigee'
+retour = '''À corrélation nulle, la goutte n'ajoute presque aucune volatilité. Peut-elle aider encore un peu au-dessus ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:rapport_inverse'
+retour = '''Une corrélation peut-elle dépasser $1$ ?'''
+
+[[question.piege]]
+reponse = '0.04'
+erreur = 'methode:produit_au_lieu_du_quotient'
+retour = '''Écris ce que rapporte la goutte, par point de volatilité ajouté. Où est la corrélation ?'''
+
+[[question.piege]]
+reponse = '0.1'
+erreur = 'methode:seuil_confondu_avec_le_ratio'
+retour = '''Avec cette corrélation, que rapporte la goutte par point de volatilité ajouté ? Compare à $0{,}40$.'''
+
+[[question]]
+id = 'PORT-201.C4.K36'
+type = 'qcm'
+niveau = 4
+competences = ['PORT-201:sharpe_tangent']
+enonce = '''Exemple fictif. Un fonds assure des bateaux contre les tempêtes. Sur trente-cinq mois calmes, son ratio de Sharpe annuel est de $2{,}27$. Le mois suivant, une tempête lui coûte $15{,}2$ %. Recalculé sur les trente-six mois, le ratio tombe à $0{,}15$. Le client : « Votre premier calcul était faux. » Que lui réponds-tu ?'''
+solution = '''**Comment y penser.** Le gain moyen était d'environ $0{,}56$ % par mois : la tempête en efface vingt-sept. Le premier calcul était exact, mais aucun des trente-cinq nombres ne parlait de tempête. La volatilité mesure ce qui s'est passé, pas ce qui peut arriver.
+
+**À voix haute.** « Le calcul était juste, l'échantillon était trop calme. Pour un fonds qui vend de l'assurance, je demanderais d'abord ce qu'il perd le jour du sinistre. »'''
+
+[[question.choix]]
+texte = '''Il était juste, sur des mois où le risque assuré ne s'était pas montré.'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : un ratio bien calculé aurait annoncé la tempête.'''
+erreur = 'notion:mesure_prise_pour_prevision'
+retour = '''Le calcul utilise trente-cinq nombres. L'un d'eux parle-t-il d'une tempête ?'''
+
+[[question.choix]]
+texte = '''Non : la tempête est un accident, il faut la retirer et garder $2{,}27$.'''
+erreur = 'notion:perte_rare_effacee'
+retour = '''Contre quoi ce fonds est-il payé pour assurer ?'''
+
+[[question.choix]]
+texte = '''Le second est faux : un seul mois ne pèse pas autant.'''
+erreur = 'notion:perte_rare_sous_estimee'
+retour = '''Un mois calme rapporte environ $0{,}56$ %. Combien de mois calmes la tempête efface-t-elle ?'''
