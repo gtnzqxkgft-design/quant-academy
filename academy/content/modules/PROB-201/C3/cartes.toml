@@ -1,0 +1,1796 @@
+# PROB-201 C3 : notions et questions des cartes (docs/quant_academy/V2.md §3).
+# Faits réels : séance et moyennes de SPY en 2025 (spy_2025_moyenne_pct, spy_2025_ecart_type_pct, spy_2025_min_pct,
+# spy_2025_nb_rendements) ; période de l'iode 131 (iode_131_periode_jours). Serveurs, ordres, messages, titres et jeton :
+# exemples fictifs. Toutes les valeurs sont recalculées avec Python (statistics.NormalDist).
+
+[[notion]]
+id = 'PROB-201.C3:uniforme'
+titre = '''Calculer avec une loi uniforme et savoir ce qui est uniforme'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['P1', 'E01', 'Q01', 'Q15']
+
+[[notion]]
+id = 'PROB-201.C3:exponentielle'
+titre = '''Calculer une attente avec la loi exponentielle'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['P2', 'E02', 'E03', 'Q02', 'Q03', 'Q04', 'Q05']
+
+[[notion]]
+id = 'PROB-201.C3:sans-memoire'
+titre = '''Reconnaître et utiliser l'absence de mémoire'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['P5', 'E04', 'E10', 'E12', 'Q06', 'Q16']
+
+[[notion]]
+id = 'PROB-201.C3:normale'
+titre = '''Lire la moyenne, la variance et les parts d'une loi normale'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['P6', 'E05', 'E09', 'E11', 'Q10', 'Q11']
+
+[[notion]]
+id = 'PROB-201.C3:centrer-reduire'
+titre = '''Centrer et réduire pour trouver une probabilité ou un seuil'''
+competence = 'PROB-201:variables_continues'
+questions = ['P3', 'E06', 'E07', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'PROB-201.C3:log-normale'
+titre = '''Calculer avec un prix log-normal, sans confondre médiane et moyenne'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['P4', 'E08', 'E13', 'Q12', 'Q13', 'Q18']
+
+[[notion]]
+id = 'PROB-201.C3:choisir'
+titre = '''Choisir une loi pour une situation et dire ce qu'elle rate'''
+competence = 'PROB-201:lois_usuelles'
+questions = ['E14', 'Q14', 'Q17']
+
+# ---------------- points de contrôle de la leçon : indices, pièges, solution
+
+[[point]]
+id = 'PROB-201.C3.P1'
+indices = ['''La loi est uniforme : compare deux longueurs, en heures.''']
+solution = '''L'intervalle dure $2$ h, la partie favorable $0{,}5$ h : $\dfrac{0{,}5}{2} = 0{,}25$.'''
+
+[[point.piege]]
+reponse = '0.5'
+erreur = 'notion:longueur_au_lieu_de_part'
+retour = '''C'est la longueur favorable, en heures. Quelle part de tout l'intervalle représente-t-elle ?'''
+
+[[point.piege]]
+reponse = '0.75'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité que le contrôle ait lieu après 14 h 30. Que demande la question ?'''
+
+[[point]]
+id = 'PROB-201.C3.P2'
+indices = ['''Combien de messages par minute, en moyenne ? C'est $\lambda$.''']
+solution = '''$\lambda = \dfrac{1}{6}$ par minute, donc $P(T > 2) = e^{-2/6} = e^{-1/3} \approx 0{,}717$.'''
+
+[[point.piege]]
+reponse = '0.283'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité qu'un message arrive avant deux minutes. La question demande qu'il n'arrive rien.'''
+
+[[point.piege]]
+reponse = '0.05'
+erreur = 'notion:lambda_inverse'
+retour = '''Tu as inversé le quotient dans l'exposant. $\lambda$ compte des messages par minute : combien, ici ?'''
+
+[[point]]
+id = 'PROB-201.C3.P3'
+indices = ['''À combien d'écarts-types de la moyenne se trouve $246$ ? L'écart-type est la racine de la variance.''']
+solution = '''$z = \dfrac{246 - 250}{4} = -1$, puis $\Phi(-1) = 1 - 0{,}841 = 0{,}159$.'''
+
+[[point.piege]]
+reponse = '0.841'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''$246$ est sous la moyenne. Y a-t-il plus ou moins de la moitié des sachets en dessous ?'''
+
+[[point.piege]]
+reponse = '0.401'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par $16$. Est-ce l'écart-type, ou son carré ?'''
+
+[[point]]
+id = 'PROB-201.C3.P4'
+indices = ['''La moyenne de $e^{\sigma Z}$ est $e^{\sigma^2/2}$. Combien vaut $\dfrac{\sigma^2}{2}$ ici ?''']
+solution = '''$\dfrac{0{,}3^2}{2} = 0{,}045$, donc la moyenne est $60\,e^{0{,}045} \approx 62{,}76$ €. La médiane, elle, reste à $60$ €.'''
+
+[[point.piege]]
+reponse = '60'
+erreur = 'notion:mediane_prise_pour_moyenne'
+retour = '''C'est le prix du milieu : une fois sur deux au-dessus, une fois sur deux en dessous. Les hausses et les baisses ont-elles la même taille ?'''
+
+[[point.piege]]
+reponse = '80.99'
+tolerance = '0.05'
+erreur = 'calcul:carre_oublie'
+retour = '''Tu as mis $0{,}3$ dans l'exposant. Que devient $\sigma$ quand on complète le carré ?'''
+
+[[point.piege]]
+reponse = '65.65'
+tolerance = '0.05'
+erreur = 'calcul:moitie_oubliee'
+retour = '''L'exposant contient $\sigma^2$, mais pas tout seul. Par quoi est-il divisé ?'''
+
+[[point]]
+id = 'PROB-201.C3.P5'
+indices = ['''L'ampoule ne s'use pas : ses cinq ans changent-ils quelque chose ?''']
+solution = '''Sans mémoire, tenir un an de plus a la même probabilité que pour une ampoule neuve : $e^{-1/2} \approx 0{,}607$.'''
+
+[[point.piege]]
+reponse = '0.05'
+erreur = 'notion:usure_ajoutee_a_l_exponentielle'
+retour = '''C'est la probabilité qu'une ampoule neuve atteigne six ans. Celle-ci en a déjà fait cinq : que sait-on de plus ?'''
+
+[[point.piege]]
+reponse = '0.393'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité qu'elle grille dans l'année. Que demande la question ?'''
+
+[[point]]
+id = 'PROB-201.C3.P6'
+indices = ['''$2{,}3$ % à droite, autant à gauche : combien reste-t-il au centre ? À combien d'écarts-types cela correspond-il ?''']
+solution = '''Il reste environ $95{,}4$ % au centre : on est à deux écarts-types. L'écart-type est $\sqrt{9} = 3$, donc le seuil est $20 + 2 \times 3 = 26$.'''
+
+[[point.piege]]
+reponse = '38'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as ajouté deux fois $9$. Que désigne le second nombre de la loi ?'''
+
+[[point.piege]]
+reponse = '14'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''C'est le seuil de gauche. De quel côté se trouvent les valeurs qui le dépassent rarement ?'''
+
+[[point.piege]]
+reponse = '23'
+erreur = 'notion:regle_des_ecarts_types'
+retour = '''À un seul écart-type, il reste environ $16$ % au-dessus. Faut-il aller plus loin, ou plus près ?'''
+
+# ---------------- mission du chapitre
+
+[[question]]
+id = 'PROB-201.C3.K01'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Exemple fictif. $40$ serveurs tournent depuis $3$ ans. Rien ne les use : seules des surtensions les détruisent. Elles frappent chaque machine au hasard, une fois tous les $5$ ans en moyenne, et la machine touchée est perdue. L'acheteur veut remplacer les $40$ par des neufs, du même modèle et dans la même salle, pour $36\,000$ €. Combien de pannes évitera-t-on l'an prochain, en moyenne ?'''
+solution = '''Vieux ou neuf, un serveur a la même probabilité d'être détruit dans l'année : $1 - e^{-0{,}2} \approx 18{,}1$ %. On attend donc $40 \times 0{,}181 \approx 7{,}25$ pannes avec les anciens, et tout autant avec les neufs. La différence est nulle : les $36\,000$ € n'évitent rien.'''
+
+[[question.choix]]
+texte = '''Aucune'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $7$'''
+erreur = 'notion:usure_ajoutee_a_l_exponentielle'
+retour = '''C'est à peu près le nombre de pannes attendues avec les serveurs actuels. Combien en attends-tu avec des neufs, exposés aux mêmes surtensions ?'''
+
+[[question.choix]]
+texte = '''Environ $24$'''
+erreur = 'notion:age_au_lieu_du_risque'
+retour = '''Trois ans sur cinq, soit $60$ % des $40$ serveurs. Qu'est-ce qui, dans cette histoire, avance avec l'âge ?'''
+
+[[question.choix]]
+texte = '''Les $40$'''
+erreur = 'notion:moyenne_prise_pour_date_limite'
+retour = '''Cinq ans est une moyenne, pas une date limite. Et un serveur neuf résiste-t-il mieux à une surtension ?'''
+
+# ---------------- S1 : quatre silhouettes
+
+[[question]]
+id = 'PROB-201.C3.K02'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Associe chaque série de mesures à la courbe de densité qui lui ressemble le plus.'''
+solution = '''Un plateau quand aucun instant n'est préféré ; une descente depuis zéro quand les petites valeurs dominent ; une cloche quand mille petites causes s'ajoutent ; une bosse qui traîne à droite pour un prix, qui peut monter très haut mais jamais passer sous zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''L'instant où un ordre arrive, compté depuis le dernier rafraîchissement de l'écran. L'écran se rafraîchit toutes les $10$ ms.'''
+solution = '''L'ordre ne choisit pas son moment : tous les instants entre $0$ et $10$ ms se valent. C'est le plateau, la courbe D.'''
+
+[[question.partie.choix]]
+texte = '''A'''
+erreur = 'notion:cloche_par_defaut'
+retour = '''La courbe A préfère le milieu. Un ordre a-t-il une raison d'arriver plutôt au milieu de la période ?'''
+
+[[question.partie.choix]]
+texte = '''B'''
+erreur = 'notion:forme_mal_lue'
+retour = '''La courbe B préfère les instants tout proches de zéro. L'ordre sait-il quand l'écran vient de se rafraîchir ?'''
+
+[[question.partie.choix]]
+texte = '''C'''
+erreur = 'notion:borne_oubliee'
+retour = '''La courbe C traîne très loin à droite. Cet instant peut-il dépasser $10$ ms ?'''
+
+[[question.partie.choix]]
+texte = '''D'''
+correct = true
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le temps entre deux ordres. Beaucoup se suivent presque aussitôt ; quelques-uns se font longtemps attendre.'''
+solution = '''Les plus petites valeurs sont les plus fréquentes, puis la courbe descend sans jamais s'arrêter net : la courbe B.'''
+
+[[question.partie.choix]]
+texte = '''A'''
+erreur = 'notion:cloche_par_defaut'
+retour = '''Avec A, les temps presque nuls seraient rares. Que dit la description ?'''
+
+[[question.partie.choix]]
+texte = '''B'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''C'''
+erreur = 'notion:forme_mal_lue'
+retour = '''La courbe C est presque nulle tout près de zéro. Que se passe-t-il ici pour les temps très courts ?'''
+
+[[question.partie.choix]]
+texte = '''D'''
+erreur = 'notion:forme_mal_lue'
+retour = '''Avec D, un temps long serait aussi fréquent qu'un temps court. Est-ce le cas ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le retard total d'un message qui traverse des centaines de relais. Chacun ajoute un petit retard, un peu plus ou un peu moins.'''
+solution = '''Les petits écarts se compensent en grande partie : les totaux se serrent autour du centre, autant d'un côté que de l'autre. C'est la courbe A.'''
+
+[[question.partie.choix]]
+texte = '''A'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''B'''
+erreur = 'notion:forme_mal_lue'
+retour = '''La courbe B dit qu'un retard presque nul est le plus fréquent. Est-ce plausible après des centaines de relais ?'''
+
+[[question.partie.choix]]
+texte = '''C'''
+erreur = 'notion:asymetrie_supposee'
+retour = '''La courbe C penche d'un côté. Ici, un relais a-t-il plus de raisons d'être lent que rapide ?'''
+
+[[question.partie.choix]]
+texte = '''D'''
+erreur = 'notion:forme_mal_lue'
+retour = '''Pour finir tout au bord, il faudrait que presque tous les relais soient lents en même temps. Est-ce aussi fréquent que le milieu ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le prix d'un jeton dans un an. Un prix presque nul est rare, un prix énorme aussi, mais rien ne limite la hausse.'''
+solution = '''Jamais négatif, une bosse à gauche, une longue traîne à droite : la courbe C.'''
+
+[[question.partie.choix]]
+texte = '''A'''
+erreur = 'notion:cloche_par_defaut'
+retour = '''La cloche descend autant à gauche qu'à droite. Le prix peut-il baisser autant qu'il peut monter ?'''
+
+[[question.partie.choix]]
+texte = '''B'''
+erreur = 'notion:forme_mal_lue'
+retour = '''Avec B, un prix presque nul serait le cas le plus fréquent. Que dit la description ?'''
+
+[[question.partie.choix]]
+texte = '''C'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''D'''
+erreur = 'notion:borne_oubliee'
+retour = '''La courbe D s'arrête net à droite. Existe-t-il un prix maximal ?'''
+
+# ---------------- S2 : la loi uniforme
+
+[[question]]
+id = 'PROB-201.C3.K03'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un écran de cotation se rafraîchit toutes les $<<a>>$ ms, à intervalles réguliers (exemple fictif). Ton ordre arrive à un instant quelconque, sans préférence. Quelle est la probabilité qu'il attende plus de $<<b>>$ ms avant d'être affiché ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(<<a>>-<<b>>)/<<a>>' }
+indices = ['''Dessine la période de $<<a>>$ ms. Quelle partie correspond à une attente de plus de $<<b>>$ ms ?''']
+solution = '''L'attente est comprise entre $0$ et $<<a>>$ ms, sans préférence. Il y a $<<d>>$ ms favorables : $\dfrac{<<d>>}{<<a>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité d'attendre moins longtemps que cela. Quelle partie de la période reste-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '7', d = '3', r = '0.3', w1 = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '20', d = '5', r = '0.2', w1 = '0.8' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '6', d = '34', r = '0.85', w1 = '0.15' }
+
+[[question]]
+id = 'PROB-201.C3.K04'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une durée $X$, en ms, suit la loi uniforme sur $[<<a>> ; <<b>>]$. Calcule $P(<<c>> \leq X \leq <<d>>)$.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(<<h>>-<<g>>)/(<<b>>-<<a>>)' }
+indices = ['''Dessine la densité et la partie demandée. La densité est-elle partout la même sur cette partie ?''']
+solution = '''Hors de $[<<a>> ; <<b>>]$, la densité est nulle : seule compte la partie entre $<<g>>$ et $<<h>>$. $\dfrac{<<h>> - <<g>>}{<<b>> - <<a>>} = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:bornes_de_la_densite'
+retour = '''Tu as compté toute la longueur demandée. La variable peut-elle prendre toutes ces valeurs ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '25', c = '20', d = '30', g = '20', h = '25', r = '0.25', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '60', c = '50', d = '70', g = '50', h = '60', r = '0.2', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '12', c = '0', d = '6', g = '2', h = '6', r = '0.4', w1 = '0.6' }
+
+[[question]]
+id = 'PROB-201.C3.K05'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un câble mesure $1\,000$ km (exemple fictif). La vitesse $V$ d'un message suit la loi uniforme sur $[100 ; 200]$, en km par ms. Le trajet dure donc entre $5$ et $10$ ms. Quelle est la probabilité qu'il dure moins de $7{,}5$ ms ? Donne une fraction ou arrondis au centième.'''
+reponse = '2/3'
+tolerance = '0.005'
+forme = 'probabilite'
+verif = { calcul = '(200 - 1000/7.5)/100' }
+indices = ['''La durée est $\dfrac{1\,000}{V}$. Quelles vitesses donnent moins de $7{,}5$ ms ?''']
+solution = '''$\dfrac{1\,000}{V} < 7{,}5$ veut dire $V > \dfrac{1\,000}{7{,}5} \approx 133{,}3$. La vitesse est uniforme : $\dfrac{200 - 133{,}3}{100} \approx 0{,}67$, soit $\dfrac23$. Les durées courtes sont plus fréquentes : la durée n'est pas uniforme.'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'notion:uniforme_transmise'
+retour = '''$7{,}5$ ms est le milieu des durées. Quelle vitesse donne $7{,}5$ ms ? Est-ce le milieu des vitesses ?'''
+
+[[question.piege]]
+reponse = '0.33'
+tolerance = '0.007'
+erreur = 'logique:inegalite_non_retournee'
+retour = '''Tu as compté les vitesses inférieures à $133$ km par ms. Un message plus lent met-il moins de temps ?'''
+
+[[question.piege]]
+reponse = '0.75'
+erreur = 'calcul:quotient_des_bornes'
+retour = '''Tu as divisé $7{,}5$ par $10$. Sur quelle variable la loi uniforme est-elle connue : la vitesse, ou la durée ?'''
+
+# ---------------- S3 : la loi exponentielle
+
+[[question]]
+id = 'PROB-201.C3.K06'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Des ordres arrivent au hasard, sans horaire, un toutes les $10$ ms en moyenne (exemple fictif). Quelle part des attentes dure plus longtemps que cette moyenne ?'''
+solution = '''Moins de la moitié. Une attente ne descend pas sous $0$ mais peut durer très longtemps : quelques attentes énormes suffisent à tirer la moyenne au-dessus de la plupart des autres.'''
+
+[[question.choix]]
+texte = '''Moins de la moitié'''
+correct = true
+
+[[question.choix]]
+texte = '''La moitié'''
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''C'est la médiane qui coupe en deux moitiés. La densité des attentes a-t-elle la même forme des deux côtés de sa moyenne ?'''
+
+[[question.choix]]
+texte = '''Plus de la moitié'''
+erreur = 'notion:traine_mal_placee'
+retour = '''Imagine neuf attentes de $1$ ms et une de $91$ ms. Quelle est leur moyenne, et combien la dépassent ?'''
+
+[[question]]
+id = 'PROB-201.C3.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Des ordres arrivent au hasard, sans horaire, un toutes les $10$ ms en moyenne. Quelle est la probabilité d'attendre plus de $<<t>>$ ms ? Donne-la à $0{,}02$ près.'''
+reponse = '<<r>>'
+tolerance = '0.02'
+forme = 'probabilite'
+verif = { calcul = 'exp(-<<t>>/10)' }
+indices = ['''Une fréquence sur mille essais donne une bonne idée de la probabilité.''']
+solution = '''La probabilité exacte est $e^{-<<t>>/10} \approx <<r>>$. Une série de $1\,000$ attentes en donne une valeur approchée, à un ou deux centièmes près.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.021'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la part des attentes plus courtes. Laquelle des deux la question demande-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { t = '10', r = '0.368', w1 = '0.632' }
+
+[[question.jeu]]
+valeurs = { t = '5', r = '0.607', w1 = '0.393' }
+
+[[question]]
+id = 'PROB-201.C3.K08'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un ordre arrive toutes les $10$ ms en moyenne, au hasard. On découpe $10$ ms en $n$ tranches égales et indépendantes : chacune est vide avec une probabilité d'environ $1 - \dfrac{1}{n}$.'''
+solution = '''Avec dix tranches, $0{,}9^{10} \approx 0{,}349$. Plus on découpe, plus on s'approche de $e^{-1} \approx 0{,}368$ : c'est la part des attentes plus longues que la moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec $n = 10$, quelle est la probabilité que toutes les tranches soient vides ? Arrondis au millième.'''
+reponse = '0.349'
+tolerance = '0.001'
+forme = 'probabilite'
+verif = { calcul = '0.9^10' }
+solution = '''Dix tranches indépendantes, chacune vide avec probabilité $0{,}9$ : $0{,}9^{10} \approx 0{,}349$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:somme_au_lieu_de_produit'
+retour = '''Tu as retiré dix fois un dixième. Pour des événements indépendants qui doivent tous arriver, quelle opération fait-on ?'''
+
+[[question.partie.piege]]
+reponse = '0.9'
+erreur = 'methode:une_seule_tranche'
+retour = '''C'est la probabilité qu'une seule tranche soit vide. Combien doivent l'être ?'''
+
+[[question.partie.piege]]
+reponse = '0.651'
+tolerance = '0.002'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité qu'au moins une tranche contienne un ordre. Que demande la question ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'expression'
+enonce = '''Vers quel nombre tend $\left(1 - \dfrac{1}{n}\right)^n$ quand $n$ devient immense ? Donne sa valeur exacte, ou un arrondi au millième.'''
+reponse = 'exp(-1)'
+tolerance = '0.001'
+verif = { calcul = 'e^(-1)' }
+solution = '''$\left(1 + \dfrac{x}{n}\right)^n$ tend vers $e^x$. Ici $x = -1$ : la limite est $e^{-1} \approx 0{,}368$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:un_puissance_infini'
+retour = '''Le nombre entre parenthèses tend vers $1$, mais l'exposant grandit en même temps. Essaie $n = 100$ sur ta calculatrice : que vois-tu ?'''
+
+[[question.partie.piege]]
+reponse = 'e'
+erreur = 'calcul:signe'
+retour = '''Ce serait la limite de $\left(1 + \dfrac{1}{n}\right)^n$. Quel est le signe, ici ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:un_puissance_infini'
+retour = '''Une puissance d'un nombre fixe plus petit que $1$ tend vers $0$. Le nombre entre parenthèses est-il fixe ?'''
+
+[[question]]
+id = 'PROB-201.C3.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Des requêtes arrivent sur un serveur au hasard, une toutes les $<<m>>$ ms en moyenne (exemple fictif, loi exponentielle). Quelle est la probabilité d'attendre la prochaine plus de $<<t>>$ ms ? Arrondis au millième.'''
+reponse = '<<r>>'
+tolerance = '0.001'
+forme = 'probabilite'
+verif = { calcul = 'exp(-<<t>>/<<m>>)' }
+indices = ['''Combien de requêtes par ms, en moyenne ? C'est $\lambda$.''']
+solution = '''$\lambda = \dfrac{1}{<<m>>} = <<l>>$ par ms, donc $P(T > <<t>>) = e^{-<<l>> \times <<t>>} \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.002'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la probabilité que la requête arrive avant. $e^{-\lambda t}$ mesure-t-il le temps où il ne se passe rien, ou le contraire ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.002'
+erreur = 'notion:lambda_inverse'
+retour = '''Tu as inversé le quotient dans l'exposant. Plus on attend longtemps, plus la probabilité doit être petite : où doit se trouver $<<t>>$ ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:moyenne_prise_pour_lambda'
+retour = '''Tu as pris $<<m>>$ pour $\lambda$. Y a-t-il $<<m>>$ requêtes par milliseconde ?'''
+
+[[question.jeu]]
+valeurs = { m = '5', t = '10', l = '0.2', r = '0.135', w1 = '0.865', w2 = '0.607' }
+
+[[question.jeu]]
+valeurs = { m = '10', t = '12', l = '0.1', r = '0.301', w1 = '0.699', w2 = '0.435' }
+
+[[question.jeu]]
+valeurs = { m = '8', t = '20', l = '0.125', r = '0.082', w1 = '0.918', w2 = '0.67' }
+
+[[question]]
+id = 'PROB-201.C3.K10'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''L'analyste veut simuler des attentes de $10$ ms en moyenne. Elle écrit :
+
+```python
+attente = -0.1 * log(1 - random())
+```
+
+Sur $10\,000$ tirages, la moyenne affichée est $0{,}1$ ms. Quelle ligne écrire à la place ?'''
+indices = ['''Résous $1 - e^{-t/10} = u$ : la machine fournit $u$, tu veux $t$.''']
+solution = '''On inverse la répartition : $1 - e^{-t/10} = u$ donne $e^{-t/10} = 1 - u$, donc $t = -10\ln(1 - u)$. Le nombre devant le logarithme est la moyenne, $\dfrac{1}{\lambda}$, et non $\lambda$.'''
+
+[[question.choix]]
+texte = '''`attente = -10 * log(1 - random())`'''
+correct = true
+
+[[question.choix]]
+texte = '''`attente = 10 * log(1 - random())`'''
+erreur = 'calcul:signe'
+retour = '''Quel est le signe du logarithme d'un nombre compris entre $0$ et $1$ ? Que vaudrait alors une attente ?'''
+
+[[question.choix]]
+texte = '''`attente = 10 - log(1 - random())`'''
+erreur = 'methode:decaler_au_lieu_d_etirer'
+retour = '''Avec cette ligne, quelle est la plus petite attente possible ? Un ordre peut-il arriver au bout de $1$ ms ?'''
+
+[[question.choix]]
+texte = '''`attente = -0.1 * log(random())`'''
+erreur = 'notion:lambda_inverse'
+retour = '''$1 - U$ et $U$ ont la même loi : qu'est-ce que ce changement modifie dans la moyenne ?'''
+
+[[question]]
+id = 'PROB-201.C3.K11'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''$T$ suit la loi exponentielle de paramètre $\lambda = 0{,}25$ par ms.'''
+solution = '''$E(T) = \dfrac{1}{0{,}25} = 4$ ms ; $E(T^2) = \dfrac{2}{0{,}25} \times 4 = 32$ ms² ; $V(T) = 32 - 4^2 = 16$ ms², donc $\sigma = 4$ ms. L'écart-type d'une loi exponentielle est égal à sa moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la moyenne de $T$, en ms ?'''
+reponse = '4'
+unite = 'ms'
+verif = { calcul = '1/0.25' }
+solution = '''$\dfrac{1}{\lambda} = \dfrac{1}{0{,}25} = 4$ ms.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'notion:moyenne_prise_pour_lambda'
+retour = '''$0{,}25$ est un nombre d'événements par ms. Combien de ms par événement ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Une intégration par parties donne $E(T^2) = \dfrac{2}{\lambda}\,E(T)$. Combien vaut $E(T^2)$, en ms² ?'''
+reponse = '32'
+verif = { calcul = '2/0.25*(1/0.25)' }
+solution = '''$\dfrac{2}{0{,}25} \times 4 = 8 \times 4 = 32$.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'notion:carre_de_la_moyenne'
+retour = '''C'est le carré de la moyenne. La moyenne du carré est-elle le carré de la moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:lambda_inverse'
+retour = '''Tu as multiplié par $\lambda$ au lieu de diviser. Combien vaut $\dfrac{2}{0{,}25}$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est l'écart-type de $T$, en ms ?'''
+reponse = '4'
+unite = 'ms'
+verif = { calcul = 'racine(2/0.25^2 - (1/0.25)^2)' }
+solution = '''$V(T) = 32 - 16 = 16$, donc $\sigma = \sqrt{16} = 4$ ms.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''C'est la variance, en ms². Comment revient-on à des ms ?'''
+
+[[question.partie.piege]]
+reponse = '5.66'
+tolerance = '0.07'
+erreur = 'methode:carre_de_la_moyenne_oublie'
+retour = '''C'est la racine de $E(T^2)$. Que faut-il retirer à $E(T^2)$ pour obtenir la variance ?'''
+
+[[question]]
+id = 'PROB-201.C3.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une attente suit la loi exponentielle, de moyenne $<<m>>$ ms. Au bout de combien de ms $<<p>>$ % des attentes sont-elles terminées ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = 'ms'
+verif = { calcul = '-<<m>>*ln(1-<<p>>/100)' }
+indices = ['''Si $<<p>>$ % sont terminées, quelle part dure encore ? Écris $e^{-t/<<m>>}$ égal à cette part.''']
+solution = '''Il reste $<<q>>$ des attentes : $e^{-t/<<m>>} = <<q>>$, donc $t = -<<m>>\ln(<<q>>) \approx <<r>>$ ms.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.06'
+erreur = 'methode:proportion_directe'
+retour = '''Tu as pris $<<p>>$ % de la moyenne. Les attentes sont-elles réparties également entre $0$ et la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<m>>'
+tolerance = '0.06'
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''À l'instant de la moyenne, environ $63$ % des attentes sont terminées. Est-ce la part demandée ?'''
+
+[[question.jeu]]
+valeurs = { m = '10', p = '50', q = '0.5', r = '6.9', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { m = '50', p = '90', q = '0.1', r = '115.1', w1 = '45' }
+
+[[question.jeu]]
+valeurs = { m = '20', p = '75', q = '0.25', r = '27.7', w1 = '15' }
+
+# ---------------- S3, suite : sans mémoire
+
+[[question]]
+id = 'PROB-201.C3.K13'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Sur un autre site, $1\,000$ serveurs ont démarré le même jour, et aucun n'a été remplacé (exemple fictif) :
+
+| Âge | départ | 1 an | 2 ans | 3 ans |
+|---|---|---|---|---|
+| Encore en marche | $1\,000$ | $819$ | $670$ | $549$ |
+
+Quelque chose reste le même d'une année à l'autre. Trouve-le, puis prévois combien seront encore en marche à $4$ ans.'''
+reponse = '449'
+tolerance = '4'
+verif = { calcul = '1000*exp(-0.8)' }
+indices = ['''Les pertes sont $181$, $149$, $121$ : elles diminuent. Compare-les au nombre de serveurs qui restaient au début de chaque année.''']
+solution = '''Chaque année, le nombre est multiplié par environ $0{,}819$ : $\dfrac{819}{1\,000}$, $\dfrac{670}{819}$ et $\dfrac{549}{670}$ donnent presque la même valeur. Donc $549 \times 0{,}819 \approx 449$. C'est $1\,000\,e^{-0{,}2t}$.'''
+
+[[question.piege]]
+reponse = '428'
+tolerance = '5'
+erreur = 'notion:perte_constante_au_lieu_de_part'
+retour = '''Tu as retiré autant que l'année précédente. Les pertes ont-elles été égales jusqu'ici ?'''
+
+[[question.piege]]
+reponse = '399'
+tolerance = '5'
+erreur = 'notion:perte_constante_au_lieu_de_part'
+retour = '''Tu as retiré la perte moyenne des trois premières années. Comment les pertes évoluent-elles ?'''
+
+[[question]]
+id = 'PROB-201.C3.K14'
+type = 'ordre'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''$T$ suit la loi exponentielle de paramètre $\lambda$. Range les lignes de la démonstration, de la première à la dernière.'''
+elements = [
+  '''On écrit la définition de $P(T > s + t \mid T > s)$ : un quotient''',
+  '''Dépasser $s + t$, c'est aussi dépasser $s$ : le haut est $P(T > s + t)$''',
+  '''Le quotient s'écrit donc $\dfrac{e^{-\lambda(s + t)}}{e^{-\lambda s}}$''',
+  '''Les exposants se soustraient : il reste $e^{-\lambda t}$''',
+  '''C'est $P(T > t)$ : l'attente déjà passée a disparu''',
+]
+solution = '''La définition de « sachant » donne un quotient. Son numérateur se simplifie, parce que « dépasser $s + t$ » entraîne « dépasser $s$ ». On remplace ensuite par les exponentielles, et $s$ s'élimine.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:justification_oubliee'
+retour = '''Pour écrire $e^{-\lambda(s + t)}$ en haut, il faut savoir quel événement s'y trouve. Quelle ligne le dit ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_du_calcul'
+retour = '''Quels exposants soustrait-on ? Ils doivent être écrits avant.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_du_calcul'
+retour = '''« Le haut » de quoi ? Quelle ligne fait apparaître un quotient ?'''
+
+[[question]]
+id = 'PROB-201.C3.K15'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un autre modèle de serveur **s'use** : sa durée de vie suit la loi uniforme sur $[0 ; 10]$, en années (exemple fictif). L'un d'eux tourne encore après $<<s>>$ ans. Quelle est la probabilité qu'il tombe en panne dans l'année qui suit ? Donne une fraction ou arrondis au millième.'''
+reponse = '<<r>>'
+tolerance = '0.001'
+forme = 'probabilite'
+verif = { calcul = '1/(10-<<s>>)' }
+indices = ['''Il est encore en marche à $<<s>>$ ans : quelles durées de vie restent possibles ?''']
+solution = '''Sachant qu'il a dépassé $<<s>>$ ans, sa durée de vie est uniforme sur les $<<k>>$ années restantes. Une année favorable sur $<<k>>$ : $\dfrac{1}{<<k>>}$, contre $\dfrac{1}{10}$ pour un serveur neuf.'''
+
+[[question.piege]]
+reponse = '0.1'
+erreur = 'notion:absence_de_memoire_partout'
+retour = '''C'est la probabilité pour un serveur neuf. Que t'apprend le fait que celui-ci a déjà tenu $<<s>>$ ans ?'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:intersection_au_lieu_de_sachant'
+retour = '''C'est la probabilité qu'un serveur neuf tombe en panne avant $<<n>>$ ans. Lesquelles de ces années sont déjà passées ?'''
+
+[[question.jeu]]
+valeurs = { s = '3', k = '7', n = '4', r = '1/7', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { s = '5', k = '5', n = '6', r = '0.2', w1 = '0.6' }
+
+[[question.jeu]]
+valeurs = { s = '8', k = '2', n = '9', r = '0.5', w1 = '0.9' }
+
+[[question]]
+id = 'PROB-201.C3.K16'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''La période de l'iode 131 est de $8{,}02$ jours : la moitié des noyaux disparaît dans ce délai. La durée de vie d'un noyau suit une loi exponentielle. Quelle est sa durée de vie moyenne, en jours ? Arrondis au dixième.'''
+reponse = '11.6'
+tolerance = '0.05'
+unite = 'jours'
+verif = { calcul = '8.02/ln(2)' }
+indices = ['''Écris $e^{-8{,}02\lambda} = 0{,}5$. Que cherche-t-on : $\lambda$, ou son inverse ?''']
+solution = '''$e^{-8{,}02\lambda} = 0{,}5$ donne $\lambda = \dfrac{\ln 2}{8{,}02} \approx 0{,}0864$ par jour. La durée moyenne est l'inverse : $\dfrac{8{,}02}{\ln 2} \approx 11{,}6$ jours.'''
+
+[[question.piege]]
+reponse = '16.04'
+tolerance = '0.06'
+erreur = 'notion:moyenne_double_de_la_mediane'
+retour = '''Après deux périodes, il reste encore un quart des noyaux. D'où viendrait le facteur $2$ ? Repars de $e^{-8{,}02\lambda} = 0{,}5$.'''
+
+[[question.piege]]
+reponse = '5.6'
+tolerance = '0.06'
+erreur = 'calcul:quotient_inverse'
+retour = '''Tu as multiplié par $\ln 2$. La moyenne est-elle au-dessus ou au-dessous de la médiane, pour une loi exponentielle ?'''
+
+[[question.piege]]
+reponse = '8.02'
+tolerance = '0.06'
+erreur = 'notion:mediane_prise_pour_moyenne'
+retour = '''$8{,}02$ jours coupe les noyaux en deux moitiés. Quel nom porte ce nombre ?'''
+
+# ---------------- S4 : la loi normale
+
+[[question]]
+id = 'PROB-201.C3.K17'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Les retards ont pour moyenne $50$ ms et pour écart-type $4$ ms (exemple fictif). Environ $95$ % des messages arrivent à moins de **deux** écarts-types de la moyenne, entre $42$ et $58$ ms. Quelle part arrive à moins d'**un** écart-type, entre $46$ et $54$ ms ?'''
+solution = '''Environ $68$ %, un peu plus de deux tiers. La bande est deux fois plus étroite, mais c'est la plus peuplée.'''
+
+[[question.choix]]
+texte = '''Environ deux tiers'''
+correct = true
+
+[[question.choix]]
+texte = '''Un peu moins de la moitié'''
+erreur = 'notion:proportionnalite_supposee'
+retour = '''Tu as coupé $95$ % en deux, comme la bande. Les messages sont-ils aussi nombreux au bord qu'au centre ?'''
+
+[[question.choix]]
+texte = '''Environ neuf sur dix'''
+erreur = 'notion:concentration_exageree'
+retour = '''Il ne resterait que $5$ % des messages entre un et deux écarts-types. La cloche tombe-t-elle aussi brutalement ?'''
+
+[[question]]
+id = 'PROB-201.C3.K18'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Les retards d'un réseau ont pour moyenne $50$ ms et pour écart-type $4$ ms ; ils suivent une loi normale, dont la courbe est symétrique. Quelle est la probabilité qu'un message mette plus de $54$ ms ? Donne-la à $0{,}02$ près.'''
+reponse = '0.159'
+tolerance = '0.02'
+forme = 'probabilite'
+verif = { calcul = '(1-0.6827)/2' }
+indices = ['''$54$ ms est à un écart-type de la moyenne. Combien de messages sont plus loin que cela, des deux côtés réunis ?''']
+solution = '''Environ $68$ % des messages sont entre $46$ et $54$ ms. Il en reste $32$ %, partagés en deux côtés égaux : environ $0{,}16$ au-dessus de $54$ ms.'''
+
+[[question.piege]]
+reponse = '0.32'
+tolerance = '0.025'
+erreur = 'notion:deux_cotes_comptes'
+retour = '''Tu as compté aussi les messages très rapides, sous $46$ ms. Lesquels la question demande-t-elle ?'''
+
+[[question.piege]]
+reponse = '0.68'
+tolerance = '0.025'
+erreur = 'enonce:contraire_au_lieu_de_la_reponse'
+retour = '''C'est la part des messages proches de la moyenne. Où se trouvent ceux qui dépassent $54$ ms ?'''
+
+[[question.piege]]
+reponse = '0.84'
+tolerance = '0.025'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''C'est la part des messages sous $54$ ms. Plus de la moitié des messages peuvent-ils dépasser un seuil placé au-dessus de la moyenne ?'''
+
+[[question]]
+id = 'PROB-201.C3.K19'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Trois séries de retards suivent des lois normales. La courbe A a pour centre $50$ et ses $68$ % centraux vont de $46$ à $54$. La courbe B a pour centre $50$, et ses $68$ % centraux vont de $48$ à $52$. La courbe C a pour centre $60$, et ses $68$ % centraux vont de $56$ à $64$. Laquelle est celle de $\mathcal{N}(50 ; 4)$ ?'''
+solution = '''Le second nombre est la variance : $\sigma^2 = 4$, donc $\sigma = 2$. Les $68$ % centraux vont de $48$ à $52$ : c'est B. La courbe A est $\mathcal{N}(50 ; 16)$, que l'on écrit aussi $\mathcal{N}(50 ; 4^2)$.'''
+
+[[question.choix]]
+texte = '''A'''
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''L'écart-type de A est $4$. Que désigne le second nombre de $\mathcal{N}(50 ; 4)$ ?'''
+
+[[question.choix]]
+texte = '''B'''
+correct = true
+
+[[question.choix]]
+texte = '''C'''
+erreur = 'notion:moyenne_mal_lue'
+retour = '''Autour de quelle valeur C est-elle symétrique ? Quel nombre de $\mathcal{N}(50 ; 4)$ donne le centre ?'''
+
+[[question]]
+id = 'PROB-201.C3.K20'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''On sait que l'aire sous $e^{-u^2}$, sur toute la droite, vaut $\sqrt{\pi}$. On étire cette courbe horizontalement jusqu'à obtenir une loi normale.'''
+solution = '''Le premier étirement multiplie l'aire par $\sqrt{2}$ : $\sqrt{2\pi}$. Le second la multiplie par $\sigma$. On divise par $\sigma\sqrt{2\pi}$ pour que l'aire totale vaille $1$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'expression'
+enonce = '''On pose $x = \sqrt{2}\,u$, donc $\mathrm{d}u = \dfrac{\mathrm{d}x}{\sqrt{2}}$. L'aire sous $e^{-x^2/2}$ est celle de $e^{-u^2}$, multipliée par un nombre. Lequel ?'''
+reponse = 'racine(2)'
+tolerance = '0.005'
+verif = { calcul = '2^0.5' }
+solution = '''$\int e^{-u^2}\,\mathrm{d}u = \dfrac{1}{\sqrt{2}}\int e^{-x^2/2}\,\mathrm{d}x$, donc $\int e^{-x^2/2}\,\mathrm{d}x = \sqrt{2} \times \sqrt{\pi}$. Une courbe plus large a une aire plus grande.'''
+
+[[question.partie.piege]]
+reponse = '1/racine(2)'
+erreur = 'calcul:quotient_inverse'
+retour = '''Avec ce nombre, l'aire diminuerait. La courbe est-elle devenue plus large ou plus étroite ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:racine_oubliee'
+retour = '''$x^2 = 2u^2$, mais c'est $x$ qui mesure la largeur. De combien la largeur est-elle multipliée ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On pose ensuite $y = 50 + 3x$. Par quel nombre l'aire est-elle multipliée cette fois ?'''
+reponse = '3'
+verif = { calcul = '53 - 50' }
+solution = '''Déplacer de $50$ ne change pas l'aire. Étirer de $3$ la multiplie par $3$ : c'est l'écart-type.'''
+
+[[question.partie.piege]]
+reponse = '53'
+erreur = 'notion:deplacement_compte'
+retour = '''Quand tu déplaces une courbe sans la déformer, que devient son aire ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''$9$ est la variance. De combien chaque largeur est-elle multipliée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Avec un écart-type $\sigma$ quelconque, par quoi faut-il donc diviser $e^{-\frac{(y - \mu)^2}{2\sigma^2}}$ pour obtenir une densité ?'''
+solution = '''L'aire totale est $\sigma \times \sqrt{2\pi}$. On divise par ce nombre pour qu'elle vaille $1$.'''
+
+[[question.partie.choix]]
+texte = '''$\sigma\sqrt{2\pi}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\sigma^2\sqrt{2\pi}$'''
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Reprends le cas $\sigma = 3$ : par combien l'aire a-t-elle été multipliée ?'''
+
+[[question.partie.choix]]
+texte = '''$\mu + \sigma\sqrt{2\pi}$'''
+erreur = 'notion:deplacement_compte'
+retour = '''Le centre change-t-il l'aire sous la courbe ?'''
+
+[[question.partie.choix]]
+texte = '''$\sigma\sqrt{\pi}$'''
+erreur = 'calcul:etirement_oublie'
+retour = '''Combien d'étirements a-t-on faits en tout depuis $e^{-u^2}$ ?'''
+
+[[question]]
+id = 'PROB-201.C3.K21'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-201:variables_continues']
+enonce = '''La variation d'un titre sur une semaine suit la loi $\mathcal{N}(0{,}5 ; 3^2)$, en % (exemple fictif). Pour la loi $\mathcal{N}(0 ; 1)$, la part des cas sous $z$ est :
+
+| $z$ | $0$ | $0{,}5$ | $1$ | $1{,}5$ | $2$ |
+|---|---|---|---|---|---|
+| part | $0{,}5$ | $0{,}691$ | $0{,}841$ | $0{,}933$ | $0{,}977$ |'''
+indices = ['''Compte l'écart à la moyenne $0{,}5$, puis divise-le par l'écart-type $3$. Une valeur sous la moyenne donne un nombre négatif.''']
+solution = '''$<<lo>>$ % est à $\dfrac{<<lo>> - 0{,}5}{3} = <<za>>$ écart-type de la moyenne, et $<<hi>>$ % à $<<zb>>$. La part sous $<<za>>$ est $<<r>>$ ; la part sous $<<zb>>$ est $<<ph>>$. Entre les deux : $<<ph>> - <<r>> \approx <<s>>$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que la variation soit inférieure à $<<lo>>$ % ? Au millième.'''
+reponse = '<<r>>'
+tolerance = '0.003'
+forme = 'probabilite'
+verif = { manuel = '''Phi((lo - 0,5)/3) recalculé avec statistics.NormalDist : 0,0668 et 0,1587.''' }
+solution = '''$z = \dfrac{<<lo>> - 0{,}5}{3} = <<za>>$. Par symétrie, la part sous $<<za>>$ est égale à la part au-dessus de $<<zp>>$ : environ $<<r>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<w1>>'
+tolerance = '0.004'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''Plus de la moitié des semaines ? Ce seuil est pourtant bien sous la moyenne. De quel côté de la courbe est-il ?'''
+
+[[question.partie.piege]]
+reponse = '<<w2>>'
+tolerance = '0.004'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par $9$. Dans quelle unité est la variance, et dans quelle unité est la variation ?'''
+
+[[question.partie.piege]]
+reponse = '<<w3>>'
+tolerance = '0.004'
+erreur = 'calcul:moyenne_oubliee'
+retour = '''Tu as divisé $<<lo>>$ par $3$ directement. Autour de quelle valeur la cloche est-elle centrée ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité qu'elle soit entre $<<lo>>$ % et $<<hi>>$ % ? Au millième.'''
+reponse = '<<s>>'
+tolerance = '0.003'
+forme = 'probabilite'
+verif = { manuel = '''Différence de deux valeurs de Phi, recalculée avec statistics.NormalDist : 0,7745 et 0,8186.''' }
+solution = '''La part sous $<<hi>>$ % est $<<ph>>$ ($z = <<zb>>$). On retire ce qui est sous $<<lo>>$ % : $<<ph>> - <<r>> \approx <<s>>$.'''
+
+[[question.partie.piege]]
+reponse = '<<ph>>'
+tolerance = '0.004'
+erreur = 'calcul:cumul_precedent_oublie'
+retour = '''C'est tout ce qui est sous $<<hi>>$ %. Que faut-il enlever ?'''
+
+[[question.partie.piege]]
+reponse = '<<w4>>'
+tolerance = '0.004'
+erreur = 'calcul:cumul_precedent_oublie'
+retour = '''Tu as additionné les deux hauteurs. La seconde contient-elle déjà la première ?'''
+
+[[question.jeu]]
+valeurs = { lo = '-4', hi = '3.5', za = '-1.5', zp = '1.5', zb = '1', r = '0.067', ph = '0.841', s = '0.774', w1 = '0.933', w2 = '0.309', w3 = '0.091', w4 = '0.908' }
+
+[[question.jeu]]
+valeurs = { lo = '-2.5', hi = '6.5', za = '-1', zp = '1', zb = '2', r = '0.159', ph = '0.977', s = '0.818', w1 = '0.841', w2 = '0.369', w3 = '0.202', w4 = '1.136' }
+
+[[question]]
+id = 'PROB-201.C3.K22'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:variables_continues']
+enonce = '''$X$ suit la loi $\mathcal{N}(<<mu>> ; <<s>>^2)$. Calcule $P(X > <<x>>)$, au millième.
+
+| $z$ | $0{,}5$ | $1$ | $1{,}5$ | $2$ |
+|---|---|---|---|---|
+| $\Phi(z)$ | $0{,}691$ | $0{,}841$ | $0{,}933$ | $0{,}977$ |'''
+reponse = '<<r>>'
+tolerance = '0.003'
+forme = 'probabilite'
+verif = { manuel = '''1 - Phi((x - mu)/s) recalculé avec statistics.NormalDist : 0,0228 ; 0,8413 ; 0,3085.''' }
+indices = ['''À combien d'écarts-types de $<<mu>>$ se trouve $<<x>>$ ? Avant de lire la table, dessine la cloche : cherches-tu plus ou moins de la moitié ?''']
+solution = '''$z = \dfrac{<<x>> - <<mu>>}{<<s>>} = <<z>>$. On cherche ce qui est **au-dessus** : $1 - \Phi(<<z>>) \approx <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.004'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''$\Phi$ donne la part **sous** un seuil. Quelle part la question demande-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.004'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par $<<s>>^2$. Par quoi mesure-t-on un écart à la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { mu = '50', s = '4', x = '58', z = '2', r = '0.023', w1 = '0.977', w2 = '0.309' }
+
+[[question.jeu]]
+valeurs = { mu = '120', s = '10', x = '110', z = '-1', r = '0.841', w1 = '0.159', w2 = '0.54' }
+
+[[question.jeu]]
+valeurs = { mu = '30', s = '8', x = '34', z = '0.5', r = '0.309', w1 = '0.691', w2 = '0.475' }
+
+[[question]]
+id = 'PROB-201.C3.K23'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:variables_continues']
+enonce = '''La variation d'un titre sur une semaine suit la loi $\mathcal{N}(0{,}5 ; 3^2)$, en % (exemple fictif). Quelle variation correspond à $z = -2{,}33$ ? Arrondis au dixième.'''
+reponse = '-6.5'
+tolerance = '0.05'
+unite = '%'
+verif = { calcul = '0.5 - 2.33*3' }
+indices = ['''$z$ compte des écarts-types à partir de la moyenne. Combien de % fait un écart-type ?''']
+solution = '''On défait dans l'ordre inverse : on multiplie par l'écart-type, puis on ajoute la moyenne. $0{,}5 - 2{,}33 \times 3 = 0{,}5 - 6{,}99 \approx -6{,}5$ %.'''
+
+[[question.piege]]
+reponse = '7.5'
+tolerance = '0.06'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''C'est une hausse. De quel côté de la moyenne $z = -2{,}33$ se trouve-t-il ?'''
+
+[[question.piege]]
+reponse = '-20.5'
+tolerance = '0.06'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as multiplié par $9$. $z$ compte-t-il des variances ou des écarts-types ?'''
+
+[[question.piege]]
+reponse = '-7'
+tolerance = '0.06'
+erreur = 'calcul:moyenne_oubliee'
+retour = '''C'est l'écart à la moyenne. La moyenne est-elle nulle ?'''
+
+[[question]]
+id = 'PROB-201.C3.K24'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-201:variables_continues']
+enonce = '''L'analyste refait le calcul en Python. `NormalDist` est la loi normale de la bibliothèque standard, `cdf` sa répartition. La variation suit $\mathcal{N}(0{,}5 ; 9)$, et elle cherche la probabilité d'une variation inférieure à $-4$ %.
+
+```python
+from statistics import NormalDist
+print(NormalDist(0.5, 9).cdf(-4))
+```
+
+L'écran affiche `0.3085…` : presque une semaine sur trois. Que faut-il corriger ?'''
+solution = '''Python attend la moyenne, puis l'**écart-type**. La variance est $9$, donc l'écart-type est $3$ : `NormalDist(0.5, 3).cdf(-4)` donne environ $0{,}067$. Avec $9$, la machine a étalé la cloche trois fois trop.'''
+
+[[question.choix]]
+texte = '''Le second nombre : écrire $3$ au lieu de $9$'''
+correct = true
+
+[[question.choix]]
+texte = '''Le résultat : prendre $1$ moins ce nombre'''
+erreur = 'notion:queue_mauvais_cote'
+retour = '''`cdf` donne la part sous $-4$ %. Est-ce ce qu'elle cherche ? Et que deviendrait la probabilité avec ta correction ?'''
+
+[[question.choix]]
+texte = '''Le seuil : écrire $4$ au lieu de $-4$'''
+erreur = 'notion:queue_mauvais_cote'
+retour = '''Avec $4$, on compte toutes les semaines sous $+4$ %. Est-ce une perte ?'''
+
+[[question.choix]]
+texte = '''Le premier nombre : écrire $0$ au lieu de $0{,}5$'''
+erreur = 'calcul:moyenne_oubliee'
+retour = '''La moyenne de la loi est écrite dans l'énoncé. Laquelle est-ce ?'''
+
+# ---------------- S5 : la loi log-normale
+
+[[question]]
+id = 'PROB-201.C3.K25'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une action vaut $100$ €. L'analyste suppose que son prix dans dix ans suit une loi normale de moyenne $100$ € et d'écart-type $126$ € (exemple fictif). Quelle probabilité son modèle donne-t-il à un prix négatif ?'''
+indices = ['''À combien d'écarts-types sous la moyenne se trouve $0$ € ?''']
+solution = '''$z = \dfrac{0 - 100}{126} \approx -0{,}79$, et $\Phi(-0{,}79) \approx 0{,}21$. Zéro est à moins d'un écart-type de la moyenne : le modèle passe souvent dessous.'''
+
+[[question.choix]]
+texte = '''Environ $21$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $2$ %'''
+erreur = 'calcul:nombre_d_ecarts_types'
+retour = '''$2$ % correspond à deux écarts-types sous la moyenne. À combien d'écarts-types se trouve $0$ € ?'''
+
+[[question.choix]]
+texte = '''Exactement $0$ %'''
+erreur = 'notion:cloche_coupee_a_zero'
+retour = '''La vraie action ne passera pas sous zéro. Mais le modèle le sait-il ? Que vaut la densité d'une loi normale pour un nombre négatif ?'''
+
+[[question.choix]]
+texte = '''Environ $45$ %'''
+erreur = 'calcul:nombre_d_ecarts_types'
+retour = '''$45$ % se trouverait presque à la moyenne. $0$ € est-il tout près de $100$ €, quand l'écart-type vaut $126$ € ?'''
+
+[[question]]
+id = 'PROB-201.C3.K26'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un jeton vaut $100$ €. Dans un an, il vaudra $100\,e^{x}$, avec $x = <<x>>$ ou $x = -<<x>>$, une chance sur deux chacun (exemple fictif). Quel est son prix **moyen**, en euros ? Arrondis au dixième.'''
+reponse = '<<r>>'
+tolerance = '0.05'
+unite = '€'
+verif = { calcul = '(100*exp(<<x>>) + 100*exp(-<<x>>))/2' }
+indices = ['''Calcule les deux prix possibles, puis fais leur moyenne.''']
+solution = '''Les deux prix sont $100\,e^{<<x>>} \approx <<u>>$ € et $100\,e^{-<<x>>} \approx <<d>>$ €. Leur moyenne est $\dfrac{<<u>> + <<d>>}{2} \approx <<r>>$ € : la hausse gagne plus que la baisse ne perd.'''
+
+[[question.piege]]
+reponse = '100'
+erreur = 'notion:moyenne_de_g_prise_pour_g_de_la_moyenne'
+retour = '''La moyenne de $x$ est nulle, et $100\,e^0 = 100$. La moyenne des prix est-elle le prix de la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<u>>'
+tolerance = '0.06'
+erreur = 'methode:chemin_oublie'
+retour = '''C'est le prix en cas de hausse. Et l'autre cas, aussi probable ?'''
+
+[[question.jeu]]
+valeurs = { x = '0.5', u = '164.87', d = '60.65', r = '112.8' }
+
+[[question.jeu]]
+valeurs = { x = '1', u = '271.83', d = '36.79', r = '154.3' }
+
+[[question.jeu]]
+valeurs = { x = '0.8', u = '222.55', d = '44.93', r = '133.7' }
+
+[[question]]
+id = 'PROB-201.C3.K27'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une action vaut $<<a>>$ € et vaudra $S = <<a>>\,e^{X}$ dans un an (exemple fictif). Quelle valeur de $X$ mène à un prix de $<<b>>$ € ? Arrondis au millième.'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { calcul = 'ln(<<b>>/<<a>>)' }
+indices = ['''Divise les deux membres par $<<a>>$. Il reste une exponentielle : comment l'enlever ?''']
+solution = '''$e^X = \dfrac{<<b>>}{<<a>>} = <<q>>$, donc $X = \ln <<q>> \approx <<r>>$. Le rendement simple, lui, vaut $<<w1>>$ : ce n'est pas le même nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:rendement_simple_au_lieu_de_logarithmique'
+retour = '''C'est le rendement simple. Vérifie-le : combien vaut $<<a>>\,e^{X}$ avec ta réponse ?'''
+
+[[question.piege]]
+reponse = '<<q>>'
+erreur = 'methode:logarithme_oublie'
+retour = '''C'est la valeur de $e^X$. Comment trouve-t-on $X$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '150', q = '1.5', r = '0.405', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '35', q = '0.7', r = '-0.357', w1 = '-0.3' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '260', q = '1.3', r = '0.262', w1 = '0.3' }
+
+[[question]]
+id = 'PROB-201.C3.K28'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une action vaut $100$ €. Dans un an, elle vaudra $S = 100\,e^X$, où $X$ suit la loi $\mathcal{N}(0 ; 0{,}2^2)$ (exemple fictif). On a établi que $S < 80$ revient à $X < -0{,}223$. On donne $\Phi(1{,}12) \approx 0{,}869$.'''
+solution = '''$z = \dfrac{-0{,}223}{0{,}2} \approx -1{,}12$, puis $\Phi(-1{,}12) = 1 - 0{,}869 = 0{,}131$. L'action perd plus de $20$ % environ une année sur huit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À combien d'écarts-types de la moyenne se trouve $-0{,}223$ ? Donne $z$, arrondi au centième, avec son signe.'''
+reponse = '-1.12'
+tolerance = '0.01'
+verif = { calcul = '-0.223/0.2' }
+solution = '''$z = \dfrac{-0{,}223 - 0}{0{,}2} \approx -1{,}12$.'''
+
+[[question.partie.piege]]
+reponse = '-5.58'
+tolerance = '0.03'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par $0{,}04$. Est-ce l'écart-type de $X$ ?'''
+
+[[question.partie.piege]]
+reponse = '1.12'
+tolerance = '0.011'
+erreur = 'calcul:signe'
+retour = '''$-0{,}223$ est-il au-dessus ou au-dessous de la moyenne, qui est nulle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle est la probabilité que l'action finisse sous $80$ € ? Au millième.'''
+reponse = '0.131'
+tolerance = '0.003'
+forme = 'probabilite'
+verif = { calcul = '1 - 0.869' }
+solution = '''Par symétrie : $\Phi(-1{,}12) = 1 - \Phi(1{,}12) \approx 0{,}131$.'''
+
+[[question.partie.piege]]
+reponse = '0.869'
+tolerance = '0.004'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''C'est la probabilité de finir **au-dessus** de $80$ €. Quelle part reste-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '0.159'
+tolerance = '0.004'
+erreur = 'notion:rendement_simple_au_lieu_de_logarithmique'
+retour = '''Tu es parti de $-20$ % divisé par $20$ %, soit $z = -1$. Quelle valeur de $X$ mène vraiment à $80$ € ?'''
+
+[[question]]
+id = 'PROB-201.C3.K29'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Un jeton très agité vaut $100$ €. Dans un an, il vaudra $100\,e^Z$, où $Z$ suit $\mathcal{N}(0 ; 1)$ (exemple fictif). La moyenne de ce prix est d'environ $165$ €. Quelle part des scénarios finit au-dessus de cette moyenne ?'''
+solution = '''Il faut $100\,e^Z > 165$, donc $Z > \ln 1{,}65 \approx 0{,}5$. La probabilité est $1 - \Phi(0{,}5) \approx 0{,}31$. Et une fois sur deux, $Z$ est négatif : le jeton finit sous $100$ €.'''
+
+[[question.choix]]
+texte = '''Environ $31$ %'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ $50$ %'''
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''Une fois sur deux, $Z$ est positif. À partir de quel prix est-ce le cas : $165$ €, ou un autre ?'''
+
+[[question.choix]]
+texte = '''Environ $69$ %'''
+erreur = 'notion:queue_mauvais_cote'
+retour = '''Plus des deux tiers des scénarios feraient mieux que la moyenne. Qui la tirerait alors vers le bas, si un prix ne passe pas sous zéro ?'''
+
+[[question]]
+id = 'PROB-201.C3.K30'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''On cherche la moyenne de $e^{\sigma Z}$, où $Z$ suit $\mathcal{N}(0 ; 1)$. L'exposant à intégrer est $\sigma z - \dfrac{z^2}{2}$.'''
+solution = '''$\sigma z - \dfrac{z^2}{2} = \dfrac{\sigma^2}{2} - \dfrac{(z - \sigma)^2}{2}$. Le premier morceau sort de l'intégrale, le second est une cloche d'aire $1$ une fois divisé par $\sqrt{2\pi}$ : $E(e^{\sigma Z}) = e^{\sigma^2/2}$. Avec $\sigma = 0{,}2$ : $100\,e^{0{,}02} \approx 102{,}02$ €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle écriture est égale à $\sigma z - \dfrac{z^2}{2}$ ?'''
+solution = '''On développe : $\dfrac{\sigma^2}{2} - \dfrac{z^2 - 2\sigma z + \sigma^2}{2} = \sigma z - \dfrac{z^2}{2}$. Les deux $\dfrac{\sigma^2}{2}$ se compensent.'''
+
+[[question.partie.choix]]
+texte = '''$\dfrac{\sigma^2}{2} - \dfrac{(z - \sigma)^2}{2}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\dfrac{\sigma^2}{2} - \dfrac{(z + \sigma)^2}{2}$'''
+erreur = 'calcul:signe'
+retour = '''Développe le carré : quel est le signe du terme en $\sigma z$ ?'''
+
+[[question.partie.choix]]
+texte = '''$-\dfrac{(z - \sigma)^2}{2}$'''
+erreur = 'calcul:terme_ajoute_oublie'
+retour = '''Développe : quel terme sans $z$ apparaît en trop ? Comment le compenser ?'''
+
+[[question.partie.choix]]
+texte = '''$\sigma^2 - \dfrac{(z - \sigma)^2}{2}$'''
+erreur = 'calcul:moitie_oubliee'
+retour = '''Remplace $z$ par $0$ des deux côtés. L'égalité tient-elle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On en déduit $E(e^{\sigma Z}) = e^{\sigma^2/2}$. Avec $S = 100\,e^{\sigma Z}$ et $\sigma = 0{,}2$, quelle est la moyenne de $S$, en euros ? Au centime.'''
+reponse = '102.02'
+tolerance = '0.01'
+unite = '€'
+verif = { calcul = '100*exp(0.2^2/2)' }
+solution = '''$\dfrac{0{,}2^2}{2} = 0{,}02$, donc $100\,e^{0{,}02} \approx 102{,}02$ €. La médiane, elle, est $100$ €.'''
+
+[[question.partie.piege]]
+reponse = '122.14'
+tolerance = '0.02'
+erreur = 'calcul:carre_oublie'
+retour = '''Tu as mis $0{,}2$ dans l'exposant. Que dit la formule ?'''
+
+[[question.partie.piege]]
+reponse = '104.08'
+tolerance = '0.02'
+erreur = 'calcul:moitie_oubliee'
+retour = '''Tu as mis $\sigma^2$ dans l'exposant. Manque-t-il quelque chose ?'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'notion:mediane_prise_pour_moyenne'
+retour = '''C'est le prix du milieu, quand $Z = 0$. Les hausses et les baisses sont-elles de la même taille ?'''
+
+# ---------------- S6 : choisir
+
+[[question]]
+id = 'PROB-201.C3.K31'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Pour chaque situation, choisis la loi à essayer en premier.'''
+solution = '''Bornes et aucune préférence : uniforme. Attente à rythme constant, sans usure : exponentielle. Beaucoup de petites causes qui s'ajoutent : normale. Des variations qui se multiplient, un prix : log-normale.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''L'erreur commise quand on arrondit un montant au centime le plus proche.'''
+solution = '''Elle est comprise entre $-0{,}5$ et $0{,}5$ centime, et aucune valeur n'y est préférée : uniforme.'''
+
+[[question.partie.choix]]
+texte = '''Uniforme'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Exponentielle'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Cette loi ne prend que des valeurs positives, sans maximum. L'erreur d'arrondi peut-elle être négative ? Peut-elle dépasser un demi-centime ?'''
+
+[[question.partie.choix]]
+texte = '''Normale'''
+erreur = 'notion:cloche_par_defaut'
+retour = '''Une petite erreur est-elle plus fréquente qu'une erreur de $0{,}4$ centime ? Prends des montants au hasard et regarde leur troisième décimale.'''
+
+[[question.partie.choix]]
+texte = '''Log-normale'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Rien ne se multiplie ici. Entre quelles bornes se trouve l'erreur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le temps avant la prochaine alarme. Les alarmes surviennent au hasard, au même rythme jour et nuit, et l'une n'annonce pas la suivante.'''
+solution = '''Une attente à rythme constant, sans lien avec le passé : exponentielle.'''
+
+[[question.partie.choix]]
+texte = '''Uniforme'''
+erreur = 'notion:sans_horaire_donc_uniforme'
+retour = '''Il faudrait une durée maximale, comme avec un écran qui se rafraîchit. Laquelle, ici ?'''
+
+[[question.partie.choix]]
+texte = '''Exponentielle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Normale'''
+erreur = 'notion:cloche_par_defaut'
+retour = '''Une cloche dirait que les alarmes très rapprochées sont rares. Qu'est-ce qui les empêcherait de se suivre de près ?'''
+
+[[question.partie.choix]]
+texte = '''Log-normale'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Positive et dissymétrique, d'accord. Mais quelle loi traduit « l'une n'annonce pas la suivante » ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le poids total de $400$ colis semblables, chacun choisi indépendamment des autres.'''
+solution = '''Beaucoup de petites contributions indépendantes qui s'ajoutent : normale. Le total est positif, mais si loin de zéro que la cloche n'y descend pas en pratique.'''
+
+[[question.partie.choix]]
+texte = '''Uniforme'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Pour atteindre le poids maximal, il faudrait que les $400$ colis soient lourds. Est-ce aussi probable qu'un total moyen ?'''
+
+[[question.partie.choix]]
+texte = '''Exponentielle'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Cette loi dit que les plus petits totaux sont les plus fréquents. Est-ce plausible avec $400$ colis ?'''
+
+[[question.partie.choix]]
+texte = '''Normale'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Log-normale'''
+erreur = 'notion:somme_prise_pour_produit'
+retour = '''Les poids des colis se multiplient-ils entre eux ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le prix d'une action dans cinq ans, quand chaque jour le multiplie par un nombre proche de $1$.'''
+solution = '''Des petites causes qui se multiplient : leur logarithme est une somme, à peu près normale, donc le prix est à peu près log-normal. Et il reste positif.'''
+
+[[question.partie.choix]]
+texte = '''Uniforme'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Quel serait le prix maximal, et pourquoi serait-il aussi probable qu'un prix ordinaire ?'''
+
+[[question.partie.choix]]
+texte = '''Exponentielle'''
+erreur = 'notion:loi_mal_choisie'
+retour = '''Cette loi donne le plus de poids aux prix presque nuls. Est-ce le cas d'une action ordinaire ?'''
+
+[[question.partie.choix]]
+texte = '''Normale'''
+erreur = 'notion:somme_prise_pour_produit'
+retour = '''Que fait une cloche large sous zéro ? Et chaque journée ajoute-t-elle un nombre, ou multiplie-t-elle le prix ?'''
+
+[[question.partie.choix]]
+texte = '''Log-normale'''
+correct = true
+
+[[question.partie]]
+id = 'e'
+type = 'qcm'
+enonce = '''La durée de vie d'une courroie qui **s'use**. Quelle loi faut-il écarter en premier ?'''
+solution = '''L'exponentielle est sans mémoire : elle suppose qu'une vieille courroie vaut une neuve. L'usure dit le contraire.'''
+
+[[question.partie.choix]]
+texte = '''Uniforme'''
+erreur = 'notion:usure_et_uniforme'
+retour = '''Avec une loi uniforme, que devient le risque d'une courroie qui approche de la durée maximale ? Est-ce compatible avec l'usure ?'''
+
+[[question.partie.choix]]
+texte = '''Exponentielle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Normale'''
+erreur = 'notion:usure_et_normale'
+retour = '''Une cloche loin de zéro dit : peu de casses au début, beaucoup autour de l'âge moyen. Est-ce contraire à l'usure ?'''
+
+[[question]]
+id = 'PROB-201.C3.K32'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''En 2025, les $250$ rendements journaliers du fonds SPY, qui suit l'indice S&P 500, ont eu pour moyenne $0{,}0727$ % et pour écart-type $1{,}2275$ %. Le pire, le 4 avril, a été de $-5{,}85$ %.'''
+indices = ['''Écart à la moyenne, divisé par l'écart-type.''']
+solution = '''$z = \dfrac{-5{,}85 - 0{,}0727}{1{,}2275} \approx -4{,}8$. Avec la loi normale, une séance aussi mauvaise a environ $0{,}0000008$ chance d'arriver : à $250$ séances par an, on l'attendrait une fois tous les $5\,000$ ans ou plus. Le modèle est mauvais dans les extrêmes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À combien d'écarts-types de la moyenne était cette séance ? Donne $z$, arrondi au dixième, avec son signe.'''
+reponse = '-4.8'
+tolerance = '0.05'
+verif = { calcul = '(-5.85 - 0.0727)/1.2275' }
+solution = '''$\dfrac{-5{,}85 - 0{,}0727}{1{,}2275} = \dfrac{-5{,}9227}{1{,}2275} \approx -4{,}8$.'''
+
+[[question.partie.piege]]
+reponse = '4.8'
+tolerance = '0.06'
+erreur = 'calcul:signe'
+retour = '''La bonne distance, mais de quel côté de la moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '-3.9'
+tolerance = '0.06'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as divisé par le carré de l'écart-type. Dans quelle unité doit être le diviseur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`NormalDist().cdf(-4.8)` donne environ $0{,}0000008$. À $250$ séances par an, combien de temps faudrait-il attendre en moyenne une séance aussi mauvaise, si la loi normale disait vrai ?'''
+solution = '''$250 \times 0{,}0000008 = 0{,}0002$ séance par an, donc une tous les $\dfrac{1}{0{,}0002} = 5\,000$ ans environ.'''
+
+[[question.partie.choix]]
+texte = '''Environ $5\,000$ ans'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Environ $50$ ans'''
+erreur = 'calcul:puissance_de_dix'
+retour = '''Combien de séances aussi mauvaises attend-on par an ? Compte les zéros de $250 \times 0{,}0000008$.'''
+
+[[question.partie.choix]]
+texte = '''Environ $1$ million d'années'''
+erreur = 'calcul:jours_et_annees'
+retour = '''C'est à peu près l'inverse de la probabilité, donc un nombre de séances. Combien y en a-t-il par an ?'''
+
+[[question]]
+id = 'PROB-201.C3.K33'
+type = 'ensemble'
+forme = 'numeros'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Quelles phrases du rapport contiennent une erreur ? Écris les numéros.
+
+1. « Les serveurs ne s'usent pas et les surtensions arrivent à un rythme constant : leur durée de vie suit une loi exponentielle. »
+2. « Les ordres arrivent dix fois plus vite à l'ouverture. J'utilise le même $\lambda$ du matin au soir. »
+3. « Le prix dans un an suit une loi log-normale : il a plus d'une chance sur deux de finir sous sa moyenne. »
+4. « Une chute de cinq écarts-types n'arrive presque jamais avec la loi normale : je la retire donc du calcul de risque. »'''
+reponse = '{2 ; 4}'
+verif = { manuel = '''1 : hypothèses de la loi exponentielle. 2 : rythme non constant. 3 : moyenne au-dessus de la médiane. 4 : queues réelles plus épaisses.''' }
+indices = ['''Pour chaque phrase, cherche l'hypothèse de la loi citée. Est-elle vraie dans la situation décrite ?''']
+solution = '''La phrase 2 est fausse : si le rythme change, un seul $\lambda$ ne décrit pas la journée. La phrase 4 aussi : la loi normale sous-estime les séances extrêmes, justement celles qui comptent pour le risque. La 1 donne les bonnes hypothèses, et la 3 est juste, car la moyenne d'une loi log-normale est au-dessus de sa médiane.'''
+
+[[question.piege]]
+reponse = '{4}'
+erreur = 'notion:rythme_constant_oublie'
+retour = '''Une des deux y est. Relis la phrase 2 : que devient la probabilité d'attendre $10$ ms à l'ouverture, et à midi ?'''
+
+[[question.piege]]
+reponse = '{2}'
+erreur = 'notion:queues_ignorees'
+retour = '''Une des deux y est. Que s'est-il passé dans la pire séance de 2025, vue par la loi normale ?'''
+
+[[question.piege]]
+reponse = '{2 ; 3 ; 4}'
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''Vérifie la phrase 3 avec le jeton : quelle part des scénarios finissait au-dessus de la moyenne ?'''
+
+[[question.piege]]
+reponse = '{3 ; 4}'
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''Dans une loi log-normale, lequel est le plus grand : la moyenne, ou la médiane ?'''
+
+[[question.piege]]
+reponse = '{1 ; 4}'
+erreur = 'notion:exponentielle_mal_justifiee'
+retour = '''La phrase 1 cite deux hypothèses : pas d'usure, rythme constant. Laquelle manquerait à la loi exponentielle ? Regarde plutôt celle qui manque à une autre phrase.'''
+
+# ---------------- S7 : comme un quant
+
+[[question]]
+id = 'PROB-201.C3.K34'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Deux guichets sont occupés par un client chacun. Tu es le premier de la file. Les trois services, les leurs et le tien, ont des durées indépendantes qui suivent la même loi exponentielle. Quelle est la probabilité que tu sois le dernier des trois à partir ?'''
+reponse = '1/2'
+forme = 'probabilite'
+verif = { calcul = '0.5' }
+indices = ['''Place-toi à l'instant où le premier guichet se libère. Qui reste-t-il, et qui a de l'avance ?''']
+solution = '''**Je nomme** : je cherche la probabilité de finir après les deux autres. **J'encadre** : je commence après eux, donc au moins une chance sur trois. **Je calcule** : un guichet se libère, je m'installe. Le client de l'autre guichet n'a aucune avance, car la loi est sans mémoire : son temps restant a la même loi que mon service. Deux personnes à égalité, $\dfrac12$. **Je contrôle** : si tous les services avaient exactement la même durée, je finirais dernier à coup sûr ; c'est donc bien l'absence de mémoire qui me sauve.'''
+
+[[question.piege]]
+reponse = '0.33'
+tolerance = '0.007'
+erreur = 'logique:symetrie_abusive'
+retour = '''Une chance sur trois supposerait que vous commencez tous les trois ensemble. Est-ce le cas ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:usure_ajoutee_a_l_exponentielle'
+retour = '''Tu commences après eux, mais le client déjà installé est-il pour autant près de la fin ?'''
+
+[[question.piege]]
+reponse = '0.67'
+tolerance = '0.007'
+erreur = 'logique:avantage_du_temps_deja_passe'
+retour = '''Tu donnes de l'avance au client déjà servi depuis un moment. Que vaut cette avance avec une loi exponentielle ?'''
+
+[[question]]
+id = 'PROB-201.C3.K35'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Deux écrans se rafraîchissent une fois toutes les $10$ ms en moyenne (exemple fictif). Le premier est réglé comme une horloge : exactement $10$ ms. Le second se rafraîchit au hasard, avec des intervalles de loi exponentielle. Tu regardes à un instant quelconque.'''
+solution = '''Écran réglé : attente uniforme sur $[0 ; 10]$, donc $5$ ms en moyenne. Écran au hasard : sans mémoire, l'attente restante a la même loi qu'un intervalle entier, donc $10$ ms. Un instant quelconque tombe plus souvent dans un grand intervalle que dans un petit : c'est là que se cache la différence.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Attente moyenne avec le premier écran, en ms ?'''
+reponse = '5'
+unite = 'ms'
+verif = { calcul = '(0+10)/2' }
+solution = '''Uniforme sur $[0 ; 10]$ : le milieu, $5$ ms.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:intervalle_au_lieu_de_l_attente'
+retour = '''$10$ ms est l'intervalle entier. Arrives-tu juste au début de l'intervalle ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Attente moyenne avec le second écran, en ms ?'''
+reponse = '10'
+unite = 'ms'
+verif = { calcul = '1/0.1' }
+solution = '''Le temps déjà passé depuis le dernier rafraîchissement ne compte pas : l'attente restante est exponentielle, de moyenne $10$ ms.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:usure_ajoutee_a_l_exponentielle'
+retour = '''Tu supposes que tu tombes au milieu de l'intervalle, et que la moitié est faite. Que dit l'absence de mémoire du temps déjà passé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'examinateur te demande d'expliquer l'écart. Quelle est la meilleure première phrase ?'''
+solution = '''Elle nomme la cause, sans calcul, et elle est vraie : dans une suite d'intervalles inégaux, les plus longs couvrent plus de temps, donc on y tombe plus souvent.'''
+
+[[question.partie.choix]]
+texte = '''« Je tombe plus souvent dans un intervalle long que dans un court. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Le second écran est plus lent, il se rafraîchit moins souvent. »'''
+erreur = 'enonce:rythme_moyen_oublie'
+retour = '''Combien de rafraîchissements par seconde chaque écran fait-il, en moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''« Je vais calculer une intégrale double sur les deux instants. »'''
+erreur = 'methode:calcul_avant_l_idee'
+retour = '''Peut-être, mais que répondre si l'on te demande pourquoi, avant tout calcul ?'''
+
+[[question.partie.choix]]
+texte = '''« Les deux attentes sont égales, puisque les moyennes le sont. »'''
+erreur = 'notion:moyenne_de_l_intervalle_et_de_l_attente'
+retour = '''Les intervalles ont la même moyenne. Et l'attente vue par quelqu'un qui arrive au milieu ?'''
+
+[[question]]
+id = 'PROB-201.C3.K36'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-201:variables_continues']
+enonce = '''La question posée : « Les variations suivent une loi normale de moyenne nulle. Leur écart-type augmente de $20$ %. Par combien est multipliée la probabilité d'une chute de plus de $4$ **anciens** écarts-types ? » Le candidat répond :
+
+1. « Le seuil de la chute ne bouge pas, c'est l'écart-type qui change. »
+2. « En nouveaux écarts-types, il se trouve à $4$ divisé par $1{,}2$, soit $3{,}33$. »
+3. « La probabilité augmente donc de $20$ %, comme l'écart-type. »
+4. « Et plus le seuil est loin, plus l'effet est fort. »'''
+solution = '''La ligne 3 est fausse : une probabilité de queue n'est pas proportionnelle à l'écart-type. On passe de $\Phi(-4) \approx 0{,}0000317$ à $\Phi(-3{,}33) \approx 0{,}00043$ : environ $13{,}5$ fois plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le numéro de la ligne fausse ?'''
+reponse = '3'
+verif = { manuel = '''Phi(-4/1,2)/Phi(-4) = 13,5 et non 1,2 ; les lignes 1, 2 et 4 sont vraies.''' }
+solution = '''La ligne 3 : l'aire d'une queue ne suit pas l'écart-type en proportion.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'notion:seuil_mal_reduit'
+retour = '''Prends un ancien écart-type de $10$ : le seuil est à $40$, le nouvel écart-type est $12$. Combien de fois $12$ dans $40$ ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:effet_de_queue'
+retour = '''Compare avec un seuil tout près de la moyenne : la probabilité d'être au-dessous y reste proche de $0{,}5$. L'effet est-il plus fort loin ou près ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'enonce:ancien_ecart_type_oublie'
+retour = '''Le mot « anciens » fixe le seuil une fois pour toutes. Change-t-il avec l'écart-type ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Corrige-la : par combien la probabilité est-elle multipliée ? On donne $\Phi(-4) \approx 0{,}0000317$ et $\Phi(-3{,}33) \approx 0{,}00043$. Arrondis à l'unité.'''
+reponse = '13.5'
+tolerance = '0.6'
+verif = { calcul = '0.00043/0.0000317' }
+solution = '''$\dfrac{0{,}00043}{0{,}0000317} \approx 13{,}6$, et $13{,}5$ sans arrondir les données : à l'unité, $13$ ou $14$.'''
+
+[[question.partie.piege]]
+reponse = '1.2'
+erreur = 'notion:proportionnalite_supposee'
+retour = '''C'est le facteur de l'écart-type. Combien de fois la seconde probabilité contient-elle la première ?'''
+
+[[question.partie.piege]]
+reponse = '0.07'
+erreur = 'calcul:quotient_inverse'
+retour = '''Avec ce facteur, la chute deviendrait plus rare. Dans quel sens faut-il diviser ?'''
+
+[[question]]
+id = 'PROB-201.C3.K37'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-201:lois_usuelles']
+enonce = '''$Z$ suit $\mathcal{N}(0 ; 1)$. On garde $Z$ quand il est positif, et on compte $0$ sinon : c'est $\max(Z ; 0)$. On donne $\dfrac{1}{\sqrt{2\pi}} \approx 0{,}399$.'''
+indices = ['''La moyenne est $\dfrac{1}{\sqrt{2\pi}} \int_0^{+\infty} z\,e^{-z^2/2}\,\mathrm{d}z$. Dérive $-e^{-z^2/2}$.''']
+solution = '''**Je nomme** : la moyenne d'un gain coupé à zéro. **J'encadre** : la moitié des cas donnent $0$, les autres environ $0{,}8$ en moyenne. **Je calcule** : une primitive de $z\,e^{-z^2/2}$ est $-e^{-z^2/2}$, donc l'intégrale vaut $1$ et la moyenne $\dfrac{1}{\sqrt{2\pi}} \approx 0{,}4$. Avec $10$ € d'écart-type, $10 \times 0{,}399 = 3{,}99$ €. **Je contrôle** : sans agitation, le droit ne vaut rien ; deux fois plus d'agitation, deux fois plus de valeur.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut $E(\max(Z ; 0))$ ? Arrondis au centième.'''
+reponse = '0.4'
+tolerance = '0.005'
+verif = { calcul = '1/racine(2*pi)' }
+solution = '''$\int_0^{+\infty} z\,e^{-z^2/2}\,\mathrm{d}z = \left[-e^{-z^2/2}\right]_0^{+\infty} = 1$. On multiplie par $\dfrac{1}{\sqrt{2\pi}}$ : environ $0{,}40$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:moyenne_de_g_prise_pour_g_de_la_moyenne'
+retour = '''C'est la moyenne de $Z$. Que deviennent les valeurs négatives quand on les remplace par $0$ ?'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+tolerance = '0.006'
+erreur = 'notion:deux_cotes_comptes'
+retour = '''C'est la moyenne de $\lvert Z \rvert$. Combien de fois sur deux le gain est-il nul ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'notion:probabilite_prise_pour_gain'
+retour = '''C'est la probabilité de gagner. De combien gagne-t-on alors, en moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Une action vaut $100$ €. En trois mois, son prix varie d'un montant de loi $\mathcal{N}(0 ; 10^2)$, en euros (exemple fictif, taux d'intérêt nul). Tu as le droit de l'acheter $100$ € dans trois mois. Combien ce droit rapporte-t-il en moyenne, en euros ? Au centime.'''
+reponse = '3.99'
+tolerance = '0.02'
+unite = '€'
+verif = { calcul = '10/racine(2*pi)' }
+solution = '''Le gain est la variation quand elle est positive, $0$ sinon : $10 \times E(\max(Z ; 0)) \approx 10 \times 0{,}399 = 3{,}99$ €.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:moyenne_de_g_prise_pour_g_de_la_moyenne'
+retour = '''Le prix moyen reste à $100$ €. Mais es-tu obligé d'acheter quand le prix a baissé ?'''
+
+[[question.partie.piege]]
+reponse = '39.9'
+tolerance = '0.2'
+erreur = 'notion:variance_prise_pour_ecart_type'
+retour = '''Tu as multiplié par $100$. Quel est l'écart-type de la variation ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:probabilite_prise_pour_gain'
+retour = '''Tu as pris la moitié de l'écart-type. Quelle est la moyenne de $\max(Z ; 0)$ que tu viens de trouver ?'''
+
+[[question]]
+id = 'PROB-201.C3.K38'
+type = 'probleme'
+niveau = 4
+competences = ['PROB-201:lois_usuelles']
+enonce = '''Une action vaudra $S = 100\,e^{0{,}2Z}$ dans un an, où $Z$ suit $\mathcal{N}(0 ; 1)$ (exemple fictif). On te propose, pour $0{,}50$ €, un contrat qui paie $1$ € si $S$ dépasse $101$ €, et rien sinon. On ignore les intérêts. On donne $\Phi(0{,}05) \approx 0{,}520$.'''
+indices = ['''$S > 101$ revient à $0{,}2Z > \ln 1{,}01$. Quelle valeur $Z$ doit-il dépasser ?''']
+solution = '''**Je nomme** : une probabilité, puis un gain moyen. **J'encadre** : la médiane de $S$ est $100$ €, donc dépasser $101$ € arrive un peu moins d'une fois sur deux. **Je calcule** : il faut $Z > \dfrac{\ln 1{,}01}{0{,}2} \approx 0{,}05$, soit $1 - 0{,}520 = 0{,}480$. Le contrat vaut $0{,}48$ € en moyenne et coûte $0{,}50$ €. **Je contrôle** : la moyenne de $S$, $102{,}02$ €, est tirée par des hausses rares ; le contrat ne les paie pas davantage.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la probabilité de toucher $1$ € ? Au millième.'''
+reponse = '0.48'
+tolerance = '0.003'
+forme = 'probabilite'
+verif = { calcul = '1 - 0.52' }
+solution = '''$P(Z > 0{,}05) = 1 - 0{,}520 = 0{,}480$.'''
+
+[[question.partie.piege]]
+reponse = '0.52'
+tolerance = '0.004'
+erreur = 'notion:queue_mauvais_cote'
+retour = '''C'est la probabilité que $Z$ reste sous $0{,}05$. De quel côté le contrat paie-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'notion:mediane_mal_placee'
+retour = '''Une fois sur deux, $S$ dépasse sa médiane. Combien vaut-elle : $100$ ou $101$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Acceptes-tu à ce prix ?'''
+solution = '''Le gain moyen est $0{,}48 - 0{,}50 = -0{,}02$ € par contrat : on refuse.'''
+
+[[question.partie.choix]]
+texte = '''Non : je perds environ $2$ centimes en moyenne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : la moyenne de $S$ dépasse nettement $101$ €'''
+erreur = 'notion:moyenne_prise_pour_mediane'
+retour = '''Le contrat paie-t-il davantage quand $S$ monte très haut ? De quoi dépend ce qu'il rapporte ?'''
+
+[[question.partie.choix]]
+texte = '''Oui : je double ma mise une fois sur deux'''
+erreur = 'notion:mediane_mal_placee'
+retour = '''Une fois sur deux, vraiment ? Compare avec la probabilité que tu viens de calculer.'''
