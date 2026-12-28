@@ -26,10 +26,12 @@ from tests.academy.test_export_web import CARTES_MD, CARTES_TOML, SVG  # noqa: E
 
 
 def build(out: Path, module: str, chapter: str, toml: str, md: str, figures: dict[str, str] | None = None,
-          only: tuple[str, ...] = (), files: dict[str, bytes] | None = None, others: dict[str, str] | None = None) -> int:
+          only: tuple[str, ...] = (), files: dict[str, bytes] | None = None, others: dict[str, str] | None = None,
+          python: bool = False) -> int:
     """Compile the content into `out` with cartes.toml, cartes.md, figures, spreadsheet files (`fichiers/`) and `others`
     (quiz.toml, exercices.toml…) of one chapter replaced. `only`: the modules kept (every module when empty), for a
-    fixture that needs one chapter; the learning paths name the others, so they are left out too."""
+    fixture that needs one chapter; the learning paths name the others, so they are left out too. `python`: with the
+    engine that runs the programs (scripts/python-engine.mjs), which nothing else needs."""
     def left_out(folder: str, names: list[str]) -> list[str]:
         if only and Path(folder) == paths.CONTENT_DIR / 'modules':
             return [name for name in names if name not in only]
@@ -54,6 +56,8 @@ def build(out: Path, module: str, chapter: str, toml: str, md: str, figures: dic
             (folder / 'fichiers' / name).write_bytes(raw)
         if export_web.main(['--racine', str(tree), '--out', str(out)]) != 0:
             return 1
+    if python and subprocess.run(['node', str(ROOT / 'app' / 'scripts' / 'python-engine.mjs'), str(out)], cwd=ROOT / 'app').returncode != 0:
+        return 1
     render = subprocess.run(['node', str(ROOT / 'app' / 'scripts' / 'render-content.mjs'), str(out)], cwd=ROOT / 'app')
     return render.returncode
 

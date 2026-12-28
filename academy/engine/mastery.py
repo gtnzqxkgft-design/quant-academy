@@ -717,7 +717,7 @@ def describe_debt(debt: Debt) -> str:
 def _quiz_bank_ok(chapter: Chapter, eligible: Callable[[str], bool]) -> bool:
     if chapter.quiz is None:
         return False
-    pool = [item for item in chapter.quiz.pool if eligible(item.id)]
+    pool = [item for item in chapter.quiz.pool if eligible(item.id) and not item.in_app]      # as the quiz draws
     return quiz_paper_possible(pool, chapter.quiz.n_questions or rules.QUIZ_QUESTIONS)
 
 
@@ -833,7 +833,7 @@ def _exercise_items_of_skill(curriculum: Curriculum, skill_id: str) -> list[Item
     found: list[Item] = []
     for module in curriculum.modules.values():
         for chapter in module.chapitres:
-            found.extend(item for item in chapter.exercices if skill_id in _item_skills(item))
+            found.extend(item for item in chapter.exercices if skill_id in _item_skills(item) and not item.in_app)
     return found
 
 
@@ -1065,6 +1065,8 @@ class _Index:
                         self.checkpoints.setdefault(checkpoint.id, chapter.id)
                 for item in chapter.exercices:
                     self.exercise_items.setdefault(item.id, item)
+                    if item.in_app:
+                        continue                 # cannot be done here: neither counted nor asked for
                     if item.question_id not in questions:
                         questions.append(item.question_id)
                     for skill_id in _item_skills(item):

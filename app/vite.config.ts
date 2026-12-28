@@ -27,6 +27,16 @@ function lessonPreload(): Plugin {
   };
 }
 
+// Python runs in a worker (src/python/worker.ts), from the slices kept on the device (scripts/python-engine.mjs). Its JavaScript
+// also names the whole .wasm, 9,6 Mo that nobody would ever ask for: it stays out of the build.
+const withoutWasm = (): Plugin => ({
+  name: 'qa-python-without-wasm',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    for (const file of Object.keys(bundle)) if (/pyodide\.asm-[^/]*\.wasm$/.test(file)) delete bundle[file];
+  },
+});
+
 let outDir = 'dist';                       // as resolved: the tests build elsewhere (--outDir)
 const readOutDir: Plugin = {
   name: 'qa-out-dir',
@@ -83,8 +93,8 @@ const pwa = VitePWA({
     scope: './',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#FAFAF7',
-    theme_color: '#FAFAF7',
+    background_color: '#ECEEF4',
+    theme_color: '#ECEEF4',
     categories: ['education'],
     icons: [
       { src: 'icons/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -99,12 +109,13 @@ const pwa = VitePWA({
       'assets/*.{js,css}',
       'assets/inter-latin-*.woff2',
       'assets/inter-greek-wght-*.woff2',              // Δ, π, θ in the sentences of the lessons
-      'assets/space-grotesk-latin-*.woff2',
+      'assets/bricolage-grotesque-latin-wght-*.woff2',  // the titles, one variable file
       'assets/KaTeX_*.woff2',
       'content/manifest.json',
       'content/fichiers.json',
     ],
-    globIgnores: ['v1/**', 'content/chapters/**', 'content/figures/**', 'content/classeurs/**', 'content/langues/**', 'content/sons/**'],
+    globIgnores: ['v1/**', 'content/chapters/**', 'content/figures/**', 'content/classeurs/**', 'content/langues/**', 'content/sons/**',
+      'content/moteur/**'],
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     navigateFallback: null,
     ignoreURLParametersMatching: [/^(?![ae]$)/],      // `?…` changes nothing, but for `a` and `e`, which the courses use (src/offline/)
@@ -142,7 +153,9 @@ function cloudOf(mode: string): Record<string, string> {
 export default defineConfig(({ mode }) => ({
   base: './',
   define: cloudOf(mode),
-  plugins: [react(), tailwindcss(), lessonPreload(), appleTouchIcon(), readOutDir, pwa],
+  plugins: [react(), tailwindcss(), lessonPreload(), appleTouchIcon(), readOutDir, withoutWasm(), pwa],
+  worker: { format: 'es', plugins: () => [withoutWasm()] },
+  server: { fs: { allow: ['..'] } },       // the worker reads academy/lab/epreuve.py, the only one to correct a program
   // `license`: the notice of every library in the app, next to public/licences-polices-et-donnees.txt (fonts, data, Workbox)
   build: { outDir: 'dist', emptyOutDir: true, sourcemap: false, target: 'es2022', license: { fileName: 'licences-logiciels.txt' } },
   test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node', testTimeout: 180_000 },  // parity: ~30 s alone, and it grows with the content

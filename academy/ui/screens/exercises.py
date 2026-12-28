@@ -161,6 +161,10 @@ def _item(ctx: S.Ctx, module_id: str) -> None:
     st.caption(T.EX_STATE.format(outcome=dashboard.OUTCOME_LABELS.get(exercise.outcome, exercise.outcome),
                                  tries=exercise.tries, hints=exercise.hints_revealed, hints_total=exercise.hints_total))
     nonce = f'{len(exercise.cycles)}'
+    if item.in_app:
+        W.md(item.enonce)
+        st.info(T.EX_CODE_APP)
+        return
     if item.type == 'code':
         W.md(item.enonce)
         lab = next((part.lab for part in item.parts if part.lab), '')

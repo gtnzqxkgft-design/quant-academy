@@ -54,6 +54,14 @@ export function ModulePage({ id }: { id: string }) {
   const after = opensTo(manifest, id);
   const ready = (one: ModuleInfo) => bookOf(work, one).state !== 'fiche';
   const [name, more] = module.titre.split(/\s:\s/);
+  const goals = module.objectifs.length > 0 && (
+        <section className="mt-10" aria-labelledby="qa-mod-goals">
+          <h2 className="qa-h2" id="qa-mod-goals">Ce que tu sauras faire</h2>
+          <ul className="qa-goals mt-3">
+            {module.objectifs.map((goal, k) => <li key={k}><Icon name="check" size={18} /><span><MathText text={namedModules(goal, manifest.modules)} /></span></li>)}
+          </ul>
+        </section>
+      );
   return (
     <div className="qa-page qa-lib qa-lib-module" data-module={module.id} data-state={book.state}>
       <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>
@@ -67,6 +75,21 @@ export function ModulePage({ id }: { id: string }) {
         </p>
       </header>
 
+      <div className="qa-deux mt-5" data-mele>
+        <div className="qa-grande">
+          <div style={{ order: 2 }}>
+      {book.chapters.length > 0 && (
+        <section className="mt-9" aria-labelledby="qa-mod-ch">
+          <h2 className="qa-h2 mb-3" id="qa-mod-ch">Les chapitres</h2>
+          <ModuleList work={work} module={module} draft={drafts?.find((one) => one.module === module.id)} now={now} ways />
+          {waiting.length > 0 && <p className="qa-hint mt-3">Encore à écrire{'\u202f'}: {waiting.map((chapter) => chapter.titre).join(' ; ')}.</p>}
+        </section>
+      )}
+          </div>
+          {book.state === 'fiche' && <div style={{ order: 3 }}>{goals}</div>}
+        </div>
+        <aside className="qa-cote" aria-label="Autour de ce module">
+          <div style={{ order: 1 }}>
       {book.next ? (
         <Link href={`/lecon/${book.next.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-5" data-action="ouvrir">
           {book.state === 'fini' ? 'Revoir depuis le début' : book.state === 'cours' ? 'Continuer' : 'Commencer'}
@@ -76,25 +99,14 @@ export function ModulePage({ id }: { id: string }) {
         <p className="qa-notice-neutral mt-5"><Icon name="pencil" size={18} /><span>Ce module n'est pas encore rédigé. Voici ce qu'il t'apprendra.</span></p>
       )}
       {book.state === 'cours' && book.next && <p className="qa-hint mt-2 text-center">{book.next.titre}</p>}
-
-      {book.chapters.length > 0 && (
-        <section className="mt-9" aria-labelledby="qa-mod-ch">
-          <h2 className="qa-h2 mb-3" id="qa-mod-ch">Les chapitres</h2>
-          <ModuleList work={work} module={module} draft={drafts?.find((one) => one.module === module.id)} now={now} ways />
-          {waiting.length > 0 && <p className="qa-hint mt-3">Encore à écrire{'\u202f'}: {waiting.map((chapter) => chapter.titre).join(' ; ')}.</p>}
-        </section>
-      )}
-
-      {module.objectifs.length > 0 && (
-        <section className="mt-10" aria-labelledby="qa-mod-goals">
-          <h2 className="qa-h2" id="qa-mod-goals">Ce que tu sauras faire</h2>
-          <ul className="qa-goals mt-3">
-            {module.objectifs.map((goal, k) => <li key={k}><Icon name="check" size={18} /><span><MathText text={namedModules(goal, manifest.modules)} /></span></li>)}
-          </ul>
-        </section>
-      )}
+          </div>
+          {book.state === 'fiche' ? null : <div style={{ order: 3 }}>{goals}</div>}
+          <div style={{ order: 4 }}>
       <Near title="Avant celui-ci" modules={before} ready={ready} />
       <Near title="Ensuite" modules={after.slice(0, AFTER)} ready={ready} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

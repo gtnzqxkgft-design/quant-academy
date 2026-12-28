@@ -14,6 +14,8 @@ from __future__ import annotations
 # - An `ouverte` part is always 'en_attente' (the answer may be "rédigé sur papier").
 # - A content defect (key that does not parse, unknown forme) never raises: the part is
 #   'invalide' with a message that names the content, so that the student loses nothing.
+# - A program written in the app (code without lab, V2.md §4.1) is run by academy/lab/epreuve.py, never here:
+#   its `verdict` is given to grade_part, and without one the part is 'en_attente', never wrong.
 # - GradeResult.points is the sum of the counted parts' points (an exercise leaves its `ouverte`
 #   parts out, like its status).
 
@@ -30,7 +32,7 @@ from typing import Literal
 from academy.engine import mathobjects as mo
 from academy.engine import mathparse as mp
 from academy.engine import rules
-from academy.engine.model import Answers, Choice, Fact, Item, Part, RawAnswer, Trap, normalize_raw
+from academy.engine.model import Answers, Choice, Fact, Item, Part, Programme, RawAnswer, Trap, normalize_raw
 
 Status = Literal['correct', 'incorrect', 'invalide', 'vide', 'en_attente', 'ne_sait_pas']
 STATUSES: tuple[str, ...] = ('correct', 'incorrect', 'invalide', 'vide', 'en_attente', 'ne_sait_pas')
@@ -57,6 +59,7 @@ TAG_LINE_FORM = 'forme:equation_reduite_attendue'
 APPROXIMATE = 0.01                 # relative gap under which a decimal is a rounded value of the key
 
 NOT_A_TRY_MESSAGE = 'Réponds à toutes les parties avant de valider.'
+DECIMAL_COMMA_MESSAGE = 'Python écrit les décimales avec un point.'
 CONTENT_DEFECT_MESSAGE = 'Clé de la question illisible : contenu à corriger, cette partie n\'est pas notée.'
 
 # Nudges of the built-in errors: a question back, never the key, no praise (§5.6, §11.4).
@@ -97,6 +100,8 @@ REDUITE = 'reduite'                                              # the form of a
 _OBJECT_FORMS = {'vecteur': (COLINEAIRE,), 'matrice': (), 'droite': (REDUITE,)}
 _OBJECT_LABELS = {COLINEAIRE: 'ou tout autre vecteur non nul de même direction', REDUITE: 'équation réduite'}
 NUMEROS = 'numeros'                                              # the form of an `ensemble` made of line numbers
+CODE = 'code'                                                    # the form of an `ordre` made of lines of code
+SORTIE = 'sortie'                                                # the form of a `texte`: what the program shown prints
 PROBABILITE = 'probabilite'                                      # the form of a `nombre` read as a probability
 
 
@@ -165,6 +170,19 @@ def fold(text: str) -> str:
 
 def _strict_form(text: str) -> str:
     return unicodedata.normalize('NFC', text.strip())
+
+
+_OUTPUT_SIGNS = str.maketrans({'\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"', '\u00ab': '"', '\u00bb': '"',
+                               '\u00a0': ' ', '\u202f': ' ', '\u2212': '-', '\u2013': '-', '\t': ' '})
+
+
+def output_form(text: str) -> str:
+    """The form under which a predicted output and the real one are compared (V2.md §4.1): the spaces around
+    , [ ] ( ) { } and the kind of quotes do not count; capitals, lines and 3 against 3.0 do."""
+    text = unicodedata.normalize('NFC', text).translate(_OUTPUT_SIGNS)
+    lines = text.replace('\r\n', '\n').replace('\r', '\n').replace('"', "'").split('\n')
+    lines = [re.sub(r' ?([,\[\](){}]) ?', r'\1', re.sub(r' +', ' ', line)).strip(' ') for line in lines]
+    return '\n'.join(lines).strip('\n')
 
 
 def choice_order(n: int, seed: str) -> tuple[int, ...]:
@@ -288,6 +306,20 @@ def _order_trap(part: Part, text: str) -> tuple[int, int]:
     return first - 1, second - 1
 
 
+def right_orders(part: Part) -> tuple[tuple[int, ...], ...]:
+    """The right orders of an « ordre » part: the authored one, then those of `acceptees` ('1,0,2,3': indexes of the
+    elements), for lines of code that can be swapped. Raise ParseError for one that cannot be read."""
+    written = tuple(range(len(part.choix)))
+    found = [written]
+    for text in part.acceptees:
+        order = tuple(int(index) for index in text.split(',')) if re.fullmatch('[0-9](?:,[0-9])*', text) else ()
+        if tuple(sorted(order)) != written:
+            raise mp.ParseError(f'ordre « {text} » illisible : écris les numéros des {len(written)} lignes, à partir de 0, '
+                                f'séparés par des virgules, par exemple « {",".join(map(str, written))} »')
+        found.append(order)
+    return tuple(found)
+
+
 def _order_trap_hit(pair: tuple[int, int], order: Sequence[int]) -> bool:
     return order.index(pair[0]) < order.index(pair[1])
 
@@ -296,13 +328,15 @@ def _grade_ordre(part: Part, raw: RawAnswer) -> PartResult:
     expected = tuple(range(len(part.choix)))
     if not isinstance(raw, tuple) or tuple(sorted(raw)) != expected:
         return _result(part, 'invalide', feedback='Réponse illisible : chaque élément a une place, une seule.')
-    if raw == expected:
+    right = _content(lambda: right_orders(part))
+    if raw in right:                                                                   # type: ignore[operator]
         return _result(part, 'correct')
     trapped = _trap_result(part, None, lambda pair: _order_trap_hit(pair, raw),        # type: ignore[arg-type]
                            lambda text: _order_trap(part, text))
     if trapped.error_tag is not None:
         return trapped
-    placed = sum(1 for place, element in enumerate(raw) if place == element)
+    placed = max(sum(1 for mine, element in zip(raw, order) if mine == element)
+                 for order in right)                                                   # type: ignore[attr-defined]
     if placed == 0:
         note = 'Aucun élément n\'est encore à sa place.'
     elif placed == 1:
@@ -572,10 +606,15 @@ def _grade_ensemble(part: Part, raw: str) -> PartResult:
     return _trap_result(part, lu_comme, lambda trap: mp.sets_equal(solution, trap), lambda text: _read_ensemble(part, text)[0])
 
 
+def _texte_form(part: Part, text: str) -> str:
+    """What two answers of a `texte` part have in common when they are the same answer."""
+    if part.forme == SORTIE:
+        return output_form(text)
+    return _strict_form(text) if part.strict else fold(text)
+
+
 def _texte_matches(part: Part, answer: str, candidate: str) -> bool:
-    if part.strict:
-        return _strict_form(answer) == _strict_form(candidate)
-    return fold(answer) == fold(candidate)
+    return _texte_form(part, answer) == _texte_form(part, candidate)
 
 
 def _grade_texte(part: Part, raw: str) -> PartResult:
@@ -588,6 +627,10 @@ def _grade_texte(part: Part, raw: str) -> PartResult:
     for trap in part.pieges:
         if _texte_matches(part, raw, trap.reponse):
             return _wrong(part, None, trap.erreur, trap.retour)
+    if part.forme == SORTIE:
+        typed = re.sub(r'(?<=[0-9]),(?=[0-9])', '.', raw)
+        if any(_texte_matches(part, typed, accepted) for accepted in part.acceptees):
+            return _result(part, 'invalide', feedback=DECIMAL_COMMA_MESSAGE)
     return _wrong(part, None, None, None)
 
 
@@ -616,11 +659,37 @@ def _grade_code(part: Part, lab_runs: Sequence[LabRun], window: tuple[datetime, 
     return _wrong(part, None, None, f'Meilleure exécution : {passed}/{total} tests réussis.')
 
 
+def _grade_programme(part: Part, verdict: Mapping[str, object] | None) -> PartResult:
+    """A program from the verdict of academy/lab/epreuve.py (V2.md §4.1): only « juste » and « faux » count as a try.
+    The feedback is the question of the typical mistake recognised, else that of the first failed test."""
+    programme = part.programme
+    assert programme is not None
+    if verdict is None:
+        return _result(part, 'en_attente')
+    state = verdict.get('etat')
+    if state == 'juste':
+        return _result(part, 'correct')
+    if state != 'faux':
+        rule = verdict.get('regle') if state == 'consigne' else None
+        return _result(part, 'invalide', feedback=programme.interdit[rule].message if isinstance(rule, int) else None)
+    trap, test = verdict.get('piege'), verdict.get('rate')
+    if isinstance(trap, int):
+        return _wrong(part, None, programme.pieges[trap].erreur, programme.pieges[trap].retour)
+    return _wrong(part, None, None, programme.tests[test].message if isinstance(test, int) else None)
+
+
 def grade_part(part: Part, raw: RawAnswer | None, *, seed: str, lab_runs: Sequence[LabRun] = (),
-               window: tuple[datetime, datetime] | None = None) -> PartResult:
-    """Grade one atomic part with the rules of §4.2; never raises on student input."""
+               window: tuple[datetime, datetime] | None = None,
+               verdict: Mapping[str, object] | None = None) -> PartResult:
+    """Grade one atomic part with the rules of §4.2; never raises on student input. `verdict`: what epreuve.verifier
+    said of a program written in the app; without it such a part waits ('en_attente')."""
     if part.type == 'ouverte':
         return _result(part, 'en_attente')
+    if part.type == 'code' and part.programme is not None:
+        try:
+            return _grade_programme(part, verdict)
+        except Exception:     # a verdict that does not match the question: nothing is held against the student
+            return _result(part, 'invalide', feedback=CONTENT_DEFECT_MESSAGE)
     if part.type == 'code':
         return _grade_code(part, lab_runs, window)
     try:
@@ -679,12 +748,14 @@ def combine_status(results: Sequence[PartResult], *, exercise: bool = False) -> 
 
 
 def grade(item: Item, answers: Answers, *, lab_runs: Sequence[LabRun] = (),
-          window: tuple[datetime, datetime] | None = None) -> GradeResult:
-    """Grade every part of an item; answers are keyed by part id ('' for an atomic item)."""
+          window: tuple[datetime, datetime] | None = None,
+          verdict: Mapping[str, object] | None = None) -> GradeResult:
+    """Grade every part of an item; answers are keyed by part id ('' for an atomic item). `verdict` is the one of
+    the program of a `code` item written in the app."""
     given: Mapping[str, RawAnswer | None] = answers if isinstance(answers, Mapping) else {}
     results = tuple(
         grade_part(part, given.get(part.id, ''), seed=part_seed(item.id, part.id),
-                   lab_runs=lab_runs, window=window)
+                   lab_runs=lab_runs, window=window, verdict=verdict)
         for part in item.parts)
     exercise = item.usage == 'exercice'
     counted = [result for result in results if result.auto or not exercise]
@@ -718,7 +789,7 @@ def _canonical_answer(raw: RawAnswer | None, part: Part) -> object:
 def same_answers(item: Item, a: Answers, b: Answers) -> bool:
     """True when two submissions of an item are identical (answers compared after trimming)."""
     for part in item.parts:
-        if part.type in ('code', 'ouverte'):
+        if part.type == 'ouverte' or (part.type == 'code' and part.programme is None):
             continue
         if _canonical_answer(a.get(part.id, ''), part) != _canonical_answer(b.get(part.id, ''), part):
             return False
@@ -727,8 +798,9 @@ def same_answers(item: Item, a: Answers, b: Answers) -> bool:
 
 def is_try(item: Item, result: GradeResult, answers: Answers, previous: Answers | None = None) -> bool:
     """§5.6: a submission is a try when every auto-graded typed part is non-empty and readable and
-    it differs from the previous try of the cycle. `code` items get their tries from lab_run events."""
-    if item.type == 'code':
+    it differs from the previous try of the cycle. A lab gets its tries from lab_run events; a program written in
+    the app is a try when it runs and was found right or wrong."""
+    if item.type == 'code' and (item.parts[0].programme is None or result.status not in ('correct', 'incorrect')):
         return False
     if incomplete_parts(item, result):
         return False
@@ -765,11 +837,19 @@ def preview(part: Part, raw: str) -> Preview:
     return Preview('', '')
 
 
+def _public_program(programme: Programme | None) -> Programme | None:
+    if programme is None:
+        return None
+    return replace(programme, corrige='', pieges=(), tests=tuple(test for test in programme.tests if not test.cache))
+
+
 def public_view(item: Item) -> Item:
     """Copy of an item without reponse, acceptees, pieges, verif, solution, indices, criteres,
-    and with choix stripped of correct/erreur/retour (what the UI may render before a correction)."""
+    and with choix stripped of correct/erreur/retour (what the UI may render before a correction). A program
+    keeps its start, its rules and its visible tests."""
     parts = tuple(
         replace(part, reponse=None, acceptees=(), pieges=(), verif=None, solution='', criteres=(),
+                programme=_public_program(part.programme),
                 choix=tuple(Choice(texte=choice.texte) for choice in part.choix))
         for part in item.parts)
     return replace(item, parts=parts, solution='', indices=())
@@ -827,6 +907,8 @@ def key_text(part: Part) -> str:
             return f'${_read_ensemble(part, part.reponse or "")[1]}$'
         if part.type == 'texte':
             return ' ou '.join(part.acceptees)
+        if part.type == 'code' and part.programme is not None:
+            return f'```python\n{part.programme.corrige}```'
         if part.type == 'code':
             return f'Lab {part.lab} : tous les tests réussis.'
         if part.type == 'ouverte':
@@ -849,6 +931,7 @@ def parse_key(part: Part) -> object:
     if part.type == ORDER_TYPE:
         if len(part.choix) < 2:
             raise mp.ParseError('il faut au moins deux éléments à ranger (elements)')
+        right_orders(part)
         return tuple(range(len(part.choix)))
     if part.type in ('code', 'ouverte'):
         return None
@@ -856,7 +939,7 @@ def parse_key(part: Part) -> object:
         if not part.acceptees:
             raise mp.ParseError('aucune réponse acceptée (acceptees est vide)')
         for accepted in part.acceptees:
-            if not (accepted.strip() if part.strict else fold(accepted)):
+            if not _texte_form(part, accepted):
                 raise mp.ParseError(f'réponse acceptée vide après normalisation : « {accepted} »')
         return tuple(part.acceptees)
     if part.reponse is None or not part.reponse.strip():
@@ -963,7 +1046,7 @@ def _trap_value(part: Part, text: str) -> object:
     if part.type == 'ensemble':
         return _read_ensemble(part, text)[0]
     if part.type == 'texte':
-        value = _strict_form(text) if part.strict else fold(text)
+        value = _texte_form(part, text)
         if not value:
             raise mp.ParseError('piège vide après normalisation')
         return value
@@ -1000,6 +1083,13 @@ def _trap_tolerance_problems(part: Part, trap: Trap, value: object) -> list[str]
     return []
 
 
+def _readable_orders(part: Part) -> tuple[tuple[int, ...], ...]:
+    try:
+        return right_orders(part)
+    except mp.ParseError:                 # E030 says so
+        return ()
+
+
 def _order_trap_hidden(part: Part, value: object, earlier: Sequence[tuple[str, object]]) -> bool:
     """True when every order that falls in this trap falls in one written before it."""
     return not any(_order_trap_hit(value, order)                                       # type: ignore[arg-type]
@@ -1030,6 +1120,9 @@ def check_traps(part: Part, *, seed: str = '') -> list[str]:
             if len(part.choix) <= rules.ORDER_MAX_ELEMENTS and _order_trap_hidden(part, value, values[:-1]):
                 problems.append(f'piège « {trap.reponse} » jamais reconnu : les pièges écrits avant lui passent toujours '
                                 'en premier')
+            elif part.acceptees and any(_order_trap_hit(value, order) for order in _readable_orders(part)):  # type: ignore[arg-type]
+                problems.append(f'piège « {trap.reponse} » : un ordre juste place déjà ces deux lignes ainsi, ce n\'est '
+                                'pas une erreur')
             continue
         result = grade_part(part, trap.reponse, seed=seed)
         if result.status == 'correct':

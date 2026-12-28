@@ -6,7 +6,7 @@
 import type { Answers, QPart, Question } from '../../content/types';
 import { unitLabel } from '../../ui/format';
 import {
-  CHOICE_TYPES, NOT_A_TRY_MESSAGE, ORDER_TYPE, grade, incompleteParts, keyText, type GradeResult,
+  CHOICE_TYPES, CODE, NOT_A_TRY_MESSAGE, ORDER_TYPE, SORTIE, grade, incompleteParts, keyText, nearestOrder, outputForm, type GradeResult,
 } from '../grading';
 
 export const NNBSP = ' ';
@@ -53,9 +53,29 @@ export interface Nudge {
 
 function genericNudge(part: QPart | undefined): string {
   if (part && CHOICE_TYPES.includes(part.type)) return 'Reprends les propositions une à une avant de choisir.';
+  if (part && part.type === ORDER_TYPE && part.forme === CODE) return 'Suis chaque nom : quelle ligne lui donne sa valeur, et quelle ligne s\'en sert ?';
   if (part && part.type === ORDER_TYPE) return 'Trouve d\'abord le premier et le dernier, puis range les autres entre les deux.';
+  if (part?.forme === SORTIE) {
+    return /^\s*[A-Za-z_]\w*\s*=/m.test(part.affiche ?? '') ? 'Suis le programme ligne par ligne, sur papier : que vaut chaque nom ?'
+      : 'Reprends chaque ligne : Python doit-il recopier un texte, ou faire un calcul ?';
+  }
   if (part && part.type === 'texte') return 'Vérifie le mot exact demandé et son orthographe, puis réessaie.';
   return 'Reprends le calcul étape par étape, puis réessaie.';
+}
+
+/** An answer right but for a detail of typing: which one. A phone puts capitals and drops spaces by itself. */
+function nearly(part: QPart | undefined, given: string): string | null {
+  if (part === undefined || part.type !== 'texte' || !(part.strict || part.forme === SORTIE)) return null;
+  const form = part.forme === SORTIE ? outputForm : (text: string) => text.trim();
+  const same = (simple: (text: string) => string) => part.acceptees.some((key) => simple(form(key)) === simple(form(given)));
+  const spaces = (text: string) => text.replace(/[^\S\n]+/g, '');
+  const quotes = (text: string) => text.replace(/["'`]/g, '');
+  if (part.forme === SORTIE && /\bprint\s*\(/.test(given)) return `Écris ce qui apparaît à l'écran, pas la ligne du programme${NNBSP}: que devient print${NNBSP}?`;
+  if (same(spaces)) return part.forme === SORTIE ? 'Tout y est, aux espaces près. Python recopie chaque espace du texte.' : 'Tout y est, aux espaces près. Compare-les avec la leçon.';
+  if (same((text) => text.toLowerCase())) return 'Tout y est, à une majuscule près. Pour l\'ordinateur, « A » et « a » sont deux lettres différentes.';
+  if (same(quotes)) return part.forme === SORTIE ? 'Tout y est, mais les guillemets se voient-ils à l\'écran ?' : 'Tout y est, mais des guillemets sont en trop.';
+  if (part.forme === SORTIE && same((text) => text.replace(/\s+/g, ''))) return 'Tu as les bons morceaux. À quel moment Python passe-t-il à la ligne ?';
+  return null;
 }
 
 /** The nudge after a wrong try: the feedback of the recognised error, else the first hint, else a
@@ -85,11 +105,20 @@ export function nudge(question: Question, result: GradeResult, answers: Answers)
   }
   const firstWrong = result.parts.find((p) => p.status === 'incorrect');
   const part = question.parts.find((p) => p.id === firstWrong?.part_id) ?? question.parts[0];
+  const near = part === undefined ? null : nearly(part, String(answers[part.id] ?? ''));
+  if (near !== null) return { html: null, text: near, prefix: partLabel(question, part!.id), hint: null };
   // Elements in the wrong order: how many are at their place, then the hint.
-  const placed = part?.type === ORDER_TYPE && firstWrong?.feedback ? `${partLabel(question, part.id)}${firstWrong.feedback} ` : '';
+  const placed = part?.type === ORDER_TYPE && firstWrong?.feedback ? `${partLabel(question, part.id)}${firstWrong.feedback} `
+    : part?.forme === SORTIE ? outputGap(String(answers[part.id] ?? ''), part.acceptees[0] ?? '') : '';
   const hint = question.indices_html?.[0];
   if (hint) return { html: hint, text: null, prefix: placed, hint: 0 };
   return { html: null, text: genericNudge(part), prefix: placed, hint: null };
+}
+
+/** Of an output on several lines: how many lines, or which one is not right. The words are never given. */
+function outputGap(given: string, expected: string): string {
+  const [mine, right] = [outputForm(given), outputForm(expected)];
+  return right.includes('\n') || mine.includes('\n') ? `${compareOutput(mine, right).nudge ?? ''} ` : '';
 }
 
 export interface KeyLine {
@@ -98,6 +127,7 @@ export interface KeyLine {
   math: string | null;        // for a number or a formula: text with $…$ to render with KaTeX (grading.keyText)
   text?: string;              // for an answer in words: shown as it is typed (the dollars of `$F$1` are part of it)
   items?: string[];           // elements put in order: the HTML of each one, in the right order
+  code?: string;              // lines of a program, or what it prints
 }
 
 /** The expected answer of each part, as shown with the solution. */
@@ -108,6 +138,8 @@ export function keyLines(question: Question): KeyLine[] {
       const html = part.choix.filter((c) => c.correct).map((c) => c.texte_html ?? c.texte_md).join(' ; ');
       return { label, html, math: null };
     }
+    if (part.type === ORDER_TYPE && part.forme === CODE) return { label, html: null, math: null, code: part.choix.map((c) => c.texte_md).join('\n') };
+    if (part.forme === SORTIE && part.acceptees.length > 0) return { label, html: null, math: null, code: part.acceptees[0]! };
     if (part.type === ORDER_TYPE) return { label, html: null, math: null, items: part.choix.map((c) => c.texte_html ?? c.texte_md) };
     // A text answer: the first accepted form only (the others are its variants: article, case).
     if (part.type === 'texte' && part.acceptees.length > 0) return { label, html: null, math: null, text: part.acceptees[0]! };
@@ -159,6 +191,6 @@ export function compareOutput(given: string, expected: string): OutputCheck {
     return { ok: false, nudge: `Python affiche ${lines(want.length)}${NNBSP}; ta réponse en compte ${got.length}.` };
   }
   const k = want.findIndex((line, i) => line !== got[i]);
-  if (want.length === 1) return { ok: false, nudge: 'Ta réponse ne correspond pas à ce qu\'affiche Python. Exécute le code dans ta tête, instruction par instruction.' };
+  if (want.length === 1) return { ok: false, nudge: 'Ta réponse ne correspond pas à ce qu\'affiche Python. Suis le programme ligne par ligne, sur papier.' };
   return { ok: false, nudge: `La ligne ${k + 1} ne correspond pas à ce qu'affiche Python.` };
 }

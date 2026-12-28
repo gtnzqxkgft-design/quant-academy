@@ -1,10 +1,11 @@
 // TypeScript port of the grading part of academy/engine/grading.py (SPEC §4.2, §4.3): one grader per
-// question type (every type but `code`, which goes to the lab: without a lab run it gets the status
-// Python gives when no run is recorded), the item status rule, the « Lu comme » preview and the
+// question type (a `code` part with a lab gets the status Python gives when no run is recorded; without, its program was
+// run by src/python/, whose verdict is given here), the item status rule, the « Lu comme » preview and the
 // human-readable key. Results carry the field names of the Python dataclasses (snake_case).
 // Student input never makes these functions throw.
 
-import type { Answers, QPart, Question, RawAnswer } from '../../content/types';
+import type { Answers, Programme, QPart, Question, RawAnswer } from '../../content/types';
+import type { Verdict } from '../../python/python';
 import { ParseError, PyValueError } from './errors';
 import { Fraction, floatToFraction, gcd } from './fraction';
 import * as mp from './mathparse';
@@ -37,6 +38,7 @@ export const TAG_LINE_FORM = 'forme:equation_reduite_attendue';
 const APPROXIMATE = 0.01;        // relative gap under which a decimal is a rounded value of the key
 
 export const NOT_A_TRY_MESSAGE = 'Réponds à toutes les parties avant de valider.';
+export const DECIMAL_COMMA_MESSAGE = 'Python écrit les décimales avec un point.';
 export const CONTENT_DEFECT_MESSAGE = 'Clé de la question illisible : contenu à corriger, cette partie n\'est pas notée.';
 
 const FEEDBACK: Readonly<Record<string, string>> = {
@@ -79,6 +81,8 @@ const OBJECT_LABELS: Readonly<Record<string, string>> = {
   [COLINEAIRE]: 'ou tout autre vecteur non nul de même direction', [REDUITE]: 'équation réduite',
 };
 export const NUMEROS = 'numeros';                          // the form of an `ensemble` made of line numbers
+export const CODE = 'code';                                // the form of an `ordre` made of lines of code
+export const SORTIE = 'sortie';                            // the form of a `texte`: what the program shown prints
 const PROBABILITE = 'probabilite';                         // the form of a `nombre` read as a probability
 
 /** grading.PartResult. */
@@ -122,6 +126,19 @@ export { fold } from './unicode';
 
 function strictForm(text: string): string {
   return pyStrip(text).normalize('NFC');
+}
+
+const OUTPUT_SIGNS: Readonly<Record<string, string>> = {
+  '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"', '\u00ab': '"', '\u00bb': '"', '\u00a0': ' ', '\u202f': ' ',
+  '\u2212': '-', '\u2013': '-', '\t': ' ',
+};
+
+/** grading.output_form: the form under which a predicted output and the real one are compared. The spaces around , [ ] ( ) { }
+ * and the kind of quotes do not count; capitals, lines and 3 against 3.0 do. */
+export function outputForm(text: string): string {
+  return text.normalize('NFC').replace(/[\u2018\u2019\u201c\u201d\u00ab\u00bb\u00a0\u202f\u2212\u2013\t]/g, (sign) => OUTPUT_SIGNS[sign]!)
+    .replace(/\r\n?/g, '\n').replaceAll('"', "'").split('\n')
+    .map((line) => line.replace(/ +/g, ' ').replace(/ ?([,[\](){}]) ?/g, '$1').replace(/^ +| +$/g, '')).join('\n').replace(/^\n+|\n+$/g, '');
 }
 
 /** Deterministic permutation of n QCM options (§5.2: seed = attempt_id | item_id). */
@@ -259,12 +276,29 @@ function orderTrap(part: QPart, text: string): [number, number] {
   return [first - 1, second - 1];
 }
 
+/** grading.right_orders: the order written, then those of `acceptees` ('1,0,2,3'), for lines of code that can be swapped. */
+export function rightOrders(part: QPart): number[][] {
+  const written = part.choix.map((_, k) => k);
+  return [written, ...part.acceptees.map((text) => {
+    const order = /^[0-9](?:,[0-9])*$/.test(text) ? text.split(',').map(Number) : [];
+    if ([...order].sort((a, b) => a - b).join() !== written.join()) throw new ParseError(`ordre « ${text} » illisible`);
+    return order;
+  })];
+}
+
+/** The right order nearest to the one given: what the lines at their place are counted, and shown, against. */
+export function nearestOrder(part: QPart, raw: readonly number[]): number[] {
+  const at = (order: readonly number[]): number => order.filter((element, place) => element === raw[place]).length;
+  return rightOrders(part).reduce((best, order) => (at(order) > at(best) ? order : best));
+}
+
 function gradeOrdre(part: QPart, raw: RawAnswer): PartResult {
   const count = part.choix.length;
   if (typeof raw === 'string' || raw.length !== count || [...raw].sort((a, b) => a - b).some((element, place) => element !== place)) {
     return result(part, 'invalide', { feedback: 'Réponse illisible : chaque élément a une place, une seule.' });
   }
-  const placed = raw.filter((element, place) => element === place).length;
+  const right = content(() => nearestOrder(part, raw));
+  const placed = raw.filter((element, place) => element === right[place]).length;
   if (placed === count) return result(part, 'correct');
   const trapped = trapResult(part, null, ([first, second]: [number, number]) => raw.indexOf(first) < raw.indexOf(second),
     (text) => orderTrap(part, text));
@@ -545,10 +579,13 @@ function gradeEnsemble(part: QPart, raw: string): PartResult {
   return trapResult(part, luComme, (trap: mp.SolutionSet) => mp.setsEqual(solution, trap), (text: string) => readEnsemble(part, text)[0]);
 }
 
-function texteMatches(part: QPart, answer: string, candidate: string): boolean {
-  if (part.strict) return strictForm(answer) === strictForm(candidate);
-  return fold(answer) === fold(candidate);
+/** What two answers of a `texte` part have in common when they are the same answer. */
+function texteForm(part: QPart, text: string): string {
+  if (part.forme === SORTIE) return outputForm(text);
+  return part.strict ? strictForm(text) : fold(text);
 }
+
+const texteMatches = (part: QPart, answer: string, candidate: string): boolean => texteForm(part, answer) === texteForm(part, candidate);
 
 function gradeTexte(part: QPart, raw: string): PartResult {
   if (part.acceptees.length === 0) throw new ContentDefect('aucune réponse acceptée');
@@ -559,6 +596,10 @@ function gradeTexte(part: QPart, raw: string): PartResult {
   for (const trap of part.pieges) {
     if (texteMatches(part, raw, trap.reponse)) return wrong(part, null, trap.erreur, trap.retour_md);
   }
+  if (part.forme === SORTIE) {
+    const typed = raw.replace(/([0-9]),(?=[0-9])/g, '$1.');
+    if (part.acceptees.some((accepted) => texteMatches(part, typed, accepted))) return result(part, 'invalide', { feedback: DECIMAL_COMMA_MESSAGE });
+  }
   return wrong(part, null, null, null);
 }
 
@@ -567,13 +608,33 @@ function gradeCode(part: QPart): PartResult {
   return result(part, 'vide', { feedback: 'Aucune exécution de ce lab n\'est enregistrée.' });
 }
 
+/** A program from the verdict of academy/lab/epreuve.py: only « juste » and « faux » count as a try. The feedback is the question
+ * of the typical mistake recognised, else that of the first failed test. */
+function gradeProgramme(part: QPart, programme: Programme, verdict: Verdict | undefined): PartResult {
+  if (verdict === undefined) return result(part, 'en_attente');
+  if (verdict.etat === 'juste') return result(part, 'correct');
+  if (verdict.etat !== 'faux') {
+    return result(part, 'invalide', { feedback: verdict.etat === 'consigne' ? programme.interdit[verdict.regle]!.message_md : null });
+  }
+  const trap = verdict.piege === null ? null : programme.pieges[verdict.piege]!;
+  return trap === null ? wrong(part, null, null, programme.tests[verdict.rate]!.message_md) : wrong(part, null, trap.erreur, trap.retour_md);
+}
+
 export interface GradePartOptions {
   seed: string;
+  verdict?: Verdict;             // a program written in the app: what src/python/ said of it; without it, the part waits
 }
 
 /** Grade one atomic part with the rules of §4.2; never throws on student input. */
 export function gradePart(part: QPart, raw: RawAnswer | null, opts: GradePartOptions): PartResult {
   if (part.type === 'ouverte') return result(part, 'en_attente');
+  if (part.type === 'code' && part.programme) {
+    try {
+      return gradeProgramme(part, part.programme, opts.verdict);
+    } catch {
+      return result(part, 'invalide', { feedback: CONTENT_DEFECT_MESSAGE });      // a verdict that does not match the question
+    }
+  }
   if (part.type === 'code') return gradeCode(part);
   let answer: RawAnswer | null;
   try {
@@ -625,12 +686,12 @@ export function combineStatus(results: readonly PartResult[], exercise = false):
 }
 
 /** Grade every part of a question; answers are keyed by part id ('' for an atomic question). A part
- * missing from `answers` is 'vide'; null is 'ne_sait_pas'. */
-export function grade(question: Question, answers: Answers): GradeResult {
+ * missing from `answers` is 'vide'; null is 'ne_sait_pas'. `verdict`: that of the program of a `code` question. */
+export function grade(question: Question, answers: Answers, verdict?: Verdict): GradeResult {
   const given: Answers = answers !== null && typeof answers === 'object' && !Array.isArray(answers) ? answers : {};
   const results = question.parts.map((part) => {
     const raw = Object.prototype.hasOwnProperty.call(given, part.id) ? given[part.id]! : '';
-    return gradePart(part, raw === undefined ? '' : raw, { seed: partSeed(question.id, part.id) });
+    return gradePart(part, raw === undefined ? '' : raw, { seed: partSeed(question.id, part.id), ...(verdict ? { verdict } : {}) });
   });
   const exercise = question.usage === 'exercice';
   const counted = results.filter((r) => r.auto || !exercise);
@@ -740,6 +801,7 @@ export function keyText(part: QPart): string {
     }
     if (part.type === 'ensemble') return `$${readEnsemble(part, part.reponse ?? '')[1]}$`;
     if (part.type === 'texte') return part.acceptees.join(' ou ');
+    if (part.type === 'code' && part.programme) return `\`\`\`python\n${part.programme.corrige}\`\`\``;
     if (part.type === 'code') return `Lab ${part.lab ?? 'None'} : tous les tests réussis.`;
     if (part.type === 'ouverte') return '';
   } catch (error) {

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { QPart } from '../content/types';
 import { LIMITE, MATH_TYPES, NUMEROS } from '../engine/grading';
 import {
-  announceActive, insertAtCaret, QUICK, QUICK_LINE, QUICK_SET, QUICK_VECTOR, QuickKeys, ReadAs, useActiveField, useCoarsePointer,
+  announceActive, insertAtCaret, QUICK, QUICK_LINE, QUICK_SET, QUICK_VECTOR, QuickKeys, ReadAs, typed, useActiveField, useCoarsePointer,
 } from './answerField';
 import { Icon } from './icons';
 import { unitLabel } from './format';
@@ -88,7 +88,7 @@ function TextInput({ id, part, value, onChange, locked, state, shake, autoFocus,
           readOnly={locked}
           data-state={state}
           data-shake={shake ? 'true' : undefined}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(part.type === 'texte' && part.strict ? typed(event.target.value) : event.target.value)}
           onFocus={(event) => announceActive(event.currentTarget)}
           // Échap leaves the field, so that the keys of the lesson (L, 1 to 4, flèche droite) work again.
           onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.blur(); }}

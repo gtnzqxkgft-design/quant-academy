@@ -178,3 +178,21 @@ describe('settings, time and replay', () => {
     expect(reversed).toBe(once);
   });
 });
+
+describe('a program left on its solution', () => {
+  const exercise = (when: Date, statut: string, essai: number, final: boolean) =>
+    ev('exercise_answered', when, { question_id: 'E07', statut, essai, confiance: null, kp: KP, indices: 0, final });
+
+  it('closes the exercise without one more error', () => {
+    const tries = [exercise(at(0), 'incorrect', 1, false), exercise(at(0, 11), 'incorrect', 2, false)];
+    expect(deriveLearner(tries).exercises.get('E07')).toMatchObject({ first: false, tries: 2, closed: false });
+    const [before, after] = [tries, [...tries, exercise(at(0, 12), 'lu', 2, true)]].map((events) => deriveLearner(events));
+    expect(after!.exercises.get('E07')).toMatchObject({ first: false, tries: 2, closed: true });
+    expect(after!.notions.get(KP)!.level).toBe(before!.notions.get(KP)!.level);
+  });
+
+  it('a third try that is right is counted as any other', () => {
+    const events = [exercise(at(0), 'incorrect', 1, false), exercise(at(0, 11), 'incorrect', 2, false), exercise(at(0, 12), 'correct', 3, true)];
+    expect(deriveLearner(events).exercises.get('E07')).toMatchObject({ first: false, tries: 3, closed: true });
+  });
+});

@@ -439,6 +439,8 @@ def _statement(curriculum: Curriculum, item_id: str, part_id: str) -> str:
     texts = [item.enonce.strip()]
     if part is not None and part.enonce.strip() and part.enonce.strip() != item.enonce.strip():
         texts.append(f'({part.id}) {part.enonce.strip()}' if part.id else part.enonce.strip())
+    if part is not None and part.affiche is not None:
+        texts.append('Programme montré :\n' + part.affiche)
     if part is not None and part.choix:
         # Never the file's order (the key is often authored first, AUTHORING §6.10): the order of the
         # exercise screen, without numbers; the example names the chosen option by its text (ASM-4/5).

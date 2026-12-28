@@ -34,7 +34,7 @@ from typing import Any
 from academy.engine import content
 from academy.engine.content import ContentError
 from academy.engine.model import CardDeck, Chapter, Curriculum, Item, Module, Section, chapter_of_id, is_id
-from academy.tools import manip, sheets
+from academy.tools import manip, programmes, sheets
 
 CARDS_MD = 'cartes.md'
 CARD_FILE = 'cartes.toml'
@@ -56,6 +56,7 @@ LABELS: Mapping[str, str] = {
     'recap': 'RÉCAP', 'mission': 'MISSION', 'predire': 'PRÉDICTION', 'carte': 'EXPLICATION',
     'estompe': 'EXEMPLE À COMPLÉTER', 'piege': 'PIÈGE', 'serie': 'SÉRIE', 'classer': 'CLASSEMENT', 'memo': 'MÉMO',
     'pont': 'PONT', 'manipuler': 'MANIPULE', 'fichier': 'FICHIER', 'travail': 'TRAVAIL PERSONNEL',
+    'code': 'À TOI D\'ÉCRIRE',                                   # a :::carte whose question is a program to write
 }
 PREDICT_TITLE = 'Prédis la sortie'
 YOUR_TURN = ('À toi', 'sans aide')      # what the title of an exercise card says (« Écris l'équation, sans aide »)
@@ -92,6 +93,9 @@ _BODY_REQUIRED = ('mission', 'predire', 'manipuler', 'carte', 'exemple', 'estomp
                   'python', 'fichier', 'travail')
 _NOT_TYPED = frozenset({'qcm', 'qcm_multi', 'ordre', 'ouverte', 'code'})      # answers a file cannot be checked by
 _PROBLEM_BLOCKS = ('estompe', 'serie', 'classer')
+# Blocks whose question may be a program to write (V2.md §4.1): the others ask several questions in a row, before
+# the lesson or about something else than a program, and a program takes minutes on a phone.
+PROGRAM_BLOCKS = ('carte', 'exemple', 'piege', 'pont', 'estompe')
 _DOMAINES: Mapping[str, str] = {'maths': 'maths', 'physique': 'physique', 'info': 'info', 'ia': 'info',
                                 'finance': 'finance', 'pro': 'pro'}
 _YES_NO: Mapping[str, bool] = {'oui': True, 'non': False, 'true': True, 'false': False}
@@ -1125,11 +1129,27 @@ def _check_problem_ref(ctx: _Chapter, block: DocBlock, item_id: str | None) -> N
     item = ctx.card_items().get(item_id)
     if item is None:
         return
+    if block.type == 'estompe' and item.type != 'probleme' and programmes.concerned(item.parts[0]):
+        if 'parties' in block.attrs:          # the steps, then one program (or its lines, or what it prints)
+            ctx.problem(f'bloc :::estompe : « parties » ne sert qu\'avec un problème ; « {block.attrs["ref"]} » est une '
+                        'seule question', block.line, 'E020')
+        return
     if item.type != 'probleme':
         ctx.problem(f'bloc :::{block.type} : ref « {block.attrs["ref"]} » doit être un problème à parties '
                     f'(type probleme), pas {item.type}', block.line, 'E020')
     elif block.type == 'classer' and any(part.type != 'qcm' for part in item.parts):
         ctx.problem(f'bloc :::classer : chaque partie de « {block.attrs["ref"]} » est un QCM', block.line, 'E020')
+
+
+def _check_program_ref(ctx: _Chapter, block: DocBlock, item_id: str | None, raw: str) -> bool:
+    """True when the question is a program to write; E020 in a block that cannot ask one."""
+    item = ctx.card_items().get(item_id) if item_id is not None else None
+    if item is None or not item.in_app:
+        return False
+    if block.type not in PROGRAM_BLOCKS:
+        ctx.problem(f'bloc :::{block.type} : « {raw} » est un programme à écrire (type code) ; ces questions vont dans '
+                    f'{", ".join(PROGRAM_BLOCKS)}, dans les exercices et dans le quiz', block.line, 'E020')
+    return True
 
 
 def _file_fields(ctx: _Chapter, block: DocBlock, item_id: str | None) -> dict[str, Any]:
@@ -1181,6 +1201,7 @@ def _hand_block(ctx: _Chapter, block: DocBlock, section_id: str, declared: set[s
             if not raw:
                 continue
             item_id = ctx.resolve(raw, block.line, fresh=True)
+            _check_program_ref(ctx, block, item_id, raw)
             if item_id is not None:
                 refs.append(item_id)
                 ctx.use(item_id, None)
@@ -1193,10 +1214,12 @@ def _hand_block(ctx: _Chapter, block: DocBlock, section_id: str, declared: set[s
         return _Draft('recap', label, kp, body or RECAP_BODY, titre, extra, action=True, local_id=local_id,
                       line=block.line)
     ref = None
+    program = False
     if attrs.get('ref'):
         ref = ctx.resolve(attrs['ref'], block.line)
         ctx.use(ref, kp)
         _check_problem_ref(ctx, block, ref)
+        program = _check_program_ref(ctx, block, ref, attrs['ref'])
         if ref is not None:
             extra['ref'] = ref
     if kind == 'fichier':
@@ -1244,7 +1267,9 @@ def _hand_block(ctx: _Chapter, block: DocBlock, section_id: str, declared: set[s
                 extra['source_block'] = lire
                 if lesson_blocks[lire] in _LIRE_LABELS:
                     label = LABELS[lesson_blocks[lire]]
-        elif ref is not None and (is_id('checkpoint', ref) or any(sign in (titre or '') for sign in YOUR_TURN)):
+        if program:
+            label = LABELS['code']              # even with lire=: what he does there comes first
+        elif lire is None and ref is not None and (is_id('checkpoint', ref) or any(sign in (titre or '') for sign in YOUR_TURN)):
             label = LABELS['question']          # nothing is explained there: the card is its question
     if kind == 'exemple':
         why = _int_attr(ctx, block, 'pourquoi_apres', 1, max(len(block.steps), 1))

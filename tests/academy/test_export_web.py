@@ -64,6 +64,14 @@ INTERFACES, ALIASES = _types()
 
 
 def _check_value(value: Any, type_text: str, where: str, problems: list[str]) -> None:
+    inline = re.fullmatch(r'(\{.*\})(\[\])?', type_text)                        # { mot: string; donne: string[] }[]
+    if inline is not None:
+        name = inline.group(1)
+        INTERFACES.setdefault(name, {field: (text.strip(), mark == '?') for field, mark, text in re.findall(
+            r'(\w+)(\??): ([^;}]+)', name)})
+        for index, item in enumerate(value if inline.group(2) else [value]):
+            check_object(item, name, f'{where}[{index}]' if inline.group(2) else where, problems)
+        return
     options = [option.strip() for option in type_text.split('|')] if '<' not in type_text else [type_text]
     if value is None:
         if 'null' not in options:
@@ -1255,7 +1263,7 @@ def test_render_content_lists_the_final_bytes_of_every_file(hand: dict[str, Any]
                if path.is_file() and path.parent != tmp_path}
     assert {f'chapters/{CH}.json', f'chapters/{CH}.practice.json', f'chapters/{CH}.quiz.json'} < set(written)
     assert any(rel.endswith('.sombre.svg') for rel in written)
-    assert set(listed) == set(INTERFACES['ContentFiles'])
+    assert set(listed) == set(INTERFACES['ContentFiles']) - {'moteur'}          # Python, which only `npm run content` prepares
     assert set(listed['classeurs']) == {sheet} and set(listed['fichiers']) == set(written) - {sheet}
     for rel, data in written.items():
         entry = (listed['fichiers'] | listed['classeurs'])[rel]

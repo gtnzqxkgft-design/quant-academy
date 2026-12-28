@@ -1,0 +1,99 @@
+/* A computer: the columns every screen is laid out on. Under 1024 px they are one column, in the order of the page.
+   768 to 1023 px: the rail and one column. 1024 and more: two. The course text never runs past 68 characters. */
+
+:root {
+  --qa-large: 1100px;          /* useful width */
+  --qa-lecture: 30em;         /* 68 characters of the course text, in its own size */
+  --qa-cote: 340px;            /* the small column: 320 to 380 px */
+}
+@media (min-width: 1280px) { :root { --qa-cote: 360px; } }
+@media (min-width: 1536px) { :root { --qa-large: 1280px; --qa-cote: 400px; } }
+@media (min-width: 1800px) { :root { --qa-large: 1480px; --qa-cote: 440px; } }
+
+/* the page: <div className="qa-ordi"> in place of qa-page */
+.qa-ordi { max-width: calc(720px + 2 * var(--qa-marge)); margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) var(--qa-marge) 40px; }
+@media (min-width: 768px) { .qa-ordi { padding-block: 28px 48px; } }
+@media (min-width: 1024px) { .qa-ordi { max-width: calc(var(--qa-large) + 2 * var(--qa-marge)); } }
+
+/* two thirds and one third: .qa-deux > .qa-grande + .qa-cote */
+.qa-deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.qa-grande, .qa-cote { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.qa-cote > * { flex-shrink: 0; }
+@media (max-width: 1023.98px) {
+  /* data-mele: on a phone the two columns become one list, and each part says its place with style={{ order: n }} */
+  .qa-deux[data-mele] { display: flex; flex-direction: column; }
+  .qa-deux[data-mele] > .qa-grande, .qa-deux[data-mele] > .qa-cote { display: contents; }
+}
+@media (min-width: 1024px) {
+  .qa-deux { grid-template-columns: minmax(0, 1fr) var(--qa-cote); gap: 28px; align-items: start; }
+  .qa-deux[data-cote='gauche'] { grid-template-columns: var(--qa-cote) minmax(0, 1fr); }
+  .qa-deux[data-cote='gauche'] > .qa-cote { order: -1; }
+  /* The small column stays in sight; longer than the window, it scrolls by itself. Its margin leaves room for the shadows. */
+  .qa-cote {
+    position: sticky; top: calc(var(--qa-haut) + 12px); max-height: calc(100dvh - var(--qa-haut) - 24px); overflow-y: auto; overscroll-behavior: contain;
+    margin: -12px; padding: 12px; scrollbar-width: thin; scrollbar-color: var(--qa-line) transparent;
+  }
+}
+
+/* the question on the left, its figure or its sliders on the right, both in sight: .qa-question-figure > * + .qa-figure-cote */
+.qa-question-figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1024px) {
+  .qa-question-figure { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: start; }
+  .qa-question-figure > .qa-figure-cote { position: sticky; top: calc(var(--qa-haut) + 16px); }
+}
+
+/* one column in the middle: a card without a figure, a text */
+.qa-centre { width: 100%; max-width: var(--qa-lecture); margin-inline: auto; }
+/* a text inside a wider part */
+.qa-lisible { max-width: var(--qa-lecture); }
+
+/* small tiles side by side, as many as fit: style={{ '--qa-tuile': '180px' }} */
+.qa-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--qa-tuile, 200px)), 1fr)); gap: 12px; }
+
+/* only on one side of the limit; `hidden` from a screen reader too */
+@media (max-width: 1023.98px) { .qa-si-ordi { display: none !important; } }
+@media (min-width: 1024px) { .qa-si-petit { display: none !important; } }
+
+/* The parts of the two columns: the gap is the grid's, never a margin of the first piece; an empty part takes no room. */
+.qa-deux > * > div > :first-child { margin-top: 0; }
+.qa-deux > * > div:empty { display: none; }
+
+/* The library: the shelves use the whole width. */
+@media (min-width: 1024px) { .qa-page.qa-lib, .qa-page.qa-lib.qa-lib-module { max-width: calc(var(--qa-large) + 2 * var(--qa-marge)); } }
+
+/* « Moi »: the cards on two columns. */
+@media (min-width: 1024px) {
+  .qa-moi { columns: 2; column-gap: 24px; margin-top: 20px; }
+  .qa-moi > * { break-inside: avoid; margin-top: 0; margin-bottom: 16px; }
+}
+
+/* A question on a computer: what is read on the left, what is answered on the right, both in sight. */
+.qa-q-lire > * + * { margin-top: 8px; }
+.qa-q-faire > * + * { margin-top: 14px; }
+@media (min-width: 1280px) {
+  .qa-lessonbar-inner, .qa-lesson-sub { max-width: var(--qa-atelier); }
+  .qa-lesson:has(.qa-outline) :is(.qa-lessonbar-inner, .qa-lesson-sub), .qa-lesson-body { width: 100%; max-width: calc(var(--qa-atelier) + 236px); margin-inline: auto; }
+  .qa-lesson-body { grid-template-columns: minmax(0, 1fr) 236px; }
+  .qa-lesson-body > .qa-stage { grid-column: 1; }
+  .qa-lesson-body > .qa-outline { grid-column: 2; }
+  .qa-stage:has(.qa-q-faire, .qa-card-figure) { max-width: var(--qa-atelier); }
+  .qa-card:has(> div > .qa-question > .qa-q-faire), .qa-card:has(> .qa-card-figure):not(:has(.qa-q-faire)) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(9, auto) 1fr; column-gap: 40px; align-items: start;
+  }
+  .qa-card:has(> div > .qa-question > .qa-q-faire) > *, .qa-card:has(> .qa-card-figure):not(:has(.qa-q-faire)) > * { grid-column: 1; min-width: 0; }
+  .qa-card:has(> div > .qa-question > .qa-q-faire) > div:has(> .qa-question), .qa-card > div > .qa-question:has(> .qa-q-faire) { display: contents; }
+  .qa-card > div > .qa-question > .qa-q-lire { grid-column: 1; margin-top: 16px; min-width: 0; }
+  .qa-card > div > .qa-question > .qa-q-faire { grid-column: 2; grid-row: 2 / span 9; margin-top: 16px; min-width: 0; }
+  .qa-card:has(> .qa-manip-question) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important; column-gap: 32px; }
+  /* a figure or sliders on the left: the statement stays next to its answer */
+  .qa-card:has(> .qa-card-figure, > .qa-manip-question) > div:has(> .qa-question) { display: block; grid-column: 2; grid-row: 2 / span 9; margin-top: 16px; padding-top: 0; border-top: 0; }
+  .qa-card:has(> .qa-card-figure, > .qa-manip-question) > div > .qa-question { display: block; }
+  .qa-card:has(> .qa-card-figure, > .qa-manip-question) > div > .qa-question > .qa-q-lire { margin-top: 0; }
+  .qa-card:has(> .qa-card-figure):not(:has(.qa-q-faire)) > .qa-card-figure { grid-column: 2; grid-row: 2 / span 9; margin-top: 16px; }
+  .qa-card:has(> div > .qa-question > .qa-q-faire) > header, .qa-card:has(> .qa-card-figure):not(:has(.qa-q-faire)) > header,
+  .qa-card:has(> div > .qa-question > .qa-q-faire) > .qa-after { grid-column: 1 / -1; }
+}
+:root { --qa-atelier: 1000px; }
+@media (min-width: 1536px) { :root { --qa-atelier: 1120px; } }
+/* the narrowest of these windows: the values of a chart go back under it */
+@media (min-width: 1280px) and (max-width: 1439.98px) { .qa-card:has(> .qa-manip-question) .qm:has(> .qm-values) { display: block; } }

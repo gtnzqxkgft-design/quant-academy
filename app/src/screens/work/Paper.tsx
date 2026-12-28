@@ -4,13 +4,17 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { Answers, ChapterInfo, NotionInfo, Question } from '../../content/types';
-import { ORDER_TYPE, grade } from '../../engine/grading';
+import { CODE, ORDER_TYPE, SORTIE, grade } from '../../engine/grading';
 import { keyLines, solutionHtml } from '../../engine/lesson/attempt';
 import { recall } from '../../engine/review/scheduler';
+import { verdictDit, type Dit } from '../../python/erreurs';
+import type { Verdict } from '../../python/python';
+import { Explication } from '../../python/Sortie';
 import type { QuizQuestionResult } from '../../store/events';
 import type { LearnerState } from '../../store/learner';
 import { ActionBar } from '../../ui/ActionBar';
 import { TypedAnswer } from '../../ui/answerField';
+import { CodeBlock } from '../../ui/CodeBlock';
 import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
 import { OrderSaid } from '../../ui/OrderList';
@@ -21,6 +25,7 @@ export interface Graded {
   question: Question;
   answers: Answers | null;
   result: QuizQuestionResult;
+  dit?: Dit;                    // a program: what is said of it
 }
 
 /** The notion a missed question sends to the reviews: the question's own; else its fallback notion
@@ -49,6 +54,11 @@ function givenParts(question: Question, answers: Answers | null): ReactNode[] {
   return question.parts.flatMap((part) => {
     const value = answers[part.id];
     const label = question.parts.length > 1 && part.id ? `${part.id}) ` : '';
+    if (part.programme && typeof value === 'string' && value.trim()) return [<CodeBlock key={part.id} code={value} caption="Ton programme" />];
+    if (part.forme === SORTIE && typeof value === 'string' && value.trim()) return [<pre key={part.id} className="qa-output mt-2" tabIndex={0}>{value}</pre>];
+    if (part.forme === CODE && Array.isArray(value) && value.length > 0) {
+      return [<pre key={part.id} className="qa-output mt-2" tabIndex={0}>{value.map((i) => part.choix[i]?.texte_md ?? '').join('\n')}</pre>];
+    }
     if (typeof value === 'string' && value.trim()) return [<Fragment key={part.id}>{label}<TypedAnswer part={part} value={value} /></Fragment>];
     if (Array.isArray(value) && value.length > 0 && part.type === ORDER_TYPE) {
       return [<div key={part.id}>{label}<OrderSaid items={value.map((i) => part.choix[i]?.texte_html ?? part.choix[i]?.texte_md ?? '')} /></div>];
@@ -61,9 +71,10 @@ function givenParts(question: Question, answers: Answers | null): ReactNode[] {
   });
 }
 
-/** Corrects a paper. A question no one answered is « vide »; a fallback notion (`repli`) is counted for an error only. */
+/** Corrects a paper. A question no one answered is « vide »; a fallback notion (`repli`) is counted for an error only. `verdicts`: of the
+ * programs, run before (src/python/); in a paper, anything but « juste » is wrong. */
 export function gradePaper(questions: readonly Question[], all: Readonly<Record<string, Answers | null>>, chapter: ChapterInfo,
-  learner: LearnerState | undefined, now: Date): Graded[] {
+  learner: LearnerState | undefined, now: Date, verdicts: ReadonlyMap<string, Verdict> = new Map()): Graded[] {
   return questions.map((question) => {
     const given = all[question.id] ?? null;
     const kp = notionFor(question, chapter, learner, now);
@@ -71,9 +82,13 @@ export function gradePaper(questions: readonly Question[], all: Readonly<Record<
     if (given === null) {
       return { question, answers: null, result: { id: question.id, statut: 'vide', awarded: 0, points: question.points, raw: {}, kp, ...repli } };
     }
-    const result = grade(question, given);
+    const verdict = verdicts.get(question.id);
+    const part = question.parts[0];
+    const said = verdict && part?.programme && verdict.etat !== 'juste'
+      ? { dit: { ...verdictDit(verdict, part.programme, String(given[part.id] ?? '')), note: null } } : {};
+    const result = grade(question, given, verdict);
     const statut: QuizQuestionResult['statut'] = result.status === 'correct' ? 'correct' : result.status === 'vide' ? 'vide' : 'incorrect';
-    return { question, answers: given, result: { id: question.id, statut, awarded: result.awarded, points: result.points, raw: given, kp, ...repli } };
+    return { question, answers: given, result: { id: question.id, statut, awarded: result.awarded, points: result.points, raw: given, kp, ...repli }, ...said };
   });
 }
 
@@ -165,7 +180,8 @@ export function Correction({ graded, index, points = true }: { graded: Graded; i
           <div key={part.id} className="qa-part-head mt-2"><span className="qa-part-id">{part.id})</span><Html html={part.enonce_html} className="qa-prose" /></div>
         ))}
         <div className="mt-3"><span className="qa-hint">Ta réponse{' '}: </span>{given.length > 0 ? given.map((part, k) => <Fragment key={k}>{k > 0 && ' ; '}{part}</Fragment>) : <span className="qa-hint">aucune</span>}</div>
-        <KeyLines keys={keys} className="mt-1" />
+        {graded.dit && <div className="qa-program-said"><p className="qa-section-label">{graded.dit.titre}</p><Explication dit={graded.dit} /></div>}
+        {question.parts[0]?.programme ? <CodeBlock code={question.parts[0].programme.corrige} caption="Un programme juste" /> : <KeyLines keys={keys} className="mt-1" />}
         {solution && result.statut !== 'correct' && (
           <div className="qa-after"><p className="qa-section-label">Solution</p><Html html={solution} className="qa-prose" /></div>
         )}

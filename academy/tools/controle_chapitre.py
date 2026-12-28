@@ -32,18 +32,32 @@ def _parties(question: dict) -> list[dict]:
     return [question, *question.get('partie', [])]
 
 
+def _retours(partie: dict) -> list[str]:
+    """Ce que l'étudiant lit après une erreur : retours des choix et des pièges, messages d'un programme à écrire."""
+    out = [un.get('retour', '') for un in [*partie.get('choix', []), *partie.get('piege', [])]]
+    return out + [un.get('message', '') for un in [*partie.get('test', []), *partie.get('interdit', [])]]
+
+
+def _cles(partie: dict) -> list[str]:
+    """Ce qui est attendu : la réponse, la sortie d'un programme montré, ou ce que donne chaque test d'un programme."""
+    if 'reponse' in partie:
+        return [str(partie['reponse'])]
+    if partie.get('forme') == 'sortie':
+        return partie.get('acceptees', [])
+    return [str(test.get('attendu', '')) for test in partie.get('test', [])]
+
+
 def _textes(question: dict) -> list[str]:
     out = []
     for partie in _parties(question):
         out += [partie.get('enonce', ''), partie.get('solution', '')]
-        for un in [*partie.get('choix', []), *partie.get('piege', [])]:
-            out += [str(un.get('texte', '')), un.get('retour', '')]
+        out += [str(un.get('texte', '')) for un in partie.get('choix', [])] + _retours(partie)
     return out
 
 
 def _reponses(question: dict) -> list[str]:
     """La réponse de chaque jeu de valeurs, une fois les valeurs remises à leur place."""
-    modele = '|'.join(str(partie['reponse']) for partie in _parties(question) if 'reponse' in partie)
+    modele = '|'.join(cle for partie in _parties(question) for cle in _cles(partie))
     return [re.sub(r'<<(\w+)>>', lambda m: str(jeu['valeurs'].get(m[1], m[0])), modele) for jeu in question.get('jeu', [])]
 
 
@@ -57,13 +71,14 @@ def defauts(dossier: Path) -> list[str]:
     out: list[str] = []
     cartes = (dossier / 'cartes.md').read_text(encoding='utf-8')
     genres = Counter(re.findall(r'(?m)^:::([a-z]+)\b', cartes))
+    toutes = {fichier: _questions(dossier, fichier) for fichier in QUESTIONS_MIN}
+    a_lancer = any('depart' in question for question in toutes['cartes'])        # un programme à modifier vaut un curseur
     for genre, au_moins in CARTES_MIN.items():
-        if genres[genre] < au_moins:
+        if genres[genre] < au_moins and not (genre == 'manipuler' and a_lancer):
             out.append(f'cartes « {genre} » : {genres[genre]}, il en faut au moins {au_moins}')
     if not re.search(r'(?m)^:::mission\b.*\bretour=', cartes):
         out.append('mission d\'ouverture : absente, ou jamais reprise (retour=)')
 
-    toutes = {fichier: _questions(dossier, fichier) for fichier in QUESTIONS_MIN}
     for fichier, au_moins in QUESTIONS_MIN.items():
         if len(toutes[fichier]) < au_moins:
             out.append(f'{fichier}.toml : {len(toutes[fichier])} questions, il en faut au moins {au_moins}')
@@ -88,7 +103,7 @@ def defauts(dossier: Path) -> list[str]:
             if codes:
                 out.append(f'{fichier}, {nom} : code de module à l\'écran ({", ".join(sorted(codes))})')
             for partie in _parties(question):
-                retours.update(un['retour'].strip() for un in [*partie.get('choix', []), *partie.get('piege', [])] if un.get('retour'))
+                retours.update(retour.strip() for retour in _retours(partie) if retour)
                 liste = partie.get('choix', [])
                 justes = [un['texte'] for un in liste if un.get('correct') and 'texte' in un]
                 faux = [un['texte'] for un in liste if not un.get('correct') and 'texte' in un]

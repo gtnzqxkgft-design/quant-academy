@@ -1,10 +1,14 @@
 // Elements to put in order (question type `ordre`, V2.md §3.8). Three ways to move an element, the same result: the
 // buttons « Monter » and « Descendre » (keyboard, finger, screen reader), and the grip on the left, dragged. The list
-// starts in a wrong order (grading.startOrder): nothing is answered as long as nothing has moved.
+// starts in a wrong order (grading.startOrder): nothing is answered as long as nothing has moved. The lines of a program
+// (forme 'code') are shown as they are written, their space at the start included; some can be swapped, and the order nearest
+// to the student's says which are at their place.
 
 import './order.css';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { QPart } from '../content/types';
+import { CODE, nearestOrder } from '../engine/grading';
+import { highlightLine } from './CodeBlock';
 import { spokenText } from './format';
 import { Icon } from './icons';
 
@@ -20,6 +24,7 @@ interface Props {
 
 const textOf = (part: QPart, index: number): string => {
   const choice = part.choix[index]!;
+  if (part.forme === CODE) return choice.texte_md.trim();
   return spokenText(choice.texte_html ?? choice.texte_md) || choice.texte_md;
 };
 
@@ -102,12 +107,14 @@ export function OrderList({ part, order, onOrder, locked, verdict, detail, label
     };
   };
 
+  const code = part.forme === CODE;
+  const best = detail ? nearestOrder(part, order) : null;
   return (
-    <div data-order={order.join(',')}>
+    <div data-order={order.join(',')} data-code={code || undefined}>
       <ol className="qa-order" aria-label={label} ref={list}>
         {order.map((element, place) => {
           const choice = part.choix[element]!;
-          const right = element === place;
+          const right = best?.[place] === element;
           const state = verdict === 'correct' || (detail && right) ? 'correct' : verdict === 'incorrect' ? 'wrong' : undefined;
           return (
             <li key={element} className="qa-order-row" data-element={element} data-state={state} data-dragged={dragged === element || undefined}>
@@ -115,7 +122,8 @@ export function OrderList({ part, order, onOrder, locked, verdict, detail, label
                 <span className="qa-order-grip" aria-hidden="true" onPointerDown={(event) => grab(event, element)}><Icon name="grip" size={18} /></span>
               )}
               <span className="qa-order-place" aria-hidden="true">{place + 1}</span>
-              <span className="qa-order-text" dangerouslySetInnerHTML={{ __html: choice.texte_html ?? choice.texte_md }} />
+              {code ? <code className="qa-order-text">{highlightLine(choice.texte_md, String(element))}</code>
+                : <span className="qa-order-text" dangerouslySetInnerHTML={{ __html: choice.texte_html ?? choice.texte_md }} />}
               {!locked && (
                 <>
                   {/* At an end the button keeps the focus and does nothing: one press too many must not undo the last one. */}

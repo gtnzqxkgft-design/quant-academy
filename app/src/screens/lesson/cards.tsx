@@ -9,7 +9,8 @@ import { ORDER_TYPE } from '../../engine/grading';
 import { compareOutput, MAX_TRIES, solutionHtml } from '../../engine/lesson/attempt';
 import { question as findQuestion } from '../../engine/lesson/plan';
 import type { MissionRecord } from '../../store/derive';
-import { append, cardAnswered, exerciseAnswered, solutionRevealed, type CardRef } from '../../store/events';
+import { TryIt } from '../../python/TryIt';
+import { append, cardAnswered, cardSkipped, exerciseAnswered, solutionRevealed, type CardRef } from '../../store/events';
 import { ActionBar, Sheet, type Action } from '../../ui/ActionBar';
 import { TypedAnswer } from '../../ui/answerField';
 import { CardTag, DomainChip, domainLabel } from '../../ui/bits';
@@ -139,6 +140,12 @@ export function ReadCard({ card, domains, onNext, chapter, meta }: CardProps & {
   );
 }
 
+/** « Plus tard » : a program, while Python is not on the device. The lesson goes on, and offers the card again at its end. */
+function putOff(chapter: ChapterContent, card: Card, onNext: (info?: NextInfo) => void): void {
+  void append(cardSkipped(refOf(chapter, card), 'python_absent'));
+  onNext();
+}
+
 // ---- one question (question, explication + question, predire, manipuler, piege, memo, pont, serie, classer) ---
 
 export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
@@ -146,6 +153,7 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
   const run = useQuestionRun(q, {
     card: refOf(chapter, card), kp: card.kp, confiance: !!card.confiance, closesCard: true,
     layout: card.kind === 'classer' ? 'sort' : 'default', carte: card.kind, autoFocus: !card.manip,
+    onLater: () => putOff(chapter, card, onNext),
   });
   const reviewable = useReviewable(card.kp);
   const twin = useTwin(chapter, q, run.solutionShown && card.kind !== 'predire');
@@ -171,7 +179,7 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
         )}
       </CardFrame>
       <ActionBar sheet={run.sheet}
-        secondary={run.closed && twin ? { label: 'Continuer', onClick: () => onNext({ hadError: run.hadError }) } : null}
+        secondary={run.closed && twin ? { label: 'Continuer', onClick: () => onNext({ hadError: run.hadError }) } : run.secondary}
         primary={run.closed
           ? twin ? { label: 'Même question, autres valeurs', onClick: () => setTwinOpen(true), arrow: true }
             : continueAction(() => onNext({ hadError: run.hadError }))
@@ -203,12 +211,12 @@ function useTwin(chapter: ChapterContent, q: Question, wanted: boolean): Questio
 function TwinCard({ question, kp, onNext }: { question: Question; kp: string; onNext: () => void }) {
   const onTry = (info: TryInfo) => {
     void append(exerciseAnswered({
-      question_id: question.id, raw: info.raw, statut: info.right ? 'correct' : 'incorrect', essai: info.attempt,
+      question_id: question.id, raw: info.raw, statut: info.statut, essai: info.attempt,
       confiance: info.confidence, error_tag: info.errorTag, indices: info.hints, duree_ms: info.elapsed, final: info.final,
       kp, jumelle: true,
     }));
   };
-  const run = useQuestionRun(question, { card: null, kp, confiance: true, closesCard: true, context: 'pratique', onTry });
+  const run = useQuestionRun(question, { card: null, kp, confiance: true, closesCard: true, context: 'pratique', onTry, onLater: onNext });
   return (
     <>
       <article className="qa-card qa-enter" data-kind="jumelle" data-item={question.id}>
@@ -218,7 +226,7 @@ function TwinCard({ question, kp, onNext }: { question: Question; kp: string; on
         </header>
         <div className="mt-4">{run.view}</div>
       </article>
-      <ActionBar sheet={run.sheet} primary={run.closed ? continueAction(onNext) : run.primary} />
+      <ActionBar sheet={run.sheet} secondary={run.secondary} primary={run.closed ? continueAction(onNext) : run.primary} />
     </>
   );
 }
@@ -279,8 +287,11 @@ export function StepsCard({ chapter, card, domains, onNext }: CardProps) {
   const needsSelf = card.kind === 'exemple' && !!card.self_check && !q;
   const run = useQuestionRun(q ?? EMPTY_QUESTION, {
     card: refOf(chapter, card), kp: card.kp, confiance: !!card.confiance, closesCard: true, carte: card.kind,
+    onLater: () => putOff(chapter, card, onNext),
   });
   const reviewable = useReviewable(card.kp);
+  // A program that is right, or read, has said the end of the solution: the last steps are there, and nothing more has to be opened.
+  if (faded && q?.parts[0]?.programme && run.closed && revealed < total) setRevealed(total);
 
   const reveal = (n: number) => {
     setNewest(revealed);
@@ -301,9 +312,11 @@ export function StepsCard({ chapter, card, domains, onNext }: CardProps) {
   useRevealScroll(why, askingWhy);
   const fadedTurn = faded && q !== null && !run.closed;
   let primary: Action;
+  let secondary: Action | null = null;
   let sheet: ReactNode | null = null;
   if (askingWhy || fadedTurn) {
     primary = run.primary;
+    secondary = run.secondary;
     sheet = run.sheet;
   } else if (revealed < total) {
     primary = { label: revealed === 0 ? 'Voir la première étape' : 'Étape suivante', onClick: () => reveal(faded && q ? total : revealed + 1), arrow: true };
@@ -354,7 +367,7 @@ export function StepsCard({ chapter, card, domains, onNext }: CardProps) {
           </div>
         )}
       </CardFrame>
-      <ActionBar sheet={sheet} primary={primary} />
+      <ActionBar sheet={sheet} secondary={secondary} primary={primary} />
     </>
   );
 }
@@ -424,6 +437,7 @@ export function PythonCard({ chapter, card, domains, onNext }: CardProps) {
           </div>
         )}
         {phase === 'closed' && <After label="À retenir" html={card.apres_html} />}
+        {phase === 'closed' && card.code && <TryIt code={card.code} />}
       </CardFrame>
       <ActionBar sheet={sheet} primary={primary} />
     </>

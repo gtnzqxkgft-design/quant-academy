@@ -407,3 +407,8 @@ def test_loader_reports_e038_with_file_and_line(tmp_path: Path) -> None:
     assert any(error.startswith('modules/MATH-101/C1/exercices.toml:') and '[E038]' in error
                for error in curriculum.load_errors)
     assert not curriculum.assessable('MATH-101')
+
+
+def test_a_value_inside_code_is_written_as_in_a_program() -> None:
+    question = simple('Que rend `prix(<<a>>)` ? Et $<<a>> + 1$ ?', jeux=[{'valeurs': {'a': '1200.5', 'r': '3'}}])
+    assert expand_value_sets(question, 'MATH-101.C1.E01')[0][2]['enonce'] == 'Que rend `prix(1200.5)` ? Et $1\\,200{,}5 + 1$ ?'

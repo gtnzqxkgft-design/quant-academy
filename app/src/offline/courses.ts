@@ -7,6 +7,9 @@
 //
 // By itself only when the network costs nothing: not with the data saver, nor on a very slow network, nor a large
 // download on the mobile network. The button passes over that. Loaded after the opening (src/ui/pwa.ts).
+//
+// Python (src/python/paquet.ts) comes with them, after everything else, or before it when a program waits to be run
+// (bringPython).
 
 import { loadManifest, pathChapters, pathOf, lessonChapters } from '../content/loader';
 import type { ContentFile, ContentFiles } from '../content/types';
@@ -15,9 +18,10 @@ import { deriveLearner } from '../store/learner';
 import { isFull } from '../store/unsaved';
 import { appMoved, onApp, updateApp } from '../ui/pwa';
 import {
-  adoptFormer, canKeep, chapterOf, chaptersOf, clean, filesOf, fingerprint, fits, forget, hasEarlier, inTurn, isKept, keep, lastList, looksRight, nextAppHere,
-  noteList, readList, room, sizeOf, versions,
+  adoptFormer, canKeep, chapterOf, chaptersOf, clean, complete, engineOf, filesOf, fits, forget, hasEarlier, inTurn, isKept, isSlice, keep, lastList, looksRight,
+  nextAppHere, noteList, ownEngine, printOf, readList, room, sizeOf, versions,
 } from './kept';
+import { pythonOn, setPythonOn } from '../python/paquet';
 import { noteMute, wholeFetch, within } from './net';
 
 const SILENT_MS = 20_000;                    // without a single byte received, the network is given up
@@ -39,6 +43,13 @@ export type CoursesTrouble = 'offline' | 'sans_reponse' | 'page' | 'partie' | 'p
 /** Why nothing is downloaded without being asked: data saver, very slow network, a lot to download on the mobile network. */
 export type CoursesWait = 'economie' | 'lent' | 'mobile';
 
+export interface PythonState {
+  on: boolean;                               // wanted on this device (the switch of « Moi »)
+  total: number;                             // bytes to download, all of it; 0: the site has none, or this browser could not run it
+  here: number;                              // of which on this device
+  ready: boolean;                            // the one this version of the app starts is all here
+}
+
 export interface CoursesState {
   read: boolean;                             // the device has been looked at
   possible: boolean;                         // this browser can keep the courses
@@ -57,11 +68,12 @@ export interface CoursesState {
   coming: boolean;                           // busy, and files do arrive
   trouble: CoursesTrouble | null;
   wait: CoursesWait | null;
+  python: PythonState;                       // counted in `size` and `left` when it is on
 }
 
 let state: CoursesState = {
   read: false, possible: true, app: false, behind: false, next: false, persisted: null, total: 0, here: 0, older: 0, size: 0, left: 0, short: 0,
-  checked_at: null, busy: false, coming: false, trouble: null, wait: null,
+  checked_at: null, busy: false, coming: false, trouble: null, wait: null, python: { on: true, total: 0, here: 0, ready: false },
 };
 const listeners = new Set<() => void>();
 
@@ -92,6 +104,15 @@ const noAnswer = (): Trouble => new Trouble(navigator.onLine === false ? 'offlin
 
 type Need = { path: string; file: ContentFile };
 
+const slicesOf = (list: ContentFiles): [string, ContentFile][] => (pythonOn() ? Object.entries(engineOf(list)?.fichiers ?? {}) : []);
+
+function pythonState(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>): PythonState {
+  const slices = Object.entries(engineOf(list)?.fichiers ?? {});
+  const weigh = (some: typeof slices): number => some.reduce((sum, [path, file]) => sum + sizeOf(path, file), 0);
+  const on = pythonOn();
+  return { on, total: weigh(slices), here: weigh(slices.filter(([path, file]) => here.get(path)?.has(file[0]))), ready: on && complete(ownEngine(), here) };
+}
+
 function count(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>): Partial<CoursesState> {
   const missing = new Set<string>();                               // chapters with a file not here in its last version
   const absent = new Set<string>();                                // with a file not here at all
@@ -106,8 +127,10 @@ function count(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>
     if (!hasEarlier(path, list, here)) absent.add(chapterOf(path)!);
   }
   const chapters = chaptersOf(list);
+  const python = pythonState(list, here);
+  if (python.on) [size, left] = [size + python.here, left + python.total - python.here];
   return {
-    total: chapters.length, here: chapters.filter((id) => !missing.has(id)).length,
+    python, total: chapters.length, here: chapters.filter((id) => !missing.has(id)).length,
     older: chapters.filter((id) => missing.has(id) && !absent.has(id)).length, size, left,
   };
 }
@@ -178,8 +201,8 @@ let missed: ReadonlySet<string> = new Set();        // what did not come the las
 
 function needsOf(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>, order: readonly string[]): Need[] {
   const place = new Map(order.map((id, k) => [id, k]));
-  const rank = (path: string): number => (place.get(chapterOf(path)!) ?? order.length) + (missed.has(path) ? 1e6 : 0);
-  return Object.entries(filesOf(list)).filter(([path, file]) => !here.get(path)?.has(file[0]))
+  const rank = (path: string): number => (isSlice(path) ? 2e6 : place.get(chapterOf(path)!) ?? order.length) + (missed.has(path) ? 1e6 : 0);
+  return [...Object.entries(filesOf(list)), ...slicesOf(list)].filter(([path, file]) => !here.get(path)?.has(file[0]))
     .map(([path, file]) => ({ path, file })).sort((a, b) => rank(a.path) - rank(b.path));      // stable: the files of a chapter stay together
 }
 
@@ -208,7 +231,11 @@ async function download(needs: readonly Need[], list: ContentFiles, spare: boole
   const round = async (queue: Need[]): Promise<Need[]> => {
     const aside: Need[] = [];
     const worker = async (): Promise<void> => {
-      for (let need = queue.shift(); need !== undefined; need = queue.shift()) {
+      const following = (): Need | undefined => {
+        const slice = hurry ? queue.findIndex(({ path }) => isSlice(path)) : -1;
+        return slice > 0 ? queue.splice(slice, 1)[0] : queue.shift();
+      };
+      for (let need = following(); need !== undefined; need = following()) {
         if (spare && !agreed) paused ??= waitFor(state.left);
         if (stopped !== null || paused !== null) return;
         const { path, file } = need;
@@ -219,7 +246,7 @@ async function download(needs: readonly Need[], list: ContentFiles, spare: boole
             if (await isKept(path, file[0])) return false;         // the student has just opened it
             const bytes = await ask(path);
             // Another version of the file, or something of the network in its place?
-            if (await fingerprint(bytes) !== file[0]) throw looksRight(path, bytes) ? new Moved(path) : new Trouble('page');
+            if (await printOf(path, bytes) !== file[0]) throw looksRight(path, bytes) ? new Moved(path) : new Trouble('page');
             await keep(path, file[0], bytes);
             return true;
           });
@@ -307,8 +334,8 @@ export function waitFor(bytes: number): CoursesWait | null {
   return type === 'cellular' && bytes > MOBILE_MAX ? 'mobile' : null;
 }
 
-/** `only`: these chapters now, whatever the network costs, and nothing said when it fails. */
-async function work(only: readonly string[] | null): Promise<void> {
+/** `only`: these chapters now, whatever the network costs, and nothing said when it fails; or Python alone. */
+async function work(only: readonly string[] | 'python' | null): Promise<void> {
   await adoptFormer().catch(() => undefined);
   await lookAgain();
   if (!state.possible) return;
@@ -318,8 +345,8 @@ async function work(only: readonly string[] | null): Promise<void> {
     for (let turn = 0; ; turn += 1) {
       const list: ContentFiles = now ?? (only !== null ? (await lastList()).list : null) ?? await askList();
       const here = await versions();
-      const all = needsOf(list, here, only ?? await byUse());
-      const needs = only === null ? all : all.filter(({ path }) => only.includes(chapterOf(path)!));
+      const all = needsOf(list, here, only === 'python' ? [] : only ?? await byUse());
+      const needs = only === null ? all : all.filter(({ path }) => (only === 'python' ? isSlice(path) : only.includes(chapterOf(path)!)));
       set({ checked_at: (await lastList()).date, ...count(list, here) });
       const wait = needs.length === 0 || only !== null || agreed ? null : waitFor(state.left);
       if (only === null) set({ wait });
@@ -340,11 +367,11 @@ async function work(only: readonly string[] | null): Promise<void> {
       if (state.wait === null) noteFull(false);
       set({ trouble: null, short: 0 });
     }
-    await clean();
+    await clean(pythonOn());
   } catch (error) {
     const trouble = error instanceof Trouble ? error : new Trouble(isFull(error) ? 'place' : 'sans_reponse');
-    if (only === null || trouble.kind === 'place') set({ trouble: trouble.kind, short: trouble.short });
-    await clean().catch(() => undefined);
+    if (only === null || only === 'python' || trouble.kind === 'place') set({ trouble: trouble.kind, short: trouble.short });
+    await clean(pythonOn()).catch(() => undefined);
     throw trouble;
   } finally {
     await lookAgain().catch(() => undefined);
@@ -433,6 +460,41 @@ export async function keepNow(ids: readonly string[]): Promise<void> {
     if (await next(() => alone(() => work(ids).catch(() => undefined))) === true) return;
     await new Promise((resolve) => setTimeout(resolve, OTHER_TAB_MS));
   }
+}
+
+let hurry = false;                           // a program waits to be run: the slices of Python pass before the courses
+
+/** Python now, because a program has to be run. Not asked by a button, it respects what the network costs, like the rest. */
+export async function bringPython(asked = true): Promise<void> {
+  await lookAgain();
+  const { on, ready, total, here } = state.python;
+  if (!state.possible || !on || ready || (!asked && waitFor(total - here) !== null)) return;
+  hurry = true;
+  try {
+    if (running !== null) {                    // the courses are on their way: it goes first among them
+      let off: () => void = () => undefined;
+      await Promise.race([running, new Promise<void>((resolve) => { off = onCourses(() => { if (state.python.ready) resolve(); }); })]);
+      off();
+    }
+    for (let k = 0; k < OTHER_TAB_TRIES && !state.python.ready && navigator.onLine !== false; k += 1) {
+      set({ busy: true });
+      const done = await next(() => alone(() => work('python').catch(() => undefined)));
+      await lookAgain();
+      if (done === true) break;
+      await new Promise((resolve) => setTimeout(resolve, OTHER_TAB_MS));       // the other tab may be bringing it
+    }
+    if (navigator.onLine === false && !state.python.ready) set({ trouble: 'offline' });
+  } finally {
+    hurry = false;
+    if (running === null) set({ busy: false, coming: false });
+  }
+}
+
+/** The switch of « Moi ». */
+export async function switchPython(on: boolean): Promise<void> {
+  await setPythonOn(on);
+  await lookAgain();
+  if (on) await bringPython();
 }
 
 let started = false;

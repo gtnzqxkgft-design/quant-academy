@@ -52,6 +52,9 @@ export function useActiveField(root: RefObject<HTMLElement | null>): boolean {
   return active;
 }
 
+/** A command or a formula, sign for sign: a phone turns « -- » into a dash and straightens no quote. What was typed is put back. */
+export const typed = (text: string): string => text.replace(/\u2014/g, '--').replace(/[\u2013\u2212]/g, '-').replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, '\'').replace(/\u2026/g, '...').replace(/[\u00a0\u202f]/g, ' ');
+
 export function useCoarsePointer(): boolean {
   const [coarse, setCoarse] = useState(() => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   useEffect(() => {

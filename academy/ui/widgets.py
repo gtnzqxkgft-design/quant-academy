@@ -176,9 +176,12 @@ def lu_comme(part: Part, raw: object) -> None:
 
 def _choice_label(part: Part, index: int) -> str:
     try:
-        return part.choix[index].texte
+        text = part.choix[index].texte
     except IndexError:
         return str(index + 1)
+    if part.type == 'ordre' and part.forme == grading.CODE:      # a line of a program keeps its indentation
+        return '`' + text.replace(' ', '\u00a0') + '`'
+    return text
 
 
 def part_input(part: Part, *, key: str, value: RawAnswer | None, order: tuple[int, ...], disabled: bool,
@@ -204,6 +207,10 @@ def part_input(part: Part, *, key: str, value: RawAnswer | None, order: tuple[in
         ranked = st.multiselect(label or T.EVAL_ORDER, options=list(order), default=current, key=key, disabled=disabled,
                                 help=T.EVAL_ORDER, format_func=lambda i: _choice_label(part, i))
         return tuple(int(index) for index in ranked)
+    if part.affiche is not None:                 # what this program prints, one or several lines
+        st.code(part.affiche, language='python')
+        return st.text_area(label or T.EVAL_ANSWER, value=value if isinstance(value, str) else '', key=key,
+                            disabled=disabled, max_chars=rules.STORED_ANSWER_MAX_CHARS)
     if part.type == 'ouverte':
         text = st.text_area(label or T.EVAL_ANSWER_OPEN, value=value if isinstance(value, str) else '', key=key,
                             disabled=disabled, height=220, help=T.EVAL_ANSWER_OPEN_HELP,
@@ -232,8 +239,7 @@ def question_form(ctx: S.Ctx, item: Item, *, key: str, drafts: Mapping[str, RawA
             if public.type == 'probleme':
                 md(f'**{part.id})** {part.enonce}')
             if part.type == 'code':
-                lab = part.lab or ''
-                st.info(T.EX_CODE.format(lab=lab))
+                st.info(T.EX_CODE.format(lab=part.lab) if part.lab else T.EX_CODE_APP)
                 continue
             if part.type == 'ouverte':
                 st.caption(T.EX_OPEN_PART)
@@ -486,8 +492,9 @@ def paper_form(ctx: S.Ctx, attempt: OpenAttempt, *, confirming: bool) -> PaperAc
                     md(f'**{part.id})** {part.enonce}')
                 field_key = S.widget_key('evaluation', 'f', f'{item.id}_{part.id or "0"}', nonce)
                 if part.type == 'code':
-                    st.info(T.EVAL_CODE_PART.format(lab=part.lab or ''))
-                    _exam_lab(ctx, attempt, part.lab or '')
+                    st.info(T.EVAL_CODE_PART.format(lab=part.lab) if part.lab else T.EX_CODE_APP)
+                    if part.lab:
+                        _exam_lab(ctx, attempt, part.lab)
                     continue
                 saved = attempt.drafts.get((item.id, part.id), '')
                 value = _paper_value(attempt, item.id, part.id)

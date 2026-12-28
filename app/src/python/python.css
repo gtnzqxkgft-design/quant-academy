@@ -1,0 +1,100 @@
+/* The program to write: editor, keys, tests, output (CodeEditor.tsx, CodeAnswer.tsx, TryIt.tsx). The editor keeps the dark block of ui/CodeBlock.tsx in
+   both themes. Its two layers, the coloured code and the text typed, have the same metrics to the pixel. */
+.qa-editor {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  margin-top: 14px;
+  border-radius: var(--qa-r-md);
+  background: #15161B;
+  color: #E6E6EA;
+  border: 1px solid #23242B;
+  overflow: hidden;
+  font: 400 16px/24px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.qa-editor:focus-within { border-color: #00C896; box-shadow: 0 0 0 1px #00C896; }
+/* On a phone the editor goes to both edges of its card: 30 signs a line on a screen of 360 px (rules.PROGRAM_LINE_CHARS), 33 on 390. */
+@media (max-width: 767px) {
+  .qa-card .qa-editor { grid-template-columns: 26px minmax(0, 1fr); margin-inline: -20px; border-inline: 0; border-radius: 0; }
+  .qa-card .qa-editor-numbers span { padding-right: 6px; }
+}
+.qa-editor-numbers { padding: 10px 0; font-size: 12px; text-align: right; color: #8A8B99; user-select: none; }
+.qa-editor-numbers span { display: block; height: 24px; padding-right: 8px; }
+.qa-editor-numbers [data-marked] { background: #5B2414; color: #FDBA74; font-weight: 700; }
+.qa-editor-zone { overflow-x: auto; overscroll-behavior-x: contain; }
+.qa-editor-page { position: relative; width: max-content; min-width: 100%; }
+.qa-editor-page > pre, .qa-editor-page > textarea {
+  margin: 0;
+  padding: 10px 24px 10px 6px;
+  border: 0;
+  font: inherit;
+  letter-spacing: normal;
+  white-space: pre;
+  tab-size: 4;
+}
+.qa-editor-page > pre { pointer-events: none; min-height: 44px; }
+.qa-editor-page > pre > span { display: block; min-height: 24px; }
+.qa-editor-page > pre > [data-marked] { background: rgb(251 146 60 / 0.16); box-shadow: inset 2px 0 0 #FB923C; margin: 0 -24px 0 -6px; padding: 0 24px 0 6px; }
+.qa-editor-page > textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #00E0A8;
+}
+.qa-editor-page > textarea::selection { background: rgb(0 200 150 / 0.35); }
+.qa-editor .qa-tok-c { color: #9A9CAA; }
+@media (forced-colors: active) {
+  .qa-editor-page > textarea { color: CanvasText; -webkit-text-fill-color: currentColor; }
+  .qa-editor-page > pre { visibility: hidden; }
+}
+
+.qa-program-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
+.qa-program-acts > .qa-btn-quiet { min-height: 44px; }
+.qa-codeword { font-family: var(--font-mono); font-size: 0.92em; padding: 1px 5px; border-radius: 5px; background: var(--qa-surface-2); border: 1px solid var(--qa-line); overflow-wrap: anywhere; white-space: pre-wrap; }
+:is(.qa-sheet, .qa-tests, .qa-program-said) .qa-codeword:not(.qa-tests-lines) { display: inline-block; max-width: 100%; }      /* « 370 € » goes to the next line whole */
+.qa-sheet .qa-codeword { background: var(--qa-surface); }
+.qa-sheet-body > p, .qa-program-said > p { margin: 0; }
+.qa-sheet-body > * + *, .qa-program-said > * + * { margin-top: 6px; }
+.qa-sheet-body > .qa-prose p, .qa-program-said > .qa-prose p { margin: 0; font-size: inherit; }
+.qa-python-says { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.45; color: var(--qa-ink-2); overflow-wrap: anywhere; }
+.qa-program-said { margin-top: 12px; padding: 12px 14px; border-radius: var(--qa-r-md); background: var(--qa-surface-2); border: 1px solid var(--qa-line); font-size: var(--qa-fs-ui); line-height: 1.5; }
+.qa-program-file { margin-top: 12px; }
+.qa-program-file > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--qa-fs-sm); }
+.qa-program .qa-output, .qa-try .qa-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16em; overflow-y: auto; }
+
+.qa-tests { list-style: none; margin: 14px 0 0; padding: 0; font-size: var(--qa-fs-sm); line-height: 1.55; }
+.qa-tests > li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--qa-line); }
+.qa-tests-mark { display: grid; height: 1.55em; place-items: center; }
+.qa-tests-mark:empty::before { content: ''; width: 5px; height: 5px; border-radius: 999px; background: var(--qa-ink-2); }
+.qa-tests > [data-ok='true'] .qa-tests-mark { color: var(--qa-ok); }
+.qa-tests > [data-ok='false'] .qa-tests-mark { color: var(--qa-retry); }
+.qa-tests-lines { display: block; margin-top: 6px; padding: 8px 10px; }
+.qa-try-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.qa-run { margin-top: 14px; }
+.qa-run-calls { list-style: none; margin: 10px 0 0; padding: 0; font-size: var(--qa-fs-sm); }
+.qa-run-calls > li { padding: 4px 0; }
+textarea.qa-input-output { min-height: 0; font-size: 16px; line-height: 24px; white-space: pre; overflow-x: auto; resize: none; }
+
+/* The keys, at the top of the bar of the card, which stays just above the keyboard. While they are there, what was said is under the program. */
+.qa-actionbar:has(.qa-codekeys) { bottom: var(--qa-keyboard, 0px) !important; padding-top: 6px; padding-bottom: 6px; background: var(--qa-bg); border-top: 1px solid var(--qa-line); }
+.qa-stage > .qa-actionbar:has(.qa-codekeys) { padding-top: 6px; }
+.qa-actionbar:has(.qa-codekeys) > .qa-sheet { display: none; }
+.qa-stage:has(.qa-codekeys)::after { content: ''; flex: none; height: var(--qa-keyboard, 0px); }          /* so that the last line can be scrolled above it */
+.qa-actionbar:has(.qa-codekeys) .qa-btn { height: 44px; }
+.qa-codekeys { margin-bottom: 6px; touch-action: manipulation; }
+.qa-codekeys button { min-width: 0; height: 42px; border-radius: 10px; border: 1px solid var(--qa-line); background: var(--qa-surface-2); color: var(--qa-ink); font-family: var(--font-mono); font-size: 1.05rem; white-space: pre; }
+.qa-codekeys button:active { background: var(--qa-surface-3); }
+.qa-codekeys-names { display: flex; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+.qa-codekeys-names::-webkit-scrollbar { display: none; }
+.qa-codekeys-names > button { flex: none; height: 38px; padding: 0 12px; background: var(--qa-surface); font-size: 0.95rem; }
+.qa-codekeys-signs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.qa-codekeys-signs[data-page='1'] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.qa-codekeys-signs[data-page='1'] > button:last-child { grid-column: span 2; }

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { breakTaken, workedSinceBreak } from '../store/activity';
+import { hoursText } from './format';
 import { Icon } from './icons';
 
 export const PAUSE_AFTER_MIN = 45;
@@ -61,10 +62,10 @@ export function PauseOffer() {
   return (
     <div className="qa-after qa-pause-offer">
       <p className="qa-section-label flex items-center gap-2"><Icon name="rewind" size={16} />Pause</p>
-      <p className="mt-1">{`Tu travailles depuis ${minutes} min sans pause. Une pause de 5 à 10 min est prévue entre deux blocs.`}</p>
+      <p className="mt-1">{`Tu travailles depuis ${hoursText(minutes)} sans pause. Une pause de 5 à 10\u00a0min est prévue entre deux blocs.`}</p>
       <div className="qa-pair mt-3">
-        <button type="button" className="qa-btn qa-btn-secondary" onClick={() => setTimer(5)}>Pause de 5 min</button>
-        <button type="button" className="qa-btn qa-btn-secondary" onClick={() => setTimer(10)}>Pause de 10 min</button>
+        <button type="button" className="qa-btn qa-btn-secondary" onClick={() => setTimer(5)}>Pause de 5{'\u00a0'}min</button>
+        <button type="button" className="qa-btn qa-btn-secondary" onClick={() => setTimer(10)}>Pause de 10{'\u00a0'}min</button>
       </div>
     </div>
   );

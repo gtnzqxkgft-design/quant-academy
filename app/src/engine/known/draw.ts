@@ -19,9 +19,9 @@ export function needed(total: number, seuil: number): number {
 
 /** The items of one chapter of a module test, in the order of the quiz pool. `attempt` is 1 for the first test of
  * this chapter. By preference, each time: a notion not asked yet, then level 2 or more, then the question seen
- * least. Never the same question twice; an item already corrected only when nothing else is left. */
+ * least. Never the same question twice; an item already corrected only when nothing else is left. No program to write. */
 export function drawChapterTest(quiz: ChapterQuiz, state: DrawState, attempt: number, user = 'default'): string[] {
-  const pool = quiz.pool.map((id) => quiz.questions[id]).filter((q): q is Question => q !== undefined);
+  const pool = quiz.pool.map((id) => quiz.questions[id]).filter((q): q is Question => q !== undefined && q.type !== 'code');
   const ranks = new Map(pool.map((q) => [q.id, rank([user, `${quiz.id}.TEST`, attempt, q.id])]));
   const total = Math.min(PER_CHAPTER, new Set(pool.map((q) => q.question_id)).size);
   const others = new Set(pool.filter((q) => !isChoice(q)).map((q) => q.question_id)).size;

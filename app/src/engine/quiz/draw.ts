@@ -5,7 +5,8 @@
 // - a question comes once in a paper, whatever its number of value sets, as long as the pool allows it (question_id);
 // - at most max_qcm choice questions and at least min_niveau2 items of level >= 2, enforced by an exact
 //   feasibility test at every step;
-// - the paper keeps the pool order.
+// - the paper keeps the pool order;
+// - `sansCode`: Python is not on this device, the programs to write leave the pool before anything else.
 // One difference, documented in V2.md §5: when the eligible items cannot make a paper any more (bank used
 // up), v1 refuses the quiz; v2 draws again from the whole pool, least seen first, so the quiz stays open.
 
@@ -102,8 +103,8 @@ function drawFrom(quiz: ChapterQuiz, candidates: Question[], state: DrawState, s
 }
 
 /** The item ids of the paper for attempt `attempt` (1-based). */
-export function drawQuiz(quiz: ChapterQuiz, state: DrawState, attempt: number, user = 'default'): string[] {
-  const pool = quiz.pool.map((id) => quiz.questions[id]).filter((q): q is Question => q !== undefined);
+export function drawQuiz(quiz: ChapterQuiz, state: DrawState, attempt: number, user = 'default', { sansCode = false }: { sansCode?: boolean } = {}): string[] {
+  const pool = quiz.pool.map((id) => quiz.questions[id]).filter((q): q is Question => q !== undefined && !(sansCode && q.type === 'code'));
   const seed = [user, `${quiz.id}.QUIZ`, attempt];
   const eligible = pool.filter((q) => !state.corrected(q.id));
   const paper = drawFrom(quiz, eligible, state, seed) ?? drawFrom(quiz, pool, state, seed);

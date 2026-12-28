@@ -279,7 +279,7 @@ async function lesson(browser, chapter, name, scheme) {
 
   // 1. position: the speed, then « Lancer »; wrong, then right (phone), wrong twice (desktop).
   await shoot('position');
-  check((await page.locator('article .qa-tag, article [class*="tag"]').first().textContent())?.trim() === 'MANIPULE', 'étiquette « MANIPULE »');
+  check((await page.locator('article .qa-tag, article [class*="tag"]').first().textContent())?.trim() === 'Manipule', 'étiquette « Manipule »');
   check(await page.evaluate(() => !document.activeElement?.matches('input.qa-input')), 'le clavier du téléphone ne s\'ouvre pas à l\'arrivée');
   const place = await top(page);
   const described = await page.locator('.qm-svg').getAttribute('aria-label');

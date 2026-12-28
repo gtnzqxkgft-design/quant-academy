@@ -189,6 +189,21 @@ LAB_FAILURES_MAX = 20                   # failure messages kept in a lab_run eve
 LAB_OUTPUT_MAX_CHARS = 4000             # student output kept by the runner (shown by `lab check`)
 LAB_OUTPUT_SHOWN_LINES = 15             # lines of that output printed by `lab check` after a failure
 
+# Programs written and run in the app (type code without lab, V2.md §4.1; tools/programmes.py, lab/epreuve.py)
+PROGRAM_LIMIT_S, PROGRAM_LIMIT_MIN_S, PROGRAM_LIMIT_MAX_S = 5, 1, 10    # limite_s of one run
+PROGRAM_TESTS_MIN, PROGRAM_TESTS_MAX = 1, 6
+PROGRAM_TRAPS_MIN = 2                   # W009: below, most wrong programs only get the message of a test
+PROGRAM_MAX_LINES = 30                  # what a phone shows in two screens
+PROGRAM_LINE_CHARS = 30                 # W009: a line of code that fits a 360 px wide phone (measured in app/src/python/python.css)
+PROGRAM_MAX_DIGITS = 10                 # W009: an expected output nobody can compare by eye
+PROGRAM_FILES_MAX_CHARS = 4000          # [question.fichiers], all files together
+PROGRAM_MODULES = ('math', 'random', 'statistics', 'csv', 'json', 'datetime', 'collections', 'itertools', 'functools',
+                   'string', 'decimal', 'fractions', 'dataclasses', 're', 'io')      # what a program may import
+PROGRAM_CHECK_TIMEOUT_S = 60.0          # the child process that runs every program of a chapter
+PROGRAM_CHECK_MEMORY_BYTES = 1024 ** 3  # address space of that process
+ORDER_MAX_RIGHT = 6                     # ordre, forme code: more right orders and there is nothing left to order
+QUIZ_MAX_CODE = 2                       # code questions of a quiz pool (the quiz can always be drawn without them)
+
 # Formats and store (§4.4, §3.12, §7)
 EMPREINTE_HEX_CHARS = 12
 CONTENT_HASH_HEX_CHARS = 16

@@ -1,6 +1,6 @@
 // #/pratique/:chapitre — the chapter's exercises (synthèse §2.4): typed answer, confidence, graded hints
 // on demand, a nudge after a first wrong try, the solution after two; then, when the exercise has other
-// value sets, a twin question with new values. Code exercises run in the former version (Python editor);
+// value sets, a twin question with new values. A program is written and run here (src/python/); the labs of the former version stay there;
 // open questions end with « J'avais trouvé / Je n'avais pas trouvé ».
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -53,8 +53,10 @@ const STATUS_TEXT: Record<Status, string> = {
   first: 'Juste du premier coup', done: 'Fait', seen: 'Commencé', todo: 'À faire',
 };
 
+const isLab = (question: Question): boolean => question.type === 'code' && !question.parts[0]?.programme;
+
 function kindText(question: Question): string {
-  if (question.type === 'code') return 'Python, dans l\'ancienne version';
+  if (question.type === 'code') return isLab(question) ? 'Python, dans l\'ancienne version' : 'Programme à écrire';
   if (question.type === 'ouverte') return 'Rédaction, corrigée par toi';
   if (question.type === 'probleme') return plural(question.parts.length, 'partie');
   return `Niveau ${question.niveau}`;
@@ -189,7 +191,7 @@ function Exercise({ practice, index, learner, notions, onNext, onList }: {
     </header>
   );
 
-  if (question.type === 'code') {
+  if (isLab(question)) {
     return (
       <>
         <article className="qa-card qa-enter" data-kind="exercice">
@@ -214,7 +216,7 @@ function Exercise({ practice, index, learner, notions, onNext, onList }: {
     );
   }
   return (
-    <GradedCard key={itemId} question={question} kp={kp} twin={twinUsed} head={head} onClosed={(right) => setClosed(right)}
+    <GradedCard key={itemId} question={question} kp={kp} twin={twinUsed} head={head} onClosed={(right) => setClosed(right)} onLater={nextAction.onClick}
       primaryWhenClosed={twinOffer
         ? { label: 'Même question, autres valeurs', onClick: () => { setTwinUsed(true); setClosed(null); setItemId(twinId!); }, arrow: true }
         : nextAction}
@@ -222,20 +224,20 @@ function Exercise({ practice, index, learner, notions, onNext, onList }: {
   );
 }
 
-function GradedCard({ question, kp, twin, head, onClosed, primaryWhenClosed, twinNote }: {
-  question: Question; kp: string | null; twin: boolean; head: React.ReactNode; onClosed: (right: boolean) => void;
+function GradedCard({ question, kp, twin, head, onClosed, onLater, primaryWhenClosed, twinNote }: {
+  question: Question; kp: string | null; twin: boolean; head: React.ReactNode; onClosed: (right: boolean) => void; onLater: () => void;
   primaryWhenClosed: { label: string; onClick: () => void; arrow?: boolean }; twinNote: boolean;
 }) {
   const onTry = (info: TryInfo) => {
     void append(exerciseAnswered({
-      question_id: question.id, raw: info.raw, statut: info.right ? 'correct' : 'incorrect', essai: info.attempt,
+      question_id: question.id, raw: info.raw, statut: info.statut, essai: info.attempt,
       confiance: info.confidence, error_tag: info.errorTag, indices: info.hints, duree_ms: info.elapsed, final: info.final,
       kp, jumelle: twin,
     }));
     if (info.final) onClosed(info.right);
   };
   const run = useQuestionRun(question, {
-    card: null, kp: kp ?? '', confiance: true, closesCard: true, context: 'pratique', onTry, hintButton: true,
+    card: null, kp: kp ?? '', confiance: true, closesCard: true, context: 'pratique', onTry, hintButton: true, onLater,
   });
   return (
     <>

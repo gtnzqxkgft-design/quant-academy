@@ -1,0 +1,698 @@
+# FIN-112 C4 : exercices. Exemples fictifs, montants de 0,2 à 9 M€ ; clés, jeux et pièges calculés par script.
+
+[[question]]
+id = 'FIN-112.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en millions d'euros (M€). Un chantier de voiliers a $<<c>>$ en caisse. Sa banque lui a accordé un crédit de $<<k>>$, dont $<<u>>$ sont déjà utilisés. Il a demandé $<<d>>$ à une autre banque, qui n'a pas encore répondu. Combien vaut son disponible ce matin ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<c>>+<<k>>-<<u>>' }
+indices = [
+  '''Pour chaque somme : un virement peut-il partir ce matin ?''',
+]
+solution = '''Du crédit accordé, il reste $<<k>> - <<u>> = <<x>>$. Le crédit demandé n'est pas encore accordé : il ne compte pas. Disponible : $<<c>> + <<x>> = <<r>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:credit_deja_utilise'
+retour = '''Une partie de ce crédit a déjà été dépensée. Peut-on s'en servir deux fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:credit_demande_compte'
+retour = '''Que répondrait la seconde banque, si le chantier demandait l'argent ce matin ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:credit_accorde_oublie'
+retour = '''Le chantier peut-il se servir de ce qui reste du crédit ?'''
+
+[[question.jeu]]
+valeurs = { c = '1.3', k = '2.1', u = '0.8', d = '1.5', x = '1.3', r = '2.6', w1 = '3.4', w2 = '4.1', w3 = '1.3' }
+
+[[question.jeu]]
+valeurs = { c = '0.9', k = '1.6', u = '0.5', d = '1.2', x = '1.1', r = '2', w1 = '2.5', w2 = '3.2', w3 = '0.9' }
+
+[[question.jeu]]
+valeurs = { c = '2.2', k = '1.9', u = '1.2', d = '0.6', x = '0.7', r = '2.9', w1 = '4.1', w2 = '3.5', w3 = '2.2' }
+
+[[question]]
+id = 'FIN-112.C4.E02'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Le $20$ avril, une scierie dresse la liste de ce qu'elle doit.
+
+1. Facture de grumes, due depuis le $3$ avril : $1{,}2$.
+2. Emprunt à rembourser en une fois en 2031 : $4{,}5$.
+3. Impôt dû depuis le $15$ avril : $0{,}7$.
+4. Loyer du mois de mai : $0{,}4$.
+5. Facture de transport, due depuis le $8$ avril, reportée par écrit à juin : $0{,}6$.
+
+Elle a $0{,}5$ en caisse et $1{,}1$ de crédit accordé, non utilisé.'''
+indices = [
+  '''Pour chaque ligne : la date est-elle passée ? A-t-on accordé un délai ?''',
+]
+solution = '''Exigible : lignes $1$ et $3$, soit $1{,}2 + 0{,}7 = 1{,}9$. Disponible : $0{,}5 + 1{,}1 = 1{,}6$. Il manque $0{,}3$ : la scierie est en cessation des paiements.'''
+
+[[question.partie]]
+id = 'a'
+type = 'ensemble'
+forme = 'numeros'
+enonce = '''Quelles lignes sont exigibles ce $20$ avril ? Écris les numéros.'''
+reponse = '{1 ; 3}'
+verif = { manuel = '''date passée et aucun délai : lignes 1 et 3''' }
+solution = '''Lignes $1$ et $3$ : date passée, aucun délai.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 5}'
+erreur = 'enonce:delai_oublie'
+retour = '''Relis la fin de la dernière ligne.'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 3 ; 4}'
+erreur = 'temps:dette_future_comptee'
+retour = '''Quel jour le loyer de mai peut-il être réclamé ?'''
+
+[[question.partie.piege]]
+reponse = '{1}'
+erreur = 'notion:impot_oublie'
+retour = '''L'État est-il un créancier différent des autres pour ce tri ?'''
+
+[[question.partie.piege]]
+reponse = '{1 ; 2 ; 3 ; 4 ; 5}'
+erreur = 'temps:dette_future_comptee'
+retour = '''Que peut-on lui réclamer aujourd'hui, et que réclamera-t-on plus tard ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien manque-t-il à la scierie ?'''
+reponse = '0.3'
+unite = 'M€'
+verif = { calcul = '1.2+0.7-0.5-1.1' }
+solution = '''$1{,}9 - 1{,}6 = 0{,}3$ M€.'''
+
+[[question.partie.piege]]
+reponse = '0.9'
+erreur = 'enonce:delai_oublie'
+retour = '''As-tu gardé une facture reportée ?'''
+
+[[question.partie.piege]]
+reponse = '1.4'
+erreur = 'notion:credit_accorde_oublie'
+retour = '''Le disponible contient-il seulement la caisse ?'''
+
+[[question]]
+id = 'FIN-112.C4.E03'
+type = 'probleme'
+niveau = 1
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Quatre SARL. Pour chacune, dis quelle alarme sonne : la cessation des paiements, les capitaux propres sous la moitié du capital, les deux, ou aucune.'''
+indices = [
+  '''Deux comparaisons par société, jamais une de plus.''',
+]
+solution = '''Deux comparaisons à chaque fois : disponible contre exigible, capitaux propres contre moitié du capital. *Écoutille* ne peut plus payer. *Foc* a trop perdu. *Gréement* cumule. *Hublot* va bien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''*Écoutille* : capital $2$ ; capitaux propres $3{,}4$ ; disponible $0{,}5$ ; exigible $0{,}9$.'''
+solution = '''$0{,}5 < 0{,}9$, mais $3{,}4 > 1$.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne peut plus payer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ses associés doivent être consultés'''
+erreur = 'notion:mauvaise_alarme'
+retour = '''Où sont ses capitaux propres par rapport à la moitié du capital ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'notion:seuil_de_la_moitie_oublie'
+retour = '''Compare les capitaux propres à la moitié du capital.'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'notion:deux_mesures_melangees'
+retour = '''Compare le disponible et l'exigible, sans regarder le reste.'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''*Foc* : capital $4$ ; capitaux propres $1{,}5$ ; disponible $1{,}2$ ; exigible $0{,}8$.'''
+solution = '''$1{,}2 > 0{,}8$, mais $1{,}5 < 2$.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne peut plus payer'''
+erreur = 'notion:deux_mesures_melangees'
+retour = '''Compare le disponible et l'exigible, sans regarder le reste.'''
+
+[[question.partie.choix]]
+texte = '''Ses associés doivent être consultés'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'notion:mauvaise_alarme'
+retour = '''Avec quoi paie-t-elle ses dettes échues ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'notion:seuil_de_la_moitie_oublie'
+retour = '''Compare les capitaux propres à la moitié du capital.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''*Gréement* : capital $3$ ; capitaux propres $-0{,}6$ ; disponible $0{,}2$ ; exigible $1{,}1$.'''
+solution = '''$0{,}2 < 1{,}1$ et $-0{,}6 < 1{,}5$.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne peut plus payer'''
+erreur = 'notion:seuil_de_la_moitie_oublie'
+retour = '''Compare les capitaux propres à la moitié du capital.'''
+
+[[question.partie.choix]]
+texte = '''Ses associés doivent être consultés'''
+erreur = 'notion:une_seule_alarme'
+retour = '''Peut-elle payer ce matin ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'notion:mauvaise_alarme'
+retour = '''Refais les deux comparaisons, une par une.'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''*Hublot* : capital $1$ ; capitaux propres $0{,}7$ ; disponible $0{,}9$ ; exigible $0{,}6$.'''
+solution = '''$0{,}9 > 0{,}6$ et $0{,}7 > 0{,}5$. Elle a perdu une partie de son capital, pas la moitié.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne peut plus payer'''
+erreur = 'notion:deux_mesures_melangees'
+retour = '''Compare le disponible et l'exigible, sans regarder le reste.'''
+
+[[question.partie.choix]]
+texte = '''Ses associés doivent être consultés'''
+erreur = 'notion:seuil_pris_au_capital_entier'
+retour = '''Le seuil est-il le capital, ou sa moitié ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'notion:mauvaise_alarme'
+retour = '''Refais les deux comparaisons, une par une.'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+correct = true
+
+[[question]]
+id = 'FIN-112.C4.E04'
+type = 'probleme'
+niveau = 2
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Un fabricant de manèges prévoit ce qu'il y aurait en caisse à la fin de chaque semaine **s'il payait toutes ses dettes à leur date**.
+
+| Semaine | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| Caisse | $5{,}4$ | $4{,}2$ | $2{,}4$ | $-0{,}3$ | $-2{,}6$ | $-1{,}1$ |
+
+Sa banque lui a accordé $2$ de crédit, pas encore utilisé. Une caisse négative dit combien il faudrait trouver ailleurs.'''
+indices = [
+  '''Une caisse négative se couvre avec quoi ?''',
+  '''Compare chaque semaine négative au crédit accordé.''',
+]
+solution = '''Semaine $4$ : il faut $0{,}3$, le crédit de $2$ suffit. Semaine $5$ : il faut $2{,}6$, il manque $0{,}6$. La cessation tombe en semaine $5$, même si les ventes de la semaine $6$ remontent la caisse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À la fin de quelle semaine ne peut-il plus payer pour la première fois ? Écris son numéro.'''
+reponse = '5'
+verif = { manuel = '''premier trou plus grand que le crédit de 2 : 2,6 en semaine 5''' }
+solution = '''La semaine $5$ : $2{,}6 > 2$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:credit_accorde_oublie'
+retour = '''Il manque $0{,}3$ cette semaine-là. La banque ne peut-elle rien ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'temps:derniere_semaine_au_lieu_de_la_premiere'
+retour = '''La question demande la première fois. Remonte le tableau.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Sur quel montant de dettes devrait-il obtenir un délai écrit, au minimum, pour passer cette semaine-là ?'''
+reponse = '0.6'
+unite = 'M€'
+verif = { calcul = '2.6-2' }
+solution = '''$2{,}6 - 2 = 0{,}6$ M€. Et le délai doit durer plus d'une semaine : la semaine $6$ est encore négative.'''
+
+[[question.partie.piege]]
+reponse = '2.6'
+erreur = 'notion:credit_accorde_oublie'
+retour = '''Une partie de ce trou est déjà couverte. Par qui ?'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'enonce:mauvaise_semaine'
+retour = '''C'est le trou d'une autre semaine. Laquelle as-tu trouvée à la question d'avant ?'''
+
+[[question]]
+id = 'FIN-112.C4.E05'
+type = 'ordre'
+niveau = 2
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif. Une société a attendu la panne pour agir, et elle finira en liquidation. Voici cinq moments de son histoire, dans le désordre. Remets-les dans l'ordre où ils arrivent.'''
+elements = [
+  '''Le disponible ne couvre plus l'exigible''',
+  '''La dirigeante demande une procédure au tribunal''',
+  '''Un jugement interdit de payer les dettes nées avant lui''',
+  '''Les créanciers déclarent ce qu'on leur doit''',
+  '''Les biens sont vendus, et l'argent partagé rang par rang''',
+]
+indices = [
+  '''Qu'est-ce qui fait courir les deux mois des créanciers ?''',
+]
+solution = '''D'abord la panne, puis la demande, puis le jugement qui gèle les dettes, puis les déclarations des créanciers, puis la vente et le partage. Chaque étape prépare la suivante : on ne partage pas avant de savoir qui attend, et combien.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'temps:jugement_avant_la_demande'
+retour = '''Qui a prévenu le tribunal ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'temps:declaration_avant_le_jugement'
+retour = '''Que déclare-t-on, tant qu'aucune procédure n'est ouverte ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'temps:partage_avant_les_declarations'
+retour = '''Comment partager sans savoir ce que l'on doit à chacun ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'temps:demande_avant_la_panne'
+retour = '''Relis la première phrase de l'énoncé : qu'est-ce qui a poussé la dirigeante à agir ?'''
+
+[[question]]
+id = 'FIN-112.C4.E06'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Le jour du jugement, une chocolaterie a $1{,}8$ en caisse et doit $2{,}6$ à ses anciens fournisseurs. Dans le mois qui suit, elle encaisse $0{,}4$, reçoit et paie $0{,}5$ de cacao, et paie $0{,}7$ de salaires pour le travail de ce mois. Combien a-t-elle en caisse à la fin du mois ?'''
+reponse = '1'
+unite = 'M€'
+verif = { calcul = '1.8+0.4-0.5-0.7' }
+indices = [
+  '''Quelle dette n'a-t-elle pas le droit de payer ?''',
+]
+solution = '''Les $2{,}6$ sont nés avant : elle n'a pas le droit de les payer. Il reste $1{,}8 + 0{,}4 - 0{,}5 - 0{,}7 = 1{,}0$ M€. Sans le gel, elle s'arrêtait le premier jour.'''
+
+[[question.piege]]
+reponse = '-1.6'
+erreur = 'notion:gel_ignore'
+retour = '''Tu as payé les anciens fournisseurs. Le jugement le permet-il ?'''
+
+[[question.piege]]
+reponse = '2.2'
+erreur = 'notion:gel_total'
+retour = '''Le cacao et les salaires du mois sont-ils gelés, eux aussi ?'''
+
+[[question.piege]]
+reponse = '0.6'
+erreur = 'enonce:encaissement_oublie'
+retour = '''Des clients ont payé pendant le mois. Combien ?'''
+
+[[question]]
+id = 'FIN-112.C4.E07'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-112:defaillance', 'FIN-112:garanties']
+enonce = '''Exemple fictif, en M€. Le stock d'une société en liquidation vaut $<<s>>$. Deux fournisseurs impayés réclament leur marchandise à temps, encore intacte. Le premier, pour $<<a>>$, avait une réserve de propriété dans son contrat signé. Le second, pour $<<b>>$, l'a imprimée sur une facture arrivée dix jours après la livraison. Quelle valeur reste-t-il à vendre pour l'ensemble des créanciers ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<s>>-<<a>>' }
+indices = [
+  '''Quand chaque clause a-t-elle été acceptée ?''',
+]
+solution = '''Seule la première clause a été acceptée avant la livraison. On retire $<<a>>$ : $<<s>> - <<a>> = <<r>>$ M€. La marchandise du second reste dans le lot.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'temps:clause_apres_la_livraison'
+retour = '''Les deux clauses arrivent-elles avant la marchandise ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:reserve_de_propriete_oubliee'
+retour = '''À qui appartient la marchandise du premier fournisseur ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'notion:clauses_inversees'
+retour = '''Tu as gardé la mauvaise clause. Laquelle a été signée à temps ?'''
+
+[[question.jeu]]
+valeurs = { s = '3.4', a = '0.9', b = '0.6', r = '2.5', w1 = '1.9', w2 = '3.4', w3 = '2.8' }
+
+[[question.jeu]]
+valeurs = { s = '5.2', a = '1.4', b = '0.8', r = '3.8', w1 = '3', w2 = '5.2', w3 = '4.4' }
+
+[[question.jeu]]
+valeurs = { s = '2.7', a = '0.5', b = '0.3', r = '2.2', w1 = '1.9', w2 = '2.7', w3 = '2.4' }
+
+[[question]]
+id = 'FIN-112.C4.E08'
+type = 'nombre'
+niveau = 2
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif. Un théâtre d'ombres ne peut plus payer depuis le $<<a>>$ mai. Nous sommes le $<<b>>$ juin ; mai a $31$ jours. Il veut négocier sans publicité, et il lui faut encore $<<p>>$ jours pour réunir ses pièces. Combien de jours d'avance aura-t-il sur la date limite ?'''
+reponse = '<<r>>'
+unite = 'jours'
+verif = { calcul = '45-(31-<<a>>+<<b>>)-<<p>>' }
+indices = [
+  '''Quelle porte est discrète, et combien de temps reste-t-elle ouverte après la panne ?''',
+  '''Compte les jours passés en mai, puis en juin.''',
+]
+solution = '''Jours écoulés : $31 - <<a>> = <<q>>$ en mai, et $<<b>>$ en juin, soit $<<e>>$. La conciliation reste ouverte $45 - <<e>> = <<x>>$ jours. Une fois les pièces réunies, il en reste $<<x>> - <<p>> = <<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:preparation_oubliee'
+retour = '''C'est le délai qui reste ce matin. Son dossier est-il prêt ce matin ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'temps:depart_au_mauvais_mois'
+retour = '''Le compte part-il du premier juin ?'''
+
+[[question.jeu]]
+valeurs = { a = '11', b = '5', p = '12', q = '20', e = '25', x = '20', r = '8', w1 = '20', w2 = '28' }
+
+[[question.jeu]]
+valeurs = { a = '18', b = '9', p = '9', q = '13', e = '22', x = '23', r = '14', w1 = '23', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '3', p = '13', q = '24', e = '27', x = '18', r = '5', w1 = '18', w2 = '29' }
+
+[[question]]
+id = 'FIN-112.C4.E09'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Une brasserie est liquidée. Son immeuble se vend $5$ ; la banque attendait $3{,}2$ et tient l'hypothèque. Les autres biens rapportent $2{,}4$. Salaires protégés : $0{,}5$. Frais : $0{,}3$. État : $0{,}7$. Fournisseurs sans garantie : $4{,}5$.'''
+indices = [
+  '''Que devient ce que l'immeuble rapporte au-delà de la dette de la banque ?''',
+  '''Sers les trois rangs suivants, puis compare le reste à $4{,}5$.''',
+]
+solution = '''L'immeuble laisse $5 - 3{,}2 = 1{,}8$. À partager : $2{,}4 + 1{,}8 = 4{,}2$. Après salaires, frais et État : $4{,}2 - 1{,}5 = 2{,}7$. Les fournisseurs reçoivent $2{,}7 / 4{,}5 = 60$ %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien l'immeuble laisse-t-il aux autres créanciers ?'''
+reponse = '1.8'
+unite = 'M€'
+verif = { calcul = '5-3.2' }
+solution = '''$5 - 3{,}2 = 1{,}8$ M€.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:surplus_garde_par_la_banque'
+retour = '''La banque peut-elle recevoir plus que ce qu'on lui doit ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'notion:hypotheque_oubliee'
+retour = '''Qui se sert en premier sur le prix de cet immeuble ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel pourcentage de leur créance les fournisseurs reçoivent-ils ?'''
+reponse = '60'
+unite = '%'
+verif = { calcul = '(2.4+5-3.2-0.5-0.3-0.7)/4.5*100' }
+solution = '''$2{,}7 / 4{,}5 = 60$ %.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:surplus_oublie'
+retour = '''Tu n'as partagé que les autres biens. Où est passé le surplus de l'immeuble ?'''
+
+[[question.partie.piege]]
+reponse = '93.3'
+erreur = 'notion:rangs_oublies'
+retour = '''Qui passe avant eux ?'''
+tolerance = '0.1'
+
+[[question]]
+id = 'FIN-112.C4.E10'
+type = 'probleme'
+niveau = 3
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Une entreprise de forage est liquidée. Son immeuble se vend $4$ ; la banque attend $4{,}5$ et tient l'hypothèque. Les autres biens ne rapportent que $0{,}6$. Salaires protégés : $0{,}9$. Frais : $0{,}4$. Fournisseurs sans garantie : $2$. On suit la file simplifiée du cours.'''
+indices = [
+  '''Les autres biens suffisent-ils aux deux premiers rangs ?''',
+  '''Sur quoi prend-on ce qui manque ?''',
+]
+solution = '''Salaires et frais : $1{,}3$. Les autres biens en paient $0{,}6$. Les $0{,}7$ restants sont pris sur l'immeuble, avant la banque. Elle reçoit $4 - 0{,}7 = 3{,}3$. Les fournisseurs n'ont rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien faut-il prendre sur le prix de l'immeuble pour finir de payer les salaires et les frais ?'''
+reponse = '0.7'
+unite = 'M€'
+verif = { calcul = '0.9+0.4-0.6' }
+solution = '''$1{,}3 - 0{,}6 = 0{,}7$ M€.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:hypotheque_crue_au_premier_rang'
+retour = '''Dans la file du cours, qui est devant la banque ?'''
+
+[[question.partie.piege]]
+reponse = '1.3'
+erreur = 'methode:autres_biens_oublies'
+retour = '''Les autres biens ne paient-ils rien ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien la banque reçoit-elle ?'''
+reponse = '3.3'
+unite = 'M€'
+verif = { calcul = '4-(0.9+0.4-0.6)' }
+solution = '''$4 - 0{,}7 = 3{,}3$ M€.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:hypotheque_crue_au_premier_rang'
+retour = '''As-tu tenu compte de la question précédente ?'''
+
+[[question.partie.piege]]
+reponse = '4.5'
+erreur = 'notion:hypotheque_prise_pour_un_paiement_complet'
+retour = '''L'immeuble s'est-il vendu assez cher pour cela ?'''
+
+[[question]]
+id = 'FIN-112.C4.E11'
+type = 'nombre'
+niveau = 3
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif. Un dirigeant résume sa situation. Son activité peut être sauvée. Une seule de ses phrases est fausse.
+
+1. « Nous ne pouvons plus payer depuis le $3$ mars. Nous sommes le $2$ avril : $30$ jours ont passé. »
+2. « Il nous reste donc $15$ jours pour demander une conciliation. »
+3. « Nous pouvons aussi demander une sauvegarde, pour geler nos dettes. »
+4. « Si la négociation échoue, le tribunal ouvrira plutôt un redressement qu'une liquidation. »
+
+Écris le numéro de la phrase fausse.'''
+reponse = '3'
+verif = { manuel = '''sauvegarde fermée dès la cessation : la phrase 3 est la seule fausse''' }
+indices = [
+  '''Vérifie d'abord les jours, puis chaque porte.''',
+  '''Pour chaque porte, demande : avant la panne, ou après ?''',
+]
+solution = '''La troisième. La sauvegarde se demande **avant** la cessation des paiements, et la sienne date du $3$ mars. Les comptes de jours sont justes : $28 + 2 = 30$, puis $45 - 30 = 15$. Et tant que l'activité peut être sauvée, la liquidation n'est pas ouverte.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'calcul:jours_mal_comptes'
+retour = '''Compte du $3$ au $31$ mars, puis ajoute les jours d'avril.'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'temps:quarante_cinq_jours_oublies'
+retour = '''Combien de temps la conciliation reste-t-elle ouverte après la panne ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'notion:retard_puni_par_la_liquidation'
+retour = '''Qu'est-ce qui décide entre ces deux portes ?'''
+
+[[question]]
+id = 'FIN-112.C4.E12'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Le partage à l'envers. Une banque attend $7$ et tient l'hypothèque d'un immeuble, pas encore vendu. Les autres biens rapportent $2{,}1$ ; les rangs de devant en prennent $1{,}2$. Les fournisseurs sans garantie attendent $4$. Ils espèrent toucher au moins $15$ %.'''
+indices = [
+  '''Combien reste-t-il à partager, quel que soit le prix de l'immeuble ?''',
+  '''Pour que ce reste donne $15$ %, quel total de créances peut-il servir ?''',
+]
+solution = '''**Comment y penser** : le reste à partager est fixé, $2{,}1 - 1{,}2 = 0{,}9$. Pour donner $15$ %, il doit se partager entre $0{,}9 / 0{,}15 = 6$ de créances au plus. Les fournisseurs en ont $4$ : la banque ne doit pas en ajouter plus de $2$. L'immeuble doit donc se vendre au moins $7 - 2 = 5$.
+
+**À voix haute** : « Les fournisseurs n'ont aucun droit sur l'immeuble, et pourtant son prix décide de leur part : mieux il se vend, moins la banque vient s'asseoir à leur table. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel total de créances le reste peut-il servir à $15$ % ?'''
+reponse = '6'
+unite = 'M€'
+verif = { calcul = '(2.1-1.2)/0.15' }
+solution = '''$0{,}9 / 0{,}15 = 6$ M€.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'enonce:rangs_de_devant_oublies'
+retour = '''Qui se sert avant ce dernier partage ?'''
+
+[[question.partie.piege]]
+reponse = '0.135'
+erreur = 'methode:multiplication_au_lieu_de_division'
+retour = '''Quel nombre, multiplié par $0{,}15$, donne le reste ?'''
+tolerance = '0.001'
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À quel prix, au moins, l'immeuble doit-il se vendre ?'''
+reponse = '5'
+unite = 'M€'
+verif = { calcul = '7-((2.1-1.2)/0.15-4)' }
+solution = '''La banque peut ajouter au plus $6 - 4 = 2$ de créances : prix d'au moins $7 - 2 = 5$ M€.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:manque_au_lieu_du_prix'
+retour = '''C'est ce que la banque peut encore réclamer. À quel prix cela correspond-il ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'notion:remboursement_complet_exige'
+retour = '''Faut-il rembourser toute la banque pour atteindre $15$ % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'immeuble se vend finalement moins cher que prévu. Que devient le pourcentage des fournisseurs ?'''
+solution = '''Il baisse. Le manque de la banque grandit et vient partager le même reste.'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas : l'immeuble regarde seulement la banque'''
+erreur = 'notion:effet_du_decouvert_ignore'
+retour = '''Où va ce que l'immeuble ne rembourse pas ?'''
+
+[[question.partie.choix]]
+texte = '''Il baisse : la banque apporte une plus grosse créance au partage'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il monte : la banque a perdu, donc les autres gagnent'''
+erreur = 'signe:effet_inverse'
+retour = '''Un convive de plus à table rend-il ta part plus grande ?'''
+
+[[question]]
+id = 'FIN-112.C4.E13'
+type = 'probleme'
+niveau = 4
+competences = ['FIN-112:defaillance']
+enonce = '''Exemple fictif, en M€. Le $30$ mars, une dirigeante t'appelle. Elle construit des planétaires mécaniques. Depuis le $10$ mars, elle ne peut plus payer tout ce qui est échu. Ce matin : caisse $0{,}4$ ; crédit accordé, non utilisé, $0{,}9$ ; dettes échues $2{,}1$, sans délai. Un musée lui doit $3$, à payer en juillet. Ses ateliers sont pleins de commandes. Elle ne veut pas que ses clients l'apprennent.'''
+indices = [
+  '''Commence par les deux tas, puis le calendrier.''',
+  '''Quelle porte est discrète, et encore ouverte ?''',
+]
+solution = '''**Comment y penser** : elle a de la valeur et du travail, il lui manque du temps. Il manque $2{,}1 - 1{,}3 = 0{,}8$. Il s'est écoulé $20$ jours, il en reste $25$. La négociation discrète est encore ouverte.
+
+**À voix haute** : « Vous ne pouvez plus payer : il manque $0{,}8$. Vous avez jusqu'au $24$ avril pour demander une conciliation, sans publicité. Allez-y cette semaine, avec le contrat du musée et votre carnet sous le bras : ils montrent qu'on a intérêt à vous attendre. »'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien lui manque-t-il ce matin ?'''
+reponse = '0.8'
+unite = 'M€'
+verif = { calcul = '2.1-0.4-0.9' }
+solution = '''$2{,}1 - 1{,}3 = 0{,}8$ M€.'''
+
+[[question.partie.piege]]
+reponse = '1.7'
+erreur = 'notion:credit_accorde_oublie'
+retour = '''Que peut-elle encore demander à sa banque ce matin ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'temps:creance_future_comptee'
+retour = '''Le musée paie en juillet. Est-ce que cela aide un $30$ mars ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de jours lui reste-t-il sur les $45$ ?'''
+reponse = '25'
+unite = 'jours'
+verif = { calcul = '45-(30-10)' }
+solution = '''$30 - 10 = 20$ jours écoulés ; $45 - 20 = 25$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:jours_ecoules'
+retour = '''Ce sont les jours passés. Et ceux qui restent ?'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'temps:depart_au_debut_du_mois'
+retour = '''De quel jour de mars le compte part-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Écris d'abord ta réponse en trois phrases, sur une feuille : où elle en est, ce qu'elle demande et avant quand, ce qu'elle apporte pour convaincre. Compare ensuite avec ces quatre messages. Lequel peut partir ?'''
+solution = '''Un bon message dit trois choses : le montant qui manque aujourd'hui, la bonne porte avec sa date limite, et une preuve que l'on peut attendre. La date se compte depuis la cessation, le $10$ mars : le $24$ avril. Vérifie que les tiennes y sont.'''
+
+[[question.partie.choix]]
+texte = '''« Il vous manque $0{,}8$. Demandez une sauvegarde d'ici au $24$ avril, pour geler vos dettes. Apportez le contrat du musée. »'''
+erreur = 'temps:sauvegarde_apres_la_panne'
+retour = '''Cette porte s'ouvre-t-elle à une société qui ne paie plus ? Et se tient-elle sans publicité ?'''
+
+[[question.partie.choix]]
+texte = '''« Il vous manque $0{,}8$. Demandez une conciliation d'ici au $24$ avril, sans publicité. Apportez le contrat du musée. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Il vous manque $0{,}8$. Demandez une conciliation d'ici au $14$ mai, sans publicité. Apportez le contrat du musée. »'''
+erreur = 'temps:depart_au_jour_de_l_appel'
+retour = '''De quel jour part le compte : celui de la panne, ou celui de son appel ?'''
+
+[[question.partie.choix]]
+texte = '''« Il ne vous manque rien, puisque le musée vous doit $3$. Expliquez-le à vos créanciers, et payez-les tous en juillet. »'''
+erreur = 'temps:creance_future_comptee'
+retour = '''Les créanciers ont-ils accepté d'attendre juillet ?'''

@@ -2,6 +2,7 @@
 // (Entrée = Vérifier, then Continuer; flèche droite = Continuer).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useHauteur } from './ecran';
 import { Icon } from './icons';
 
 export interface Action {
@@ -18,6 +19,7 @@ export const SETTLE_MS = 450;
 
 export function ActionBar({ sheet, primary, secondary }: { sheet?: ReactNode; primary: Action; secondary?: Action | null }) {
   const [settled, setSettled] = useState(false);
+  const height = useHauteur('--qa-action');            // what is read or typed stops clear of it (styles.css)
   const wait = (action: Action | null | undefined): boolean => !settled && action?.settle === true;
   const ref = useRef(primary);
   ref.current = wait(primary) ? { ...primary, disabled: true } : primary;
@@ -50,7 +52,8 @@ export function ActionBar({ sheet, primary, secondary }: { sheet?: ReactNode; pr
   }, []);
 
   return (
-    <div className="qa-actionbar">
+    <div className="qa-actionbar" ref={height}>
+      <div className="qa-actionbar-keys" />{/* the keys of the program being typed: src/python/CodeEditor.tsx */}
       {sheet}
       <div className="qa-actionbar-row">
         {secondary && (

@@ -3,12 +3,14 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
+import { useHauteur } from './ecran';
 import { Icon } from './icons';
 
 export function WorkBar({ closeHref = '/', onClose, closeLabel, value, progressLabel, sub, end }:
   { closeHref?: string; onClose?: () => void; closeLabel: string; value?: number; progressLabel?: string; sub: ReactNode;
     end?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
+  const height = useHauteur('--qa-haut');
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -17,7 +19,7 @@ export function WorkBar({ closeHref = '/', onClose, closeLabel, value, progressL
   }, []);
   const v = value === undefined ? null : Math.max(0, Math.min(1, value));
   return (
-    <div className="qa-lessonbar" data-scrolled={scrolled ? 'true' : undefined}>
+    <div className="qa-lessonbar" ref={height} data-scrolled={scrolled ? 'true' : undefined}>
       <div className="qa-lessonbar-inner">
         {onClose ? (
           <button type="button" className="qa-icon-btn" aria-label={closeLabel} onClick={onClose}><Icon name="close" size={22} /></button>

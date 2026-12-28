@@ -81,10 +81,11 @@ const clean = (text) => (text ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.csv': 'text/csv; charset=utf-8',
+  '.bin': 'application/octet-stream',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 const BLOCKED = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Accès bloqué</title></head><body>Ce site est bloqué.</body></html>';
-const isContent = (rel) => /^content\/(?:chapters|figures|classeurs)\//.test(rel);
+const isContent = (rel) => /^content\/(?:(?:chapters|figures|classeurs)\/|moteur\/.+\.bin$)/.test(rel);
 
 /** `mode`: ok, hang (never answers), cut (closes the connection), half (closes it in the middle of the file), page (a page
  * with 200), redirect (a sign-in page on another address), down (502), 404. `left`: content files given before `then` becomes
@@ -134,7 +135,7 @@ const web = http.createServer(async (req, res) => {
 const files = () => site.log.filter(({ rel }) => isContent(rel)).map(({ rel }) => rel.slice('content/'.length));
 const list = () => JSON.parse(read('content/fichiers.json').toString());
 /** Every file a list names: the app keeps them all. */
-const named = (listed = list()) => ({ ...listed.fichiers, ...listed.classeurs });
+const named = (listed = list()) => ({ ...listed.fichiers, ...listed.classeurs, ...listed.moteur?.fichiers });
 function network(mode, account = mode) {
   Object.assign(site, { mode, left: Infinity });
   cloud.mode = account;
@@ -296,7 +297,14 @@ async function me(page) {
   await card(page).locator('.qa-courses-state').waitFor();
 }
 async function reach(page, state, where, ms = 60_000) {
-  const good = await page.waitForFunction((s) => document.querySelector('.qa-courses')?.getAttribute('data-courses') === s, state, { timeout: ms }).then(() => true).catch(() => false);
+  // `ms` without anything moving, not `ms` in all: a hundred chapters take a while to arrive on a busy machine.
+  let good = false, before = null;
+  for (let turn = 0; turn < 6 && !good; turn += 1) {
+    good = await page.waitForFunction((s) => document.querySelector('.qa-courses')?.getAttribute('data-courses') === s, state, { timeout: ms }).then(() => true).catch(() => false);
+    const now = good ? null : await said(page);
+    if (now === before) break;
+    before = now;
+  }
   if (!good) fail(`${where} : l'état « ${state} » n'arrive pas (« ${await said(page)} »)`);
   return good;
 }
@@ -342,7 +350,8 @@ const kept = (page) => page.evaluate(async () => {
     const response = await cache.match(request);
     if (response === undefined) continue;                                         // the app has just removed it: no longer kept
     const body = await response.blob();
-    const bytes = await (response.headers.get('x-qa-gzip') === null ? new Response(body) : new Response(body.stream().pipeThrough(new DecompressionStream('gzip')))).arrayBuffer();
+    const zipped = response.headers.get('x-qa-gzip') !== null || address.includes('/content/moteur/');   // a slice of Python is kept as it came
+    const bytes = await (!zipped ? new Response(body) : new Response(body.stream().pipeThrough(new DecompressionStream('gzip')))).arrayBuffer();
     const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
     out.push({ path: address.slice(address.indexOf('/content/') + 9), listed, digest, size: body.size });
   }

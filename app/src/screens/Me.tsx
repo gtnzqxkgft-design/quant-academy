@@ -303,8 +303,9 @@ export function Me() {
   if (!learner || !events) return <div className="qa-page" aria-busy="true"><div className="qa-skeleton h-8 w-24 mt-8" /><div className="qa-skeleton h-64 mt-8" /></div>;
   const settings = learner.settings;
   return (
-    <div className="qa-page">
+    <div className="qa-ordi">
       <h1 className="qa-h1 mt-2 md:mt-0">Moi</h1>
+      <div className="qa-moi">
       {AccountCard && <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><AccountCard /></Suspense>}
       <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><CoursesCard /></Suspense>
       <Suspense fallback={null}><LanguesCard /></Suspense>
@@ -330,8 +331,9 @@ export function Me() {
         <ul className="mt-3 flex flex-col gap-2 text-[15px] leading-relaxed">
           <li>Méthode (cartes, révisions espacées, pratique, quiz){'\u202f'}: synthèse de recherche du projet, chaque choix avec son niveau de preuve.</li>
           <li>Calendrier des révisions{' '}: algorithme FSRS, bibliothèque ts-fsrs 5.4.2 (licence MIT), rétention visée 90{' '}%.</li>
-          <li>Formules{'\u202f'}: KaTeX 0.19 (MIT). Polices{'\u202f'}: Inter, Space Grotesk et celles de KaTeX (SIL Open Font License 1.1).</li>
+          <li>Formules{'\u202f'}: KaTeX 0.19 (MIT). Polices{'\u202f'}: Inter, Bricolage Grotesque et celles de KaTeX (SIL Open Font License 1.1).</li>
           <li>Interface{'\u202f'}: React 19 (MIT), Dexie 4 (Apache 2.0), wouter 3 (domaine public), Tailwind CSS 4 (MIT).</li>
+          <li>Programmes{'\u202f'}: Python 3.14 (licence PSF) avec Pyodide 314 (MPL 2.0). <a href="./licences/python.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">Composants et licences</a>.</li>
           <li>Hors ligne{'\u202f'}: Workbox 7 (MIT).{WITH_ACCOUNT ? ' Compte\u202f: Supabase auth-js 2 (MIT).' : ''}</li>
           <li>
             Textes complets des licences{'\u202f'}: <a href="./licences-logiciels.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">bibliothèques</a>,{' '}
@@ -340,6 +342,7 @@ export function Me() {
           <li>Contenu des cours{' '}: rédigé pour ce projet{' '}; les références de chaque chapitre sont à la fin de sa leçon. Le cours de chinois reprend aussi des mots, des phrases et des sons d'autres auteurs, cités dans {'«\u00a0Sources et licences\u00a0»'}, sur sa carte.</li>
         </ul>
       </section>
+      </div>
     </div>
   );
 }

@@ -109,6 +109,18 @@ export interface ContentFiles {
   version: string;            // hash of the lists below
   fichiers: Record<string, ContentFile>;      // chapters/ and figures/ only: an app already installed refuses the whole list for any other path
   classeurs?: Record<string, ContentFile>;    // the spreadsheet files; absent from an older list
+  moteur?: PythonEngine;                      // Python, to write and run code; absent from an older list
+}
+
+/** Python for the browser (Pyodide, V2.md §5.2), written by scripts/python-engine.mjs: two files, cut into slices compressed one
+ * by one, so a cut costs one slice. Their fingerprint is the one of the bytes once decompressed: the same whether or not
+ * something on the way has already decompressed them. */
+export interface PythonEngine {
+  id: string;                 // '314.0.8-1': the folder of the slices
+  python: string;             // '3.14.2'
+  verrou: object;             // what Pyodide needs to know of its own version (pyodide-lock.json without the packages)
+  octets: Record<string, number>;             // size of each file once put back together: 'pyodide.asm.wasm', 'python_stdlib.zip'
+  fichiers: Record<string, ContentFile>;      // moteur/<id>/<file>.<nn>.bin, in order
 }
 
 export type ContentFile = [empreinte: string, octets: number, compresse: number];    // SHA-256 (16 hex digits), bytes, bytes in gzip
@@ -349,7 +361,32 @@ export interface QPart {
   pieges: Trap[];
   solution_md: string;        // '' in an atomic question when it is the question's solution
   solution_html?: string;
-  lab: string | null;
+  lab: string | null;         // code: a lab of the former version; null: the program is written here
+  programme?: Programme | null;       // code without lab
+  affiche?: string;           // texte, forme 'sortie': the program whose output is asked
+}
+
+/** A program to write (V2.md §4.1), given as it is to academy/lab/epreuve.py, which corrects it for the authors and for the app.
+ * The wrong programs of the typical errors stay with the author: only what they give comes here. */
+export interface Programme {
+  depart: string;             // what the student starts from; ___ is a hole to fill
+  corrige: string;
+  limite_s: number;
+  fichiers: Record<string, string>;                   // placed next to the program before each test
+  interdit: { mot: string; message_md: string; message_html?: string }[];
+  tests: TestCode[];
+  pieges: { erreur: string; retour_md: string; retour_html?: string; donne: string[] }[];     // donne: one result by test
+}
+
+export interface TestCode {
+  appel: string | null;       // an expression read after the program; null when `sortie`
+  sortie: boolean;            // everything the program displays
+  attendu: string;
+  tolerance: string;
+  avec: string | null;        // another starting value: a result copied by hand fails
+  cache: boolean;             // not shown before « Vérifier »
+  message_md: string;
+  message_html?: string;
 }
 
 export interface Question {

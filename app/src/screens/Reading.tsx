@@ -7,6 +7,7 @@ import { Link, useLocation } from 'wouter';
 import type { ChapterContent, Manifest } from '../content/types';
 import { findChapter, loadChapter, loadManifest } from '../content/loader';
 import { Html } from '../ui/Html';
+import { useHauteur } from '../ui/ecran';
 import { Icon } from '../ui/icons';
 import { LoadError } from './Today';
 
@@ -28,6 +29,7 @@ export function Reading({ id }: { id: string }) {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const topBar = useHauteur('--qa-haut');
   const [current, setCurrent] = useState('');
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const tocRef = useRef<HTMLDetailsElement | null>(null);
@@ -80,7 +82,7 @@ export function Reading({ id }: { id: string }) {
 
   return (
     <div>
-      <div className="qa-lessonbar">
+      <div className="qa-lessonbar" ref={topBar}>
         <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-3 px-2 md:px-6">
           <Link href={`/lecon/${chapter.id}`} className="qa-btn qa-btn-quiet"><Icon name="arrow-left" size={18} />Retour aux cartes</Link>
           <span className="qa-hint hidden sm:inline">Lecture continue</span>

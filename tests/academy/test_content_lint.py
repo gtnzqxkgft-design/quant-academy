@@ -1128,6 +1128,87 @@ def test_e056_spreadsheet_file_without_card(tree: Path) -> None:
     assert codes(errors(issues)) == {'E056'}
 
 
+PROGRAM = """type = 'code'
+enonce = '''Écris `double` : elle rend deux fois son nombre.'''
+depart = '''
+def double(x):
+    return ___
+'''
+corrige = '''
+def double(x):
+    return 2 * x
+'''"""
+PROGRAM_TAIL = """
+[[question.test]]
+appel = 'double(4)'
+attendu = '8'
+message = '''Que vaut deux fois 4 ?'''
+
+[[question.test]]
+appel = 'double(0.5)'
+attendu = '1.0'
+message = '''Et deux fois un demi ?'''
+
+[[question.piege]]
+erreur = 'calcul:tables'
+retour = '''Que fait `**` ?'''
+programme = '''
+def double(x):
+    return x ** 2
+'''
+
+[[question.piege]]
+erreur = 'calcul:tables'
+retour = '''Que vaut `double(4)` avec ta ligne ?'''
+programme = '''
+def double(x):
+    return x + 2
+'''
+"""
+
+
+def test_e057_w008_program_to_write(tree: Path) -> None:
+    # Every refusal is in test_programmes.py.
+    rel = f'modules/{M}/C1/exercices.toml'
+    add_exercise(tree, PROGRAM, PROGRAM_TAIL)
+    issues = lint(tree, execute=True)
+    assert not {'E057', 'E058', 'W009'} & codes(issues) and errors(issues) == [], show(issues)
+    edit(tree, rel, "attendu = '8'", "attendu = '9'")
+    issue = assert_code(lint(tree, execute=True), 'E057', path=rel, text='« double(4) » donne 8, pas 9')
+    assert issue.line > 0 and 'E057' not in codes(lint(tree))
+    edit(tree, rel, "attendu = '9'", "attendu = '8'")
+    edit(tree, rel, '    return ___', '    return ___   # deux fois le nombre reçu')
+    assert_code(lint(tree, execute=True), 'W009', path=rel, text='caractères')
+
+
+def test_e058_order_of_lines_and_predicted_output(tree: Path) -> None:
+    rel = f'modules/{M}/C1/exercices.toml'
+    add_exercise(tree, "type = 'texte'\nforme = 'sortie'\nenonce = '''Qu'affiche ce programme ?'''\n"
+                       "affiche = '''\nx = 3\nprint(x + 1)\n'''\nacceptees = ['4']")
+    issues = lint(tree, execute=True)
+    assert 'E058' not in codes(issues) and errors(issues) == [], show(issues)
+    edit(tree, rel, "acceptees = ['4']", "acceptees = ['5']")
+    assert_code(lint(tree, execute=True), 'E058', path=rel, text='le programme affiche « 4 », pas « 5 »')
+
+
+def test_e058_in_an_initial_diagnostic(tree: Path) -> None:
+    rel = 'diagnostics/DIAG-MATH.toml'
+    text = (tree / rel).read_text(encoding='utf-8')
+    number = text.count('[[question]]') + 1
+    append(tree, rel, f"""[[question]]
+id = 'DIAG-MATH.Q{number:02d}'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['MATH-101:calcul']
+enonce = '''Qu'affiche ce programme ?'''
+affiche = 'print(1 + 1)'
+acceptees = ['3']
+solution = '''`1 + 1` vaut 2.'''
+""")
+    assert_code(lint(tree, execute=True), 'E058', path=rel, text='le programme affiche « 2 », pas « 3 »')
+
+
 # --- Warnings ---------------------------------------------------------------------------------------------
 
 def test_w001_unverified_reference(tree: Path) -> None:

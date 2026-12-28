@@ -58,7 +58,7 @@ from academy.engine.content import ContentError
 from academy.engine.model import (
     CARD_USAGE, Chapter, Curriculum, Item, Lab, Module, Part, Project, is_id, module_of_id,
 )
-from academy.tools import cards, donnees, katex_macros, sheets
+from academy.tools import cards, donnees, katex_macros, programmes, sheets
 
 Severity = Literal['erreur', 'avertissement']
 
@@ -110,6 +110,8 @@ RULES: Mapping[str, str] = {
     'E054': 'référence juridique non vérifiée',
     'E055': 'critères et oral de projet ou de dossier',
     'E056': 'fichier de tableur à télécharger',
+    'E057': 'programme à écrire : corrigé, départ, tests ou pièges qui ne donnent pas ce qui est écrit',
+    'E058': 'lignes de code à ranger ou sortie à prédire : le programme lancé dit autre chose',
     'W001': 'références non vérifiées',
     'W002': 'clés vérifiées seulement à la main',
     'W003': 'module en brouillon',
@@ -118,6 +120,7 @@ RULES: Mapping[str, str] = {
     'W006': 'notion sans question de révision suffisante, ou question sans notion',
     'W007': 'probabilité demandée sans forme = probabilite',
     'W008': 'donnée non publiée absente : contrôles sautés',
+    'W009': 'programme à écrire : résultat recopié non repéré, ligne trop longue pour un téléphone, pièges',
     'C101': 'module complet : fiche',
     'C110': 'module complet : leçon',
     'C120': 'module complet : diagnostic de chapitre',
@@ -211,8 +214,8 @@ SKELETON_MARKER = 'À RÉDIGER'               # left by tools/new_module.py; ref
 # String fields shown to the student (scanned by E021); every other TOML string is a machine field.
 DISPLAY_KEYS = frozenset({'enonce', 'solution', 'indices', 'texte', 'retour', 'criteres', 'renvoi', 'titre', 'elements',
                           'objectifs', 'theorie', 'demonstrations', 'note', 'description', 'livrables',
-                          'consignes', 'question', 'objectif', 'sans_propriete', 'sans_python'})
-FEEDBACK_KEYS = frozenset({'retour'})       # C190 scans these (and lab assertion messages)
+                          'consignes', 'question', 'objectif', 'sans_propriete', 'sans_python', 'message'})
+FEEDBACK_KEYS = frozenset({'retour', 'message'})       # C190 scans these (and lab assertion messages)
 
 FLATTERY_WORDS = ('bravo', 'félicitations', 'excellent', 'parfait', 'génial', 'super', 'impressionnant',
                   'brillant')
@@ -462,6 +465,8 @@ _CLE_HEADER_RE = re.compile(r'^\s*\[\[cle\]\]')     # one entry of a key file
 
 
 def _part_needs_blind_key(part: Part) -> bool:
+    if programmes.concerned(part):
+        return False                   # the linter runs the program: that is the second, independent key (E057, E058)
     return part.type in ('qcm', 'qcm_multi', 'texte', 'ordre') or (part.verif is not None and part.verif.kind == 'manuel')
 
 
@@ -721,12 +726,14 @@ def _shown_answer(answer: object) -> str:
 
 
 def _walk_strings(value: object, key: str = '') -> Iterator[tuple[str, str]]:
-    """(last table key, string) for every string of a parsed TOML document."""
+    """(last table key, string) for every string of a parsed TOML document; the `elements` of an « ordre » of
+    lines of code come under the key 'code', which is not a text."""
     if isinstance(value, str):
         yield key, value
     elif isinstance(value, dict):
         for sub_key, sub in value.items():
-            yield from _walk_strings(sub, str(sub_key))
+            of_code = sub_key == 'elements' and value.get('forme') == grading.CODE
+            yield from _walk_strings(sub, grading.CODE if of_code else str(sub_key))
     elif isinstance(value, list):
         for sub in value:
             yield from _walk_strings(sub, key)
@@ -1433,6 +1440,7 @@ class _Linter:
             for chapter in module.chapitres:
                 self._check_lesson(module, chapter)
                 self._check_cards(module, chapter)
+                self._check_programs(self._chapter_items(chapter))
                 for lab in chapter.labs:
                     self._check_lab(lab)
                 facts_needed.append(chapter.id)
@@ -1442,6 +1450,7 @@ class _Linter:
             if module.examen is not None:
                 for lab in module.examen.labs:
                     self._check_lab(lab)
+                self._check_programs([item for slot in module.examen.slots for item in slot.items])
             self._check_question_files(module)
             self._check_blind_keys(items, strict=module.statut == 'redige', owner=module.id)
             manual = sum(1 for item in items for part in item.parts if part.verif and part.verif.kind == 'manuel')
@@ -1454,6 +1463,25 @@ class _Linter:
                                    label=f'dossier {module.id}')
             if module.statut == 'redige':
                 self._check_complete(module, items)
+
+    def _chapter_items(self, chapter: Chapter) -> list[Item]:
+        """Every question of a chapter that has its own file, the cards included."""
+        deck = self.curriculum.card_decks.get(chapter.id)
+        return [*(deck.items if deck is not None else ()), *chapter.diagnostic, *chapter.exercices,
+                *(chapter.quiz.pool if chapter.quiz is not None else ())]
+
+    def _check_programs(self, items: Sequence[Item]) -> None:
+        """E057, E058, W009: the programs of a chapter are run, and what they give is compared with what is written
+        next to them. The same remark about several value sets of a question is made once."""
+        seen: set[tuple[str, str, str]] = set()
+        for found in programmes.check(items, execute=self.execute):
+            key = (found.item.question_id, found.code, found.message)
+            if key in seen:
+                continue
+            seen.add(key)
+            where = f', partie {found.part.id}' if found.part.id else ''
+            self.add(found.code, found.item.source_file, self.part_line(found.item, found.part),
+                     f'item {found.item.id}{where} : {found.message}')
 
     def _module_items(self, module: Module) -> list[Item]:
         items: list[Item] = []
@@ -1748,8 +1776,9 @@ class _Linter:
         for part in item.parts:
             part_line = self.part_line(item, part)
             part_label = label + (f', partie {part.id}' if part.id else '')
-            if part.type == 'code' and usage in ('quiz', 'diagnostic', 'diagnostic_initial'):
-                self.add('E003', rel, part_line, f'{part_label} : type code interdit dans un quiz ou un diagnostic')
+            if part.lab and usage in ('quiz', 'diagnostic', 'diagnostic_initial'):      # a program: content.py (E057)
+                self.add('E003', rel, part_line, f'{part_label} : un lab (type code avec « lab ») est interdit dans un '
+                                                 'quiz ou un diagnostic')
             if part.type == 'ouverte' and usage in ('quiz', 'diagnostic', 'diagnostic_initial'):
                 self.add('E035', rel, part_line, f'{part_label} : partie ouverte interdite dans un quiz ou un '
                                                  'diagnostic')
@@ -1787,7 +1816,9 @@ class _Linter:
                          f'{rules.OPEN_PART_MIN_CRITERIA} pour une partie ouverte')
 
     def _check_error_tags(self, part: Part, rel: str, line: int, label: str) -> None:
+        programme = part.programme
         tags = [choice.erreur for choice in part.choix if choice.erreur] + [trap.erreur for trap in part.pieges]
+        tags += [trap.erreur for trap in programme.pieges] if programme is not None else []
         for tag in tags:
             family = tag.split(':', 1)[0]
             if family not in self.curriculum.error_families:
@@ -1801,17 +1832,18 @@ class _Linter:
             self.add('E034', rel, line, f'{label} : {count} élément(s) à ranger, il en faut de '
                                         f'{rules.ORDER_MIN_ELEMENTS} à {rules.ORDER_MAX_ELEMENTS}')
         seen: set[str] = set()
+        code = part.forme == grading.CODE                   # a line of code keeps its indentation and its capitals
         for choice in part.choix:
-            text = ' '.join(choice.texte.split())
+            text = choice.texte.rstrip() if code else ' '.join(choice.texte.split())
             if not text:
                 self.add('E034', rel, line, f'{label} : un élément est vide')
-            elif text.casefold() in seen:
+            elif (text if code else text.casefold()) in seen:
                 self.add('E034', rel, line, f'{label} : élément « {_excerpt(text, 40)} » en double (deux éléments '
                                             'identiques n\'ont pas d\'ordre)')
             elif len(text) > rules.ORDER_ELEMENT_MAX_CHARS:
                 self.add('E034', rel, line, f'{label} : élément « {_excerpt(text, 40)} » trop long ({len(text)} '
                                             f'caractères, au plus {rules.ORDER_ELEMENT_MAX_CHARS})')
-            seen.add(text.casefold())
+            seen.add(text if code else text.casefold())
 
     def _check_choices(self, part: Part, rel: str, line: int, label: str, *, exam: bool) -> None:
         if part.type == grading.ORDER_TYPE:
@@ -2036,6 +2068,7 @@ class _Linter:
                     self.add('E012', rel, self.key_line(rel, 'modules'), f'module inconnu « {module_id} »')
             for item in diagnostic.items:
                 self._check_item(item, module=None, allowed_modules=diagnostic.modules)
+            self._check_programs(diagnostic.items)
             self._check_numbering(rel)
             self._check_blind_keys(diagnostic.items, strict=True, owner=diagnostic.id)
             manual = sum(1 for item in diagnostic.items for part in item.parts
@@ -2333,14 +2366,16 @@ class _Linter:
         if quiz.n_questions != rules.QUIZ_QUESTIONS:
             self.add('C140', rel, self.key_line(rel, 'n_questions'),
                      f'n_questions = {quiz.n_questions} : un quiz tire {rules.QUIZ_QUESTIONS} questions')
+        # The programs leave the pool first: a device that has not received Python yet draws the quiz without them.
+        pool = [item for item in quiz.pool if not item.in_app]
         questions: dict[str, Item] = {}
-        for item in quiz.pool:
+        for item in pool:
             questions.setdefault(item.question_id, item)
         checks = (
             (len(questions) >= rules.QUIZ_POOL_MIN_QUESTIONS,
              f'{len(questions)} question(s) dans le quiz, au moins {rules.QUIZ_POOL_MIN_QUESTIONS}'),
-            (len(quiz.pool) >= rules.QUIZ_POOL_MIN_ITEMS,
-             f'{len(quiz.pool)} item(s) après les jeux de valeurs, au moins {rules.QUIZ_POOL_MIN_ITEMS}'),
+            (len(pool) >= rules.QUIZ_POOL_MIN_ITEMS,
+             f'{len(pool)} item(s) après les jeux de valeurs, au moins {rules.QUIZ_POOL_MIN_ITEMS}'),
             (sum(1 for item in questions.values() if item.type not in grading.CHOICE_TYPES)
              >= rules.QUIZ_POOL_MIN_NON_QCM, f'moins de {rules.QUIZ_POOL_MIN_NON_QCM} questions qui ne sont pas des QCM'),
             (sum(1 for item in questions.values() if item.niveau >= 2) >= rules.QUIZ_POOL_MIN_LEVEL2_QUESTIONS,
@@ -2354,9 +2389,13 @@ class _Linter:
             if count < 2:
                 self.add('C140', rel, 0, f'{chapter.id} : la compétence {skill_id} figure dans {count} question(s) du '
                                          'quiz, au moins 2')
-        if any(part.type in ('code', 'ouverte') for item in quiz.pool for part in item.parts):
-            self.add('C140', rel, 0, f'{chapter.id} : un quiz n\'a ni partie code ni partie ouverte')
-        if not _quiz_draws_feasible(quiz.pool):
+        programs = {item.question_id for item in quiz.pool if item.in_app}
+        if len(programs) > rules.QUIZ_MAX_CODE:
+            self.add('C140', rel, 0, f'{chapter.id} : {len(programs)} programmes à écrire (type code) dans le quiz, '
+                                     f'{rules.QUIZ_MAX_CODE} au plus')
+        if any(part.lab or part.type == 'ouverte' for item in quiz.pool for part in item.parts):
+            self.add('C140', rel, 0, f'{chapter.id} : un quiz n\'a ni lab ni partie ouverte')
+        if not _quiz_draws_feasible(pool):
             self.add('C140', rel, 0, f'{chapter.id} : impossible de tirer {rules.QUIZ_DRAW_REPEATS} copies de '
                                      f'{rules.QUIZ_QUESTIONS} items sans réutiliser un item avec au plus '
                                      f'{rules.QUIZ_MAX_QCM} QCM et au moins {rules.QUIZ_MIN_LEVEL2} items de niveau 2 ou '

@@ -6,11 +6,13 @@ from __future__ import annotations
 # academy/tools/golden_web.py (grading parity cases), so the TypeScript grader always receives a
 # question in exactly the shape the exporter ships. The shape is the `Question` / `QPart` types of
 # app/src/content/types.ts: text meant for display goes in `*_md` fields (render-content.mjs adds
-# the `*_html` siblings); grading fields are copied verbatim from academy/engine/model.py.
+# the `*_html` siblings); grading fields are copied verbatim from academy/engine/model.py. `programme` (a
+# program to write) and `affiche` (a program whose output is asked) are absent from every other question.
 
 from typing import Any
 
 from academy.engine.model import Choice, Item, Part, Trap
+from academy.tools import programmes
 
 
 def choice_to_json(choice: Choice) -> dict[str, Any]:
@@ -32,7 +34,7 @@ def trap_to_json(trap: Trap) -> dict[str, Any]:
 
 
 def part_to_json(part: Part) -> dict[str, Any]:
-    return {
+    out = {
         'id': part.id,
         'type': part.type,
         'enonce_md': part.enonce,
@@ -50,6 +52,11 @@ def part_to_json(part: Part) -> dict[str, Any]:
         'solution_md': part.solution,
         'lab': part.lab,
     }
+    if part.programme is not None:
+        out['programme'] = programmes.exported(part.programme)       # runs the wrong programs, once per process
+    if part.affiche is not None:
+        out['affiche'] = part.affiche
+    return out
 
 
 def item_to_json(item: Item, *, kp: str | None = None, usage: str | None = None) -> dict[str, Any]:

@@ -363,7 +363,7 @@ def test_the_order_examples_of_the_documentation_compile(tree: Path, tmp_path: P
     seen = []
     for name, text in DOCS:
         for block in re.findall(r'^```toml\n(.*?)^```$', text, flags=re.M | re.S):
-            if "type = 'ordre'" not in block:
+            if "type = 'ordre'" not in block or "forme = 'code'" in block:      # lines of code: test_programmes.py
                 continue
             assert len(tomllib.loads(block)['question']) == 1
             toml = re.sub(r"^id = '.*'$", f"id = '{CH}.K07'", block, flags=re.M)

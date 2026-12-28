@@ -19,7 +19,9 @@ from __future__ import annotations
 # Side files: rng.json (CPython's Mersenne Twister), unicode.json (fold, strip, isprintable over
 # all of Unicode), latex.json (number formatting), parse.json (a corpus of parser inputs),
 # transcendantes.json (ln, exp and ** against a correctly rounded reference), manip.json (values of the figures
-# « fonction », « loi » and « frequence », compared by app/tests/manip.parity.test.ts).
+# « fonction », « loi » and « frequence », compared by app/tests/manip.parity.test.ts), code.json (programs written by
+# students: the verdict of academy/lab/epreuve.py run by this Python, which Pyodide must give again, and the PartResult
+# that grading.py draws from it).
 #
 # --unicode-table writes the Unicode data of the TypeScript port (fold map, Python whitespace,
 # non-printable ranges) from this Python's unicodedata. Nothing is written to app/public.
@@ -46,8 +48,8 @@ from typing import Any
 from academy.engine import content, grading, rules
 from academy.engine import mathparse as mp
 from academy.engine.content import load_curriculum
-from academy.engine.model import Choice, Curriculum, Item, Part, Trap
-from academy.tools import manip, manip_analyse, manip_maths
+from academy.engine.model import Choice, Curriculum, Item, Part, Programme, ProgramRule, ProgramTest, ProgramTrap, Trap
+from academy.tools import manip, manip_analyse, manip_maths, programmes
 from academy.tools.web_schema import item_to_json
 
 DESCRIPTION = 'Golden cases of the browser grader (Python verdicts for the TypeScript port).'
@@ -57,6 +59,44 @@ UNICODE_BLOCK = 0x1000
 MAX_CODE_POINT = 0x110000
 
 Raw = Any        # str | tuple[int, ...] | list | None | int: what a caller may hand to grade_part
+
+
+# --- Programs of the course (code.json) ---------------------------------------------------------------
+
+def example_programmes() -> dict[str, Programme]:
+    """The three questions of programmes_exemples.json."""
+    data = json.loads(programmes.EXAMPLES_PATH.read_text(encoding='utf-8'))
+    return {name: Programme(
+        depart=raw['depart'], corrige=raw['corrige'], limite_s=raw['limite_s'], fichiers=tuple(raw['fichiers'].items()),
+        tests=tuple(ProgramTest(attendu=test['attendu'], message=test['message_md'], appel=test['appel'], sortie=test['sortie'],
+                                tolerance=test['tolerance'], avec=test['avec'], cache=test['cache']) for test in raw['tests']),
+        interdit=tuple(ProgramRule(rule['mot'], rule['message_md']) for rule in raw['interdit']),
+        pieges=tuple(ProgramTrap(trap['erreur'], trap['retour_md'], trap['programme']) for trap in raw['pieges']))
+        for name, raw in data['questions'].items()}
+
+
+def golden_code(items: Iterable[Item]) -> list[dict[str, Any]]:
+    """For each program to write (the examples, then the curriculum): its key, its start, its typical mistakes and,
+    for the examples, 24 programs of students."""
+    typed: dict[str, list[tuple[str, str]]] = {}
+    for case in json.loads(programmes.EXAMPLES_PATH.read_text(encoding='utf-8'))['cas']:
+        typed.setdefault(case['question'], []).append((case['cas'], case['source']))
+    questions = [(f'EXEMPLE.{name}', programme, typed[name]) for name, programme in example_programmes().items()]
+    questions += [(item.id, part.programme, []) for item in items for part in item.parts if part.programme is not None]
+    out = []
+    for question, programme, extra in questions:
+        cases = [('corrige', programme.corrige), ('depart', programme.depart),
+                 *((f'piege_{number}', trap.programme) for number, trap in enumerate(programme.pieges, 1))]
+        known = {source for _, source in cases}
+        cases += [(name, source) for name, source in extra if source not in known]
+        given = programmes.exported(programme)
+        verdicts = programmes.run_jobs([{'faire': 'verifier', 'source': source, 'spec': given} for _, source in cases])
+        part = Part(id='', type='code', enonce='', points=1.0, niveau=1, competences=(), programme=programme)
+        out.append({'id': question, 'programme': given, 'cas': [
+            {'nom': name, 'source': source, 'verdict': verdict,
+             'resultat': asdict(grading.grade_part(part, source, seed='', verdict=verdict))}
+            for (name, source), verdict in zip(cases, verdicts)]})
+    return out
 
 
 # --- Questions of the curriculum ---------------------------------------------------------------------
@@ -166,6 +206,20 @@ _DERIVATIVES = ('(x^2 + 2x)e^x', 'x(x + 2)e^x', 'x^2e^x + 2xe^x', 'e^x(x^2 + 2x)
                 '1/(2racine(x))', 'racine(x)/(2x)', '0,5x^(-0,5)', '1/2*x^(-1/2)', "f'(x) = 1/x", '2x', '')
 
 
+# « Prédis la sortie » (texte, forme sortie): (what the program prints, what is typed), then lines of code to order.
+_OUTPUTS = (('[10, 12]', ('[10,12]', '[ 10 , 12 ]', '[10, 11]', '10, 12', '[10 12]', '[10, 12] ', '\n[10, 12]\n')),
+            ('52.4', ('52,4', '52.40', '52 .4', '5,24')), ("['a', 'b']", ('[\u201ca\u201d, "b"]', '[a, b]', "['a','B']")),
+            ('1\n2', ('1\n2\n', '1 2', '1\r\n2', '1\n\n2', ' 1 \n 2 ')), ('True', ('true', 'TRUE', 'True.')),
+            ('a b', ('ab', 'a  b', 'a\tb', 'a\u00a0b')), ('3.0', ('3', '3,0', '3.00')), ('-3', ('\u22123', '\u20133', '- 3')),
+            ('(1, 2)', ('(1,2)', '1,2')), ('[1.5, 2]', ('[1,5, 2]', '[1.5,2]', '[1,5,2]')))
+_CODE_LINES = (
+    (('prix = 48', 'n = 3', 'total = prix * n', 'print(total)'), ('1,0,2,3',), (Trap('3 avant 4', 'notion:essai', 'Relis.'),)),
+    (('somme = 0', 'for d in [12, 8]:', '    somme = somme + d', 'print(somme)'), (),
+     (Trap('4 avant 3', 'info:indentation', 'Combien de fois `print` est-il lu ?'),)),
+    (('a = 1', 'b = 2', 'c = 3', 's = a + b + c', 'print(s)'), ('0,2,1,3,4', '1,0,2,3,4', '1,2,0,3,4', '2,0,1,3,4', '2,1,0,3,4'), ()),
+)
+
+
 def _sample(number: int, kind: str, reponse: str, **fields: Any) -> Item:
     item_id = f'{SAMPLE_GROUP}.C1.E{number:02d}'
     part = Part(id='', type=kind, enonce='Question d\'essai.', points=1.0, niveau=1,  # type: ignore[arg-type]
@@ -225,6 +279,14 @@ def sample_items() -> list[tuple[Item, tuple[str, ...]]]:
                            ('-1/x^2', None), ('(1 - ln(x))/x^2', None),
                            ('6x(x-1)', None), ('6x^2 - 6x', 'reduite'), ('6x(x-1)', 'factorisee'), ('1/(2racine(x))', None)):
         samples.append(('expression', reponse, {'forme': forme}, _DERIVATIVES))
+    output_trap = Trap('[10, 11]', 'info:borne_exclue', 'Que vaut la borne de droite ?')
+    for shown, typed in _OUTPUTS:
+        samples.append(('texte', '', {'forme': grading.SORTIE, 'strict': True, 'affiche': f'print({shown!r})', 'acceptees': (shown,),
+                                      'pieges': (output_trap,) if shown == '[10, 12]' else ()}, typed))
+    for lines, others, traps in _CODE_LINES:
+        samples.append(('ordre', '', {'forme': grading.CODE, 'choix': tuple(Choice(line, True) for line in lines),
+                                      'acceptees': others, 'pieges': traps}, ()))
+    samples.append(('code', '', {'programme': example_programmes()['total']}, ('print(1)', '___')))
     return [(_sample(number, kind, reponse, **fields), typed)
             for number, (kind, reponse, fields, typed) in enumerate(samples, 1)]
 
@@ -1375,7 +1437,9 @@ def write_golden(out: Path, curriculum: Curriculum) -> dict[str, Any]:
         files.append(name)
     for name, builder in (('rng.json', golden_rng), ('unicode.json', golden_unicode), ('latex.json', golden_latex),
                           ('parse.json', golden_parse), ('transcendantes.json', golden_transcendental),
-                          ('manip.json', golden_manip)):
+                          ('manip.json', golden_manip),
+                          ('code.json', lambda: golden_code(item for items in groups.values() for item in items
+                                                            if not item.id.startswith(f'{SAMPLE_GROUP}.')))):
         size += _dump(out / name, builder())
     counts = dict(sorted(stats.items()))
     index = {

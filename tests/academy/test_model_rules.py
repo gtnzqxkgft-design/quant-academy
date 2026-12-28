@@ -15,7 +15,7 @@ from academy.engine import model, rules
 from academy.engine.model import (
     AUTO_TYPES, BlindKey, Block, CalendarEntry, Chapter, Checkpoint, Choice, Citation, Critere, Curriculum,
     Department, DossierSpec, ExamSlot, ExamSpec, Fact, InitialDiagnostic, Item, Lab, Lesson, Module, Part,
-    Project, QuizSpec, Reference, Section, Skill, Trap, Verif, normalize_raw,
+    Programme, ProgramRule, ProgramTest, ProgramTrap, Project, QuizSpec, Reference, Section, Skill, Trap, Verif, normalize_raw,
 )
 
 R = MISSING   # required field
@@ -28,7 +28,13 @@ SPEC_FIELDS: dict[type, list[tuple[str, object]]] = {
     Part: [('id', R), ('type', R), ('enonce', R), ('points', R), ('niveau', R), ('competences', R),
            ('reponse', None), ('tolerance', '0'), ('unite', None), ('forme', None), ('variables', ('x',)),
            ('acceptees', ()), ('strict', False), ('choix', ()), ('pieges', ()), ('criteres', ()),
-           ('lab', None), ('verif', None), ('solution', '')],
+           ('lab', None), ('verif', None), ('solution', ''), ('programme', None), ('affiche', None)],
+    ProgramTest: [('attendu', R), ('message', R), ('appel', None), ('sortie', False), ('tolerance', '0'), ('avec', None),
+                  ('cache', False)],
+    ProgramRule: [('mot', R), ('message', R)],
+    ProgramTrap: [('erreur', R), ('retour', R), ('programme', R)],
+    Programme: [('depart', R), ('corrige', R), ('tests', ()), ('limite_s', 5), ('fichiers', ()), ('interdit', ()),
+                ('pieges', ())],
     Item: [('id', R), ('question_id', R), ('jeu', R), ('slot_id', R), ('module_id', R), ('chapter_id', R),
            ('usage', R), ('type', R), ('niveau', R), ('competences', R), ('points', R), ('enonce', R),
            ('parts', R), ('calculatrice', None), ('renvoi', None), ('indices', ()), ('solution', ''),

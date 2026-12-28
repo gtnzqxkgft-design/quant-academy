@@ -73,8 +73,9 @@ export async function appendAll(events: readonly QaEvent[]): Promise<void> {
 
 export type Confidence = 'sur' | 'hesitant' | 'hasard';
 
-/** Why a card was passed: the `sinon` card after a series right the first time, or a section known already. */
-export type SkipReason = 'serie_reussie' | 'section_connue';
+/** Why a card was passed: the `sinon` card after a series right the first time, a section known already, or a program to write
+ * while Python is not on this device yet (that card is only put off: the lesson offers it again). */
+export type SkipReason = 'serie_reussie' | 'section_connue' | 'python_absent';
 
 /** Status written in card_answered: the grader's verdict, 'lu' for a card without a question. */
 export type CardStatus = 'correct' | 'incorrect' | 'lu';
@@ -155,13 +156,13 @@ export function solutionRevealed(card: CardRef | null, questionId: string | null
 export interface ExerciseAnswer {
   question_id: string;        // item id (value set)
   raw: Answers;
-  statut: 'correct' | 'incorrect';
+  statut: CardStatus;         // 'lu': a program left on its solution, with no other try
   essai: number;
   confiance: Confidence | null;
   error_tag: string | null;
   indices: number;            // hints shown before this try
   duree_ms: number;
-  final: boolean;             // closes the exercise (right, or the second wrong try)
+  final: boolean;             // closes the exercise (right, or the second wrong try; a program: right, or its solution read)
   kp: string | null;
   jumelle: boolean;           // the twin question with new values after a solution
 }

@@ -338,6 +338,8 @@ def _exercise_questions(curriculum: Curriculum, module: Module) -> list[tuple[st
     grouped: dict[str, list[str]] = {}
     for chapter in module.chapitres:
         for item in chapter.exercices:
+            if item.in_app:
+                continue                 # done in the new app only
             grouped.setdefault(item.question_id, []).append(item.id)
     return list(grouped.items())
 

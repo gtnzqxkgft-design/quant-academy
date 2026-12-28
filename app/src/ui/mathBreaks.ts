@@ -23,6 +23,8 @@ export function attachedBefore(text: string): string {
 }
 /** Class of the parts of a formula in KaTeX's output (older versions: `base`); styles.css uses it as well. */
 export const KATEX_PART = 'katex-base';
+/** A formula, or a number alone written in the letters of the text (scripts/render-content.mjs). */
+const FORMULA = '.katex, .qa-n';
 const SHORT = 16;           // characters of the drawn formula: at most about 200 px wide
 const SHORT_CODE = 24;
 
@@ -87,9 +89,9 @@ function keepCode(code: Element): void {
 function scan(node: Node): void {
   if (node.nodeType !== Node.ELEMENT_NODE) return;
   const element = node as Element;
-  if (element.classList.contains('katex')) glue(element);
+  if (element.matches(FORMULA)) glue(element);
   if (element.localName === 'code') keepCode(element);
-  element.querySelectorAll('.katex').forEach(glue);
+  element.querySelectorAll(FORMULA).forEach(glue);
   element.querySelectorAll('code').forEach(keepCode);
 }
 

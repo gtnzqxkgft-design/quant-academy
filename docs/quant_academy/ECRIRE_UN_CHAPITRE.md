@@ -9,8 +9,8 @@ Une personne qui a le niveau du lycée en maths et qui veut arriver au niveau d'
 ## 2. À lire avant d'écrire
 
 1. La fiche du module, `academy/content/modules/<MODULE>/module.toml`, commentaires compris : objectifs, notions, démonstrations, précautions.
-2. `docs/quant_academy/V2.md`, parties 3 et 5, puis `docs/quant_academy/AUTHORING.md`, parties 0 et 5 à 8.
-3. Deux modèles en entier : `FIN-103/C4` et `FIN-104/C3` pour la finance ; `MATH-103/C2` et `MATH-105/C4` pour les maths.
+2. `docs/quant_academy/V2.md`, parties 3 et 5 (et 4.1 pour un cours de programmation), puis `docs/quant_academy/AUTHORING.md`, parties 0 et 5 à 8.
+3. Deux modèles en entier : `FIN-103/C4` et `FIN-104/C3` pour la finance ; `MATH-103/C2` et `MATH-105/C4` pour les maths ; `INFO-101/C1` pour la programmation (partie 7).
 4. Les chapitres déjà écrits du même module, pour ne pas réexpliquer ni reprendre leurs exercices.
 
 ## 3. Ce qu'on livre, par chapitre
@@ -56,3 +56,268 @@ Français simple, tutoiement, aucun compliment, aucun émoji. Aucune information
 5. Relis le chapitre dans l'ordre, comme un débutant, et réponds toi-même à chaque question.
 6. Un commit par chapitre, message en français. Envoie sur ta propre branche, jamais sur `main`.
 7. Termine par un compte rendu de dix lignes : ce que tu n'as pas pu vérifier, et les passages dont tu doutes.
+
+## 7. Un chapitre de programmation
+
+L'étudiant n'a jamais programmé, et il écrit sur un téléphone. Il apprend en lançant un programme, en lisant ce qui sort, puis en corrigeant. Le format est dans `V2.md`, §4.1.
+
+**Le modèle est `INFO-101/C1`**, « Ton premier programme » : joue-le dans l'app avant de lire ses fichiers. Il n'a été joué que dans un navigateur d'ordinateur réglé comme un téléphone ; l'essai sur deux vrais téléphones reste à faire (`V2.md`, §5.2). NumPy, pandas et les graphiques ne sont pas dans l'app.
+
+### Ce que fait le modèle, à reprendre
+
+- **Il écrit tout de suite.** La carte 1 est une décision, la carte 2 fait deviner ce que deux lignes affichent, la carte 3 lui fait taper son premier calcul. Aucune histoire de l'informatique, aucune installation. L'ordinateur, le terminal et les fichiers arrivent en section 5, quand il sait déjà programmer.
+- **Un seul programme grandit.** Chaque section ajoute une chose au même programme utile : afficher un total, donner des noms aux nombres, mettre le résultat dans une phrase, réparer, placer ce qui reste. Une carte le réunit à la fin et le laisse **mettre ses propres nombres** (plus bas).
+- **La mission est tranchée par son programme.** Il choisit au jugé entre deux offres, puis écrit les deux lignes qui répondent.
+- **Une carte sur trois à peu près est un programme à écrire.** Entre deux, une prédiction, un ordre ou un choix : il réfléchit sans taper, et ces questions reviennent en révision.
+- **L'erreur est un sujet du cours**, avec sa section : ce qui s'affiche avant l'arrêt, la ligne à lire, une seule correction à la fois, puis le programme qui tourne et qui se trompe.
+- **La leçon à lire (`lecon.md`) sert à revoir**, jamais à découvrir : tout ce qu'elle dit a d'abord été essayé dans une carte.
+- **Les exercices et le quiz parlent comme les cartes.** Le même mot partout : « message d'erreur », pas « traceback » ; « programme », pas « script » ; « ligne », pas « instruction ». Un exercice qui demande un ordinateur ou le dépôt du cours n'a pas sa place au milieu des autres : fais-en un programme de l'app, ou une carte `travail`.
+
+### L'échelle d'une notion
+
+Monte ces marches dans l'ordre, avec des nombres différents à chacune. Une notion simple peut en sauter ; aucune ne commence par la dernière.
+
+| Marche | Ce qu'il fait | Type |
+|---|---|---|
+| 1. Prédire | il dit ce que le programme affiche, avant de le lancer | `texte`, `forme = 'sortie'` |
+| 2. Remettre en ordre | il range 4 à 6 lignes | `ordre`, `forme = 'code'` |
+| 3. Compléter | il remplace un `___` | `code` |
+| 4. Corriger | il répare un programme qui tourne et donne un mauvais résultat | `code` |
+| 5. Écrire | il écrit de 1 à 5 lignes | `code` |
+
+- **Deux questions au moins par notion ne sont pas `code`** (marches 1 et 2, ou un choix) : seules celles-là reviennent en révision. Le quiz a 2 programmes à écrire au plus, et doit rester complet sans eux.
+- **Peu à taper.** 1 à 5 lignes à écrire. Tout ce qui n'apprend rien (données, affichage) est déjà dans `depart`.
+- **30 caractères par ligne au plus**, dans `depart`, `corrige` et `affiche` : au-delà, la ligne se coupe sur un petit téléphone et il ne sait plus où elle finit. Choisis des noms de 3 à 6 lettres, en français (`loyer`, `repas`, `frais`), et une sortie courte (`Reste : 320 €`). Un calcul long se coupe en deux avec un nom de plus : `frais = loyer + repas + bus`, puis `reste = revenu - frais`.
+- **Un test déjoue le recopiage** : un `avec`, ou un deuxième appel dont le résultat est différent. Tant qu'aucun nombre n'a de nom, `avec` est impossible : interdis le résultat lui-même, `interdit = [{ mot = '630', message = '…' }]`.
+- **Deux programmes faux au moins** par question `code` : ceux qu'un débutant écrit vraiment, et qui tournent. Lance-les, et regarde ce qu'ils donnent avant d'écrire leur `retour`.
+- **`message` et `retour` sont des questions** sur ce que contient une variable à un moment précis (« Après le deuxième tour, que contient `somme` ? »), jamais la ligne à écrire.
+- **Le `retour` parle de ce qu'il a sous les yeux.** L'app écrit déjà « Ligne 2 de l'affichage : `27`, pas `180` ». N'écris pas une deuxième fois que c'est faux : pose la question qui fait voir pourquoi (« 27 € pour un an, à 15 € par mois : est-ce possible ? »).
+- **Une erreur de Python n'est pas une faute** : elle ne compte pas comme un essai. Lire son message fait partie du cours ; prévois une carte pour cela.
+- **Ce qui change par rapport à la partie 4** : un programme à écrire dans les cartes tient lieu de carte `manipuler`, et « un nombre à trouver », dans le quiz, comprend une sortie à prédire et des lignes à ranger.
+- Après le contrôle, relis ce qu'il écrit : la valeur obtenue, et la ligne `acceptees` à coller quand d'autres ordres sont justes.
+
+### Le laisser mettre ses nombres
+
+À la fin d'un chapitre, il doit pouvoir changer les données sans être compté faux. Chaque test donne alors **toutes** les données dans `avec`, une par ligne, et contrôle un calcul, jamais ce qui s'affiche. Extrait de `INFO-101.C1.K30` :
+
+```toml
+enonce = '''Écris les quatre calculs : `frais` et `reste` pour un mois, …'''
+
+[[question.test]]
+appel = 'par_an'
+avec = '''revenu = 1000
+loyer = 400
+repas = 200
+autres = 100'''
+attendu = '3600'
+message = '''Combien de dépenses retires-tu chaque mois ? Et combien de mois y a-t-il dans `par_an` ?'''
+```
+
+Vérifie-le : change tous les nombres de `corrige` et lance, il doit rester juste. Une fois la carte réussie, « Copier » lui donne son programme, et « Reprendre mon programme » le retrouve quand il rouvre la carte.
+
+### Du code dans un texte
+
+- **Un bloc sombre est un programme, un bloc clair est ce qui s'affiche.** Entoure un programme de `` ```python `` (30 caractères par ligne ici aussi, le contrôle ne le vérifie pas) et une sortie, une commande ou un message d'erreur de `` ```text ``. Un message de Python va à la ligne tout seul ; raccourcis quand même son chemin (`C:\quant\budget.py`).
+- **Les nombres d'un programme et ceux du texte ne s'écrivent pas pareil** : `1.05` et `1000` dans le code, 5 % et 1 000 € dans la phrase. Dis-le la première fois que cela arrive (carte `K23` du modèle, pour la virgule).
+- **Dans une phrase, l'espace de « 1 000 € » est insécable** (U+00A0), sinon la ligne peut se couper au milieu du nombre. L'app colle déjà le signe € au nombre qui le précède, pas les milliers. Jamais d'espace insécable dans un programme, un `attendu` ou un `affiche`.
+- Un `<<a>>` dans un texte va entre dollars ou entre accents graves.
+- Un mot de Python se présente la première fois avec son sens français : « `print` veut dire "affiche" ».
+
+### Le jouer en entier
+
+Un chapitre de programmation ne se relit pas, il se joue. Depuis `app/`, une fois l'app construite (`npm run content && npm run build`), puis `npm run content` seul après chaque retouche :
+
+```text
+node e2e/chapitre.mjs INFO-101/C1                          toutes les bonnes réponses
+node e2e/chapitre.mjs INFO-101/C1 --fautes --device petit  chaque programme faux, puis le bon
+node e2e/chapitre.mjs INFO-101/C1 --section S3             une section
+node e2e/chapitre.mjs INFO-101/C1 --banques                les exercices, puis un quiz
+```
+
+Il range une capture par moment dans `app/test-results/chapitre` et estime la durée. **Regarde les captures une par une.** Ce sont elles qui ont montré, pour le modèle : une ligne de programme coupée avant son « € », « 1 600 € » coupé en deux, un programme clair à côté d'un programme sombre. Aucun contrôle ne voit ces défauts.
+
+La durée affichée suppose zéro erreur ; un débutant met une fois et demie à deux fois ce temps. `duree_min` compte ce temps-là, sans le travail sur ordinateur.
+
+### Un modèle de questions : garder un total dans une boucle
+
+Marche 1.
+
+```toml
+[[question]]
+id = 'INFO-101.C4.K01'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-101:iteration_intro']
+enonce = '''Que va afficher ce programme ? Écris une ligne par affichage.'''
+affiche = '''
+somme = 0
+for d in [5, 2]:
+    somme = somme + d
+    print(somme)
+'''
+acceptees = ['''5
+7''']
+solution = '''Premier tour : 0 + 5. Deuxième tour : 5 + 2. Le `print` est dans la boucle : il affiche à chaque tour.'''
+
+[[question.piege]]
+reponse = '7'
+erreur = 'logique:print_lu_apres_la_boucle'
+retour = '''Combien de fois Python lit-il la ligne `print(somme)` ?'''
+
+[[question.piege]]
+reponse = '''5
+2'''
+erreur = 'notion:remplace_au_lieu_d_ajouter'
+retour = '''Au deuxième tour, que contient déjà `somme` avant l'addition ?'''
+```
+
+Marche 2.
+
+```toml
+[[question]]
+id = 'INFO-101.C4.K02'
+type = 'ordre'
+forme = 'code'
+niveau = 1
+competences = ['INFO-101:iteration_intro']
+enonce = '''Remets le programme en ordre : il affiche une seule fois le total de 4, 9 et 1.'''
+elements = [
+  'somme = 0',
+  'for d in [4, 9, 1]:',
+  '    somme = somme + d',
+  'print(somme)',
+]
+solution = '''Le total part de 0, chaque tour ajoute une dépense, et l'affichage vient après le dernier tour.'''
+
+[[question.piege]]
+reponse = '4 avant 2'
+erreur = 'logique:affiche_avant_de_calculer'
+retour = '''Que contient `somme` au moment où ton `print` est lu ?'''
+```
+
+Marche 4. Le programme de départ tourne, et il est faux.
+
+```toml
+[[question]]
+id = 'INFO-101.C4.K03'
+type = 'code'
+niveau = 2
+competences = ['INFO-101:iteration_intro']
+enonce = '''Ce programme devrait afficher le total des trois dépenses. Lance-le, puis corrige-le.'''
+depart = '''
+depenses = [20, 15, 8]
+for d in depenses:
+    somme = 0
+    somme = somme + d
+print(somme)
+'''
+corrige = '''
+depenses = [20, 15, 8]
+somme = 0
+for d in depenses:
+    somme = somme + d
+print(somme)
+'''
+solution = '''`somme = 0` était relu à chaque tour et effaçait ce qui était déjà compté. Sa place est avant la boucle.'''
+
+[[question.test]]
+sortie = true
+attendu = '43'
+message = '''Au début du deuxième tour, que contient `somme` ?'''
+
+[[question.test]]
+appel = 'somme'
+avec = 'depenses = [1, 2]'
+attendu = '3'
+cache = true
+message = '''Avec `depenses = [1, 2]`, que garde `somme` à la fin ?'''
+
+[[question.piege]]
+erreur = 'logique:remise_a_zero_dans_la_boucle'
+retour = '''Combien de fois Python lit-il la ligne `somme = 0` ?'''
+programme = '''
+depenses = [20, 15, 8]
+for d in depenses:
+    somme = 0
+    somme = somme + d
+print(somme)
+'''
+
+[[question.piege]]
+erreur = 'notion:total_parti_de_un'
+retour = '''Avant la première dépense, combien as-tu déjà compté ?'''
+programme = '''
+depenses = [20, 15, 8]
+somme = 1
+for d in depenses:
+    somme = somme + d
+print(somme)
+'''
+```
+
+Marche 5.
+
+```toml
+[[question]]
+id = 'INFO-101.C4.K04'
+type = 'code'
+niveau = 3
+competences = ['INFO-101:iteration_intro']
+enonce = '''Écris `grosses(depenses)` : elle rend le nombre de dépenses de plus de 100 €.'''
+depart = '''
+def grosses(depenses):
+    n = 0
+    # à toi
+    return n
+
+print(grosses([120, 45, 230]))
+'''
+corrige = '''
+def grosses(depenses):
+    n = 0
+    for d in depenses:
+        if d > 100:
+            n = n + 1
+    return n
+
+print(grosses([120, 45, 230]))
+'''
+indices = ['''Quel nombre dois-tu garder d'un tour à l'autre ?''']
+solution = '''`n` compte les dépenses qui passent le test ; une dépense de 100 € tout rond n'est pas « plus de 100 € ».'''
+
+[[question.test]]
+appel = 'grosses([120, 45, 230])'
+attendu = '2'
+message = '''Après la dépense de 45, combien en as-tu compté ?'''
+
+[[question.test]]
+appel = 'grosses([100, 101, 99])'
+attendu = '1'
+cache = true
+message = '''Une dépense de 100 € tout rond est-elle « de plus de 100 € » ?'''
+
+[[question.piege]]
+erreur = 'logique:borne_comprise'
+retour = '''Que vaut `100 >= 100` ? Et l'énoncé, que dit-il de 100 € ?'''
+programme = '''
+def grosses(depenses):
+    n = 0
+    for d in depenses:
+        if d >= 100:
+            n = n + 1
+    return n
+'''
+
+[[question.piege]]
+erreur = 'notion:somme_au_lieu_de_compter'
+retour = '''Ton résultat est-il un nombre de dépenses, ou un nombre d'euros ?'''
+programme = '''
+def grosses(depenses):
+    n = 0
+    for d in depenses:
+        if d > 100:
+            n = n + d
+    return n
+'''
+```

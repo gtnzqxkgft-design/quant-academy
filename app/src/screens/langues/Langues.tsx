@@ -54,80 +54,91 @@ function Accueil({ langue, state, learner, fiche, onReponses }: { langue: Langue
   const scenes = scenesHeld(state).length;
   const jouee = [...state.scenes.values()].some((one) => one.genre === 'scene');        // no « 0 scène » before the first one came
   return (
-    <div className="qa-page lg" data-jour={day?.id ?? ''} data-etat={today.kind} data-sons={sons}>
+    <div className="qa-ordi lg" data-jour={day?.id ?? ''} data-etat={today.kind} data-sons={sons}>
       <header className="mb-5 md:mb-7">
         <p className="qa-eyebrow">{left === null ? 'Langues' : left === 0 ? 'Départ aujourd\'hui' : `Départ dans ${plural(left, 'jour')}`}</p>
         <h1 className="qa-h1 mt-1">{langue.titre}</h1>
       </header>
-      {day && today.kind !== 'fini' && today.kind !== 'fait' && <AFaire day={day} repris={today.kind === 'repris'} jour={week?.jours.find((one) => one.id === day.id)} fiche={fiche} shorts={shortLeft(state, now)} />}
-      {today.kind === 'fait' && day && (
-        <section className="qa-hero qa-rise" aria-label="Le jour" data-hero={day.id}>
-          <span className="qa-tag"><Icon name="check" size={16} strokeWidth={2.4} />C'est fait pour aujourd'hui</span>
-          <h2 className="qa-hero-title mt-3">Jour {day.n}{'\u202f'}: {day.titre}</h2>
-          <p className="mt-3">{today.next ? `Demain, jour ${today.next.n}\u202f: ${today.next.titre}. ${today.next.duree_min} min.` : 'La suite n\'est pas encore écrite. Tes mots et ton oreille continuent.'}</p>
-          <Link href={href(day)} className="qa-btn qa-btn-secondary qa-btn-block mt-6" data-action="revoir">Revoir le jour {day.n}</Link>
-          {today.next && <Link href={href(today.next)} className="qa-btn qa-btn-quiet qa-btn-block mt-2" data-action="avance">Prendre de l'avance{'\u202f'}: jour {today.next.n}</Link>}
-        </section>
-      )}
-      {today.kind === 'fini' && (
-        <section className="qa-hero qa-rise" aria-label="Le jour" data-hero="fini">
-          <span className="qa-tag"><Icon name="flag-check" size={16} strokeWidth={2} />{plural(done.size, 'jour')} sur {days.length}</span>
-          <h2 className="qa-hero-title mt-3">Tous les jours écrits sont faits</h2>
-          <p className="mt-3">{AFTER_TEXT}</p>
-          <Link href="/langues/zh/mots" className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="continuer">Revoir mes mots</Link>
-        </section>
-      )}
-      {sons === 'absent' && (
-        <p className="qa-notice-neutral qa-notice-row mt-4" role="alert"><span className="flex-1">{week ? 'Les sons ne sont pas là. ' : ''}{troubleText(trouble)}</span>
-          <button type="button" className="qa-btn qa-btn-secondary qa-btn-small" onClick={retry}>Réessayer</button></p>
-      )}
+      <div className="qa-deux" data-mele>
+        <div className="qa-grande">
+          <div style={{ order: 1 }}>
+            {day && today.kind !== 'fini' && today.kind !== 'fait' && <AFaire day={day} repris={today.kind === 'repris'} jour={week?.jours.find((one) => one.id === day.id)} fiche={fiche} shorts={shortLeft(state, now)} />}
+            {today.kind === 'fait' && day && (
+              <section className="qa-hero qa-rise" aria-label="Le jour" data-hero={day.id}>
+                <span className="qa-tag"><Icon name="check" size={16} strokeWidth={2.4} />C'est fait pour aujourd'hui</span>
+                <h2 className="qa-hero-title mt-3">Jour {day.n}{'\u202f'}: {day.titre}</h2>
+                <p className="mt-3">{today.next ? `Demain, jour ${today.next.n}\u202f: ${today.next.titre}. ${today.next.duree_min} min.` : 'La suite n\'est pas encore écrite. Tes mots et ton oreille continuent.'}</p>
+                <Link href={href(day)} className="qa-btn qa-btn-secondary qa-btn-block mt-6" data-action="revoir">Revoir le jour {day.n}</Link>
+                {today.next && <Link href={href(today.next)} className="qa-btn qa-btn-quiet qa-btn-block mt-2" data-action="avance">Prendre de l'avance{'\u202f'}: jour {today.next.n}</Link>}
+              </section>
+            )}
+            {today.kind === 'fini' && (
+              <section className="qa-hero qa-rise" aria-label="Le jour" data-hero="fini">
+                <span className="qa-tag"><Icon name="flag-check" size={16} strokeWidth={2} />{plural(done.size, 'jour')} sur {days.length}</span>
+                <h2 className="qa-hero-title mt-3">Tous les jours écrits sont faits</h2>
+                <p className="mt-3">{AFTER_TEXT}</p>
+                <Link href="/langues/zh/mots" className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="continuer">Revoir mes mots</Link>
+              </section>
+            )}
+            {sons === 'absent' && (
+              <p className="qa-notice-neutral qa-notice-row mt-4" role="alert"><span className="flex-1">{week ? 'Les sons ne sont pas là. ' : ''}{troubleText(trouble)}</span>
+                <button type="button" className="qa-btn qa-btn-secondary qa-btn-small" onClick={retry}>Réessayer</button></p>
+            )}
+          </div>
+          <div style={{ order: 3 }}>
+            <section className="mt-10" aria-labelledby="lg-jours">
+              <h2 className="qa-h2" id="lg-jours">Les jours</h2>
+              <ol className="lg-jours mt-4">
+                {days.map((one) => {
+                  const state = done.has(one.n) ? 'fait' : one.id === (today.next ?? day)?.id && today.kind !== 'fini' ? 'ici' : 'apres';
+                  const inside = (
+                    <>
+                      <span className="lg-jour-n qa-num" aria-hidden="true">{state === 'fait' ? <Icon name="check" size={17} strokeWidth={2.6} /> : one.n}</span>
+                      <span className="flex-1 min-w-0"><span className="sr-only">Jour {one.n}, {state === 'fait' ? 'fait' : 'à venir'}. </span><span className="qa-row-title block">{one.titre}</span></span>
+                      <span className="qa-hint qa-num flex-none">{one.duree_min} min</span>
+                    </>
+                  );
+                  return <li key={one.id} data-etat={state}>{state === 'apres' ? <div className="lg-jour">{inside}</div> : <Link href={href(one)} className="lg-jour">{inside}</Link>}</li>;
+                })}
+              </ol>
+            </section>
+          </div>
+        </div>
+        <aside className="qa-cote" aria-label="Tes révisions et tes réponses">
+          <div style={{ order: 2 }}>
+            <Link href="/langues/zh/mots" className="qa-review-row mt-4" data-mots={queue?.cards.length ?? 0}>
+              <span className="qa-block-icon" aria-hidden="true"><Picto name="mots" /></span>
+              <span className="flex-1 min-w-0">
+                <span className="qa-row-title block">Mes mots</span>
+                <span className="qa-row-meta block">{queue && queue.cards.length > 0 ? `${plural(wordsIn(queue.cards), 'mot')} à revoir · environ ${Math.max(1, Math.round(queue.seconds / 60))} min` : state.doses.length > 0 ? 'Rien à revoir maintenant' : 'Ils arrivent avec le jour 1'}</span>
+              </span>
+              {queue && queue.cards.length > 0 && <span className="qa-count qa-num" aria-hidden="true">{wordsIn(queue.cards)}</span>}
+              <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
+            </Link>
+            <Link href="/langues/zh/oreille" className="qa-review-row mt-3">
+              <span className="qa-block-icon" aria-hidden="true"><Picto name="oreille" /></span>
+              <span className="flex-1 min-w-0">
+                <span className="qa-row-title block">Oreille</span>
+                <span className="qa-row-meta block">{ear > 0 ? `${earShown(ear)} min cette semaine` : 'Un son, deux réponses, quelques minutes'}</span>
+              </span>
+              <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
+            </Link>
+          </div>
+          <div style={{ order: 4 }}>
+            {(minutes > 0 || jouee) && <section className="lg-chiffres mt-8" aria-label="Où tu en es">
+              <p className="qa-stat"><span className="qa-stat-n">{hoursText(minutes)}</span><span className="qa-stat-l">de chinois</span></p>
+              {jouee && <p className="qa-stat"><span className="qa-stat-n">{scenes}</span><span className="qa-stat-l">{scenes > 1 ? 'scènes tenues' : 'scène tenue'}</span></p>}
+            </section>}
+            {jouee && <p className="qa-hint mt-2">Une scène est tenue quand tous ses points sont cochés, par toi ou par une personne.</p>}
 
-      <Link href="/langues/zh/mots" className="qa-review-row mt-4" data-mots={queue?.cards.length ?? 0}>
-        <span className="qa-block-icon" aria-hidden="true"><Picto name="mots" /></span>
-        <span className="flex-1 min-w-0">
-          <span className="qa-row-title block">Mes mots</span>
-          <span className="qa-row-meta block">{queue && queue.cards.length > 0 ? `${plural(wordsIn(queue.cards), 'mot')} à revoir · environ ${Math.max(1, Math.round(queue.seconds / 60))} min` : state.doses.length > 0 ? 'Rien à revoir maintenant' : 'Ils arrivent avec le jour 1'}</span>
-        </span>
-        {queue && queue.cards.length > 0 && <span className="qa-count qa-num" aria-hidden="true">{wordsIn(queue.cards)}</span>}
-        <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
-      </Link>
-      <Link href="/langues/zh/oreille" className="qa-review-row mt-3">
-        <span className="qa-block-icon" aria-hidden="true"><Picto name="oreille" /></span>
-        <span className="flex-1 min-w-0">
-          <span className="qa-row-title block">Oreille</span>
-          <span className="qa-row-meta block">{ear > 0 ? `${earShown(ear)} min cette semaine` : 'Un son, deux réponses, quelques minutes'}</span>
-        </span>
-        <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
-      </Link>
-
-      <section className="mt-10" aria-labelledby="lg-jours">
-        <h2 className="qa-h2" id="lg-jours">Les jours</h2>
-        <ol className="lg-jours mt-4">
-          {days.map((one) => {
-            const state = done.has(one.n) ? 'fait' : one.id === (today.next ?? day)?.id && today.kind !== 'fini' ? 'ici' : 'apres';
-            const inside = (
-              <>
-                <span className="lg-jour-n qa-num" aria-hidden="true">{state === 'fait' ? <Icon name="check" size={17} strokeWidth={2.6} /> : one.n}</span>
-                <span className="flex-1 min-w-0"><span className="sr-only">Jour {one.n}, {state === 'fait' ? 'fait' : 'à venir'}. </span><span className="qa-row-title block">{one.titre}</span></span>
-                <span className="qa-hint qa-num flex-none">{one.duree_min} min</span>
-              </>
-            );
-            return <li key={one.id} data-etat={state}>{state === 'apres' ? <div className="lg-jour">{inside}</div> : <Link href={href(one)} className="lg-jour">{inside}</Link>}</li>;
-          })}
-        </ol>
-      </section>
-
-      {(minutes > 0 || jouee) && <section className="lg-chiffres mt-8" aria-label="Où tu en es">
-        <p className="qa-stat"><span className="qa-stat-n">{hoursText(minutes)}</span><span className="qa-stat-l">de chinois</span></p>
-        {jouee && <p className="qa-stat"><span className="qa-stat-n">{scenes}</span><span className="qa-stat-l">{scenes > 1 ? 'scènes tenues' : 'scène tenue'}</span></p>}
-      </section>}
-      {jouee && <p className="qa-hint mt-2">Une scène est tenue quand tous ses points sont cochés, par toi ou par une personne.</p>}
-
-      <button type="button" className="qa-review-row mt-8 w-full text-left" onClick={onReponses} data-action="reponses">
-        <span className="qa-block-icon" aria-hidden="true"><Icon name="sliders" size={20} /></span>
-        <span className="flex-1 min-w-0"><span className="qa-row-title block">Tes réponses</span><span className="qa-row-meta block">Prénom, départ, motif, aliment à éviter, heures</span></span>
-        <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
-      </button>
+            <button type="button" className="qa-review-row mt-8 w-full text-left" onClick={onReponses} data-action="reponses">
+              <span className="qa-block-icon" aria-hidden="true"><Icon name="sliders" size={20} /></span>
+              <span className="flex-1 min-w-0"><span className="qa-row-title block">Tes réponses</span><span className="qa-row-meta block">Prénom, départ, motif, aliment à éviter, heures</span></span>
+              <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
+            </button>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

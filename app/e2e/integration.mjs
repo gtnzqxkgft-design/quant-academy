@@ -6,7 +6,7 @@
 //     with confidence, worked and faded examples, series and their `sinon` card, sorting, Python,
 //     bridges, memos, recaps, the mission's return; right, wrong (twice: solution) and unreadable
 //     answers; the reading mode and back; a reload in the middle (resume on the same card);
-//   - a few cards of three chapters converted automatically (FIN-101.C3, INFO-101.C1, FIN-101.C1);
+//   - a few cards of three chapters converted automatically (FIN-101.C3, INFO-101.C2, FIN-101.C1);
 //   - the v1 page under /v1/ (its relative archive URL; the stlite CDN is stubbed);
 //   - after every step: no console error, no internal identifier in document.body.innerText, no
 //     KaTeX error, no horizontal overflow; a screenshot (deviceScaleFactor 1);
@@ -389,6 +389,10 @@ async function playCard(page, chapter, here, plans, shoot, keyboard) {
     const earlier = await page.locator('.qa-stage .qa-notice').count();
     if (!earlier) fail('retour de mission : la réponse du début devrait être rappelée');
     await answer(page, q, plan, shoot, tag, { keyboard });
+    // What the mission taught is only readable here: it was once written in every course and never shown.
+    if (card.apres_html && !(await page.locator('.qa-stage').innerText()).toLowerCase().includes('à retenir')) {
+      fail('retour de mission : la conclusion (« À retenir ») manque');
+    }
   } else if (card.kind === 'recap') {
     for (const [k, ref] of (card.refs ?? []).entries()) {
       await answer(page, chapter.questions[ref], k === 0 ? plan : 'right', shoot, `${tag}-${k + 1}`, { keyboard });
@@ -621,7 +625,7 @@ async function wholeChapter(browser, name) {
 
 const AUTO = [
   ['FIN-101.C3', 14, { 'S1.c04': 'wrong-right', 'S1.c08': 'wrong-wrong', 'S1.c13': 'invalid-right' }],
-  ['INFO-101.C1', 12, { 'S1.c08': 'wrong-right', 'S2.c04': 'right' }],
+  ['INFO-101.C2', 12, { 'S1.c08': 'wrong-right' }],
   ['FIN-101.C1', 12, { 'S2.c01': 'wrong-right' }],
 ];
 

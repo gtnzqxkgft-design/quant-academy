@@ -174,6 +174,47 @@ class Critere:
 
 
 @dataclass(frozen=True)
+class ProgramTest:
+    """One test of a program (V2.md §4.1): exactly one of `appel` (an expression evaluated after the program)
+    and `sortie` (all that is printed)."""
+    attendu: str                   # a Python value written as text ("'abc'" for a text), or the printed text
+    message: str                   # the question asked when no known mistake is recognised
+    appel: str | None = None
+    sortie: bool = False
+    tolerance: str = '0'
+    avec: str | None = None        # the program runs again with other starting data ('vente = 60')
+    cache: bool = False            # not shown before « Vérifier »
+
+
+@dataclass(frozen=True)
+class ProgramRule:
+    mot: str                       # a name, a method or a construction the program may not use
+    message: str
+
+
+@dataclass(frozen=True)
+class ProgramTrap:
+    """A typical mistake: a whole wrong program. A student whose program gives the same result to every test
+    receives its `retour`."""
+    erreur: str
+    retour: str
+    programme: str
+
+
+@dataclass(frozen=True)
+class Programme:
+    """A program written in the app (type code without lab). Every program starts with no blank line and ends
+    with one newline. Nothing here is ever run by the engine: academy/lab/epreuve.py runs it."""
+    depart: str
+    corrige: str
+    tests: tuple[ProgramTest, ...] = ()
+    limite_s: int = 5
+    fichiers: tuple[tuple[str, str], ...] = ()      # (name, text), written next to the program before each test
+    interdit: tuple[ProgramRule, ...] = ()
+    pieges: tuple[ProgramTrap, ...] = ()
+
+
+@dataclass(frozen=True)
 class Part:
     id: str                        # '' for an atomic item, 'a'..'z' inside a probleme or a project
     type: QuestionType             # never 'probleme'
@@ -194,6 +235,8 @@ class Part:
     lab: str | None = None
     verif: Verif | None = None
     solution: str = ''
+    programme: Programme | None = None     # type code without lab: written and run in the app (V2.md §4.1)
+    affiche: str | None = None             # type texte, forme sortie: the program shown
 
 
 @dataclass(frozen=True)
@@ -216,6 +259,11 @@ class Item:
     indices: tuple[str, ...] = ()
     solution: str = ''
     source_file: str = ''
+
+    @property
+    def in_app(self) -> bool:
+        """A program to write and run in the app (V2.md §4.1): the old Streamlit app neither asks nor counts it."""
+        return any(part.programme is not None for part in self.parts)
 
 
 # --- Lessons, chapters, modules ----------------------------------------------------------------------

@@ -187,6 +187,8 @@ def _needed(total: int) -> int:
 def _groups(items: Sequence[Item]) -> list[tuple[str, list[Item]]]:
     grouped: dict[str, list[Item]] = {}
     for item in items:
+        if item.in_app:
+            continue                 # done in the new app only
         grouped.setdefault(item.question_id, []).append(item)
     return list(grouped.items())
 

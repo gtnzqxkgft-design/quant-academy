@@ -16,6 +16,8 @@
 //   begins a line with « : »;
 // - the KaTeX HTML is put back in place of the markers. KaTeX's MathML stays (screen readers read it);
 //   only its <annotation> (a copy of the LaTeX source, read by no screen reader) is dropped, for size.
+// - a number alone in a sentence ($1\,250{,}5$, $-3$) is written in the letters of the text, <span class="qa-n">: the digits of
+//   KaTeX are smaller and thinner than the words around them. A fraction, a power, a unit, a percentage stay a formula.
 // Same KaTeX input as v1 (Streamlit's st.markdown): no macros, \dfrac and {,} kept as written.
 // An invalid formula stops the build with the file, the field and the formula. Files are rewritten in
 // place, deterministically (same input, same bytes).
@@ -24,8 +26,9 @@
 // <span lang="zh-Hans">: without it, a phone may draw the Japanese form of some of them.
 //
 // Last, fichiers.json (type ContentFiles): every chapter file, figure and spreadsheet file, and every language file and bundle
-// of sounds, as the app will receive it, with its fingerprint and its size. The app keeps the courses on the device with it
-// (src/offline/): it is written here because this script gives the files their last bytes.
+// of sounds, as the app will receive it, with its fingerprint and its size, and what python-engine.mjs prepared, when it did.
+// The app keeps the courses on the device with it (src/offline/): it is written here because this script gives the files their
+// last bytes.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +37,7 @@ import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import katex from 'katex';
 import MarkdownIt from 'markdown-it';
+import { ENGINE_DIR, ENGINE_FILE } from './python-engine.mjs';
 
 const INLINE_FIELDS = new Set(['titre_md', 'texte_md']);
 const SHORT_LINE = 240;                   // a one-line string at most this long is rendered inline
@@ -60,6 +64,13 @@ md.renderer.rules.code_inline = (tokens, index) => {
 
 // « peut-on », « dis-tu », « y a-t-il » : a line never ends on the hyphen of a pronoun.
 const PRONOUN = /(?<![\p{L}\p{N}-])\p{L}+(?:-t)?-(?:je|tu|ils?|elles?|on|ce|nous|vous|moi|toi|l[aeà]|les|être)(?![\p{L}\p{N}-])/gu;
+// An error message of Python goes to the next line, as in a terminal: its most useful words are at the end of its longest line.
+const PYTHON_SAYS = /^\s*(?:Traceback \(most recent call last\)|File "|\w+Error: )/m;
+const fence = md.renderer.rules.fence;
+md.renderer.rules.fence = (tokens, index, ...rest) => {
+  const html = fence(tokens, index, ...rest);
+  return tokens[index].info.trim() === 'text' && PYTHON_SAYS.test(tokens[index].content) ? html.replace('<pre>', '<pre class="qa-wrap">') : html;
+};
 md.renderer.rules.text = (tokens, index) =>
   md.utils.escapeHtml(tokens[index].content).replace(PRONOUN, '<span class="qa-word">$&</span>');
 
@@ -213,6 +224,17 @@ export function markHan(html, lang) {
   return html.replace(/(<[^>]*>)|([^<]+)/g, (whole, tag, text) => tag ?? text.replace(HAN_RUN, `<span lang="${lang}">$&</span>`));
 }
 
+const NUMBER = /^([+-])?(\d+(?:(?:\\[,; ]|~)\d{3})*)(?:\{,\}(\d+(?:(?:\\[,; ]|~)\d{1,3})*))?$/;
+
+/** The number written in text when the formula is nothing more ('-1\,250{,}5' -> '−1 250,5'), else null. */
+export function numberAlone(tex) {
+  const found = NUMBER.exec(tex.trim());
+  if (!found) return null;
+  const [, sign, whole, decimals] = found;
+  const digits = (part) => part.replace(/\\[,; ]|~/g, '\u202f');
+  return (sign === '-' ? '\u2212' : sign ?? '') + digits(whole) + (decimals === undefined ? '' : `,${digits(decimals)}`);
+}
+
 export function renderMarkdown(source, { inline, where = '' } = {}) {
   const segments = mathSegments(source);
   const rendered = [];
@@ -221,6 +243,11 @@ export function renderMarkdown(source, { inline, where = '' } = {}) {
   for (const segment of segments) {
     text += source.slice(last, segment.start) + MARK_OPEN + rendered.length + MARK_CLOSE;
     last = segment.end;
+    const number = segment.display ? null : numberAlone(segment.tex);
+    if (number !== null) {
+      rendered.push(`<span class="qa-n">${number}</span>`);
+      continue;
+    }
     try {
       rendered.push(
         katex.renderToString(segment.tex, {
@@ -310,7 +337,7 @@ const fingerprint = (data) => createHash('sha256').update(data).digest('hex').sl
 /** Every file the app keeps under `folder`: path -> [fingerprint, bytes, bytes once compressed]. The spreadsheet files have a
  * key of their own: the app of 23 December 2026 refuses the whole list when `fichiers` names anything but a chapter file or a
  * figure, and passes over a key it does not know. A new kind of file goes under a new key, for the same reason: `langues` and
- * `sons`, left out while no language is published. */
+ * `sons`, left out while no language is published; `moteur`, Python, left out when python-engine.mjs has not run. */
 export function contentFiles(folder) {
   const under = (part, suffix) => {
     const from = path.join(folder, part);
@@ -327,6 +354,8 @@ export function contentFiles(folder) {
     const found = under(key, suffix);
     if (found.length > 0) files[key] = Object.fromEntries(found);
   }
+  const engine = path.join(folder, ENGINE_DIR, ENGINE_FILE);
+  if (fs.existsSync(engine)) files.moteur = JSON.parse(fs.readFileSync(engine, 'utf8'));
   return { version: fingerprint(JSON.stringify(files)), ...files };
 }
 
@@ -350,7 +379,7 @@ function main(argv) {
     process.stderr.write(`dossier introuvable : ${folder}\n`);
     return 2;
   }
-  const files = filesUnder(folder, '.json').filter((file) => path.relative(folder, file) !== FILES);
+  const files = filesUnder(folder, '.json').filter((file) => ![FILES, path.join(ENGINE_DIR, ENGINE_FILE)].includes(path.relative(folder, file)));
   let total = 0;
   for (const file of files) {
     const label = path.relative(folder, file);

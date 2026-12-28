@@ -5,7 +5,8 @@ from __future__ import annotations
 #     python3 -m academy.tools.export_web --out app/public/content [--date AAAA-MM-JJ] [--racine DOSSIER]
 #
 # Loads the curriculum (engine/content.py, load_with_errors) and refuses to compile (exit code 1, every
-# problem printed) when the content or the cards have an error. Writes:
+# problem printed) when the content or the cards have an error, or when a program written in a question does not
+# give what is written next to it (tools/programmes.py, E057 and E058). Writes:
 #
 # - manifest.json: type Manifest of app/src/content/types.ts (domains, departments with French labels,
 #   modules with their chapters);
@@ -23,7 +24,7 @@ from __future__ import annotations
 #   They are left out of the manifest: the courses are the same bytes with and without them.
 #
 # The manifest lists, for each chapter, its notions and their review pools (card questions and exercises
-# of that notion, every value set, never a quiz, exam or diagnostic question).
+# of that notion, every value set, never a quiz, exam or diagnostic question, never a program to write).
 #
 # Text meant for display is Markdown + LaTeX in `*_md` fields; app/scripts/render-content.mjs adds the
 # `*_html` siblings, then writes fichiers.json (the fingerprint of every file, for the courses kept on the
@@ -47,7 +48,7 @@ from academy.engine import content, rules
 from academy.engine.content import ContentError
 from academy.engine.model import CARD_USAGE, Chapter, Curriculum, Item, Module
 from academy.tools import cards as cards_mod
-from academy.tools import donnees, langues, sheets
+from academy.tools import donnees, langues, programmes, sheets
 from academy.tools.web_schema import item_to_json
 
 # Display labels (French). departements.toml keeps its historical English titres; the app shows these.
@@ -100,7 +101,7 @@ DEFERRABLE_KINDS = ('travail', 'fichier')
 # A notion needs two clean successes on value sets never seen to be « acquise » (V2.md §5): below this many
 # review questions, it cannot get there through its reviews (linter W006, export summary).
 NOTION_POOL_MIN = 2
-# Question types the browser cannot grade alone (V2.md §4): never in a review pool.
+# Never in a review pool: a review lasts a minute; a program takes longer and needs its Python (V2.md §4.1).
 NOT_REVIEWABLE = frozenset({'code', 'ouverte'})
 
 
@@ -412,7 +413,8 @@ def humanize_refs(curriculum: Curriculum, text: str) -> str:
 def _humanize_fields(curriculum: Curriculum, value: Any, key: str = '') -> Any:
     """Apply humanize_refs to every string under a `*_md` key, recursively."""
     if isinstance(value, dict):
-        return {k: _humanize_fields(curriculum, v, k) for k, v in value.items()}
+        lines = 'choix' if value.get('type') == 'ordre' and value.get('forme') == 'code' else None      # a program
+        return {k: v if k == lines else _humanize_fields(curriculum, v, k) for k, v in value.items()}
     if isinstance(value, list):
         return [_humanize_fields(curriculum, v, key) for v in value]
     if isinstance(value, str) and key.endswith('_md'):
@@ -642,6 +644,12 @@ def compile_content(curriculum: Curriculum, errors: Sequence[ContentError] = (),
                 problems += [str(problem) for problem in found]
                 continue
             built[chapter.id] = result
+            # Runs every program of the chapter in one child process; web_schema then reads the results it kept.
+            deck = curriculum.card_decks.get(chapter.id)
+            questions = [*(deck.items if deck is not None else ()), *chapter.exercices,
+                         *(chapter.quiz.pool if chapter.quiz is not None else ())]
+            problems += [f'{found.item.source_file}: {found}' for found in programmes.check(questions)
+                         if not found.code.startswith('W')]
     if problems:
         raise ExportError(problems)
     files: dict[str, bytes] = {}

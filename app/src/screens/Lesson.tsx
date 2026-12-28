@@ -21,6 +21,7 @@ import { deriveLearner, missOf, quizOpensAt, setAside, toTeach, understood } fro
 import { nextOf, workOf } from '../store/next';
 import { unsaved } from '../store/unsaved';
 import { useEvents } from '../store/useLearner';
+import { useHauteur } from '../ui/ecran';
 import { Icon } from '../ui/icons';
 import { aboutDuration, plural } from '../ui/format';
 import { chapterChoices, Known, type KnownChoice } from '../ui/Known';
@@ -118,6 +119,7 @@ export function Lesson({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const topBar = useHauteur('--qa-haut');
   const seriesErrors = useRef(new Map<string, boolean>());
   const reopened = useRef<{ key: string; ts: string } | undefined>(undefined);      // the place the lesson was opened at
   const events = useEvents();
@@ -269,8 +271,23 @@ export function Lesson({ id }: { id: string }) {
     return out;
   }, [manifest]);
 
+  // A program put off, opened again from the end of the section or of the chapter: that end comes back after it.
+  const cameFrom = useRef<{ card: number; end: number } | null>(null);
+  const openCard = useCallback((cardId: string) => {
+    const at = slots.findIndex((candidate) => candidate.kind === 'card' && candidate.card?.id === cardId);
+    if (at < 0 || cursor === null) return;
+    cameFrom.current = { card: at, end: cursor };
+    setCursor(at);
+  }, [slots, cursor]);
+
   const advance = useCallback((info?: NextInfo) => {
     if (!chapter || cursor === null) return;
+    const from = cameFrom.current;
+    cameFrom.current = null;
+    if (from !== null && from.card === cursor) {
+      setCursor(from.end);
+      return;
+    }
     const here = slots[cursor];
     if (here?.card && here.card.kind === 'serie') seriesErrors.current.set(here.card.id, !!info?.hadError);
     let next = cursor + 1;
@@ -352,11 +369,11 @@ export function Lesson({ id }: { id: string }) {
         setTestedElsewhere(test.section);
       }} />;
   } else if (slot.kind === 'section_end') {
-    body = <SectionEnd key={slot.key} chapter={chapter} section={slot.section} progress={progress} onNext={() => advance()} />;
+    body = <SectionEnd key={slot.key} chapter={chapter} section={slot.section} progress={progress} onNext={() => advance()} onOpen={openCard} />;
   } else if (slot.kind === 'chapter_end') {
     body = (
       <ChapterEnd key={slot.key} chapter={chapter} progress={progress} next={nextOf(work, chapter.id)}
-        entry={entry} onRestart={() => setCursor(0)} />
+        entry={entry} onRestart={() => setCursor(0)} onOpen={openCard} />
     );
   } else if (slot.kind === 'mission_return' && slot.card) {
     body = (
@@ -369,7 +386,7 @@ export function Lesson({ id }: { id: string }) {
 
   return (
     <div className="qa-lesson" data-slot={slot.kind}>
-      <div className="qa-lessonbar" data-scrolled={scrolled ? 'true' : undefined}>
+      <div className="qa-lessonbar" ref={topBar} data-scrolled={scrolled ? 'true' : undefined}>
         <div className="qa-lessonbar-inner">
           <Link href="/" className="qa-icon-btn" aria-label="Fermer la leçon"><Icon name="close" size={22} /></Link>
           <Segments chapter={chapter} slot={slot} />

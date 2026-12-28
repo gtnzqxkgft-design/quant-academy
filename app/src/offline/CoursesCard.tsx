@@ -6,8 +6,8 @@ import type { Tone } from '../account/words';
 import { useNow } from '../store/useLearner';
 import { ProgressBar } from '../ui/bits';
 import { Icon } from '../ui/icons';
-import { askAll, coursesState, lookAgain, onCourses } from './courses';
-import { coursesWords, keptWords } from './words';
+import { askAll, coursesState, lookAgain, onCourses, switchPython } from './courses';
+import { coursesWords, keptWords, megabytes } from './words';
 import './courses.css';
 import { WITH_V1 } from '../version1';
 
@@ -54,6 +54,8 @@ export function CoursesCard() {
             <Icon name={TONE_ICON[view.tone]} size={19} strokeWidth={2} /><span>{view.text}</span>
           </p>
           {state.busy && state.total > 0 && open < state.total && <div className="mt-3"><ProgressBar value={open / state.total} label="Chapitres sur cet appareil" /></div>}
+          {state.busy && state.total > 0 && open === state.total && state.python.on && state.python.here < state.python.total
+            && <div className="mt-3"><ProgressBar value={state.python.here / state.python.total} label="Python sur cet appareil" /></div>}
           {view.more !== '' && <p className="qa-hint mt-2" data-courses-more>{view.more}</p>}
           {state.possible && (
             <>
@@ -63,6 +65,16 @@ export function CoursesCard() {
               <p className="qa-hint mt-3" data-persisted={state.persisted === null ? 'inconnu' : String(state.persisted)}>
                 {keptWords(state.persisted, safariTab())}{WITH_V1 ? ' Les examens et les labs Python de l\'ancienne version demandent toujours du réseau.' : ''}
               </p>
+              {state.python.total > 0 && (
+                <label className="qa-switch-row qa-courses-python mt-3">
+                  <span>
+                    <span className="block font-medium">Python, pour écrire et lancer du code{'\u202f'}: {megabytes(state.python.total)}</span>
+                    <span className="qa-hint block">{state.python.on ? 'Le retirer libère la place. Tes programmes restent.' : 'Sans lui, les programmes à écrire attendent, et le quiz se fait sans eux.'}</span>
+                  </span>
+                  <input type="checkbox" role="switch" className="qa-switch" checked={state.python.on} data-action="python"
+                    onChange={(event) => void switchPython(event.target.checked).catch(() => undefined)} />
+                </label>
+              )}
             </>
           )}
         </>

@@ -8,9 +8,9 @@
 //   previewSafe(part, '2x + 1')                        -> « Lu comme » LaTeX, or the reading error
 
 export {
-  CHOICE_TYPES, CONTENT_DEFECT_MESSAGE, LIMITE, MATH_TYPES, NOT_A_TRY_MESSAGE, NUMEROS, ORDER_TYPE, STATUSES, TAG_FRACTION_REDUCIBLE,
+  CHOICE_TYPES, CODE, CONTENT_DEFECT_MESSAGE, LIMITE, MATH_TYPES, NOT_A_TRY_MESSAGE, NUMEROS, ORDER_TYPE, STATUSES, TAG_FRACTION_REDUCIBLE,
   TAG_PERCENT, choiceOrder, combineStatus, displayOrder, fold, grade, gradePart, incompleteParts, keyText, normalizeRaw,
-  partSeed, preview, previewSafe, startOrder,
+  nearestOrder, outputForm, partSeed, preview, previewSafe, SORTIE, startOrder,
 } from './grading';
 export type { GradePartOptions, GradeResult, PartResult, Preview, Status } from './grading';
 export {

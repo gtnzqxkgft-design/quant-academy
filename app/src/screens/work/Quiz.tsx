@@ -3,13 +3,16 @@
 // end, a score on points against quiz.seuil, the detailed correction at the end. A quiz at the
 // threshold makes the chapter « compris », with or without its cards; every question missed makes its notion due
 // in the reviews at once, except a notion the lesson has not shown yet: it is named, with its lesson. After a failure,
-// the next attempt waits (v1 delays: 24 h, then 72 h).
+// the next attempt waits (v1 delays: 24 h, then 72 h). The programs to write are only drawn when Python is on the device; they are run when
+// the paper is handed in, and one that Python could not run leaves the paper.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { Answers, ChapterInfo, ChapterQuiz, Manifest, ModuleInfo } from '../../content/types';
 import { loadQuiz, keepChapters } from '../../content/loader';
 import { drawQuiz } from '../../engine/quiz/draw';
+import { pythonHere } from '../../python/paquet';
+import { check, hold, type Verdict } from '../../python/python';
 import { append, quizSubmitted } from '../../store/events';
 import { missOf, quizOpensAt, quizzesOf, toTeach, understood, type LearnerState } from '../../store/learner';
 import { useLearner, useNow } from '../../store/useLearner';
@@ -178,6 +181,7 @@ export function Quiz({ id }: { id: string }) {
   const [answers, setAnswers] = useState<Record<string, Answers | null>>({});
   const [prediction, setPrediction] = useState<number | null>(null);
   const [graded, setGraded] = useState<Graded[]>([]);
+  const [correcting, setCorrecting] = useState(false);
   const started = useRef(0);
   // The result too, like the verdict of a module test: the bar of the app must not come under a second tap on « Rendre ».
   useShellFocus(phase !== 'intro');
@@ -199,6 +203,9 @@ export function Quiz({ id }: { id: string }) {
     setPhase('intro');
   }, [phase, given, tentative]);
 
+  const programs = phase === 'paper' && paper.some((itemId) => quiz?.questions[itemId]?.parts[0]?.programme);
+  useEffect(() => (programs ? hold() : undefined), [programs]);
+
   const reviewable = useMemo(() => {
     const out = new Set<string>();
     for (const module of (manifest as Manifest | null)?.modules ?? []) for (const c of module.chapitres) for (const n of c.notions ?? []) if (n.pool.length) out.add(n.id);
@@ -210,12 +217,13 @@ export function Quiz({ id }: { id: string }) {
   if (!manifest || !quiz || !learner) return <div className="qa-page" aria-busy="true"><div className="qa-skeleton h-8 w-40 mt-8" /><div className="qa-skeleton h-72 mt-8" /></div>;
   if (!info) return <LoadError message="Ce quiz est introuvable." onRetry={() => { location.hash = '#/'; }} />;
 
-  const start = (predicted: number | null) => {
+  const start = async (predicted: number | null) => {
     const number = quizzesOf(learner, id).length + 1;
+    const sansCode = quiz.pool.some((itemId) => quiz.questions[itemId]?.type === 'code') && !await pythonHere();
     const ids = drawQuiz(quiz, {
       seen: (item) => learner.items.get(item)?.count ?? 0,
       corrected: (item) => learner.items.get(item)?.corrected ?? false,
-    }, number);
+    }, number, undefined, { sansCode });
     setTentative(number);
     setElsewhere(false);
     setPaper(ids);
@@ -226,8 +234,27 @@ export function Quiz({ id }: { id: string }) {
     setPhase('paper');
   };
 
-  const submit = (all: Record<string, Answers | null>) => {
-    const list = gradePaper(paper.map((itemId) => quiz.questions[itemId]!), all, info.chapter, learner, new Date());
+  /** What each program of the paper is worth; those Python could not run are left out of the paper. */
+  const runAll = async (all: Record<string, Answers | null>): Promise<{ verdicts: Map<string, Verdict>; left: Set<string> }> => {
+    const verdicts = new Map<string, Verdict>();
+    const left = new Set<string>();
+    for (const itemId of paper) {
+      const part = quiz.questions[itemId]!.parts[0];
+      const source = all[itemId]?.[part?.id ?? ''];
+      if (!part?.programme || typeof source !== 'string') continue;
+      const verdict = await check(source, part.programme).catch(() => null);
+      if (verdict === null || (verdict.etat === 'arret' && verdict.arret.cause === 'plante')) left.add(itemId);
+      else verdicts.set(itemId, verdict);
+    }
+    return { verdicts, left };
+  };
+
+  const submit = async (all: Record<string, Answers | null>) => {
+    if (correcting) return;
+    setCorrecting(true);
+    const { verdicts, left } = await runAll(all);
+    setCorrecting(false);
+    const list = gradePaper(paper.filter((itemId) => !left.has(itemId)).map((itemId) => quiz.questions[itemId]!), all, info.chapter, learner, new Date(), verdicts);
     const awarded = list.reduce((s, g) => s + g.result.awarded, 0);
     const points = list.reduce((s, g) => s + g.result.points, 0);
     const pct = points > 0 ? awarded / points : 0;
@@ -241,7 +268,7 @@ export function Quiz({ id }: { id: string }) {
     setPhase('result');
   };
 
-  if (phase === 'intro') return <Intro quiz={quiz} info={info} learner={learner} now={now} elsewhere={elsewhere} onStart={start} />;
+  if (phase === 'intro') return <Intro quiz={quiz} info={info} learner={learner} now={now} elsewhere={elsewhere} onStart={(predicted) => void start(predicted)} />;
 
   const total = paper.length;
   if (phase === 'result') {
@@ -260,7 +287,7 @@ export function Quiz({ id }: { id: string }) {
   const go = (value: Answers | null) => {
     const next = { ...answers, [itemId]: value };
     setAnswers(next);
-    if (index + 1 >= total) submit(next);
+    if (index + 1 >= total) void submit(next);
     else setIndex(index + 1);
   };
   const answered = Object.keys(answers).length;
@@ -279,7 +306,8 @@ export function Quiz({ id }: { id: string }) {
             <span className="qa-num">{index + 1} / {total}</span>
           </>
         )} />
-      <div className="qa-stage">
+      <div className="qa-stage" aria-busy={correcting || undefined}>
+        {correcting && programs && <p className="qa-notice" role="status">Python lance tes programmes, puis la correction s'affiche.</p>}
         <PaperQuestion key={itemId} tag="Quiz" question={question} initial={answers[itemId] ?? null} lastLabel={index + 1 >= total ? 'Rendre ma copie' : null}
           onAnswer={(a) => go(a)} onSkip={() => go(null)} />
       </div>

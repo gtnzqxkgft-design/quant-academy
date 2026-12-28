@@ -32,6 +32,9 @@ from __future__ import annotations
 #   fill Curriculum.card_decks (CARD_FILE, parse_card_deck). cartes.md is read by tools/cards.py.
 # - v2 learning paths: parcours.toml at the content root ([[parcours]]: id, titre, modules), an optional
 #   file (PARCOURS_FILE) that fills Curriculum.parcours; the linter checks its modules and their order.
+# - v2 programs (V2.md §4.1): type code without lab (model.Programme), ordre with forme = 'code', texte with
+#   forme = 'sortie'. Their fields are read as written, indentation kept. What a program does is checked by
+#   tools/programmes.py (E057, E058, W009), which runs it in a child process.
 
 import copy
 import hashlib
@@ -50,8 +53,8 @@ from academy.engine import rules
 from academy.engine.model import (
     CARD_USAGE, DEPARTMENTS, PART_TYPES, QUESTION_TYPES, BlindKey, Block, CalendarEntry, CardDeck, Chapter,
     Checkpoint, Choice, Citation, Critere, Curriculum, Department, DossierSpec, ExamSlot, ExamSpec, Fact,
-    InitialDiagnostic, Item, Lab, Lesson, Module, Notion, Parcours, Part, PointHelp, Project, QuizSpec, Reference,
-    Section, Skill, Trap, Verif, is_id, module_of_id,
+    InitialDiagnostic, Item, Lab, Lesson, Module, Notion, Parcours, Part, PointHelp, Programme, ProgramRule, ProgramTest,
+    ProgramTrap, Project, QuizSpec, Reference, Section, Skill, Trap, Verif, is_id, module_of_id,
 )
 
 
@@ -59,7 +62,7 @@ class ContentError(Exception):
     """A content file cannot be loaded; carries .path, .line and a French .message.
 
     Also .code, the linter code of the problem (E001, E002, E003, E004, E005, E010, E020, E035,
-    E038, E040, E050, E053). str(error) is 'path:line: [code] message'; the path is relative to the
+    E038, E040, E050, E053, E057). str(error) is 'path:line: [code] message'; the path is relative to the
     content root, with '/' separators, when the error comes from load_curriculum; line 0 = unknown."""
 
     def __init__(self, message: str, path: str | os.PathLike[str] | None = None, line: int = 0, *,
@@ -86,9 +89,13 @@ class ContentError(Exception):
 
 # --- Constants ---------------------------------------------------------------------------------------
 
-# Text fields of a question record: a value-set placeholder is allowed there only inside $…$ and is
-# rendered in French (§3.4). Every other string field is a machine field (substituted as written).
-TEXT_FIELDS = frozenset({'enonce', 'solution', 'indices', 'texte', 'retour', 'criteres', 'renvoi', 'elements'})
+# Text fields of a question record: a value-set placeholder is allowed there only inside $…$, where it is
+# rendered in French (§3.4), or inside `code`, where it is written as in a program (V2.md §4.1). Every other
+# string field is a machine field (substituted as written); so are the `elements` of an « ordre » of code lines.
+TEXT_FIELDS = frozenset({'enonce', 'solution', 'indices', 'texte', 'retour', 'criteres', 'renvoi', 'elements', 'message'})
+CODE = 'code'                             # forme of an « ordre »: its elements are the lines of a program
+SORTIE = 'sortie'                         # forme of a « texte »: the student writes what the program `affiche` prints
+PROGRAM_FIELDS = frozenset({'depart', 'corrige', 'limite_s', 'interdit', 'fichiers', 'test', 'piege', 'paquets'})
 
 # Answer fields allowed for each part type (§3.4, "the answer fields of its type"); 'piege' is the
 # [[….piege]] array of tables, 'choix' the [[….choix]] one.
@@ -102,9 +109,9 @@ ANSWER_FIELDS: Mapping[str, frozenset[str]] = {
     'vecteur': frozenset({'reponse', 'tolerance', 'forme', 'variables', 'verif', 'piege'}),
     'matrice': frozenset({'reponse', 'tolerance', 'variables', 'verif', 'piege'}),
     'droite': frozenset({'reponse', 'forme', 'variables', 'verif', 'piege'}),
-    'texte': frozenset({'acceptees', 'strict', 'verif', 'piege'}),
-    'ordre': frozenset({'elements', 'verif', 'piege'}),
-    'code': frozenset({'lab'}),
+    'texte': frozenset({'acceptees', 'strict', 'forme', 'affiche', 'verif', 'piege'}),
+    'ordre': frozenset({'elements', 'forme', 'acceptees', 'verif', 'piege'}),
+    'code': frozenset({'lab'}) | PROGRAM_FIELDS,          # a lab of the old app, or a program written in the app
     'ouverte': frozenset({'criteres'}),
 }
 _ALL_ANSWER_FIELDS = frozenset().union(*ANSWER_FIELDS.values())
@@ -115,6 +122,8 @@ FORMES: Mapping[str, tuple[str, ...]] = {
     'ensemble': ('numeros',),
     'vecteur': ('colineaire',),
     'droite': ('reduite',),
+    'texte': (SORTIE,),
+    'ordre': (CODE,),
 }
 VERIF_KINDS = ('calcul', 'equation', 'inequation', 'fait', 'manuel')
 LINE_VARIABLES = ('x', 'y')               # letters of the equation of a line, unless « variables » says otherwise
@@ -561,27 +570,46 @@ def math_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+def _is_text(table: Mapping[str, Any], key: str) -> bool:
+    """`key` of this table holds French text: the lines of a program to put in order are not."""
+    return key in TEXT_FIELDS and not (key == 'elements' and table.get('forme') == CODE)
+
+
 def _walk(value: object, where: str, text: bool) -> Iterator[tuple[str, bool, str]]:
     """(key path, is a text field, string) for every string of a question record."""
     if isinstance(value, str):
         yield where, text, value
     elif isinstance(value, dict):
         for key, sub in value.items():
-            yield from _walk(sub, f'{where}.{key}' if where else str(key), key in TEXT_FIELDS)
+            yield from _walk(sub, f'{where}.{key}' if where else str(key), _is_text(value, key))
     elif isinstance(value, list):
         for index, sub in enumerate(value, 1):
             yield from _walk(sub, f'{where}[{index}]', text)
 
 
+def _in_spans(match: re.Match[str], spans: Sequence[tuple[int, int]]) -> bool:
+    return any(start <= match.start() and match.end() <= stop for start, stop in spans)
+
+
+def _program_spans(text: str) -> list[tuple[int, int]]:
+    """The code of a text where a value is written as in a program. Code with a « $ » is not: `$<<a>>$` is maths put
+    between backquotes by mistake."""
+    return [(start, stop) for start, stop in code_spans(text) if '$' not in text[start:stop]]
+
+
 def _render_text(text: str, values: Mapping[str, str]) -> tuple[str, list[tuple[int, int]]]:
+    """(text with its values, where a value was written in maths): LaTeX in $…$, as written in `code`."""
     pieces: list[str] = []
     inserted: list[tuple[int, int]] = []
     cursor = position = 0
+    code = _program_spans(text)
     for match in PLACEHOLDER_RE.finditer(text):
         pieces.append(text[position:match.start()])
         cursor += match.start() - position
-        rendered = value_to_latex(values[match.group(1)])
-        inserted.append((cursor, cursor + len(rendered)))
+        rendered = values[match.group(1)]
+        if not _in_spans(match, code):
+            rendered = value_to_latex(rendered)
+            inserted.append((cursor, cursor + len(rendered)))
         pieces.append(rendered)
         cursor += len(rendered)
         position = match.end()
@@ -595,7 +623,10 @@ def _check_exponents(text: str, values: Mapping[str, str], item_id: str, where: 
     exponent or index (`x^<<n>>` with n = '12' shows x¹2, with '-2' shows x⁻2, '2/3' breaks KaTeX);
     a negative value right before `^` reads as minus a power (`<<a>>^2` with a = '-3' shows -3²,
     which is -9, not 9)."""
+    code = _program_spans(text)
     for match in PLACEHOLDER_RE.finditer(text):
+        if _in_spans(match, code):
+            continue
         name = match.group(1)
         value = values[name]
         rendered = value_to_latex(value)
@@ -627,7 +658,7 @@ def _substitute(value: object, values: Mapping[str, str], item_id: str, where: s
                                    '(« + - », « - - », « \\times - » et « = + » sont refusés)', code='E038')
         return rendered
     if isinstance(value, dict):
-        return {key: _substitute(sub, values, item_id, f'{where}.{key}' if where else str(key), key in TEXT_FIELDS)
+        return {key: _substitute(sub, values, item_id, f'{where}.{key}' if where else str(key), _is_text(value, key))
                 for key, sub in value.items()}
     if isinstance(value, list):
         return [_substitute(sub, values, item_id, f'{where}[{index}]', text) for index, sub in enumerate(value, 1)]
@@ -699,11 +730,12 @@ def expand_value_sets(question: Mapping[str, object], question_id: str) -> list[
     for where, text, string in _walk(record, '', False):
         if not text or '<<' not in string:
             continue
-        spans = math_spans(string)
+        spans = math_spans(string) + _program_spans(string)
         for match in PLACEHOLDER_RE.finditer(string):
-            if not any(start <= match.start() and match.end() <= stop for start, stop in spans):
+            if not _in_spans(match, spans):
                 raise ContentError(f'{question_id} : espace réservé <<{match.group(1)}>> hors des maths dans '
-                                   f'« {where} » : dans un texte, il s\'écrit entre $…$', code='E038')
+                                   f'« {where} » : dans un texte, il s\'écrit entre $…$, ou entre `…` dans du code',
+                                   code='E038')
     expanded: list[tuple[str, int | None, dict]] = []
     for number, values in enumerate(sets, 1):
         item_id = f'{question_id}{number}' if '/' in question_id else f'{question_id}/{number}'
@@ -1002,7 +1034,7 @@ class _LessonParser:
         if point_type not in CHECKPOINT_TYPES:
             self.fail(f'point type={point_type} : types admis {", ".join(CHECKPOINT_TYPES)}', number)
         for key in ('tolerance', 'unite', 'forme', 'variables', 'strict'):
-            if key in attrs and key not in ANSWER_FIELDS[point_type]:
+            if key in attrs and (key not in ANSWER_FIELDS[point_type] or (key, point_type) == ('forme', 'texte')):
                 self.fail(f'point : l\'attribut « {key} » ne s\'emploie pas avec type={point_type}', number)
         if 'strict' in attrs and attrs['strict'] not in ('true', 'false'):
             self.fail(f'point strict="{attrs["strict"]}" : valeurs admises true, false', number)
@@ -1155,8 +1187,84 @@ def _trap(entry: Mapping[str, Any], ctx: _Ctx) -> Trap:
                 tolerance=_get(entry, 'tolerance', ctx, 'str', nonempty=True))
 
 
+def program_text(text: str) -> str:
+    """A program as it is run and shown: no blank line before it, one newline after it, its indentation kept."""
+    return text.strip('\n') + '\n'
+
+
+def _program_test(entry: Mapping[str, Any], ctx: _Ctx) -> ProgramTest:
+    _check_keys(entry, ('appel', 'sortie', 'attendu', 'tolerance', 'avec', 'cache', 'message'), ctx, table='[[….test]]')
+    return ProgramTest(attendu=_get(entry, 'attendu', ctx, 'str', required=True, nonempty=True),
+                       message=_get(entry, 'message', ctx, 'str', default=''),
+                       appel=_get(entry, 'appel', ctx, 'str', nonempty=True),
+                       sortie=_get(entry, 'sortie', ctx, 'bool', default=False),
+                       tolerance=_get(entry, 'tolerance', ctx, 'str', default='0', nonempty=True),
+                       avec=_get(entry, 'avec', ctx, 'str', nonempty=True),
+                       cache=_get(entry, 'cache', ctx, 'bool', default=False))
+
+
+def _program_rule(entry: Mapping[str, Any], ctx: _Ctx) -> ProgramRule:
+    _check_keys(entry, ('mot', 'message'), ctx, table='interdit')
+    return ProgramRule(mot=_get(entry, 'mot', ctx, 'str', required=True, nonempty=True),
+                       message=_get(entry, 'message', ctx, 'str', default=''))
+
+
+def _program_trap(entry: Mapping[str, Any], ctx: _Ctx) -> ProgramTrap:
+    _check_keys(entry, ('erreur', 'retour', 'programme'), ctx, table='[[….piege]]')
+    return ProgramTrap(erreur=_get(entry, 'erreur', ctx, 'str', required=True, pattern='error_tag'),
+                       retour=_get(entry, 'retour', ctx, 'str', default=''),
+                       programme=program_text(_get(entry, 'programme', ctx, 'str', required=True, nonempty=True)))
+
+
+def _program_answer(record: Mapping[str, Any], ctx: _Ctx) -> dict[str, Any]:
+    """A `code` question: the id of its lab (old app), or its program and its tests (V2.md §4.1), never both."""
+    own = [key for key in record if key in PROGRAM_FIELDS]
+    if 'lab' in record or not own:
+        if own:
+            ctx.fail(f'« lab » et « {own[0]} » dans la même question : un lab se fait sur un ordinateur, un programme '
+                     '(depart, corrige, [[….test]]) dans l\'app ; choisis l\'un des deux', key=own[0], code='E057')
+        return {'lab': _get(record, 'lab', ctx, 'str', required=True, pattern='lab')}
+    if 'paquets' in record:
+        ctx.fail('« paquets » est réservé : NumPy et pandas ne sont pas encore dans l\'app', key='paquets', code='E057')
+    tests = _get(record, 'test', ctx, 'table_list', default=[])
+    banned = _get(record, 'interdit', ctx, 'table_list', default=[])
+    traps = _get(record, 'piege', ctx, 'table_list', default=[])
+    files = _get(record, 'fichiers', ctx, 'table', default={})
+    for name, text in files.items():
+        if not isinstance(text, str):
+            ctx.fail(f'fichiers : « {name} » doit être une chaîne, pas {_describe(text)}', key='fichiers')
+    return {'programme': Programme(
+        depart=program_text(_get(record, 'depart', ctx, 'str', required=True, nonempty=True)),
+        corrige=program_text(_get(record, 'corrige', ctx, 'str', required=True, nonempty=True)),
+        tests=tuple(_program_test(entry, ctx.child(f'{ctx.desc}, test n° {index}')) for index, entry in enumerate(tests, 1)),
+        limite_s=_get(record, 'limite_s', ctx, 'int', default=rules.PROGRAM_LIMIT_S, lo=rules.PROGRAM_LIMIT_MIN_S,
+                      hi=rules.PROGRAM_LIMIT_MAX_S),
+        fichiers=tuple(files.items()),
+        interdit=tuple(_program_rule(entry, ctx.child(f'{ctx.desc}, interdit n° {index}'))
+                       for index, entry in enumerate(banned, 1)),
+        pieges=tuple(_program_trap(entry, ctx.child(f'{ctx.desc}, piège n° {index}'))
+                     for index, entry in enumerate(traps, 1)))}
+
+
+def _light_form(record: Mapping[str, Any], answer: dict[str, Any], qtype: str, ctx: _Ctx) -> None:
+    """The fields that only make sense for a predicted output (texte) or for lines of code (ordre)."""
+    if qtype == 'texte':
+        shown = _get(record, 'affiche', ctx, 'str', nonempty=True)
+        if (shown is not None) is not (answer['forme'] == SORTIE):
+            ctx.fail('« forme = \'sortie\' » et « affiche » (le programme montré) vont ensemble', key='affiche')
+        if answer['forme'] == SORTIE:
+            if 'strict' in record:
+                ctx.fail('« strict » ne sert pas avec forme = \'sortie\' : une sortie se compare toujours à la majuscule '
+                         'près', key='strict')
+            answer.update(affiche=shown.strip('\n'), strict=True)
+    elif 'acceptees' in record and answer['forme'] != CODE:
+        ctx.fail('« acceptees » (les autres ordres justes) ne sert qu\'avec forme = \'code\'', key='acceptees')
+
+
 def _answer(record: Mapping[str, Any], qtype: str, ctx: _Ctx, *, part_points: float) -> dict[str, Any]:
     """Part keyword arguments of the answer fields of a type (§3.4)."""
+    if qtype == 'code':
+        return _program_answer(record, ctx)
     fields = ANSWER_FIELDS[qtype]
     answer: dict[str, Any] = {}
     if 'reponse' in fields:
@@ -1176,11 +1284,10 @@ def _answer(record: Mapping[str, Any], qtype: str, ctx: _Ctx, *, part_points: fl
             ctx.fail('« variables » : une liste de lettres, ex. [\'x\', \'y\']', key='variables')
         answer['variables'] = variables
     if 'acceptees' in fields:
-        answer['acceptees'] = _get(record, 'acceptees', ctx, 'str_list', required=True, nonempty=True)
+        required = qtype == 'texte'
+        answer['acceptees'] = _get(record, 'acceptees', ctx, 'str_list', required=required, nonempty=required, default=())
     if 'strict' in fields:
         answer['strict'] = _get(record, 'strict', ctx, 'bool', default=False)
-    if 'lab' in fields:
-        answer['lab'] = _get(record, 'lab', ctx, 'str', required=True, pattern='lab')
     if 'choix' in fields:
         entries = _get(record, 'choix', ctx, 'table_list', default=[])
         answer['choix'] = tuple(_choice(entry, ctx.child(f'{ctx.desc}, choix n° {index}'))
@@ -1198,7 +1305,17 @@ def _answer(record: Mapping[str, Any], qtype: str, ctx: _Ctx, *, part_points: fl
         answer['criteres'] = tuple(Critere(texte=texte, points=weight) for texte in criteres)
     if 'verif' in fields:
         answer['verif'] = _verif(record, ctx)
+    if qtype in ('texte', 'ordre'):
+        _light_form(record, answer, qtype, ctx)
     return answer
+
+
+def _no_program(part: Part, ctx: _Ctx, where: str) -> Part:
+    """A program is written in a card, in practice or in a quiz: nothing else in the app can run it (E057)."""
+    if part.programme is not None:
+        ctx.fail(f'une question `code` sans « lab » ne va pas dans {where} : sa place est dans cartes.toml, '
+                 'exercices.toml ou quiz.toml, comme question entière', key='type', code='E057')
+    return part
 
 
 def _partie(record: Mapping[str, Any], ctx: _Ctx, *, exam: bool, niveau: int,
@@ -1239,8 +1356,9 @@ def _parts(record: Mapping[str, Any], ctx: _Ctx, *, qtype: str, niveau: int, com
         parts: list[Part] = []
         for index, entry in enumerate(entries, 1):
             name = entry.get('id') if isinstance(entry.get('id'), str) else str(index)
-            part = _partie(entry, ctx.child(f'{ctx.desc}, partie {name}'), exam=exam_points is not None,
-                           niveau=niveau, competences=competences)
+            pctx = ctx.child(f'{ctx.desc}, partie {name}')
+            part = _no_program(_partie(entry, pctx, exam=exam_points is not None, niveau=niveau,
+                                       competences=competences), pctx, 'une partie de problème')
             if any(other.id == part.id for other in parts):
                 ctx.fail(f'partie « {part.id} » répétée', code='E010')
             parts.append(part)
@@ -1288,6 +1406,8 @@ def _question_items(record: Mapping[str, Any], ctx: _Ctx, *, usage: str, module_
         solution = _get(expanded, 'solution', item_ctx, 'str', default='')
         parts, points = _parts(expanded, item_ctx, qtype=qtype, niveau=niveau, competences=competences,
                                enonce=enonce, solution=solution, exam_points=None)
+        if usage in ('diagnostic', 'diagnostic_initial'):
+            _no_program(parts[0], item_ctx, 'un diagnostic')
         items.append(Item(id=item_id, question_id=question_id, jeu=jeu, slot_id=None, module_id=module_id,
                           chapter_id=chapter_id, usage=usage, type=qtype, niveau=niveau,   # type: ignore[arg-type]
                           competences=competences, points=points, enonce=enonce, parts=parts, calculatrice=None,
@@ -1337,6 +1457,7 @@ def _exam_slot(record: Mapping[str, Any], ctx: _Ctx, *, module_id: str, calculat
             solution = _get(expanded, 'solution', item_ctx, 'str', default='')
             parts, item_points = _parts(expanded, item_ctx, qtype=qtype, niveau=niveau, competences=competences,
                                         enonce=enonce, solution=solution, exam_points=points)
+            _no_program(parts[0], item_ctx, 'un examen')
             items.append(Item(id=item_id, question_id=question_id, jeu=jeu, slot_id=slot_id, module_id=module_id,
                               chapter_id=None, usage='examen', type=qtype, niveau=niveau,   # type: ignore[arg-type]
                               competences=competences, points=item_points, enonce=enonce, parts=parts,
@@ -1540,11 +1661,11 @@ def _controle(entry: Mapping[str, Any], ctx: _Ctx) -> Part:
     ctype = _get(entry, 'type', ctx, 'str', required=True, allowed=CONTROL_TYPES)
     allowed = {'id', 'type', 'enonce', 'solution'} | ANSWER_FIELDS[ctype]
     _check_keys(entry, allowed, ctx, misplaced=_PROJECT_SCALARS, table='[[controle]]')
-    return Part(id=_get(entry, 'id', ctx, 'str', required=True, pattern='part'), type=ctype,
-                enonce=_get(entry, 'enonce', ctx, 'str', required=True, nonempty=True),
-                points=rules.PROJECT_CONTROL_POINTS, niveau=rules.PROJECT_CONTROL_LEVEL, competences=(),
-                solution=_get(entry, 'solution', ctx, 'str', default=''),
-                **_answer(entry, ctype, ctx, part_points=rules.PROJECT_CONTROL_POINTS))
+    return _no_program(Part(id=_get(entry, 'id', ctx, 'str', required=True, pattern='part'), type=ctype,
+                            enonce=_get(entry, 'enonce', ctx, 'str', required=True, nonempty=True),
+                            points=rules.PROJECT_CONTROL_POINTS, niveau=rules.PROJECT_CONTROL_LEVEL, competences=(),
+                            solution=_get(entry, 'solution', ctx, 'str', default=''),
+                            **_answer(entry, ctype, ctx, part_points=rules.PROJECT_CONTROL_POINTS)), ctx, 'un projet')
 
 
 def _project(data: Mapping[str, Any], stem: str, ctx: _Ctx) -> Project | None:

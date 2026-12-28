@@ -1,14 +1,19 @@
-// Small presentational parts: card tag (icon + WORD), domain chip, progress ring and bar.
+// Small presentational parts: card tag (icon + word), domain chip, progress ring and bar. Buttons, panels, rows: ui/base.tsx.
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Domain, DomainInfo } from '../content/types';
 import { Icon, labelIcon } from './icons';
 
+/** The content writes the kind of a card in capitals (« À RETENIR »); the screen, in the letters of a sentence. */
+export function sentenceCase(label: string): string {
+  return label === label.toLocaleUpperCase('fr-FR') ? label.charAt(0) + label.slice(1).toLocaleLowerCase('fr-FR') : label;
+}
+
 export function CardTag({ label, kind }: { label: string; kind: string }) {
   return (
     <span className="qa-tag" data-tone={kind === 'piege' ? 'trap' : undefined}>
       <Icon name={labelIcon(label, kind)} size={17} strokeWidth={2} />
-      {label}
+      {sentenceCase(label)}
     </span>
   );
 }
@@ -34,16 +39,19 @@ export function PutAway({ focus, children, ...data }: { focus: boolean; children
 /** Two tabs of the same browser are « ailleurs » too: said so, it is true in every case. */
 export const ELSEWHERE = 'ailleurs, dans un autre onglet ou sur un autre appareil';
 
-const DOMAIN_LABELS: Record<Domain, string> = {
+/** A subject and its colours (styles.css): --qa-d-… for a dot, --qa-p-… for a plate, --qa-t-… for what is drawn on it. */
+export type Matiere = Domain | 'langues';
+
+const DOMAIN_LABELS: Record<Matiere, string> = {
   maths: 'Mathématiques et probabilités', physique: 'Physique et espace', info: 'Informatique et IA', finance: 'Finance',
-  pro: 'Développement professionnel',
+  pro: 'Développement professionnel', langues: 'Langues',
 };
 
-export function domainLabel(domain: Domain, domains?: readonly DomainInfo[]): string {
+export function domainLabel(domain: Matiere, domains?: readonly DomainInfo[]): string {
   return domains?.find((d) => d.id === domain)?.label ?? DOMAIN_LABELS[domain] ?? '';
 }
 
-export function DomainChip({ domain, label, className }: { domain: Domain; label?: string; className?: string }) {
+export function DomainChip({ domain, label, className }: { domain: Matiere; label?: string; className?: string }) {
   return (
     <span className={'qa-chip ' + (className ?? '')} style={{ ['--qa-dot' as string]: `var(--qa-d-${domain})` }}>
       <span className="qa-chip-dot" aria-hidden="true" />

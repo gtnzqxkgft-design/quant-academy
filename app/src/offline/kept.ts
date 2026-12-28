@@ -9,8 +9,11 @@
 // - the one of this version of the app, which came with it (precached by the service worker) and goes with its manifest;
 // - the last one the site gave, kept in the same cache: what is downloaded ahead for the next version of the app.
 // Everything here answers without the network, and never throws: no storage is « nothing kept ».
+//
+// Python is kept here too, in slices (`moteur` in the list, src/python/paquet.ts): they come and go together, whatever the
+// chapters do.
 
-import type { ContentFile, ContentFiles } from '../content/types';
+import type { ContentFile, ContentFiles, PythonEngine } from '../content/types';
 import { wholeFetch } from './net';
 
 const CACHE = 'qa-cours';                          // also in public/sw-cours.js
@@ -19,8 +22,9 @@ const FORMER = ['qa-contenu', 'qa-figures'];       // the caches of the app befo
 const TRIAL = 'qa-essai';                          // written and removed at once, to know whether there is room (fits)
 const PATH = /^(?:chapters\/([A-Z]+-[0-9]{3}\.C[0-9]+)(?:\.(?:practice|quiz))?\.json|figures\/([A-Z]+-[0-9]{3}\.C[0-9]+)\/[^/?#]+\.svg)$/;
 const SHEET = /^classeurs\/([A-Z]+-[0-9]{3}\.C[0-9]+)\/([^/?#.]+)\.[0-9a-f]{8}\.(csv|xlsx)$/;      // the hash of its bytes: a corrected file is another path
+const SLICE = /^moteur\/[0-9a-z.-]+\/(pyodide\.asm\.wasm|python_stdlib\.zip)\.[0-9]{2}\.bin$/;
 const TYPES: Record<string, string> = {
-  json: 'application/json', svg: 'image/svg+xml', csv: 'text/csv;charset=utf-8',
+  json: 'application/json', svg: 'image/svg+xml', csv: 'text/csv;charset=utf-8', bin: 'application/octet-stream',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 const LIST_MS = 4_000;
@@ -32,6 +36,9 @@ export function chapterOf(path: string): string | null {
   const found = PATH.exec(path) ?? SHEET.exec(path);
   return found?.[1] ?? found?.[2] ?? null;
 }
+
+/** A slice of Python, which belongs to no chapter. */
+export const isSlice = (path: string): boolean => SLICE.test(path);
 
 export const typeOf = (path: string): string => TYPES[path.split('.').at(-1)!]!;
 
@@ -56,11 +63,19 @@ export function chaptersOf(list: ContentFiles): string[] {
  * lesson that names them: cut in between, the former lesson stays with its former files. */
 export const filesOf = (list: ContentFiles | null): Record<string, ContentFile> => ({ ...list?.classeurs, ...list?.fichiers });
 
+const good = (files: unknown, right: RegExp): boolean => typeof files === 'object' && files !== null && Object.entries(files).every(([path, file]: [string, unknown]) =>
+  right.test(path) && Array.isArray(file) && typeof file[0] === 'string' && /^[0-9a-f]{16}$/.test(file[0]) && Number.isFinite(file[1]) && Number.isFinite(file[2]));
+
+/** Python as a list gives it, or null: none, one this version of the app cannot read, or a browser that could not decompress it. */
+export function engineOf(list: ContentFiles | null): PythonEngine | null {
+  const engine = list?.moteur;
+  return zipped && engine !== undefined && typeof engine === 'object' && good(engine.fichiers, SLICE) && Object.keys(engine.fichiers).length > 0
+    && typeof engine.octets === 'object' && typeof engine.verrou === 'object' ? engine : null;
+}
+
 /** A list of files, or null for anything else (a page of the network, half an answer, an empty list). */
 export function readList(value: unknown): ContentFiles | null {
   const list = value as Partial<ContentFiles> | null | undefined;
-  const good = (files: unknown, right: RegExp): boolean => typeof files === 'object' && files !== null && Object.entries(files).every(([path, file]: [string, unknown]) =>
-    right.test(path) && Array.isArray(file) && typeof file[0] === 'string' && /^[0-9a-f]{16}$/.test(file[0]) && Number.isFinite(file[1]) && Number.isFinite(file[2]));
   return typeof list?.version === 'string' && good(list.fichiers, PATH) && good(list.classeurs ?? {}, SHEET)
     && chaptersOf(list as ContentFiles).length > 0 ? list as ContentFiles : null;
 }
@@ -70,12 +85,29 @@ export function looksRight(path: string, bytes: ArrayBuffer): boolean {
   const start = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.slice(0, 200));      // the mark at the beginning of a CSV is read too
   if (path.endsWith('.csv')) return /^\ufeff[^<]/.test(start);
   if (path.endsWith('.xlsx')) return start.startsWith('PK\x03\x04');
+  if (isSlice(path)) return !/^\s*</.test(start);
   return start.startsWith(path.endsWith('.svg') ? '<svg' : `{"id":"${chapterOf(path)}"`);
 }
 
 export async function fingerprint(bytes: ArrayBuffer): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return [...digest.subarray(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const gzipped = (bytes: ArrayBuffer): boolean => {
+  const [one, two] = new Uint8Array(bytes.slice(0, 2));
+  return one === 0x1f && two === 0x8b;
+};
+
+/** The fingerprint of a file as the list gives it: of its bytes; for a slice of Python, of what it holds once decompressed, the
+ * same whether it arrived compressed or not. '' when it cannot be read. */
+export async function printOf(path: string, bytes: ArrayBuffer): Promise<string> {
+  if (!isSlice(path) || !gzipped(bytes)) return fingerprint(bytes);
+  try {
+    return await fingerprint(await through(new Blob([bytes]), new DecompressionStream('gzip')).arrayBuffer());
+  } catch {
+    return '';                                     // half a slice
+  }
 }
 
 const urlOf = (path: string): string => new URL(`content/${path}`, location.href).href;
@@ -99,7 +131,7 @@ const zipped = typeof CompressionStream !== 'undefined' && typeof DecompressionS
 const through = (body: Blob, stream: CompressionStream | DecompressionStream): Response => new Response(body.stream().pipeThrough(stream));
 
 /** What a file takes on this device. */
-export const sizeOf = (path: string, file: ContentFile): number => (zipped && path.endsWith('.json') ? file[2] : file[1]);
+export const sizeOf = (path: string, file: ContentFile): number => ((zipped && path.endsWith('.json')) || isSlice(path) ? file[2] : file[1]);
 
 /** Room for that many bytes, the reserve left alone; Infinity when the browser does not say. Some say more than there is
  * (Chromium gives everybody the same number): the error of a writing has the last word, in courses.ts. */
@@ -163,7 +195,7 @@ export async function versions(): Promise<Map<string, Set<string>>> {
   for (const { url } of await cache?.keys().catch(() => []) ?? []) {
     const [address, print] = url.split('?e=');
     const path = decodeURIComponent(address!.slice(base.length));
-    if (print !== undefined && address!.startsWith(base) && chapterOf(path) !== null) out.set(path, (out.get(path) ?? new Set()).add(print));
+    if (print !== undefined && address!.startsWith(base) && (chapterOf(path) !== null || isSlice(path))) out.set(path, (out.get(path) ?? new Set()).add(print));
   }
   return out;
 }
@@ -186,6 +218,17 @@ export function ownList(): Promise<ContentFiles | null> {
     });
   }
   return own;
+}
+
+/** Python as this version of the app starts it, when its list has been read already. */
+export const ownEngine = (): PythonEngine | null => engineOf(known);
+
+export const complete = (engine: PythonEngine | null, here: ReadonlyMap<string, ReadonlySet<string>>): boolean =>
+  engine !== null && Object.entries(engine.fichiers).every(([path, file]) => here.get(path)?.has(file[0]));
+
+/** A slice kept on this device, as it is there. */
+export async function readSlice(path: string, print: string): Promise<ArrayBuffer | null> {
+  return await (await (await courses())?.match(keyOf(path, print)).catch(() => undefined))?.arrayBuffer().catch(() => undefined) ?? null;
 }
 
 /** The fingerprint this version of the app expects for a file, when its list has been read already. */
@@ -332,8 +375,9 @@ export async function adoptFormer(): Promise<void> {
 }
 
 /** Removes what is no longer of any use: the versions that neither this app nor the site's last list names, once the version
- * that replaces them is here. A file that no list names any more goes with the lesson that used it. */
-export async function clean(): Promise<void> {
+ * that replaces them is here. A file that no list names any more goes with the lesson that used it. `python`: whether the student
+ * wants it here; the slices of an earlier one leave once the last one is complete. */
+export async function clean(python = true): Promise<void> {
   const cache = await courses();
   const { mine, list } = await lastList();
   if (cache === null || list === null) return;
@@ -343,7 +387,14 @@ export async function clean(): Promise<void> {
     const wanted = wantedOf(path);
     return wanted.size > 0 && ![...here.get(path) ?? []].some((print) => wanted.has(print));
   };
+  const engines = [mine, list].map((one) => engineOf(one)?.fichiers ?? {});
+  const engineHere = complete(engineOf(list), here);
   for (const [path, prints] of here) {
+    if (isSlice(path)) {
+      const named = new Set(engines.flatMap((files) => files[path]?.[0] ?? []));
+      if (!python || engineHere) for (const print of prints) if (!python || !named.has(print)) await forget(path, print);
+      continue;
+    }
     const wanted = wantedOf(path);
     if (waited(wanted.size > 0 ? path : `chapters/${chapterOf(path)}.json`)) continue;
     for (const print of prints) if (!wanted.has(print)) await forget(path, print);

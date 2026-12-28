@@ -153,6 +153,36 @@ describe('checkAnswers and nudge', () => {
   });
 });
 
+describe('a typed answer right but for a detail', () => {
+  const ask = (forme: 'sortie' | null, key: string, affiche = '') => (given: string) => {
+    const part = { id: '', type: 'texte', enonce_md: '', enonce_html: '', points: 1, niveau: 1, reponse: null, tolerance: '0', unite: null, forme, variables: ['x'],
+      acceptees: [key], strict: true, choix: [], pieges: [], solution_md: '', solution_html: '', lab: null, affiche };
+    const question = { id: 'X', question_id: 'X', type: 'texte', parts: [part], indices_html: ['<p>Un indice.</p>'], indices_md: ['Un indice.'], solution_md: '', solution_html: '' } as unknown as Question;
+    const outcome = checkAnswers(question, { '': given });
+    if (!outcome.counted || outcome.verdict === 'correct') return null;
+    const said = nudge(question, outcome.result, { '': given });
+    return said.text ?? said.html;
+  };
+
+  it('says which one before any hint: spaces, a capital, quotation marks', () => {
+    const command = ask(null, 'python --version');
+    expect(command('python --version')).toBeNull();
+    expect(command('Python --version')).toContain('majuscule');
+    expect(command('python  --version')).toContain('espaces');
+    expect(command('"python --version"')).toContain('guillemets');
+    expect(command('python')).toBe('<p>Un indice.</p>');
+  });
+
+  it('of an output: the program copied, everything on one line, and what to look at when no name is there', () => {
+    const output = ask('sortie', 'Loyer\n3 * 4', 'print("Loyer")\nprint("3 * 4")');
+    expect(output('loyer\n3 * 4')).toContain('majuscule');
+    expect(output('Loyer\n3*4')).toContain('espaces');
+    expect(output('"Loyer"\n"3 * 4"')).toContain('guillemets');
+    expect(output('Loyer 3 * 4')).toContain('à la ligne');
+    expect(output('print("Loyer")\nprint("3 * 4")')).toContain('pas la ligne du programme');
+  });
+});
+
 describe('compareOutput (« Prédis la sortie »)', () => {
   it('compares the exact text after normalising line endings and trailing spaces', () => {
     expect(normalizeOutput('-16\r\n')).toBe('-16');

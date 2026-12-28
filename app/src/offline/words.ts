@@ -15,6 +15,9 @@ export function megabytes(bytes: number): string {
   return `${value.toLocaleString('fr-FR', { maximumFractionDigits: value < 10 ? 1 : 0 })}${NBSP}Mo`;
 }
 
+/** '4,1 sur 6,4 Mo' */
+export const share = (here: number, total: number): string => `${here === 0 ? '0' : megabytes(here).replace(`${NBSP}Mo`, '')} sur ${megabytes(total)}`;
+
 const TROUBLES: Record<Exclude<CoursesTrouble, 'place'>, string> = {
   offline: 'Pas de réseau. Le téléchargement reprend quand il revient, si l\'app est ouverte.',
   sans_reponse: 'Le site des cours ne répond pas. L\'app réessaie toute seule tant qu\'elle est ouverte.',
@@ -63,6 +66,14 @@ export function coursesWords(state: CoursesState, now: Date): CoursesView {
       return {
         tone: 'wait', done: false, button: 'Vérifier maintenant', more,
         text: `Les cours sont sur cet appareil, mais pas encore ${state.app ? 'la dernière version de l\'app' : 'l\'app elle-même'}. Laisse l'app ouverte avec du réseau, puis reviens voir ici.`,
+      };
+    }
+    const { on, here: some, total: all } = state.python;
+    if (on && some < all) {
+      return {
+        tone: state.busy ? 'wait' : 'off', done: false, button,
+        text: 'Les cours sont sur cet appareil, mais pas encore Python, qui lance tes programmes.',
+        more: `Python${T}: ${share(some, all)}. ${state.busy ? 'Tu peux continuer à travailler.' : reason(state)}`,
       };
     }
     return { tone: 'ok', done: true, button: 'Vérifier maintenant', more, text: 'Tous les cours sont sur cet appareil. Tu peux les ouvrir sans réseau.' };

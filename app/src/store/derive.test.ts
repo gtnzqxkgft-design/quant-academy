@@ -102,3 +102,19 @@ describe('deriveProgress', () => {
     expect(chapterOfCard('MATH-101.C1.E01')).toBeNull();
   });
 });
+
+describe('a program put off because Python is not on the device', () => {
+  const card = `${C}.S1.c09`;
+  const off = ev('card_skipped', card, { card_id: card, raison: 'python_absent' });
+  const read = (...events: QaEvent[]) => deriveProgress(events).get(C)!.cards.get(card)!;
+
+  it('is neither done nor passed, until it is answered, or its solution read', () => {
+    expect(read(off)).toMatchObject({ later: true, done: false, skipped: false });
+    const wrong = ev('card_answered', card, { card_id: card, question_id: `${C}.K09`, statut: 'incorrect', essai: 1, final: false, kp: `${C}:S1` });
+    expect(read(off, wrong)).toMatchObject({ later: true, done: false, errors: 1 });
+    const right = ev('card_answered', card, { card_id: card, question_id: `${C}.K09`, statut: 'correct', essai: 2, final: true, kp: `${C}:S1` });
+    expect(read(off, wrong, right)).toMatchObject({ later: false, done: true, errors: 1 });
+    const solution = ev('card_answered', card, { card_id: card, question_id: `${C}.K09`, statut: 'lu', essai: 1, final: true, kp: `${C}:S1` });
+    expect(read(off, wrong, solution)).toMatchObject({ later: false, done: true, errors: 1 });
+  });
+});

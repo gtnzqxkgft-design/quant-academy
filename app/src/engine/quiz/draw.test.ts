@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChapterQuiz, Question } from '../../content/types';
 import { drawQuiz, type DrawState } from './draw';
 
-function questions(k: number, sets: number, type: 'nombre' | 'qcm', niveau: number, skill: string): Question[] {
+function questions(k: number, sets: number, type: 'nombre' | 'qcm' | 'code', niveau: number, skill: string): Question[] {
   const id = `MATH-101.C1.Q${String(k).padStart(2, '0')}`;
   return Array.from({ length: sets }, (_, i) => ({
     id: sets > 1 ? `${id}/${i + 1}` : id, question_id: id, jeu: sets > 1 ? i + 1 : null, usage: 'quiz', type, niveau,
@@ -45,6 +45,19 @@ describe('quiz draw', () => {
     for (let attempt = 1; attempt < 30; attempt += 1) {
       const items = check(source, drawQuiz(source, fresh, attempt));
       expect(new Set(items.map((q) => q.question_id)).size).toBe(6);
+    }
+  });
+
+  it('leaves the programs out while Python is not on the device, and gives the same paper as before when there are none', () => {
+    const pool = Array.from({ length: 11 }, (_, i) => questions(i + 1, 1, i < 3 ? 'code' : 'nombre', 2, i % 3 ? 'a' : 'c')).flat();
+    const source = quiz(pool);
+    const papers = Array.from({ length: 30 }, (_, k) => check(source, drawQuiz(source, fresh, k + 1)));
+    expect(papers.some((items) => items.some((q) => q.type === 'code'))).toBe(true);
+    const without = quiz(pool.filter((q) => q.type !== 'code'));
+    for (let attempt = 1; attempt < 30; attempt += 1) {
+      const paper = drawQuiz(source, fresh, attempt, 'default', { sansCode: true });
+      expect(check(source, paper).every((q) => q.type !== 'code')).toBe(true);
+      expect(paper).toEqual(drawQuiz(without, fresh, attempt));
     }
   });
 

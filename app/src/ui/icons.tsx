@@ -8,7 +8,7 @@ export type IconName =
   | 'chevron-right' | 'compass' | 'text' | 'bookmark' | 'diamond' | 'steps' | 'pin' | 'trend' | 'alert'
   | 'pencil' | 'proof' | 'help' | 'code' | 'rewind' | 'flag' | 'eye' | 'layers' | 'columns' | 'bolt' | 'link'
   | 'play' | 'flag-check' | 'sun' | 'moon' | 'monitor' | 'list' | 'cards' | 'sparkle' | 'dot' | 'expand'
-  | 'library' | 'search' | 'sliders' | 'grip' | 'chevron-up' | 'chevron-down' | 'table' | 'download' | 'share' | 'checklist';
+  | 'library' | 'search' | 'sliders' | 'grip' | 'chevron-up' | 'chevron-down' | 'table' | 'download' | 'share' | 'copy' | 'checklist';
 
 const PATHS: Record<IconName, ReactNode> = {
   today: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /><path d="M8 14h3" /></>,
@@ -58,6 +58,7 @@ const PATHS: Record<IconName, ReactNode> = {
   dot: <circle cx="12" cy="12" r="2.5" />,
   table: <><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" /></>,
   download: <><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5" /><path d="M4.5 19.5h15" /></>,
+  copy: <><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 5.5v-.5a1.5 1.5 0 0 0-1.5-1.5H6A2.5 2.5 0 0 0 3.5 6v8A1.5 1.5 0 0 0 5 15.5h.5" /></>,
   share: <><path d="M12 15.5V4M8 7.5L12 3.5l4 4" /><path d="M7 11H5.5v9h13v-9H17" /></>,
   checklist: <><path d="M4 6.5l1.5 1.5L8.5 5M4 13l1.5 1.5L8.5 11.5" /><path d="M12 7h8M12 13.5h8M12 19.5h8" /><path d="M5.5 19.5h.1" /></>,
   sliders: <><path d="M4 8h4.2M13.8 8H20M4 16h8.2M17.8 16H20" /><circle cx="11" cy="8" r="2.8" /><circle cx="15" cy="16" r="2.8" /></>,

@@ -17,6 +17,7 @@ export interface CardRecord {
   done: boolean;              // the card was closed (answered, read, or self-checked)
   skipped: boolean;           // passed: a `sinon` card after a series right the first time, or a section known already
   known: boolean;             // passed by the test of its section (« Je connais cette section »)
+  later: boolean;             // a program put off because Python was not on the device: neither done nor passed, offered again
   errors: number;             // wrong tries on this card
   sure_errors: number;        // wrong tries declared « Sûr »
   questions: Record<string, QuestionRecord>;
@@ -59,7 +60,7 @@ function emptyChapter(id: string): ChapterProgress {
 }
 
 function emptyCard(id: string, ts: string): CardRecord {
-  return { id, kp: null, done: false, skipped: false, known: false, errors: 0, sure_errors: 0, questions: {}, self_check: null,
+  return { id, kp: null, done: false, skipped: false, known: false, later: false, errors: 0, sure_errors: 0, questions: {}, self_check: null,
     last_ts: ts };
 }
 
@@ -115,6 +116,10 @@ export function deriveProgress(events: readonly QaEvent[], editions: Editions = 
     }
     card.last_ts = event.ts;
 
+    if (event.kind === 'card_skipped' && p['raison'] === 'python_absent') {
+      card.later = true;
+      continue;
+    }
     if (event.kind === 'card_skipped') {
       card.skipped = true;
       card.known = card.known || p['raison'] === 'section_connue';
@@ -135,7 +140,10 @@ export function deriveProgress(events: readonly QaEvent[], editions: Editions = 
       if (statut === 'correct' || record.tries >= 2) record.closed = true;
       card.questions[questionId] = record;
     }
-    if (p['final'] === true) card.done = true;
+    if (p['final'] === true) {
+      card.done = true;
+      card.later = false;
+    }
   }
 
   for (const chapter of out.values()) {

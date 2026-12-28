@@ -1,9 +1,10 @@
 // A site and a browser in memory, for the tests of the courses kept on the device (src/offline/): chapters and figures
-// with their list (content/fichiers.json) as app/scripts/render-content.mjs writes it, a network that breaks in all the
+// with their list (content/fichiers.json) as app/scripts/render-content.mjs writes it, Python in slices when asked
+// (app/scripts/python-engine.mjs), a network that breaks in all the
 // ways seen in real life, and a Cache API that counts the room.
 
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { vi } from 'vitest';
@@ -25,6 +26,7 @@ export const print = (text: string | Buffer): string => createHash('sha256').upd
 export class Site {
   files: Record<string, string> = {};
   sheets: Record<string, Buffer> = {};                         // the spreadsheet files, by path
+  slices: Record<string, Buffer> = {};                         // Python: compressed, by path
   failure: Failure = 'ok';
   failsAfter = Infinity;                                       // content files given before `failure` begins
   asked: string[] = [];                                        // paths asked to the network, without the base
@@ -35,10 +37,32 @@ export class Site {
     for (const id of ids) Object.assign(this.files, chapter(id));
   }
 
+  /** Python, `id`: a library in one slice and a .wasm in three. */
+  python(id = '11aa'): this {
+    const names = ['python_stdlib.zip.00', 'pyodide.asm.wasm.00', 'pyodide.asm.wasm.01', 'pyodide.asm.wasm.02'];
+    this.slices = Object.fromEntries(names.map((name, k) => [`moteur/${id}/${name}.bin`, gzipSync(Buffer.from(`${id} ${name} `.repeat(300 + k)))]));
+    return this;
+  }
+
+  private engine(): ContentFiles['moteur'] {
+    const fichiers = Object.fromEntries(Object.entries(this.slices).map(([path, bytes]): [string, ContentFile] => {
+      const raw = gunzipSync(bytes);
+      return [path, [print(raw), raw.length, bytes.length]];
+    }));
+    const id = Object.keys(fichiers)[0]?.split('/')[1] ?? '';
+    const octets: Record<string, number> = {};
+    for (const [path, [, size]] of Object.entries(fichiers)) {
+      const name = /([^/]+)\.\d\d\.bin$/.exec(path)![1]!;
+      octets[name] = (octets[name] ?? 0) + size;
+    }
+    return id === '' ? undefined : { id, python: '3.14.2', verrou: {}, octets, fichiers };
+  }
+
   list(): ContentFiles {
     const [fichiers, classeurs] = [this.files, this.sheets].map((all) => Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([path, bytes]): [string, ContentFile] => [path, [print(bytes), Buffer.byteLength(bytes), gzipSync(bytes).length]]))) as [ContentFiles['fichiers'], ContentFiles['fichiers']];
-    return { version: print(JSON.stringify({ fichiers, classeurs })), fichiers, classeurs };
+    const moteur = this.engine();
+    return { version: print(JSON.stringify({ fichiers, classeurs, moteur })), fichiers, classeurs, ...(moteur ? { moteur } : {}) };
   }
 
   manifest(): string {
@@ -60,8 +84,8 @@ export class Site {
     const alone = this.rule?.(path);
     if (alone === '404') return Promise.resolve(new Response('', { status: 404 }));
     const failure = alone ?? this.failure;
-    const broken = alone !== undefined || (failure !== 'ok' && this.asked.filter((asked) => asked in this.files || asked in this.sheets).length > this.failsAfter);
-    const text = path.startsWith('fichiers.json') ? JSON.stringify(this.list()) : path === 'manifest.json' ? this.manifest() : this.files[path] ?? this.sheets[path];
+    const broken = alone !== undefined || (failure !== 'ok' && this.asked.filter((asked) => asked in this.files || asked in this.sheets || asked in this.slices).length > this.failsAfter);
+    const text = path.startsWith('fichiers.json') ? JSON.stringify(this.list()) : path === 'manifest.json' ? this.manifest() : this.files[path] ?? this.sheets[path] ?? this.slices[path];
     if (failure !== 'ok' && (broken || this.failsAfter === Infinity)) {
       if (failure === 'cut') return Promise.reject(new TypeError('Failed to fetch'));
       if (failure === 'page') return Promise.resolve(new Response('<!doctype html><title>Accès bloqué</title>', { headers: { 'content-type': 'text/html' } }));
@@ -160,5 +184,6 @@ export async function openApp(site: Site, browser: Browser, own: ContentFiles | 
   const kept = await import('../../src/offline/kept');
   const courses = await import('../../src/offline/courses');
   const loader = await import('../../src/content/loader');
-  return { ...kept, ...courses, ...loader, page, setOnline: (on: boolean) => { (navigator as { onLine: boolean }).onLine = on; } };
+  const paquet = await import('../../src/python/paquet');
+  return { ...kept, ...courses, ...loader, ...paquet, page, setOnline: (on: boolean) => { (navigator as { onLine: boolean }).onLine = on; } };
 }

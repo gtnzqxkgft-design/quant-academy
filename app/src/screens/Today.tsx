@@ -402,7 +402,7 @@ export function Today() {
   const missionDone = chapter !== null && !!progress.get(chapter.id)?.mission_return?.done;
 
   return (
-    <div className="qa-page">
+    <div className="qa-ordi">
       <header className="mb-5 md:mb-7">
         <p className="qa-eyebrow">{longDate(now)} · semaine {weekNumber(learner.first, now)}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -411,80 +411,95 @@ export function Today() {
         </div>
       </header>
 
-      <Week learner={learner} now={now} />
-
-      {late && <p className="qa-notice-neutral mt-5" role="note"><Icon name="moon" size={18} />{late}</p>}
-      {rest && !late && (
-        <p className="qa-notice-neutral mt-5" role="note"><Icon name="sun" size={18} />
-          {`Aujourd'hui, ${WEEKDAYS[weekday(now)]}, est ton jour de repos\u202f: ${langue ? `seul le ${langue.titre.toLocaleLowerCase('fr')} est proposé` : 'aucun bloc n\'est proposé'}. Les révisions dues restent disponibles.`}
-        </p>
-      )}
-
-      <div className="mt-6" ref={main}>
-        {current ? (
-          <Hero entry={current} mode={pick!.mode} chapter={chapter} progress={progress} position={position}
-            detour={detour ? { path: work.path!.titre, next: detour } : null} known={known()} />
-        ) : <AllDone work={work} due={queue.entries.length} now={now} />}
-        <div role="status">
-          {putAside && putAside.ids.every((id) => learner.aside.has(id)) && (
-            <p className="qa-notice-neutral qa-notice-row mt-3">
-              <span className="flex-1">«{'\u00a0'}{putAside.titre}{'\u00a0'}» est mis de côté{'\u202f'}: {putAside.scope === 'module' ? `${putAside.ids.length} chapitres connus, non vérifiés` : 'connu, non vérifié'}.</span>
-              <button type="button" className="qa-btn qa-btn-secondary qa-btn-small" data-action="annuler-passer"
-                onClick={() => {
-                  focusNext('.qa-hero[data-hero] [data-action="continuer"]');
-                  void appendAll(putAside.ids.map((id) => chapterResumed(id, putAside.scope)));
-                  setPutAside(null);
-                }}>Reprendre</button>
-            </p>
-          )}
+      <div className="qa-deux" data-mele>
+        <div className="qa-grande">
+          <div style={{ order: 2 }}>
+            {rest && langue && <LangueRow jour={langue} className="mb-4" />}
+            <div className="mt-6" ref={main}>
+              {current ? (
+                <Hero entry={current} mode={pick!.mode} chapter={chapter} progress={progress} position={position}
+                  detour={detour ? { path: work.path!.titre, next: detour } : null} known={known()} />
+              ) : <AllDone work={work} due={queue.entries.length} now={now} />}
+              <div role="status">
+                {putAside && putAside.ids.every((id) => learner.aside.has(id)) && (
+                  <p className="qa-notice-neutral qa-notice-row mt-3">
+                    <span className="flex-1">«{'\u00a0'}{putAside.titre}{'\u00a0'}» est mis de côté{'\u202f'}: {putAside.scope === 'module' ? `${putAside.ids.length} chapitres connus, non vérifiés` : 'connu, non vérifié'}.</span>
+                    <button type="button" className="qa-btn qa-btn-secondary qa-btn-small" data-action="annuler-passer"
+                      onClick={() => {
+                        focusNext('.qa-hero[data-hero] [data-action="continuer"]');
+                        void appendAll(putAside.ids.map((id) => chapterResumed(id, putAside.scope)));
+                        setPutAside(null);
+                      }}>Reprendre</button>
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          <div style={{ order: 4 }}>
+            {mission && !missionDone && (
+              <section className="qa-mission mt-4" aria-label="Mission du chapitre">
+                <p className="qa-section-label flex items-center gap-2"><Icon name="sparkle" size={16} />Mission du chapitre</p>
+                {missionQuestion?.enonce_html
+                  ? <Html html={missionQuestion.enonce_html} className="qa-prose qa-mission-body mt-1" />
+                  : mission.body_html && <Html html={mission.body_html} className="qa-prose qa-mission-body mt-1" />}
+                <p className="qa-hint mt-2">Tu y réponds au début du chapitre, puis de nouveau une fois les outils vus.</p>
+              </section>
+            )}
+          </div>
+          <div style={{ order: 5 }}>
+            <section className="mt-9" aria-labelledby="qa-explore" data-explore>
+              <h2 className="qa-h2 mb-3" id="qa-explore">Explorer les cours</h2>
+              <Tiles manifest={manifest} langue={langueInfo} />
+            </section>
+          </div>
+          <div style={{ order: 8 }}>
+            <Chapters work={work} goalH={goalH} drafts={drafts} now={now} />
+          </div>
         </div>
+        <aside className="qa-cote" aria-label="Ta journée">
+          <div style={{ order: 1 }}>
+            <Week learner={learner} now={now} />
+
+            {late && <p className="qa-notice-neutral mt-5" role="note"><Icon name="moon" size={18} />{late}</p>}
+            {rest && !late && (
+              <p className="qa-notice-neutral mt-5" role="note"><Icon name="sun" size={18} />
+                {`Aujourd'hui, ${WEEKDAYS[weekday(now)]}, est ton jour de repos\u202f: ${langue ? `seul le ${langue.titre.toLocaleLowerCase('fr')} est proposé` : 'aucun bloc n\'est proposé'}. Les révisions dues restent disponibles.`}
+              </p>
+            )}
+          </div>
+          <div style={{ order: 3 }}>
+            {!rest && langue && <LangueRow jour={langue} />}
+            <Link href="/revision" className="qa-review-row mt-4" data-due={queue.entries.length}>
+              <span className="qa-block-icon" aria-hidden="true"><Icon name="review" size={20} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="qa-row-title block">Réviser</span>
+                <span className="qa-row-meta block">
+                  {queue.entries.length > 0
+                    ? `${plural(queue.entries.length, 'révision')} · environ ${Math.max(1, Math.round(queue.seconds / 60))} min${queue.postponed > 0 ? ` · ${queue.postponed} pour demain` : ''}`
+                    : 'Aucune révision due aujourd\'hui'}
+                </span>
+              </span>
+              {queue.entries.length > 0 && <span className="qa-count qa-num" aria-hidden="true">{queue.entries.length}</span>}
+              <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
+            </Link>
+
+            <WorksRow className="mt-3" />
+
+            <AccountHint events={events} />
+          </div>
+          <div style={{ order: 6 }}>
+            {!rest && <Blocks learner={learner} now={now} chapterId={current?.chapter.id ?? null}
+              practiceId={practiceTarget(work, current)} verify={current ? null : toVerify(work, now)} langue={langue} />}
+          </div>
+          <div style={{ order: 7 }}>
+            <p className="qa-hint mt-4" data-ready-min={readyMin}>
+              Contenu prêt{' '}: {hoursText(readyMin)} de leçons rédigées{work.path ? ' dans ton parcours' : ''} que tu n'as pas encore finies{goalH > 0 ? ` (${weeksText(readyMin / 60 / goalH)} à ${goalH} h)` : ''}.
+            </p>
+
+            <PauseOffer />
+          </div>
+        </aside>
       </div>
-
-      {langue && <LangueRow jour={langue} className="mt-4" />}
-
-      <Link href="/revision" className="qa-review-row mt-4" data-due={queue.entries.length}>
-        <span className="qa-block-icon" aria-hidden="true"><Icon name="review" size={20} /></span>
-        <span className="flex-1 min-w-0">
-          <span className="qa-row-title block">Réviser</span>
-          <span className="qa-row-meta block">
-            {queue.entries.length > 0
-              ? `${plural(queue.entries.length, 'révision')} · environ ${Math.max(1, Math.round(queue.seconds / 60))} min${queue.postponed > 0 ? ` · ${queue.postponed} pour demain` : ''}`
-              : 'Aucune révision due aujourd\'hui'}
-          </span>
-        </span>
-        {queue.entries.length > 0 && <span className="qa-count qa-num" aria-hidden="true">{queue.entries.length}</span>}
-        <Icon name="chevron-right" size={18} className="text-ink-2 flex-none" />
-      </Link>
-
-      <WorksRow className="mt-3" />
-
-      <AccountHint events={events} />
-
-      {mission && !missionDone && (
-        <section className="qa-mission mt-4" aria-label="Mission du chapitre">
-          <p className="qa-section-label flex items-center gap-2"><Icon name="sparkle" size={16} />Mission du chapitre</p>
-          {missionQuestion?.enonce_html
-            ? <Html html={missionQuestion.enonce_html} className="qa-prose qa-mission-body mt-1" />
-            : mission.body_html && <Html html={mission.body_html} className="qa-prose qa-mission-body mt-1" />}
-          <p className="qa-hint mt-2">Tu y réponds au début du chapitre, puis de nouveau une fois les outils vus.</p>
-        </section>
-      )}
-
-      <section className="mt-9" aria-labelledby="qa-explore" data-explore>
-        <h2 className="qa-h2 mb-3" id="qa-explore">Explorer les cours</h2>
-        <Tiles manifest={manifest} langue={langueInfo} />
-      </section>
-
-      {!rest && <Blocks learner={learner} now={now} chapterId={current?.chapter.id ?? null}
-        practiceId={practiceTarget(work, current)} verify={current ? null : toVerify(work, now)} langue={langue} />}
-
-      <p className="qa-hint mt-4" data-ready-min={readyMin}>
-        Contenu prêt{' '}: {hoursText(readyMin)} de leçons rédigées{work.path ? ' dans ton parcours' : ''} que tu n'as pas encore finies{goalH > 0 ? ` (${weeksText(readyMin / 60 / goalH)} à ${goalH} h)` : ''}.
-      </p>
-
-      <PauseOffer />
-
-      <Chapters work={work} goalH={goalH} drafts={drafts} now={now} />
     </div>
   );
 }

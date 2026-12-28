@@ -296,11 +296,12 @@ export function deriveLearner(events: readonly QaEvent[]): LearnerState {
         const itemId = str(p['question_id']);
         const statut = str(p['statut']);
         const graded = (statut === 'correct' || statut === 'incorrect') && p['auto_evaluation'] !== true;
-        if (event.kind === 'exercise_answered' && itemId !== null && graded) {
+        // 'lu' closes a program left on its solution: one more event, not one more error.
+        if (event.kind === 'exercise_answered' && itemId !== null && (graded || (statut === 'lu' && p['final'] === true))) {
           const record = state.exercises.get(itemId) ?? { first: null, tries: 0, closed: false, last: event.ts };
-          record.tries += 1;
+          if (graded) record.tries += 1;
           record.last = event.ts;
-          if (record.first === null) record.first = statut === 'correct';
+          if (graded && record.first === null) record.first = statut === 'correct';
           if (statut === 'correct' || p['final'] === true) record.closed = true;
           state.exercises.set(itemId, record);
         }

@@ -7,8 +7,8 @@ from __future__ import annotations
 #   - no eval / exec / builtin compile / __import__ / subprocess / runpy /
 #     importlib.import_module (nor any other way of running code or starting a process) in
 #     academy/engine, academy/store, academy/ui;
-#   - no BaseException, no bare except, and SystemExit is caught only in academy/lab/_child.py, as
-#     `except (Exception, SystemExit)`;
+#   - no BaseException, no bare except, and SystemExit is caught only in academy/lab/_child.py and
+#     academy/lab/epreuve.py, which run the code of a student, as `except (Exception, SystemExit)`;
 #   - every open / read_text / write_text in text mode passes encoding='utf-8';
 #   - nothing imports the host app (`import app`);
 #   - .gitattributes holds `academy/content/** text eol=lf`;
@@ -51,6 +51,7 @@ FIXTURES_DIR = TESTS_DIR / 'fixtures'
 DATA_DIR = REPO_ROOT / 'data'
 ENTRY_POINT = REPO_ROOT / 'quant_academy.py'
 CHILD_FILE = ACADEMY_DIR / 'lab' / '_child.py'
+EPREUVE_FILE = ACADEMY_DIR / 'lab' / 'epreuve.py'          # runs the program of a student too, in a child process or in the app
 FUTURE_LINE = 'from __future__ import annotations'
 
 
@@ -260,7 +261,7 @@ def test_the_execution_scan_catches_each_form(tmp_path: Path) -> None:
     assert _execution_problems(shadow) == []
 
 
-# --- §11.5: only `except Exception`; SystemExit only in lab/_child.py ------------------------------
+# --- §11.5: only `except Exception`; SystemExit only in lab/_child.py and lab/epreuve.py -----------
 
 # Classes that `except Exception` does not catch: catching them swallows Streamlit's rerun and stop
 # signals, KeyboardInterrupt or a pending sys.exit().
@@ -270,7 +271,7 @@ BASE_ONLY_NAMES = frozenset(
      and not issubclass(getattr(builtins, name), Exception)}
     | {'BaseException', 'BaseExceptionGroup', 'SystemExit', 'KeyboardInterrupt', 'GeneratorExit',
        'CancelledError', 'ScriptControlException', 'RerunException', 'StopException'})
-SYSTEM_EXIT_ALLOWED = frozenset({CHILD_FILE})
+SYSTEM_EXIT_ALLOWED = frozenset({CHILD_FILE, EPREUVE_FILE})
 
 
 def _caught_names(node: ast.AST | None) -> list[str]:
@@ -306,7 +307,7 @@ def _except_problems(path: Path) -> list[str]:
 def test_only_exception_is_caught(path: Path) -> None:
     _report(_except_problems(path),
             "except nu, BaseException ou SystemExit (SPEC §0 : seulement `except Exception` ; SystemExit "
-            'uniquement dans academy/lab/_child.py)')
+            'uniquement dans academy/lab/_child.py et academy/lab/epreuve.py)')
 
 
 def test_the_except_scan_catches_each_form(tmp_path: Path) -> None:
@@ -324,10 +325,11 @@ def test_the_except_scan_catches_each_form(tmp_path: Path) -> None:
     assert _lines(_except_problems(sample)) == [3, 7, 11, 15, 19, 29]
 
 
-def test_system_exit_is_caught_in_the_lab_child_only_with_exception() -> None:
-    caught = [_caught_names(node.type) for node in ast.walk(_tree(CHILD_FILE))
+@pytest.mark.parametrize('path', sorted(SYSTEM_EXIT_ALLOWED), ids=ids)
+def test_system_exit_is_caught_in_the_lab_child_only_with_exception(path: Path) -> None:
+    caught = [_caught_names(node.type) for node in ast.walk(_tree(path))
               if isinstance(node, ast.ExceptHandler) and 'SystemExit' in _caught_names(node.type)]
-    assert caught, 'academy/lab/_child.py doit attraper (Exception, SystemExit) autour du code étudiant (SPEC §8)'
+    assert caught, f'{_rel(path)} doit attraper (Exception, SystemExit) autour du code étudiant (SPEC §8)'
     assert all(sorted(names) == ['Exception', 'SystemExit'] for names in caught), caught
 
 

@@ -435,6 +435,7 @@ EX_RETRY_AT = 'Solution affichée : un nouvel essai sur cet item sera possible �
 EX_CODE = ('Exercice de code : sur ton ordinateur, lance « python -m academy.lab start {lab} », puis '
            '« python -m academy.lab check {lab} ». Chaque exécution compte comme un essai ; le reçu se colle '
            'dans l\'écran Coding Lab si ton stockage n\'est pas partagé.')
+EX_CODE_APP = 'Cet exercice se fait dans la nouvelle version.'
 EX_CODE_LAB = 'Ouvrir le Coding Lab'
 EX_OPEN_PART = ('Partie rédigée : elle n\'est pas notée ; compare ton texte avec la solution quand elle est '
                 'disponible.')

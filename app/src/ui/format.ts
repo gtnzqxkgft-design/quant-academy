@@ -1,17 +1,19 @@
 // French wording helpers for numbers, durations and dates.
 
+/** Between the parts of a duration: « 1 h 55 » never breaks. */
+const NBSP = '\u00a0';
 export const NNBSP = ' ';
 
 export function plural(n: number, one: string, many: string = one + 's'): string {
   return `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
 }
 
-/** 180 -> 'environ 3 h', 150 -> 'environ 2 h 30', 25 -> 'environ 25 min'. */
+/** 180 -> 'environ 3 h', 150 -> 'environ 2 h 30', 25 -> 'environ 25 min' (the spaces inside are non-breaking). */
 export function aboutDuration(minutes: number): string {
-  if (minutes < 60) return `environ ${Math.max(1, Math.round(minutes))} min`;
+  if (minutes < 60) return `environ ${Math.max(1, Math.round(minutes))}${NBSP}min`;
   const h = Math.floor(minutes / 60);
   const m = Math.round((minutes - h * 60) / 5) * 5;
-  return m > 0 && m < 60 ? `environ ${h} h ${m}` : `environ ${m === 60 ? h + 1 : h} h`;
+  return m > 0 && m < 60 ? `environ ${h}${NBSP}h${NBSP}${String(m).padStart(2, '0')}` : `environ ${m === 60 ? h + 1 : h}${NBSP}h`;
 }
 
 export function capitalize(text: string): string {
@@ -89,10 +91,10 @@ export function unitLabel(unite: string): string {
 /** Minutes as hours: 250 -> '4 h 10', 720 -> '12 h', 25 -> '25 min'. */
 export function hoursText(minutes: number): string {
   const total = Math.max(0, Math.round(minutes));
-  if (total < 60) return `${total} min`;
+  if (total < 60) return `${total}${NBSP}min`;
   const h = Math.floor(total / 60);
   const m = total - h * 60;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+  return m === 0 ? `${h}${NBSP}h` : `${h}${NBSP}h${NBSP}${String(m).padStart(2, '0')}`;
 }
 
 /** 'aujourd'hui à 10 h 05', 'demain à 9 h 00', else 'jeudi 17 décembre à 10 h 05'; the day alone at midnight. */
@@ -102,7 +104,7 @@ export function dateTimeText(date: Date, now: Date = new Date()): string {
   const day = days === 0 ? 'aujourd\'hui' : days === 1 ? 'demain'
     : new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
   if (date.getHours() === 0 && date.getMinutes() === 0) return day;
-  return `${day} à ${date.getHours()}\u00a0h\u00a0${String(date.getMinutes()).padStart(2, '0')}`;
+  return `${day} à ${date.getHours()}${NBSP}h${NBSP}${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 /** 'Algèbre : calcul, équations et inéquations' -> 'Algèbre' (a module named in a button, a sentence or the sky). The space

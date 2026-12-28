@@ -1,10 +1,11 @@
 // End of a section and end of the chapter: what was right the first time, the notions to review (in
 // words), what comes next. Facts only.
 
-import { useContext } from 'react';
+import { useContext, useEffect, useSyncExternalStore } from 'react';
 import { Link } from 'wouter';
 import type { ChapterContent } from '../../content/types';
 import type { ChapterEntry } from '../../content/loader';
+import { coursesState, lookAgain, onCourses } from '../../offline/courses';
 import { allCardIds, notionTitle, sectionCardIds } from '../../engine/lesson/plan';
 import { notionsToReview, type ChapterProgress } from '../../store/derive';
 import { useEvents } from '../../store/useLearner';
@@ -88,8 +89,35 @@ function ToReview({ chapter, kps }: { chapter: ChapterContent; kps: string[] }) 
   );
 }
 
-export function SectionEnd({ chapter, section, progress, onNext }:
-  { chapter: ChapterContent; section: number; progress: ChapterProgress | undefined; onNext: () => void }) {
+/** The programs put off because Python was not on the device (« Plus tard »), offered again as soon as it is. */
+function PutOffPrograms({ chapter, cardIds, progress, onOpen }:
+  { chapter: ChapterContent; cardIds: readonly string[]; progress: ChapterProgress | undefined; onOpen: (cardId: string) => void }) {
+  const ready = useSyncExternalStore(onCourses, coursesState, coursesState).python.ready;
+  const waiting = cardIds.filter((id) => progress?.cards.get(id)?.later && !progress.cards.get(id)?.done);
+  const some = waiting.length > 0;
+  useEffect(() => { if (some) void lookAgain().catch(() => undefined); }, [some]);
+  if (!some) return null;
+  const cards = chapter.sections.flatMap((s) => s.cards).filter((card) => waiting.includes(card.id));
+  return (
+    <div className="qa-after" data-programs={waiting.length}>
+      <p className="qa-section-label">{waiting.length > 1 ? 'Programmes laissés pour plus tard' : 'Programme laissé pour plus tard'}</p>
+      {ready ? (
+        <div className="qa-list mt-2">
+          {cards.map((card) => (
+            <button key={card.id} type="button" className="qa-row w-full text-left" onClick={() => onOpen(card.id)} data-program={card.id}>
+              <Icon name="code" size={20} />
+              {card.titre_html ? <Html as="span" html={card.titre_html} className="qa-row-title flex-1 min-w-0" /> : <span className="qa-row-title flex-1 min-w-0">Programme à écrire</span>}
+              <Icon name="chevron-right" size={18} />
+            </button>
+          ))}
+        </div>
+      ) : <p className="qa-hint mt-1">Python n'est pas encore sur cet appareil. Dès qu'il y est, {waiting.length > 1 ? 'tu les retrouves' : 'tu le retrouves'} ici.</p>}
+    </div>
+  );
+}
+
+export function SectionEnd({ chapter, section, progress, onNext, onOpen }:
+  { chapter: ChapterContent; section: number; progress: ChapterProgress | undefined; onNext: () => void; onOpen: (cardId: string) => void }) {
   const current = chapter.sections[section]!;
   const next = chapter.sections[section + 1];
   const ids = sectionCardIds(chapter, section);
@@ -102,6 +130,7 @@ export function SectionEnd({ chapter, section, progress, onNext }:
         <Tally dots={dots} />
         <ToReview chapter={chapter} kps={notionsToReview(progress, ids)} />
         <Entering chapter={chapter} cardIds={ids} />
+        <PutOffPrograms chapter={chapter} cardIds={ids} progress={progress} onOpen={onOpen} />
         <PauseOffer />
         {next && (
           <div className="qa-after">
@@ -166,9 +195,9 @@ function PutOff({ chapter }: { chapter: ChapterContent }) {
   );
 }
 
-export function ChapterEnd({ chapter, progress, next, entry, onRestart }:
+export function ChapterEnd({ chapter, progress, next, entry, onRestart, onOpen }:
   { chapter: ChapterContent; progress: ChapterProgress | undefined; next: ChapterEntry | null; entry: ChapterEntry | null;
-    onRestart: () => void }) {
+    onRestart: () => void; onOpen: (cardId: string) => void }) {
   const exercises = entry?.chapter.n_exercices ?? 0;
   const quiz = entry?.chapter.has_quiz ?? false;
   const ids = allCardIds(chapter);
@@ -186,6 +215,7 @@ export function ChapterEnd({ chapter, progress, next, entry, onRestart }:
         <Tally dots={dots} />
         <ToReview chapter={chapter} kps={notionsToReview(progress, ids)} />
         <Entering chapter={chapter} cardIds={ids} />
+        <PutOffPrograms chapter={chapter} cardIds={ids} progress={progress} onOpen={onOpen} />
         {(exercises > 0 || quiz) && (
           <div className="qa-after">
             <p className="qa-section-label">Pour fixer le chapitre</p>

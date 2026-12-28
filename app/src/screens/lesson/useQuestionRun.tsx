@@ -8,20 +8,24 @@
 // can place them; in a lesson the events are written here, elsewhere (practice, reviews) the screen
 // writes its own from `onTry`. Practice and reviews add graded hints on demand (indices_html, a second
 // button); the quiz (`collect`) only gathers the answers: no verdict before the end.
+// A program to write goes by its own rules, with the same pieces: src/python/CodeAnswer.tsx.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Answers, QPart, Question, RawAnswer } from '../../content/types';
-import { CHOICE_TYPES, ORDER_TYPE, displayOrder } from '../../engine/grading';
+import { CHOICE_TYPES, ORDER_TYPE, SORTIE, displayOrder } from '../../engine/grading';
+import { programOf, useCodeRun } from '../../python/CodeAnswer';
+import { TryIt } from '../../python/TryIt';
 import {
   HYPERCORRECTION, HYPERCORRECTION_LATER, MAX_TRIES, checkAnswers, isFilled, keyLines, nudge, solutionHtml, type Nudge,
 } from '../../engine/lesson/attempt';
 import {
-  append, cardAnswered, hintRevealed, missionAnswered, solutionRevealed, type CardRef, type Confidence as Level,
+  append, cardAnswered, hintRevealed, missionAnswered, solutionRevealed, type CardRef, type CardStatus, type Confidence as Level,
   type Context,
 } from '../../store/events';
 import type { Action } from '../../ui/ActionBar';
 import { Sheet } from '../../ui/ActionBar';
 import { Choices, type ChoiceState } from '../../ui/Choices';
+import { CodeBlock } from '../../ui/CodeBlock';
 import { Confidence } from '../../ui/Confidence';
 import { useUnsaved } from '../../store/unsaved';
 import { Html } from '../../ui/Html';
@@ -44,7 +48,8 @@ export function useReviewable(kp: string | null | undefined): boolean {
 
 /** A counted try, for the screens that write their own events (practice, reviews). */
 export interface TryInfo {
-  attempt: number;              // 1 or 2
+  attempt: number;              // 1 or 2; more for a program
+  statut: CardStatus;           // 'lu': a program left on its solution
   right: boolean;
   final: boolean;               // closes the question
   raw: Answers;
@@ -73,6 +78,7 @@ export interface RunOptions {
   initial?: Answers;            // collect: answers already given (back to an earlier question)
   onCollect?: (answers: Answers) => void;   // collect: the answer is readable, go on
   onAnswers?: (answers: Answers) => void;   // collect: every change
+  onLater?: () => void;         // a program, and Python is not on the device: « Plus tard »
 }
 
 export interface QuestionRun {
@@ -115,11 +121,16 @@ function sameStatement(question: Question): boolean {
   return own === '' || own === question.enonce_md.trim();
 }
 
+/** The question of a card never changes while the card is on screen: neither does the hook that asks it. */
 export function useQuestionRun(question: Question, options: RunOptions): QuestionRun {
+  const reviewable = useReviewable(options.kp);
+  return programOf(question) !== null ? useCodeRun(question, options, reviewable) : useTypedRun(question, options, reviewable);
+}
+
+function useTypedRun(question: Question, options: RunOptions, reviewable: boolean): QuestionRun {
   const { card, kp, confiance, mode = 'graded', closesCard, retourMission = false, layout = 'default',
     autoFocus = true } = options;
   const context: Context = options.context ?? 'lecon';
-  const reviewable = useReviewable(kp);
   const unsaved = useUnsaved();                      // « Réponse enregistrée » only when it is
   const [answers, setAnswers] = useState<Answers>(() => options.initial ?? initialAnswers(question));
   const [hintsShown, setHintsShown] = useState(0);   // hints shown: on demand, or as the nudge of a wrong try
@@ -135,7 +146,7 @@ export function useQuestionRun(question: Question, options: RunOptions): Questio
   const [lockedParts, setLockedParts] = useState<Record<string, boolean>>({});
   const [shake, setShake] = useState(0);
   const since = useRef(performance.now());
-  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
+  const inputs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
   const afterRef = useRef<HTMLDivElement | null>(null);
 
   const orders = useMemo(() => Object.fromEntries(question.parts.map((part) => [part.id, displayOrder(part, question.id + part.id)])), [question]);
@@ -259,7 +270,7 @@ export function useQuestionRun(question: Question, options: RunOptions): Questio
       }));
     } else {
       options.onTry?.({
-        attempt, right, final: willClose, raw: answers, confidence, errorTag: firstErrorTag(outcome.result), hints,
+        attempt, statut: right ? 'correct' : 'incorrect', right, final: willClose, raw: answers, confidence, errorTag: firstErrorTag(outcome.result), hints,
         elapsed, solution: !right && willClose,
       });
     }
@@ -361,6 +372,22 @@ export function useQuestionRun(question: Question, options: RunOptions): Questio
           detail={closed && state === 'wrong'} label={label} />
       );
     }
+    if (part.forme === SORTIE) {
+      const value = (answers[part.id] as string) ?? '';
+      const lines = Math.max(value.split('\n').length, (part.affiche?.match(/\bprint\(/g) ?? []).length, 2);
+      const state = fieldState(part);
+      return (
+        <>
+          {part.affiche && <CodeBlock code={part.affiche} />}
+          <label className="qa-section-label mt-5 mb-2 block" htmlFor={id}>Ce que Python affiche</label>
+          <textarea id={id} className="qa-input qa-input-output" rows={Math.min(lines, 12)} value={value} onChange={(event) => setPart(part.id, event.target.value)}
+            ref={(element) => { inputs.current[part.id] = element; }} readOnly={inputLocked(part)} data-state={state} aria-invalid={state === 'wrong' || undefined}
+            spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" placeholder="Ligne par ligne" />
+          <p className="qa-hint qa-keyboard-only mt-2">Entrée ajoute une ligne. Ctrl + Entrée vérifie.</p>
+          {closed && mode === 'graded' && part.affiche && <TryIt code={part.affiche} />}
+        </>
+      );
+    }
     return (
       <MathInput id={id} part={part} value={(answers[part.id] as string) ?? ''} onChange={(value) => setPart(part.id, value)}
         locked={inputLocked(part)} state={fieldState(part)} shake={shake > 0 && last?.partStatus[part.id] === 'incorrect'}
@@ -376,8 +403,13 @@ export function useQuestionRun(question: Question, options: RunOptions): Questio
 
   const view = (
     <div className="qa-question">
-      {options.number && <p className="qa-section-label">{options.number}</p>}
-      {showStatement && <Html html={question.enonce_html} className="qa-prose" />}
+      {(options.number || showStatement) && (
+        <div className="qa-q-lire">
+          {options.number && <p className="qa-section-label">{options.number}</p>}
+          {showStatement && <Html html={question.enonce_html} className="qa-prose" />}
+        </div>
+      )}
+      <div className="qa-q-faire">
       {single ? (
         <div key={`shake-${shake}`}>{renderInput(question.parts[0]!, 'Ta réponse', autoFocus)}</div>
       ) : layout === 'sort' ? (
@@ -429,6 +461,7 @@ export function useQuestionRun(question: Question, options: RunOptions): Questio
           )}
         </div>
       )}
+      </div>
     </div>
   );
 

@@ -466,17 +466,22 @@ def _one_per_question(items: Iterable[Item]) -> list[Item]:
     return list(first.values())
 
 
-def draw_quiz_items(chapter: Chapter, state: AcademyState, *, seed: tuple[object, ...]) -> tuple[Item, ...]:
+def draw_quiz_items(chapter: Chapter, state: AcademyState, *, seed: tuple[object, ...],
+                    sans_code: bool = True) -> tuple[Item, ...]:
     """The quiz draw of §5.2 on the eligible pool of a chapter (empty tuple when the constraints
     cannot be met). Exposed for tests and for the linter's C140 check.
+
+    sans_code: the programs written in the app (V2.md §4.1) leave the pool before anything is sorted, so that a
+    draw without them does not depend on them. The new app passes False when its Python engine is on the device.
 
     A question comes once in a paper, whatever its number of value sets, as long as the eligible pool allows
     it; otherwise its value sets fill the places that the other questions leave empty."""
     if chapter.quiz is None:
         return ()
     n = chapter.quiz.n_questions or rules.QUIZ_QUESTIONS
-    position = {item.id: index for index, item in enumerate(chapter.quiz.pool)}
-    ordered = sorted((item for item in chapter.quiz.pool if mastery.is_eligible(state, item.id)),
+    pool = [item for item in chapter.quiz.pool if not (sans_code and item.in_app)]
+    position = {item.id: index for index, item in enumerate(pool)}
+    ordered = sorted((item for item in pool if mastery.is_eligible(state, item.id)),
                      key=lambda item: (_seen(state, item.id), _rank(*seed, item.id)))
     if not _quiz_feasible([], ordered, n):
         return ()
@@ -1082,6 +1087,8 @@ def answer_exercise(curriculum: Curriculum, state: AcademyState, item_id: str, a
     """Grade an exercise answer; the event is None when the submission is not a try (§5.6); GateError if not allowed."""
     moment = _aware(now)
     item, exercise = _exercise(curriculum, state, item_id)
+    if item.in_app:
+        raise GateError('Cet exercice se fait dans la nouvelle version.')
     if item.type == 'code':
         lab = next((part.lab for part in item.parts if part.lab), '')
         raise GateError(f'exercice de code : lance « python -m academy.lab check {lab} » sur ton ordinateur ; '
