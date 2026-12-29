@@ -1,0 +1,1314 @@
+# Parcours en cartes de INFO-202.C4. sqlite3 depuis Python, paramètres, transactions, pandas. Données fictives.
+
+[[notion]]
+id = 'INFO-202.C4:connexion'
+titre = '''Parler à une base'''
+competence = 'INFO-202:sqlite_python'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K28', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-202.C4:parametres'
+titre = '''Des valeurs à part'''
+competence = 'INFO-202:sqlite_python'
+questions = ['P2', 'K01', 'K07', 'K08', 'K09', 'K10', 'K11', 'K26', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-202.C4:ecrire'
+titre = '''Ajouter, valider, annuler'''
+competence = 'INFO-202:sqlite_python'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-202.C4:tables'
+titre = '''De la base à pandas'''
+competence = 'INFO-202:sqlite_python'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K27', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-202.C4.P1'
+indices = [
+  '''Une ligne de la base devient un élément de la liste.''',
+]
+solution = '''12 lignes, donc 12 éléments.'''
+
+[[point.piege]]
+reponse = '36'
+erreur = 'notion:nuplet'
+retour = '''Un élément de la liste est-il une case, ou une ligne ?'''
+
+[[point]]
+id = 'INFO-202.C4.P2'
+indices = [
+  '''Une valeur par point d'interrogation.''',
+]
+solution = '''2 points d'interrogation, 2 valeurs.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'notion:parametre'
+retour = '''Combien de points d'interrogation vois-tu ?'''
+
+[[point]]
+id = 'INFO-202.C4.P3'
+indices = [
+  '''Seul ce qui a été validé reste.''',
+]
+solution = '''Les 5 premiers ajouts sont validés, les 3 suivants sont annulés : $100 + 5 = 105$.'''
+
+[[point.piege]]
+reponse = '108'
+erreur = 'notion:transaction'
+retour = '''Que deviennent les ajouts annulés ?'''
+
+[[point.piege]]
+reponse = '100'
+erreur = 'notion:transaction'
+retour = '''Les ajouts validés restent-ils ?'''
+
+[[point]]
+id = 'INFO-202.C4.P4'
+indices = [
+  '''`shape` donne les lignes, puis les colonnes.''',
+]
+solution = '''5 lignes, une par secteur.'''
+
+[[point.piege]]
+reponse = '8000'
+erreur = 'methode:etape_oubliee'
+retour = '''La requête renvoie-t-elle les entreprises, ou un résumé ?'''
+
+[[question]]
+id = 'INFO-202.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Un site cherche un client par son nom. Le programme colle ce que tape le visiteur dans la requête : `WHERE nom = '` … `'`. Quelqu'un tape `x' OR '1'='1`. Que reçoit-il ?'''
+solution = '''La requête devient `WHERE nom = 'x' OR '1'='1'`. La seconde condition est vraie pour toutes les lignes.'''
+
+[[question.choix]]
+texte = '''La liste de tous les clients'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, puisqu'aucun client de la banque ne porte un nom aussi étrange'''
+erreur = 'notion:injection'
+retour = '''Que vaut `'1'='1'`, sur chaque ligne ?'''
+
+[[question.choix]]
+texte = '''Un message qui lui demande de recommencer'''
+erreur = 'notion:injection'
+retour = '''Qui a prévu ce message, dans ce programme ?'''
+
+[[question]]
+id = 'INFO-202.C4.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''`ouvrir()` donne une connexion à la base du cours. La première entreprise s'appelle Alba. Que va afficher ce programme ?'''
+affiche = '''
+from base import ouvrir
+lien = ouvrir()
+q = "SELECT nom FROM titres"
+r = lien.execute(q)
+print(r.fetchone())
+'''
+acceptees = ['''('Alba',)''']
+solution = '''Chaque ligne arrive dans un n-uplet, même avec une seule colonne. La virgule le rappelle.'''
+
+[[question.piege]]
+reponse = '''Alba'''
+erreur = 'notion:nuplet'
+retour = '''Une ligne arrive-t-elle comme un texte seul ?'''
+
+[[question.piege]]
+reponse = '''['Alba']'''
+erreur = 'notion:fetch'
+retour = '''`fetchone` : combien de lignes demande-t-on ?'''
+
+[[question]]
+id = 'INFO-202.C4.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''Que fait chaque morceau ?'''
+solution = '''Ouvrir, demander, lire : trois gestes, toujours dans cet ordre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`lien = sqlite3.connect('marche.db')`'''
+solution = '''Le fichier contient toute la base. S'il n'existe pas, il est créé.'''
+
+[[question.partie.choix]]
+texte = '''Il ouvre une base'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il lit une table'''
+erreur = 'notion:connexion'
+retour = '''Vois-tu un `SELECT` ?'''
+
+[[question.partie.choix]]
+texte = '''Il efface la base'''
+erreur = 'notion:connexion'
+retour = '''Ouvrir un fichier l'efface-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`r = lien.execute(q)`'''
+solution = '''Le résultat attend dans `r`.'''
+
+[[question.partie.choix]]
+texte = '''Il envoie la requête'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il affiche le résultat'''
+erreur = 'notion:connexion'
+retour = '''Vois-tu un `print` ?'''
+
+[[question.partie.choix]]
+texte = '''Il ferme la base'''
+erreur = 'notion:connexion'
+retour = '''Pourrait-on lire un résultat, une fois la base fermée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`l = r.fetchall()`'''
+solution = '''Une liste, avec un n-uplet par ligne.'''
+
+[[question.partie.choix]]
+texte = '''Il rapporte toutes les lignes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il rapporte la première ligne'''
+erreur = 'notion:fetch'
+retour = '''Que veut dire `all` ?'''
+
+[[question.partie.choix]]
+texte = '''Il compte les lignes'''
+erreur = 'notion:fetch'
+retour = '''Quel mot compte, en SQL ?'''
+
+[[question]]
+id = 'INFO-202.C4.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Complète : une **liste de noms**, sans les parenthèses des n-uplets.'''
+corrige = '''
+from base import ouvrir
+
+def noms(lien):
+    q = "SELECT nom"
+    q = q + " FROM titres"
+    r = lien.execute(q)
+    return [l[0] for l in r]
+'''
+depart = '''
+from base import ouvrir
+
+def noms(lien):
+    q = "SELECT nom"
+    q = q + " FROM titres"
+    r = lien.execute(q)
+    return ___
+'''
+indices = [
+  '''Parcours `r`, et prends la première place de chaque ligne.''',
+]
+solution = '''On peut parcourir `r` directement, sans `fetchall`.'''
+
+[[question.test]]
+appel = '''noms(ouvrir())'''
+attendu = '''['Alba', 'Boréal', 'Cobalt', 'Delta', 'Eiger']'''
+message = '''Chaque ligne est un n-uplet : quelle place contient le nom ?'''
+
+[[question.test]]
+appel = '''noms(ouvrir(2))'''
+cache = true
+attendu = '''['Fado', 'Givre', 'Hélios', 'Iris', 'Jade', 'Kelvin']'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+
+def noms(lien):
+    q = "SELECT nom"
+    q = q + " FROM titres"
+    r = lien.execute(q)
+    return [l for l in r]
+'''
+erreur = 'notion:nuplet'
+retour = '''Veux-tu des lignes, ou des noms ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+
+def noms(lien):
+    q = "SELECT nom"
+    q = q + " FROM titres"
+    r = lien.execute(q)
+    return r.fetchone()[0]
+'''
+erreur = 'notion:fetch'
+retour = '''Tous les noms, ou un seul ?'''
+
+[[question]]
+id = 'INFO-202.C4.K05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''Une requête demande $<<c>>$ colonnes et trouve $<<n>>$ lignes. Combien d'éléments a la liste rendue par `fetchall()` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>' }
+indices = [
+  '''Un élément, c'est une ligne.''',
+]
+solution = '''$<<n>>$ lignes, donc $<<n>>$ n-uplets de $<<c>>$ valeurs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:nuplet'
+retour = '''Un élément est-il une case, ou une ligne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:nuplet'
+retour = '''Comptes-tu les colonnes ?'''
+
+[[question.jeu]]
+valeurs = { c = '3', n = '40', r = '40', w1 = '120', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { c = '2', n = '175', r = '175', w1 = '350', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { c = '5', n = '12', r = '12', w1 = '60', w2 = '5' }
+
+[[question]]
+id = 'INFO-202.C4.K06'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''La table a cinq entreprises. On lit deux fois le même résultat. Que va afficher ce programme ?'''
+affiche = '''
+from base import ouvrir
+lien = ouvrir()
+q = "SELECT nom FROM titres"
+r = lien.execute(q)
+print(len(r.fetchall()))
+print(len(r.fetchall()))
+'''
+acceptees = ['''5
+0''']
+solution = '''Un résultat se lit une seule fois, comme une bande qui défile. Range-le dans une liste si tu en as besoin deux fois.'''
+
+[[question.piege]]
+reponse = '''5
+5'''
+erreur = 'notion:fetch'
+retour = '''Le résultat revient-il au début tout seul ?'''
+
+[[question.piege]]
+reponse = '''5
+1'''
+erreur = 'notion:fetch'
+retour = '''Que reste-t-il à lire, après `fetchall` ?'''
+
+[[question]]
+id = 'INFO-202.C4.K07'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Un point d'interrogation réserve une place. Complète : la valeur arrive **à part**, dans un n-uplet.'''
+corrige = '''
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE pays = ?
+"""
+
+def cherche(lien, p):
+    r = lien.execute(q, (p,))
+    return r.fetchall()
+'''
+depart = '''
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE pays = ?
+"""
+
+def cherche(lien, p):
+    r = lien.execute(___)
+    return r.fetchall()
+'''
+indices = [
+  '''La requête, puis un n-uplet d'une seule valeur.''',
+]
+solution = '''Attention à la virgule : `(p,)` est un n-uplet, `(p)` est juste `p`.'''
+
+[[question.test]]
+appel = '''cherche(ouvrir(), 'Suède')'''
+attendu = '''[('Boréal',)]'''
+message = '''Quelle entreprise est suédoise ?'''
+
+[[question.test]]
+appel = '''cherche(ouvrir(), 'France')'''
+cache = true
+attendu = '''[('Alba',), ('Cobalt',)]'''
+message = '''Et avec un autre pays ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE pays = ?
+"""
+
+def cherche(lien, p):
+    r = lien.execute(q, ('Suède',))
+    return r.fetchall()
+'''
+erreur = 'notion:parametre'
+retour = '''La valeur vient-elle de la fonction ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE pays = ?
+"""
+
+def cherche(lien, p):
+    r = lien.execute(q, ('p',))
+    return r.fetchall()
+'''
+erreur = 'forme:guillemets'
+retour = '''Veux-tu la lettre p, ou le contenu de `p` ?'''
+
+[[question]]
+id = 'INFO-202.C4.K08'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Le visiteur tape encore `x' OR '1'='1`, mais cette fois la requête utilise un `?`. Que reçoit-il ?'''
+solution = '''La base cherche un client qui porterait exactement ce nom. Elle n'en trouve pas.'''
+
+[[question.choix]]
+texte = '''Rien : son texte reste un simple texte'''
+correct = true
+
+[[question.choix]]
+texte = '''La liste de tous les clients, car le texte contient les mêmes caractères qu'avant'''
+erreur = 'notion:injection'
+retour = '''Le texte fait-il encore partie de la requête ?'''
+
+[[question.choix]]
+texte = '''Une erreur, à cause des apostrophes'''
+erreur = 'notion:injection'
+retour = '''Les apostrophes sont-elles lues comme du SQL ?'''
+
+[[question]]
+id = 'INFO-202.C4.K09'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Cette ligne est-elle sûre ?'''
+solution = '''Ce qui vient d'ailleurs passe par un `?`, sans exception.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`lien.execute("… WHERE nom = '" + x + "'")`'''
+solution = '''Le texte de `x` devient du SQL.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:injection'
+retour = '''D'où vient `x` ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, si `x` est court'''
+erreur = 'notion:injection'
+retour = '''Le texte dangereux de tout à l'heure était-il long ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`lien.execute(f"… WHERE nom = '{x}'")`'''
+solution = '''Une f-string colle aussi : c'est la même faute.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:injection'
+retour = '''Que fait une f-string du contenu de `x` ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, car `x` est entre apostrophes'''
+erreur = 'notion:injection'
+retour = '''`x` peut-il contenir une apostrophe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`lien.execute("… WHERE nom = ?", (x,))`'''
+solution = '''La requête et la valeur voyagent séparément.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non'''
+erreur = 'notion:parametre'
+retour = '''`x` fait-il partie de la requête ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement pour un nombre'''
+erreur = 'notion:parametre'
+retour = '''N'as-tu pas déjà cherché un pays ainsi ?'''
+
+[[question]]
+id = 'INFO-202.C4.K10'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''Une requête d'ajout contient $<<k>>$ points d'interrogation. Tu ajoutes $<<n>>$ lignes. Combien de valeurs fournis-tu en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>*<<n>>' }
+indices = [
+  '''Chaque ligne a besoin de toutes ses valeurs.''',
+]
+solution = '''$<<k>> \times <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour une ligne, ou pour toutes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''Additionne-t-on, ou multiplie-t-on ?'''
+
+[[question.jeu]]
+valeurs = { k = '3', n = '20', r = '60', w1 = '3', w2 = '23' }
+
+[[question.jeu]]
+valeurs = { k = '4', n = '150', r = '600', w1 = '4', w2 = '154' }
+
+[[question.jeu]]
+valeurs = { k = '6', n = '35', r = '210', w1 = '6', w2 = '41' }
+
+[[question]]
+id = 'INFO-202.C4.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''Le client s'appelle D'Alba. Avec une requête collée à la main, que se passe-t-il ?'''
+solution = '''Sans aucune mauvaise intention, la requête casse. Le `?` règle les deux problèmes.'''
+
+[[question.choix]]
+texte = '''L'apostrophe du nom ferme le texte trop tôt : erreur'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien de spécial : la base reconnaît les noms de famille qui ont une apostrophe'''
+erreur = 'notion:injection'
+retour = '''Où finit le texte, pour la base ?'''
+
+[[question.choix]]
+texte = '''La base retire l'apostrophe'''
+erreur = 'notion:injection'
+retour = '''Lui as-tu demandé de changer le nom ?'''
+
+[[question]]
+id = 'INFO-202.C4.K12'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''Tu ajoutes un ordre depuis Python, puis tu fermes ton programme. Le lendemain, l'ordre n'est plus là. Qu'as-tu oublié ?'''
+solution = '''Tant que rien n'est validé, la base peut revenir en arrière.'''
+
+[[question.choix]]
+texte = '''De valider, avec `lien.commit()`'''
+correct = true
+
+[[question.choix]]
+texte = '''De relire l'ordre avec un `SELECT`, pour montrer à la base qu'il est important'''
+erreur = 'notion:transaction'
+retour = '''Lire une ligne la rend-elle durable ?'''
+
+[[question.choix]]
+texte = '''De l'ajouter deux fois'''
+erreur = 'notion:transaction'
+retour = '''Le second ajout serait-il mieux gardé ?'''
+
+[[question]]
+id = 'INFO-202.C4.K13'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''La table `ordres` a quatre lignes. `rollback` annule ce qui n'est pas validé. Que va afficher ce programme ?'''
+affiche = '''
+from base import ouvrir
+lien = ouvrir()
+q = "DELETE FROM ordres"
+lien.execute(q)
+lien.rollback()
+q = "SELECT id FROM ordres"
+r = lien.execute(q)
+print(len(r.fetchall()))
+'''
+acceptees = ['''4''']
+solution = '''Tout est revenu. C'est un filet de sécurité, à condition de ne pas avoir validé trop tôt.'''
+
+[[question.piege]]
+reponse = '''0'''
+erreur = 'notion:transaction'
+retour = '''L'effacement a-t-il été validé ?'''
+
+[[question.piege]]
+reponse = '''1'''
+erreur = 'notion:transaction'
+retour = '''`rollback` annule-t-il une ligne, ou tout ?'''
+
+[[question]]
+id = 'INFO-202.C4.K14'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Complète l'ajout d'un ordre : trois colonnes, donc trois valeurs, **dans le même ordre**.'''
+corrige = '''
+from base import ouvrir
+a = """
+INSERT INTO ordres
+  (titre_id, client, quantite)
+VALUES (?, ?, ?)
+"""
+q = "SELECT * FROM ordres"
+
+def ajoute(lien, t, c, n):
+    lien.execute(a, (t, c, n))
+    lien.commit()
+    r = lien.execute(q)
+    return r.fetchall()[-1]
+'''
+depart = '''
+from base import ouvrir
+a = """
+INSERT INTO ordres
+  (titre_id, client, quantite)
+VALUES (?, ?, ?)
+"""
+q = "SELECT * FROM ordres"
+
+def ajoute(lien, t, c, n):
+    lien.execute(a, ___)
+    lien.commit()
+    r = lien.execute(q)
+    return r.fetchall()[-1]
+'''
+indices = [
+  '''Regarde les colonnes citées après `INSERT INTO`.''',
+]
+solution = '''La base a donné elle-même le numéro : on ne fournit pas `id`.'''
+
+[[question.test]]
+appel = '''ajoute(ouvrir(), 2, 'Zoé', 7)'''
+attendu = '''(5, 2, 'Zoé', 7)'''
+message = '''Dans quelle colonne va chaque valeur ?'''
+
+[[question.test]]
+appel = '''ajoute(ouvrir(2), 1, 'Ali', 30)'''
+cache = true
+attendu = '''(6, 1, 'Ali', 30)'''
+message = '''Et avec un autre ordre ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+a = """
+INSERT INTO ordres
+  (titre_id, client, quantite)
+VALUES (?, ?, ?)
+"""
+q = "SELECT * FROM ordres"
+
+def ajoute(lien, t, c, n):
+    lien.execute(a, (n, c, t))
+    lien.commit()
+    r = lien.execute(q)
+    return r.fetchall()[-1]
+'''
+erreur = 'enonce:lecture'
+retour = '''Quelle colonne vient en premier ?'''
+
+[[question.piege]]
+programme = '''
+from base import ouvrir
+a = """
+INSERT INTO ordres
+  (titre_id, client, quantite)
+VALUES (?, ?, ?)
+"""
+q = "SELECT * FROM ordres"
+
+def ajoute(lien, t, c, n):
+    lien.execute(a, (t, c, 1))
+    lien.commit()
+    r = lien.execute(q)
+    return r.fetchall()[-1]
+'''
+erreur = 'notion:parametre'
+retour = '''La quantité change-t-elle d'un ordre à l'autre ?'''
+
+[[question]]
+id = 'INFO-202.C4.K15'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Un virement : on retire 100 € à Nina, puis on ajoute 100 € à Omar. Le programme s'arrête **entre les deux**. Quand fallait-il valider ?'''
+solution = '''Une **transaction** : tout, ou rien.'''
+
+[[question.choix]]
+texte = '''Une seule fois, après les deux opérations'''
+correct = true
+
+[[question.choix]]
+texte = '''Après chaque opération, afin que rien de ce qui a été fait ne soit perdu'''
+erreur = 'notion:transaction'
+retour = '''Où seraient les 100 €, en cas de panne ?'''
+
+[[question.choix]]
+texte = '''Avant de commencer'''
+erreur = 'notion:transaction'
+retour = '''Que validerait-on, à ce moment-là ?'''
+
+[[question]]
+id = 'INFO-202.C4.K16'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Une table a $<<n>>$ lignes. Tu en ajoutes $<<a>>$ et tu valides. Tu en ajoutes $<<b>>$, puis tu fais `rollback`. Combien de lignes reste-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<a>>' }
+indices = [
+  '''Seul ce qui est validé reste.''',
+]
+solution = '''$<<n>> + <<a>>$. Les $<<b>>$ dernières sont annulées.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:transaction'
+retour = '''Que fait `rollback` des derniers ajouts ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:transaction'
+retour = '''`rollback` revient-il avant la dernière validation ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', a = '15', b = '8', r = '215', w1 = '223', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { n = '950', a = '40', b = '25', r = '990', w1 = '1015', w2 = '950' }
+
+[[question.jeu]]
+valeurs = { n = '60', a = '6', b = '11', r = '66', w1 = '77', w2 = '60' }
+
+[[question]]
+id = 'INFO-202.C4.K17'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Remets dans l'ordre un ajout bien fait.'''
+elements = [
+  '''Ouvrir la connexion''',
+  '''Envoyer l'ajout, avec des `?`''',
+  '''Vérifier le nombre de lignes''',
+  '''Valider avec `commit`''',
+  '''Fermer la connexion''',
+]
+solution = '''On vérifie avant de valider : après, il est trop tard pour `rollback`.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''À quelle base enverrait-on l'ajout ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Peut-on encore annuler, après avoir validé ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Que devient un ajout non validé, une fois la base fermée ?'''
+
+[[question]]
+id = 'INFO-202.C4.K18'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-202:sqlite_python']
+enonce = '''La table `titres` a cinq lignes et cinq colonnes. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+from base import ouvrir
+q = """
+SELECT nom, prix
+FROM titres
+"""
+t = pd.read_sql_query(
+    q, ouvrir())
+print(t.shape)
+'''
+acceptees = ['''(5, 2)''']
+solution = '''`read_sql_query` envoie la requête et rend une table pandas, avec les noms des colonnes.'''
+
+[[question.piege]]
+reponse = '''(5, 5)'''
+erreur = 'notion:select'
+retour = '''Combien de colonnes la requête demande-t-elle ?'''
+
+[[question.piege]]
+reponse = '''(2, 5)'''
+erreur = 'notion:forme_tableau'
+retour = '''Lignes d'abord, ou colonnes d'abord ?'''
+
+[[question]]
+id = 'INFO-202.C4.K19'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Complète : la table pandas des **ordres**.'''
+corrige = '''
+import pandas as pd
+from base import ouvrir
+
+def ordres(lien):
+    q = "SELECT * FROM ordres"
+    t = pd.read_sql_query(
+        q, lien)
+    return t
+'''
+depart = '''
+import pandas as pd
+from base import ouvrir
+
+def ordres(lien):
+    q = "SELECT * FROM ordres"
+    t = pd.read_sql_query(
+        ___)
+    return t
+'''
+indices = [
+  '''Quoi demander, puis à qui.''',
+]
+solution = '''La requête d'abord, la connexion ensuite.'''
+
+[[question.test]]
+appel = '''ordres(ouvrir())['client']'''
+attendu = '''['Nina', 'Omar', 'Omar', 'Nina']'''
+message = '''Que faut-il donner : la requête, et quoi d'autre ?'''
+
+[[question.test]]
+appel = '''ordres(ouvrir(2))['client']'''
+cache = true
+attendu = '''['Lou', 'Omar', 'Nina', 'Lou', 'Nina']'''
+message = '''Et avec une autre base ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+
+def ordres(lien):
+    q = "SELECT * FROM ordres"
+    t = pd.read_sql_query(
+        q, ouvrir())
+    return t
+'''
+erreur = 'notion:connexion'
+retour = '''La fonction reçoit une base : l'utilises-tu ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+
+def ordres(lien):
+    q = "SELECT * FROM ordres"
+    t = pd.read_sql_query(
+        q + ' LIMIT 1', lien)
+    return t
+'''
+erreur = 'enonce:lecture'
+retour = '''Toute la table, ou une partie ?'''
+
+[[question]]
+id = 'INFO-202.C4.K20'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Le prix d'Eiger est `NULL` dans la base. Que devient-il dans la table pandas ?'''
+solution = '''Les deux mondes ont chacun leur façon d'écrire « on ne sait pas ».'''
+
+[[question.choix]]
+texte = '''`NaN`'''
+correct = true
+
+[[question.choix]]
+texte = '''0, parce qu'une colonne de nombres doit contenir un nombre dans chaque case'''
+erreur = 'notion:null'
+retour = '''Un prix inconnu vaut-il zéro ?'''
+
+[[question.choix]]
+texte = '''La ligne disparaît'''
+erreur = 'notion:null'
+retour = '''As-tu mis un filtre ?'''
+
+[[question]]
+id = 'INFO-202.C4.K21'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''La table a 50 millions de prix. Où faire ce travail : dans la base, ou dans pandas ?'''
+solution = '''La base trie, filtre et résume sur place. On ne fait voyager que le nécessaire.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Garder une seule année.'''
+solution = '''Autant ne pas transporter les autres.'''
+
+[[question.partie.choix]]
+texte = '''Dans la base'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Dans pandas'''
+erreur = 'notion:ou_calculer'
+retour = '''Combien de lignes faudrait-il charger ?'''
+
+[[question.partie.choix]]
+texte = '''Dans un tableur'''
+erreur = 'notion:ou_calculer'
+retour = '''Un tableur ouvre-t-il 50 millions de lignes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le prix moyen par secteur, sur toute la table.'''
+solution = '''Un `GROUP BY` rend une ligne par secteur.'''
+
+[[question.partie.choix]]
+texte = '''Dans la base'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Dans pandas'''
+erreur = 'notion:ou_calculer'
+retour = '''Combien de lignes contient la réponse ?'''
+
+[[question.partie.choix]]
+texte = '''À la main'''
+erreur = 'notion:ou_calculer'
+retour = '''As-tu vu la taille de la table ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une moyenne glissante, un graphique, un modèle, sur 250 lignes.'''
+solution = '''Peu de lignes, un calcul riche : c'est le terrain de pandas.'''
+
+[[question.partie.choix]]
+texte = '''Dans pandas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Dans la base'''
+erreur = 'notion:ou_calculer'
+retour = '''La base trace-t-elle un graphique ?'''
+
+[[question.partie.choix]]
+texte = '''Peu importe'''
+erreur = 'notion:ou_calculer'
+retour = '''Lequel des deux sait tracer et modéliser ?'''
+
+[[question]]
+id = 'INFO-202.C4.K22'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Un nombre prend 8 octets. Tu charges $<<n>>$ millions de lignes de $<<c>>$ nombres. Combien de **mégaoctets** faut-il ? (1 Mo = 1 million d'octets.)'''
+reponse = '<<r>>'
+unite = 'Mo'
+verif = { calcul = '8*<<n>>*<<c>>' }
+indices = [
+  '''Combien d'octets pour une ligne ?''',
+]
+solution = '''$8 \times <<c>>$ octets par ligne, fois $<<n>>$ millions.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'octets prend un nombre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de nombres y a-t-il par ligne ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', c = '6', r = '2400', w1 = '300', w2 = '400' }
+
+[[question.jeu]]
+valeurs = { n = '3', c = '10', r = '240', w1 = '30', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { n = '20', c = '4', r = '640', w1 = '80', w2 = '160' }
+
+[[question]]
+id = 'INFO-202.C4.K23'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''Complète : un filtre venu d'ailleurs, passé **à part** aussi avec pandas.'''
+corrige = '''
+import pandas as pd
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE secteur = ?
+"""
+
+def secteur(lien, s):
+    t = pd.read_sql_query(
+        q, lien, params=(s,))
+    return t['nom']
+'''
+depart = '''
+import pandas as pd
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE secteur = ?
+"""
+
+def secteur(lien, s):
+    t = pd.read_sql_query(
+        q, lien, ___)
+    return t['nom']
+'''
+indices = [
+  '''Le réglage `params`, avec un n-uplet.''',
+]
+solution = '''Même règle, autre fonction.'''
+
+[[question.test]]
+appel = '''secteur(ouvrir(), 'banque')'''
+attendu = '''['Boréal', 'Eiger']'''
+message = '''Quelles entreprises sont des banques ?'''
+
+[[question.test]]
+appel = '''secteur(ouvrir(), 'santé')'''
+cache = true
+attendu = '''['Delta']'''
+message = '''Et avec un autre secteur ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE secteur = ?
+"""
+
+def secteur(lien, s):
+    t = pd.read_sql_query(
+        q, lien, params=('banque',))
+    return t['nom']
+'''
+erreur = 'notion:parametre'
+retour = '''Le secteur vient-il de la fonction ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+q = """
+SELECT nom FROM titres
+WHERE secteur = ?
+"""
+
+def secteur(lien, s):
+    t = pd.read_sql_query(
+        q, lien, params=('s',))
+    return t['nom']
+'''
+erreur = 'forme:guillemets'
+retour = '''Veux-tu la lettre s, ou le contenu de `s` ?'''
+
+[[question]]
+id = 'INFO-202.C4.K24'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''Tu charges une table de 10 000 lignes, et `t.shape` donne `(9 400, 6)`. Que fais-tu ?'''
+solution = '''Un chiffre qui ne colle pas se comprend avant d'aller plus loin.'''
+
+[[question.choix]]
+texte = '''Chercher le filtre ou la jointure qui a perdu 600 lignes'''
+correct = true
+
+[[question.choix]]
+texte = '''Continuer : 94 % des lignes suffisent largement pour calculer une moyenne correcte'''
+erreur = 'notion:controle'
+retour = '''Et si les 600 lignes se ressemblent ?'''
+
+[[question.choix]]
+texte = '''Ajouter 600 lignes vides'''
+erreur = 'notion:controle'
+retour = '''Que vaudrait la moyenne ?'''
+
+[[question]]
+id = 'INFO-202.C4.K25'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''Complète le contrôle : la somme calculée par la base **égale** celle de pandas.'''
+corrige = '''
+import pandas as pd
+from base import ouvrir
+q = "SELECT * FROM ordres"
+s = """
+SELECT SUM(quantite)
+FROM ordres
+"""
+
+def ecart(lien):
+    t = pd.read_sql_query(
+        q, lien)
+    a = lien.execute(s)
+    a = a.fetchone()[0]
+    b = t['quantite'].sum()
+    return [a, a - b]
+'''
+depart = '''
+import pandas as pd
+from base import ouvrir
+q = "SELECT * FROM ordres"
+s = """
+SELECT SUM(quantite)
+FROM ordres
+"""
+
+def ecart(lien):
+    t = pd.read_sql_query(
+        q, lien)
+    a = lien.execute(s)
+    a = a.fetchone()[0]
+    ___
+    return [a, a - b]
+'''
+indices = [
+  '''La somme d'une colonne, en pandas.''',
+]
+solution = '''Deux chemins, un seul total : l'écart doit être nul.'''
+
+[[question.test]]
+appel = '''ecart(ouvrir())'''
+attendu = '''[37, 0]'''
+message = '''Les quatre quantités font 37 : pandas trouve-t-il pareil ?'''
+
+[[question.test]]
+appel = '''ecart(ouvrir(2))'''
+cache = true
+attendu = '''[53, 0]'''
+message = '''Et avec d'autres ordres ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+q = "SELECT * FROM ordres"
+s = """
+SELECT SUM(quantite)
+FROM ordres
+"""
+
+def ecart(lien):
+    t = pd.read_sql_query(
+        q, lien)
+    a = lien.execute(s)
+    a = a.fetchone()[0]
+    b = t['quantite'].count()
+    return [a, a - b]
+'''
+erreur = 'notion:agregat'
+retour = '''Compte-t-on les lignes, ou additionne-t-on ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+from base import ouvrir
+q = "SELECT * FROM ordres"
+s = """
+SELECT SUM(quantite)
+FROM ordres
+"""
+
+def ecart(lien):
+    t = pd.read_sql_query(
+        q, lien)
+    a = lien.execute(s)
+    a = a.fetchone()[0]
+    b = t['titre_id'].sum()
+    return [a, a - b]
+'''
+erreur = 'enonce:lecture'
+retour = '''Quelle colonne faut-il additionner ?'''
+
+[[question]]
+id = 'INFO-202.C4.K26'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-202:sqlite_python']
+enonce = '''« Mon outil est utilisé par trois collègues de confiance : pas besoin des `?`. » Que réponds-tu ?'''
+solution = '''La sécurité est une raison. La solidité en est une autre.'''
+
+[[question.choix]]
+texte = '''Une simple apostrophe dans un nom suffira à le casser'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est vrai : les paramètres servent seulement aux sites ouverts à tout le monde'''
+erreur = 'notion:injection'
+retour = '''Tes collègues ont-ils des clients nommés D'Alba ?'''
+
+[[question.choix]]
+texte = '''Il faut d'abord interdire les apostrophes'''
+erreur = 'notion:injection'
+retour = '''Peut-on renommer un client ?'''
+
+[[question]]
+id = 'INFO-202.C4.K27'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''Tu charges toute la table dans pandas, puis tu gardes une année sur trente. Le programme est lent. Que changes-tu ?'''
+solution = '''Trente fois moins de lignes voyagent.'''
+
+[[question.choix]]
+texte = '''Je mets le filtre dans la requête'''
+correct = true
+
+[[question.choix]]
+texte = '''J'achète un ordinateur qui a trente fois plus de mémoire que celui-ci'''
+erreur = 'notion:ou_calculer'
+retour = '''De combien de lignes as-tu vraiment besoin ?'''
+
+[[question.choix]]
+texte = '''Je charge la table en trente morceaux'''
+erreur = 'notion:ou_calculer'
+retour = '''Le total des lignes chargées change-t-il ?'''
+
+[[question]]
+id = 'INFO-202.C4.K28'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:sqlite_python']
+enonce = '''Pourquoi fermer une connexion quand on a fini ?'''
+solution = '''Le bloc `with closing(…)` de Python le fait même en cas d'erreur.'''
+
+[[question.choix]]
+texte = '''Pour libérer le fichier, que d'autres veulent peut-être utiliser'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour effacer les tables, qui sont recréées à chaque ouverture de la base'''
+erreur = 'notion:connexion'
+retour = '''Où sont rangées les tables, entre deux ouvertures ?'''
+
+[[question.choix]]
+texte = '''Pour valider les ajouts'''
+erreur = 'notion:transaction'
+retour = '''Quel mot valide ?'''
+
+[[question]]
+id = 'INFO-202.C4.K29'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-202:sqlite_python']
+enonce = '''Un programme ajoute 10 000 prix, et s'arrête sur une erreur à la ligne 6 000. Tout était dans **une seule** transaction, jamais validée. Que contient la table ?'''
+solution = '''On corrige l'erreur, et on relance tout, sans craindre les doublons.'''
+
+[[question.choix]]
+texte = '''Aucun des nouveaux prix'''
+correct = true
+
+[[question.choix]]
+texte = '''Les 5 999 premiers prix, puisqu'ils ont été ajoutés avant que l'erreur ne se produise'''
+erreur = 'notion:transaction'
+retour = '''Ont-ils été validés ?'''
+
+[[question.choix]]
+texte = '''Les 10 000 prix'''
+erreur = 'notion:transaction'
+retour = '''Le programme est-il allé jusqu'au bout ?'''
+
+[[question]]
+id = 'INFO-202.C4.K30'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-202:sqlite_python']
+enonce = '''La base calcule un résumé par mois et par actif : $<<a>>$ actifs, $<<y>>$ années complètes. Combien de lignes arrivent dans pandas ?'''
+reponse = '<<r>>'
+verif = { calcul = '12*<<a>>*<<y>>' }
+indices = [
+  '''Un groupe, c'est un actif et un mois.''',
+]
+solution = '''$<<a>> \times 12 \times <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de mois dans une année ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'actifs y a-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', y = '10', r = '6000', w1 = '500', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { a = '20', y = '5', r = '1200', w1 = '100', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '8', y = '3', r = '288', w1 = '24', w2 = '36' }

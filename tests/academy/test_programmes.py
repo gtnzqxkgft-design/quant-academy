@@ -15,6 +15,7 @@ import pytest
 
 import mastery_kit as kit
 from academy import paths
+from academy.lab import epreuve
 from academy.engine import assessment, content, grading, mastery, rules
 from academy.engine.content import ContentError
 from academy.engine.model import Item, Part, Programme
@@ -778,3 +779,17 @@ def test_a_program_with_numpy_is_run_or_read_from_the_record(monkeypatch: pytest
 def test_a_program_with_numpy_or_pandas_is_seen_on_any_line(source: str, expected: bool) -> None:
     """The site is built without them: a program that is not seen has no recorded result, and stops the build."""
     assert programmes._with_tools(json.dumps({'source': source})) is expected
+
+
+def test_a_query_runs_on_the_course_base() -> None:
+    lire = "from base import lire\nr = lire('SELECT nom, prix FROM titres WHERE prix IS NULL'{})\n"
+    assert epreuve.lancer(lire.format(''))['sortie'].split('\n')[:2] == ['nom | prix', 'Eiger | NULL']
+    assert epreuve.lancer(lire.format(', base=2'))['sortie'].split('\n')[1] == 'Jade | NULL'
+    wrong = epreuve.lancer("from base import lire\nlire('SELECT nomm FROM titres')\n")
+    assert wrong['erreur']['ligne'] == 2 and 'no such column: nomm' in wrong['erreur']['brut']
+
+
+def test_each_connection_is_a_fresh_copy_of_the_base() -> None:
+    source = ("from base import ouvrir\nq = 'SELECT COUNT(*) FROM ordres'\na = ouvrir()\na.execute('DELETE FROM ordres')\na.commit()\n"
+              "print(a.execute(q).fetchone()[0])\nprint(ouvrir().execute(q).fetchone()[0])\n")
+    assert epreuve.lancer(source)['sortie'].split() == ['0', '4']

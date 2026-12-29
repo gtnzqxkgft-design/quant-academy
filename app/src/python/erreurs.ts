@@ -51,6 +51,13 @@ const ERREURS: [RegExp, (found: string[], ici: Ici) => Piece[]][] = [
   [/^SyntaxError: unterminated (?:f-)?string literal/, () => [`Il manque un guillemet à un texte de cette ligne. Où commence ce texte, et où finit-il${N}?`]],
   [/^SyntaxError: '(.)' was never closed/, ([sign]) => dire`Le ${sign!} de cette ligne n'est jamais refermé. Où doit-il l'être ?`],
   [/^SyntaxError: (?:unmatched '(.)'|closing parenthesis '(.)')/, ([one, two]) => dire`Le ${(one ?? two)!} ne va avec rien. Associe chaque ouverture à sa fermeture.`],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): near "(.*?)": syntax error/, ([word]) => dire`SQL ne comprend plus la requête à ${word!}. Regarde le mot juste avant${N}: manque-t-il quelque chose${N}?`],
+  [/^sqlite3\.ProgrammingError: Incorrect number of bindings supplied. The current statement uses (\d+), and there (?:is|are) (\d+)/, ([want, got]) => dire`La requête a ${want!} point(s) d\'interrogation, et reçoit ${got!} valeur(s). As-tu donné une suite, comme ${'(p,)'}${N}?`],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): incomplete input/, () => ['La requête s\'arrête trop tôt. Quelle partie n\'est pas finie ?']],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): no such column: (.*)/, ([name]) => dire`Aucune colonne ne s'appelle ${name!}. Est-ce un nom de colonne, ou un texte à mettre entre apostrophes${N}?`],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): no such table: (.*)/, ([name]) => dire`Aucune table ne s'appelle ${name!}. Quelles tables contient la base${N}?`],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): ambiguous column name: (.*)/, ([name]) => dire`Deux tables ont une colonne ${name!}. Laquelle veux-tu${N}?`],
+  [/^(?:ErreurSQL|sqlite3\.OperationalError): misuse of aggregate/, () => dire`Un calcul de groupe ne va pas dans ${'WHERE'}. Quel mot filtre les groupes${N}?`],
   [/^NameError: (?:name|cannot access free variable) '([^']+)'.*?(?:Did you mean: '([^']+)'|$)/, ([name, near], ici) => inconnu(name!, near, ici)],
   [/^TypeError: can only concatenate str \(not "(\w+)"\) to str/, ([type]) => [type === 'int' || type === 'float'
     ? 'Tu ajoutes un nombre à un texte. Veux-tu calculer, ou écrire le nombre dans la phrase ?' : `Tu ajoutes à un texte une valeur d'un autre type${N}: ${kind(type!)}. Laquelle faut-il convertir ?`]],

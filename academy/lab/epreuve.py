@@ -100,6 +100,73 @@ def _dit(valeur):
         return _court(valeur)
 
 
+# --- La base de données du cours : `from base import lire, ouvrir` --------------------------------------------------------
+# Des entreprises et des ordres fictifs, les mêmes dans tout le module SQL. `base.sql` (un fichier de la question) les remplace.
+# `lire(requete, base=2)` interroge d'autres lignes : un essai voit ainsi si la requête dépend vraiment des données.
+
+_TABLES = '''
+CREATE TABLE titres (id INTEGER PRIMARY KEY, nom TEXT, secteur TEXT, pays TEXT, prix REAL);
+CREATE TABLE ordres (id INTEGER PRIMARY KEY, titre_id INTEGER, client TEXT, quantite INTEGER);
+'''
+_LIGNES = {
+    1: '''
+INSERT INTO titres VALUES (1, 'Alba', 'énergie', 'France', 40), (2, 'Boréal', 'banque', 'Suède', 25),
+  (3, 'Cobalt', 'énergie', 'France', 60), (4, 'Delta', 'santé', 'Italie', 90), (5, 'Eiger', 'banque', 'Suisse', NULL);
+INSERT INTO ordres VALUES (1, 1, 'Nina', 10), (2, 3, 'Omar', 5), (3, 1, 'Omar', 20), (4, 4, 'Nina', 2);
+''',
+    2: '''
+INSERT INTO titres VALUES (1, 'Fado', 'santé', 'France', 15), (2, 'Givre', 'énergie', 'Suède', 70),
+  (3, 'Hélios', 'énergie', 'France', 35), (4, 'Iris', 'banque', 'France', 55), (5, 'Jade', 'santé', 'Italie', NULL),
+  (6, 'Kelvin', 'énergie', 'Suisse', 85);
+INSERT INTO ordres VALUES (1, 2, 'Lou', 4), (2, 2, 'Omar', 6), (3, 4, 'Nina', 30), (4, 6, 'Lou', 1), (5, 4, 'Nina', 12);
+''',
+}
+
+
+class ErreurSQL(Exception):
+    """La base refuse la requête."""
+    __module__ = 'builtins'          # le message commence par son nom, sans celui de ce fichier
+
+
+def ouvrir(base=1):
+    """Une connexion neuve, dans la mémoire, à la base du cours."""
+    import sqlite3
+    lien = sqlite3.connect(':memory:')
+    if os.path.exists('base.sql'):
+        with open('base.sql', encoding='utf-8') as f:
+            lien.executescript(f.read())
+    else:
+        lien.executescript(_TABLES + _LIGNES[base])
+    return lien
+
+
+def _nombre(valeur):
+    return int(valeur) if type(valeur) is float and valeur.is_integer() else valeur
+
+
+def lire(requete, *valeurs, base=1):
+    """Affiche le résultat d'une requête, une ligne par ligne de la table, et le rend dans une liste de n-uplets."""
+    import sqlite3
+    with contextlib.closing(ouvrir(base)) as lien:
+        try:
+            fin = time.perf_counter() + 2
+            lien.set_progress_handler(lambda: time.perf_counter() > fin, 10_000)
+            curseur = lien.execute(requete, valeurs)
+            lignes = [tuple(map(_nombre, ligne)) for ligne in curseur.fetchmany(LIGNES_MAX)]
+        except sqlite3.Error as exc:
+            raise ErreurSQL(str(exc)) from None
+    if curseur.description:
+        print(' | '.join(c[0] for c in curseur.description))
+        for ligne in lignes:
+            print(' | '.join('NULL' if v is None else str(v) for v in ligne))
+    return lignes
+
+
+_BASE = types.ModuleType('base')
+_BASE.lire, _BASE.ouvrir, _BASE.ErreurSQL = lire, ouvrir, ErreurSQL
+sys.modules.setdefault('base', _BASE)
+
+
 class _Partage:
     """Ce que tous les programmes partagent : les fonctions de Python et les modules. `del builtins.print` ou `math.pi = 3`
     toucheraient tous les programmes suivants, et le correcteur lui-même : tout est remis après chaque lancer."""

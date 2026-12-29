@@ -115,6 +115,12 @@ message = '''Combien de dépenses retires-tu chaque mois ? Et combien de mois y 
 
 Vérifie-le : change tous les nombres de `corrige` et lance, il doit rester juste. Une fois la carte réussie, « Copier » lui donne son programme, et « Reprendre mon programme » le retrouve quand il rouvre la carte.
 
+### NumPy, pandas et SQL
+
+- **NumPy et pandas** tournent dans l'app et arrivent au premier programme qui les demande. Le site, lui, se compile sans eux : leurs résultats sont lus dans `academy/tools/programmes_enregistres.json`. Après tout changement, sur une machine qui les a : `python3 -m academy.tools.export_web --out DOSSIER --enregistrer`, puis la même commande avec `QA_SANS_NUMPY=oui` et sans `--enregistrer` pour vérifier.
+- **SQL** : `from base import lire`, puis `lire(q)` lance une requête sur la petite base inventée du cours (`titres`, `ordres`), affiche le résultat et le rend en liste. `lire(q, base=2)` : d'autres données, pour les tests cachés. `from base import ouvrir` donne une connexion `sqlite3` à une copie neuve de la même base (`ouvrir(2)` pour l'autre). `sqlite3` lui-même est permis, en mémoire.
+- **Une sortie à taper n'a qu'une colonne** : la barre `|` est pénible sur un téléphone.
+
 ### Du code dans un texte
 
 - **Un bloc sombre est un programme, un bloc clair est ce qui s'affiche.** Entoure un programme de `` ```python `` (30 caractères par ligne ici aussi, le contrôle ne le vérifie pas) et une sortie, une commande ou un message d'erreur de `` ```text ``. Un message de Python va à la ligne tout seul ; raccourcis quand même son chemin (`C:\quant\budget.py`).

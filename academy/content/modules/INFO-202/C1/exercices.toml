@@ -1,0 +1,285 @@
+
+
+[[question]]
+id = 'INFO-202.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Une table a $<<l>>$ lignes et $<<c>>$ colonnes. Combien contient-elle de cases ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<l>>*<<c>>' }
+indices = [
+  '''Chaque ligne a une case par colonne.''',
+]
+solution = '''$<<l>> \times <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Additionne-t-on, ou multiplie-t-on ?'''
+
+[[question.jeu]]
+valeurs = { l = '12', c = '5', r = '60', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { l = '300', c = '4', r = '1200', w1 = '304' }
+
+[[question.jeu]]
+valeurs = { l = '25', c = '8', r = '200', w1 = '33' }
+
+[[question]]
+id = 'INFO-202.C1.E02'
+type = 'code'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Complète : le **client** et la **quantité** de chaque ordre.'''
+corrige = '''
+from base import lire
+q = """
+SELECT client, quantite
+FROM ordres
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT ___
+FROM ordres
+"""
+lire(q)
+'''
+indices = [
+  '''Deux colonnes, une virgule.''',
+]
+solution = '''Pas d'accent dans le nom de la colonne : `quantite`.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Nina', 10), ('Omar', 5), ('Omar', 20), ('Nina', 2)]'''
+message = '''Quelles sont les deux colonnes demandées ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Lou', 4), ('Omar', 6), ('Nina', 30), ('Lou', 1), ('Nina', 12)]'''
+message = '''Et avec d'autres ordres ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT *
+FROM ordres
+"""
+lire(q)
+'''
+erreur = 'notion:select'
+retour = '''Veux-tu tout, ou deux colonnes ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT client
+FROM ordres
+"""
+lire(q)
+'''
+erreur = 'notion:select'
+retour = '''Que reste-t-il à demander ?'''
+
+[[question]]
+id = 'INFO-202.C1.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Complète : le nom, puis le prix **augmenté de 10 €**, sous le nom `apres`.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom,
+  prix + 10 AS apres
+FROM titres
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom,
+  ___
+FROM titres
+"""
+lire(q)
+'''
+indices = [
+  '''Un calcul, `AS`, puis le nom demandé.''',
+]
+solution = '''La table garde les anciens prix : seul le résultat change.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba', 50), ('Boréal', 35), ('Cobalt', 70), ('Delta', 100), ('Eiger', None)]'''
+message = '''Que vaut le nouveau prix d'Alba ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Fado', 25), ('Givre', 80), ('Hélios', 45), ('Iris', 65), ('Jade', None), ('Kelvin', 95)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom,
+  prix * 10 AS apres
+FROM titres
+"""
+lire(q)
+'''
+erreur = 'methode:operation'
+retour = '''Ajoutes-tu 10 €, ou multiplies-tu par 10 ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom,
+  prix + 1 AS apres
+FROM titres
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''De combien augmente le prix ?'''
+
+[[question]]
+id = 'INFO-202.C1.E04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Dans une école, la table `notes` contient `eleve_id`, `matiere` et `note`. À quoi sert `eleve_id` ?'''
+indices = [
+  '''Où se trouve le nom de l'élève ?''',
+]
+solution = '''Chaque note montre une ligne de la table des élèves.'''
+
+[[question.choix]]
+texte = '''C'est une clé étrangère, vers la table des élèves'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est la clé primaire de la table des notes, car elle contient le mot « id »'''
+erreur = 'notion:cle_etrangere'
+retour = '''Un élève a-t-il une seule note ?'''
+
+[[question.choix]]
+texte = '''C'est le nombre d'élèves'''
+erreur = 'notion:cle_etrangere'
+retour = '''Un nombre d'élèves changerait-il à chaque note ?'''
+
+[[question]]
+id = 'INFO-202.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''La table `ordres` reçoit $<<o>>$ ordres, qui portent sur $<<t>>$ entreprises différentes. Combien de valeurs **différentes** contient sa colonne `titre_id` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<t>>' }
+indices = [
+  '''Une clé étrangère peut se répéter.''',
+]
+solution = '''$<<t>>$ entreprises, donc $<<t>>$ numéros différents, écrits $<<o>>$ fois en tout.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cle_etrangere'
+retour = '''Deux ordres peuvent-ils porter sur la même entreprise ?'''
+
+[[question.jeu]]
+valeurs = { o = '60', t = '12', r = '12', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { o = '500', t = '40', r = '40', w1 = '500' }
+
+[[question.jeu]]
+valeurs = { o = '35', t = '7', r = '7', w1 = '35' }
+
+[[question]]
+id = 'INFO-202.C1.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Un tableau unique répète le pays du siège à chaque ordre : $<<o>>$ ordres, $<<e>>$ entreprises. Un pays était mal écrit pour une entreprise qui a $<<k>>$ ordres. Combien de lignes corriger, **de plus** qu'avec deux tables ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>-1' }
+indices = [
+  '''Avec deux tables, une seule ligne à corriger.''',
+]
+solution = '''$<<k>> - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de corrections avec deux tables ?'''
+
+[[question.jeu]]
+valeurs = { o = '900', e = '30', k = '45', r = '44', w1 = '45' }
+
+[[question.jeu]]
+valeurs = { o = '200', e = '10', k = '16', r = '15', w1 = '16' }
+
+[[question.jeu]]
+valeurs = { o = '5000', e = '100', k = '81', r = '80', w1 = '81' }
+
+[[question]]
+id = 'INFO-202.C1.E07'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Une appli de livraison range tout dans une table : numéro de commande, plat, prix du plat, nom du restaurant, téléphone du restaurant. Quelle séparation proposes-tu ?'''
+indices = [
+  '''De quoi parle chaque information ?''',
+]
+solution = '''Le téléphone appartient au restaurant, le prix au plat. Trois sujets, trois tables, reliées par des clés.'''
+
+[[question.choix]]
+texte = '''`restaurants`, `plats` et `commandes`'''
+correct = true
+
+[[question.choix]]
+texte = '''Une table pour chaque client, avec toutes ses commandes les unes sous les autres'''
+erreur = 'notion:doublon'
+retour = '''Où serait écrit le téléphone du restaurant ?'''
+
+[[question.choix]]
+texte = '''Une table par jour'''
+erreur = 'notion:doublon'
+retour = '''Le téléphone change-t-il chaque jour ?'''
+
+[[question]]
+id = 'INFO-202.C1.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Dans un fichier, la même entreprise est écrite « Alba », « ALBA » et « Alba SA ». Comment deux tables auraient-elles évité cela ?'''
+indices = [
+  '''Que contient alors chaque ordre ?''',
+]
+solution = '''Le nom est écrit une fois. On ne peut plus l'écrire de trois façons.'''
+
+[[question.choix]]
+texte = '''Chaque ordre contiendrait un numéro, et le nom serait écrit une seule fois'''
+correct = true
+
+[[question.choix]]
+texte = '''La base aurait corrigé l'orthographe des noms pendant l'enregistrement des ordres'''
+erreur = 'notion:doublon'
+retour = '''Comment saurait-elle quelle écriture est la bonne ?'''
+
+[[question.choix]]
+texte = '''Rien ne l'aurait évité'''
+erreur = 'notion:doublon'
+retour = '''Combien de fois écrit-on le nom, avec deux tables ?'''

@@ -1,0 +1,318 @@
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'INFO-202.C1.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Dans une table de clients, que représente une ligne ?'''
+solution = '''Une ligne, un client.'''
+
+[[question.choix]]
+texte = '''Un client'''
+correct = true
+
+[[question.choix]]
+texte = '''Une information, comme l'adresse, pour tous les clients de la banque à la fois'''
+erreur = 'notion:ligne'
+retour = '''Est-ce ce que tu lis de gauche à droite ?'''
+
+[[question.choix]]
+texte = '''Une banque'''
+erreur = 'notion:ligne'
+retour = '''De quoi parle la table ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Une table a $<<l>>$ lignes et $<<c>>$ colonnes. On ajoute une colonne. Combien de cases s'ajoutent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<l>>' }
+solution = '''Une case de plus par ligne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:colonne'
+retour = '''Une colonne traverse-t-elle les lignes, ou les colonnes ?'''
+
+[[question.jeu]]
+valeurs = { l = '70', c = '4', r = '70', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { l = '150', c = '9', r = '150', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { l = '32', c = '6', r = '32', w1 = '6' }
+
+[[question]]
+id = 'INFO-202.C1.Q03'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Que veut dire `NULL` dans une case ?'''
+solution = '''On ne peut donc rien en calculer.'''
+
+[[question.choix]]
+texte = '''La valeur est inconnue ou n'existe pas'''
+correct = true
+
+[[question.choix]]
+texte = '''La valeur est zéro, écrite dans la langue des bases de données'''
+erreur = 'notion:null'
+retour = '''Un prix de zéro et un prix inconnu, est-ce pareil ?'''
+
+[[question.choix]]
+texte = '''La ligne doit être effacée'''
+erreur = 'notion:null'
+retour = '''Le reste de la ligne est-il utile ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q04'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Dans une requête, que dit `FROM` ?'''
+solution = '''« D'où viennent les données ? »'''
+
+[[question.choix]]
+texte = '''La table à lire'''
+correct = true
+
+[[question.choix]]
+texte = '''Les colonnes à montrer dans le résultat, de la première à la dernière'''
+erreur = 'notion:select'
+retour = '''Quel mot est suivi des colonnes ?'''
+
+[[question.choix]]
+texte = '''Le nombre de lignes'''
+erreur = 'notion:select'
+retour = '''Quel mot limite le nombre de lignes ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''`titres` a $<<n>>$ lignes. Combien de lignes de données renvoie `SELECT nom FROM titres LIMIT <<k>>` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>' }
+solution = '''Au plus $<<k>>$, et jamais plus que la table n'en contient.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:limit'
+retour = '''`LIMIT` ajoute-t-il des lignes ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', k = '3', m = '3', r = '3', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { n = '4', k = '10', m = '4', r = '4', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '80', k = '20', m = '20', r = '20', w1 = '80' }
+
+[[question]]
+id = 'INFO-202.C1.Q06'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Complète : le secteur, puis le nom.'''
+corrige = '''
+from base import lire
+q = """
+SELECT secteur, nom
+FROM titres
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT ___
+FROM titres
+"""
+lire(q)
+'''
+solution = '''L'ordre écrit est l'ordre affiché.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('énergie', 'Alba'), ('banque', 'Boréal'), ('énergie', 'Cobalt'), ('santé', 'Delta'), ('banque', 'Eiger')]'''
+message = '''Quelle colonne vient en premier ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('santé', 'Fado'), ('énergie', 'Givre'), ('énergie', 'Hélios'), ('banque', 'Iris'), ('santé', 'Jade'), ('énergie', 'Kelvin')]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, secteur
+FROM titres
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Quelle colonne vient en premier ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT *
+FROM titres
+"""
+lire(q)
+'''
+erreur = 'notion:select'
+retour = '''Veux-tu tout, ou deux colonnes ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q07'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Quelle est la règle d'une clé primaire ?'''
+solution = '''Elle identifie une ligne, et une seule.'''
+
+[[question.choix]]
+texte = '''Chaque valeur est unique, et toujours remplie'''
+correct = true
+
+[[question.choix]]
+texte = '''Chaque valeur doit être un mot facile à retenir par les employés de la banque'''
+erreur = 'notion:cle_primaire'
+retour = '''Un numéro ferait-il l'affaire ?'''
+
+[[question.choix]]
+texte = '''Chaque valeur est plus grande que la précédente'''
+erreur = 'notion:cle_primaire'
+retour = '''Un trou dans les numéros gêne-t-il ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q08'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Une clé étrangère peut-elle se répéter ?'''
+solution = '''Un client a souvent plusieurs opérations.'''
+
+[[question.choix]]
+texte = '''Oui : plusieurs lignes peuvent montrer la même'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : comme toute clé, elle doit être différente sur chacune des lignes'''
+erreur = 'notion:cle_etrangere'
+retour = '''Un client peut-il faire deux opérations ?'''
+
+[[question.choix]]
+texte = '''Oui, mais deux fois au maximum'''
+erreur = 'notion:cle_etrangere'
+retour = '''Un client a-t-il droit à deux opérations ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q09'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''`clients` a $<<c>>$ lignes, `operations` en a $<<o>>$. Combien de valeurs différentes contient la **clé primaire** de `operations` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<o>>' }
+solution = '''Une par ligne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cle_primaire'
+retour = '''Est-ce la clé des clients, ou celle des opérations ?'''
+
+[[question.jeu]]
+valeurs = { c = '20', o = '340', r = '340', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { c = '15', o = '72', r = '72', w1 = '15' }
+
+[[question.jeu]]
+valeurs = { c = '8', o = '1000', r = '1000', w1 = '8' }
+
+[[question]]
+id = 'INFO-202.C1.Q10'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Pourquoi sépare-t-on les données en plusieurs tables ?'''
+solution = '''Un seul endroit à corriger, une seule version de la vérité.'''
+
+[[question.choix]]
+texte = '''Pour écrire chaque information une seule fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour que chaque employé possède sa propre table et ne voie pas celle des autres'''
+erreur = 'notion:doublon'
+retour = '''Est-ce une question d'employés, ou de répétitions ?'''
+
+[[question.choix]]
+texte = '''Pour rendre la base plus difficile à copier'''
+erreur = 'notion:doublon'
+retour = '''Une base séparée se copie-t-elle moins bien ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q11'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Où range-t-on la date de naissance d'un client ?'''
+solution = '''Elle décrit la personne, pas l'opération.'''
+
+[[question.choix]]
+texte = '''Dans `clients`'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans `operations`, afin de connaître son âge le jour de chaque achat'''
+erreur = 'notion:doublon'
+retour = '''Combien de fois serait-elle écrite ?'''
+
+[[question.choix]]
+texte = '''Dans une table à part, seule'''
+erreur = 'notion:doublon'
+retour = '''De qui parle cette information ?'''
+
+[[question]]
+id = 'INFO-202.C1.Q12'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:modele_relationnel']
+enonce = '''Un tableau unique contient $<<k>>$ opérations de $<<c>>$ clients. Combien de fois écrit-on un nom de client, une fois la table `clients` créée ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>' }
+solution = '''Une fois par client, quel que soit le nombre d'opérations.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:doublon'
+retour = '''Que contient alors chaque opération ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:doublon'
+retour = '''Comptes-tu les noms utiles, ou les noms en trop ?'''
+
+[[question.jeu]]
+valeurs = { k = '260', c = '25', r = '25', w1 = '260', w2 = '235' }
+
+[[question.jeu]]
+valeurs = { k = '1300', c = '130', r = '130', w1 = '1300', w2 = '1170' }
+
+[[question.jeu]]
+valeurs = { k = '75', c = '9', r = '9', w1 = '75', w2 = '66' }

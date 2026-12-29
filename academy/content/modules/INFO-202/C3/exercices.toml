@@ -1,0 +1,390 @@
+
+
+[[question]]
+id = 'INFO-202.C3.E01'
+type = 'code'
+niveau = 1
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Complète : le nombre d'entreprises **par pays**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT pays,
+  COUNT(*) AS n
+FROM titres
+GROUP BY pays
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT pays,
+  COUNT(*) AS n
+FROM titres
+___
+"""
+lire(q)
+'''
+indices = [
+  '''Quelle colonne définit les groupes ?''',
+]
+solution = '''Une ligne par pays, avec son nombre d'entreprises.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('France', 2), ('Italie', 1), ('Suisse', 1), ('Suède', 1)]'''
+message = '''Combien d'entreprises françaises vois-tu ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('France', 3), ('Italie', 1), ('Suisse', 1), ('Suède', 1)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT pays,
+  COUNT(*) AS n
+FROM titres
+GROUP BY secteur
+"""
+lire(q)
+'''
+erreur = 'notion:group_by'
+retour = '''Un groupe par secteur, ou par pays ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT pays,
+  COUNT(*) AS n
+FROM titres
+GROUP BY nom
+"""
+lire(q)
+'''
+erreur = 'notion:group_by'
+retour = '''Un groupe par entreprise, ou par pays ?'''
+
+[[question]]
+id = 'INFO-202.C3.E02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Il y a $<<o>>$ ordres. $<<k>>$ montrent une entreprise qui a été effacée. Combien de lignes donne `ordres JOIN titres` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<o>>-<<k>>' }
+indices = [
+  '''Un ordre sans entreprise fait-il un couple ?''',
+]
+solution = '''$<<o>> - <<k>>$ : les autres disparaissent sans bruit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:jointure'
+retour = '''Un ordre sans entreprise reste-t-il ?'''
+
+[[question.jeu]]
+valeurs = { o = '250', k = '12', r = '238', w1 = '250' }
+
+[[question.jeu]]
+valeurs = { o = '90', k = '5', r = '85', w1 = '90' }
+
+[[question.jeu]]
+valeurs = { o = '3000', k = '140', r = '2860', w1 = '3000' }
+
+[[question]]
+id = 'INFO-202.C3.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Complète la jointure : les entreprises achetées par **Nina**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, quantite
+FROM ordres
+JOIN titres
+  ON titre_id = titres.id
+WHERE client = 'Nina'
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, quantite
+FROM ordres
+___
+WHERE client = 'Nina'
+"""
+lire(q)
+'''
+indices = [
+  '''Quelle table, et quelle condition ?''',
+]
+solution = '''La jointure d'abord, le filtre ensuite.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba', 10), ('Delta', 2)]'''
+message = '''Nina a acheté Alba et Delta : les vois-tu ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Iris', 30), ('Iris', 12)]'''
+message = '''Et avec d'autres clients ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, quantite
+FROM ordres
+JOIN titres
+  ON ordres.id = titres.id
+WHERE client = 'Nina'
+"""
+lire(q)
+'''
+erreur = 'notion:cle_etrangere'
+retour = '''Le numéro d'un ordre est-il celui d'une entreprise ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, quantite
+FROM ordres
+JOIN titres
+  ON 1 = 1
+WHERE client = 'Nina'
+"""
+lire(q)
+'''
+erreur = 'notion:jointure'
+retour = '''Tous les couples sont-ils bons ?'''
+
+[[question]]
+id = 'INFO-202.C3.E04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Un professeur veut la liste de **tous** ses élèves, avec leurs notes quand ils en ont. Quelle jointure ?'''
+indices = [
+  '''Un élève sans note doit-il apparaître ?''',
+]
+solution = '''Les élèves à gauche, car ils doivent tous rester.'''
+
+[[question.choix]]
+texte = '''`eleves LEFT JOIN notes`'''
+correct = true
+
+[[question.choix]]
+texte = '''`eleves JOIN notes`, puis un tri par nom pour retrouver toute la classe'''
+erreur = 'notion:left_join'
+retour = '''Un élève sans note survit-il à `JOIN` ?'''
+
+[[question.choix]]
+texte = '''`notes LEFT JOIN eleves`'''
+erreur = 'notion:left_join'
+retour = '''Quelle table doit rester entière ?'''
+
+[[question]]
+id = 'INFO-202.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Un groupe a $<<n>>$ lignes, dont $<<m>>$ sans prix. La somme des prix connus est de $<<s>>$ €. Que donne `AVG(prix)` ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<s>>/(<<n>>-<<m>>)' }
+indices = [
+  '''La moyenne porte sur les prix connus.''',
+]
+solution = '''$<<s>> \div (<<n>> - <<m>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:null'
+retour = '''Une case vide compte-t-elle comme un zéro ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', m = '2', s = '400', r = '50', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '25', m = '5', s = '900', r = '45', w1 = '36' }
+
+[[question.jeu]]
+valeurs = { n = '8', m = '3', s = '150', r = '30', w1 = '18.75' }
+
+[[question]]
+id = 'INFO-202.C3.E06'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Complète : le **plus gros ordre** de chaque client.'''
+corrige = '''
+from base import lire
+q = """
+SELECT client,
+  MAX(quantite) AS gros
+FROM ordres
+GROUP BY client
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT client,
+  ___ AS gros
+FROM ordres
+GROUP BY client
+"""
+lire(q)
+'''
+indices = [
+  '''Le maximum d'un groupe.''',
+]
+solution = '''Un groupe par client, une seule quantité gardée.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Nina', 10), ('Omar', 20)]'''
+message = '''Omar achète 5, puis 20 : quel est son plus gros ordre ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Lou', 4), ('Nina', 30), ('Omar', 6)]'''
+message = '''Et dans une autre base ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT client,
+  SUM(quantite) AS gros
+FROM ordres
+GROUP BY client
+"""
+lire(q)
+'''
+erreur = 'notion:agregat'
+retour = '''Le plus gros, ou le total ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT client,
+  MIN(quantite) AS gros
+FROM ordres
+GROUP BY client
+"""
+lire(q)
+'''
+erreur = 'notion:agregat'
+retour = '''Le plus gros, ou le plus petit ?'''
+
+[[question]]
+id = 'INFO-202.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Une table de taux contient $<<t>>$ taux pour chaque jour, par erreur, au lieu d'un seul. Tu la réunis avec $<<p>>$ prix, un par jour, sur la date. Combien de lignes **en trop** obtiens-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<p>>*<<t>>-<<p>>' }
+indices = [
+  '''Combien de lignes obtiens-tu, et combien en voulais-tu ?''',
+]
+solution = '''$<<p>> \times <<t>>$ lignes au lieu de $<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de lignes sont justes ?'''
+
+[[question.jeu]]
+valeurs = { t = '2', p = '250', r = '250', w1 = '500' }
+
+[[question.jeu]]
+valeurs = { t = '3', p = '120', r = '240', w1 = '360' }
+
+[[question.jeu]]
+valeurs = { t = '4', p = '60', r = '180', w1 = '240' }
+
+[[question]]
+id = 'INFO-202.C3.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:jointures_agregations']
+enonce = '''Complète : les entreprises (leur numéro) qui ont reçu **au moins deux** ordres.'''
+corrige = '''
+from base import lire
+q = """
+SELECT titre_id
+FROM ordres
+GROUP BY titre_id
+HAVING COUNT(*) >= 2
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT titre_id
+FROM ordres
+___
+"""
+lire(q)
+'''
+indices = [
+  '''Un groupe par entreprise, puis un filtre sur sa taille.''',
+]
+solution = '''Le nombre de lignes du groupe, c'est le nombre d'ordres.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[(1,)]'''
+message = '''Quelle entreprise revient deux fois ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[(2,), (4,)]'''
+message = '''Et avec d'autres ordres ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT titre_id
+FROM ordres
+GROUP BY titre_id
+HAVING COUNT(*) > 2
+"""
+lire(q)
+'''
+erreur = 'inegalite:borne'
+retour = '''« Au moins deux » garde-t-il deux ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT titre_id
+FROM ordres
+GROUP BY titre_id
+HAVING COUNT(*) < 2
+"""
+lire(q)
+'''
+erreur = 'inegalite:sens'
+retour = '''Au moins deux, ou moins de deux ?'''

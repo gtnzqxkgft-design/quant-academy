@@ -1,0 +1,305 @@
+
+
+[[question]]
+id = 'INFO-202.C5.E01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:conception_base']
+enonce = '''Une salle de sport note ses membres, ses cours collectifs et les présences. Quelles tables ?'''
+indices = [
+  '''Combien de fois une même personne peut-elle venir ?''',
+]
+solution = '''Une présence relie un membre à un cours, un jour donné.'''
+
+[[question.choix]]
+texte = '''`membres`, `cours` et `presences`'''
+correct = true
+
+[[question.choix]]
+texte = '''Une seule table, avec une colonne pour chaque jour de l'année et une ligne par membre'''
+erreur = 'notion:schema'
+retour = '''Que se passe-t-il le 1er janvier suivant ?'''
+
+[[question.choix]]
+texte = '''`membres` et `cours`'''
+erreur = 'notion:schema'
+retour = '''Où noterais-tu qui est venu ?'''
+
+[[question]]
+id = 'INFO-202.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:conception_base']
+enonce = '''Une base garde $<<v>>$ valeurs par société et par trimestre, une valeur par ligne. Combien de lignes pour $<<s>>$ sociétés sur $<<a>>$ années ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<v>>*<<s>>*<<a>>*4' }
+indices = [
+  '''Combien de trimestres dans une année ?''',
+]
+solution = '''$<<v>> \times <<s>> \times <<a>> \times 4$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de trimestres dans une année ?'''
+
+[[question.jeu]]
+valeurs = { v = '5', s = '100', a = '10', r = '20000', w1 = '5000' }
+
+[[question.jeu]]
+valeurs = { v = '8', s = '50', a = '6', r = '9600', w1 = '2400' }
+
+[[question.jeu]]
+valeurs = { v = '12', s = '20', a = '5', r = '4800', w1 = '1200' }
+
+[[question]]
+id = 'INFO-202.C5.E03'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:conception_base']
+enonce = '''Dans une table de notes, quelle clé interdit deux notes du **même élève** au **même examen** ?'''
+indices = [
+  '''Qu'est-ce qui ne doit pas se répéter ?''',
+]
+solution = '''Le couple ne doit exister qu'une fois.'''
+
+[[question.choix]]
+texte = '''`(eleve_id, examen_id)`'''
+correct = true
+
+[[question.choix]]
+texte = '''`(eleve_id)`, car chaque élève possède un numéro différent des autres'''
+erreur = 'notion:cle_composee'
+retour = '''Un élève passe-t-il un seul examen ?'''
+
+[[question.choix]]
+texte = '''`(note)`'''
+erreur = 'notion:cle_composee'
+retour = '''Deux élèves peuvent-ils avoir 14 ?'''
+
+[[question]]
+id = 'INFO-202.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:conception_base']
+enonce = '''Complète la règle : la quantité doit être **strictement positive**. Le programme compte les lignes acceptées.'''
+corrige = '''
+import sqlite3
+c = """
+CREATE TABLE ordres (
+  client TEXT NOT NULL,
+  q INT CHECK (q > 0)
+)
+"""
+a = """
+INSERT OR IGNORE INTO ordres
+VALUES (?, ?)
+"""
+def acceptes(lignes):
+    lien = sqlite3.connect(
+        ':memory:')
+    lien.execute(c)
+    n = 0
+    for l in lignes:
+        r = lien.execute(a, l)
+        n += r.rowcount
+    return n
+'''
+depart = '''
+import sqlite3
+c = """
+CREATE TABLE ordres (
+  client TEXT NOT NULL,
+  q INT ___
+)
+"""
+a = """
+INSERT OR IGNORE INTO ordres
+VALUES (?, ?)
+"""
+def acceptes(lignes):
+    lien = sqlite3.connect(
+        ':memory:')
+    lien.execute(c)
+    n = 0
+    for l in lignes:
+        r = lien.execute(a, l)
+        n += r.rowcount
+    return n
+'''
+indices = [
+  '''Le mot `CHECK`, puis la condition entre parenthèses.''',
+]
+solution = '''Les lignes refusées sont ignorées ici. Dans un vrai programme, on les garde dans un journal.'''
+
+[[question.test]]
+appel = '''acceptes([('Nina', 5), ('Omar', 0), ('Lou', 8)])'''
+attendu = '''2'''
+message = '''Un ordre de zéro action a-t-il un sens ?'''
+
+[[question.test]]
+appel = '''acceptes([('Nina', -5), ('Omar', 3), ('Lou', 0), ('Ali', -1)])'''
+cache = true
+attendu = '''1'''
+message = '''Et avec des quantités négatives ?'''
+
+[[question.piege]]
+programme = '''
+import sqlite3
+c = """
+CREATE TABLE ordres (
+  client TEXT NOT NULL,
+  q INT CHECK (q >= 0)
+)
+"""
+a = """
+INSERT OR IGNORE INTO ordres
+VALUES (?, ?)
+"""
+def acceptes(lignes):
+    lien = sqlite3.connect(
+        ':memory:')
+    lien.execute(c)
+    n = 0
+    for l in lignes:
+        r = lien.execute(a, l)
+        n += r.rowcount
+    return n
+'''
+erreur = 'inegalite:borne'
+retour = '''Zéro est-il strictement positif ?'''
+
+[[question.piege]]
+programme = '''
+import sqlite3
+c = """
+CREATE TABLE ordres (
+  client TEXT NOT NULL,
+  q INT CHECK (q < 0)
+)
+"""
+a = """
+INSERT OR IGNORE INTO ordres
+VALUES (?, ?)
+"""
+def acceptes(lignes):
+    lien = sqlite3.connect(
+        ':memory:')
+    lien.execute(c)
+    n = 0
+    for l in lignes:
+        r = lien.execute(a, l)
+        n += r.rowcount
+    return n
+'''
+erreur = 'inegalite:sens'
+retour = '''Positif, ou négatif ?'''
+
+[[question]]
+id = 'INFO-202.C5.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:conception_base']
+enonce = '''Combien d'étapes au plus pour trouver un nom dans une liste triée de $<<n>>$ noms, en écartant la moitié à chaque fois ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Divise par 2 jusqu'à 1.''',
+]
+solution = '''$<<n>> = 2^{<<k>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:index'
+retour = '''Écartes-tu un nom à chaque étape, ou la moitié ?'''
+
+[[question.jeu]]
+valeurs = { n = '256', k = '8', r = '8', w1 = '128' }
+
+[[question.jeu]]
+valeurs = { n = '32', k = '5', r = '5', w1 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '8192', k = '13', r = '13', w1 = '4096' }
+
+[[question]]
+id = 'INFO-202.C5.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:conception_base']
+enonce = '''Une appli de musique cherche sans cesse les chansons **d'un artiste**, triées **par date**. Quel index ?'''
+indices = [
+  '''Par quoi commence la recherche ?''',
+]
+solution = '''L'artiste d'abord, puis la date : les lignes voulues se suivent, déjà triées.'''
+
+[[question.choix]]
+texte = '''`(artiste_id, date)`'''
+correct = true
+
+[[question.choix]]
+texte = '''`(date, artiste_id)`, car la date est ce qui sert à trier à la fin'''
+erreur = 'notion:index'
+retour = '''Les chansons d'un artiste seraient-elles côte à côte ?'''
+
+[[question.choix]]
+texte = '''`(titre)`'''
+erreur = 'notion:index'
+retour = '''Cherche-t-on un titre ?'''
+
+[[question]]
+id = 'INFO-202.C5.E07'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:conception_base']
+enonce = '''Une météo garde les **prévisions** : chaque jour, on prévoit les sept jours suivants. Quelles dates faut-il noter ?'''
+indices = [
+  '''Peut-on avoir deux prévisions pour le même dimanche ?''',
+]
+solution = '''Le même dimanche est prévu sept fois. Sans la date de la prévision, on ne peut pas juger si l'on prévoit bien.'''
+
+[[question.choix]]
+texte = '''Le jour où l'on prévoit, et le jour prévu'''
+correct = true
+
+[[question.choix]]
+texte = '''Le jour prévu seulement, puisque c'est lui qui intéresse les gens'''
+erreur = 'notion:date_publication'
+retour = '''Comment distinguer la prévision de lundi de celle de samedi ?'''
+
+[[question.choix]]
+texte = '''Le jour où l'on prévoit seulement'''
+erreur = 'notion:date_publication'
+retour = '''Saurait-on de quel dimanche il s'agit ?'''
+
+[[question]]
+id = 'INFO-202.C5.E08'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-202:conception_base']
+enonce = '''Un chiffre a été publié, puis corrigé $<<c>>$ fois. Il y a $<<n>>$ chiffres dans la base, tous dans ce cas, et chaque version a sa ligne. Combien de lignes contient la table ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<c>>+1)' }
+indices = [
+  '''La première version compte aussi.''',
+]
+solution = '''$<<n>> \times (<<c>> + 1)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté la première version ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:version'
+retour = '''Remplace-t-on l'ancienne version ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', c = '2', r = '600', w1 = '400', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { n = '75', c = '3', r = '300', w1 = '225', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { n = '1000', c = '4', r = '5000', w1 = '4000', w2 = '1000' }

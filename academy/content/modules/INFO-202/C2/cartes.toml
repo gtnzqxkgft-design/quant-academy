@@ -1,0 +1,1399 @@
+# Parcours en cartes de INFO-202.C2. Filtrer, chercher un motif, valeurs inconnues, trier. Données fictives.
+
+[[notion]]
+id = 'INFO-202.C2:filtres'
+titre = '''Choisir des lignes'''
+competence = 'INFO-202:requetes_select'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K09', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-202.C2:motifs'
+titre = '''Listes, bornes et motifs'''
+competence = 'INFO-202:requetes_select'
+questions = ['P2', 'K10', 'K11', 'K12', 'K13', 'K14', 'K27', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-202.C2:inconnu'
+titre = '''Les valeurs inconnues'''
+competence = 'INFO-202:requetes_select'
+questions = ['P3', 'K01', 'K15', 'K16', 'K24', 'K25', 'K26', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-202.C2:tri'
+titre = '''Trier et couper'''
+competence = 'INFO-202:requetes_select'
+questions = ['P4', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K28', 'K29', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-202.C2.P1'
+indices = [
+  '''Lis la colonne `pays`.''',
+]
+solution = '''Alba et Cobalt : 2 lignes.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:where'
+retour = '''La condition garde-t-elle toutes les lignes ?'''
+
+[[point]]
+id = 'INFO-202.C2.P2'
+indices = [
+  '''Les deux bornes comptent.''',
+]
+solution = '''40, 50 et 60 : 3 prix.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'notion:between'
+retour = '''Les bornes 40 et 60 sont-elles gardées ?'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'notion:between'
+retour = '''Les deux bornes sont-elles gardées ?'''
+
+[[point]]
+id = 'INFO-202.C2.P3'
+indices = [
+  '''Une comparaison avec `NULL` n'est jamais vraie.''',
+]
+solution = '''12 prix connus, dont 5 au-dessus : 7 lignes.'''
+
+[[point.piege]]
+reponse = '15'
+erreur = 'notion:null'
+retour = '''Un prix inconnu est-il sous 50 ?'''
+
+[[point]]
+id = 'INFO-202.C2.P4'
+indices = [
+  '''`DESC` commence par le plus grand.''',
+]
+solution = '''90, puis 60 : la deuxième ligne vaut 60.'''
+
+[[point.piege]]
+reponse = '40'
+erreur = 'notion:order_by'
+retour = '''Par quel bout `DESC` commence-t-il ?'''
+
+[[question]]
+id = 'INFO-202.C2.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Alba vaut 40 €. Le prix d'Eiger est inconnu : `NULL`. Tu demandes les entreprises dont le prix **n'est pas** 40. Eiger apparaît-elle ?'''
+solution = '''La base ne sait pas si ce prix vaut 40. Dans le doute, elle ne montre pas la ligne.'''
+
+[[question.choix]]
+texte = '''Non, elle disparaît sans prévenir'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : son prix n'est pas 40, puisque la case est vide et ne contient aucun nombre'''
+erreur = 'notion:null'
+retour = '''La base sait-elle que ce prix n'est pas 40 ?'''
+
+[[question.choix]]
+texte = '''La requête s'arrête sur une erreur'''
+erreur = 'notion:null'
+retour = '''As-tu déjà vu une erreur à cause de `NULL` ?'''
+
+[[question]]
+id = 'INFO-202.C2.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Rappel des prix : Alba 40, Boréal 25, Cobalt 60, Delta 90, Eiger inconnu. Que va afficher ce programme ?'''
+affiche = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE prix > 50
+"""
+lire(q)
+'''
+acceptees = ['''nom
+Cobalt
+Delta''']
+solution = '''`WHERE` garde les lignes où la condition est vraie.'''
+
+[[question.piege]]
+reponse = '''nom
+Alba
+Boréal'''
+erreur = 'inegalite:sens'
+retour = '''Le signe `>` garde-t-il les petits prix, ou les grands ?'''
+
+[[question.piege]]
+reponse = '''prix
+60
+90'''
+erreur = 'notion:select'
+retour = '''Quelle colonne est demandée ?'''
+
+[[question]]
+id = 'INFO-202.C2.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Quelle condition écrire après `WHERE` ?'''
+solution = '''Un texte entre apostrophes, un nombre sans rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Les banques.'''
+solution = '''Un seul signe égal, contrairement à Python.'''
+
+[[question.partie.choix]]
+texte = '''`secteur = 'banque'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`secteur = banque`'''
+erreur = 'forme:apostrophes'
+retour = '''Sans apostrophes, est-ce un texte ou un nom de colonne ?'''
+
+[[question.partie.choix]]
+texte = '''`banque = 'secteur'`'''
+erreur = 'notion:where'
+retour = '''Laquelle des deux est une colonne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Les prix de 50 € ou moins.'''
+solution = '''« Ou moins » : la borne est comprise.'''
+
+[[question.partie.choix]]
+texte = '''`prix <= 50`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`prix < 50`'''
+erreur = 'inegalite:borne'
+retour = '''Un prix de 50 € doit-il rester ?'''
+
+[[question.partie.choix]]
+texte = '''`prix >= 50`'''
+erreur = 'inegalite:sens'
+retour = '''Un prix de 90 € doit-il rester ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tout sauf la France.'''
+solution = '''`<>` veut dire « différent de ». `!=` marche aussi.'''
+
+[[question.partie.choix]]
+texte = '''`pays <> 'France'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`pays = 'sauf France'`'''
+erreur = 'notion:where'
+retour = '''Un pays s'appelle-t-il ainsi ?'''
+
+[[question.partie.choix]]
+texte = '''`pays < 'France'`'''
+erreur = 'notion:where'
+retour = '''Cherches-tu un ordre, ou une différence ?'''
+
+[[question]]
+id = 'INFO-202.C2.K04'
+type = 'code'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises de l'**énergie**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur = 'énergie'
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''Une colonne, un signe égal, un texte entre apostrophes.''',
+]
+solution = '''La casse compte : `'Énergie'` avec une majuscule ne trouverait rien.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba',), ('Cobalt',)]'''
+message = '''Quelle colonne donne le secteur ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Givre',), ('Hélios',), ('Kelvin',)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur <> 'énergie'
+"""
+lire(q)
+'''
+erreur = 'logique:negation'
+retour = '''Veux-tu celles de l'énergie, ou les autres ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur = 'banque'
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Quel secteur est demandé ?'''
+
+[[question]]
+id = 'INFO-202.C2.K05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Sur une table, $<<a>>$ entreprises sont des banques, $<<b>>$ sont françaises, et $<<c>>$ sont les deux à la fois. Combien de lignes donne `secteur = 'banque' OR pays = 'France'` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>-<<c>>' }
+indices = [
+  '''Les banques françaises sont dans les deux groupes.''',
+]
+solution = '''$<<a>> + <<b>> - <<c>>$ : une ligne ne sort qu'une fois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:double_compte'
+retour = '''Combien de fois as-tu compté les banques françaises ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:et_ou'
+retour = '''Est-ce `AND`, ou `OR` ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '30', c = '5', r = '37', w1 = '42', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '14', c = '2', r = '20', w1 = '22', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '90', c = '22', r = '118', w1 = '140', w2 = '22' }
+
+[[question]]
+id = 'INFO-202.C2.K06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''« Je veux les entreprises françaises **et** les entreprises suisses. » Quelqu'un écrit `pays = 'France' AND pays = 'Suisse'`. Qu'obtient-il ?'''
+solution = '''La condition se lit sur une ligne à la fois. Il faut `OR`.'''
+
+[[question.choix]]
+texte = '''Rien du tout'''
+correct = true
+
+[[question.choix]]
+texte = '''Les deux groupes, l'un après l'autre, comme dans la phrase en français'''
+erreur = 'logique:et_ou'
+retour = '''Une même ligne peut-elle avoir deux pays ?'''
+
+[[question.choix]]
+texte = '''Seulement les françaises'''
+erreur = 'logique:et_ou'
+retour = '''Une entreprise française remplit-elle aussi la seconde condition ?'''
+
+[[question]]
+id = 'INFO-202.C2.K07'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : l'énergie, **et** sous 50 €.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE secteur = 'énergie'
+  AND prix < 50
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE secteur = 'énergie'
+  ___
+"""
+lire(q)
+'''
+indices = [
+  '''Un mot de liaison, puis la seconde condition.''',
+]
+solution = '''Avec `AND`, chaque condition ajoutée enlève des lignes, ou n'en change aucune.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba', 40)]'''
+message = '''Cobalt coûte 60 € : doit-elle rester ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Hélios', 35)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE secteur = 'énergie'
+  OR prix < 50
+"""
+lire(q)
+'''
+erreur = 'logique:et_ou'
+retour = '''Faut-il les deux conditions, ou une seule suffit-elle ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE secteur = 'énergie'
+  AND prix > 50
+"""
+lire(q)
+'''
+erreur = 'inegalite:sens'
+retour = '''Sous 50 €, ou au-dessus ?'''
+
+[[question]]
+id = 'INFO-202.C2.K08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''`WHERE secteur = 'banque' OR secteur = 'énergie' AND prix < 50`. Une **banque** à 80 € sort-elle ?'''
+solution = '''`AND` se lit avant `OR`, comme $\times$ avant $+$. Pour l'inverse, mets des parenthèses.'''
+
+[[question.choix]]
+texte = '''Oui : la condition sur le prix ne touche que l'énergie'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : le prix doit être sous 50 €, puisque la condition est écrite à la fin de la ligne'''
+erreur = 'priorite:et_ou'
+retour = '''Lequel se lit en premier, `AND` ou `OR` ?'''
+
+[[question.choix]]
+texte = '''Non : une banque n'est pas dans l'énergie'''
+erreur = 'logique:et_ou'
+retour = '''Faut-il remplir les deux secteurs à la fois ?'''
+
+[[question]]
+id = 'INFO-202.C2.K09'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises qui ne sont **pas françaises**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, pays
+FROM titres
+WHERE pays <> 'France'
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, pays
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''Le signe « différent de ».''',
+]
+solution = '''`<>` ou `!=` : les deux s'écrivent.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Boréal', 'Suède'), ('Delta', 'Italie'), ('Eiger', 'Suisse')]'''
+message = '''Alba est française : doit-elle rester ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Givre', 'Suède'), ('Jade', 'Italie'), ('Kelvin', 'Suisse')]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, pays
+FROM titres
+WHERE pays = 'France'
+"""
+lire(q)
+'''
+erreur = 'logique:negation'
+retour = '''Veux-tu la France, ou le reste ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, pays
+FROM titres
+WHERE pays <> 'Italie'
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Quel pays faut-il écarter ?'''
+
+[[question]]
+id = 'INFO-202.C2.K10'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Alba et Cobalt sont en France, Boréal en Suède, Delta en Italie, Eiger en Suisse. Que va afficher ce programme ?'''
+affiche = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE pays IN
+  ('Suède', 'Suisse')
+"""
+lire(q)
+'''
+acceptees = ['''nom
+Boréal
+Eiger''']
+solution = '''`IN` remplace une suite de `OR`. `NOT IN` garde les autres.'''
+
+[[question.piege]]
+reponse = '''nom
+Alba
+Cobalt
+Delta'''
+erreur = 'logique:negation'
+retour = '''`IN` garde-t-il la liste, ou l'écarte-t-il ?'''
+
+[[question.piege]]
+reponse = '''nom'''
+erreur = 'logique:et_ou'
+retour = '''Un seul pays de la liste suffit-il ?'''
+
+[[question]]
+id = 'INFO-202.C2.K11'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''`BETWEEN a AND b` garde les valeurs de a à b. Complète : les prix de **25 à 60 €**, bornes comprises.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix
+  BETWEEN 25 AND 60
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix
+  ___
+"""
+lire(q)
+'''
+indices = [
+  '''Trois mots-clés possibles, dont deux ici : `BETWEEN` et `AND`.''',
+]
+solution = '''La petite borne d'abord. À l'envers, la base ne trouve rien, et ne dit rien.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba', 40), ('Boréal', 25), ('Cobalt', 60)]'''
+message = '''Boréal vaut 25 € : doit-elle rester ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Hélios', 35), ('Iris', 55)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix
+  BETWEEN 26 AND 59
+"""
+lire(q)
+'''
+erreur = 'notion:between'
+retour = '''Les bornes doivent-elles rester ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix
+  BETWEEN 60 AND 25
+"""
+lire(q)
+'''
+erreur = 'notion:between'
+retour = '''Dans quel ordre écrit-on les bornes ?'''
+
+[[question]]
+id = 'INFO-202.C2.K12'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Une table contient une ligne par jour : jour 1, jour 2, jour 3… Combien de lignes donne `jour BETWEEN <<a>> AND <<b>>` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>-<<a>>+1' }
+indices = [
+  '''Les deux bornes sont gardées.''',
+]
+solution = '''$<<b>> - <<a>> + 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:between'
+retour = '''Le premier jour est-il gardé ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '20', r = '11', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '35', r = '31', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '100', b = '104', r = '5', w1 = '4' }
+
+[[question]]
+id = 'INFO-202.C2.K13'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Avec `LIKE`, le signe `%` remplace n'importe quelle suite de lettres. Que trouve chaque motif ?'''
+solution = '''Le `%` se met là où tu ne sais pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`nom LIKE 'A%'`'''
+solution = '''A, puis n'importe quoi.'''
+
+[[question.partie.choix]]
+texte = '''Les noms qui commencent par A'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les noms qui finissent par A'''
+erreur = 'notion:like'
+retour = '''Où est le `%` : avant, ou après le A ?'''
+
+[[question.partie.choix]]
+texte = '''Le nom « A » seul'''
+erreur = 'notion:like'
+retour = '''Que remplace le `%` ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`nom LIKE '%bank%'`'''
+solution = '''N'importe quoi avant, n'importe quoi après.'''
+
+[[question.partie.choix]]
+texte = '''Les noms qui contiennent « bank »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les noms qui commencent par « bank »'''
+erreur = 'notion:like'
+retour = '''Que permet le premier `%` ?'''
+
+[[question.partie.choix]]
+texte = '''Les noms égaux à « %bank% »'''
+erreur = 'notion:like'
+retour = '''Le `%` se lit-il comme une lettre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`nom LIKE '%SA'`'''
+solution = '''Tout ce qui précède est libre.'''
+
+[[question.partie.choix]]
+texte = '''Les noms qui finissent par « SA »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les noms qui commencent par « SA »'''
+erreur = 'notion:like'
+retour = '''Où est le `%` : avant, ou après ?'''
+
+[[question.partie.choix]]
+texte = '''Les noms sans « SA »'''
+erreur = 'notion:like'
+retour = '''`LIKE` cherche-t-il, ou écarte-t-il ?'''
+
+[[question]]
+id = 'INFO-202.C2.K14'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les noms qui **contiennent** un « o ».'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom LIKE '%o%'
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''Des lettres avant, des lettres après.''',
+]
+solution = '''Le `%` accepte aussi « aucune lettre » : un « o » final compte.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Boréal',), ('Cobalt',)]'''
+message = '''Boréal contient-elle un « o » ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Fado',), ('Hélios',)]'''
+message = '''Et avec d'autres noms ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom LIKE 'o%'
+"""
+lire(q)
+'''
+erreur = 'notion:like'
+retour = '''Le « o » est-il au début du nom ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom LIKE '%o'
+"""
+lire(q)
+'''
+erreur = 'notion:like'
+retour = '''Le « o » est-il à la fin du nom ?'''
+
+[[question]]
+id = 'INFO-202.C2.K15'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Pour trouver les prix manquants, tu écris `WHERE prix = NULL`. Combien de lignes obtiens-tu, si trois prix manquent ?'''
+solution = '''On écrit `prix IS NULL`. Et `prix IS NOT NULL` pour le contraire.'''
+
+[[question.choix]]
+texte = '''0'''
+correct = true
+
+[[question.choix]]
+texte = '''3, une pour chaque prix qui manque dans la table'''
+erreur = 'notion:null'
+retour = '''« Inconnu égale inconnu » : la base peut-elle répondre oui ?'''
+
+[[question.choix]]
+texte = '''Toutes'''
+erreur = 'notion:null'
+retour = '''La condition est-elle vraie pour un prix connu ?'''
+
+[[question]]
+id = 'INFO-202.C2.K16'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises **sans prix**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE prix IS NULL
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''Deux mots, sans signe égal.''',
+]
+solution = '''C'est souvent la première requête à écrire sur des données neuves.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Eiger',)]'''
+message = '''Quelle entreprise n'a pas de prix ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Jade',)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE prix = NULL
+"""
+lire(q)
+'''
+erreur = 'notion:null'
+retour = '''Le signe `=` marche-t-il avec une valeur inconnue ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE prix IS NOT NULL
+"""
+lire(q)
+'''
+erreur = 'logique:negation'
+retour = '''Cherches-tu les prix connus, ou les autres ?'''
+
+[[question]]
+id = 'INFO-202.C2.K17'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Prix : Alba 40, Boréal 25, Cobalt 60, Delta 90, Eiger inconnu. Que va afficher ce programme ?'''
+affiche = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE prix < 70
+ORDER BY prix
+"""
+lire(q)
+'''
+acceptees = ['''nom
+Boréal
+Alba
+Cobalt''']
+solution = '''`ORDER BY` trie du plus petit au plus grand. `DESC` fait l'inverse.'''
+
+[[question.piege]]
+reponse = '''nom
+Cobalt
+Alba
+Boréal'''
+erreur = 'notion:order_by'
+retour = '''Sans autre mot, trie-t-on du plus petit au plus grand ?'''
+
+[[question.piege]]
+reponse = '''nom
+Alba
+Boréal
+Cobalt'''
+erreur = 'notion:order_by'
+retour = '''Que change la dernière ligne de la requête ?'''
+
+[[question]]
+id = 'INFO-202.C2.K18'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les **deux prix les plus élevés**, le plus grand d'abord.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+ORDER BY prix DESC
+LIMIT 2
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+___
+"""
+lire(q)
+'''
+indices = [
+  '''Trier, puis couper.''',
+]
+solution = '''Trier puis couper : c'est ainsi que l'on fait tous les classements.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Delta', 90), ('Cobalt', 60)]'''
+message = '''Quel prix doit venir en premier ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Kelvin', 85), ('Givre', 70)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+ORDER BY prix
+LIMIT 2
+"""
+lire(q)
+'''
+erreur = 'notion:order_by'
+retour = '''Du plus petit au plus grand, ou l'inverse ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+ORDER BY prix DESC
+LIMIT 3
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Combien de lignes demande-t-on ?'''
+
+[[question]]
+id = 'INFO-202.C2.K19'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Remets les morceaux dans l'ordre exigé par SQL.'''
+elements = [
+  '''SELECT nom, prix''',
+  '''FROM titres''',
+  '''WHERE secteur = 'banque'''',
+  '''ORDER BY prix DESC''',
+  '''LIMIT 5;''',
+]
+solution = '''Quoi, où, lesquelles, dans quel ordre, combien.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Où cherche-t-on, avant de filtrer ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Trie-t-on avant, ou après avoir choisi les lignes ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Que garderait-on, en coupant avant de trier ?'''
+
+[[question]]
+id = 'INFO-202.C2.K20'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Alba et Cobalt sont les deux entreprises de l'énergie, et toutes deux sont françaises. Que va afficher ce programme ?'''
+affiche = '''
+from base import lire
+q = """
+SELECT DISTINCT pays
+FROM titres
+WHERE secteur = 'énergie'
+"""
+lire(q)
+'''
+acceptees = ['''pays
+France''']
+solution = '''`DISTINCT` retire les lignes répétées du résultat.'''
+
+[[question.piege]]
+reponse = '''pays
+France
+France'''
+erreur = 'notion:distinct'
+retour = '''Que fait `DISTINCT` de deux lignes pareilles ?'''
+
+[[question.piege]]
+reponse = '''nom
+Alba
+Cobalt'''
+erreur = 'notion:select'
+retour = '''Quelle colonne est demandée ?'''
+
+[[question]]
+id = 'INFO-202.C2.K21'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Une table de $<<n>>$ entreprises couvre $<<s>>$ secteurs. Combien de lignes donne `SELECT DISTINCT secteur FROM titres` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<s>>' }
+indices = [
+  '''Chaque secteur sort une seule fois.''',
+]
+solution = '''Un secteur, une ligne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:distinct'
+retour = '''Que retire `DISTINCT` ?'''
+
+[[question.jeu]]
+valeurs = { n = '500', s = '11', r = '11', w1 = '500' }
+
+[[question.jeu]]
+valeurs = { n = '80', s = '6', r = '6', w1 = '80' }
+
+[[question.jeu]]
+valeurs = { n = '1200', s = '24', r = '24', w1 = '1200' }
+
+[[question]]
+id = 'INFO-202.C2.K22'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Sans `ORDER BY`, ta requête a toujours rendu les lignes dans l'ordre des numéros. Peux-tu compter dessus demain ?'''
+solution = '''Si l'ordre compte pour toi, écris-le.'''
+
+[[question.choix]]
+texte = '''Non : sans `ORDER BY`, aucun ordre n'est promis'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : une base de données garde les lignes dans l'ordre où elles ont été enregistrées'''
+erreur = 'notion:order_by'
+retour = '''Quelqu'un te l'a-t-il promis, ou l'as-tu seulement observé ?'''
+
+[[question.choix]]
+texte = '''Oui, tant que la table a une clé'''
+erreur = 'notion:order_by'
+retour = '''Une clé sert-elle à identifier, ou à ranger ?'''
+
+[[question]]
+id = 'INFO-202.C2.K23'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Tu cherches l'entreprise la **moins chère** avec `ORDER BY prix LIMIT 1`. SQLite renvoie Eiger, dont le prix est `NULL`. Que s'est-il passé ?'''
+solution = '''Ajoute `WHERE prix IS NOT NULL`. D'autres bases mettent les inconnus à la fin : vérifie la tienne.'''
+
+[[question.choix]]
+texte = '''SQLite range les valeurs inconnues avant toutes les autres'''
+correct = true
+
+[[question.choix]]
+texte = '''La base a remplacé la valeur inconnue par zéro, qui est le plus petit prix possible'''
+erreur = 'notion:null'
+retour = '''Le résultat affiche-t-il 0, ou `NULL` ?'''
+
+[[question.choix]]
+texte = '''`LIMIT 1` choisit une ligne au hasard'''
+erreur = 'notion:limit'
+retour = '''Que fait `LIMIT`, une fois les lignes triées ?'''
+
+[[question]]
+id = 'INFO-202.C2.K24'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Le prix d'Eiger est `NULL`. Eiger sort-elle avec cette condition ?'''
+solution = '''Une comparaison avec `NULL` ne répond ni oui, ni non. `WHERE` ne garde que les « oui ».'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`prix > 50`'''
+solution = '''On ne sait pas.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:null'
+retour = '''La base peut-elle affirmer que ce prix dépasse 50 ?'''
+
+[[question.partie.choix]]
+texte = '''Une fois sur deux'''
+erreur = 'notion:null'
+retour = '''Une requête tire-t-elle au sort ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`prix <= 50`'''
+solution = '''On ne sait pas non plus.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'notion:null'
+retour = '''La base peut-elle affirmer que ce prix est sous 50 ?'''
+
+[[question.partie.choix]]
+texte = '''Une fois sur deux'''
+erreur = 'notion:null'
+retour = '''Une requête tire-t-elle au sort ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`prix IS NULL`'''
+solution = '''Cette question-là a une réponse.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non'''
+erreur = 'notion:null'
+retour = '''La case est-elle vide, oui ou non ?'''
+
+[[question.partie.choix]]
+texte = '''Seulement avec `=`'''
+erreur = 'notion:null'
+retour = '''Le signe `=` a-t-il marché, plus haut ?'''
+
+[[question]]
+id = 'INFO-202.C2.K25'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Une table a $<<n>>$ entreprises. $<<k>>$ prix sont inconnus et $<<h>>$ dépassent 50 €. Combien de lignes donne `WHERE prix <= 50` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k>>-<<h>>' }
+indices = [
+  '''Les prix inconnus ne sortent ni d'un côté, ni de l'autre.''',
+]
+solution = '''$<<n>> - <<k>> - <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:null'
+retour = '''Les prix inconnus sont-ils sous 50 € ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', k = '8', h = '30', r = '62', w1 = '70' }
+
+[[question.jeu]]
+valeurs = { n = '640', k = '40', h = '250', r = '350', w1 = '390' }
+
+[[question.jeu]]
+valeurs = { n = '75', k = '5', h = '20', r = '50', w1 = '55' }
+
+[[question]]
+id = 'INFO-202.C2.K26'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Une requête garde les prix au-dessus de 50 €, une autre les prix de 50 € ou moins. La première donne 300 lignes, la seconde 650. La table en a 1 000. Où sont les 50 autres ?'''
+solution = '''Additionner les deux morceaux et comparer au total : un contrôle de dix secondes.'''
+
+[[question.choix]]
+texte = '''Leur prix est inconnu'''
+correct = true
+
+[[question.choix]]
+texte = '''Leur prix vaut exactement 50 €, et les deux requêtes les ont donc oubliées'''
+erreur = 'inegalite:borne'
+retour = '''La seconde requête garde-t-elle 50 € ?'''
+
+[[question.choix]]
+texte = '''Elles sont en double'''
+erreur = 'notion:null'
+retour = '''Une ligne en double manquerait-elle au total ?'''
+
+[[question]]
+id = 'INFO-202.C2.K27'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : le secteur est **banque ou santé**. Écris une liste.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur IN
+  ('banque', 'santé')
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur IN
+  ___
+"""
+lire(q)
+'''
+indices = [
+  '''Des parenthèses, des apostrophes, une virgule.''',
+]
+solution = '''Pour dix secteurs, la liste reste lisible. Dix `OR` ne le seraient pas.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Boréal',), ('Delta',), ('Eiger',)]'''
+message = '''Delta travaille dans la santé : est-elle là ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Fado',), ('Iris',), ('Jade',)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur IN
+  ('banque')
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Combien de secteurs faut-il garder ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE secteur IN
+  ('banque', 'énergie')
+"""
+lire(q)
+'''
+erreur = 'enonce:lecture'
+retour = '''Quels secteurs faut-il garder ?'''
+
+[[question]]
+id = 'INFO-202.C2.K28'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : l'entreprise **la moins chère**, parmi les prix connus.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix IS NOT NULL
+ORDER BY prix
+LIMIT 1
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+___
+LIMIT 1
+"""
+lire(q)
+'''
+indices = [
+  '''D'abord écarter les inconnus, ensuite trier.''',
+]
+solution = '''Filtrer, trier, couper : trois lignes à écrire presque sans réfléchir.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Boréal', 25)]'''
+message = '''Quel est le plus petit prix connu ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Fado', 15)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix IS NOT NULL
+ORDER BY prix DESC
+LIMIT 1
+"""
+lire(q)
+'''
+erreur = 'notion:order_by'
+retour = '''La moins chère, ou la plus chère ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix IS NULL
+ORDER BY prix
+LIMIT 1
+"""
+lire(q)
+'''
+erreur = 'notion:null'
+retour = '''Un prix inconnu est-il le plus petit ?'''
+
+[[question]]
+id = 'INFO-202.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''`WHERE secteur = 'banque' LIMIT 10`, sur une table de 5 000 entreprises, dont 300 banques. Que fait la base ?'''
+solution = '''Le filtre passe d'abord. `LIMIT` coupe en tout dernier.'''
+
+[[question.choix]]
+texte = '''Elle cherche des banques, et s'arrête à dix'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle prend les dix premières lignes de la table, puis garde les banques parmi elles'''
+erreur = 'notion:limit'
+retour = '''Pourrais-tu alors n'obtenir aucune banque ?'''
+
+[[question.choix]]
+texte = '''Elle renvoie les dix plus grandes banques'''
+erreur = 'notion:limit'
+retour = '''Où as-tu demandé un tri ?'''
+
+[[question]]
+id = 'INFO-202.C2.K30'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''On peut trier sur deux colonnes : la seconde départage les égalités. Boréal et Eiger sont des banques, Delta est dans la santé. Que va afficher ce programme ?'''
+affiche = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE pays <> 'France'
+ORDER BY secteur, nom DESC
+"""
+lire(q)
+'''
+acceptees = ['''nom
+Eiger
+Boréal
+Delta''']
+solution = '''`DESC` ne touche que la colonne qui le précède.'''
+
+[[question.piege]]
+reponse = '''nom
+Delta
+Boréal
+Eiger'''
+erreur = 'notion:order_by'
+retour = '''Sur quelle colonne porte `DESC` ?'''
+
+[[question.piege]]
+reponse = '''nom
+Boréal
+Eiger
+Delta'''
+erreur = 'notion:order_by'
+retour = '''Entre deux banques, laquelle vient d'abord, avec `DESC` ?'''

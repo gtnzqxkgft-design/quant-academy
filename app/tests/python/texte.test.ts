@@ -114,6 +114,15 @@ describe('ce que l\'écran dit d\'un programme', () => {
     }
   });
 
+  it('the errors of a query are said in French, from the course\'s base or from sqlite3 itself', () => {
+    const cases: [string, string][] = [
+      ['near "FORM": syntax error', 'à FORM'], ['incomplete input', 's\'arrête trop tôt'], ['no such column: nomm', 's\'appelle nomm'],
+      ['no such table: titre', 'Quelles tables'], ['ambiguous column name: id', 'Laquelle veux-tu'], ['misuse of aggregate: SUM()', 'filtre les groupes'],
+    ];
+    for (const kind of ['ErreurSQL', 'sqlite3.OperationalError']) for (const [text, said] of cases) expect(plain(enFrancais(`${kind}: ${text}`))).toContain(said);
+    expect(plain(enFrancais('sqlite3.ProgrammingError: Incorrect number of bindings supplied. The current statement uses 1, and there are 6 supplied.'))).toMatch(/1.*6/);
+  });
+
   it('an error never met still says what to look at', () => {
     expect(plain(enFrancais('LookupError: unknown'))).toContain('la ligne marquée');
   });

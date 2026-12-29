@@ -1,0 +1,388 @@
+
+
+[[question]]
+id = 'INFO-202.C2.E01'
+type = 'code'
+niveau = 1
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises dont le prix est **d'au moins 60 €**.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix >= 60
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''« Au moins » comprend la borne.''',
+]
+solution = '''Un prix de 60 € est bien d'au moins 60 €.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Cobalt', 60), ('Delta', 90)]'''
+message = '''Cobalt vaut exactement 60 € : doit-elle rester ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Givre', 70), ('Kelvin', 85)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix > 60
+"""
+lire(q)
+'''
+erreur = 'inegalite:borne'
+retour = '''« Au moins 60 » garde-t-il 60 ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix <= 60
+"""
+lire(q)
+'''
+erreur = 'inegalite:sens'
+retour = '''« Au moins », est-ce plus, ou moins ?'''
+
+[[question]]
+id = 'INFO-202.C2.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Dans une table, $<<a>>$ entreprises sont des banques, et $<<c>>$ d'entre elles sont françaises. Combien de lignes donne `secteur = 'banque' AND pays <> 'France'` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<c>>' }
+indices = [
+  '''Les banques, sans les françaises.''',
+]
+solution = '''$<<a>> - <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:negation'
+retour = '''Veux-tu les françaises, ou les autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:et_ou'
+retour = '''`AND` ajoute-t-il des lignes ?'''
+
+[[question.jeu]]
+valeurs = { a = '45', c = '18', r = '27', w1 = '18', w2 = '63' }
+
+[[question.jeu]]
+valeurs = { a = '120', c = '33', r = '87', w1 = '33', w2 = '153' }
+
+[[question.jeu]]
+valeurs = { a = '28', c = '9', r = '19', w1 = '9', w2 = '37' }
+
+[[question]]
+id = 'INFO-202.C2.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les noms qui **commencent** par une lettre de A à C. (Un texte se compare dans l'ordre du dictionnaire.)'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom < 'D'
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE ___
+"""
+lire(q)
+'''
+indices = [
+  '''Quelle est la première lettre à écarter ?''',
+]
+solution = '''« Cobalt » est plus loin que « C » : on coupe donc à la lettre suivante.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Alba',), ('Boréal',), ('Cobalt',)]'''
+message = '''Cobalt vient-elle avant la lettre D ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[]'''
+message = '''Et avec d'autres noms ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom > 'D'
+"""
+lire(q)
+'''
+erreur = 'inegalite:sens'
+retour = '''Avant, ou après la lettre D ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom
+FROM titres
+WHERE nom <= 'C'
+"""
+lire(q)
+'''
+erreur = 'notion:between'
+retour = '''« Cobalt » vient-il avant « C » tout seul ?'''
+
+[[question]]
+id = 'INFO-202.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Une table a une ligne par numéro, de 1 à $<<n>>$. Combien de lignes donne `numero NOT BETWEEN <<a>> AND <<b>>` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-(<<b>>-<<a>>+1)' }
+indices = [
+  '''Combien de lignes `BETWEEN` garderait-il ?''',
+]
+solution = '''`BETWEEN` en garde $<<b>> - <<a>> + 1$. On les retire de $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:negation'
+retour = '''Veux-tu la tranche, ou le reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:between'
+retour = '''Les deux bornes sont-elles dans la tranche ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', a = '50', b = '80', r = '169', w1 = '31', w2 = '170' }
+
+[[question.jeu]]
+valeurs = { n = '365', a = '60', b = '90', r = '334', w1 = '31', w2 = '335' }
+
+[[question.jeu]]
+valeurs = { n = '90', a = '11', b = '25', r = '75', w1 = '15', w2 = '76' }
+
+[[question]]
+id = 'INFO-202.C2.E05'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Un fichier d'élèves contient une colonne `note`. Les absents ont `NULL`. Que donne `WHERE note < 10` ?'''
+indices = [
+  '''Une note inconnue est-elle sous 10 ?''',
+]
+solution = '''Les absents ne sortent pas. Pour les voir : `note IS NULL`.'''
+
+[[question.choix]]
+texte = '''Les élèves notés, sous 10'''
+correct = true
+
+[[question.choix]]
+texte = '''Les élèves sous 10, et tous les absents, puisqu'ils n'ont obtenu aucun point'''
+erreur = 'notion:null'
+retour = '''Sais-tu ce qu'un absent aurait eu ?'''
+
+[[question.choix]]
+texte = '''Les absents seulement'''
+erreur = 'notion:null'
+retour = '''Une note de 7 est-elle sous 10 ?'''
+
+[[question]]
+id = 'INFO-202.C2.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises au-dessus de 50 €, **et** celles dont on ignore le prix.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix > 50
+  OR prix IS NULL
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix > 50
+  ___
+"""
+lire(q)
+'''
+indices = [
+  '''Une ligne remplit l'une, ou l'autre.''',
+]
+solution = '''Le « et » de la phrase devient un `OR` : chaque ligne remplit l'une des deux conditions.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Cobalt', 60), ('Delta', 90), ('Eiger', None)]'''
+message = '''Eiger n'a pas de prix : est-elle là ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Givre', 70), ('Iris', 55), ('Jade', None), ('Kelvin', 85)]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix > 50
+  AND prix IS NULL
+"""
+lire(q)
+'''
+erreur = 'logique:et_ou'
+retour = '''Un prix peut-il être inconnu et dépasser 50 € ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE prix > 50
+  OR prix = NULL
+"""
+lire(q)
+'''
+erreur = 'notion:null'
+retour = '''Le signe `=` marche-t-il avec une valeur inconnue ?'''
+
+[[question]]
+id = 'INFO-202.C2.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-202:requetes_select']
+enonce = '''Une requête triée par prix décroissant donne $<<n>>$ lignes. Tu ajoutes `LIMIT <<k>>`. Combien de lignes disparaissent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k>>' }
+indices = [
+  '''Combien en reste-t-il ?''',
+]
+solution = '''Il en reste $<<k>>$ : $<<n>> - <<k>>$ disparaissent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Demande-t-on celles qui restent ?'''
+
+[[question.jeu]]
+valeurs = { n = '48', k = '10', r = '38', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '310', k = '25', r = '285', w1 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '64', k = '5', r = '59', w1 = '5' }
+
+[[question]]
+id = 'INFO-202.C2.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-202:requetes_select']
+enonce = '''Complète : les entreprises **françaises**, de la plus chère à la moins chère.'''
+corrige = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE pays = 'France'
+ORDER BY prix DESC
+"""
+lire(q)
+'''
+depart = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+___
+"""
+lire(q)
+'''
+indices = [
+  '''Deux lignes : le filtre, puis le tri.''',
+]
+solution = '''Le filtre avant le tri, comme dans la phrase.'''
+
+[[question.test]]
+appel = '''lire(q)'''
+attendu = '''[('Cobalt', 60), ('Alba', 40)]'''
+message = '''Quelle entreprise française est la plus chère ?'''
+
+[[question.test]]
+appel = '''lire(q, base=2)'''
+cache = true
+attendu = '''[('Iris', 55), ('Hélios', 35), ('Fado', 15)]'''
+message = '''Et avec d'autres entreprises ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE pays = 'France'
+ORDER BY prix
+"""
+lire(q)
+'''
+erreur = 'notion:order_by'
+retour = '''De la plus chère à la moins chère : quel mot ajouter ?'''
+
+[[question.piege]]
+programme = '''
+from base import lire
+q = """
+SELECT nom, prix
+FROM titres
+WHERE pays <> 'France'
+ORDER BY prix DESC
+"""
+lire(q)
+'''
+erreur = 'logique:negation'
+retour = '''Veux-tu les françaises, ou les autres ?'''
