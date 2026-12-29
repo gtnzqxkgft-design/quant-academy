@@ -1,0 +1,979 @@
+# Parcours en cartes de PROB-402.C5. État caché, vraisemblance, filtre, usages et limites. Modèles et nombres fictifs.
+
+[[notion]]
+id = 'PROB-402.C5:cache'
+titre = '''Séparer l'état caché et l'observation'''
+competence = 'PROB-402:markov_cache'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'E01', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'PROB-402.C5:emission'
+titre = '''Comparer deux vraisemblances'''
+competence = 'PROB-402:markov_cache'
+questions = ['P2', 'K07', 'K08', 'K09', 'K10', 'K11', 'K19', 'K29', 'E02', 'E07', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'PROB-402.C5:filtre'
+titre = '''Mettre à jour la probabilité du régime'''
+competence = 'PROB-402:markov_cache'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K28', 'K30', 'E04', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'PROB-402.C5:usage'
+titre = '''Utiliser un modèle à régimes sans se tromper'''
+competence = 'PROB-402:markov_cache'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'E03', 'E05', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'PROB-402.C5.P1'
+indices = [
+  '''Deux régimes, deux façons d'avoir une grosse variation.''',
+]
+solution = '''$0{,}3 \times 0{,}5 + 0{,}7 \times 0{,}1 = 0{,}22$.'''
+
+[[point.piege]]
+reponse = '0.3'
+erreur = 'methode:moyenne_simple'
+retour = '''Les deux régimes sont-ils aussi probables ?'''
+
+[[point]]
+id = 'PROB-402.C5.P2'
+indices = [
+  '''La hauteur au centre est inversement proportionnelle à l'écart-type.''',
+]
+solution = '''$8 \div 2 = 4$.'''
+
+[[point.piege]]
+reponse = '0.25'
+erreur = 'signe:sens'
+retour = '''Quelle courbe est la plus haute au centre ?'''
+
+[[point]]
+id = 'PROB-402.C5.P3'
+indices = [
+  '''Deux poids, puis une part.''',
+]
+solution = '''Agité : $0{,}5 \times 0{,}6 = 0{,}3$. Calme : $0{,}5 \times 0{,}2 = 0{,}1$. $0{,}3 \div 0{,}4 = 0{,}75$.'''
+
+[[point.piege]]
+reponse = '0.3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le total ?'''
+
+[[point]]
+id = 'PROB-402.C5.P4'
+indices = [
+  '''Rester agité, ou le devenir.''',
+]
+solution = '''$0{,}4 \times 0{,}9 + 0{,}6 \times 0{,}05 = 0{,}39$.'''
+
+[[point.piege]]
+reponse = '0.36'
+erreur = 'methode:etape_oubliee'
+retour = '''Un marché calme peut-il devenir agité ?'''
+
+[[question]]
+id = 'PROB-402.C5.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-402:markov_cache']
+enonce = '''Tu travailles dans une pièce **sans fenêtre**. Un collègue arrive avec un parapluie mouillé. Quel temps fait-il dehors ?'''
+solution = '''Tu ne vois pas le temps. Tu vois un indice, plus fréquent quand il pleut.'''
+
+[[question.choix]]
+texte = '''Sans doute de la pluie'''
+correct = true
+
+[[question.choix]]
+texte = '''De la pluie, c'est certain'''
+erreur = 'notion:cache'
+retour = '''Vois-tu dehors, ou un indice ?'''
+
+[[question.choix]]
+texte = '''On ne peut rien en dire'''
+erreur = 'notion:cache'
+retour = '''Voit-on autant de parapluies mouillés quand il fait beau ?'''
+
+[[question]]
+id = 'PROB-402.C5.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-402:markov_cache']
+enonce = '''Un marché **agité** a 40 % de jours à grosse variation. Un marché calme, 10 %. Aujourd'hui, presque rien n'a bougé. Le marché est-il calme, à coup sûr ?'''
+solution = '''Même agité, il connaît 60 % de jours tranquilles.'''
+
+[[question.choix]]
+texte = '''Non, seulement plus probablement'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, un marché agité bouge toujours'''
+erreur = 'enonce:mal_lu'
+retour = '''Que se passe-t-il les 60 % de jours restants ?'''
+
+[[question.choix]]
+texte = '''Non, il est sûrement agité'''
+erreur = 'signe:sens'
+retour = '''Où les jours tranquilles sont-ils les plus fréquents ?'''
+
+[[question]]
+id = 'PROB-402.C5.K03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Un modèle à deux régimes. De quelle nature est chaque élément ?'''
+solution = '''On observe des rendements, et l'on devine le reste.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le régime du jour : calme ou agité.'''
+solution = '''Personne ne l'affiche.'''
+
+[[question.partie.choix]]
+texte = '''Caché'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Observé'''
+erreur = 'notion:cache'
+retour = '''Où lirais-tu « agité » dans tes données ?'''
+
+[[question.partie.choix]]
+texte = '''Un réglage du modèle'''
+erreur = 'notion:cache'
+retour = '''Change-t-il d'un jour à l'autre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le rendement du jour.'''
+solution = '''C'est ta seule fenêtre.'''
+
+[[question.partie.choix]]
+texte = '''Observé'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Caché'''
+erreur = 'enonce:mal_lu'
+retour = '''N'est-il pas dans tes données ?'''
+
+[[question.partie.choix]]
+texte = '''Un réglage du modèle'''
+erreur = 'notion:cache'
+retour = '''Change-t-il d'un jour à l'autre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La probabilité de rester calme.'''
+solution = '''Elle est fixe, et doit être estimée.'''
+
+[[question.partie.choix]]
+texte = '''Un réglage du modèle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Observé'''
+erreur = 'notion:cache'
+retour = '''La vois-tu dans une colonne de prix ?'''
+
+[[question.partie.choix]]
+texte = '''Caché'''
+erreur = 'notion:cache'
+retour = '''Est-ce un état, ou une règle ?'''
+
+[[question]]
+id = 'PROB-402.C5.K04'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Dans une chaîne de Markov cachée, de quoi dépend directement l'**observation** du jour ?'''
+solution = '''Le régime suit une chaîne. L'observation ne regarde que lui.'''
+
+[[question.choix]]
+texte = '''Du régime du jour'''
+correct = true
+
+[[question.choix]]
+texte = '''De l'observation d'hier'''
+erreur = 'notion:cache'
+retour = '''Par quoi passe la mémoire ?'''
+
+[[question.choix]]
+texte = '''De tous les régimes passés'''
+erreur = 'notion:cache'
+retour = '''Le régime du jour ne résume-t-il pas le passé ?'''
+
+[[question]]
+id = 'PROB-402.C5.K05'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Le marché est agité avec probabilité $<<p>>$. Il bouge beaucoup avec probabilité $<<u>>$ s'il est agité, $<<v>>$ s'il est calme. Probabilité d'une grosse variation aujourd'hui ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux régimes possibles.''',
+]
+solution = '''$<<p>> \times <<u>> + <<y>> \times <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un marché calme bouge-t-il parfois beaucoup ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', u = '0.5', v = '0.1', y = '0.8', r = '0.18', w1 = '0.1' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', u = '0.6', v = '0.05', y = '0.6', r = '0.27', w1 = '0.24' }
+
+[[question.jeu]]
+valeurs = { p = '0.25', u = '0.4', v = '0.08', y = '0.75', r = '0.16', w1 = '0.1' }
+
+[[question]]
+id = 'PROB-402.C5.K06'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Hier, grosse variation. Cela rend une grosse variation **aujourd'hui** plus probable. Pourtant, l'observation du jour ne dépend pas de celle d'hier. Comment est-ce possible ?'''
+solution = '''Hier renseigne sur le régime d'hier, donc sur celui d'aujourd'hui, donc sur la suite.'''
+
+[[question.choix]]
+texte = '''Le régime fait le lien entre les deux jours'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est une erreur : rien ne les relie'''
+erreur = 'notion:cache'
+retour = '''Que t'apprend hier sur le régime ?'''
+
+[[question.choix]]
+texte = '''Les grosses variations s'épuisent'''
+erreur = 'signe:sens'
+retour = '''La probabilité monte-t-elle, ou descend-elle ?'''
+
+[[question]]
+id = 'PROB-402.C5.K07'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-402:markov_cache']
+enonce = '''Deux courbes : les rendements d'un marché calme, étroite, et ceux d'un marché agité, large. Aujourd'hui, le marché a perdu **6 %**. Quel régime l'explique le mieux ?'''
+solution = '''Très loin du centre, seule la courbe large a encore de la hauteur.'''
+
+[[question.choix]]
+texte = '''Agité'''
+correct = true
+
+[[question.choix]]
+texte = '''Calme'''
+erreur = 'notion:emission'
+retour = '''À −6 %, quelle courbe est la plus haute ?'''
+
+[[question.choix]]
+texte = '''Les deux pareil'''
+erreur = 'notion:emission'
+retour = '''Les deux courbes ont-elles la même hauteur, si loin du centre ?'''
+
+[[question]]
+id = 'PROB-402.C5.K08'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Deux courbes en cloche centrées sur 0, d'écarts-types $<<a>>$ % et $<<b>>$ %. Au centre, la hauteur est inversement proportionnelle à l'écart-type. Combien de fois la première est-elle **plus haute** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Trois fois plus large, trois fois moins haute.''',
+]
+solution = '''$<<b>> \div <<a>>$. Un rendement nul parle donc pour le régime calme.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''La plus étroite est-elle la plus haute, ou la plus basse ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', r = '3', w1 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', r = '2.5', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '2', r = '4', w1 = '0.25' }
+
+[[question]]
+id = 'PROB-402.C5.K09'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Écart-type quotidien : 1 % en régime calme, 3 % en régime agité, autour de 0. Aujourd'hui : +3 %.'''
+solution = '''Le même rendement est énorme pour l'un, banal pour l'autre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À combien d'écarts-types du centre, si le marché est calme ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$3 \div 1$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Quel écart-type utilises-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et s'il est agité ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$3 \div 3$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Quel écart-type utilises-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel régime rend ce jour le plus plausible ?'''
+solution = '''3 écarts-types sont rares. Un seul est courant.'''
+
+[[question.partie.choix]]
+texte = '''Agité'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Calme'''
+erreur = 'signe:sens'
+retour = '''Un jour à 3 écarts-types est-il courant ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'notion:emission'
+retour = '''Les deux courbes ont-elles la même hauteur en 3 % ?'''
+
+[[question]]
+id = 'PROB-402.C5.K10'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''La courbe d'un régime très calme atteint une hauteur de **1,3**. Est-ce une erreur, puisqu'une probabilité ne dépasse pas 1 ?'''
+solution = '''Une cloche très étroite est très haute. C'est la surface, et non la hauteur, qui fait 1.'''
+
+[[question.choix]]
+texte = '''Non : une densité peut dépasser 1'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, il faut la recalculer'''
+erreur = 'notion:emission'
+retour = '''Est-ce la hauteur, ou la surface, qui fait 1 ?'''
+
+[[question.choix]]
+texte = '''Oui, sauf si l'autre courbe compense'''
+erreur = 'notion:emission'
+retour = '''Chaque courbe a-t-elle sa propre surface ?'''
+
+[[question]]
+id = 'PROB-402.C5.K11'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Pour le rendement du jour, la courbe « agité » a une hauteur de $<<u>>$, la courbe « calme » de $<<v>>$. Combien de fois ce jour est-il **plus plausible** en régime agité ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un rapport de hauteurs.''',
+]
+solution = '''$<<u>> \div <<v>>$. En dessous de 1, l'indice parle pour « calme ».'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Quel régime mets-tu en haut du rapport ?'''
+
+[[question.jeu]]
+valeurs = { u = '0.2', v = '0.01', r = '20', w1 = '0.05' }
+
+[[question.jeu]]
+valeurs = { u = '0.24', v = '0.08', r = '3', w1 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { u = '0.05', v = '0.25', r = '0.2', w1 = '5' }
+
+[[question]]
+id = 'PROB-402.C5.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Avant de regarder, tu hésites : 50 % calme, 50 % agité. Il y a une grosse variation : 40 % de chances si agité, 10 % si calme. Quelle est maintenant la probabilité que le marché soit **agité** ?'''
+reponse = '0.8'
+forme = 'probabilite'
+verif = { calcul = '0.8' }
+indices = [
+  '''Sur 100 cas : 50 agités, 50 calmes. Combien de grosses variations de chaque côté ?''',
+]
+solution = '''20 du côté agité, 5 du côté calme : $20 \div 25$.'''
+
+[[question.piege]]
+reponse = '0.4'
+erreur = 'notion:filtre'
+retour = '''Est-ce la chance d'une variation, ou celle du régime ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'methode:etape_oubliee'
+retour = '''L'indice ne t'a-t-il rien appris ?'''
+
+[[question]]
+id = 'PROB-402.C5.K13'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Hier soir : 25 % de chances d'être agité. Un marché agité le reste avec probabilité 0,5. Un marché calme devient agité avec probabilité 0,1. Aujourd'hui, grosse variation : 0,4 si agité, 0,1 si calme.'''
+solution = '''Prédire, puis corriger. Demain, on recommence avec 0,5.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Avant** de regarder : probabilité d'être agité aujourd'hui ?'''
+reponse = '0.2'
+forme = 'probabilite'
+verif = { calcul = '0.2' }
+solution = '''$0{,}25 \times 0{,}5 + 0{,}75 \times 0{,}1$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''Le régime a-t-il pu changer cette nuit ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Poids de « agité » : cette probabilité fois 0,4 ?'''
+reponse = '0.08'
+verif = { calcul = '0.08' }
+solution = '''$0{,}2 \times 0{,}4$. Pour « calme » : $0{,}8 \times 0{,}1 = 0{,}08$.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''As-tu pris la prévision, ou la valeur d'hier ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Après** avoir regardé : probabilité d'être agité ?'''
+reponse = '0.5'
+forme = 'probabilite'
+verif = { calcul = '0.5' }
+solution = '''$0{,}08 \div (0{,}08 + 0{,}08)$.'''
+
+[[question.partie.piege]]
+reponse = '0.08'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux probabilités font-elles 1 ?'''
+
+[[question]]
+id = 'PROB-402.C5.K14'
+type = 'code'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Un pas du filtre. `p` : probabilité d'être agité hier. `a` : rester agité. `b` : le devenir. `u`, `v` : vraisemblances du jour, agité puis calme. Complète.'''
+corrige = '''
+def pas(p, a, b, u, v):
+    q = p * a + (1 - p) * b
+    x = q * u
+    y = (1 - q) * v
+    p = x / (x + y)
+    return round(p, 3)
+'''
+depart = '''
+def pas(p, a, b, u, v):
+    q = p * a + (1 - p) * b
+    x = q * u
+    y = (1 - q) * v
+    p = ___
+    return round(p, 3)
+'''
+indices = [
+  '''Une part, c'est un poids divisé par la somme des poids.''',
+]
+solution = '''Cinq lignes : la première prédit, les suivantes corrigent.'''
+
+[[question.test]]
+appel = '''pas(0.25, 0.5, 0.1, 0.4, 0.1)'''
+attendu = '''0.5'''
+message = '''Les nombres de la carte précédente.'''
+
+[[question.test]]
+appel = '''pas(0.5, 0.9, 0.2, 0.1, 0.5)'''
+cache = true
+attendu = '''0.196'''
+message = '''Et un jour qui parle pour « calme » ?'''
+
+[[question.piege]]
+programme = '''
+def pas(p, a, b, u, v):
+    q = p * a + (1 - p) * b
+    x = q * u
+    y = (1 - q) * v
+    p = x
+    return round(p, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux probabilités font-elles 1 ?'''
+
+[[question.piege]]
+programme = '''
+def pas(p, a, b, u, v):
+    q = p * a + (1 - p) * b
+    x = q * u
+    y = (1 - q) * v
+    p = x / y
+    return round(p, 3)
+'''
+erreur = 'methode:mauvais_total'
+retour = '''Divises-tu par le total des deux poids ?'''
+
+[[question]]
+id = 'PROB-402.C5.K15'
+type = 'ordre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Remets dans l'ordre une journée du **filtre**.'''
+elements = [
+  '''Partir de la probabilité d'hier soir''',
+  '''Prédire avec la matrice de transition''',
+  '''Multiplier par la vraisemblance du jour''',
+  '''Diviser par le total des poids''',
+]
+solution = '''Le résultat devient le point de départ de demain.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Qu'est-ce que tu fais avancer ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Le régime a-t-il pu changer depuis hier ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quels poids additionnes-tu ?'''
+
+[[question]]
+id = 'PROB-402.C5.K16'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Probabilité prévue d'être agité : $<<p>>$. Vraisemblance du jour : $<<u>>$ si agité, $<<v>>$ si calme. Probabilité d'être agité, une fois le jour observé ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux poids, puis une part.''',
+]
+solution = '''Poids : $<<y>>$ et $<<z>>$. $<<y>> \div (<<y>> + <<z>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le total ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', u = '0.3', v = '0.1', y = '0.15', z = '0.05', r = '0.75', w1 = '0.15' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', u = '0.9', v = '0.1', y = '0.09', z = '0.09', r = '0.5', w1 = '0.09' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', u = '0.64', v = '0.04', y = '0.128', z = '0.032', r = '0.8', w1 = '0.128' }
+
+[[question]]
+id = 'PROB-402.C5.K17'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Un marché agité le reste avec probabilité 0,5, un calme le devient avec 0,1. Fais glisser la probabilité d'hier, en %. Pour laquelle **prévois**-tu 30 % aujourd'hui, avant de regarder ?'''
+reponse = '50'
+verif = { calcul = '50' }
+indices = [
+  '''Suis la droite jusqu'au niveau 30.''',
+]
+solution = '''$10 + 0{,}4 \times 50 = 30$. La prévision reste entre 10 % et 50 % : la nuit ramène vers le milieu.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'notion:filtre'
+retour = '''La nuit laisse-t-elle la probabilité inchangée ?'''
+
+[[question]]
+id = 'PROB-402.C5.K18'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Le marché était presque sûrement calme hier : 98 %. Aujourd'hui, une grosse variation. Faut-il conclure qu'il est devenu agité ?'''
+solution = '''L'indice multiplie les chances par 4, mais elles partaient de très bas.'''
+
+[[question.choix]]
+texte = '''Pas encore : le point de départ compte aussi'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, l'indice parle clairement'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien pèsent les 98 % de départ ?'''
+
+[[question.choix]]
+texte = '''Non, un marché calme ne bouge jamais ainsi'''
+erreur = 'signe:sens'
+retour = '''Cet argument parle-t-il pour calme, ou pour agité ?'''
+
+[[question]]
+id = 'PROB-402.C5.K19'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Les deux régimes ont une moyenne nulle. Un jour à **+6 %** et un jour à **−6 %** donnent-ils la même information sur le régime ?'''
+solution = '''Les deux cloches sont symétriques. Ce modèle repère l'agitation, pas la direction.'''
+
+[[question.choix]]
+texte = '''Oui, seule la taille compte'''
+correct = true
+
+[[question.choix]]
+texte = '''Non, seule la baisse annonce l'agitation'''
+erreur = 'notion:emission'
+retour = '''Les hauteurs en +6 et −6 sont-elles différentes ?'''
+
+[[question.choix]]
+texte = '''Non, la hausse annonce le calme'''
+erreur = 'notion:emission'
+retour = '''Quelle courbe est la plus haute en +6 ?'''
+
+[[question]]
+id = 'PROB-402.C5.K20'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-402:markov_cache']
+enonce = '''Tu décides **ce soir** de ta position. Peux-tu utiliser les rendements de la semaine prochaine pour estimer le régime d'aujourd'hui ?'''
+solution = '''Évident ici. Beaucoup moins quand un logiciel traite tout l'historique d'un coup.'''
+
+[[question.choix]]
+texte = '''Non, je ne les connais pas encore'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, l'estimation sera meilleure'''
+erreur = 'methode:donnees_futures'
+retour = '''Les auras-tu ce soir ?'''
+
+[[question.choix]]
+texte = '''Oui, si je les arrondis'''
+erreur = 'methode:donnees_futures'
+retour = '''Les auras-tu ce soir ?'''
+
+[[question]]
+id = 'PROB-402.C5.K21'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Trois questions différentes. Laquelle est posée ?'''
+solution = '''Tout tient à une chose : quelles données as-tu le droit d'utiliser ?'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le régime d'**aujourd'hui**, avec les données jusqu'à aujourd'hui.'''
+solution = '''C'est la question de la décision.'''
+
+[[question.partie.choix]]
+texte = '''Filtrer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Lisser'''
+erreur = 'methode:donnees_futures'
+retour = '''Utilises-tu des données postérieures ?'''
+
+[[question.partie.choix]]
+texte = '''Prédire'''
+erreur = 'enonce:mal_lu'
+retour = '''La date cherchée est-elle dans le futur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le régime d'**il y a un an**, avec toutes les données jusqu'à aujourd'hui.'''
+solution = '''C'est la question de l'historien.'''
+
+[[question.partie.choix]]
+texte = '''Lisser'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Filtrer'''
+erreur = 'methode:donnees_futures'
+retour = '''Les données s'arrêtent-elles à la date cherchée ?'''
+
+[[question.partie.choix]]
+texte = '''Prédire'''
+erreur = 'enonce:mal_lu'
+retour = '''La date cherchée est-elle dans le futur ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le régime de **demain**, avec les données jusqu'à aujourd'hui.'''
+solution = '''Un pas de matrice, sans nouvelle observation.'''
+
+[[question.partie.choix]]
+texte = '''Prédire'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Filtrer'''
+erreur = 'enonce:mal_lu'
+retour = '''As-tu déjà observé la date cherchée ?'''
+
+[[question.partie.choix]]
+texte = '''Lisser'''
+erreur = 'methode:donnees_futures'
+retour = '''As-tu des données postérieures à la date cherchée ?'''
+
+[[question]]
+id = 'PROB-402.C5.K22'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Tu estimes les régimes sur **tout** l'historique, puis tu testes : « acheter les jours calmes ». Résultat superbe. Que faut-il en penser ?'''
+solution = '''Le régime du 3 mars a été deviné avec les données d'avril. On recommence avec un filtre, jour après jour.'''
+
+[[question.choix]]
+texte = '''Rien : le test a vu le futur'''
+correct = true
+
+[[question.choix]]
+texte = '''La stratégie est prête'''
+erreur = 'methode:donnees_futures'
+retour = '''Avec quelles données as-tu classé chaque jour ?'''
+
+[[question.choix]]
+texte = '''Il manque seulement les coûts'''
+erreur = 'methode:donnees_futures'
+retour = '''Savais-tu, ce jour-là, que le marché était calme ?'''
+
+[[question]]
+id = 'PROB-402.C5.K23'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-402:markov_cache']
+enonce = '''Ce soir, probabilité d'être agité : $<<p>>$. Un marché agité le reste avec probabilité $<<a>>$, un calme le devient avec $<<b>>$. Probabilité d'être agité **demain** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Rester agité, ou le devenir.''',
+]
+solution = '''$<<p>> \times <<a>> + <<y>> \times <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un marché calme peut-il devenir agité ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.6', a = '0.8', b = '0.1', y = '0.4', r = '0.52', w1 = '0.48' }
+
+[[question.jeu]]
+valeurs = { p = '0.3', a = '0.9', b = '0.2', y = '0.7', r = '0.41', w1 = '0.27' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', a = '0.7', b = '0.05', y = '0.5', r = '0.375', w1 = '0.35' }
+
+[[question]]
+id = 'PROB-402.C5.K24'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-402:markov_cache']
+enonce = '''Ta règle : exposition = 100 k€ × probabilité d'être **calme**. Le filtre donne $<<x>>$ % de chances d'être agité. Quelle exposition, en k€ ?'''
+reponse = '<<r>>'
+verif = { calcul = '100-<<x>>' }
+indices = [
+  '''Calme et agité font 100 %.''',
+]
+solution = '''$100 - <<x>>$. La position glisse avec la probabilité, au lieu de sauter.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le filtre donne-t-il « calme », ou « agité » ?'''
+
+[[question.jeu]]
+valeurs = { x = '35', r = '65', w1 = '35' }
+
+[[question.jeu]]
+valeurs = { x = '80', r = '20', w1 = '80' }
+
+[[question.jeu]]
+valeurs = { x = '5', r = '95', w1 = '5' }
+
+[[question]]
+id = 'PROB-402.C5.K25'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-402:markov_cache']
+enonce = '''Avec 2, 3, 4, puis 5 régimes, ton modèle colle toujours **mieux** aux données passées. Combien en garder ?'''
+solution = '''Plus de réglages collent toujours mieux au passé. Seules des données neuves départagent.'''
+
+[[question.choix]]
+texte = '''Le nombre qui prévoit le mieux des données neuves'''
+correct = true
+
+[[question.choix]]
+texte = '''5, puisqu'il colle le mieux'''
+erreur = 'notion:usage'
+retour = '''Que ferait-il avec 50 régimes ?'''
+
+[[question.choix]]
+texte = '''Autant que de jours de crise'''
+erreur = 'notion:usage'
+retour = '''Que resterait-il à prévoir ?'''
+
+[[question]]
+id = 'PROB-402.C5.K26'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-402:markov_cache']
+enonce = '''Lundi, ton programme appelle « régime 1 » le marché agité. Mardi, relancé sur les mêmes données, il appelle « régime 1 » le marché **calme**. Est-ce un bug ?'''
+solution = '''On range donc les régimes après coup, par exemple du moins agité au plus agité.'''
+
+[[question.choix]]
+texte = '''Non : les numéros sont arbitraires'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, l'estimation est fausse'''
+erreur = 'notion:usage'
+retour = '''Les deux modèles décrivent-ils des marchés différents ?'''
+
+[[question.choix]]
+texte = '''Oui, le régime a changé dans la nuit'''
+erreur = 'enonce:mal_lu'
+retour = '''Les données ont-elles changé ?'''
+
+[[question]]
+id = 'PROB-402.C5.K27'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''$<<n>>$ régimes. Pour chacun : une moyenne et un écart-type. Plus la matrice de transition, dont chaque ligne fait 1. Combien de nombres à estimer ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>>-1)+2*<<n>>' }
+indices = [
+  '''Dans chaque ligne de la matrice, le dernier nombre se déduit.''',
+]
+solution = '''Matrice : $<<y>>$. Cloches : $<<z>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le dernier nombre d'une ligne est-il libre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la matrice ?'''
+
+[[question.jeu]]
+valeurs = { n = '2', y = '2', z = '4', r = '6', w1 = '8', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '3', y = '6', z = '6', r = '12', w1 = '15', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { n = '5', y = '20', z = '10', r = '30', w1 = '35', w2 = '10' }
+
+[[question]]
+id = 'PROB-402.C5.K28'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-402:markov_cache']
+enonce = '''Suite de l'histoire. Ce soir : 50 % d'être agité. Matrice : rester agité 0,5, le devenir 0,1. Le lendemain, **pas** de grosse variation : 0,6 si agité, 0,9 si calme. Probabilité d'être agité ? (à 0,01 près)'''
+reponse = '0.2222'
+tolerance = '0.006'
+verif = { calcul = '0.2222' }
+indices = [
+  '''Prédis d'abord, puis corrige.''',
+]
+solution = '''Prévision : 0,3. Poids : 0,18 et 0,63. $0{,}18 \div 0{,}81 \approx 0{,}22$.'''
+
+[[question.piege]]
+reponse = '0.4'
+erreur = 'methode:etape_oubliee'
+retour = '''Le régime a-t-il pu changer pendant la nuit ?'''
+
+[[question.piege]]
+reponse = '0.3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le jour observé ?'''
+
+[[question]]
+id = 'PROB-402.C5.K29'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-402:markov_cache']
+enonce = '''Le régime est le même pendant $<<n>>$ jours. Chaque jour est $<<v>>$ fois plus plausible en régime agité. Combien de fois la **série entière** est-elle plus plausible ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<v>>**<<n>>' }
+indices = [
+  '''Des jours indépendants : que fait-on des probabilités ?''',
+]
+solution = '''$<<v>>^{<<n>>}$. Des indices faibles, répétés, finissent par convaincre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Des vraisemblances s'additionnent-elles, ou se multiplient-elles ?'''
+
+[[question.jeu]]
+valeurs = { n = '2', v = '4', r = '16', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '3', v = '3', r = '27', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { n = '5', v = '2', r = '32', w1 = '10' }
+
+[[question]]
+id = 'PROB-402.C5.K30'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-402:markov_cache']
+enonce = '''Sur 10 000 jours, on pourrait multiplier toutes les vraisemblances d'un coup, et diviser à la fin. Pourquoi diviser par le total **chaque jour** ?'''
+solution = '''Un produit de milliers de petits nombres devient 0 dans l'ordinateur, et $0 \div 0$ n'a pas de sens.'''
+
+[[question.choix]]
+texte = '''Pour garder des nombres de taille normale'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour changer le résultat final'''
+erreur = 'notion:filtre'
+retour = '''La division change-t-elle le rapport des deux poids ?'''
+
+[[question.choix]]
+texte = '''Pour oublier le passé'''
+erreur = 'notion:filtre'
+retour = '''La probabilité du soir ne résume-t-elle pas le passé ?'''
