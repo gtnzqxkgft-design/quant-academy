@@ -43,6 +43,8 @@ _SHOWN_CHARS = 120                                                         # of 
 # ends is named and the others are not lost. A program's own prints never reach this output (epreuve redirects them).
 _CHILD = r'''
 import importlib.util, json, os, shutil, sys
+if os.environ.get('QA_SANS_NUMPY') == 'oui':          # as on the site's builder: an import of these two fails
+    sys.modules.update(numpy=None, pandas=None)
 spec = importlib.util.spec_from_file_location('epreuve', sys.argv[1])
 epreuve = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(epreuve)
@@ -81,7 +83,7 @@ for job in json.load(sys.stdin):
 '''
 
 _results: dict[str, Any] = {}          # job (as JSON) -> its result
-_TOOLS_RE = re.compile(r'\b(?:import|from) (?:' + '|'.join(rules.PROGRAM_TOOLS) + r')\b')
+_TOOLS_RE = re.compile(r'(?:\b|\\n)(?:import|from) (?:' + '|'.join(rules.PROGRAM_TOOLS) + r')\b')
 
 
 class ProgramsStopped(Exception):
@@ -108,6 +110,7 @@ class Finding:
 # --- The child process ----------------------------------------------------------------------------------
 
 def _with_tools(key: str) -> bool:
+    """`key` is JSON: in it, a new line is the two characters \\n, stuck to the word that follows."""
     return _TOOLS_RE.search(key) is not None
 
 

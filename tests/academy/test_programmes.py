@@ -769,3 +769,12 @@ def test_a_program_with_numpy_is_run_or_read_from_the_record(monkeypatch: pytest
     assert programmes.run_jobs(_TOOL_JOBS) == here
     with pytest.raises(RuntimeError, match='enregistr'):
         programmes.run_jobs([{'faire': 'lancer', 'source': 'import pandas\n'}])
+
+
+@pytest.mark.parametrize(('source', 'expected'), [
+    ('import numpy as np', True), ('from io import StringIO\nfrom pandas import read_csv', True),
+    ('import math\n\nimport pandas as pd', True), ('def f():\n    import numpy', True), ('x = "importe numpy"', False),
+])
+def test_a_program_with_numpy_or_pandas_is_seen_on_any_line(source: str, expected: bool) -> None:
+    """The site is built without them: a program that is not seen has no recorded result, and stops the build."""
+    assert programmes._with_tools(json.dumps({'source': source})) is expected
