@@ -1,0 +1,986 @@
+# Parcours en cartes de PROB-403.C4. Pas d'Euler, erreur de discrétisation, Milstein, budget de calcul. Nombres fictifs.
+
+[[notion]]
+id = 'PROB-403.C4:euler'
+titre = '''Avancer d'un pas avec Euler'''
+competence = 'PROB-403:schemas_discretisation'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K27', 'E01', 'E06', 'E08', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'PROB-403.C4:ordre'
+titre = '''Mesurer une erreur de discrétisation'''
+competence = 'PROB-403:schemas_discretisation'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K25', 'K26', 'K28', 'E02', 'E07', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'PROB-403.C4:milstein'
+titre = '''Corriger avec Milstein'''
+competence = 'PROB-403:schemas_discretisation'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'E03', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'PROB-403.C4:budget'
+titre = '''Répartir pas de temps et trajectoires'''
+competence = 'PROB-403:schemas_discretisation'
+questions = ['P4', 'K01', 'K20', 'K21', 'K22', 'K23', 'K24', 'K29', 'K30', 'E04', 'E05', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'PROB-403.C4.P1'
+indices = [
+  '''Le choc : prix × volatilité × racine du pas × tirage.''',
+]
+solution = '''$80 \times 0{,}5 \times 0{,}1 \times 2 = 8$, donc 88.'''
+
+[[point.piege]]
+reponse = '80.8'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine du pas ?'''
+
+[[point]]
+id = 'PROB-403.C4.P2'
+indices = [
+  '''Six fois plus de pas.''',
+]
+solution = '''$0{,}24 \div 6 = 0{,}04$.'''
+
+[[point.piege]]
+reponse = '0.24'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient l'erreur avec des pas plus fins ?'''
+
+[[point]]
+id = 'PROB-403.C4.P3'
+indices = [
+  '''Le carré du tirage, moins 1.''',
+]
+solution = '''$0{,}01 \times (9 - 1) = 0{,}08$.'''
+
+[[point.piege]]
+reponse = '0.09'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré 1 au carré ?'''
+
+[[point]]
+id = 'PROB-403.C4.P4'
+indices = [
+  '''Diviser le biais par 5.''',
+]
+solution = '''$10 \times 5 = 50$ pas.'''
+
+[[point.piege]]
+reponse = '250'
+erreur = 'notion:ordre'
+retour = '''Le biais d'Euler suit-il le pas, ou son carré ?'''
+
+[[question]]
+id = 'PROB-403.C4.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Une température est notée une fois par jour : 37 °C, 37,5 °C, 37 °C. A-t-elle dépassé 39 °C entre-temps ?'''
+solution = '''On ne sait rien de ce qui se passe entre deux mesures.'''
+
+[[question.choix]]
+texte = '''On ne peut pas le savoir'''
+correct = true
+
+[[question.choix]]
+texte = '''Non, elle est restée sous 38 °C'''
+erreur = 'notion:budget'
+retour = '''Que s'est-il passé entre deux mesures ?'''
+
+[[question.choix]]
+texte = '''Oui, forcément'''
+erreur = 'enonce:mal_lu'
+retour = '''Une mesure le montre-t-elle ?'''
+
+[[question]]
+id = 'PROB-403.C4.K02'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Une voiture roule à 60 km/h. Sans rien savoir d'autre, combien de kilomètres prévois-tu pour la **minute** qui vient ?'''
+reponse = '1'
+verif = { calcul = '1' }
+indices = [
+  '''60 minutes dans une heure.''',
+]
+solution = '''On suppose que la vitesse ne change pas pendant la minute. C'est l'idée d'Euler.'''
+
+[[question.piege]]
+reponse = '60'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la distance d'une heure, ou d'une minute ?'''
+
+[[question]]
+id = 'PROB-403.C4.K03'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Un cours vaut 100 €. Sa tendance est de +5 % par an. Quelle hausse prévois-tu, en €, pour un pas de **0,01 an**, sans le hasard ?'''
+reponse = '0.05'
+verif = { calcul = '0.05' }
+indices = [
+  '''5 € par an, pendant un centième d'année.''',
+]
+solution = '''$100 \times 0{,}05 \times 0{,}01$.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la hausse d'une année, ou d'un pas ?'''
+
+[[question]]
+id = 'PROB-403.C4.K04'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Cours : 100 €. Tendance : 5 % par an. Volatilité : 20 %. Pas : 0,01 an. Tirage normal : $Z = 1$.'''
+solution = '''Sur un petit pas, le hasard compte bien plus que la tendance.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Racine du pas ?'''
+reponse = '0.1'
+verif = { calcul = '0.1' }
+solution = '''$0{,}1 \times 0{,}1 = 0{,}01$.'''
+
+[[question.partie.piege]]
+reponse = '0.005'
+erreur = 'calcul:operation'
+retour = '''Est-ce une moitié, ou une racine ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Choc : cours × volatilité × racine du pas × tirage, en € ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$100 \times 0{,}2 \times 0{,}1 \times 1$.'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris le pas, ou sa racine ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Nouveau cours, avec une tendance de 0,05 € ?'''
+reponse = '102.05'
+verif = { calcul = '102.05' }
+solution = '''$100 + 0{,}05 + 2$.'''
+
+[[question.partie.piege]]
+reponse = '102'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la tendance ?'''
+
+[[question]]
+id = 'PROB-403.C4.K05'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Cours : $<<s0>>$ €. Volatilité : $<<v>>$. Pas : $<<h>>$ an. Tirage : $<<x>>$. Choc du hasard, en € ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La racine de $<<h>>$ vaut $<<y>>$.''',
+]
+solution = '''$<<s0>> \times <<v>> \times <<y>> \times (<<x>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine du pas ?'''
+
+[[question.jeu]]
+valeurs = { s0 = '50', v = '0.4', h = '0.04', x = '-1', y = '0.2', r = '-4', w1 = '-0.8' }
+
+[[question.jeu]]
+valeurs = { s0 = '200', v = '0.3', h = '0.01', x = '2', y = '0.1', r = '12', w1 = '1.2' }
+
+[[question.jeu]]
+valeurs = { s0 = '100', v = '0.2', h = '0.25', x = '0.5', y = '0.5', r = '5', w1 = '2.5' }
+
+[[question]]
+id = 'PROB-403.C4.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Tu passes d'un pas à un pas **100 fois plus petit**. Que devient la taille du choc, à chaque pas ?'''
+solution = '''10 fois plus petit, mais 100 fois plus de chocs, qui se compensent en partie.'''
+
+[[question.choix]]
+texte = '''Elle est divisée par 10'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est divisée par 100'''
+erreur = 'methode:racine_oubliee'
+retour = '''Le choc suit-il le pas, ou sa racine ?'''
+
+[[question.choix]]
+texte = '''Elle ne change pas'''
+erreur = 'enonce:mal_lu'
+retour = '''Un cours bouge-t-il autant en une minute qu'en une journée ?'''
+
+[[question]]
+id = 'PROB-403.C4.K07'
+type = 'code'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Un chemin d'Euler. `m` : tendance, `v` : volatilité, `h` : pas, `z` : tirages. Complète la **variation relative** d'un pas.'''
+corrige = '''
+def chemin(s, m, v, h, z):
+    r = h ** 0.5
+    for a in z:
+        s += s * (m*h + v*r*a)
+    return round(s, 3)
+'''
+depart = '''
+def chemin(s, m, v, h, z):
+    r = h ** 0.5
+    for a in z:
+        s += s * (___)
+    return round(s, 3)
+'''
+indices = [
+  '''Une tendance, plus un choc.''',
+]
+solution = '''Après +1 puis −1, le cours ne revient pas à 100 : 2 % de 102, c'est plus que 2 % de 100.'''
+
+[[question.test]]
+appel = '''chemin(100, 0.05, 0.2, 0.01, [1])'''
+attendu = '''102.05'''
+message = '''Les nombres de la carte précédente.'''
+
+[[question.test]]
+appel = '''chemin(100, 0.05, 0.2, 0.01, [1, -1])'''
+cache = true
+attendu = '''100.06'''
+message = '''Et avec deux pas ?'''
+
+[[question.piege]]
+programme = '''
+def chemin(s, m, v, h, z):
+    r = h ** 0.5
+    for a in z:
+        s += s * (m*h + v*h*a)
+    return round(s, 3)
+'''
+erreur = 'methode:racine_oubliee'
+retour = '''Le hasard avance-t-il avec `h`, ou avec sa racine `r` ?'''
+
+[[question.piege]]
+programme = '''
+def chemin(s, m, v, h, z):
+    r = h ** 0.5
+    for a in z:
+        s += s * (m*h)
+    return round(s, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le tirage `a` ?'''
+
+[[question]]
+id = 'PROB-403.C4.K08'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Avec Euler, on fait comme si rien ne changeait pendant un pas. Tu **doubles** le nombre de pas. Que devient l'erreur sur le prix moyen ?'''
+solution = '''Pour la moyenne, l'erreur d'Euler est proportionnelle au pas.'''
+
+[[question.choix]]
+texte = '''Elle est divisée par 2 environ'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est divisée par 4'''
+erreur = 'notion:ordre'
+retour = '''L'erreur suit-elle le pas, ou son carré ?'''
+
+[[question.choix]]
+texte = '''Elle ne bouge pas'''
+erreur = 'notion:ordre'
+retour = '''Une photo plus fréquente montre-t-elle plus de choses ?'''
+
+[[question]]
+id = 'PROB-403.C4.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Biais : 16 centimes. À chaque cran, tu doubles le nombre de pas. Combien de crans pour tomber à **1 centime** ?'''
+reponse = '4'
+verif = { calcul = '4' }
+indices = [
+  '''Le biais est divisé par 2 à chaque cran.''',
+]
+solution = '''16, 8, 4, 2, 1 : quatre crans, soit 16 fois plus de pas.'''
+
+[[question.piege]]
+reponse = '16'
+erreur = 'enonce:mal_lu'
+retour = '''Comptes-tu les crans, ou le nombre de pas ?'''
+
+[[question]]
+id = 'PROB-403.C4.K10'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Avec 10 pas, Euler donne un biais de 0,40 €. Le biais est proportionnel au pas.'''
+solution = '''Un biais divisé par 8 demande 8 fois plus de pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Biais avec 20 pas, en € ?'''
+reponse = '0.2'
+verif = { calcul = '0.2' }
+solution = '''Deux fois plus de pas.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'notion:ordre'
+retour = '''Doubler les pas divise-t-il le biais par 2, ou par 4 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Biais avec 40 pas, en € ?'''
+reponse = '0.1'
+verif = { calcul = '0.1' }
+solution = '''Quatre fois plus de pas qu'au départ.'''
+
+[[question.partie.piege]]
+reponse = '0.025'
+erreur = 'notion:ordre'
+retour = '''Combien de fois plus de pas qu'au départ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de pas pour un biais de 0,05 € ?'''
+reponse = '80'
+verif = { calcul = '80' }
+solution = '''$0{,}40 \div 0{,}05 = 8$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'calcul:operation'
+retour = '''Est-ce une différence, ou un rapport ?'''
+
+[[question]]
+id = 'PROB-403.C4.K11'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Deux erreurs différentes : celle sur la **moyenne** de tous les chemins, et celle sur **chaque chemin**. Laquelle compte ici ?'''
+solution = '''On parle d'erreur faible pour la moyenne, et d'erreur forte pour chaque chemin.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Calculer le prix d'une option.'''
+solution = '''Un prix est une moyenne.'''
+
+[[question.partie.choix]]
+texte = '''Celle sur la moyenne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Celle sur chaque chemin'''
+erreur = 'notion:ordre'
+retour = '''Le prix dépend-il d'un seul chemin ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+erreur = 'enonce:mal_lu'
+retour = '''Euler est-il exact ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Suivre un chemin précis, avec les mêmes chocs que le vrai.'''
+solution = '''On compare deux chemins, date par date.'''
+
+[[question.partie.choix]]
+texte = '''Celle sur chaque chemin'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Celle sur la moyenne'''
+erreur = 'notion:ordre'
+retour = '''Compares-tu des moyennes, ou deux chemins ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+erreur = 'enonce:mal_lu'
+retour = '''Euler est-il exact ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Simuler un cours dont on connaît la formule exacte.'''
+solution = '''Avec la formule, on saute directement à la bonne valeur.'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Celle sur la moyenne'''
+erreur = 'notion:ordre'
+retour = '''Reste-t-il une erreur, avec la formule exacte ?'''
+
+[[question.partie.choix]]
+texte = '''Celle sur chaque chemin'''
+erreur = 'notion:ordre'
+retour = '''Reste-t-il une erreur, avec la formule exacte ?'''
+
+[[question]]
+id = 'PROB-403.C4.K12'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Sur **chaque chemin**, l'erreur d'Euler suit la racine du pas. Elle vaut $<<u>>$ €. Tu prends $<<n>>$ fois plus de pas. Nouvelle erreur, en € ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La racine de $<<n>>$ vaut $<<y>>$.''',
+]
+solution = '''$<<u>> \div <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:racine_oubliee'
+retour = '''L'erreur suit-elle le pas, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { u = '0.6', n = '4', y = '2', r = '0.3', w1 = '0.15' }
+
+[[question.jeu]]
+valeurs = { u = '1', n = '25', y = '5', r = '0.2', w1 = '0.04' }
+
+[[question.jeu]]
+valeurs = { u = '2', n = '16', y = '4', r = '0.5', w1 = '0.125' }
+
+[[question]]
+id = 'PROB-403.C4.K13'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Option européenne : elle ne dépend que du cours **final**. Le cours suit un brownien géométrique, dont tu connais la formule exacte. Combien de pas faut-il ?'''
+solution = '''On saute directement à la date finale, sans erreur. Garde Euler pour les modèles sans formule.'''
+
+[[question.choix]]
+texte = '''Un seul'''
+correct = true
+
+[[question.choix]]
+texte = '''252, un par jour de bourse'''
+erreur = 'notion:ordre'
+retour = '''La formule exacte fait-elle une erreur sur un grand pas ?'''
+
+[[question.choix]]
+texte = '''Le plus possible'''
+erreur = 'notion:ordre'
+retour = '''Que gagnerait un second pas ?'''
+
+[[question]]
+id = 'PROB-403.C4.K14'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Le choc d'un cours est proportionnel à son niveau. Pendant un pas, le niveau **bouge**. Quel niveau Euler utilise-t-il pour tout le pas ?'''
+solution = '''Si le cours monte pendant le pas, les derniers chocs devraient être plus forts. Euler l'oublie.'''
+
+[[question.choix]]
+texte = '''Celui du début'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui de la fin'''
+erreur = 'enonce:mal_lu'
+retour = '''Le connaît-on avant d'avoir fait le pas ?'''
+
+[[question.choix]]
+texte = '''La moyenne des deux'''
+erreur = 'enonce:mal_lu'
+retour = '''Connaît-on la fin du pas ?'''
+
+[[question]]
+id = 'PROB-403.C4.K15'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Milstein ajoute à Euler : $\frac{1}{2} \times \sigma^2 \times S \times h \times (Z^2 - 1)$. Avec $S = 100$, $\sigma = 0{,}2$, $h = 0{,}01$ et $Z = 2$.'''
+solution = '''Une petite correction, mais répétée à chaque pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$\frac{1}{2} \times \sigma^2 \times S \times h$ ?'''
+reponse = '0.02'
+verif = { calcul = '0.02' }
+solution = '''$0{,}5 \times 0{,}04 \times 100 \times 0{,}01$.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis la volatilité au carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$Z^2 - 1$ ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$4 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'calcul:operation'
+retour = '''As-tu pris le carré avant de retirer 1 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Correction, en € ?'''
+reponse = '0.06'
+verif = { calcul = '0.06' }
+solution = '''$0{,}02 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '0.08'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré 1 ?'''
+
+[[question]]
+id = 'PROB-403.C4.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Le facteur $\frac{1}{2} \sigma^2 S h$ vaut $<<a>>$. Tirage : $<<x>>$. Correction de Milstein ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''D'abord le carré du tirage, puis on retire 1.''',
+]
+solution = '''$<<a>> \times (<<y>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré 1 au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.05', x = '3', y = '8', r = '0.4', w1 = '0.45' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', x = '0', y = '-1', r = '-0.2', w1 = '0' }
+
+[[question.jeu]]
+valeurs = { a = '0.1', x = '-2', y = '3', r = '0.3', w1 = '0.4' }
+
+[[question]]
+id = 'PROB-403.C4.K17'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Un taux suit un modèle dont le choc a **toujours la même taille**, quel que soit le niveau du taux. Que t'apporte Milstein ?'''
+solution = '''La correction vient du changement de la taille du choc pendant le pas. Ici, elle est nulle.'''
+
+[[question.choix]]
+texte = '''Rien : la correction vaut zéro'''
+correct = true
+
+[[question.choix]]
+texte = '''Une erreur deux fois plus petite'''
+erreur = 'notion:milstein'
+retour = '''Que corrige Milstein, au juste ?'''
+
+[[question.choix]]
+texte = '''Un choc plus fort'''
+erreur = 'notion:milstein'
+retour = '''La taille du choc change-t-elle pendant le pas ?'''
+
+[[question]]
+id = 'PROB-403.C4.K18'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Tu veux seulement un **prix moyen**, pas des chemins précis. Tu remplaces Euler par Milstein. Que devient l'erreur sur la moyenne ?'''
+solution = '''Sur chaque chemin, Milstein est bien meilleur. Sur la moyenne, les deux suivent le pas.'''
+
+[[question.choix]]
+texte = '''Elle suit toujours le pas, comme avant'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle suit maintenant le carré du pas'''
+erreur = 'notion:milstein'
+retour = '''Est-ce la moyenne que Milstein améliore, ou chaque chemin ?'''
+
+[[question.choix]]
+texte = '''Elle disparaît'''
+erreur = 'notion:milstein'
+retour = '''Milstein est-il exact ?'''
+
+[[question]]
+id = 'PROB-403.C4.K19'
+type = 'code'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Un pas de Milstein. `e` : le pas d'Euler. `k` : la moitié de $\sigma^2 S h$. Complète la **correction**.'''
+corrige = '''
+def pas(s, m, v, h, z):
+    e = s * (m*h + v*h**0.5*z)
+    k = s * v * v * h / 2
+    c = k * (z*z - 1)
+    return round(s + e + c, 4)
+'''
+depart = '''
+def pas(s, m, v, h, z):
+    e = s * (m*h + v*h**0.5*z)
+    k = s * v * v * h / 2
+    c = ___
+    return round(s + e + c, 4)
+'''
+indices = [
+  '''Le carré du tirage, moins 1.''',
+]
+solution = '''Comme $Z^2$ vaut 1 en moyenne, la correction ne déplace pas la tendance.'''
+
+[[question.test]]
+appel = '''pas(100, 0.05, 0.2, 0.01, 2)'''
+attendu = '''104.11'''
+message = '''Les nombres de la carte précédente.'''
+
+[[question.test]]
+appel = '''pas(50, 0, 0.4, 0.04, 0)'''
+cache = true
+attendu = '''49.84'''
+message = '''Et quand le tirage est nul ?'''
+
+[[question.piege]]
+programme = '''
+def pas(s, m, v, h, z):
+    e = s * (m*h + v*h**0.5*z)
+    k = s * v * v * h / 2
+    c = 0
+    return round(s + e + c, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quel schéma obtiens-tu, sans correction ?'''
+
+[[question.piege]]
+programme = '''
+def pas(s, m, v, h, z):
+    e = s * (m*h + v*h**0.5*z)
+    k = s * v * v * h / 2
+    c = k * z*z
+    return round(s + e + c, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''En moyenne, la correction doit être nulle : que vaut $Z^2$ en moyenne ?'''
+
+[[question]]
+id = 'PROB-403.C4.K20'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''1 000 pas de temps, mais seulement **100 trajectoires**. Quelle erreur domine sans doute ?'''
+solution = '''Des chemins très bien dessinés, mais trop peu nombreux.'''
+
+[[question.choix]]
+texte = '''Le hasard des tirages'''
+correct = true
+
+[[question.choix]]
+texte = '''Le découpage du temps'''
+erreur = 'notion:budget'
+retour = '''1 000 pas, est-ce grossier ?'''
+
+[[question.choix]]
+texte = '''Aucune des deux'''
+erreur = 'notion:budget'
+retour = '''100 trajectoires suffisent-elles à une bonne moyenne ?'''
+
+[[question]]
+id = 'PROB-403.C4.K21'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Tu veux diviser l'erreur **totale** par 2, avec Euler.'''
+solution = '''Diviser l'erreur par 10 coûterait 1 000 fois plus. D'où l'intérêt des chapitres précédents.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le biais suit le pas. Combien de fois plus de pas ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Biais divisé par 2.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:ordre'
+retour = '''Le biais suit-il le pas, ou son carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fois plus de trajectoires ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''L'erreur standard suit la racine.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:racine_oubliee'
+retour = '''L'erreur standard suit-elle le nombre de trajectoires, ou sa racine ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de fois plus de calculs en tout ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$2 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'calcul:operation'
+retour = '''Additionnes-tu, ou multiplies-tu ?'''
+
+[[question]]
+id = 'PROB-403.C4.K22'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Avec Euler, tu veux une erreur totale $<<n>>$ fois plus petite. Par combien se multiplie le temps de calcul ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<n>>*<<n>>' }
+indices = [
+  '''Les pas, fois les trajectoires.''',
+]
+solution = '''$<<n>>$ fois plus de pas, $<<y>>$ fois plus de trajectoires.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté aussi les pas de temps ?'''
+
+[[question.jeu]]
+valeurs = { n = '3', y = '9', r = '27', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { n = '10', y = '100', r = '1000', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '5', y = '25', r = '125', w1 = '25' }
+
+[[question]]
+id = 'PROB-403.C4.K23'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Avec $<<n>>$ pas, le biais d'Euler est de $<<u>>$ €. Combien de pas pour un biais de $<<v>>$ € ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Biais divisé par $<<y>>$.''',
+]
+solution = '''$<<n>> \times <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ordre'
+retour = '''Le biais suit-il le pas, ou son carré ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', u = '0.3', v = '0.05', y = '6', r = '120', w1 = '720' }
+
+[[question.jeu]]
+valeurs = { n = '50', u = '0.08', v = '0.02', y = '4', r = '200', w1 = '800' }
+
+[[question.jeu]]
+valeurs = { n = '10', u = '0.5', v = '0.1', y = '5', r = '50', w1 = '250' }
+
+[[question]]
+id = 'PROB-403.C4.K24'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Une option est **annulée** si le cours passe sous 80 €, à n'importe quel moment. Tu simules 12 dates, avec la formule exacte. Ton prix est-il juste ?'''
+solution = '''Les 12 points sont exacts, mais l'option survit trop souvent dans ta simulation.'''
+
+[[question.choix]]
+texte = '''Non : on rate des passages entre deux dates'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la formule est exacte'''
+erreur = 'notion:budget'
+retour = '''Que fait le cours entre deux dates ?'''
+
+[[question.choix]]
+texte = '''Oui, avec assez de trajectoires'''
+erreur = 'notion:budget'
+retour = '''Ce défaut va-t-il toujours dans le même sens ?'''
+
+[[question]]
+id = 'PROB-403.C4.K25'
+type = 'ordre'
+niveau = 2
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Tu viens de programmer un schéma. Remets dans l'ordre le test qui prouve qu'il marche.'''
+elements = [
+  '''Choisir un cas dont la réponse exacte est connue''',
+  '''Simuler avec un grand pas''',
+  '''Recommencer avec un pas deux fois plus petit''',
+  '''Vérifier que l'erreur est divisée par 2''',
+]
+solution = '''Avec beaucoup de trajectoires, pour que le hasard ne cache pas le biais.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_des_etapes'
+retour = '''À quoi compareras-tu ton résultat ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Deux fois plus petit que quoi ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quelles erreurs compares-tu ?'''
+
+[[question]]
+id = 'PROB-403.C4.K26'
+type = 'nombre'
+niveau = 4
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Euler donne $<<u>>$ € avec un pas $h$, et $<<v>>$ € avec un pas $h \div 2$. Le biais est proportionnel au pas. Quel prix obtiendrais-tu avec un pas **nul** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De $h$ à $h \div 2$, le prix a bougé de $<<y>>$. Combien reste-t-il à parcourir ?''',
+]
+solution = '''Encore autant : $2 \times <<v>> - <<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Le bon prix est-il entre les deux, ou au-delà ?'''
+
+[[question.jeu]]
+valeurs = { u = '10.4', v = '10.2', y = '-0.2', r = '10', w1 = '10.3' }
+
+[[question.jeu]]
+valeurs = { u = '8.5', v = '8.3', y = '-0.2', r = '8.1', w1 = '8.4' }
+
+[[question.jeu]]
+valeurs = { u = '24.4', v = '25', y = '0.6', r = '25.6', w1 = '24.7' }
+
+[[question]]
+id = 'PROB-403.C4.K27'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Volatilité de 60 %, pas d'un an : Euler produit un cours de **−4 €**. Que faire ?'''
+solution = '''Sur un pas énorme, un choc de −170 % est possible. Le logarithme du cours, lui, peut être négatif sans problème.'''
+
+[[question.choix]]
+texte = '''Simuler le logarithme du cours'''
+correct = true
+
+[[question.choix]]
+texte = '''Remplacer les cours négatifs par 0 et continuer'''
+erreur = 'notion:euler'
+retour = '''La moyenne reste-t-elle juste ?'''
+
+[[question.choix]]
+texte = '''Garder ce cours, c'est le hasard'''
+erreur = 'enonce:mal_lu'
+retour = '''Une action peut-elle valoir −4 € ?'''
+
+[[question]]
+id = 'PROB-403.C4.K28'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Pour comparer un grand pas et deux petits, il faut les **mêmes chocs**. Accroissements du brownien sur les deux petits pas : $<<a>>$ et $<<b>>$. Accroissement sur le grand pas ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le brownien avance de l'un, puis de l'autre.''',
+]
+solution = '''$<<a>> + (<<b>>)$. Sans cela, le hasard cacherait le gain du pas fin.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:moyenne_simple'
+retour = '''Le chemin s'arrête-t-il au milieu ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.03', b = '-0.01', r = '0.02', w1 = '0.01' }
+
+[[question.jeu]]
+valeurs = { a = '0.05', b = '0.02', r = '0.07', w1 = '0.035' }
+
+[[question.jeu]]
+valeurs = { a = '-0.04', b = '-0.02', r = '-0.06', w1 = '-0.03' }
+
+[[question]]
+id = 'PROB-403.C4.K29'
+type = 'qcm'
+niveau = 4
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''Ton prix est à 0,10 € de la valeur exacte. Ta fourchette : ± 0,01 €. Tu as doublé les trajectoires : rien ne change. Où chercher ?'''
+solution = '''Une fourchette étroite autour d'un mauvais prix : c'est un biais.'''
+
+[[question.choix]]
+texte = '''Dans le pas de temps'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans le nombre de trajectoires'''
+erreur = 'notion:budget'
+retour = '''Le hasard peut-il expliquer dix fois la fourchette ?'''
+
+[[question.choix]]
+texte = '''Dans la graine'''
+erreur = 'notion:budget'
+retour = '''Une autre graine déplacerait-elle le prix de 0,10 € ?'''
+
+[[question]]
+id = 'PROB-403.C4.K30'
+type = 'nombre'
+niveau = 3
+competences = ['PROB-403:schemas_discretisation']
+enonce = '''$<<n>>$ pas de temps, $<<m>>$ trajectoires, $<<v>>$ milliardièmes de seconde par pas. Durée du calcul, en secondes ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de pas en tout ?''',
+]
+solution = '''$<<y>>$ millions de pas, à $<<v>>$ milliardièmes de seconde.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque trajectoire a-t-elle un seul pas ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', m = '50000', v = '20', y = '5', r = '0.1', w1 = '0.001' }
+
+[[question.jeu]]
+valeurs = { n = '250', m = '100000', v = '40', y = '25', r = '1', w1 = '0.004' }
+
+[[question.jeu]]
+valeurs = { n = '500', m = '1000000', v = '10', y = '500', r = '5', w1 = '0.01' }
