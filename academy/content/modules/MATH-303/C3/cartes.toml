@@ -1,0 +1,1342 @@
+# Parcours en cartes de MATH-303.C3. Remontée, élimination, pivot, LU, conditionnement, itérations.
+
+[[notion]]
+id = 'MATH-303.C3:remontee'
+titre = '''Résoudre un système triangulaire'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'E01', 'E02', 'Q01', 'Q02']
+
+[[notion]]
+id = 'MATH-303.C3:gauss'
+titre = '''Éliminer colonne par colonne'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P2', 'K01', 'K07', 'K08', 'K09', 'K10', 'K11', 'K32', 'E03', 'E04', 'Q03', 'Q04', 'Q05']
+
+[[notion]]
+id = 'MATH-303.C3:pivot'
+titre = '''Choisir un bon pivot'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'E05', 'Q06', 'Q07']
+
+[[notion]]
+id = 'MATH-303.C3:lu'
+titre = '''Réutiliser le travail avec LU'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P4', 'K17', 'K18', 'K19', 'K20', 'K21', 'K34', 'E06', 'E07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'MATH-303.C3:fragile'
+titre = '''Repérer un système fragile'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P5', 'K22', 'K23', 'K24', 'K25', 'K26', 'K33', 'E08', 'E10', 'Q10', 'Q11', 'Q12']
+
+[[notion]]
+id = 'MATH-303.C3:iterer'
+titre = '''Approcher la solution pas à pas'''
+competence = 'MATH-303:systemes_lineaires_num'
+questions = ['P6', 'K27', 'K28', 'K29', 'K30', 'K31', 'K35', 'E09', 'Q13', 'Q14']
+
+[[point]]
+id = 'MATH-303.C3.P1'
+indices = [
+  '''Commence par la seconde équation.''',
+]
+solution = '''y = 2, puis 2x = 8 − 2, donc x = 3.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré y avant de diviser ?'''
+
+[[point]]
+id = 'MATH-303.C3.P2'
+indices = [
+  '''Premier coefficient de la ligne à effacer, divisé par le pivot.''',
+]
+solution = '''6 ÷ 4 = 1,5.'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'methode:operation'
+retour = '''C'est la différence. On cherche un nombre de fois.'''
+
+[[point]]
+id = 'MATH-303.C3.P3'
+indices = [
+  '''Sans regarder le signe.''',
+]
+solution = '''−5 est le plus grand en valeur absolue.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'signe:signe_perdu'
+retour = '''Compare les valeurs absolues.'''
+
+[[point]]
+id = 'MATH-303.C3.P4'
+indices = [
+  '''La première inconnue est déjà connue : 3.''',
+]
+solution = '''10 − 2 × 3 = 4.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Retire deux fois la première.'''
+
+[[point]]
+id = 'MATH-303.C3.P5'
+indices = [
+  '''L'erreur est multipliée, au pire, par le conditionnement.''',
+]
+solution = '''0,01 % × 1 000 = 10 %.'''
+
+[[point.piege]]
+reponse = '0.01'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est l'erreur des données. Et celle du résultat ?'''
+
+[[point]]
+id = 'MATH-303.C3.P6'
+indices = [
+  '''Applique la formule une fois, puis encore une fois.''',
+]
+solution = '''0 donne 3, puis 3 donne 4,5.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après un seul pas.'''
+
+[[question]]
+id = 'MATH-303.C3.K01'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''**1 000** équations, **1 000** inconnues. Ton ordinateur fait un milliard d'opérations par seconde. Combien de temps pour tout résoudre ?'''
+solution = '''Il faut environ $\frac{n^3}{3}$ opérations, soit 330 millions. Bien organisé, le calcul est très court.'''
+
+[[question.choix]]
+texte = '''Moins d'une seconde'''
+correct = true
+
+[[question.choix]]
+texte = '''Plusieurs jours, vu le nombre de combinaisons à essayer'''
+erreur = 'methode:enonce_ignore'
+retour = '''Essaie-t-on des combinaisons, ou élimine-t-on les inconnues une par une ?'''
+
+[[question.choix]]
+texte = '''Environ une heure'''
+erreur = 'methode:enonce_ignore'
+retour = '''Une heure, c'est 3 600 milliards d'opérations. En faut-il autant ?'''
+
+[[question]]
+id = 'MATH-303.C3.K02'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Quel système se résout **de tête** ?'''
+solution = '''La seconde équation donne $y = 3$ toute seule, et la première donne $x = 2$. Un système **triangulaire** se lit de bas en haut.'''
+
+[[question.choix]]
+texte = '''$2x + y = 7$ et $4y = 12$'''
+correct = true
+
+[[question.choix]]
+texte = '''$2x + y = 7$ et $3x - 2y = 0$'''
+erreur = 'methode:lecture'
+retour = '''Une des deux équations n'a-t-elle qu'une inconnue ?'''
+
+[[question.choix]]
+texte = '''$x + y = 5$ et $x - 3y = -7$'''
+erreur = 'methode:lecture'
+retour = '''Une des deux équations n'a-t-elle qu'une inconnue ?'''
+
+[[question]]
+id = 'MATH-303.C3.K03'
+type = 'probleme'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$2x + y - z = 3$, puis $3y + z = 11$, puis $2z = 4$.'''
+solution = '''On **remonte** : chaque inconnue trouvée sert à la ligne du dessus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$z$ ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$4 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Divise par 2.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$y$ ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$(11 - 2) \div 3$.'''
+
+[[question.partie.piege]]
+reponse = '3.6666666667'
+erreur = 'methode:etape_oubliee'
+retour = '''Et $z$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$x$ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$(3 - 3 + 2) \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'signe:signe_perdu'
+retour = '''$-z$ passe de l'autre côté : que devient son signe ?'''
+
+[[question]]
+id = 'MATH-303.C3.K04'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$<<a>>x + <<b>>y = <<c>>$ et $<<d>>y = <<g>>$. Que vaut $x$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>-<<b>>*<<g>>/<<d>>)/<<a>>' }
+indices = [
+  '''$y$ d'abord.''',
+]
+solution = '''$y = <<u>>$. Il reste $<<v>>$, à diviser par $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le terme en $y$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', c = '16', d = '4', g = '8', u = '2', v = '10', r = '5', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', c = '1', d = '3', g = '9', u = '3', v = '-5', r = '-1', w1 = '0.2' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '6', c = '10', d = '2', g = '-2', u = '-1', v = '16', r = '4', w1 = '2.5' }
+
+[[question]]
+id = 'MATH-303.C3.K05'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''`U` est triangulaire : ses lignes, de haut en bas. Dans quel ordre faut-il les parcourir ? Complète.'''
+corrige = '''
+def remonte(U, b):
+    n = len(b)
+    x = [0] * n
+    for k in range(n):
+        i = n - 1 - k
+        s = b[i]
+        for j in range(n):
+            s -= U[i][j]*x[j]
+        x[i] = s / U[i][i]
+    return x
+'''
+depart = '''
+def remonte(U, b):
+    n = len(b)
+    x = [0] * n
+    for k in range(n):
+        i = ___
+        s = b[i]
+        for j in range(n):
+            s -= U[i][j]*x[j]
+        x[i] = s / U[i][i]
+    return x
+'''
+indices = [
+  '''Quand `k` vaut 0, on veut la dernière ligne.''',
+]
+solution = '''Les inconnues pas encore trouvées valent 0 dans la liste : elles ne retirent rien.'''
+
+[[question.test]]
+appel = '''remonte([[2, 1], [0, 4]], [7, 12])'''
+attendu = '''[2.0, 3.0]'''
+message = '''Retrouves-tu $x = 2$ et $y = 3$ ?'''
+
+[[question.test]]
+appel = '''remonte([[2, 3], [0, 4]], [16, 8])'''
+attendu = '''[5.0, 2.0]'''
+message = '''Un autre système à deux inconnues ?'''
+
+[[question.test]]
+appel = '''remonte([[2, 1, -1], [0, 3, 1], [0, 0, 2]], [3, 11, 4])'''
+cache = true
+attendu = '''[1.0, 3.0, 2.0]'''
+message = '''Et le système à trois inconnues de tout à l'heure ?'''
+
+[[question.piege]]
+programme = '''
+def remonte(U, b):
+    n = len(b)
+    x = [0] * n
+    for k in range(n):
+        i = k
+        s = b[i]
+        for j in range(n):
+            s -= U[i][j]*x[j]
+        x[i] = s / U[i][i]
+    return x
+'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Par quelle ligne commence-t-on ?'''
+
+[[question.piege]]
+programme = '''
+def remonte(U, b):
+    n = len(b)
+    x = [0] * n
+    for k in range(n):
+        i = n - 1 - k
+        s = b[i]
+        for j in range(n):
+            s -= U[i][j]*x[j]
+        x[i] = s
+    return x
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que faut-il faire, une fois les autres termes retirés ?'''
+
+[[question]]
+id = 'MATH-303.C3.K06'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Remonter un système de $n$ inconnues demande $\frac{n(n+1)}{2}$ multiplications et divisions. Combien pour $n = <<n>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>>+1)/2' }
+indices = [
+  '''$n + 1$ d'abord.''',
+]
+solution = '''$<<n>>$ fois $<<u>>$, divisé par 2. Rien à voir avec le coût de l'élimination.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''$n + 1$, et non $n$.'''
+
+[[question.jeu]]
+valeurs = { n = '10', u = '11', r = '55', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { n = '100', u = '101', r = '5050', w1 = '5000' }
+
+[[question.jeu]]
+valeurs = { n = '4', u = '5', r = '10', w1 = '8' }
+
+[[question]]
+id = 'MATH-303.C3.K07'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''La ligne du pivot commence par $<<a>>$. Une ligne en dessous commence par $<<b>>$. Quel **multiplicateur** faut-il pour l'effacer ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>/<<a>>' }
+indices = [
+  '''Combien de fois le pivot tient-il dans ce nombre ?''',
+]
+solution = '''$<<b>>$ divisé par $<<a>>$. On retire ensuite cette fraction de la ligne du pivot.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:rapport_inverse'
+retour = '''Par quoi divise-t-on : par le pivot, ou par l'autre nombre ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', r = '2.5', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '-4', r = '-0.8', w1 = '-1.25' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '2', r = '0.25', w1 = '4' }
+
+[[question]]
+id = 'MATH-303.C3.K08'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$2x + 3y = 13$ et $4x + y = 11$. On efface $x$ dans la seconde ligne.'''
+solution = '''Il reste $-5y = -15$, donc $y = 3$, puis $x = 2$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Multiplicateur ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$4 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'fraction:rapport_inverse'
+retour = '''On divise par le pivot, 2.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Nouveau coefficient de $y$ ?'''
+reponse = '-5'
+verif = { calcul = '-5' }
+solution = '''$1 - 2 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'signe:signe_perdu'
+retour = '''On **retire** deux fois la première ligne.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Nouveau second membre ?'''
+reponse = '-15'
+verif = { calcul = '-15' }
+solution = '''$11 - 2 \times 13$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second membre change aussi.'''
+
+[[question]]
+id = 'MATH-303.C3.K09'
+type = 'ordre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''L'élimination de Gauss, pour une colonne. Remets dans l'ordre.'''
+elements = [
+  '''Choisir le pivot de la colonne''',
+  '''Calculer un multiplicateur pour chaque ligne du dessous''',
+  '''Retirer la ligne du pivot, fois ce multiplicateur''',
+  '''Passer à la colonne suivante''',
+]
+solution = '''Après la dernière colonne, le système est triangulaire : il ne reste qu'à remonter.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Par quoi divise-t-on, pour avoir ce multiplicateur ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''La colonne est-elle déjà pleine de zéros ?'''
+
+[[question]]
+id = 'MATH-303.C3.K10'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''`L` est la ligne à effacer, `P` celle du pivot, `p` la colonne. Complète le **multiplicateur**.'''
+corrige = '''
+def efface(L, P, p):
+    m = L[p] / P[p]
+    R = []
+    for j in range(len(L)):
+        R += [L[j] - m * P[j]]
+    return R
+'''
+depart = '''
+def efface(L, P, p):
+    m = ___
+    R = []
+    for j in range(len(L)):
+        R += [L[j] - m * P[j]]
+    return R
+'''
+indices = [
+  '''On veut un zéro à la place de `L[p]`.''',
+]
+solution = '''Une seule fonction de six lignes, appelée pour chaque ligne et chaque colonne : c'est toute l'élimination.'''
+
+[[question.test]]
+appel = '''efface([4, 1, 11], [2, 3, 13], 0)'''
+attendu = '''[0.0, -5.0, -15.0]'''
+message = '''Retrouves-tu $-5y = -15$ ?'''
+
+[[question.test]]
+appel = '''efface([0, 6, 9], [0, 4, 2], 1)'''
+attendu = '''[0.0, 0.0, 6.0]'''
+message = '''Et dans la deuxième colonne ?'''
+
+[[question.test]]
+appel = '''efface([5, 5], [10, 2], 0)'''
+cache = true
+attendu = '''[0.0, 4.0]'''
+message = '''Et si le pivot est plus grand que l'autre nombre ?'''
+
+[[question.piege]]
+programme = '''
+def efface(L, P, p):
+    m = P[p] / L[p]
+    R = []
+    for j in range(len(L)):
+        R += [L[j] - m * P[j]]
+    return R
+'''
+erreur = 'fraction:rapport_inverse'
+retour = '''Le premier nombre de la ligne devient-il zéro ?'''
+
+[[question.piege]]
+programme = '''
+def efface(L, P, p):
+    m = L[p]
+    R = []
+    for j in range(len(L)):
+        R += [L[j] - m * P[j]]
+    return R
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois faut-il retirer la ligne du pivot ?'''
+
+[[question]]
+id = 'MATH-303.C3.K11'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''L'élimination coûte environ $\frac{n^3}{3}$ opérations. On prend $<<k>>$ fois plus d'inconnues. Par combien le **temps** est-il multiplié ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>**3' }
+indices = [
+  '''Le cube.''',
+]
+solution = '''$<<k>>^3$. Une machine huit fois plus rapide ne résout qu'un système deux fois plus grand.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''Le coût suit-il $n$, ou $n^3$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:produit'
+retour = '''$<<k>>^3$, ce n'est pas $3 \times <<k>>$.'''
+
+[[question.jeu]]
+valeurs = { k = '2', r = '8', w1 = '2', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { k = '10', r = '1000', w1 = '10', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { k = '4', r = '64', w1 = '4', w2 = '12' }
+
+[[question]]
+id = 'MATH-303.C3.K12'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$0{,}001x + y = 1$ et $x + y = 2$. La vraie solution est très proche de $x = 1$, $y = 1$. Une machine qui garde **2 chiffres** prend 0,001 comme pivot.'''
+solution = '''Elle trouve $x = 0$ au lieu de 1. Aucune erreur de programme : le pivot était trop petit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Multiplicateur ?'''
+reponse = '1000'
+verif = { calcul = '1000' }
+solution = '''$1 \div 0{,}001$.'''
+
+[[question.partie.piege]]
+reponse = '0.001'
+erreur = 'fraction:rapport_inverse'
+retour = '''On divise par le pivot.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La ligne devient $-999y = -998$. Arrondie à 2 chiffres : $-1000y = -1000$. Que vaut $y$ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''L'écart entre 998 et 999 a disparu.'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'signe:signe_perdu'
+retour = '''Moins divisé par moins.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que trouve-t-elle pour $x$, dans la première équation ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$0{,}001x = 1 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:enonce_ignore'
+retour = '''Suis la machine, pas la vraie solution.'''
+
+[[question]]
+id = 'MATH-303.C3.K13'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Même système, même machine à 2 chiffres. On **échange les lignes** : le pivot est maintenant 1.'''
+solution = '''Deux lignes échangées, et le résultat redevient bon. On appelle cela le **pivot partiel**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Multiplicateur, pour effacer 0,001 ?'''
+reponse = '0.001'
+verif = { calcul = '0.001' }
+solution = '''$0{,}001 \div 1$.'''
+
+[[question.partie.piege]]
+reponse = '1000'
+erreur = 'fraction:rapport_inverse'
+retour = '''Le pivot vaut 1, à présent.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La ligne devient $0{,}999y = 0{,}998$, arrondie à $1{,}0y = 1{,}0$. Que vaut $y$ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''Cette fois, l'arrondi ne coûte presque rien.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:lecture'
+retour = '''Relis la ligne arrondie.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$x$, avec $x + y = 2$ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$2 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Retire $y$.'''
+
+[[question]]
+id = 'MATH-303.C3.K14'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Pourquoi un pivot **minuscule** est-il dangereux ?'''
+solution = '''On ajoute mille fois une ligne à une autre : les chiffres de la petite tombent au-delà de ce que la machine garde.'''
+
+[[question.choix]]
+texte = '''Le multiplicateur est énorme et efface l'autre ligne'''
+correct = true
+
+[[question.choix]]
+texte = '''Diviser par un petit nombre est plus lent pour un ordinateur'''
+erreur = 'methode:enonce_ignore'
+retour = '''La vitesse explique-t-elle un résultat faux ?'''
+
+[[question.choix]]
+texte = '''On ne peut pas diviser par un nombre plus petit que 1'''
+erreur = 'logique:regle_inventee'
+retour = '''Que vaut $1 \div 0{,}5$ ?'''
+
+[[question]]
+id = 'MATH-303.C3.K15'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Dans la colonne, il y a $<<a>>$, $<<b>>$ et $<<c>>$. Quel nombre prendre comme **pivot** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<y>>' }
+indices = [
+  '''Le plus grand, sans regarder le signe.''',
+]
+solution = '''Avec lui, tous les multiplicateurs restent entre −1 et 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:signe_perdu'
+retour = '''As-tu comparé les valeurs absolues ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.02', b = '-7', c = '3', y = '-7', r = '-7', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '-9', c = '8', y = '-9', r = '-9', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '-0.1', b = '0.3', c = '-12', y = '-12', r = '-12', w1 = '0.3' }
+
+[[question]]
+id = 'MATH-303.C3.K16'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''`C` contient les nombres d'une colonne. Le programme rend la **position** du meilleur pivot. Complète le test.'''
+corrige = '''
+def pivot(C):
+    k = 0
+    for i in range(len(C)):
+        a = abs(C[i])
+        if a > abs(C[k]):
+            k = i
+    return k
+'''
+depart = '''
+def pivot(C):
+    k = 0
+    for i in range(len(C)):
+        a = abs(C[i])
+        if ___:
+            k = i
+    return k
+'''
+indices = [
+  '''Compare à celui que l'on tient déjà, sans son signe.''',
+]
+solution = '''Deux lignes de plus dans le programme, et il devient fiable.'''
+
+[[question.test]]
+appel = '''pivot([0.02, -7, 3])'''
+attendu = '''1'''
+message = '''Le −7 est à la position 1 : le trouves-tu ?'''
+
+[[question.test]]
+appel = '''pivot([5, 2, 4])'''
+attendu = '''0'''
+message = '''Et si le premier est déjà le meilleur ?'''
+
+[[question.test]]
+appel = '''pivot([1, 0, -3, 2])'''
+cache = true
+attendu = '''2'''
+message = '''Et avec quatre lignes ?'''
+
+[[question.piege]]
+programme = '''
+def pivot(C):
+    k = 0
+    for i in range(len(C)):
+        a = abs(C[i])
+        if C[i] > C[k]:
+            k = i
+    return k
+'''
+erreur = 'signe:signe_perdu'
+retour = '''Un nombre négatif peut-il être un bon pivot ?'''
+
+[[question.piege]]
+programme = '''
+def pivot(C):
+    k = 0
+    for i in range(len(C)):
+        a = abs(C[i])
+        if a < abs(C[k]):
+            k = i
+    return k
+'''
+erreur = 'signe:sens_inverse'
+retour = '''Cherche-t-on le plus grand, ou le plus petit ?'''
+
+[[question]]
+id = 'MATH-303.C3.K17'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Tu as résolu $Ax = b$ ce matin, en une heure. Ce soir, $b$ change, mais **pas** $A$. Faut-il tout recommencer ?'''
+solution = '''Les multiplicateurs ne dépendent que de $A$. On les a gardés : il reste à les appliquer au nouveau $b$, puis à remonter.'''
+
+[[question.choix]]
+texte = '''Non, si l'on a gardé les multiplicateurs'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, car une nouvelle donnée change toutes les étapes de l'élimination'''
+erreur = 'methode:enonce_ignore'
+retour = '''Pour calculer un multiplicateur, regarde-t-on $b$ ?'''
+
+[[question.choix]]
+texte = '''Non : la solution ne change pas'''
+erreur = 'methode:enonce_ignore'
+retour = '''$b$ a changé. $x$ peut-il rester le même ?'''
+
+[[question]]
+id = 'MATH-303.C3.K18'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$A = \begin{pmatrix} <<a>> & <<b>> \\ <<c>> & <<d>> \end{pmatrix}$. On écrit $A = LU$. Que vaut le **dernier** nombre de $U$, en bas à droite ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Multiplicateur, puis on retire.''',
+]
+solution = '''Multiplicateur : $<<u>>$, rangé dans $L$. On retire $<<v>>$ à $<<d>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'élimination change aussi ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:signe_perdu'
+retour = '''On retire.'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', c = '6', d = '8', u = '3', v = '3', r = '5', w1 = '8', w2 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '2', d = '5', u = '0.5', v = '1', r = '4', w1 = '5', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '10', c = '15', d = '1', u = '3', v = '30', r = '-29', w1 = '1', w2 = '31' }
+
+[[question]]
+id = 'MATH-303.C3.K19'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$L = \begin{pmatrix} 1 & 0 \\ 3 & 1 \end{pmatrix}$, $U = \begin{pmatrix} 2 & 1 \\ 0 & 5 \end{pmatrix}$ et $b = (4 \,; 17)$. On résout $Ly = b$, puis $Ux = y$.'''
+solution = '''Deux systèmes triangulaires au lieu d'un système plein. On descend, puis on remonte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Seconde composante de $y$ ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$17 - 3 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'methode:etape_oubliee'
+retour = '''Retire trois fois la première composante.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Seconde composante de $x$ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$5 \div 5$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Divise par le dernier nombre de $U$.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Première composante de $x$ ?'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+solution = '''$(4 - 1) \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Retire la seconde composante, d'abord.'''
+
+[[question]]
+id = 'MATH-303.C3.K20'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Factoriser coûte environ $\frac{n^3}{3}$ opérations. Résoudre ensuite pour un nouveau $b$ en coûte $n^2$. Avec $n = <<n>>$, combien de $b$ traite-t-on **pour le prix d'une factorisation** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>/3' }
+indices = [
+  '''Divise l'un par l'autre, et simplifie.''',
+]
+solution = '''$\frac{n^3}{3} \div n^2 = \frac{n}{3}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 3 ?'''
+
+[[question.jeu]]
+valeurs = { n = '300', r = '100', w1 = '300' }
+
+[[question.jeu]]
+valeurs = { n = '1500', r = '500', w1 = '1500' }
+
+[[question.jeu]]
+valeurs = { n = '90', r = '30', w1 = '90' }
+
+[[question]]
+id = 'MATH-303.C3.K21'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Pour résoudre $Ax = b$, un collègue calcule l'**inverse** de $A$, puis la multiplie par $b$. Ton avis ?'''
+solution = '''L'inverse coûte environ trois fois plus que la factorisation, et chaque opération ajoute son arrondi. On n'a presque pas besoin de l'inverse en pratique.'''
+
+[[question.choix]]
+texte = '''Plus lent, et souvent moins précis'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est la bonne méthode, puisque la formule du cours est $x = A^{-1}b$'''
+erreur = 'methode:conditions_melangees'
+retour = '''Une formule juste est-elle toujours un bon programme ?'''
+
+[[question.choix]]
+texte = '''C'est faux'''
+erreur = 'methode:enonce_ignore'
+retour = '''Que donne $A \times A^{-1} b$ ?'''
+
+[[question]]
+id = 'MATH-303.C3.K22'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Chaque équation est une droite. Celles-ci sont **presque parallèles**. On décale à peine la droite en pointillé. Que fait le point de croisement ?'''
+solution = '''Un cheveu d'un côté, un grand saut de l'autre. Le système est **mal conditionné**.'''
+
+[[question.choix]]
+texte = '''Il part très loin'''
+correct = true
+
+[[question.choix]]
+texte = '''Il se décale à peine, comme la droite'''
+erreur = 'methode:lecture'
+retour = '''Imagine deux rails de train qui se croisent. Où ?'''
+
+[[question.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le croisement est sur les **deux** droites, non ?'''
+
+[[question]]
+id = 'MATH-303.C3.K23'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$x + y = 2$ et $x + 1{,}01y = 2{,}01$. Puis on remplace **2,01** par **2,02**.'''
+solution = '''Un demi pour cent sur une donnée, et la solution passe de $(1 \,; 1)$ à $(0 \,; 2)$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$y$, avant le changement ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''La différence des lignes donne $0{,}01y = 0{,}01$.'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'methode:etape_oubliee'
+retour = '''Divise par 0,01.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$y$, après ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$0{,}01y = 0{,}02$.'''
+
+[[question.partie.piege]]
+reponse = '1.01'
+erreur = 'methode:enonce_ignore'
+retour = '''La réponse bouge-t-elle aussi peu que la donnée ? Calcule.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$x$, après ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$2 - 2$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''$y$ a changé.'''
+
+[[question]]
+id = 'MATH-303.C3.K24'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Le conditionnement vaut $<<c>>$. Les données sont fausses de $<<e>>$ %. Erreur du résultat, en %, **au pire** ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''On multiplie.''',
+]
+solution = '''$<<c>> \times <<e>>$. Le conditionnement est un coefficient d'amplification.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est l'erreur des données.'''
+
+[[question.jeu]]
+valeurs = { c = '400', e = '0.01', r = '4', w1 = '0.01' }
+
+[[question.jeu]]
+valeurs = { c = '5000', e = '0.002', r = '10', w1 = '0.002' }
+
+[[question.jeu]]
+valeurs = { c = '60', e = '0.5', r = '30', w1 = '0.5' }
+
+[[question]]
+id = 'MATH-303.C3.K25'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''La machine garde **16 chiffres**. Le conditionnement vaut $10^{<<k>>}$. Combien de chiffres justes reste-t-il, à peu près ?'''
+reponse = '<<r>>'
+verif = { calcul = '16-<<k>>' }
+indices = [
+  '''Chaque zéro du conditionnement coûte un chiffre.''',
+]
+solution = '''$16 - <<k>>$. À $10^{16}$, il ne reste rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:contraire'
+retour = '''C'est le nombre de chiffres **perdus**.'''
+
+[[question.jeu]]
+valeurs = { k = '4', r = '12', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { k = '10', r = '6', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { k = '7', r = '9', w1 = '7' }
+
+[[question]]
+id = 'MATH-303.C3.K26'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''On remet la solution calculée dans les équations : l'écart est **presque nul**. Est-elle forcément proche de la vraie ?'''
+solution = '''Entre deux droites presque parallèles, tout un couloir de points vérifie presque les deux équations. On regarde donc aussi le conditionnement.'''
+
+[[question.choix]]
+texte = '''Non, si le système est mal conditionné'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : c'est la définition même d'une solution'''
+erreur = 'methode:conditions_melangees'
+retour = '''« Presque nul », est-ce « nul » ?'''
+
+[[question.choix]]
+texte = '''Oui, si la machine a 16 chiffres'''
+erreur = 'methode:conditions_melangees'
+retour = '''Avec un conditionnement de $10^{12}$, combien en reste-t-il ?'''
+
+[[question]]
+id = 'MATH-303.C3.K27'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$g(x) = <<a>>x + <<b>>$. On part de $<<c>>$, et l'on applique $g$ **deux fois**. Où arrive-t-on ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une fois, puis encore une fois sur le résultat.''',
+]
+solution = '''Après un pas : $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après un seul pas.'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '2', c = '0', u = '2', r = '3', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '4', c = '10', u = '6', r = '5.2', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '0.1', b = '9', c = '20', u = '11', r = '10.1', w1 = '11' }
+
+[[question]]
+id = 'MATH-303.C3.K28'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''On répète $x \mapsto 0{,}5x + 3$. La suite s'arrête de bouger quand $g(x) = x$. Pour quelle valeur ?'''
+reponse = '6'
+verif = { calcul = '6' }
+indices = [
+  '''Fais glisser jusqu'au croisement des deux droites.''',
+]
+solution = '''$0{,}5 \times 6 + 3 = 6$. C'est un **point fixe**. On y arrive de partout, car la pente 0,5 divise l'écart par deux à chaque pas.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'methode:lecture'
+retour = '''Que vaut $g(3)$ ?'''
+
+[[question]]
+id = 'MATH-303.C3.K29'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''$4x + y = 9$ et $x + 5y = 7$. On part de $(0 \,; 0)$. Chaque équation donne **sa** grande inconnue : $x = \frac{9 - y}{4}$ et $y = \frac{7 - x}{5}$.'''
+solution = '''La vraie solution est $(2 \,; 1)$. On passe de 0 à 2,25 puis 1,9 : c'est la méthode de **Jacobi**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Premier $x$ ?'''
+reponse = '2.25'
+verif = { calcul = '2.25' }
+solution = '''$9 \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Divise par 4.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Premier $y$, avec l'ancien $x = 0$ ?'''
+reponse = '1.4'
+verif = { calcul = '1.4' }
+solution = '''$7 \div 5$.'''
+
+[[question.partie.piege]]
+reponse = '0.95'
+erreur = 'methode:ordre_des_etapes'
+retour = '''On utilise l'**ancien** $x$ pour ce pas.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Deuxième $x$ ?'''
+reponse = '1.9'
+verif = { calcul = '1.9' }
+solution = '''$(9 - 1{,}4) \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '2.25'
+erreur = 'methode:etape_oubliee'
+retour = '''$y$ vaut maintenant 1,4.'''
+
+[[question]]
+id = 'MATH-303.C3.K30'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Quand la méthode de Jacobi **converge-t-elle** à coup sûr ?'''
+solution = '''On divise alors toujours par un grand nombre, et chaque pas rapproche. On dit que la **diagonale domine**.'''
+
+[[question.choix]]
+texte = '''Quand chaque coefficient diagonal dépasse la somme des autres, en valeur absolue'''
+correct = true
+
+[[question.choix]]
+texte = '''Quand la matrice contient surtout des nombres positifs et peu de zéros'''
+erreur = 'methode:conditions_melangees'
+retour = '''Le signe change-t-il la taille de ce que l'on divise ?'''
+
+[[question.choix]]
+texte = '''Quand on part de zéro'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le départ change-t-il l'effet de chaque pas ?'''
+
+[[question]]
+id = 'MATH-303.C3.K31'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Un million d'inconnues, mais seulement **cinq par équation**. Pourquoi itérer plutôt qu'éliminer ?'''
+solution = '''L'élimination remplit la matrice de nombres : un million au cube, c'est des années. Un pas de Jacobi ne coûte que cinq millions d'opérations.'''
+
+[[question.choix]]
+texte = '''Chaque pas ne touche que les cinq nombres'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce que l'élimination donne un résultat faux dès que la matrice est grande'''
+erreur = 'methode:conditions_melangees'
+retour = '''Faux, ou trop long ?'''
+
+[[question.choix]]
+texte = '''Parce que Jacobi donne la solution exacte'''
+erreur = 'methode:conditions_melangees'
+retour = '''Une suite de pas atteint-elle exactement sa limite ?'''
+
+[[question]]
+id = 'MATH-303.C3.K32'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Un trader veut annuler deux risques avec deux options. Il lui faut $0{,}5x + 0{,}2y = 50$ (cours) et $10x + 8y = 1400$ (volatilité).'''
+solution = '''Il achète 60 de la première et 100 de la seconde. Avec trente risques et trente instruments, c'est le même calcul.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Multiplicateur 20. Nouveau coefficient de $y$ ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$8 - 20 \times 0{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''L'élimination change aussi ce nombre.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$y$ ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''$(1400 - 1000) \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '350'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second membre change aussi.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$x$ ?'''
+reponse = '60'
+verif = { calcul = '60' }
+solution = '''$(50 - 20) \div 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:etape_oubliee'
+retour = '''Retire $0{,}2y$ avant de diviser.'''
+
+[[question]]
+id = 'MATH-303.C3.K33'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''Le programme de couverture répond : « acheter **3 millions** de l'option A, vendre **3 millions** de l'option B ». Le risque à couvrir est petit. Que soupçonner ?'''
+solution = '''Deux instruments presque identiques donnent deux colonnes presque égales. Le système est mal conditionné, et il répond par des montants énormes qui se compensent.'''
+
+[[question.choix]]
+texte = '''A et B se ressemblent trop'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : la solution vérifie les équations, il faut passer les ordres'''
+erreur = 'methode:risque_ignore'
+retour = '''Combien coûteraient ces ordres, et que se passe-t-il si une donnée bouge un peu ?'''
+
+[[question.choix]]
+texte = '''Une erreur de signe dans la seconde équation'''
+erreur = 'methode:enonce_ignore'
+retour = '''Une erreur de signe donnerait-elle ces montants **symétriques** ?'''
+
+[[question]]
+id = 'MATH-303.C3.K34'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''En entretien : « Comment résous-tu $Ax = b$ ? » Quelle première réponse est la meilleure ?'''
+solution = '''Petite et pleine : factorisation avec pivot. Immense et presque vide : itérations. Beaucoup de $b$ : on garde $L$ et $U$.'''
+
+[[question.choix]]
+texte = '''« Quelle taille, quelle forme, et combien de $b$ ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je calcule l'inverse de $A$, puis je la multiplie par $b$ »'''
+erreur = 'methode:conditions_melangees'
+retour = '''Que coûte l'inverse, et que perd-on en précision ?'''
+
+[[question.choix]]
+texte = '''« Avec un logiciel »'''
+erreur = 'methode:enonce_ignore'
+retour = '''Quelle méthode choisira-t-il ?'''
+
+[[question]]
+id = 'MATH-303.C3.K35'
+type = 'code'
+niveau = 3
+competences = ['MATH-303:systemes_lineaires_num']
+enonce = '''La méthode de Jacobi sur $4x + y = 9$ et $x + 5y = 7$. Complète la seconde équation.'''
+corrige = '''
+def jacobi(n):
+    x, y = 0, 0
+    for i in range(n):
+        u = (9 - y) / 4
+        v = (7 - x) / 5
+        x, y = u, v
+    return round(x, 4)
+'''
+depart = '''
+def jacobi(n):
+    x, y = 0, 0
+    for i in range(n):
+        u = (9 - y) / 4
+        v = ___
+        x, y = u, v
+    return round(x, 4)
+'''
+indices = [
+  '''Isole $y$ dans la seconde équation.''',
+]
+solution = '''Aucune matrice en mémoire, aucune élimination : deux divisions par pas.'''
+
+[[question.test]]
+appel = '''jacobi(1)'''
+attendu = '''2.25'''
+message = '''Un seul pas : 2,25 ?'''
+
+[[question.test]]
+appel = '''jacobi(2)'''
+attendu = '''1.9'''
+message = '''Deux pas : 1,9 ?'''
+
+[[question.test]]
+appel = '''jacobi(30)'''
+cache = true
+attendu = '''2.0'''
+message = '''Trente pas mènent-ils à la solution ?'''
+
+[[question.piege]]
+programme = '''
+def jacobi(n):
+    x, y = 0, 0
+    for i in range(n):
+        u = (9 - y) / 4
+        v = (7 + x) / 5
+        x, y = u, v
+    return round(x, 4)
+'''
+erreur = 'signe:signe_perdu'
+retour = '''$x$ change de côté : que devient son signe ?'''
+
+[[question.piege]]
+programme = '''
+def jacobi(n):
+    x, y = 0, 0
+    for i in range(n):
+        u = (9 - y) / 4
+        v = 7 - x / 5
+        x, y = u, v
+    return round(x, 4)
+'''
+erreur = 'priorite:parentheses'
+retour = '''Qu'est-ce qui est divisé par 5 ?'''
