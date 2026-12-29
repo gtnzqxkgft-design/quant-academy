@@ -1,0 +1,261 @@
+
+
+[[question]]
+id = 'QUANT-404.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''Bêta : $<<b>>$. Marché : +$<<m>>$ %. Action : +$<<a>>$ %. Résidu, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Rendement attendu : bêta fois marché.''',
+]
+solution = '''$<<a>> - <<b>> \times <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le bêta ?'''
+
+[[question.jeu]]
+valeurs = { b = '1.1', m = '3', a = '5', r = '1.7', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { b = '0.7', m = '2', a = '3', r = '1.6', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { b = '1.6', m = '1', a = '1', r = '-0.6', w1 = '0' }
+
+[[question]]
+id = 'QUANT-404.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''La fonction rend le bêta de `r` par rapport à `m` : covariance divisée par variance du marché. Complète.'''
+corrige = '''
+from statistics import mean
+def beta(r, m):
+    a, b = mean(r), mean(m)
+    c = d = 0
+    for x, y in zip(r, m):
+        c += (x - a) * (y - b)
+        d += (y - b) ** 2
+    return round(c / d, 2)
+'''
+depart = '''
+from statistics import mean
+def beta(r, m):
+    a, b = mean(r), mean(m)
+    c = d = 0
+    for x, y in zip(r, m):
+        c += (x - a) * (y - b)
+        d += (y - b) ** 2
+    return round(___, 2)
+'''
+indices = [
+  '''`c` accumule la covariance, `d` la variance du marché.''',
+]
+solution = '''Les deux divisions par le nombre de jours s'annulent.'''
+
+[[question.test]]
+appel = '''beta([3, -1, 1], [2, 0, 1])'''
+attendu = '''2.0'''
+message = '''L'action bouge deux fois plus que le marché.'''
+
+[[question.test]]
+appel = '''beta([1, 2, 3, 6], [1, 3, 5, 7])'''
+cache = true
+attendu = '''0.8'''
+message = '''Et avec un bêta plus petit que 1 ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import mean
+def beta(r, m):
+    a, b = mean(r), mean(m)
+    c = d = 0
+    for x, y in zip(r, m):
+        c += (x - a) * (y - b)
+        d += (y - b) ** 2
+    return round(d / c, 2)
+'''
+erreur = 'methode:operation_inverse'
+retour = '''Par quoi divises-tu la covariance ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import mean
+def beta(r, m):
+    a, b = mean(r), mean(m)
+    c = d = 0
+    for x, y in zip(r, m):
+        c += (x - a) * (y - b)
+        d += (y - b) ** 2
+    return round(c, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par la variance ?'''
+
+[[question]]
+id = 'QUANT-404.C1.E03'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''Une action fait $<<a>>$ %, la moyenne de son secteur $<<b>>$ %. Résidu, en % ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<b>>' }
+indices = [
+  '''Compare-la à ses voisines.''',
+]
+solution = '''$<<a>> - (<<b>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Ajoutes-tu le secteur, ou le retires-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', r = '-3', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '3', r = '5', w1 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '-4', r = '5', w1 = '-3' }
+
+[[question]]
+id = 'QUANT-404.C1.E04'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''Une réforme fait chuter **toutes** les actions de l'énergie de 6 %. Ton action de l'énergie perd 6 %. Que vaut son résidu par rapport au secteur ?'''
+indices = [
+  '''Compare-la aux autres actions de l'énergie.''',
+]
+solution = '''Rien ne lui est propre dans cette chute.'''
+
+[[question.choix]]
+texte = '''Zéro'''
+correct = true
+
+[[question.choix]]
+texte = '''$-6$ %'''
+erreur = 'notion:secteur'
+retour = '''Qu'ont fait ses voisines ?'''
+
+[[question.choix]]
+texte = '''$+6$ %'''
+erreur = 'signe:sens'
+retour = '''A-t-elle mieux résisté que les autres ?'''
+
+[[question]]
+id = 'QUANT-404.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''$<<n>>$ actions de volatilité 1. Les trois premières valeurs propres sont $<<a>>$, $<<b>>$ et $<<c>>$. Quelle part de la variance reste **après** les avoir retirées, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule d'abord la part expliquée.''',
+]
+solution = '''Expliqué : $\frac{<<z>>}{<<n>>}$. Le reste est la part propre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la part expliquée, ou celle qui reste ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', a = '30', b = '6', c = '4', z = '40', r = '60', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '50', a = '15', b = '4', c = '1', z = '20', r = '60', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '200', a = '50', b = '12', c = '8', z = '70', r = '65', w1 = '35' }
+
+[[question]]
+id = 'QUANT-404.C1.E06'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''La première composante d'un groupe d'actions a des charges toutes positives et presque égales. À quoi ressemble-t-elle ?'''
+indices = [
+  '''Que fait une moyenne de toutes les actions ?''',
+]
+solution = '''C'est presque la moyenne de toutes les actions.'''
+
+[[question.choix]]
+texte = '''À un indice du marché'''
+correct = true
+
+[[question.choix]]
+texte = '''À un seul secteur'''
+erreur = 'notion:composante'
+retour = '''Les charges sont-elles nulles hors de ce secteur ?'''
+
+[[question.choix]]
+texte = '''À du hasard'''
+erreur = 'notion:composante'
+retour = '''Le hasard donnerait-il le même signe à toutes ?'''
+
+[[question]]
+id = 'QUANT-404.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''Tu possèdes $<<v>>$ € d'actions, avec un bêta moyen de $<<b>>$. Combien d'euros d'indice vends-tu pour devenir neutre au marché ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'indice a un bêta de 1.''',
+]
+solution = '''$<<v>> \times <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:neutre'
+retour = '''Ton portefeuille bouge-t-il exactement comme l'indice ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation_inverse'
+retour = '''Avec un bêta plus grand, vends-tu plus d'indice, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { v = '5000', b = '1.2', r = '6000', w1 = '5000', w2 = '4166.666667' }
+
+[[question.jeu]]
+valeurs = { v = '8000', b = '0.75', r = '6000', w1 = '8000', w2 = '10666.666667' }
+
+[[question.jeu]]
+valeurs = { v = '2000', b = '1.6', r = '3200', w1 = '2000', w2 = '1250' }
+
+[[question]]
+id = 'QUANT-404.C1.E08'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-404:rendements_residuels']
+enonce = '''Tu possèdes $<<n>>$ paris indépendants. Par combien faut-il **multiplier** leur nombre pour diviser la volatilité par $<<k0>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k0>>**2' }
+indices = [
+  '''La volatilité baisse comme la racine du nombre.''',
+]
+solution = '''$\sqrt{<<z>>} = <<k0>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient $\sqrt{n}$, quand $n$ est multiplié par $<<k0>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', k0 = '2', z = '4', r = '4', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '30', k0 = '3', z = '9', r = '9', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { n = '10', k0 = '5', z = '25', r = '25', w1 = '5' }
