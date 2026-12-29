@@ -1,0 +1,969 @@
+# Parcours en cartes de PORT-301.C2. Sensibilité des parts, précision des estimations, rétrécissement, contrôle hors échantillon. Exemples fictifs.
+
+[[notion]]
+id = 'PORT-301.C2:sensibilite'
+titre = '''Des parts nerveuses'''
+competence = 'PORT-301:erreur_estimation'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K24', 'K30', 'E05', 'Q01', 'Q12']
+
+[[notion]]
+id = 'PORT-301.C2:precision'
+titre = '''Ce que l'on sait vraiment'''
+competence = 'PORT-301:erreur_estimation'
+questions = ['P2', 'K05', 'K06', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K25', 'K29', 'E01', 'E03', 'E04', 'Q02', 'Q03', 'Q04', 'Q05', 'Q11']
+
+[[notion]]
+id = 'PORT-301.C2:retrecir'
+titre = '''Rétrécir'''
+competence = 'PORT-301:erreur_estimation'
+questions = ['P3', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K28', 'E02', 'E07', 'Q06', 'Q07']
+
+[[notion]]
+id = 'PORT-301.C2:hors'
+titre = '''Juger sur des jours nouveaux'''
+competence = 'PORT-301:erreur_estimation'
+questions = ['P4', 'K19', 'K20', 'K21', 'K22', 'K23', 'K26', 'K27', 'E06', 'E08', 'Q08', 'Q09', 'Q10']
+
+[[point]]
+id = 'PORT-301.C2.P1'
+indices = [
+  '''Rien ne distingue les deux actifs.''',
+]
+solution = '''Moitié-moitié : par symétrie, 50 %.'''
+
+[[point.piege]]
+reponse = '100'
+erreur = 'notion:diversification'
+retour = '''Pourquoi préférer l'un, s'ils sont identiques ?'''
+
+[[point]]
+id = 'PORT-301.C2.P2'
+indices = [
+  '''Divise par la racine du nombre d'années.''',
+]
+solution = '''$15 \div \sqrt{25} = 3$.'''
+
+[[point.piege]]
+reponse = '0.6'
+erreur = 'methode:etape_oubliee'
+retour = '''Divises-tu par les années, ou par leur racine ?'''
+
+[[point]]
+id = 'PORT-301.C2.P3'
+indices = [
+  '''La moitié du chemin entre les deux.''',
+]
+solution = '''$0{,}5 \times 0{,}4 + 0{,}5 \times 0{,}8 = 0{,}6$.'''
+
+[[point.piege]]
+reponse = '0.8'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu rapproché la mesure de la cible ?'''
+
+[[point]]
+id = 'PORT-301.C2.P4'
+indices = [
+  '''L'écart, comparé à ce qui était annoncé.''',
+]
+solution = '''$(9 - 6) \div 6 = 50$ %.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'unite:pourcentage'
+retour = '''Des points, ou un pourcentage de hausse ?'''
+
+[[question]]
+id = 'PORT-301.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-301:erreur_estimation']
+enonce = '''En mars, ton optimiseur met **tout** dans l'actif A. En avril, avec un mois de données en plus, il met **tout** dans l'actif B. Les deux entreprises n'ont pas changé. Que se passe-t-il ?'''
+solution = '''Une petite différence de rendement estimé suffit à tout faire basculer. Et ces rendements sont très mal connus.'''
+
+[[question.choix]]
+texte = '''Les estimations bougent un peu, et l'optimiseur amplifie'''
+correct = true
+
+[[question.choix]]
+texte = '''Il a raison à chaque fois : le meilleur actif du marché change simplement tous les mois'''
+erreur = 'notion:erreur_estimation'
+retour = '''De combien la vraie valeur des deux entreprises a-t-elle changé ?'''
+
+[[question.choix]]
+texte = '''L'ordinateur est en panne'''
+erreur = 'notion:erreur_estimation'
+retour = '''A-t-il mal calculé, ou bien calculé sur des nombres incertains ?'''
+
+[[question]]
+id = 'PORT-301.C2.K02'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Deux actifs presque jumeaux : même volatilité, corrélation 0,8. Avec des rendements égaux, l'optimiseur met 50 % dans chacun. Tu estimes maintenant $<<a>>$ % pour le premier et $<<b>>$ % pour le second. La part du premier vaut $\frac{a - 0{,}8b}{0{,}2(a + b)}$. Calcule-la, en %.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le haut, le bas, puis la division.''',
+]
+solution = '''$(<<a>> - 0{,}8 \times <<b>>) \div (0{,}2 \times <<c>>)$. Deux points d'écart, et tout bascule.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.01'
+erreur = 'methode:poids'
+retour = '''As-tu partagé selon les rendements ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '8', c = '18', r = '100', w1 = '55.555556' }
+
+[[question.jeu]]
+valeurs = { a = '11', b = '9', c = '20', r = '95', w1 = '55' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '4', c = '10', r = '140', w1 = '60' }
+
+[[question]]
+id = 'PORT-301.C2.K03'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Même calcul avec deux actifs **moins** liés : corrélation 0,5. Rendements estimés : $<<a>>$ % et $<<b>>$ %. La part du premier vaut $\frac{a - 0{,}5b}{0{,}5(a + b)}$. Calcule-la, en %.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le haut, le bas, puis la division.''',
+]
+solution = '''$(<<a>> - 0{,}5 \times <<b>>) \div (0{,}5 \times <<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.01'
+erreur = 'methode:poids'
+retour = '''As-tu partagé selon les rendements ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '6', c = '15', r = '80', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '5', c = '12', r = '75', w1 = '58.333333' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', c = '16', r = '87.5', w1 = '62.5' }
+
+[[question]]
+id = 'PORT-301.C2.K04'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Avec quels actifs les parts optimales sont-elles les plus **instables** ?'''
+solution = '''Entre deux jumeaux, l'optimiseur vend l'un pour acheter l'autre dès qu'un écart apparaît, même minuscule.'''
+
+[[question.choix]]
+texte = '''Deux actifs qui bougent presque toujours ensemble'''
+correct = true
+
+[[question.choix]]
+texte = '''Deux actifs sans aucun lien, car rien ne permet de deviner l'un à partir de l'autre'''
+erreur = 'notion:correlation'
+retour = '''L'optimiseur gagne-t-il à opposer deux actifs qui ne se ressemblent pas ?'''
+
+[[question.choix]]
+texte = '''Tous les actifs, de la même façon'''
+erreur = 'notion:correlation'
+retour = '''Compare la corrélation 0,5 et la corrélation 0,8. Que devient la part ?'''
+
+[[question]]
+id = 'PORT-301.C2.K05'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Cette estimation est-elle solide ?'''
+solution = '''Un rendement moyen demande des années, une volatilité quelques mois, une grande matrice beaucoup de jours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le rendement **moyen** d'une action, mesuré sur trois ans.'''
+solution = '''Une bonne ou une mauvaise année change tout.'''
+
+[[question.partie.choix]]
+texte = '''Très fragile'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Assez solide'''
+erreur = 'notion:erreur_estimation'
+retour = '''Que devient cette moyenne, si l'on retire la meilleure année ?'''
+
+[[question.partie.choix]]
+texte = '''Exacte'''
+erreur = 'notion:erreur_estimation'
+retour = '''Trois années suffisent-elles à connaître les trente suivantes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Sa **volatilité**, mesurée avec trois ans de prix quotidiens.'''
+solution = '''Environ 750 jours : l'erreur est de quelques pour cent.'''
+
+[[question.partie.choix]]
+texte = '''Assez solide'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Très fragile'''
+erreur = 'notion:erreur_estimation'
+retour = '''Combien de jours as-tu pour la mesurer ?'''
+
+[[question.partie.choix]]
+texte = '''Exacte'''
+erreur = 'notion:erreur_estimation'
+retour = '''Deux échantillons donneraient-ils le même nombre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Toutes les covariances de 500 actions, mesurées sur 100 jours.'''
+solution = '''Il y a plus de cent mille covariances pour 100 jours de données.'''
+
+[[question.partie.choix]]
+texte = '''Très fragile'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Assez solide'''
+erreur = 'notion:erreur_estimation'
+retour = '''Compare le nombre de covariances et le nombre de jours. Que vois-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Exacte'''
+erreur = 'notion:erreur_estimation'
+retour = '''Deux échantillons donneraient-ils la même matrice ?'''
+
+[[question]]
+id = 'PORT-301.C2.K06'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Un actif a rapporté 7 % par an en moyenne, pendant 25 ans. Sa volatilité est de 20 % par an.'''
+indices = [
+  '''La volatilité, divisée par la racine du nombre d'années.''',
+  '''Descends de deux erreurs types.''',
+  '''Monte de deux erreurs types.''',
+]
+solution = '''De −1 % à 15 % : après un quart de siècle, on ne sait même pas si cet actif rapporte quelque chose.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''L'erreur type de cette moyenne, en points.'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$20 \div \sqrt{25} = 4$.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'methode:etape_oubliee'
+retour = '''Divises-tu par les années, ou par leur racine ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Le **bas** de la fourchette, à deux erreurs types, en %.'''
+reponse = '-1'
+unite = '%'
+verif = { calcul = '-1' }
+solution = '''$7 - 2 \times 4 = -1$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs types as-tu retirées ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le **haut** de la fourchette, en %.'''
+reponse = '15'
+unite = '%'
+verif = { calcul = '15' }
+solution = '''$7 + 2 \times 4 = 15$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs types as-tu ajoutées ?'''
+
+[[question]]
+id = 'PORT-301.C2.K07'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''La volatilité d'un actif est de $<<s>>$ % par an. Combien d'**années** faut-il pour connaître son rendement moyen avec une erreur type de $<<e>>$ points ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'erreur type vaut la volatilité divisée par la racine du nombre d'années. Retourne la formule.''',
+]
+solution = '''$(<<s>> \div <<e>>)^2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis le rapport au carré ?'''
+
+[[question.jeu]]
+valeurs = { s = '20', e = '2', r = '100', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { s = '16', e = '4', r = '16', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { s = '15', e = '1', r = '225', w1 = '15' }
+
+[[question]]
+id = 'PORT-301.C2.K08'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu estimes un rendement moyen avec dix ans de prix **mensuels**. Tu passes aux prix **quotidiens** des mêmes dix ans : vingt fois plus de nombres. Que devient la précision de ta moyenne ?'''
+solution = '''Le rendement moyen dépend du premier et du dernier prix. Pour lui, seule la **durée** compte.'''
+
+[[question.choix]]
+texte = '''Elle ne change presque pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est bien meilleure : avec vingt fois plus de données, l'erreur s'effondre'''
+erreur = 'notion:erreur_estimation'
+retour = '''Le premier et le dernier prix ont-ils changé ?'''
+
+[[question.choix]]
+texte = '''Elle est moins bonne'''
+erreur = 'notion:erreur_estimation'
+retour = '''As-tu perdu de l'information ?'''
+
+[[question]]
+id = 'PORT-301.C2.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''L'erreur sur une **volatilité**, en proportion, vaut environ $\frac{1}{\sqrt{2n}}$ pour $n$ jours. Combien cela fait-il pour $<<n>>$ jours, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Double le nombre de jours, puis prends la racine.''',
+]
+solution = '''$1 \div \sqrt{<<m>>}$. Ici, les données quotidiennes aident vraiment.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', m = '400', r = '5', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { n = '800', m = '1600', r = '2.5', w1 = '0.125' }
+
+[[question.jeu]]
+valeurs = { n = '50', m = '100', r = '10', w1 = '2' }
+
+[[question]]
+id = 'PORT-301.C2.K10'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Un actif a une volatilité de $<<s>>$ % par an, observée pendant $<<t>>$ ans. Quelle est l'erreur type de son rendement moyen, en points ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La racine du nombre d'années.''',
+]
+solution = '''$<<s>> \div \sqrt{<<t>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Divises-tu par les années, ou par leur racine ?'''
+
+[[question.jeu]]
+valeurs = { s = '20', t = '16', r = '5', w1 = '1.25' }
+
+[[question.jeu]]
+valeurs = { s = '30', t = '9', r = '10', w1 = '3.333333' }
+
+[[question.jeu]]
+valeurs = { s = '18', t = '36', r = '3', w1 = '0.5' }
+
+[[question]]
+id = 'PORT-301.C2.K11'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Pour $<<n>>$ actifs, il faut estimer $\frac{n(n + 1)}{2}$ variances et covariances. Combien cela fait-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>>+1)/2' }
+indices = [
+  '''Multiplie d'abord, divise ensuite.''',
+]
+solution = '''$<<n>> \times <<m>> \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La covariance de A avec B diffère-t-elle de celle de B avec A ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''As-tu compté les paires d'actifs ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', m = '11', r = '55', w1 = '100', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '50', m = '51', r = '1275', w1 = '2500', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { n = '4', m = '5', r = '10', w1 = '16', w2 = '4' }
+
+[[question]]
+id = 'PORT-301.C2.K12'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu as **100 actifs** et seulement **60 jours** de prix. Le programme calcule la matrice de covariance sans protester. Quel est le problème ?'''
+solution = '''Avec si peu de jours, certaines combinaisons d'actifs n'ont **jamais** bougé dans tes données. L'optimiseur se jette dessus.'''
+
+[[question.choix]]
+texte = '''Elle ne s'inverse pas : certains portefeuilles semblent sans risque'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : si le programme n'affiche pas d'erreur, la matrice est utilisable telle quelle'''
+erreur = 'notion:rang'
+retour = '''Peut-on trouver cent directions différentes avec soixante jours ?'''
+
+[[question.choix]]
+texte = '''Elle est trop précise'''
+erreur = 'notion:rang'
+retour = '''As-tu plus de jours que d'actifs, ou moins ?'''
+
+[[question]]
+id = 'PORT-301.C2.K13'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu mesures une corrélation de 0,95 entre deux actions. Pour toutes les autres paires, la moyenne est de 0,40. Que prévois-tu pour cette paire, l'année prochaine ?'''
+solution = '''Une mesure extrême est souvent un peu vraie, un peu chanceuse. On la rapproche donc du centre.'''
+
+[[question.choix]]
+texte = '''Une valeur entre les deux'''
+correct = true
+
+[[question.choix]]
+texte = '''0,95, puisque c'est la valeur que l'on a réellement observée pour ces deux actions'''
+erreur = 'notion:retrecissement'
+retour = '''Pourquoi cette paire-là sort-elle du lot ? Uniquement par nature ?'''
+
+[[question.choix]]
+texte = '''0,40, comme les autres'''
+erreur = 'notion:retrecissement'
+retour = '''La mesure de cette paire ne t'apprend-elle rien ?'''
+
+[[question]]
+id = 'PORT-301.C2.K14'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu mesures une corrélation de $<<s>>$. La cible est $<<f>>$. Avec un rétrécissement $\delta = <<d>>$, la nouvelle valeur est $\delta \times \text{cible} + (1 - \delta) \times \text{mesure}$. Calcule-la.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une moyenne, avec deux poids.''',
+]
+solution = '''$<<d>> \times <<f>> + <<e>> \times <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''$\delta$ multiplie-t-il la cible, ou la mesure ?'''
+
+[[question.jeu]]
+valeurs = { s = '0.9', f = '0.5', d = '0.25', e = '0.75', r = '0.8', w1 = '0.6' }
+
+[[question.jeu]]
+valeurs = { s = '0.2', f = '0.4', d = '0.3', e = '0.7', r = '0.26', w1 = '0.34' }
+
+[[question.jeu]]
+valeurs = { s = '0.1', f = '0.6', d = '0.2', e = '0.8', r = '0.2', w1 = '0.5' }
+
+[[question]]
+id = 'PORT-301.C2.K15'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Deux actifs : variances 16 et 25, covariance mesurée 12. La cible garde les variances et met la covariance à **zéro**. On choisit $\delta = 0{,}25$.'''
+indices = [
+  '''La covariance, divisée par le produit des volatilités 4 et 5.''',
+  '''Il reste 75 % de la mesure.''',
+  '''Les volatilités n'ont pas changé.''',
+]
+solution = '''Les variances n'ont pas bougé, le lien s'est adouci. L'optimiseur sera moins tenté d'opposer ces deux actifs.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La corrélation mesurée.'''
+reponse = '0.6'
+verif = { calcul = '0.6' }
+solution = '''$12 \div 20 = 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '0.03'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par les variances, ou par les volatilités ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La nouvelle covariance.'''
+reponse = '9'
+verif = { calcul = '9' }
+solution = '''$0{,}25 \times 0 + 0{,}75 \times 12 = 9$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:lecture'
+retour = '''$\delta$ multiplie-t-il la cible, ou la mesure ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La nouvelle corrélation.'''
+reponse = '0.45'
+verif = { calcul = '0.45' }
+solution = '''$9 \div 20 = 0{,}45$.'''
+
+[[question.partie.piege]]
+reponse = '0.15'
+erreur = 'enonce:lecture'
+retour = '''As-tu utilisé la nouvelle covariance ?'''
+
+[[question]]
+id = 'PORT-301.C2.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''La covariance mesurée vaut 16, la cible 6. La droite donne la valeur rétrécie selon $\delta$. Quelle valeur de $\delta$ donne **12** ?'''
+reponse = '0.4'
+verif = { calcul = '0.4' }
+indices = [
+  '''À gauche, la mesure seule. À droite, la cible seule.''',
+]
+solution = '''$16 - 10\delta = 12$, donc $\delta = 0{,}4$.'''
+
+[[question.piege]]
+reponse = '0.6'
+erreur = 'enonce:lecture'
+retour = '''De quel côté se trouve la mesure ?'''
+
+[[question]]
+id = 'PORT-301.C2.K17'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''« Rétrécir, c'est fausser les mesures volontairement », dit un collègue. A-t-il raison de s'y opposer ?'''
+solution = '''On accepte une petite erreur **connue** pour éviter une grande erreur au hasard. Le portefeuille y gagne.'''
+
+[[question.choix]]
+texte = '''Non : on ajoute un petit biais, on retire beaucoup de bruit'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : une estimation sans biais est, par définition, toujours la meilleure à utiliser'''
+erreur = 'notion:retrecissement'
+retour = '''Vaut-il mieux tirer un peu à côté à chaque fois, ou partout autour de la cible ?'''
+
+[[question.choix]]
+texte = '''Non : le rétrécissement ne change rien au résultat'''
+erreur = 'notion:retrecissement'
+retour = '''Que devient une corrélation de 0,95 ?'''
+
+[[question]]
+id = 'PORT-301.C2.K18'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu estimes un rendement de $<<s>>$ %. La moyenne de tous les actifs est de $<<f>>$ %. Avec $\delta = <<d>>$, quel rendement donnes-tu à l'optimiseur, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$\delta$ est le poids de la moyenne commune.''',
+]
+solution = '''$<<d>> \times <<f>> + <<e>> \times <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu rapproché ton estimation de la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { s = '15', f = '7', d = '0.5', e = '0.5', r = '11', w1 = '15' }
+
+[[question.jeu]]
+valeurs = { s = '3', f = '8', d = '0.4', e = '0.6', r = '5', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { s = '12', f = '6', d = '0.75', e = '0.25', r = '7.5', w1 = '12' }
+
+[[question]]
+id = 'PORT-301.C2.K19'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Sur les données qui ont servi au calcul, ton portefeuille a une volatilité de 8 %. L'année suivante, elle est de 13 %. Pourquoi ?'''
+solution = '''Il a appris les hasards de ces données par cœur. Ces hasards ne se répètent pas.'''
+
+[[question.choix]]
+texte = '''Il a été réglé pour bien paraître sur les premières données'''
+correct = true
+
+[[question.choix]]
+texte = '''Le marché est devenu plus dangereux juste après, ce qui arrive presque à chaque fois'''
+erreur = 'notion:hors_echantillon'
+retour = '''Pourquoi cela arriverait-il **juste après** chaque calcul ?'''
+
+[[question.choix]]
+texte = '''Le premier calcul était faux'''
+erreur = 'notion:hors_echantillon'
+retour = '''La volatilité de 8 % est-elle une erreur, ou une mesure trop flatteuse ?'''
+
+[[question]]
+id = 'PORT-301.C2.K20'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Pour $<<n>>$ actifs et $<<t>>$ jours, la variance réelle du portefeuille de variance minimale dépasse la variance annoncée d'un facteur d'environ $\frac{1}{(1 - n/t)^2}$. Calcule-le. (Formule donnée sans démonstration.)'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le rapport entre actifs et jours d'abord.''',
+]
+solution = '''$1 \div (1 - <<k>>)^2$. Quand les actifs approchent le nombre de jours, l'annonce ne veut plus rien dire.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis au carré ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', t = '100', k = '0.5', r = '4', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '20', t = '100', k = '0.2', r = '1.5625', w1 = '1.25' }
+
+[[question.jeu]]
+valeurs = { n = '60', t = '80', k = '0.75', r = '16', w1 = '4' }
+
+[[question]]
+id = 'PORT-301.C2.K21'
+type = 'ordre'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu veux savoir si ta méthode marche vraiment. Dans quel ordre ?'''
+elements = [
+  '''Couper le passé en deux périodes''',
+  '''Estimer rendements et covariances sur la première''',
+  '''Calculer les parts, et ne plus y toucher''',
+  '''Mesurer le résultat sur la seconde''',
+  '''Avancer d'un mois, et recommencer''',
+]
+solution = '''C'est le contrôle **hors échantillon**, répété le long du passé.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''Sur quelles données estimes-tu ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''À partir de quoi calcules-tu les parts ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Quel portefeuille mesures-tu ?'''
+
+[[question]]
+id = 'PORT-301.C2.K22'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu essaies quarante valeurs de $\delta$ sur la période de test, et tu gardes la meilleure. Peux-tu présenter son résultat comme un résultat hors échantillon ?'''
+solution = '''Dès qu'une période sert à choisir, elle fait partie du réglage. Il en faut une troisième, jamais regardée.'''
+
+[[question.choix]]
+texte = '''Non : cette période a servi à choisir'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : les parts ont bien été calculées sur la première période, donc le test est propre'''
+erreur = 'notion:hors_echantillon'
+retour = '''Qu'a-t-on décidé en regardant la période de test ?'''
+
+[[question.choix]]
+texte = '''Oui, si la meilleure valeur gagne largement'''
+erreur = 'notion:hors_echantillon'
+retour = '''Parmi quarante essais, l'un d'eux peut-il gagner par chance ?'''
+
+[[question]]
+id = 'PORT-301.C2.K23'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Volatilité annoncée : $<<a>>$ %. Volatilité constatée ensuite : $<<b>>$ %. De combien de % est-elle **plus haute** que prévu ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart, comparé à l'annonce.''',
+]
+solution = '''$(<<b>> - <<a>>) \div <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage'
+retour = '''Des points, ou un pourcentage de hausse ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '10', r = '25', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '14', r = '40', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '12', r = '140', w1 = '7' }
+
+[[question]]
+id = 'PORT-301.C2.K24'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Quel remède essaies-tu en premier ?'''
+solution = '''Chaque remède vise une maladie. On les combine souvent.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Les **rendements** estimés vont de −20 % à +45 %.'''
+solution = '''On les ramène vers une valeur raisonnable.'''
+
+[[question.partie.choix]]
+texte = '''Les rapprocher de leur moyenne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rétrécir la covariance'''
+erreur = 'notion:retrecissement'
+retour = '''Est-ce la matrice qui pose problème ?'''
+
+[[question.partie.choix]]
+texte = '''Mettre des bornes sur les parts'''
+erreur = 'notion:retrecissement'
+retour = '''Peux-tu soigner la cause, plutôt que l'effet ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La matrice ne s'inverse pas.'''
+solution = '''Mélangée à une cible simple, elle redevient inversible.'''
+
+[[question.partie.choix]]
+texte = '''Rétrécir la covariance'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rapprocher les rendements de leur moyenne'''
+erreur = 'notion:rang'
+retour = '''Les rendements entrent-ils dans cette matrice ?'''
+
+[[question.partie.choix]]
+texte = '''Mettre des bornes sur les parts'''
+erreur = 'notion:rang'
+retour = '''Le défaut vient-il des parts ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tes estimations sont déjà soignées, mais le client refuse toute part supérieure à 10 %.'''
+solution = '''Une règle du client s'écrit comme une règle.'''
+
+[[question.partie.choix]]
+texte = '''Mettre des bornes sur les parts'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rétrécir la covariance'''
+erreur = 'notion:contrainte'
+retour = '''Cela garantit-il une part d'au plus 10 % ?'''
+
+[[question.partie.choix]]
+texte = '''Rapprocher les rendements de leur moyenne'''
+erreur = 'notion:contrainte'
+retour = '''Cela garantit-il une part d'au plus 10 % ?'''
+
+[[question]]
+id = 'PORT-301.C2.K25'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Le portefeuille de variance minimale ne regarde **pas** les rendements espérés. Quel est son avantage ?'''
+solution = '''Il renonce à viser un rendement, et évite ainsi la plus grosse source d'erreur.'''
+
+[[question.choix]]
+texte = '''Il se passe du nombre le plus difficile à estimer'''
+correct = true
+
+[[question.choix]]
+texte = '''Il rapporte davantage, car les actifs calmes gagnent toujours plus que les autres'''
+erreur = 'notion:erreur_estimation'
+retour = '''Que sait-on vraiment des rendements futurs ?'''
+
+[[question.choix]]
+texte = '''Il n'a besoin d'aucune donnée'''
+erreur = 'notion:erreur_estimation'
+retour = '''D'où viennent les variances et les covariances ?'''
+
+[[question]]
+id = 'PORT-301.C2.K26'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Un vendeur te montre un portefeuille « optimisé de 2010 à 2020 », avec ses superbes résultats… de 2010 à 2020. Que demandes-tu ?'''
+solution = '''Avec les réponses sous les yeux, tout le monde réussit l'examen.'''
+
+[[question.choix]]
+texte = '''Ses résultats après 2020'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : dix années de très bons résultats suffisent pour juger une méthode d'investissement'''
+erreur = 'notion:hors_echantillon'
+retour = '''Que connaissait la méthode, au moment de choisir ses parts ?'''
+
+[[question.choix]]
+texte = '''Un portefeuille optimisé sur vingt ans'''
+erreur = 'notion:hors_echantillon'
+retour = '''Le problème est-il la durée, ou l'ordre des dates ?'''
+
+[[question]]
+id = 'PORT-301.C2.K27'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Ta méthode bat la référence de $<<d>>$ points par an, pendant $<<t>>$ ans. La volatilité de cet écart est de $<<s>>$ % par an. À combien d'**erreurs types** de zéro es-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'erreur type d'abord : la volatilité, divisée par la racine des années.''',
+]
+solution = '''$<<d>> \div (<<s>> \div \sqrt{<<t>>})$. En dessous de 2, le hasard suffit à expliquer l'écart.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait du nombre d'années ?'''
+
+[[question.jeu]]
+valeurs = { d = '2', s = '10', t = '25', r = '1', w1 = '0.2' }
+
+[[question.jeu]]
+valeurs = { d = '3', s = '6', t = '16', r = '2', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { d = '4', s = '10', t = '36', r = '2.4', w1 = '0.4' }
+
+[[question]]
+id = 'PORT-301.C2.K28'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Tu partages en parts **égales** entre $<<n>>$ actifs, de même variance $<<v>>$ et de même corrélation $<<c>>$. La variance du portefeuille vaut $v \times \left(\rho + \frac{1 - \rho}{n}\right)$. Calcule-la.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La parenthèse d'abord.''',
+]
+solution = '''$<<v>> \times (<<c>> + <<e>> \div <<n>>)$. Ce partage n'estime rien : c'est une bonne référence à battre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les actifs sont-ils sans lien ?'''
+
+[[question.jeu]]
+valeurs = { v = '400', c = '0.2', n = '4', e = '0.8', r = '160', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { v = '400', c = '0.5', n = '10', e = '0.5', r = '220', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { v = '400', c = '0.25', n = '3', e = '0.75', r = '200', w1 = '133.333333' }
+
+[[question]]
+id = 'PORT-301.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Pour estimer une matrice de covariance, prends-tu un an de données, ou vingt ans ?'''
+solution = '''Le choix de la fenêtre est un compromis. On le teste hors échantillon, et on l'écrit.'''
+
+[[question.choix]]
+texte = '''Entre les deux : trop court, c'est du bruit ; trop long, le monde a changé'''
+correct = true
+
+[[question.choix]]
+texte = '''Vingt ans : davantage de données donne toujours une meilleure estimation, sans exception'''
+erreur = 'methode:fenetre'
+retour = '''Les entreprises d'il y a vingt ans se comportent-elles encore pareil ?'''
+
+[[question.choix]]
+texte = '''Un an : seul le présent compte'''
+erreur = 'methode:fenetre'
+retour = '''Combien de jours as-tu, pour combien de covariances ?'''
+
+[[question]]
+id = 'PORT-301.C2.K30'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-301:erreur_estimation']
+enonce = '''Deux actifs : variances 4 et 10, covariance mesurée 5. Sans rétrécissement, l'optimiseur met 125 % dans le premier. Tu multiplies la covariance par $<<e>>$. Quelle part du premier obtiens-tu, en % ? C'est $\frac{10 - c}{14 - 2c}$.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule d'abord la nouvelle covariance $c$.''',
+]
+solution = '''$c = 5 \times <<e>> = <<c>>$, puis $(10 - <<c>>) \div (14 - <<b>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé la nouvelle covariance ?'''
+
+[[question.jeu]]
+valeurs = { e = '0.4', c = '2', b = '4', r = '80', w1 = '125' }
+
+[[question.jeu]]
+valeurs = { e = '0.6', c = '3', b = '6', r = '87.5', w1 = '125' }
+
+[[question.jeu]]
+valeurs = { e = '0.9', c = '4.5', b = '9', r = '110', w1 = '125' }

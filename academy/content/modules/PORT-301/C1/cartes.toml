@@ -1,0 +1,972 @@
+# Parcours en cartes de PORT-301.C1. Variance minimale par Lagrange, rendement cible, contraintes, résolution numérique. Exemples fictifs.
+
+[[notion]]
+id = 'PORT-301.C1:minimale'
+titre = '''La variance minimale'''
+competence = 'PORT-301:optimisation_contraintes'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K26', 'K28', 'E01', 'E02', 'E04', 'Q01', 'Q02', 'Q03', 'Q08']
+
+[[notion]]
+id = 'PORT-301.C1:cible'
+titre = '''Viser un rendement'''
+competence = 'PORT-301:optimisation_contraintes'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K30', 'E03', 'E05', 'E07', 'Q04', 'Q05', 'Q11']
+
+[[notion]]
+id = 'PORT-301.C1:contraintes'
+titre = '''Respecter des règles'''
+competence = 'PORT-301:optimisation_contraintes'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K25', 'K27', 'E06', 'E08', 'Q06', 'Q07', 'Q09']
+
+[[notion]]
+id = 'PORT-301.C1:calculer'
+titre = '''Résoudre et vérifier'''
+competence = 'PORT-301:optimisation_contraintes'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K29', 'Q10', 'Q12']
+
+[[point]]
+id = 'PORT-301.C1.P1'
+indices = [
+  '''L'inverse des variances.''',
+]
+solution = '''$6 \div (2 + 6) = 75$ %.'''
+
+[[point.piege]]
+reponse = '25'
+erreur = 'methode:poids'
+retour = '''L'actif le plus calme prend-il la grosse part, ou la petite ?'''
+
+[[point]]
+id = 'PORT-301.C1.P2'
+indices = [
+  '''À quelle distance du premier rendement se trouve la cible ?''',
+]
+solution = '''$(6 - 2) \div (10 - 2) = 50$ %.'''
+
+[[point.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''L'autre actif rapporte-t-il zéro ?'''
+
+[[point]]
+id = 'PORT-301.C1.P3'
+indices = [
+  '''Peut-on descendre sous zéro ?''',
+]
+solution = '''La règle bloque le poids à 0.'''
+
+[[point.piege]]
+reponse = '-15'
+erreur = 'notion:contrainte'
+retour = '''La vente à découvert est-elle permise ?'''
+
+[[point]]
+id = 'PORT-301.C1.P4'
+indices = [
+  '''Toutes les parts réunies.''',
+]
+solution = '''$100 - 45 - 35 = 20$ %.'''
+
+[[point.piege]]
+reponse = '80'
+erreur = 'enonce:lecture'
+retour = '''La part de deux actifs, ou celle du troisième ?'''
+
+[[question]]
+id = 'PORT-301.C1.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tu demandes à un ordinateur le « meilleur » portefeuille. Il répond : **240 %** de l'actif A et **−140 %** de l'actif B. Que fais-tu ?'''
+solution = '''L'ordinateur a répondu exactement à ta question. Elle était incomplète : personne ne lui a dit ce qui est interdit.'''
+
+[[question.choix]]
+texte = '''J'ajoute les règles que j'avais oublié de lui donner'''
+correct = true
+
+[[question.choix]]
+texte = '''Je l'applique tel quel : c'est un calcul exact, donc le portefeuille est forcément le meilleur'''
+erreur = 'notion:contrainte'
+retour = '''Ton client accepte-t-il d'emprunter 140 % de son argent ?'''
+
+[[question.choix]]
+texte = '''J'abandonne les calculs'''
+erreur = 'notion:contrainte'
+retour = '''L'ordinateur s'est-il trompé, ou la question était-elle incomplète ?'''
+
+[[question]]
+id = 'PORT-301.C1.K02'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux actifs **sans lien** entre eux ont des volatilités de $<<a>>$ % et $<<b>>$ %. Pour avoir la plus petite variance, quelle part mets-tu dans le premier, en % ? C'est $b^2 \div (a^2 + b^2)$.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les carrés d'abord.''',
+]
+solution = '''Plus un actif est calme, plus sa part est grande : les parts suivent l'**inverse des variances**.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids'
+retour = '''L'actif le plus calme prend-il la grosse part, ou la petite ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:poids'
+retour = '''As-tu mis les volatilités au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '20', r = '80', w1 = '20', w2 = '66.666667' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '30', r = '90', w1 = '10', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { a = '30', b = '10', r = '10', w1 = '90', w2 = '25' }
+
+[[question]]
+id = 'PORT-301.C1.K03'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un portefeuille contient 50 % de chaque actif. Leurs variances valent $<<a>>$ et $<<b>>$, leur covariance $<<c>>$. Quelle est sa variance ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les parts au carré, puis deux fois le produit des parts pour la covariance.''',
+]
+solution = '''$0{,}25 \times <<a>> + 0{,}25 \times <<b>> + 0{,}5 \times (<<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de la covariance ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis les parts au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '16', c = '2', r = '6', w1 = '5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '12', c = '4', r = '7', w1 = '5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '4', c = '-4', r = '4', w1 = '6', w2 = '12' }
+
+[[question]]
+id = 'PORT-301.C1.K04'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tu veux la plus petite valeur de $4x^2 + 12y^2$, avec $x + y = 1$. La méthode de Lagrange donne $8x = \lambda$ et $24y = \lambda$.'''
+indices = [
+  '''Les deux dérivées sont égales au même $\lambda$.''',
+  '''Remplace $x$ par $3y$ dans $x + y = 1$.''',
+  '''$4 \times 0{,}75^2 + 12 \times 0{,}25^2$.''',
+]
+solution = '''Trois lignes suffisent : égaler les dérivées, utiliser la contrainte, calculer la variance.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois $y$ faut-il pour faire $x$ ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$8x = 24y$, donc $x = 3y$.'''
+
+[[question.partie.piege]]
+reponse = '0.3333'
+tolerance = '0.001'
+erreur = 'methode:operation'
+retour = '''Lequel des deux est le plus grand ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Calcule $x$.'''
+reponse = '0.75'
+verif = { calcul = '0.75' }
+solution = '''$4y = 1$, donc $y = 0{,}25$ et $x = 0{,}75$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'enonce:lecture'
+retour = '''Est-ce $x$, ou $y$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Calcule la variance minimale.'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$2{,}25 + 0{,}75 = 3$ : c'est moins que la variance de chaque actif seul.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis les parts au carré ?'''
+
+[[question]]
+id = 'PORT-301.C1.K05'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux actifs sans lien ont des variances de 4 et 12. Le portefeuille le **moins** risqué contient-il seulement le premier ?'''
+solution = '''Un peu d'actif agité calme l'ensemble, parce que ses mauvais jours tombent à d'autres moments.'''
+
+[[question.choix]]
+texte = '''Non : y ajouter un peu du second fait encore baisser la variance'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : le second est trois fois plus risqué, en ajouter ne peut qu'augmenter le risque'''
+erreur = 'notion:diversification'
+retour = '''Que vaut la variance avec 75 % du premier et 25 % du second ?'''
+
+[[question.choix]]
+texte = '''Non : il faut moitié-moitié'''
+erreur = 'methode:poids'
+retour = '''Que vaut la variance à 50 / 50 ? Et à 75 / 25 ?'''
+
+[[question]]
+id = 'PORT-301.C1.K06'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''La courbe donne la variance du portefeuille selon la part $x$ placée dans l'actif **le plus agité**. Quelle part donne la plus petite variance ?'''
+reponse = '0.2'
+verif = { calcul = '0.2' }
+indices = [
+  '''Fais descendre le point jusqu'au creux.''',
+]
+solution = '''Tout dans l'actif calme : 4. Avec 20 % de l'actif agité : 3,2.'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'notion:diversification'
+retour = '''La courbe est-elle au plus bas tout à gauche ?'''
+
+[[question.piege]]
+reponse = '0.8'
+erreur = 'enonce:lecture'
+retour = '''La part de l'actif agité, ou celle de l'actif calme ?'''
+
+[[question]]
+id = 'PORT-301.C1.K07'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux actifs ont des variances de $<<a>>$ et $<<b>>$, et une covariance de $<<c>>$. La part du premier vaut $\frac{b - c}{a + b - 2c}$. Calcule-la, en %.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le haut, le bas, puis la division.''',
+]
+solution = '''$(<<b>> - <<c>>) \div (<<a>> + <<b>> - 2 \times <<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''La part du premier, ou celle du second ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.01'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de la covariance ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '4', c = '1.5', r = '25', w1 = '75', w2 = '30.769231' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '8', c = '5', r = '30', w1 = '70', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '10', c = '3', r = '70', w1 = '30', w2 = '62.5' }
+
+[[question]]
+id = 'PORT-301.C1.K08'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tu exiges un rendement de 8 %. Avec **deux** actifs, un seul mélange le donne. Et avec **trois** actifs ?'''
+solution = '''Deux règles, trois inconnues : il reste une liberté. On s'en sert pour réduire le risque.'''
+
+[[question.choix]]
+texte = '''Une infinité de mélanges : je choisis le moins risqué'''
+correct = true
+
+[[question.choix]]
+texte = '''Un seul mélange aussi, puisque le rendement exigé est exactement le même'''
+erreur = 'notion:rendement_cible'
+retour = '''Deux équations suffisent-elles pour trouver trois parts ?'''
+
+[[question.choix]]
+texte = '''Aucun'''
+erreur = 'notion:rendement_cible'
+retour = '''Un mélange de deux des trois actifs ne marche-t-il pas déjà ?'''
+
+[[question]]
+id = 'PORT-301.C1.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux actifs rapportent $<<a>>$ % et $<<b>>$ % par an. Quelle part du **premier** faut-il pour viser $<<q>>$ %, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La distance entre la cible et le second, comparée à l'écart entre les deux.''',
+]
+solution = '''$(<<q>> - <<b>>) \div (<<a>> - <<b>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''La part du premier, ou celle du second ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+tolerance = '0.01'
+erreur = 'methode:etape_oubliee'
+retour = '''L'autre actif rapporte-t-il zéro ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '4', q = '10', r = '75', w1 = '25', w2 = '83.333333' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '5', q = '7', r = '40', w1 = '60', w2 = '70' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '1', q = '3', r = '25', w1 = '75', w2 = '33.333333' }
+
+[[question]]
+id = 'PORT-301.C1.K10'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tes deux actifs rapportent 4 % et 10 %. Tu exiges **14 %**, et rien n'est interdit. Que propose l'optimiseur ?'''
+solution = '''Il vend l'actif à 4 % pour acheter plus de 100 % de l'autre. Le rendement visé monte, le risque aussi, beaucoup plus vite.'''
+
+[[question.choix]]
+texte = '''Vendre le premier à découvert pour acheter plus du second'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : aucun mélange de 4 % et de 10 % ne peut donner un rendement de 14 %'''
+erreur = 'notion:vente_decouvert'
+retour = '''Que se passe-t-il, si une part peut être négative ?'''
+
+[[question.choix]]
+texte = '''Mettre 100 % dans le second'''
+erreur = 'notion:rendement_cible'
+retour = '''Quel rendement obtient-on alors ?'''
+
+[[question]]
+id = 'PORT-301.C1.K11'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux portefeuilles **efficients** : A rapporte 5 %, B rapporte 9 %. Mélangés, ils donnent tous les autres portefeuilles efficients. Tu vises 8 %.'''
+indices = [
+  '''De 5 à 9, où se trouve 8 ?''',
+  '''Un quart de A, trois quarts de B.''',
+  '''Le même calcul.''',
+]
+solution = '''Deux portefeuilles bien choisis suffisent : c'est le théorème des **deux fonds**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle part de B, en % ?'''
+reponse = '75'
+unite = '%'
+verif = { calcul = '75' }
+solution = '''$(8 - 5) \div (9 - 5) = 75$ %.'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'enonce:lecture'
+retour = '''La part de A, ou celle de B ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''L'or pèse 40 % de A et 20 % de B. Que pèse-t-il dans ton mélange, en % ?'''
+reponse = '25'
+unite = '%'
+verif = { calcul = '25' }
+solution = '''$0{,}25 \times 40 + 0{,}75 \times 20 = 25$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:poids'
+retour = '''Les deux portefeuilles ont-ils la même part ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Les actions pèsent 10 % de A et 50 % de B. Que pèsent-elles dans ton mélange, en % ?'''
+reponse = '40'
+unite = '%'
+verif = { calcul = '40' }
+solution = '''$0{,}25 \times 10 + 0{,}75 \times 50 = 40$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:poids'
+retour = '''As-tu échangé les parts de A et de B ?'''
+
+[[question]]
+id = 'PORT-301.C1.K12'
+type = 'ordre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tu cherches le portefeuille le moins risqué, pour un rendement donné. Dans quel ordre ?'''
+elements = [
+  '''Écrire la variance en fonction des parts''',
+  '''Écrire les contraintes : somme des parts, rendement visé''',
+  '''Former le lagrangien, avec un multiplicateur par contrainte''',
+  '''Annuler toutes les dérivées''',
+  '''Utiliser les contraintes pour trouver les multiplicateurs''',
+]
+solution = '''C'est la méthode de Lagrange, appliquée à un portefeuille.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Combien de multiplicateurs te faut-il ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Que dérives-tu ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Quelles équations relient les parts aux multiplicateurs ?'''
+
+[[question]]
+id = 'PORT-301.C1.K13'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un seul actif risqué rapporte $<<m>>$ % de **plus** que l'argent sans risque, avec une volatilité de $<<s>>$ %. Un investisseur de prudence $\gamma = <<g>>$ y place la part $\frac{m}{\gamma \sigma^2}$. Calcule-la, en %.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris 1 % comme 0,01 : la volatilité est au carré.''',
+]
+solution = '''$<<n>> \div (<<g>> \times <<t>>^2)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis la volatilité au carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de la prudence ?'''
+
+[[question.jeu]]
+valeurs = { m = '6', s = '20', g = '3', n = '0.06', t = '0.2', r = '50', w1 = '10', w2 = '150' }
+
+[[question.jeu]]
+valeurs = { m = '3', s = '10', g = '5', n = '0.03', t = '0.1', r = '60', w1 = '6', w2 = '300' }
+
+[[question.jeu]]
+valeurs = { m = '5', s = '25', g = '4', n = '0.05', t = '0.25', r = '20', w1 = '5', w2 = '80' }
+
+[[question]]
+id = 'PORT-301.C1.K14'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Sans aucune règle, le calcul donne **−20 %** pour l'actif A. Qu'est-ce que cela veut dire ?'''
+solution = '''Il faudrait emprunter A, le vendre, et mettre cet argent dans le reste.'''
+
+[[question.choix]]
+texte = '''Vendre A à découvert, et acheter plus des autres'''
+correct = true
+
+[[question.choix]]
+texte = '''Perdre 20 % de l'argent que tu avais placé dans l'actif A au départ'''
+erreur = 'notion:vente_decouvert'
+retour = '''Est-ce un rendement, ou une part du portefeuille ?'''
+
+[[question.choix]]
+texte = '''Une erreur de calcul'''
+erreur = 'notion:vente_decouvert'
+retour = '''Une part peut-elle être négative, si rien ne l'interdit ?'''
+
+[[question]]
+id = 'PORT-301.C1.K15'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Ton client **interdit** la vente à découvert. Avec deux actifs, le calcul libre donnait −20 % pour A. Quelle part de A lui proposes-tu ?'''
+solution = '''On s'approche du creux autant que la règle le permet, et on s'arrête sur le bord.'''
+
+[[question.choix]]
+texte = '''0 %'''
+correct = true
+
+[[question.choix]]
+texte = '''20 %, en changeant simplement le signe pour obtenir une part positive'''
+erreur = 'notion:contrainte'
+retour = '''La variance baisse-t-elle, quand on s'éloigne du creux ?'''
+
+[[question.choix]]
+texte = '''10 %, par prudence'''
+erreur = 'notion:contrainte'
+retour = '''La variance baisse-t-elle, quand on s'éloigne du creux ?'''
+
+[[question]]
+id = 'PORT-301.C1.K16'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Trois actifs. Le calcul libre donne 70 %, 50 % et −20 %. Tu mets le troisième à 0, puis tu divises les deux autres par 1,2 pour revenir à 100 %. Est-ce le bon portefeuille ?'''
+solution = '''Le troisième actif influençait les deux autres. Sans lui, leur meilleur partage change.'''
+
+[[question.choix]]
+texte = '''Pas en général : il faut refaire le calcul avec les deux actifs qui restent'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la somme vaut 100 % et aucune part n'est négative, toutes les règles sont respectées'''
+erreur = 'notion:contrainte'
+retour = '''Respecter les règles suffit-il pour être le moins risqué ?'''
+
+[[question.choix]]
+texte = '''Oui, si les deux premiers rapportent autant'''
+erreur = 'notion:contrainte'
+retour = '''Le partage dépend-il aussi des covariances ?'''
+
+[[question]]
+id = 'PORT-301.C1.K17'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Trois actifs sans lien ont des variances de 2, 4 et 4. Une règle limite chaque part à **40 %**.'''
+indices = [
+  '''0,5 comparé à la somme.''',
+  '''Ce qui reste, partagé en deux.''',
+  '''Chaque part au carré, fois sa variance.''',
+]
+solution = '''La règle a un prix : la variance passe de 1,00 à 1,04. On sait maintenant ce qu'elle coûte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Sans la règle, quelle serait la part du premier, en % ? Les inverses des variances valent 0,5 ; 0,25 et 0,25.'''
+reponse = '50'
+unite = '%'
+verif = { calcul = '50' }
+solution = '''$0{,}5 \div 1 = 50$ %.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:poids'
+retour = '''As-tu pris les variances, ou leurs inverses ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec la règle, le premier est bloqué à 40 %. Les deux autres se ressemblent. Quelle est la part du deuxième, en % ?'''
+reponse = '30'
+unite = '%'
+verif = { calcul = '30' }
+solution = '''$(100 - 40) \div 2 = 30$.'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu redistribué ce que le premier a perdu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est alors la variance ?'''
+reponse = '1.04'
+verif = { calcul = '1.04' }
+solution = '''$0{,}16 \times 2 + 0{,}09 \times 4 + 0{,}09 \times 4 = 1{,}04$.'''
+
+[[question.partie.piege]]
+reponse = '3.2'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis les parts au carré ?'''
+
+[[question]]
+id = 'PORT-301.C1.K18'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''La contrainte est-elle **active** ?'''
+solution = '''Active : la solution la touche. Inactive : on pourrait l'effacer sans rien changer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Part maximale : 30 %. Solution : 30 %.'''
+solution = '''La solution est collée au bord.'''
+
+[[question.partie.choix]]
+texte = '''Active'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Inactive'''
+erreur = 'notion:contrainte'
+retour = '''La solution touche-t-elle la limite ?'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+erreur = 'notion:contrainte'
+retour = '''La solution touche-t-elle la limite ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Part maximale : 30 %. Solution : 12 %.'''
+solution = '''Il reste de la place.'''
+
+[[question.partie.choix]]
+texte = '''Inactive'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Active'''
+erreur = 'notion:contrainte'
+retour = '''La solution touche-t-elle la limite ?'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+erreur = 'notion:contrainte'
+retour = '''La solution touche-t-elle la limite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Rendement minimal : 5 %. Tu ne connais pas la solution.'''
+solution = '''Il faut d'abord résoudre.'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Active'''
+erreur = 'enonce:lecture'
+retour = '''Quel rendement donne la solution ?'''
+
+[[question.partie.choix]]
+texte = '''Inactive'''
+erreur = 'enonce:lecture'
+retour = '''Quel rendement donne la solution ?'''
+
+[[question]]
+id = 'PORT-301.C1.K19'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Le multiplicateur d'une contrainte dit combien on gagnerait à la relâcher un peu. Que vaut-il pour une contrainte **inactive** ?'''
+solution = '''La relâcher ne change rien. Un grand multiplicateur, au contraire, désigne la règle qui coûte cher.'''
+
+[[question.choix]]
+texte = '''Zéro'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est très grand, car il reste beaucoup de place avant d'atteindre la limite'''
+erreur = 'notion:multiplicateur'
+retour = '''La solution change-t-elle, si l'on relève cette limite ?'''
+
+[[question.choix]]
+texte = '''Il est négatif'''
+erreur = 'notion:multiplicateur'
+retour = '''Relâcher une règle peut-il aggraver la solution ?'''
+
+[[question]]
+id = 'PORT-301.C1.K20'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Trois actifs, dont deux identiques. Le premier est bloqué à $<<p>>$ % par une règle. Quelle part va à **chacun** des deux autres, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le reste, en deux parts égales.''',
+]
+solution = '''$(100 - <<p>>) \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Les deux ensemble, ou chacun ?'''
+
+[[question.jeu]]
+valeurs = { p = '30', r = '35', w1 = '70' }
+
+[[question.jeu]]
+valeurs = { p = '50', r = '25', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { p = '64', r = '18', w1 = '36' }
+
+[[question]]
+id = 'PORT-301.C1.K21'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un programme te rend trois parts : 0,31 ; 0,45 ; 0,34. Que vérifies-tu en premier ?'''
+solution = '''$0{,}31 + 0{,}45 + 0{,}34 = 1{,}10$. Un programme peut s'arrêter trop tôt, ou ignorer une règle.'''
+
+[[question.choix]]
+texte = '''Que leur somme vaut 1'''
+correct = true
+
+[[question.choix]]
+texte = '''Que chaque part a beaucoup de chiffres après la virgule, signe d'un calcul précis'''
+erreur = 'methode:controle'
+retour = '''Combien vaut la somme de ces trois parts ?'''
+
+[[question.choix]]
+texte = '''Que la plus grande part va au meilleur rendement'''
+erreur = 'methode:controle'
+retour = '''Est-ce une règle du problème ?'''
+
+[[question]]
+id = 'PORT-301.C1.K22'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un programme avance à petits pas. Une part vaut $<<w>>$, la pente $<<g>>$, le pas 0,05. Nouvelle part : $<<w>> - 0{,}05 \times <<g>>$. Si elle est négative, on la **ramène à 0**. Que vaut-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Calcule d'abord sans la règle.''',
+]
+solution = '''$<<w>> - 0{,}05 \times <<g>> = <<h>>$, puis on applique la règle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Descend-on la pente, ou la remonte-t-on ?'''
+
+[[question.jeu]]
+valeurs = { w = '0.6', g = '2', h = '0.5', k = '0.5', r = '0.5', w1 = '0.7' }
+
+[[question.jeu]]
+valeurs = { w = '0.1', g = '4', h = '-0.1', k = '0', r = '0', w1 = '0.3' }
+
+[[question.jeu]]
+valeurs = { w = '0.3', g = '1', h = '0.25', k = '0.25', r = '0.25', w1 = '0.35' }
+
+[[question]]
+id = 'PORT-301.C1.K23'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Tu lances le programme deux fois, depuis deux départs très différents. Il trouve le **même** portefeuille de variance minimale. Est-ce un hasard ?'''
+solution = '''La variance a la forme d'un bol, et des règles simples ne le coupent pas en morceaux.'''
+
+[[question.choix]]
+texte = '''Non : la variance n'a qu'un seul creux'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : en général, chaque départ mène à un portefeuille différent, tout aussi valable'''
+erreur = 'notion:convexite'
+retour = '''Combien de creux possède un bol ?'''
+
+[[question.choix]]
+texte = '''Non : le programme garde en mémoire la première réponse'''
+erreur = 'notion:convexite'
+retour = '''Et s'il était relancé sur une autre machine ?'''
+
+[[question]]
+id = 'PORT-301.C1.K24'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un programme te donne les parts 0,5 ; 0,3 ; 0,2 pour trois actifs sans lien, de variances $<<a>>$, $<<b>>$ et $<<c>>$. Quelle est la variance du portefeuille ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque part au carré, fois sa variance.''',
+]
+solution = '''$0{,}25 \times <<a>> + 0{,}09 \times <<b>> + 0{,}04 \times <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:oubli'
+retour = '''As-tu mis les parts au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '10', c = '25', r = '2.9', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '20', c = '50', r = '5.8', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '10', c = '75', r = '6.9', w1 = '24' }
+
+[[question]]
+id = 'PORT-301.C1.K25'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Ta cliente ne veut ni emprunt, ni plus de 25 % sur une même entreprise. Quelles règles écris-tu, si $w_i$ est la part de l'entreprise $i$ ?'''
+solution = '''Une phrase du client devient une inégalité. C'est la moitié du travail.'''
+
+[[question.choix]]
+texte = '''$\sum w_i = 1$ et $0 \leq w_i \leq 0{,}25$'''
+correct = true
+
+[[question.choix]]
+texte = '''$\sum w_i = 0{,}25$, et chaque part peut prendre la valeur que le calcul propose'''
+erreur = 'notion:contrainte'
+retour = '''Quelle partie de son argent est alors placée ?'''
+
+[[question.choix]]
+texte = '''$\sum w_i = 1$ et $w_i \geq 0{,}25$'''
+erreur = 'inegalite:sens'
+retour = '''Au plus, ou au moins 25 % ?'''
+
+[[question]]
+id = 'PORT-301.C1.K26'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Deux actifs sans lien ont des variances de $<<a>>$ et $<<b>>$. La plus petite variance possible vaut $\frac{ab}{a + b}$. Calcule-la.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le produit, divisé par la somme.''',
+]
+solution = '''$<<a>> \times <<b>> \div (<<a>> + <<b>>)$. C'est moins que la plus petite des deux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids'
+retour = '''Est-ce le mélange moitié-moitié ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', r = '4', w1 = '6.25' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '3', r = '2', w1 = '2.25' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '40', r = '8', w1 = '12.5' }
+
+[[question]]
+id = 'PORT-301.C1.K27'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Le portefeuille de variance minimale a une variance de 1,00. Tu ajoutes une règle, et le programme annonce **0,98**. Que conclus-tu ?'''
+solution = '''Une règle retire des choix, elle n'en ajoute pas. Le minimum monte, ou reste le même.'''
+
+[[question.choix]]
+texte = '''Il y a une erreur : une règle de plus ne peut pas faire mieux'''
+correct = true
+
+[[question.choix]]
+texte = '''La règle est bonne : elle a aidé le programme à trouver un portefeuille moins risqué'''
+erreur = 'notion:contrainte'
+retour = '''Ce portefeuille à 0,98 était-il interdit avant la nouvelle règle ?'''
+
+[[question.choix]]
+texte = '''La différence est trop petite pour s'en occuper'''
+erreur = 'methode:controle'
+retour = '''Un minimum peut-il être battu, même de peu ?'''
+
+[[question]]
+id = 'PORT-301.C1.K28'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''$<<n>>$ actifs sans lien ont tous une volatilité de $<<s>>$ %. Quelle est la volatilité du portefeuille le moins risqué, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Des actifs identiques reçoivent la même part. La variance est divisée par $<<n>>$.''',
+]
+solution = '''$<<s>> \div \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la variance, ou la volatilité, qui est divisée par $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { s = '30', n = '9', r = '10', w1 = '3.333333' }
+
+[[question.jeu]]
+valeurs = { s = '20', n = '16', r = '5', w1 = '1.25' }
+
+[[question.jeu]]
+valeurs = { s = '24', n = '4', r = '12', w1 = '6' }
+
+[[question]]
+id = 'PORT-301.C1.K29'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Pour 1 € placé, la variance minimale vaut $<<v>>$, et le multiplicateur du budget vaut $<<l>>$. Estime la variance minimale pour $<<b>>$ € placé, avec $v + \lambda \times$ (budget en plus).'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de budget en plus ?''',
+]
+solution = '''$<<v>> + <<l>> \times <<d>>$. C'est une estimation : la vraie valeur est un peu plus haute, car la courbe se redresse.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Ajoutes-tu 1 € entier ?'''
+
+[[question.jeu]]
+valeurs = { v = '3', l = '6', b = '1.1', d = '0.1', r = '3.6', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { v = '5', l = '10', b = '1.2', d = '0.2', r = '7', w1 = '15' }
+
+[[question.jeu]]
+valeurs = { v = '8', l = '16', b = '1.05', d = '0.05', r = '8.8', w1 = '24' }
+
+[[question]]
+id = 'PORT-301.C1.K30'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-301:optimisation_contraintes']
+enonce = '''Un actif est estimé à 15 % de rendement, par erreur : sa vraie valeur est 6 %. Que fait l'optimiseur ?'''
+solution = '''Il choisit ce qui **paraît** le meilleur. Les plus grosses erreurs attirent les plus grosses parts : c'est le sujet du chapitre suivant.'''
+
+[[question.choix]]
+texte = '''Il en achète beaucoup trop'''
+correct = true
+
+[[question.choix]]
+texte = '''Il corrige l'erreur, car il compare cet actif avec tous les autres avant de décider'''
+erreur = 'notion:erreur_estimation'
+retour = '''L'ordinateur connaît-il la vraie valeur ?'''
+
+[[question.choix]]
+texte = '''Il l'écarte, car 15 % paraît suspect'''
+erreur = 'notion:erreur_estimation'
+retour = '''L'ordinateur se méfie-t-il d'un nombre ?'''
