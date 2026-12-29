@@ -193,6 +193,8 @@ function frenchText(text) {
   return frenchCurrency(text)
     .replace(/[  ]+([;:!?])/g, NNBSP + '$1')
     .replace(new RegExp(`(\\ben|\\d|${MARK_CLOSE}) (?=[kM]?€|%)`, 'g'), '$1\u00a0')
+    // « 30 000 » : un grand nombre ne se coupe pas en fin de ligne.
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NNBSP)
     .replace(/«[  ]*/g, '«' + NNBSP)
     .replace(/[  ]*»/g, NNBSP + '»');
 }

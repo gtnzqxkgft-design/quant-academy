@@ -1,0 +1,459 @@
+# Exercices de INFO-102.C5
+
+[[question]]
+id = 'INFO-102.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-102:decomposition']
+enonce = '''`def tour(a, b):` puis `return 2 * (a + b)`. Complète le test : `assert tour(<<a>>, <<b>>) == …`'''
+reponse = '<<r>>'
+verif = { calcul = '2*(<<a>>+<<b>>)' }
+indices = [
+  '''Les parenthèses d'abord.''',
+]
+solution = '''On ajoute $<<a>>$ et $<<b>>$, puis on double.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'priorite:parentheses'
+retour = '''Le 2 multiplie-t-il aussi `b` ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', r = '16', w1 = '13' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '2', r = '20', w1 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '9', r = '20', w1 = '11' }
+
+[[question]]
+id = 'INFO-102.C5.E02'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-102:decomposition']
+enonce = '''La livraison est gratuite **à partir de** 60 €. Quels sont les deux tests les plus utiles ?'''
+indices = [
+  '''Où la réponse bascule-t-elle ?''',
+]
+solution = '''Juste en dessous, et juste dessus : si les deux passent, la limite est au bon endroit.'''
+
+[[question.choix]]
+texte = '''59.99 et 60'''
+correct = true
+
+[[question.choix]]
+texte = '''10 et 500, car il faut toujours essayer des montants très éloignés l'un de l'autre'''
+erreur = 'notion:cas_limite'
+retour = '''Si la limite était à 70 par erreur, ces deux tests le verraient-ils ?'''
+
+[[question.choix]]
+texte = '''60 et 61'''
+erreur = 'notion:cas_limite'
+retour = '''Que vérifies-tu en dessous de la limite ?'''
+
+[[question]]
+id = 'INFO-102.C5.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-102:fonctions_def']
+enonce = '''La taxe vaut 20 % du prix. Complète `ttc`, qui renvoie le prix **avec** la taxe.'''
+corrige = '''
+def taxe(p):
+    return p * 0.2
+
+def ttc(p):
+    return p + taxe(p)
+'''
+depart = '''
+def taxe(p):
+    return p * 0.2
+
+def ttc(p):
+    return ___
+'''
+indices = [
+  '''Le prix, plus ce que renvoie l'autre fonction.''',
+]
+solution = '''`p + taxe(p)`.'''
+
+[[question.test]]
+appel = '''ttc(50)'''
+tolerance = '0.001'
+attendu = '''60.0'''
+message = '''50 € plus 10 € de taxe. Que renvoie ta fonction ?'''
+
+[[question.test]]
+appel = '''ttc(10)'''
+tolerance = '0.001'
+cache = true
+attendu = '''12.0'''
+message = '''Et pour 10 € ?'''
+
+[[question.piege]]
+programme = '''
+def taxe(p):
+    return p * 0.2
+
+def ttc(p):
+    return taxe(p)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la taxe seule. Que paie le client ?'''
+
+[[question.piege]]
+programme = '''
+def taxe(p):
+    return p * 0.2
+
+def ttc(p):
+    return p * taxe(p)
+'''
+erreur = 'methode:operation'
+retour = '''Le prix **plus** la taxe, ou le prix **fois** la taxe ?'''
+
+[[question]]
+id = 'INFO-102.C5.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-102:decomposition']
+enonce = '''On ne te donne **que** les tests. À toi de trouver la fonction : `assert bonus(0) == 5` et `assert bonus(10) == 25`. C'est une droite.'''
+corrige = '''
+def bonus(x):
+    return 2 * x + 5
+'''
+depart = '''
+def bonus(x):
+    return ___
+'''
+indices = [
+  '''Le premier test donne le départ, le second donne la pente.''',
+]
+solution = '''`2 * x + 5`. Des tests bien choisis décrivent une fonction mieux qu'une longue phrase.'''
+
+[[question.test]]
+appel = '''bonus(0)'''
+attendu = '''5'''
+message = '''Que vaut ta fonction en 0 ?'''
+
+[[question.test]]
+appel = '''bonus(10)'''
+attendu = '''25'''
+message = '''De 5 à 25 en 10 pas : combien à chaque pas ?'''
+
+[[question.test]]
+appel = '''bonus(3)'''
+cache = true
+attendu = '''11'''
+message = '''Et entre les deux ?'''
+
+[[question.piege]]
+programme = '''
+def bonus(x):
+    return x + 5
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''En 0, tu trouves bien 5. Et en 10 ?'''
+
+[[question.piege]]
+programme = '''
+def bonus(x):
+    return 2 * x
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La pente est bonne. Et le point de départ ?'''
+
+[[question]]
+id = 'INFO-102.C5.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-102:decomposition']
+enonce = '''Le test `abs(x - <<b>>) < <<e>>` accepte les valeurs proches de $<<b>>$. Au-dessus de $<<b>>$, à partir de quelle valeur de `x` échoue-t-il ?'''
+reponse = '<<r>>'
+tolerance = '0.0001'
+verif = { calcul = '<<b>>+<<e>>' }
+indices = [
+  '''Jusqu'où peut-on s'éloigner ?''',
+]
+solution = '''À $<<b>>$ plus $<<e>>$, l'écart n'est plus **strictement** plus petit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:mauvais_cote'
+retour = '''On cherche au-**dessus** de $<<b>>$.'''
+
+[[question.jeu]]
+valeurs = { b = '10', e = '0.5', r = '10.5', w1 = '9.5' }
+
+[[question.jeu]]
+valeurs = { b = '3', e = '0.01', r = '3.01', w1 = '2.99' }
+
+[[question.jeu]]
+valeurs = { b = '250', e = '2', r = '252', w1 = '248' }
+
+[[question]]
+id = 'INFO-102.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-102:decomposition']
+enonce = '''`haut(a, b)` dit si le prix monte. Complète `jours`, qui compte les jours de hausse.'''
+corrige = '''
+def haut(a, b):
+    return b > a
+
+def jours(p):
+    n = 0
+    for i in range(1, len(p)):
+        if haut(p[i-1], p[i]):
+            n = n + 1
+    return n
+'''
+depart = '''
+def haut(a, b):
+    return b > a
+
+def jours(p):
+    n = 0
+    for i in range(1, len(p)):
+        if haut(___):
+            n = n + 1
+    return n
+'''
+indices = [
+  '''La veille d'abord, le jour ensuite.''',
+]
+solution = '''`haut(p[i-1], p[i])`.'''
+
+[[question.test]]
+appel = '''jours([5, 7, 6, 8])'''
+attendu = '''2'''
+message = '''Compte à la main : combien de fois le prix monte-t-il ?'''
+
+[[question.test]]
+appel = '''jours([9, 8, 7, 8])'''
+cache = true
+attendu = '''1'''
+message = '''Et si le prix commence par baisser ?'''
+
+[[question.piege]]
+programme = '''
+def haut(a, b):
+    return b > a
+
+def jours(p):
+    n = 0
+    for i in range(1, len(p)):
+        if haut(p[i], p[i-1]):
+            n = n + 1
+    return n
+'''
+erreur = 'methode:ordre_des_arguments'
+retour = '''Quel jour vient en premier dans `haut` : la veille, ou le jour même ?'''
+
+[[question.piege]]
+programme = '''
+def haut(a, b):
+    return b > a
+
+def jours(p):
+    n = 0
+    for i in range(1, len(p)):
+        if haut(p[0], p[i]):
+            n = n + 1
+    return n
+'''
+erreur = 'methode:mauvaise_reference'
+retour = '''Tu compares chaque jour au **premier**. Est-ce la veille ?'''
+
+[[question]]
+id = 'INFO-102.C5.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-102:decomposition']
+enonce = '''`ecart(a, b)` renvoie la distance entre deux nombres, sans `abs`. Le test `assert ecart(3, 10) == 7` échoue. Complète la dernière ligne.'''
+corrige = '''
+def ecart(a, b):
+    if a > b:
+        return a - b
+    return b - a
+'''
+depart = '''
+def ecart(a, b):
+    if a > b:
+        return a - b
+    return ___
+'''
+indices = [
+  '''Le plus grand, moins le plus petit.''',
+]
+solution = '''`b - a`. Les deux branches ont chacune besoin d'un test.'''
+
+[[question.test]]
+appel = '''ecart(3, 10)'''
+attendu = '''7'''
+message = '''Ici, `a` est plus petit que `b`. Que renvoie ta fonction ?'''
+
+[[question.test]]
+appel = '''ecart(4, 4)'''
+cache = true
+attendu = '''0'''
+message = '''Et si les deux nombres sont égaux ?'''
+
+[[question.piege]]
+programme = '''
+def ecart(a, b):
+    if a > b:
+        return a - b
+    return a - b
+'''
+erreur = 'signe:sens_de_la_difference'
+retour = '''3 − 10 est-il une distance ?'''
+
+[[question.piege]]
+programme = '''
+def ecart(a, b):
+    if a > b:
+        return a - b
+    return a + b
+'''
+erreur = 'methode:operation'
+retour = '''Une distance, est-ce une somme ?'''
+
+[[question]]
+id = 'INFO-102.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-102:decomposition']
+enonce = '''Ta fonction renvoie 9.98. Le bon résultat est 10.'''
+indices = [
+  '''Calcule d'abord la distance.''',
+]
+solution = '''Le même résultat est accepté ou refusé, selon la tolérance. On la choisit **avant** de lancer le test.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut `abs(9.98 - 10)` ?'''
+reponse = '0.02'
+tolerance = '0.0001'
+verif = { calcul = '0.02' }
+solution = '''La distance, sans signe.'''
+
+[[question.partie.piege]]
+reponse = '-0.02'
+erreur = 'signe:signe_garde'
+retour = '''Que fait `abs` du signe ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le test `abs(9.98 - 10) < 0.05` passe-t-il ?'''
+solution = '''0,02 est plus petit que 0,05.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non, car 9.98 et 10 ne sont pas égaux'''
+erreur = 'notion:nombres_a_virgule'
+retour = '''Demande-t-on une égalité ?'''
+
+[[question.partie.choix]]
+texte = '''Python refuse la ligne'''
+erreur = 'notion:lire_le_message'
+retour = '''Qu'y aurait-il d'interdit ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Et avec une tolérance de 0.01 ?'''
+solution = '''0,02 est plus grand que 0,01.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'inegalite:sens_de_la_comparaison'
+retour = '''0,02 est-il plus petit que 0,01 ?'''
+
+[[question.partie.choix]]
+texte = '''Cela dépend des jours'''
+erreur = 'methode:enonce_ignore'
+retour = '''Un même calcul change-t-il d'un jour à l'autre ?'''
+
+[[question]]
+id = 'INFO-102.C5.E09'
+type = 'code'
+niveau = 4
+competences = ['INFO-102:fonctions_def']
+enonce = '''Combien d'années faut-il pour qu'un capital `c` atteigne `but` ? Complète la condition.'''
+corrige = '''
+def un_an(c, z):
+    return c * (1 + z)
+
+def duree(c, but, z):
+    n = 0
+    while c < but:
+        c = un_an(c, z)
+        n = n + 1
+    return n
+'''
+depart = '''
+def un_an(c, z):
+    return c * (1 + z)
+
+def duree(c, but, z):
+    n = 0
+    while ___:
+        c = un_an(c, z)
+        n = n + 1
+    return n
+'''
+indices = [
+  '''On continue tant que le capital est trop petit.''',
+]
+solution = '''`c < but`. Le cas « déjà atteint » est la limite à tester.'''
+
+[[question.test]]
+appel = '''duree(100, 120, 0.1)'''
+attendu = '''2'''
+message = '''110 après un an, 121 après deux. Combien d'années ta fonction compte-t-elle ?'''
+
+[[question.test]]
+appel = '''duree(100, 100, 0.1)'''
+cache = true
+attendu = '''0'''
+message = '''Et si le but est déjà atteint ?'''
+
+[[question.piege]]
+programme = '''
+def un_an(c, z):
+    return c * (1 + z)
+
+def duree(c, but, z):
+    n = 0
+    while c <= but:
+        c = un_an(c, z)
+        n = n + 1
+    return n
+'''
+erreur = 'inegalite:limite_incluse'
+retour = '''Le capital vaut déjà 100, et le but est 100. Faut-il attendre un an ?'''
+
+[[question.piege]]
+programme = '''
+def un_an(c, z):
+    return c * (1 + z)
+
+def duree(c, but, z):
+    n = 0
+    while c > but:
+        c = un_an(c, z)
+        n = n + 1
+    return n
+'''
+erreur = 'inegalite:sens_de_la_comparaison'
+retour = '''On continue **tant que** le but n'est pas atteint. Que dit ta condition ?'''
