@@ -232,20 +232,31 @@ DIRIGER_ENTRY = ('PRO-103', 'PRO-102', 'PRO-104', 'PRO-114', 'FIN-101', 'FIN-102
 BANKING_ENTRY = ('FIN-101', 'MATH-101', 'PRO-107', 'REC-101', 'PRO-104', 'FIN-102', 'FIN-103')
 BANKING_PATHS = ('credit', 'tresorerie', 'negoce', 'banque-hedge-funds')
 MASTER_PATH = 'avant-master'
+SCIENCE_PATHS = ('maths', 'programmer')
 DIRIGER_PATHS = ('diriger', 'diriger-industrie', 'diriger-entrepot', 'diriger-spatial', 'diriger-sante', 'diriger-sites')
 
 
 def test_paths_groups_and_titles():
     c = curriculum()
     assert tuple(path.id for path in c.parcours) == (
-        'quant', MASTER_PATH) + BANKING_PATHS + DIRIGER_PATHS                                    # « Quant » is the default
+        'quant', MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS + DIRIGER_PATHS                    # « Quant » is the default
     assert {path.id: path.groupe for path in c.parcours} == {
         'quant': 'Marchés', **dict.fromkeys((MASTER_PATH,) + BANKING_PATHS, 'Banque et finance'),
-        **dict.fromkeys(DIRIGER_PATHS, 'Opérations')}
+        **dict.fromkeys(SCIENCE_PATHS, 'Maths et programmation'), **dict.fromkeys(DIRIGER_PATHS, 'Opérations')}
     # « Diriger » starts with PRO-103, not written yet: checked, but not offered to the student
     assert {path.id for path in c.parcours if not path.publie} == set(DIRIGER_PATHS)
     # measured on a 360 px phone: the longest, 26 characters, takes 205 of the 220 px of a row of the list; longer ones wrap
     assert all(len(path.titre) <= 26 for path in c.parcours)
+
+
+def test_science_paths_hold_written_modules_only():
+    # 2026-12-29: finished modules of maths were in no path, so the app never proposed them
+    c = curriculum()
+    paths_by_id = {path.id: path.modules for path in c.parcours}
+    assert not [m for path_id in SCIENCE_PATHS for m in paths_by_id[path_id] if c.modules[m].statut == 'fiche']
+    assert {m for m in c.modules if m.startswith('MATH-')} <= set(paths_by_id['maths'])
+    everywhere = {m for modules in paths_by_id.values() for m in modules}
+    assert {m.id for m in c.modules.values() if m.statut != 'fiche'} - everywhere == {'PHYS-101', 'PHYS-102'}
 
 
 def test_banking_paths():
@@ -324,10 +335,10 @@ def test_fiches_of_the_audit_are_complete():
 def test_diriger_paths():
     # 06_diriger.md: a common core for several families of jobs, then one branch
     c = curriculum()
-    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (MASTER_PATH,) + BANKING_PATHS}
+    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (MASTER_PATH,) + BANKING_PATHS + SCIENCE_PATHS}
     assert tuple(paths_by_id) == ('quant',) + DIRIGER_PATHS
     hours = {path_id: sum(c.modules[m].heures for m in modules) for path_id, modules in paths_by_id.items()}
-    assert hours['quant'] == 2309 and len(paths_by_id['quant']) == 54
+    assert hours['quant'] == 2644 and len(paths_by_id['quant']) == 61
     assert hours['diriger'] == 825 and len(paths_by_id['diriger']) == 35
     assert sum(c.modules[m].heures for m in DIRIGER_ENTRY) == 315
     for path_id, modules in paths_by_id.items():
