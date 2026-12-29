@@ -1,0 +1,240 @@
+
+
+[[question]]
+id = 'PORT-501.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-501:taille_positions']
+enonce = '''Capital : $<<c>>$ M€. Volatilité visée : $<<v>>$ %. Volatilité de l'actif : $<<u>>$ %. Montant de la position, en M€ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La part vaut $<<v>>$ ÷ $<<u>>$.''',
+]
+solution = '''$<<c>> \times <<v>> \div <<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par la volatilité de l'actif ?'''
+
+[[question.jeu]]
+valeurs = { c = '120', v = '10', u = '20', r = '60', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { c = '40', v = '15', u = '12', r = '50', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { c = '300', v = '6', u = '20', r = '90', w1 = '18' }
+
+[[question]]
+id = 'PORT-501.C2.E02'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-501:taille_positions']
+enonce = '''Capital : $<<c>>$ €. Perte acceptée : $<<v>>$ %. Achat à $<<a>>$ €, sortie prévue à $<<b>>$ €. Combien d'actions ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Tu acceptes de perdre $<<y>>$ €.''',
+]
+solution = '''$<<y>> \div <<z>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Combien perds-tu par action, à la sortie ?'''
+
+[[question.jeu]]
+valeurs = { c = '100000', v = '1', a = '20', b = '18', y = '1000', z = '2', r = '500', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { c = '400000', v = '0.5', a = '80', b = '75', y = '2000', z = '5', r = '400', w1 = '25' }
+
+[[question.jeu]]
+valeurs = { c = '60000', v = '2', a = '15', b = '9', y = '1200', z = '6', r = '200', w1 = '80' }
+
+[[question]]
+id = 'PORT-501.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-501:taille_positions']
+enonce = '''Chance de gagner : $<<p>>$. Gain pour 1 € misé : $<<b>>$ €. Mise de Kelly, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chance de perdre : $<<y>>$. Divise-la par $<<b>>$.''',
+]
+solution = '''$<<p>> - <<z>>$, puis en %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu tenu compte du gain pour 1 € ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', b = '4', y = '0.5', z = '0.125', r = '37.5', w1 = '0' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', b = '0.5', y = '0.2', z = '0.4', r = '40', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { p = '0.3', b = '5', y = '0.7', z = '0.14', r = '16', w1 = '-40' }
+
+[[question]]
+id = 'PORT-501.C2.E04'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-501:taille_positions']
+enonce = '''Deux positions indépendantes : risques de $<<a>>$ et $<<b>>$ M€. Risque total, en M€ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les carrés s'additionnent : $<<y>>$.''',
+]
+solution = '''$\sqrt{<<y>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:racine_oubliee'
+retour = '''Perdent-elles toujours en même temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '8', y = '100', r = '10', w1 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '12', y = '169', r = '13', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '12', y = '225', r = '15', w1 = '21' }
+
+[[question]]
+id = 'PORT-501.C2.E05'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-501:taille_positions']
+enonce = '''La volatilité de tous tes actifs **double**. Tu vises toujours la même volatilité. Que faire ?'''
+indices = [
+  '''Le risque de chaque euro investi a doublé.''',
+]
+solution = '''Et beaucoup d'autres fonds font la même vente, le même jour.'''
+
+[[question.choix]]
+texte = '''Diviser toutes les positions par deux'''
+correct = true
+
+[[question.choix]]
+texte = '''Doubler toutes les positions'''
+erreur = 'signe:sens'
+retour = '''Que deviendrait alors le risque ?'''
+
+[[question.choix]]
+texte = '''Garder les positions, le marché se calmera'''
+erreur = 'notion:cible'
+retour = '''Quel est ton risque, en attendant ?'''
+
+[[question]]
+id = 'PORT-501.C2.E06'
+type = 'code'
+niveau = 3
+competences = ['PORT-501:taille_positions']
+enonce = '''`p` : chance de gagner. `b` : gain pour 1 € misé. Complète la mise de Kelly. Si le jeu est perdant, on ne mise rien.'''
+corrige = '''
+def kelly(p, b):
+    f = p - (1 - p) / b
+    return round(max(f, 0), 3)
+'''
+depart = '''
+def kelly(p, b):
+    f = ___
+    return round(max(f, 0), 3)
+'''
+indices = [
+  '''Chance de gagner, moins chance de perdre divisée par le gain.''',
+]
+solution = '''Un jeu à 0,4 contre 1 pour 1 donne une mise de 0 : on ne joue pas.'''
+
+[[question.test]]
+appel = '''kelly(0.6, 1)'''
+attendu = '''0.2'''
+message = '''Le jeu truqué du début.'''
+
+[[question.test]]
+appel = '''kelly(0.5, 2)'''
+cache = true
+attendu = '''0.25'''
+message = '''Et avec un gain de 2 € pour 1 € ?'''
+
+[[question.piege]]
+programme = '''
+def kelly(p, b):
+    f = p - (1 - p)
+    return round(max(f, 0), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''À quoi sert `b` ?'''
+
+[[question.piege]]
+programme = '''
+def kelly(p, b):
+    f = p * b
+    return round(max(f, 0), 3)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce une mise, ou un gain moyen ?'''
+
+[[question]]
+id = 'PORT-501.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-501:taille_positions']
+enonce = '''Rendement au-dessus du taux : $<<m>>$ %. Volatilité : $<<v>>$ %. Levier : $<<a>>$. Croissance : $<<m>> L - \frac{<<v>>^2}{200} L^2$, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le frottement vaut $<<y>>$.''',
+]
+solution = '''$<<z>> - <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré le frottement ?'''
+
+[[question.jeu]]
+valeurs = { m = '8', v = '20', a = '3', y = '18', z = '24', r = '6', w1 = '24' }
+
+[[question.jeu]]
+valeurs = { m = '12', v = '40', a = '1', y = '8', z = '12', r = '4', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { m = '4', v = '10', a = '4', y = '8', z = '16', r = '8', w1 = '16' }
+
+[[question]]
+id = 'PORT-501.C2.E08'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-501:taille_positions']
+enonce = '''Rendement au-dessus du taux : $<<m>>$ %. Volatilité : $<<v>>$ %. Tu prends la **moitié** du levier de Kelly. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le levier de Kelly vaut $<<y>>$.''',
+]
+solution = '''$<<y>> \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié ?'''
+
+[[question.jeu]]
+valeurs = { m = '6', v = '10', y = '6', r = '3', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { m = '4', v = '20', y = '1', r = '0.5', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { m = '18', v = '30', y = '2', r = '1', w1 = '2' }
