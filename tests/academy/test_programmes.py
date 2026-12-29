@@ -738,3 +738,34 @@ def test_programme_defaults_are_those_of_the_document() -> None:
     programme = Programme(depart='', corrige='')
     assert programme.limite_s == rules.PROGRAM_LIMIT_S == 5
     assert (rules.PROGRAM_LIMIT_MIN_S, rules.PROGRAM_LIMIT_MAX_S, rules.PROGRAM_TESTS_MAX, rules.PROGRAM_MAX_LINES) == (1, 10, 6, 30)
+
+
+# --- NumPy and pandas ----------------------------------------------------------------------------------------------
+
+_TOOL_JOBS = [
+    {'faire': 'lancer', 'source': 'import numpy as np\nprint(np.array([1, 2]) * 2)\n'},
+    {'faire': 'programme', 'spec': {
+        'depart': 'import numpy as np\n', 'corrige': 'import numpy as np\ndef r(p):\n    p = np.array(p)\n    return p[1:] / p[:-1] - 1\n',
+        'limite_s': 5, 'fichiers': {}, 'interdit': [],
+        'tests': [{'appel': 'r([10, 11])', 'sortie': False, 'attendu': '[0.1]', 'tolerance': '0.001', 'avec': None, 'cache': False,
+                   'message_md': 'x'}],
+        'pieges': [{'erreur': 'e1', 'retour_md': 'x', 'programme': 'import numpy as np\ndef r(p):\n    return np.diff(p)\n'}]}},
+]
+
+
+def test_a_program_with_numpy_is_run_or_read_from_the_record(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    pytest.importorskip('numpy')
+    pytest.importorskip('pandas')
+    monkeypatch.setattr(programmes, '_results', {})
+    monkeypatch.setattr(programmes, 'RECORDED_PATH', tmp_path / 'enregistres.json')
+    here = programmes.run_jobs(_TOOL_JOBS)
+    assert here[0]['sortie'].strip() == '[2 4]'
+    assert here[1]['donne'][0][0] == '[1]'                     # an array is compared and shown as a list
+    assert programmes.record() == 2
+
+    monkeypatch.setattr(programmes, '_results', {})
+    monkeypatch.setattr(programmes, 'tools_here', lambda: False)
+    monkeypatch.setattr(programmes, '_run_child', lambda *_: pytest.fail('nothing to run'))
+    assert programmes.run_jobs(_TOOL_JOBS) == here
+    with pytest.raises(RuntimeError, match='enregistr'):
+        programmes.run_jobs([{'faire': 'lancer', 'source': 'import pandas\n'}])

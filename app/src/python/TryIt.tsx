@@ -56,7 +56,7 @@ function Open({ code, programme, mine }: { code: string; programme: Programme | 
   const id = useId();
   const [source, setSource] = useState(code.replace(/\n*$/, '\n'));
   const { seen, running, slow, launch, appels, clear } = useLancer(programme, source);
-  const python = usePython(true);
+  const python = usePython(true, code);
   const stopping = slow && python.etat === 'ici';
   return (
     <div className="qa-try qa-rise" data-python={python.etat}>

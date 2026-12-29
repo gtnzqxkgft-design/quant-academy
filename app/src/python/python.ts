@@ -31,17 +31,20 @@ export interface Lancer { etat: 'fini' | 'erreur' | 'arret'; sortie: string; err
 
 /** What the worker needs to start: where the slices of each file are, in the cache of the courses. */
 export interface BootFiles { cache: string; morceaux: Record<string, string[]>; octets: Record<string, number>; verrou: object }
+/** The packages a program needs: none, NumPy, or pandas, which brings NumPy. */
+export type Outils = 'numpy' | 'pandas' | null;
 export type ToWorker =
   | { type: 'demarre'; fichiers: BootFiles; module: WebAssembly.Module | null }
-  | { type: 'verifier'; source: string; spec: Programme }
-  | { type: 'lancer'; source: string; spec: Programme | null; appels: string[] };
+  | { type: 'outils'; outils: Outils }                             // reads them ahead: the screen that opens needs them
+  | { type: 'verifier'; source: string; spec: Programme; outils: Outils }
+  | { type: 'lancer'; source: string; spec: Programme | null; appels: string[]; outils: Outils };
 export type FromWorker =
   | { type: 'pret'; module: WebAssembly.Module | null }            // the compiled code, for the next start
   | { type: 'panne'; message: string }
   | { type: 'test' }                                               // a test begins: the worker is alive
   | { type: 'fini'; resultat: unknown; memoire: number };
 
-const START_MS = 60_000;
+const START_MS = 60_000;                     // also for NumPy and pandas, the first time
 const GRACE_S = 2;                           // on top of the limit of the program: it stops by itself, most of the time
 const HEAVY = 200 * 1024 * 1024;             // the memory of a worker never comes back: past this, the next program has a new one
 const LEAVE_MS = 4_000;                      // from a card to the next one, Python stays
@@ -76,6 +79,12 @@ let failStart: ((error: PythonError) => void) | null = null;
 let round = 0;                               // a start that was given up does not come back after its worker
 let holders = 0;
 let leaving: ReturnType<typeof setTimeout> | undefined;
+
+/** What these programs import, comments and texts aside: `import` is at the beginning of a line. */
+export function outilsDe(...sources: string[]): Outils {
+  const asks = (name: string): boolean => sources.some((source) => new RegExp(`^[ \\t]*(?:import|from)[ \\t]+(?:.*,[ \\t]*)?${name}\\b`, 'm').test(source));
+  return asks('pandas') ? 'pandas' : asks('numpy') ? 'numpy' : null;
+}
 
 /** One worker, ready to run a program. */
 async function open(): Promise<Worker> {
@@ -189,13 +198,13 @@ function send<T>(message: Exclude<ToWorker, { type: 'demarre' }>, seconds: numbe
         worker.onmessage = null;
         worker.onerror = null;
       };
-      const alive = (): void => {
+      const alive = (wait = (seconds + GRACE_S) * 1000): void => {
         clearTimeout(timer);
         timer = setTimeout(() => {
           over();
           again();
           resolve(ended(without('bloque')));
-        }, (seconds + GRACE_S) * 1000);
+        }, wait);
       };
       halt = () => {
         over();
@@ -220,7 +229,7 @@ function send<T>(message: Exclude<ToWorker, { type: 'demarre' }>, seconds: numbe
         if (data.memoire > HEAVY) again();
         resolve(data.resultat as T);
       };
-      alive();
+      alive(message.outils === null ? undefined : START_MS);
       worker.postMessage(message);
     });
   });
@@ -232,12 +241,17 @@ const without = (cause: 'bloque' | 'plante'): Arret => ({ cause, ligne: null, to
 
 /** What this program is worth. Throws a PythonError when Python itself is missing, or was stopped. */
 export function check(source: string, spec: Programme): Promise<Verdict> {
-  return send<Verdict>({ type: 'verifier', source, spec }, spec.limite_s, (arret) => ({ etat: 'arret', arret, sortie: '' }));
+  return send<Verdict>({ type: 'verifier', source, spec, outils: outilsDe(source, spec.depart) }, spec.limite_s, (arret) => ({ etat: 'arret', arret, sortie: '' }));
 }
 
 /** Runs the program: its output, then what `appels` give. No verdict. */
 export function run(source: string, spec: Programme | null, appels: string[] = []): Promise<Lancer> {
-  return send<Lancer>({ type: 'lancer', source, spec, appels }, spec?.limite_s ?? 5, (arret) => ({ etat: 'arret', sortie: '', erreur: null, arret, appels: [] }));
+  return send<Lancer>({ type: 'lancer', source, spec, appels, outils: outilsDe(source, spec?.depart ?? '') }, spec?.limite_s ?? 5, (arret) => ({ etat: 'arret', sortie: '', erreur: null, arret, appels: [] }));
+}
+
+/** This screen has a program that needs them: they are read now, and not when « Vérifier » is pressed. */
+export function readTools(outils: Outils): void {
+  if (outils !== null) send({ type: 'outils', outils }, 0, () => null).catch(() => undefined);
 }
 
 /** « Arrêter »: the program that is running, at once. */

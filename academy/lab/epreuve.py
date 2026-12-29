@@ -56,6 +56,50 @@ def _court(valeur, n=80):
     return texte if len(texte) <= n else texte[:n - 1] + '…'
 
 
+def _ordinaire(valeur):
+    """Un tableau, une colonne, une date ou une table de NumPy et pandas, en valeurs simples de Python : c'est ce que l'on compare
+    et ce que l'on montre. Le reste ne change pas."""
+    genre = type(valeur)
+    if genre in (list, tuple):
+        return genre(map(_ordinaire, valeur))
+    if genre is dict:
+        return {_ordinaire(nom): _ordinaire(v) for nom, v in valeur.items()}
+    if genre.__module__.split('.')[0] in ('numpy', 'pandas'):
+        if hasattr(valeur, 'tolist'):
+            return _ordinaire(valeur.tolist())
+        if hasattr(valeur, 'to_dict'):
+            return _ordinaire(valeur.to_dict('list'))
+        if hasattr(valeur, 'isoformat'):
+            return valeur.isoformat().removesuffix('T00:00:00')
+    return valeur
+
+
+def _simple(valeur):
+    if 'numpy' not in sys.modules:
+        return valeur
+    try:
+        return _ordinaire(valeur)
+    except RecursionError:                                # une liste rangée dans elle-même
+        return valeur
+
+
+def _dit(valeur):
+    """La valeur telle qu'on la montre : NumPy n'affiche pas 0.10000000000000009, on ne l'affiche pas non plus."""
+    if 'numpy' not in sys.modules:
+        return _court(valeur)
+
+    def arrondi(v):
+        if type(v) is float:
+            return float(f'{v:.10g}')
+        if type(v) in (list, tuple):
+            return type(v)(map(arrondi, v))
+        return {nom: arrondi(x) for nom, x in v.items()} if type(v) is dict else v
+    try:
+        return _court(arrondi(_simple(valeur)))
+    except RecursionError:
+        return _court(valeur)
+
+
 class _Partage:
     """Ce que tous les programmes partagent : les fonctions de Python et les modules. `del builtins.print` ou `math.pi = 3`
     toucheraient tous les programmes suivants, et le correcteur lui-même : tout est remis après chaque lancer."""
@@ -294,8 +338,9 @@ def _essai(source, spec, test):
     if r['erreur'] or r['arret'] or r['absent']:
         return {'ok': False, 'donne': None, 'erreur': r['erreur'], 'arret': r['arret'], 'absent': r['absent']}, r
     if test.get('appel'):
-        ok = egal(valeurs[0], _lit(test['attendu']), float(test.get('tolerance', 0)))
-        donne = _court(valeurs[0])
+        valeur = _simple(valeurs[0])
+        ok = egal(valeur, _lit(test['attendu']), float(test.get('tolerance', 0)))
+        donne = _dit(valeur)
     else:
         donne = texte_affiche(r['sortie'])
         ok = donne == texte_affiche(test['attendu'])
@@ -367,7 +412,7 @@ def lancer(source, spec=None, appels=()):
     r, valeurs = _un_lancer(source, spec or {}, appels)
     etat = 'erreur' if r['erreur'] else 'arret' if r['arret'] else 'fini'
     return {'etat': etat, 'sortie': r['sortie'], 'erreur': r['erreur'], 'arret': r['arret'],
-            'appels': [_court(v) for v in valeurs]}
+            'appels': [_dit(v) for v in valeurs]}
 
 
 # --- Côté auteur : appelé par academy/tools/programmes.py dans un processus enfant ------------------------------

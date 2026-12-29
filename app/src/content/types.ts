@@ -122,7 +122,11 @@ export interface PythonEngine {
   verrou: object;             // what Pyodide needs to know of its own version (pyodide-lock.json without the packages)
   octets: Record<string, number>;             // size of each file once put back together: 'pyodide.asm.wasm', 'python_stdlib.zip'
   fichiers: Record<string, ContentFile>;      // moteur/<id>/<file>.<nn>.bin, in order
+  outils?: PythonTools;       // NumPy and pandas; absent from an older list
 }
+
+/** Packages for the programs that ask for them, in slices like Python: 'numpy.zip', 'pandas.zip' (app/scripts/python-outils.mjs). */
+export type PythonTools = Pick<PythonEngine, 'octets' | 'fichiers'> & { id?: string };
 
 export type ContentFile = [empreinte: string, octets: number, compresse: number];    // SHA-256 (16 hex digits), bytes, bytes in gzip
 

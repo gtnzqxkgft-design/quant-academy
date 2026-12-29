@@ -8,7 +8,7 @@ import { loadPyodide } from 'pyodide';
 // @ts-expect-error no types in the package
 import createPyodideModule from 'pyodide/pyodide.asm.mjs';
 import epreuve from '../../../academy/lab/epreuve.py?raw';
-import type { BootFiles, FromWorker, ToWorker } from './python';
+import type { BootFiles, FromWorker, Outils, ToWorker } from './python';
 
 const REMOVED = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'indexedDB', 'caches', 'importScripts', 'Worker', 'BroadcastChannel'];
 const FOLDER = '/programme';                 // where the programs run, empty at the start of each one, and of each test
@@ -33,18 +33,22 @@ def _lancer(source, spec, appels):
     return json.dumps(epreuve.lancer(source, json.loads(spec), json.loads(appels)), ensure_ascii=False)
 `;
 
+/** NumPy and pandas: which file brings each one, and what it needs before. They are read when a program asks for them. */
+const TOOLS: readonly (readonly [name: string, file: string])[] = [['numpy', 'numpy.zip'], ['pandas', 'pandas.zip']];
+
 interface Engine {
   verifier: (source: string, spec: string) => string;
   lancer: (source: string, spec: string, appels: string) => string;
   memoire: () => number;
+  outils: (wanted: Outils) => Promise<void>;
 }
 
 const tell = (message: FromWorker): void => { self.postMessage(message); };
 let engine: Engine | null = null;
 
 /** One file of the package, put back together. A slice that begins like gzip is decompressed; something on the way may already have done it. */
-async function read(files: BootFiles, name: string): Promise<Response> {
-  const cache = await caches.open(files.cache);
+async function read(files: BootFiles, name: string, store: CacheStorage): Promise<Response> {
+  const cache = await store.open(files.cache);
   const pieces: ArrayBuffer[] = [];
   for (const key of files.morceaux[name] ?? []) {
     const bytes = await (await cache.match(key))?.arrayBuffer();
@@ -61,14 +65,15 @@ async function read(files: BootFiles, name: string): Promise<Response> {
 async function start(files: BootFiles, module: WebAssembly.Module | null): Promise<WebAssembly.Module | null> {
   const here = self as unknown as Record<string, unknown>;
   let compiled = module;
+  const store = caches;                        // taken away from the programs below
   here['fetch'] = (input: RequestInfo | URL): Promise<Response> => {
     const name = String(input instanceof Request ? input.url : input).split('/').pop()!;
-    return name in files.octets ? read(files, name) : Promise.reject(new TypeError(`hors du paquet : ${name}`));
+    return name in files.octets ? read(files, name, store) : Promise.reject(new TypeError(`hors du paquet : ${name}`));
   };
   // Compiled once: the next worker starts with it.
   WebAssembly.instantiateStreaming = async (source, imports) => {
     const response = await source;
-    compiled ??= await WebAssembly.compileStreaming(response).catch(async () => WebAssembly.compile(await (await read(files, 'pyodide.asm.wasm')).arrayBuffer()));
+    compiled ??= await WebAssembly.compileStreaming(response).catch(async () => WebAssembly.compile(await (await read(files, 'pyodide.asm.wasm', store)).arrayBuffer()));
     return { module: compiled, instance: await WebAssembly.instantiate(compiled, imports) };
   };
   const grow = WebAssembly.Memory.prototype.grow;
@@ -90,10 +95,24 @@ async function start(files: BootFiles, module: WebAssembly.Module | null): Promi
   python.globals.set('dit', () => tell({ type: 'test' }));
   bridge.signal = python.globals.get('_signal');
   bridge.memoire = memoire;
+  const placed = new Set<string>();
+  const outils = async (wanted: Outils): Promise<void> => {
+    if (wanted === null) return;
+    for (const [name, file] of TOOLS) {
+      if (!placed.has(name)) {
+        python.unpackArchive(await (await read(files, file, store)).arrayBuffer(), 'zip', { extractDir: site });
+        python.runPython(`import importlib; importlib.invalidate_caches(); import ${name}`);
+        placed.add(name);
+        tell({ type: 'test' });
+      }
+      if (name === wanted) return;
+    }
+  };
   engine = {
     verifier: python.globals.get('_verifier') as Engine['verifier'],
     lancer: python.globals.get('_lancer') as Engine['lancer'],
     memoire,
+    outils,
   };
   for (const name of REMOVED) Object.defineProperty(self, name, { value: undefined, configurable: true });
   return module === null ? compiled : null;
@@ -105,9 +124,16 @@ self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
       tell({ type: 'pret', module: await start(data.fichiers, data.module) });
       return;
     }
+    if (engine === null) throw new Error('pas démarré');
+    await engine.outils(data.outils);
+    if (data.type === 'outils') {
+      tell({ type: 'fini', resultat: null, memoire: engine.memoire() });
+      return;
+    }
+    tell({ type: 'test' });
     const spec = JSON.stringify(data.spec ?? {});
-    const said = data.type === 'verifier' ? engine!.verifier(data.source, spec) : engine!.lancer(data.source, spec, JSON.stringify(data.appels));
-    tell({ type: 'fini', resultat: JSON.parse(said), memoire: engine!.memoire() });
+    const said = data.type === 'verifier' ? engine.verifier(data.source, spec) : engine.lancer(data.source, spec, JSON.stringify(data.appels));
+    tell({ type: 'fini', resultat: JSON.parse(said), memoire: engine.memoire() });
   } catch (error) {
     tell({ type: 'panne', message: error instanceof Error ? error.stack ?? error.message : String(error) });
   }

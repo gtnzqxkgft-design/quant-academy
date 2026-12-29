@@ -115,12 +115,41 @@ describe('Python sur l\'appareil', () => {
     expect(await next.pythonHere()).toBe(true);
   });
 
+  it('NumPy and pandas come after Python, which does not wait for them', async () => {
+    const [site, browser] = device();
+    site.tools();
+    const app = await openApp(site, browser, site.list());
+    await app.bringPython();
+    expect(app.coursesState().python).toMatchObject({ ready: true });
+    await app.bringAll();
+    expect(asked(site).slice(-2).every((path) => path.includes('-outils/'))).toBe(true);
+    expect(slices(browser)).toEqual(Object.keys(site.slices).sort());
+    const { python } = app.coursesState();
+    expect(python).toMatchObject({ ready: true, tools: true });
+    expect(python.here).toBe(python.total);
+    expect(Object.keys((await app.bootFiles())!.morceaux).sort()).toEqual(['numpy.zip', 'pandas.zip', 'pyodide.asm.wasm', 'python_stdlib.zip']);
+  });
+
+  it('a program with NumPy waits for them, and a cut leaves Python itself', async () => {
+    const [site, browser] = device();
+    site.tools();
+    site.rule = (path) => (path.includes('-outils/') ? 'cut' : undefined);
+    const app = await openApp(site, browser, site.list());
+    await app.bringPython(true, true);
+    expect(app.coursesState().python).toMatchObject({ ready: true, tools: false });
+    expect(await app.pythonHere()).toBe(true);
+    site.rule = null;
+    await app.bringPython(true, true);
+    expect(app.coursesState().python).toMatchObject({ ready: true, tools: true });
+    expect(slices(browser)).toHaveLength(6);
+  });
+
   it('a site without Python counts nothing, and an app that does not know it passes over it', async () => {
     const [site, browser] = [new Site(A, B), new Browser()];
     const app = await openApp(site, browser, site.list());
     await app.bringAll();
     expect(app.coursesState()).toMatchObject({ here: 2, left: 0 });
-    expect(app.coursesState().python).toEqual({ on: true, total: 0, here: 0, ready: false });
+    expect(app.coursesState().python).toEqual({ on: true, total: 0, here: 0, ready: false, tools: false });
     // The keys an app already installed reads are the same with and without Python.
     const bare = (list: ContentFiles) => [list.fichiers, list.classeurs];
     expect(bare(new Site(A, B).python().list())).toEqual(bare(site.list()));

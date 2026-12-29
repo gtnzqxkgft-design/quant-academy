@@ -61,7 +61,7 @@ Français simple, tutoiement, aucun compliment, aucun émoji. Aucune information
 
 L'étudiant n'a jamais programmé, et il écrit sur un téléphone. Il apprend en lançant un programme, en lisant ce qui sort, puis en corrigeant. Le format est dans `V2.md`, §4.1.
 
-**Le modèle est `INFO-101/C1`**, « Ton premier programme » : joue-le dans l'app avant de lire ses fichiers. Il n'a été joué que dans un navigateur d'ordinateur réglé comme un téléphone ; l'essai sur deux vrais téléphones reste à faire (`V2.md`, §5.2). NumPy, pandas et les graphiques ne sont pas dans l'app.
+**Le modèle est `INFO-101/C1`**, « Ton premier programme » : joue-le dans l'app avant de lire ses fichiers. Il n'a été joué que dans un navigateur d'ordinateur réglé comme un téléphone ; l'essai sur deux vrais téléphones reste à faire (`V2.md`, §5.2). NumPy et pandas sont dans l'app depuis le 29 décembre 2026 (modèle : `INFO-104/C1`) : un tableau, une colonne ou une table rendus par une fonction se comparent à une liste ou à un dictionnaire écrits dans `attendu`. Les résultats de ces programmes sont enregistrés par `python3 -m academy.tools.export_web --out DOSSIER --enregistrer` dans `academy/tools/programmes_enregistres.json`, car la machine qui construit le site n'a ni l'un ni l'autre : relance cette commande après chaque programme changé. Un tirage au hasard ne sert de résultat attendu nulle part. Les graphiques ne sont pas dans l'app.
 
 ### Ce que fait le modèle, à reprendre
 

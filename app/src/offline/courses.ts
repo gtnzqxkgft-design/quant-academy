@@ -19,7 +19,7 @@ import { isFull } from '../store/unsaved';
 import { appMoved, onApp, updateApp } from '../ui/pwa';
 import {
   adoptFormer, canKeep, chapterOf, chaptersOf, clean, complete, engineOf, filesOf, fits, forget, hasEarlier, inTurn, isKept, isSlice, keep, lastList, looksRight,
-  nextAppHere, noteList, ownEngine, printOf, readList, room, sizeOf, versions,
+  nextAppHere, noteList, ownEngine, printOf, readList, room, sizeOf, versions, slicesOf, toolsOf,
 } from './kept';
 import { pythonOn, setPythonOn } from '../python/paquet';
 import { noteMute, wholeFetch, within } from './net';
@@ -48,6 +48,7 @@ export interface PythonState {
   total: number;                             // bytes to download, all of it; 0: the site has none, or this browser could not run it
   here: number;                              // of which on this device
   ready: boolean;                            // the one this version of the app starts is all here
+  tools: boolean;                            // so are NumPy and pandas
 }
 
 export interface CoursesState {
@@ -73,7 +74,7 @@ export interface CoursesState {
 
 let state: CoursesState = {
   read: false, possible: true, app: false, behind: false, next: false, persisted: null, total: 0, here: 0, older: 0, size: 0, left: 0, short: 0,
-  checked_at: null, busy: false, coming: false, trouble: null, wait: null, python: { on: true, total: 0, here: 0, ready: false },
+  checked_at: null, busy: false, coming: false, trouble: null, wait: null, python: { on: true, total: 0, here: 0, ready: false, tools: false },
 };
 const listeners = new Set<() => void>();
 
@@ -104,13 +105,13 @@ const noAnswer = (): Trouble => new Trouble(navigator.onLine === false ? 'offlin
 
 type Need = { path: string; file: ContentFile };
 
-const slicesOf = (list: ContentFiles): [string, ContentFile][] => (pythonOn() ? Object.entries(engineOf(list)?.fichiers ?? {}) : []);
+const pythonOf = (list: ContentFiles): [string, ContentFile][] => (pythonOn() ? Object.entries(slicesOf(engineOf(list))) : []);
 
 function pythonState(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>): PythonState {
-  const slices = Object.entries(engineOf(list)?.fichiers ?? {});
+  const slices = Object.entries(slicesOf(engineOf(list)));
   const weigh = (some: typeof slices): number => some.reduce((sum, [path, file]) => sum + sizeOf(path, file), 0);
   const on = pythonOn();
-  return { on, total: weigh(slices), here: weigh(slices.filter(([path, file]) => here.get(path)?.has(file[0]))), ready: on && complete(ownEngine(), here) };
+  return { on, total: weigh(slices), here: weigh(slices.filter(([path, file]) => here.get(path)?.has(file[0]))), ready: on && complete(ownEngine(), here), tools: on && complete(toolsOf(ownEngine()), here) };
 }
 
 function count(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>): Partial<CoursesState> {
@@ -202,7 +203,7 @@ let missed: ReadonlySet<string> = new Set();        // what did not come the las
 function needsOf(list: ContentFiles, here: ReadonlyMap<string, ReadonlySet<string>>, order: readonly string[]): Need[] {
   const place = new Map(order.map((id, k) => [id, k]));
   const rank = (path: string): number => (isSlice(path) ? 2e6 : place.get(chapterOf(path)!) ?? order.length) + (missed.has(path) ? 1e6 : 0);
-  return [...Object.entries(filesOf(list)), ...slicesOf(list)].filter(([path, file]) => !here.get(path)?.has(file[0]))
+  return [...Object.entries(filesOf(list)), ...pythonOf(list)].filter(([path, file]) => !here.get(path)?.has(file[0]))
     .map(([path, file]) => ({ path, file })).sort((a, b) => rank(a.path) - rank(b.path));      // stable: the files of a chapter stay together
 }
 
@@ -464,26 +465,27 @@ export async function keepNow(ids: readonly string[]): Promise<void> {
 
 let hurry = false;                           // a program waits to be run: the slices of Python pass before the courses
 
-/** Python now, because a program has to be run. Not asked by a button, it respects what the network costs, like the rest. */
-export async function bringPython(asked = true): Promise<void> {
+/** Python now, because a program has to be run; `tools`: with NumPy and pandas. Not asked by a button, it respects what the network costs, like the rest. */
+export async function bringPython(asked = true, tools = false): Promise<void> {
   await lookAgain();
-  const { on, ready, total, here } = state.python;
-  if (!state.possible || !on || ready || (!asked && waitFor(total - here) !== null)) return;
+  const { on, total, here } = state.python;
+  const came = (): boolean => state.python.ready && (!tools || state.python.tools);
+  if (!state.possible || !on || came() || (!asked && waitFor(total - here) !== null)) return;
   hurry = true;
   try {
     if (running !== null) {                    // the courses are on their way: it goes first among them
       let off: () => void = () => undefined;
-      await Promise.race([running, new Promise<void>((resolve) => { off = onCourses(() => { if (state.python.ready) resolve(); }); })]);
+      await Promise.race([running, new Promise<void>((resolve) => { off = onCourses(() => { if (came()) resolve(); }); })]);
       off();
     }
-    for (let k = 0; k < OTHER_TAB_TRIES && !state.python.ready && navigator.onLine !== false; k += 1) {
+    for (let k = 0; k < OTHER_TAB_TRIES && !came() && navigator.onLine !== false; k += 1) {
       set({ busy: true });
       const done = await next(() => alone(() => work('python').catch(() => undefined)));
       await lookAgain();
       if (done === true) break;
       await new Promise((resolve) => setTimeout(resolve, OTHER_TAB_MS));       // the other tab may be bringing it
     }
-    if (navigator.onLine === false && !state.python.ready) set({ trouble: 'offline' });
+    if (navigator.onLine === false && !came()) set({ trouble: 'offline' });
   } finally {
     hurry = false;
     if (running === null) set({ busy: false, coming: false });

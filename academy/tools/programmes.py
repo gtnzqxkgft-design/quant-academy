@@ -13,6 +13,8 @@ from __future__ import annotations
 # Public API: check(items), exported(programme), run_jobs(jobs), spec(programme), output_shown.
 
 import ast
+import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -29,6 +31,7 @@ from academy.engine.model import Item, Part, Programme
 
 EPREUVE_PATH = Path(__file__).resolve().parents[1] / 'lab' / 'epreuve.py'
 EXAMPLES_PATH = Path(__file__).with_name('programmes_exemples.json')      # programs of students and their verdicts
+RECORDED_PATH = Path(__file__).with_name('programmes_enregistres.json')   # results of the programs with NumPy or pandas (recorded)
 FILE_NAME_RE = re.compile(r'[a-z0-9][a-z0-9_-]{0,30}\.(?:csv|txt|json)\Z')
 _TOLERANCE_RE = re.compile(r'[0-9]+(?:\.[0-9]+)?(?:e-?[0-9]+)?\Z')
 _IMPORT_RE = re.compile(r'^[ ]*(?:from|import)[ ]+([A-Za-z_][\w.]*)', re.MULTILINE)
@@ -78,6 +81,7 @@ for job in json.load(sys.stdin):
 '''
 
 _results: dict[str, Any] = {}          # job (as JSON) -> its result
+_TOOLS_RE = re.compile(r'\b(?:import|from) (?:' + '|'.join(rules.PROGRAM_TOOLS) + r')\b')
 
 
 class ProgramsStopped(Exception):
@@ -103,9 +107,37 @@ class Finding:
 
 # --- The child process ----------------------------------------------------------------------------------
 
+def _with_tools(key: str) -> bool:
+    return _TOOLS_RE.search(key) is not None
+
+
+def tools_here() -> bool:
+    """Whether NumPy and pandas are installed on this machine (QA_SANS_NUMPY=oui: do as if they were not, like the site's builder)."""
+    return os.environ.get('QA_SANS_NUMPY') != 'oui' and all(importlib.util.find_spec(name) is not None for name in rules.PROGRAM_TOOLS)
+
+
+def _recorded_name(key: str) -> str:
+    return hashlib.sha256(EPREUVE_PATH.read_bytes() + key.encode()).hexdigest()[:24]
+
+
+def recorded() -> dict[str, Any]:
+    """What the programs with NumPy or pandas gave on the machine of the author: the site is built on a machine that has
+    neither. The name of a result depends on the program and on epreuve.py: a change of either asks for a new record."""
+    return json.loads(RECORDED_PATH.read_text(encoding='utf-8')) if RECORDED_PATH.exists() else {}
+
+
+def record() -> int:
+    """Writes the results of this process for the programs with NumPy or pandas (export_web --enregistrer). Their number."""
+    found = {_recorded_name(key): result for key, result in _results.items() if _with_tools(key)}
+    RECORDED_PATH.write_text(json.dumps(dict(sorted(found.items())), ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
+    return len(found)
+
+
 def _run_child(jobs: Sequence[Mapping[str, Any]], timeout_s: float) -> list[Any]:
     env = {name: value for name, value in os.environ.items() if name not in _HIDDEN_ENV and not name.startswith('PYTHON')}
-    command = [sys.executable, '-X', 'utf8', '-I', '-c', _CHILD, str(EPREUVE_PATH), str(rules.PROGRAM_CHECK_MEMORY_BYTES)]
+    env['OPENBLAS_NUM_THREADS'] = '1'
+    memory = rules.PROGRAM_TOOLS_MEMORY_BYTES if _with_tools(json.dumps(jobs)) else rules.PROGRAM_CHECK_MEMORY_BYTES
+    command = [sys.executable, '-X', 'utf8', '-I', '-c', _CHILD, str(EPREUVE_PATH), str(memory)]
     with tempfile.TemporaryDirectory(prefix='qa-programmes-', ignore_cleanup_errors=True) as folder:
         try:
             done = subprocess.run(command, cwd=folder, input=json.dumps(jobs), capture_output=True, text=True, encoding='utf-8',
@@ -129,6 +161,15 @@ def run_jobs(jobs: Sequence[Mapping[str, Any]], *, timeout_s: float = rules.PROG
     again. A job is {'faire': 'programme' | 'ordres' | 'lancer' | 'verifier', …} (see _CHILD). Raise ProgramsStopped."""
     keys = [json.dumps(job, ensure_ascii=False, sort_keys=True) for job in jobs]
     todo = {key: job for key, job in zip(keys, jobs) if key not in _results}
+    if any(map(_with_tools, todo)) and not tools_here():
+        known_results = recorded()
+        for key in [key for key in todo if _with_tools(key)]:
+            result = known_results.get(_recorded_name(key))
+            if result is None:
+                raise RuntimeError('un programme avec NumPy ou pandas n\'a pas de résultat enregistré : lance '
+                                   '« python3 -m academy.tools.export_web --out DOSSIER --enregistrer » là où ils sont installés')
+            _results[key] = result
+            del todo[key]
     if todo:
         try:
             _results.update(zip(todo, _run_child(list(todo.values()), timeout_s)))

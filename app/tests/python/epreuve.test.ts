@@ -45,6 +45,26 @@ def appelle(faire, source, *suite):
 /** Without Python's own words, which may change from one version to the next. */
 const bare = (value: unknown): unknown => JSON.parse(JSON.stringify(value, (key, inside: unknown) => (key === 'brut' ? undefined : inside)));
 
+/** The programs of the courses: those of plain Python first, those that import NumPy or pandas once these are there. */
+const TOOLS = /^\s*(?:import|from) (?:numpy|pandas)\b/m;
+function courses(tools: boolean): number {
+  let seen = 0;
+  for (const { id, programme, cas } of json<Golden[]>(GOLDEN)) {
+    if (cas.some(({ source }) => TOOLS.test(source)) !== tools) continue;
+    seen += 1;
+    const part = {
+      id: '', type: 'code', enonce_md: '', enonce_html: '', points: 1, niveau: 1, reponse: null, tolerance: '0', unite: null, forme: null, variables: ['x'], acceptees: [],
+      strict: false, choix: [], pieges: [], solution_md: '', solution_html: '', lab: null, programme,
+    } as unknown as QPart;
+    for (const { nom, source, verdict, resultat } of cas) {
+      const found = verifier(source, programme);
+      expect(bare(found), `${id}, ${nom}`).toEqual(bare(verdict));
+      expect(gradePart(part, source, { seed: '', verdict: found }), `${id}, ${nom}`).toEqual(resultat);
+    }
+  }
+  return seen;
+}
+
 describe('le Python de l\'app corrige comme celui des auteurs', () => {
   it.each(EXAMPLES.cas.map((one) => [`${one.question}, ${one.cas}`, one] as const))('%s', (_, one) => {
     const programme = EXAMPLES.questions[one.question]!;
@@ -55,19 +75,7 @@ describe('le Python de l\'app corrige comme celui des auteurs', () => {
     if (found.etat !== 'juste') expect(plain(dit.phrase) + (dit.html ?? '')).not.toBe('');
   });
 
-  it.skipIf(!existsSync(file(GOLDEN)))('the programs of the courses, and what the grader makes of them', () => {
-    for (const { id, programme, cas } of json<Golden[]>(GOLDEN)) {
-      const part = {
-        id: '', type: 'code', enonce_md: '', enonce_html: '', points: 1, niveau: 1, reponse: null, tolerance: '0', unite: null, forme: null, variables: ['x'], acceptees: [],
-        strict: false, choix: [], pieges: [], solution_md: '', solution_html: '', lab: null, programme,
-      } as unknown as QPart;
-      for (const { nom, source, verdict, resultat } of cas) {
-        const found = verifier(source, programme);
-        expect(bare(found), `${id}, ${nom}`).toEqual(bare(verdict));
-        expect(gradePart(part, source, { seed: '', verdict: found }), `${id}, ${nom}`).toEqual(resultat);
-      }
-    }
-  });
+  it.skipIf(!existsSync(file(GOLDEN)))('the programs of the courses, and what the grader makes of them', () => { expect(courses(false)).toBeGreaterThan(0); });
 });
 
 /** The faults of a beginner, and a word that what is said of each holds. */
@@ -167,5 +175,41 @@ describe('les fautes d\'un débutant', () => {
     const { arret } = lancer('n = 10\nwhile n > 0:\n    x = n\n');
     expect(arret).toMatchObject({ cause: 'tours', ligne: 2 });
     expect(arret!.noms['n']).toBe('10');
+  });
+});
+
+/** The files of app/python/, as the worker places them. */
+describe('NumPy et pandas', () => {
+  const spec = (corrige: string, appel: string, attendu: string): Programme => ({ depart: '', corrige, limite_s: 5, fichiers: {}, interdit: [], pieges: [],
+    tests: [{ appel, sortie: false, attendu, tolerance: '0.001', avec: null, cache: false, message_md: 'x' }] });
+
+  beforeAll(() => {
+    const site = python.runPython('import site; site.getsitepackages()[0]') as string;
+    for (const name of ['numpy.zip', 'pandas.zip']) python.unpackArchive(new Uint8Array(readFileSync(file(`../../python/${name}`))), 'zip', { extractDir: site });
+    python.runPython('import importlib; importlib.invalidate_caches(); import numpy, pandas');
+  }, 60_000);
+
+  it.skipIf(!existsSync(file(GOLDEN)))('the programs of the courses that use them', () => { expect(courses(true)).toBeGreaterThan(0); });
+
+  it('a table, a column, an array and a date are compared like the values of Python', () => {
+    const numpy = 'import numpy as np\ndef r(p):\n    p = np.array(p)\n    return p[1:] / p[:-1] - 1\n';
+    expect(verifier(numpy, spec(numpy, 'r([10, 11, 11])', '[0.1, 0.0]')).etat).toBe('juste');
+    const pandas = 'import pandas as pd\nt = pd.DataFrame({"a": [1, 2], "b": [3.5, 4]})\nd = pd.Timestamp("2026-01-05")\n';
+    for (const [appel, attendu] of [['t', "{'a': [1, 2], 'b': [3.5, 4.0]}"], ['t["a"]', '[1, 2]'], ['t["a"].sum()', '3'], ['d', "'2026-01-05'"], ['t["a"] > 1', '[False, True]'],
+      ['t.shape', '(2, 2)'], ['list(t.columns)', "['a', 'b']"]] as const) {
+      expect([appel, verifier(pandas, spec(pandas, appel, attendu)).etat]).toEqual([appel, 'juste']);
+    }
+    expect(verifier(pandas, spec(pandas, 't["a"]', '[1, 3]')).etat).not.toBe('juste');
+  });
+
+  it.each([
+    ['import numpy as np\nprint(np.array([1, 2]) + np.array([1, 2, 3]))', '(2) et (3)'],
+    ['import numpy as np\nif np.array([1, 2]) > 1:\n    print(1)', '.any()'],
+    ['import numpy as np\nprint(np.array([1, 2])[5])', 'La place 5'],
+    ['import pandas as pd\nprint(pd.DataFrame({"a": [1]}).prix)', 'prix'],
+    ['import pandas as pd\nprint(pd.DataFrame({"a": [1]})["prix"])', 'prix'],
+  ])('%s', (source, said) => {
+    const { erreur } = lancer(source + '\n');
+    expect(plain(enFrancais(erreur!.brut, source, erreur!.ligne))).toContain(said);
   });
 });

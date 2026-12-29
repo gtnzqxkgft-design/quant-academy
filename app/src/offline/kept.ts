@@ -13,7 +13,7 @@
 // Python is kept here too, in slices (`moteur` in the list, src/python/paquet.ts): they come and go together, whatever the
 // chapters do.
 
-import type { ContentFile, ContentFiles, PythonEngine } from '../content/types';
+import type { ContentFile, ContentFiles, PythonEngine, PythonTools } from '../content/types';
 import { wholeFetch } from './net';
 
 const CACHE = 'qa-cours';                          // also in public/sw-cours.js
@@ -22,7 +22,7 @@ const FORMER = ['qa-contenu', 'qa-figures'];       // the caches of the app befo
 const TRIAL = 'qa-essai';                          // written and removed at once, to know whether there is room (fits)
 const PATH = /^(?:chapters\/([A-Z]+-[0-9]{3}\.C[0-9]+)(?:\.(?:practice|quiz))?\.json|figures\/([A-Z]+-[0-9]{3}\.C[0-9]+)\/[^/?#]+\.svg)$/;
 const SHEET = /^classeurs\/([A-Z]+-[0-9]{3}\.C[0-9]+)\/([^/?#.]+)\.[0-9a-f]{8}\.(csv|xlsx)$/;      // the hash of its bytes: a corrected file is another path
-const SLICE = /^moteur\/[0-9a-z.-]+\/(pyodide\.asm\.wasm|python_stdlib\.zip)\.[0-9]{2}\.bin$/;
+const SLICE = /^moteur\/[0-9a-z.-]+\/(pyodide\.asm\.wasm|python_stdlib\.zip|numpy\.zip|pandas\.zip)\.[0-9]{2}\.bin$/;
 const TYPES: Record<string, string> = {
   json: 'application/json', svg: 'image/svg+xml', csv: 'text/csv;charset=utf-8', bin: 'application/octet-stream',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -72,6 +72,16 @@ export function engineOf(list: ContentFiles | null): PythonEngine | null {
   return zipped && engine !== undefined && typeof engine === 'object' && good(engine.fichiers, SLICE) && Object.keys(engine.fichiers).length > 0
     && typeof engine.octets === 'object' && typeof engine.verrou === 'object' ? engine : null;
 }
+
+/** NumPy and pandas, which come with Python but after it, and without which it works; null when there are none. */
+export function toolsOf(engine: PythonEngine | null): PythonTools | null {
+  const tools = engine?.outils;
+  return tools !== undefined && typeof tools === 'object' && typeof tools.octets === 'object' && good(tools.fichiers, SLICE)
+    && Object.keys(tools.fichiers).length > 0 ? tools : null;
+}
+
+/** Every slice of Python, in the order it comes: Python itself, then its tools. */
+export const slicesOf = (engine: PythonEngine | null): Record<string, ContentFile> => ({ ...engine?.fichiers, ...toolsOf(engine)?.fichiers });
 
 /** A list of files, or null for anything else (a page of the network, half an answer, an empty list). */
 export function readList(value: unknown): ContentFiles | null {
@@ -223,7 +233,7 @@ export function ownList(): Promise<ContentFiles | null> {
 /** Python as this version of the app starts it, when its list has been read already. */
 export const ownEngine = (): PythonEngine | null => engineOf(known);
 
-export const complete = (engine: PythonEngine | null, here: ReadonlyMap<string, ReadonlySet<string>>): boolean =>
+export const complete = (engine: PythonEngine | PythonTools | null, here: ReadonlyMap<string, ReadonlySet<string>>): boolean =>
   engine !== null && Object.entries(engine.fichiers).every(([path, file]) => here.get(path)?.has(file[0]));
 
 /** A slice kept on this device, as it is there. */
@@ -387,8 +397,8 @@ export async function clean(python = true): Promise<void> {
     const wanted = wantedOf(path);
     return wanted.size > 0 && ![...here.get(path) ?? []].some((print) => wanted.has(print));
   };
-  const engines = [mine, list].map((one) => engineOf(one)?.fichiers ?? {});
-  const engineHere = complete(engineOf(list), here);
+  const engines = [mine, list].map((one) => slicesOf(engineOf(one)));
+  const engineHere = complete({ octets: {}, fichiers: slicesOf(engineOf(list)) }, here);
   for (const [path, prints] of here) {
     if (isSlice(path)) {
       const named = new Set(engines.flatMap((files) => files[path]?.[0] ?? []));

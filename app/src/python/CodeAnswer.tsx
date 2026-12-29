@@ -74,7 +74,7 @@ export function useCodeRun(question: Question, options: RunOptions, reviewable: 
   const counted = useRef<string | null>(null);                    // the program of the last counted try
   const after = useRef<HTMLDivElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
-  const python = usePython(true);
+  const python = usePython(true, programme.depart);
   const free = useLancer(programme, source);
   const running = free.running;
   const closed = ended !== null;

@@ -333,7 +333,7 @@ export function Me() {
           <li>Calendrier des révisions{' '}: algorithme FSRS, bibliothèque ts-fsrs 5.4.2 (licence MIT), rétention visée 90{' '}%.</li>
           <li>Formules{'\u202f'}: KaTeX 0.19 (MIT). Polices{'\u202f'}: Inter, Bricolage Grotesque et celles de KaTeX (SIL Open Font License 1.1).</li>
           <li>Interface{'\u202f'}: React 19 (MIT), Dexie 4 (Apache 2.0), wouter 3 (domaine public), Tailwind CSS 4 (MIT).</li>
-          <li>Programmes{'\u202f'}: Python 3.14 (licence PSF) avec Pyodide 314 (MPL 2.0). <a href="./licences/python.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">Composants et licences</a>.</li>
+          <li>Programmes{'\u202f'}: Python 3.14 (licence PSF) avec Pyodide 314 (MPL 2.0). <a href="./licences/python.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">Composants et licences</a>. NumPy 2.4 et pandas 3.0 (BSD), avec dateutil et six{'\u202f'}: <a href="./licences/numpy-pandas.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">leurs licences</a>.</li>
           <li>Hors ligne{'\u202f'}: Workbox 7 (MIT).{WITH_ACCOUNT ? ' Compte\u202f: Supabase auth-js 2 (MIT).' : ''}</li>
           <li>
             Textes complets des licences{'\u202f'}: <a href="./licences-logiciels.txt" target="_blank" rel="noreferrer license" className="underline underline-offset-2">bibliothèques</a>,{' '}

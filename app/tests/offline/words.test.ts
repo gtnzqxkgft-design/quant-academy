@@ -8,7 +8,7 @@ const NOW = new Date('2027-01-05T10:00:00Z');
 const base: CoursesState = {
   read: true, possible: true, app: true, behind: false, next: false, persisted: false, total: 23, here: 23, older: 0, size: 3_950_000, left: 0, short: 0,
   checked_at: '2027-01-05T09:58:00Z', busy: false, coming: false, trouble: null, wait: null,
-  python: { on: true, total: 6_440_000, here: 6_440_000, ready: true },
+  python: { on: true, total: 6_440_000, here: 6_440_000, ready: true, tools: true },
 };
 const say = (change: Partial<CoursesState>): string => {
   const { text, more } = coursesWords({ ...base, ...change }, NOW);
@@ -33,12 +33,12 @@ describe('phrases des cours gardés', () => {
   });
 
   it('counts Python with the courses, as long as it is wanted', () => {
-    const partly = { python: { on: true, total: 6_440_000, here: 4_100_000, ready: false } };
+    const partly = { python: { on: true, total: 6_440_000, here: 4_100_000, ready: false, tools: false } };
     expect(say(partly)).toBe('Les cours sont sur cet appareil, mais pas encore Python, qui lance tes programmes. Python : 4,1 sur 6,4 Mo. Le reste se télécharge tout seul quand l\'app est ouverte avec du réseau.');
     expect(say({ ...partly, busy: true })).toContain('Python : 4,1 sur 6,4 Mo. Tu peux continuer à travailler.');
     expect(coursesWords({ ...base, ...partly }, NOW).done).toBe(false);
     expect(coursesWords({ ...base, python: { ...partly.python, on: false, here: 0 } }, NOW).done).toBe(true);
-    expect(coursesWords({ ...base, python: { on: true, total: 0, here: 0, ready: false } }, NOW).done).toBe(true);     // a site without Python
+    expect(coursesWords({ ...base, python: { on: true, total: 0, here: 0, ready: false, tools: false } }, NOW).done).toBe(true);     // a site without Python
   });
 
   it('says what is missing and why', () => {

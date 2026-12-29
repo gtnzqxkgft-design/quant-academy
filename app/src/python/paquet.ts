@@ -2,7 +2,7 @@
 // src/offline/courses.ts brings them, last, by the same rules as the courses; this file says whether they are all here, gives
 // them to the worker, and has the switch of « Moi »: a device short of room can do without, and then nothing counts them.
 
-import { complete, engineOf, forget, isSlice, keyOf, ownList, printOf, readSlice, versions } from '../offline/kept';
+import { complete, engineOf, forget, isSlice, keyOf, ownList, printOf, readSlice, slicesOf, toolsOf, versions } from '../offline/kept';
 import type { PythonEngine } from '../content/types';
 import type { BootFiles } from './python';
 
@@ -34,16 +34,16 @@ async function here(): Promise<PythonEngine | null> {
 /** Whether a program can be written and checked now, with or without the network. */
 export const pythonHere = async (): Promise<boolean> => await here().catch(() => null) !== null;
 
-/** What the worker reads to start, or null when a slice is missing. */
+/** What the worker reads to start, or null when a slice of Python is missing. NumPy and pandas are named too: they may come later. */
 export async function bootFiles(): Promise<BootFiles | null> {
   const engine = await here();
   if (engine === null) return null;
   const morceaux: Record<string, string[]> = {};
-  for (const name of Object.keys(engine.octets)) {
-    morceaux[name] = Object.keys(engine.fichiers).filter((path) => path.includes(`/${name}.`)).sort()
-      .map((path) => keyOf(path, engine.fichiers[path]![0]));
+  const [octets, slices] = [{ ...engine.octets, ...toolsOf(engine)?.octets }, slicesOf(engine)];
+  for (const name of Object.keys(octets)) {
+    morceaux[name] = Object.keys(slices).filter((path) => path.includes(`/${name}.`)).sort().map((path) => keyOf(path, slices[path]![0]));
   }
-  return { cache: 'qa-cours', morceaux, octets: engine.octets, verrou: engine.verrou };
+  return { cache: 'qa-cours', morceaux, octets, verrou: engine.verrou };
 }
 
 /** Python did not start: reads its slices again, throws away those spoilt on the device and asks for them. True when they have
@@ -52,8 +52,9 @@ export async function mend(): Promise<boolean> {
   const engine = await here();
   if (engine === null) return false;
   let spoilt = 0;
-  for (const [path, [print]] of Object.entries(engine.fichiers)) {
+  for (const [path, [print]] of Object.entries(slicesOf(engine))) {
     const bytes = await readSlice(path, print);
+    if (bytes === null && !(path in engine.fichiers)) continue;            // a tool on its way
     if (bytes !== null && await printOf(path, bytes) === print) continue;
     await forget(path, print);
     spoilt += 1;

@@ -198,9 +198,11 @@ PROGRAM_LINE_CHARS = 30                 # W009: a line of code that fits a 360 p
 PROGRAM_MAX_DIGITS = 10                 # W009: an expected output nobody can compare by eye
 PROGRAM_FILES_MAX_CHARS = 4000          # [question.fichiers], all files together
 PROGRAM_MODULES = ('math', 'random', 'statistics', 'csv', 'json', 'datetime', 'collections', 'itertools', 'functools',
-                   'string', 'decimal', 'fractions', 'dataclasses', 're', 'io')      # what a program may import
+                   'string', 'decimal', 'fractions', 'dataclasses', 're', 'io', 'numpy', 'pandas')      # what a program may import
+PROGRAM_TOOLS = ('numpy', 'pandas')     # of which not in the standard library: kept apart in the app (app/scripts/python-outils.mjs)
 PROGRAM_CHECK_TIMEOUT_S = 60.0          # the child process that runs every program of a chapter
 PROGRAM_CHECK_MEMORY_BYTES = 1024 ** 3  # address space of that process
+PROGRAM_TOOLS_MEMORY_BYTES = 6 * 1024 ** 3      # the same with NumPy and pandas, which reserve much more than they use
 ORDER_MAX_RIGHT = 6                     # ordre, forme code: more right orders and there is nothing left to order
 QUIZ_MAX_CODE = 2                       # code questions of a quiz pool (the quiz can always be drawn without them)
 

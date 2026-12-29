@@ -4,7 +4,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { bringPython, coursesState, lookAgain, onCourses, switchPython } from '../offline/courses';
 import { megabytes, share } from '../offline/words';
-import { hold, onPython, pythonPhase, start } from './python';
+import { hold, onPython, outilsDe, pythonPhase, readTools, start } from './python';
 
 export type Etat = 'lecture' | 'ici' | 'demarre' | 'panne' | 'arrive' | 'attend' | 'coupe' | 'impossible';
 
@@ -15,12 +15,13 @@ export interface PythonHere {
   geste: { label: string; faire: () => void } | null;
 }
 
-/** `needed`: this screen has a program to run; false: nothing is asked, nothing is started. */
-export function usePython(needed: boolean): PythonHere {
+/** `needed`: this screen has a program to run; false: nothing is asked, nothing is started. `code`: that program, which may need NumPy or pandas. */
+export function usePython(needed: boolean, code = ''): PythonHere {
   const courses = useSyncExternalStore(onCourses, coursesState, coursesState);
   const phase = useSyncExternalStore(onPython, pythonPhase, pythonPhase);
   const [looked, setLooked] = useState(false);
-  const ready = courses.python.ready;
+  const outils = outilsDe(code);
+  const ready = courses.python.ready && (outils === null || courses.python.tools);
 
   useEffect(() => {
     if (!needed) return undefined;
@@ -28,19 +29,24 @@ export function usePython(needed: boolean): PythonHere {
     void lookAgain().catch(() => undefined).then(async () => {
       if (!alive) return;
       setLooked(true);
-      await bringPython(false).catch(() => undefined);
+      await bringPython(false, outils !== null).catch(() => undefined);
     });
-    const again = () => void bringPython(false).catch(() => undefined);
+    const again = () => void bringPython(false, outils !== null).catch(() => undefined);
     window.addEventListener('online', again);
     return () => {
       alive = false;
       window.removeEventListener('online', again);
     };
-  }, [needed]);
-  useEffect(() => (needed && ready ? hold() : undefined), [needed, ready]);
+  }, [needed, outils]);
+  useEffect(() => {
+    if (!needed || !ready) return undefined;
+    const letGo = hold();
+    readTools(outils);
+    return letGo;
+  }, [needed, ready, outils]);
 
   const said = (etat: Etat, titre = '', texte = '', geste: PythonHere['geste'] = null): PythonHere => ({ etat, titre, texte, geste });
-  const bring = (label: string) => ({ label, faire: () => void bringPython().catch(() => undefined) });
+  const bring = (label: string) => ({ label, faire: () => void bringPython(true, outils !== null).catch(() => undefined) });
   if (!needed || !looked || !courses.read) return said('lecture');
   if (ready && phase === 'panne') {
     return said('panne', 'Python n\'a pas pu démarrer.', 'Ton programme est gardé.', { label: 'Réessayer', faire: () => void start().catch(() => undefined) });

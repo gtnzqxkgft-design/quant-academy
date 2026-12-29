@@ -44,18 +44,29 @@ export class Site {
     return this;
   }
 
+  /** NumPy and pandas beside it, one slice each. */
+  tools(id = '11aa-outils'): this {
+    for (const name of ['numpy.zip.00', 'pandas.zip.00']) this.slices[`moteur/${id}/${name}.bin`] = gzipSync(Buffer.from(`${id} ${name} `.repeat(200)));
+    return this;
+  }
+
   private engine(): ContentFiles['moteur'] {
     const fichiers = Object.fromEntries(Object.entries(this.slices).map(([path, bytes]): [string, ContentFile] => {
       const raw = gunzipSync(bytes);
       return [path, [print(raw), raw.length, bytes.length]];
     }));
     const id = Object.keys(fichiers)[0]?.split('/')[1] ?? '';
-    const octets: Record<string, number> = {};
-    for (const [path, [, size]] of Object.entries(fichiers)) {
-      const name = /([^/]+)\.\d\d\.bin$/.exec(path)![1]!;
-      octets[name] = (octets[name] ?? 0) + size;
-    }
-    return id === '' ? undefined : { id, python: '3.14.2', verrou: {}, octets, fichiers };
+    const part = (tools: boolean): Pick<NonNullable<ContentFiles['moteur']>, 'octets' | 'fichiers'> => {
+      const some = Object.entries(fichiers).filter(([path]) => /\/(numpy|pandas)\./.test(path) === tools);
+      const octets: Record<string, number> = {};
+      for (const [path, [, size]] of some) {
+        const name = /([^/]+)\.\d\d\.bin$/.exec(path)![1]!;
+        octets[name] = (octets[name] ?? 0) + size;
+      }
+      return { octets, fichiers: Object.fromEntries(some) };
+    };
+    const outils = part(true);
+    return id === '' ? undefined : { id, python: '3.14.2', verrou: {}, ...part(false), ...(Object.keys(outils.fichiers).length > 0 ? { outils } : {}) };
   }
 
   list(): ContentFiles {

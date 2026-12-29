@@ -805,6 +805,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--out', required=True, type=Path, help='dossier de sortie, ex. app/public/content')
     parser.add_argument('--date', default=None, help='date de génération AAAA-MM-JJ (défaut : aujourd\'hui)')
     parser.add_argument('--racine', default=None, type=Path, help='dossier de contenu (défaut : academy/content)')
+    parser.add_argument('--enregistrer', action='store_true', help='enregistre les résultats des programmes avec NumPy ou pandas')
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -818,6 +819,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         for problem in error.problems:
             print(f'  {problem}', file=sys.stderr)
         return 1
+    if args.enregistrer:
+        print(f'{programmes.record()} programme(s) avec NumPy ou pandas : résultats enregistrés.')
     chapters = sum(1 for rel in files if rel.startswith(CHAPTERS_DIR + '/') and rel.count('.') == 2)
     figures = sum(1 for rel in files if rel.startswith(FIGURES_DIR + '/'))
     workbooks = sum(1 for rel in files if rel.startswith(sheets.PUBLISHED_DIR + '/'))

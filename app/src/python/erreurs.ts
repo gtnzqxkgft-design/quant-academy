@@ -58,7 +58,12 @@ const ERREURS: [RegExp, (found: string[], ici: Ici) => Piece[]][] = [
     ? dire`${text!}\u202f: quel signe Python attend-il à la place de la virgule ?` : dire`${text!} n'est pas l'écriture d'un nombre. D'où vient ce texte ?`)],
   [/^ValueError: invalid literal for int\(\) with base 10: '(.*)'/, ([text]) => dire`${text!} n'est pas un nombre entier. Quel type convient ?`],
   [/^IndexError: (?:list|tuple|string) index out of range/, () => ['Cette place n\'existe pas. Le premier élément est à la place 0 : quelle est la dernière place ?']],
-  [/^KeyError: (.*)/, ([key]) => dire`La clé ${key!} n'est pas dans le dictionnaire. Affiche ses clés pour comparer.`],
+  [/^KeyError: (.*)/, ([key]) => dire`Le nom ${key!} n'existe pas ici. Affiche les clés du dictionnaire, ou les colonnes de la table, pour comparer.`],
+  [/^ValueError: operands could not be broadcast together with shapes (\(.*?\)) (\(.*?\))/, ([one, two]) => dire`Ces deux tableaux n'ont pas des tailles compatibles\u202f: ${one!.replace(/,\)$/, ')')} et ${two!.replace(/,\)$/, ')')}. Lequel n'a pas la taille prévue\u202f?`],
+  [/^ValueError: matmul: .*mismatch/, () => dire`Pour ${'@'}, le nombre de colonnes à gauche doit égaler le nombre de lignes à droite. Quelles sont les deux tailles\u202f?`],
+  [/^ValueError: The truth value of an? (?:array|Series|DataFrame)/, () => dire`Cette condition compare tout un tableau d'un coup. Veux-tu filtrer avec ${'[ ]'}, ou résumer avec ${'.any()'} ou ${'.all()'}\u202f?`],
+  [/^IndexError: index (-?\d+) is out of bounds for axis (\d+) with size (\d+)/, ([place, axis, size]) => [`La place ${place} n'existe pas${N}: ${axis === '0' ? 'il y a' : 'dans ce sens, il y a'} ${size} élément${size === '1' ? '' : 's'}. Quelle est la dernière place${N}?`]],
+  [/^AttributeError: '(?:DataFrame|Series)' object has no attribute '([^']+)'/, ([name]) => dire`Ce tableau n'a rien qui s'appelle ${name!}. Est-ce une colonne\u202f? Elle s'écrit entre crochets et guillemets.`],
   [/^ZeroDivisionError/, () => ['Tu divises par zéro. Quel nom vaut 0 à ce moment-là ?']],
   [/^TypeError: unsupported operand type\(s\) for (.+?): '(\w+)' and '(\w+)'/, ([sign, left, right]) => {
     if (left === 'NoneType' || right === 'NoneType') return ['Une des deux valeurs est None, c\'est-à-dire rien. Quelle fonction affiche ou calcule sans renvoyer son résultat ?'];
