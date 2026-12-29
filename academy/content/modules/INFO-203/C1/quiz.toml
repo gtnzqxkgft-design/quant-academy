@@ -1,0 +1,335 @@
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'INFO-203.C1.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Tu as oublié de fixer la graine. Que peut-on dire de ton résultat ?'''
+solution = '''Il est aussi bon qu'un autre, mais personne ne pourra le refaire à l'identique.'''
+
+[[question.choix]]
+texte = '''Il est valable, mais impossible à retrouver'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est faux, car une simulation sans graine n'utilise pas un vrai hasard'''
+erreur = 'notion:graine'
+retour = '''La graine change-t-elle la loi des tirages ?'''
+
+[[question.choix]]
+texte = '''Il vaut zéro'''
+erreur = 'notion:graine'
+retour = '''Que fait NumPy, quand tu ne donnes pas de graine ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+x = 3
+for i in range(2):
+    x = (3 * x + 2) % 7
+    print(x)
+'''
+acceptees = ['''4
+0''']
+solution = '''11 donne 4, puis 14 donne 0.'''
+
+[[question.piege]]
+reponse = '''11
+35'''
+erreur = 'notion:reste'
+retour = '''Que fait `% 7` ?'''
+
+[[question.piege]]
+reponse = '''4
+4'''
+erreur = 'notion:boucle'
+retour = '''Au deuxième tour, d'où part `x` ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Tu veux un nombre uniforme entre $<<a>>$ et $<<b>>$, et le hasard donne $u = 0{,}75$. Quel nombre renvoies-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+(<<b>>-<<a>>)*0.75' }
+solution = '''Les trois quarts du chemin, à partir de $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:echelle'
+retour = '''Par où commence l'intervalle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''De quel bout pars-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '60', r = '50', w1 = '45', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '10', r = '8', w1 = '7.5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '25', r = '20', w1 = '18.75', w2 = '10' }
+
+[[question]]
+id = 'INFO-203.C1.Q04'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Quelle est la probabilité que `u` **dépasse** $<<p>>$ ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''Le reste de l'intervalle : $1 - <<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:uniforme'
+retour = '''Est-ce la partie au-dessus, ou au-dessous ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', r = '0.8', w1 = '0.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.35', r = '0.65', w1 = '0.35' }
+
+[[question.jeu]]
+valeurs = { p = '0.9', r = '0.1', w1 = '0.9' }
+
+[[question]]
+id = 'INFO-203.C1.Q05'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Un pari rapporte 10 avec une probabilité de 0,4, et coûte 5 sinon. Complète, à partir de `u`.'''
+corrige = '''
+import numpy as np
+
+def gain(u):
+    u = np.array(u)
+    m = u < 0.4
+    return np.where(m, 10, -5)
+'''
+depart = '''
+import numpy as np
+
+def gain(u):
+    u = np.array(u)
+    return ___
+'''
+solution = '''Une condition, le gain, puis la perte avec son signe.'''
+
+[[question.test]]
+appel = '''gain([0.1, 0.7])'''
+attendu = '''[10, -5]'''
+message = '''Quels nombres tombent sous 0,4 ?'''
+
+[[question.test]]
+appel = '''gain([0.45, 0.5, 0.2])'''
+cache = true
+attendu = '''[-5, -5, 10]'''
+message = '''Et un peu au-dessus de 0,4 ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def gain(u):
+    u = np.array(u)
+    m = u < 0.6
+    return np.where(m, 10, -5)
+'''
+erreur = 'notion:uniforme'
+retour = '''Quelle probabilité a le gain ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def gain(u):
+    u = np.array(u)
+    m = u < 0.4
+    return np.where(m, 10, 5)
+'''
+erreur = 'signe:sens'
+retour = '''Un coût est-il un gain ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q06'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''$F(x) = x^2$ entre 0 et 1. Le hasard donne $u = <<u>>$. Quel tirage obtiens-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''Le nombre dont le carré vaut $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:inversion'
+retour = '''As-tu cherché l'antécédent, ou calculé l'image ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:inversion'
+retour = '''Ce nombre est la hauteur sur la courbe. Quel `x` est en dessous ?'''
+
+[[question.jeu]]
+valeurs = { u = '0.36', r = '0.6', w1 = '0.1296', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { u = '0.64', r = '0.8', w1 = '0.4096', w2 = '0.64' }
+
+[[question.jeu]]
+valeurs = { u = '0.04', r = '0.2', w1 = '0.0016', w2 = '0.04' }
+
+[[question]]
+id = 'INFO-203.C1.Q07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Que donne la fonction de répartition lue à l'envers en $u = 0{,}5$ ?'''
+solution = '''Une chance sur deux d'être en dessous : c'est la définition de la médiane.'''
+
+[[question.choix]]
+texte = '''La médiane de la loi'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne de la loi, quelle que soit la forme de la distribution'''
+erreur = 'notion:mediane'
+retour = '''Pour des temps d'attente, la moyenne est-elle au milieu ?'''
+
+[[question.choix]]
+texte = '''L'écart-type'''
+erreur = 'notion:mediane'
+retour = '''Que sépare-t-on en deux moitiés ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q08'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Un temps d'attente suit $F(x) = 1 - e^{-<<l>>x}$. Le hasard donne $u = <<u>>$. Quel est le tirage ?'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '-ln(1-<<u>>)/<<l>>' }
+solution = '''$-\ln(1 - <<u>>) \div <<l>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:inversion'
+retour = '''Que fait-on du nombre devant $x$ ?'''
+
+[[question.jeu]]
+valeurs = { l = '2', u = '0.95', r = '1.4978661368', w1 = '5.9914645471' }
+
+[[question.jeu]]
+valeurs = { l = '0.5', u = '0.6', r = '1.8325814637', w1 = '0.4581453659' }
+
+[[question.jeu]]
+valeurs = { l = '3', u = '0.3', r = '0.118891648', w1 = '1.0700248318' }
+
+[[question]]
+id = 'INFO-203.C1.Q09'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Tu veux une erreur $<<k>>$ fois plus petite. Par combien multiplies-tu le nombre de tirages ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>**2' }
+solution = '''L'erreur se divise par la racine du nombre de tirages.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''L'erreur diminue-t-elle aussi vite que le nombre de tirages augmente ?'''
+
+[[question.jeu]]
+valeurs = { k = '10', r = '100', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { k = '3', r = '9', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { k = '5', r = '25', w1 = '5' }
+
+[[question]]
+id = 'INFO-203.C1.Q10'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''La moyenne de tes tirages est bonne. Peux-tu en conclure que la loi est la bonne ?'''
+solution = '''Une pièce qui donne 0 ou 1 et un tirage uniforme ont la même moyenne : 0,5. Vérifie aussi l'écart-type et les extrêmes.'''
+
+[[question.choix]]
+texte = '''Non : deux lois différentes peuvent avoir la même moyenne'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, dès que le nombre de tirages est assez grand pour que l'erreur soit très petite'''
+erreur = 'notion:verification'
+retour = '''Une pièce et un tirage uniforme ont-ils la même moyenne ?'''
+
+[[question.choix]]
+texte = '''Oui, si la graine est fixée'''
+erreur = 'notion:graine'
+retour = '''La graine change-t-elle la loi ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q11'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Quelles valeurs peut donner `rng.random()` ?'''
+solution = '''0 est possible, 1 ne l'est pas.'''
+
+[[question.choix]]
+texte = '''De 0 compris à 1 non compris'''
+correct = true
+
+[[question.choix]]
+texte = '''De 0 à 1, les deux bouts compris, avec les mêmes chances pour chaque nombre'''
+erreur = 'notion:uniforme'
+retour = '''L'arrivée est-elle comprise, dans les outils de Python ?'''
+
+[[question.choix]]
+texte = '''De −1 à 1'''
+erreur = 'notion:uniforme'
+retour = '''Une probabilité peut-elle être négative ?'''
+
+[[question]]
+id = 'INFO-203.C1.Q12'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Un défaut a une probabilité de $<<p>>$. Combien en attends-tu sur $<<n>>$ scénarios ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''$<<n>> \times <<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:esperance'
+retour = '''Les défauts, ou les autres scénarios ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.05', n = '1000', r = '50', w1 = '950' }
+
+[[question.jeu]]
+valeurs = { p = '0.25', n = '400', r = '100', w1 = '300' }
+
+[[question.jeu]]
+valeurs = { p = '0.02', n = '250', r = '5', w1 = '245' }

@@ -1,0 +1,1205 @@
+# Parcours en cartes de INFO-203.C5. Sans boucle, chronométrée, refaite à l'identique, défendable. Durées et prix fictifs.
+
+[[notion]]
+id = 'INFO-203.C5:vectoriser'
+titre = '''Sans boucle'''
+competence = 'INFO-203:vectorisation_simulation'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K08', 'K27', 'K29', 'K30', 'E02', 'E03', 'Q01', 'Q02', 'Q03', 'Q05', 'Q10']
+
+[[notion]]
+id = 'INFO-203.C5:mesurer'
+titre = '''Le temps et la mémoire'''
+competence = 'INFO-203:vectorisation_simulation'
+questions = ['P2', 'K07', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'E01', 'E04', 'Q04', 'Q06']
+
+[[notion]]
+id = 'INFO-203.C5:reproduire'
+titre = '''Refaire, et comparer'''
+competence = 'INFO-203:vectorisation_simulation'
+questions = ['P3', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'E05', 'E06', 'Q07', 'Q08', 'Q12']
+
+[[notion]]
+id = 'INFO-203.C5:defendre'
+titre = '''Un résultat qu'on peut défendre'''
+competence = 'INFO-203:vectorisation_simulation'
+questions = ['P4', 'K22', 'K23', 'K24', 'K25', 'K26', 'K28', 'E07', 'E08', 'Q09', 'Q11']
+
+[[point]]
+id = 'INFO-203.C5.P1'
+indices = [
+  '''Les négatifs deviennent 0, puis on additionne.''',
+]
+solution = '''$4 + 0 + 2 = 6$.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:masque'
+retour = '''Que devient −3, avec `np.maximum(z, 0)` ?'''
+
+[[point]]
+id = 'INFO-203.C5.P2'
+indices = [
+  '''Le nombre de cases, fois 8 octets.''',
+]
+solution = '''$10\,000 \times 100 \times 8 = 8\,000\,000$ d'octets, soit 8 Mo.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'octets par nombre ?'''
+
+[[point]]
+id = 'INFO-203.C5.P3'
+indices = [
+  '''Même graine, même suite.''',
+]
+solution = '''Les deux nombres sont égaux.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:graine'
+retour = '''La graine est-elle un résultat ?'''
+
+[[point]]
+id = 'INFO-203.C5.P4'
+indices = [
+  '''Deux erreurs de chaque côté.''',
+]
+solution = '''$20 + 2 \times 0{,}5 = 21$.'''
+
+[[point.piege]]
+reponse = '20.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs ajoute-t-on ?'''
+
+[[question]]
+id = 'INFO-203.C5.K01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''La même simulation prend 5 secondes avec une boucle `for`, et 0,1 seconde avec des tableaux NumPy. D'où vient l'écart ?'''
+solution = '''Python relit et vérifie chaque ligne à chaque tour. NumPy fait toute la boucle d'un coup, dans un programme déjà traduit pour la machine.'''
+
+[[question.choix]]
+texte = '''NumPy fait la boucle dans un langage beaucoup plus rapide'''
+correct = true
+
+[[question.choix]]
+texte = '''NumPy tire moins de nombres au hasard, puis estime les autres à partir des premiers'''
+erreur = 'notion:vectoriser'
+retour = '''Le résultat serait-il encore le même ?'''
+
+[[question.choix]]
+texte = '''NumPy arrondit davantage'''
+erreur = 'notion:vectoriser'
+retour = '''Les nombres occupent-ils moins de chiffres ?'''
+
+[[question]]
+id = 'INFO-203.C5.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une boucle, puis la même chose sans boucle. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+z = np.array([1, -2, 3])
+t = 0
+for v in z:
+    if v > 0:
+        t = t + v
+print(t)
+print(z[z > 0].sum())
+'''
+acceptees = ['''4
+4''']
+solution = '''Le `if` devient un masque, le total devient `sum`. Cinq lignes en une.'''
+
+[[question.piege]]
+reponse = '''4
+2'''
+erreur = 'notion:masque'
+retour = '''Que garde `z[z > 0]` ?'''
+
+[[question.piege]]
+reponse = '''2
+2'''
+erreur = 'notion:boucle'
+retour = '''Que se passe-t-il quand `v` vaut −2 ?'''
+
+[[question]]
+id = 'INFO-203.C5.K03'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''`p` : un chemin de prix par ligne. Complète, sans boucle : **combien** de chemins atteignent `b`, un jour ou l'autre ?'''
+corrige = '''
+import numpy as np
+
+def atteint(p, b):
+    p = np.array(p)
+    h = p.max(axis=1)
+    return (h >= b).sum()
+'''
+depart = '''
+import numpy as np
+
+def atteint(p, b):
+    p = np.array(p)
+    h = ___
+    return (h >= b).sum()
+'''
+indices = [
+  '''Un maximum par ligne.''',
+]
+solution = '''Un chemin atteint `b` quand son plus haut l'atteint.'''
+
+[[question.test]]
+appel = '''atteint([[9, 12], [15, 8], [7, 13]], 12)'''
+attendu = '''3'''
+message = '''Quel est le plus haut prix de chaque chemin ?'''
+
+[[question.test]]
+appel = '''atteint([[1, 5, 2], [2, 2, 4]], 5)'''
+cache = true
+attendu = '''1'''
+message = '''Et avec trois jours ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def atteint(p, b):
+    p = np.array(p)
+    h = p.max(axis=0)
+    return (h >= b).sum()
+'''
+erreur = 'notion:axe'
+retour = '''Un plus haut par chemin, ou par jour ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def atteint(p, b):
+    p = np.array(p)
+    h = p[:, -1]
+    return (h >= b).sum()
+'''
+erreur = 'notion:chemin'
+retour = '''Regardes-tu tout le chemin, ou seulement l'arrivée ?'''
+
+[[question]]
+id = 'INFO-203.C5.K04'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un tour de boucle fait ceci. Quelle ligne NumPy le remplace ?'''
+solution = '''Trois gestes couvrent la plupart des boucles d'une simulation.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Garder `x` s'il est positif, et 0 sinon.'''
+solution = '''Le plus grand des deux.'''
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x, 0)`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`np.cumsum(x)`'''
+erreur = 'notion:vectoriser'
+retour = '''Un choix case par case, ou un total ?'''
+
+[[question.partie.choix]]
+texte = '''`(x < 0).sum()`'''
+erreur = 'notion:vectoriser'
+retour = '''Un tableau, ou un seul nombre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Ajouter `x` au total, et noter chaque total.'''
+solution = '''La somme cumulée garde toutes les étapes.'''
+
+[[question.partie.choix]]
+texte = '''`np.cumsum(x)`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x, 0)`'''
+erreur = 'notion:vectoriser'
+retour = '''Un choix case par case, ou un total ?'''
+
+[[question.partie.choix]]
+texte = '''`(x < 0).sum()`'''
+erreur = 'notion:vectoriser'
+retour = '''Combien de totaux faut-il garder ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Ajouter 1 au compteur quand `x` est négatif.'''
+solution = '''Un masque, puis sa somme.'''
+
+[[question.partie.choix]]
+texte = '''`(x < 0).sum()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`np.cumsum(x)`'''
+erreur = 'notion:vectoriser'
+retour = '''Ajoute-t-on `x`, ou 1 ?'''
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x, 0)`'''
+erreur = 'notion:vectoriser'
+retour = '''Un compteur, ou un tableau ?'''
+
+[[question]]
+id = 'INFO-203.C5.K05'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''100 000 scénarios, 250 jours. Chaque jour dépend du précédent, d'une façon que `cumsum` ne sait pas faire. Où mets-tu la boucle ?'''
+solution = '''250 tours, et à chaque tour NumPy avance les 100 000 scénarios d'un coup. Une boucle courte ne coûte presque rien.'''
+
+[[question.choix]]
+texte = '''Sur les 250 jours, avec tous les scénarios à la fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Sur les 100 000 scénarios, avec tous les jours à la fois'''
+erreur = 'notion:vectoriser'
+retour = '''Combien de tours dans chaque cas ?'''
+
+[[question.choix]]
+texte = '''Sur les jours et sur les scénarios, l'une dans l'autre, pour bien suivre chaque prix'''
+erreur = 'notion:vectoriser'
+retour = '''Combien de tours cela fait-il en tout ?'''
+
+[[question]]
+id = 'INFO-203.C5.K06'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une valeur est rappelée vers 0 : chaque jour, elle garde la part `1 - k`, puis reçoit le hasard du jour. Complète la boucle sur les **jours**.'''
+corrige = '''
+import numpy as np
+
+def rappel(z, k):
+    z = np.array(z)
+    n = z.shape[1]
+    x = np.zeros(len(z))
+    for t in range(n):
+        x = (1 - k) * x
+        x = x + z[:, t]
+    return x
+'''
+depart = '''
+import numpy as np
+
+def rappel(z, k):
+    z = np.array(z)
+    n = z.shape[1]
+    x = np.zeros(len(z))
+    for t in range(n):
+        x = ___
+    return x
+'''
+indices = [
+  '''Une part de `x`, plus la colonne du jour `t`.''',
+]
+solution = '''`x` contient tous les scénarios. Chaque tour lit une colonne entière.'''
+
+[[question.test]]
+appel = '''rappel([[1, 1], [2, 0]], 0.25)'''
+attendu = '''[1.75, 1.5]'''
+message = '''Que reste-t-il du premier jour, le lendemain ?'''
+
+[[question.test]]
+appel = '''rappel([[0, 4, 0]], 0.5)'''
+cache = true
+attendu = '''[2.0]'''
+message = '''Et sur trois jours ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def rappel(z, k):
+    z = np.array(z)
+    n = z.shape[1]
+    x = np.zeros(len(z))
+    for t in range(n):
+        x = k * x
+        x = x + z[:, t]
+    return x
+'''
+erreur = 'enonce:lecture'
+retour = '''Garde-t-on la part `k`, ou le reste ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def rappel(z, k):
+    z = np.array(z)
+    n = z.shape[1]
+    x = np.zeros(len(z))
+    for t in range(n):
+        x = (1 - k) * x
+        x = z[:, t]
+    return x
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient la valeur de la veille ?'''
+
+[[question]]
+id = 'INFO-203.C5.K07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un tour de boucle Python dure un millionième de seconde. Combien de secondes pour $<<n>>$ scénarios de $<<k>>$ jours, un tour par jour et par scénario ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<k>>/1000000' }
+indices = [
+  '''Combien de tours en tout ?''',
+]
+solution = '''$<<n>> \times <<k>>$ tours, divisés par un million.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.001'
+erreur = 'methode:operation'
+retour = '''Un seul tour suffit-il à un scénario entier ?'''
+
+[[question.jeu]]
+valeurs = { n = '100000', k = '250', r = '25', w1 = '0.10025' }
+
+[[question.jeu]]
+valeurs = { n = '50000', k = '12', r = '0.6', w1 = '0.050012' }
+
+[[question.jeu]]
+valeurs = { n = '20000', k = '500', r = '10', w1 = '0.0205' }
+
+[[question]]
+id = 'INFO-203.C5.K08'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''`z = np.array([<<a>>, <<b>>, <<c>>])`. Que vaut `np.maximum(z - <<k>>, 0).sum()` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+<<c>>-2*<<k>>' }
+indices = [
+  '''Retire $<<k>>$ partout, puis efface les négatifs.''',
+]
+solution = '''Seuls $<<b>>$ et $<<c>>$ dépassent $<<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:masque'
+retour = '''Que devient un résultat négatif ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '8', c = '10', k = '5', r = '8', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '12', c = '20', k = '10', r = '12', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '7', c = '9', k = '6', r = '4', w1 = '-1' }
+
+[[question]]
+id = 'INFO-203.C5.K09'
+type = 'ordre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Tu veux chronométrer un calcul avec `time.perf_counter()`. Dans quel ordre ?'''
+elements = [
+  '''Lire l'heure, et la garder''',
+  '''Lancer le calcul''',
+  '''Lire l'heure de nouveau''',
+  '''Soustraire les deux heures''',
+]
+solution = '''Deux lectures d'horloge, et le calcul entre les deux.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''Quand la course a-t-elle commencé ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Que mesures-tu, si le calcul n'est pas fini ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''De quelle heure retires-tu la première ?'''
+
+[[question]]
+id = 'INFO-203.C5.K10'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un nombre occupe 8 octets. Combien de **mégaoctets** (millions d'octets) pour $<<n>>$ scénarios de $<<k>>$ pas ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<k>>*8/1000000' }
+indices = [
+  '''Le nombre de cases, fois 8.''',
+]
+solution = '''$<<n>> \times <<k>> \times 8$, divisés par un million.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'octets par nombre ?'''
+
+[[question.jeu]]
+valeurs = { n = '100000', k = '250', r = '200', w1 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '20000', k = '50', r = '8', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '1000000', k = '12', r = '96', w1 = '12' }
+
+[[question]]
+id = 'INFO-203.C5.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un million de scénarios de 250 jours : 2 000 Mo d'un coup, et l'ordinateur refuse. Que fais-tu ?'''
+solution = '''100 paquets de 10 000 donnent exactement la même moyenne, avec cent fois moins de mémoire.'''
+
+[[question.choix]]
+texte = '''Je simule par paquets de 10 000, et je garde le total de chacun'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde seulement 10 000 scénarios : l'erreur standard ne dépend pas de leur nombre'''
+erreur = 'notion:racine_n'
+retour = '''Que devient l'erreur, avec cent fois moins de tirages ?'''
+
+[[question.choix]]
+texte = '''Je simule une année en un seul pas, quel que soit le contrat, pour gagner de la place'''
+erreur = 'notion:chemin'
+retour = '''Et si le contrat regarde chaque jour ?'''
+
+[[question]]
+id = 'INFO-203.C5.K12'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''`m` : la moyenne de chaque paquet. `n` : sa taille. Complète la moyenne de **tous** les scénarios.'''
+corrige = '''
+import numpy as np
+
+def tout(m, n):
+    m = np.array(m)
+    n = np.array(n)
+    t = (m * n).sum()
+    return t / n.sum()
+'''
+depart = '''
+import numpy as np
+
+def tout(m, n):
+    m = np.array(m)
+    n = np.array(n)
+    return ___
+'''
+indices = [
+  '''Retrouve le total de chaque paquet.''',
+]
+solution = '''Un total par paquet, un grand total, une seule division.'''
+
+[[question.test]]
+appel = '''tout([2, 5], [100, 300])'''
+attendu = '''4.25'''
+message = '''Quel paquet pèse le plus lourd ?'''
+
+[[question.test]]
+appel = '''tout([10, 0, 4], [2, 2, 4])'''
+cache = true
+attendu = '''4.5'''
+message = '''Et avec trois paquets ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def tout(m, n):
+    m = np.array(m)
+    n = np.array(n)
+    t = (m * n).sum()
+    return m.mean()
+'''
+erreur = 'methode:moyenne_de_moyennes'
+retour = '''Les paquets ont-ils la même taille ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def tout(m, n):
+    m = np.array(m)
+    n = np.array(n)
+    t = (m * n).sum()
+    return t / len(n)
+'''
+erreur = 'methode:operation'
+retour = '''Divise-t-on par le nombre de paquets, ou par celui des scénarios ?'''
+
+[[question]]
+id = 'INFO-203.C5.K13'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''La boucle prend $<<a>>$ secondes, la version NumPy $<<b>>$ seconde. Combien de **fois** plus vite ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de fois le petit temps tient dans le grand ?''',
+]
+solution = '''$<<a>> \div <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Un nombre de fois, ou un nombre de secondes ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '0.3', r = '40', w1 = '11.7' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '0.04', r = '125', w1 = '4.96' }
+
+[[question.jeu]]
+valeurs = { a = '18', b = '0.6', r = '30', w1 = '17.4' }
+
+[[question]]
+id = 'INFO-203.C5.K14'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Tu chronomètres le même calcul cinq fois : 0,31 ; 0,30 ; 0,30 ; 0,52 ; 0,30 seconde. Que retiens-tu ?'''
+solution = '''Une mesure trop longue vient souvent d'un autre programme qui tournait au même moment.'''
+
+[[question.choix]]
+texte = '''Environ 0,30 seconde'''
+correct = true
+
+[[question.choix]]
+texte = '''0,35 seconde, c'est-à-dire la moyenne des cinq mesures, sans en écarter aucune'''
+erreur = 'notion:mesure_temps'
+retour = '''Que s'est-il passé pendant la quatrième ?'''
+
+[[question.choix]]
+texte = '''0,52 seconde'''
+erreur = 'notion:mesure_temps'
+retour = '''Ce temps est-il celui de ton calcul seul ?'''
+
+[[question]]
+id = 'INFO-203.C5.K15'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une partie du programme prend $<<p>>$ % du temps total. Tu la rends $<<k>>$ fois plus rapide. Quelle part du temps **total** gagnes-tu, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de temps cette partie prend-elle, après ?''',
+]
+solution = '''Elle passe de $<<p>>$ à $<<p>> \div <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Cette partie disparaît-elle complètement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''As-tu accéléré tout le programme, ou une partie ?'''
+
+[[question.jeu]]
+valeurs = { p = '5', k = '10', r = '4.5', w1 = '5', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { p = '20', k = '4', r = '15', w1 = '20', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { p = '80', k = '4', r = '60', w1 = '80', w2 = '75' }
+
+[[question]]
+id = 'INFO-203.C5.K16'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Tu relances ta simulation. Qu'est-ce qui change ?'''
+solution = '''Pour refaire un résultat, on note tout ce qui le change, et rien d'autre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Tu mets une autre graine.'''
+solution = '''D'autres tirages, une autre moyenne.'''
+
+[[question.partie.choix]]
+texte = '''Le résultat'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le temps'''
+erreur = 'notion:graine'
+retour = '''Une autre suite est-elle plus longue à calculer ?'''
+
+[[question.partie.choix]]
+texte = '''Rien'''
+erreur = 'notion:graine'
+retour = '''Que fixe la graine ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Tu prends un ordinateur deux fois plus rapide.'''
+solution = '''Les mêmes nombres, plus tôt.'''
+
+[[question.partie.choix]]
+texte = '''Le temps'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le résultat'''
+erreur = 'notion:graine'
+retour = '''La suite de tirages dépend-elle de la vitesse ?'''
+
+[[question.partie.choix]]
+texte = '''Rien'''
+erreur = 'notion:mesure_temps'
+retour = '''Attends-tu autant ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu donnes un autre nom au fichier.'''
+solution = '''Le programme ne connaît pas son propre nom.'''
+
+[[question.partie.choix]]
+texte = '''Rien'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le résultat'''
+erreur = 'notion:graine'
+retour = '''Le nom entre-t-il dans un calcul ?'''
+
+[[question.partie.choix]]
+texte = '''Le temps'''
+erreur = 'notion:mesure_temps'
+retour = '''Le calcul est-il plus long ?'''
+
+[[question]]
+id = 'INFO-203.C5.K17'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Trois générateurs. Que va afficher ce programme ?'''
+affiche = '''
+import numpy.random as npr
+g = npr.default_rng
+a = g(1).random(3)
+b = g(1).random(3)
+c = g(2).random(3)
+print((a == b).all())
+print((a == c).any())
+'''
+acceptees = ['''True
+False''']
+solution = '''Même graine, mêmes tirages. Une autre graine donne une tout autre suite, même si les deux nombres se suivent.'''
+
+[[question.piege]]
+reponse = '''True
+True'''
+erreur = 'notion:graine'
+retour = '''`a` et `c` partent-ils de la même graine ?'''
+
+[[question.piege]]
+reponse = '''False
+False'''
+erreur = 'notion:graine'
+retour = '''`a` et `b` partent-ils de la même graine ?'''
+
+[[question]]
+id = 'INFO-203.C5.K18'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Tu compares deux stratégies par simulation. Leur donnes-tu les **mêmes** scénarios ?'''
+solution = '''Avec des scénarios différents, l'une peut avoir eu plus de chance. Avec les mêmes, il ne reste que l'écart entre les stratégies.'''
+
+[[question.choix]]
+texte = '''Oui : l'écart ne vient alors plus de la chance'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : chaque stratégie doit avoir ses propres tirages, pour que les résultats soient indépendants'''
+erreur = 'notion:comparaison'
+retour = '''Et si l'une des deux tombe sur de meilleures années ?'''
+
+[[question.choix]]
+texte = '''Peu importe, avec la même graine ou non'''
+erreur = 'notion:comparaison'
+retour = '''D'où viendrait l'écart, si les scénarios changent ?'''
+
+[[question]]
+id = 'INFO-203.C5.K19'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Les résultats de deux stratégies ont chacun un écart-type de $<<s>>$. Sur les mêmes scénarios, leur corrélation est de $<<c>>$. L'écart-type de leur **différence** vaut $s\sqrt{2(1 - \rho)}$. Calcule-le.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$1 - \rho$, puis le double, puis la racine.''',
+]
+solution = '''Plus les stratégies se ressemblent, plus leur différence est facile à mesurer.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.01'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de la corrélation ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { s = '10', c = '0.82', r = '6', w1 = '14.1421', w2 = '3.6' }
+
+[[question.jeu]]
+valeurs = { s = '10', c = '0.98', r = '2', w1 = '14.1421', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { s = '20', c = '0.92', r = '8', w1 = '28.2843', w2 = '3.2' }
+
+[[question]]
+id = 'INFO-203.C5.K20'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Même programme, même graine. Tu trouves 7,98214533, et une amie 7,98214529 sur un autre ordinateur. Que penses-tu ?'''
+solution = '''Deux machines peuvent additionner des millions de nombres dans un ordre différent, et chaque addition arrondit. L'écart est cent mille fois plus petit que l'erreur standard.'''
+
+[[question.choix]]
+texte = '''C'est l'arrondi des calculs : sans importance'''
+correct = true
+
+[[question.choix]]
+texte = '''L'une de nous deux a une faute dans son programme, car une graine donne toujours un seul résultat'''
+erreur = 'notion:arrondi'
+retour = '''Quel chiffre diffère, et que vaut l'erreur standard ?'''
+
+[[question.choix]]
+texte = '''La graine n'a pas marché'''
+erreur = 'notion:graine'
+retour = '''Que serait l'écart, avec d'autres tirages ?'''
+
+[[question]]
+id = 'INFO-203.C5.K21'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Tu fais la moyenne de $<<n>>$ simulations indépendantes. Chacune a une erreur standard de $<<e>>$. Quelle est celle de la moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Des simulations, ou des tirages : la règle est la même.''',
+]
+solution = '''$<<e>> \div \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''Divise-t-on par le nombre, ou par sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''À quoi servent les autres simulations ?'''
+
+[[question.jeu]]
+valeurs = { n = '9', e = '0.6', r = '0.2', w1 = '0.066667', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { n = '16', e = '2', r = '0.5', w1 = '0.125', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '25', e = '5', r = '1', w1 = '0.2', w2 = '5' }
+
+[[question]]
+id = 'INFO-203.C5.K22'
+type = 'ordre'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''On te demande un prix pour demain. Dans quel ordre travailles-tu ?'''
+elements = [
+  '''Vérifier le programme sur un cas à formule exacte''',
+  '''Lancer un petit essai sur le vrai cas, et lire son erreur''',
+  '''En déduire le nombre de tirages''',
+  '''Lancer la grande simulation''',
+  '''Donner le résultat, sa fourchette et les hypothèses''',
+]
+solution = '''On paie le gros calcul une seule fois, à la fin.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''À quoi sert un essai, si le programme est faux ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''D'où vient l'écart-type qui sert à choisir ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Combien de scénarios lancerais-tu ?'''
+
+[[question]]
+id = 'INFO-203.C5.K23'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Complète : l'estimation `m`, d'erreur `e`, est-elle à **deux erreurs ou moins** de la valeur exacte `v` ?'''
+corrige = '''
+def proche(m, e, v):
+    return abs(m - v) <= 2 * e
+'''
+depart = '''
+def proche(m, e, v):
+    return ___
+'''
+indices = [
+  '''L'écart, sans son signe.''',
+]
+solution = '''Un contrôle qui tient en une ligne, à garder dans chaque programme.'''
+
+[[question.test]]
+appel = '''proche(10.25, 0.2, 10)'''
+attendu = '''True'''
+message = '''Combien d'erreurs séparent 10,25 de 10 ?'''
+
+[[question.test]]
+appel = '''proche(9.5, 0.125, 10)'''
+attendu = '''False'''
+message = '''Et si l'estimation est trop basse ?'''
+
+[[question.test]]
+appel = '''proche(3, 0.5, 3.5)'''
+cache = true
+attendu = '''True'''
+message = '''Et avec une autre valeur ?'''
+
+[[question.piege]]
+programme = '''
+def proche(m, e, v):
+    return m - v <= 2 * e
+'''
+erreur = 'signe:sens'
+retour = '''Une estimation trop basse est-elle toujours proche ?'''
+
+[[question.piege]]
+programme = '''
+def proche(m, e, v):
+    return abs(m - v) <= e
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs acceptes-tu ?'''
+
+[[question]]
+id = 'INFO-203.C5.K24'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Ton programme affiche 8,0137264, avec une erreur standard de 0,12. Qu'écris-tu dans ton rapport ?'''
+solution = '''Deux erreurs font 0,24 : dès le premier chiffre après la virgule, le nombre peut changer. Les suivants ne sont que du bruit.'''
+
+[[question.choix]]
+texte = '''8,0 ± 0,2'''
+correct = true
+
+[[question.choix]]
+texte = '''8,0137264, car il ne faut jamais arrondir un résultat donné par l'ordinateur'''
+erreur = 'notion:chiffres_utiles'
+retour = '''Que deviendraient ces chiffres avec une autre graine ?'''
+
+[[question.choix]]
+texte = '''8,014 ± 0,12'''
+erreur = 'notion:chiffres_utiles'
+retour = '''À quoi sert un millième, quand on se trompe d'un dixième ?'''
+
+[[question]]
+id = 'INFO-203.C5.K25'
+type = 'ordre'
+forme = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Remets ce programme en ordre. Il teste un tirage de moyenne 5.'''
+elements = [
+  '''import numpy as np''',
+  '''r = np.random.default_rng(6)''',
+  '''x = r.normal(5, 2, 10000)''',
+  '''e = x.std() / 100''',
+  '''t = (x.mean() - 5) / e''',
+  '''print(abs(t) < 4)''',
+]
+solution = '''100 est la racine de 10 000. Le programme se contrôle lui-même, et affiche True.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Qui tire les nombres `x` ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:ordre_des_blocs'
+retour = '''De quoi prends-tu l'écart-type ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Par quoi divises-tu l'écart ?'''
+
+[[question]]
+id = 'INFO-203.C5.K26'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une faute se cache dans le programme. Quel contrôle la montre ?'''
+solution = '''Trois contrôles d'une minute attrapent la plupart des fautes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La correction $\sigma^2 \div 2$ a été oubliée.'''
+solution = '''Le prix moyen simulé dépasse alors la formule.'''
+
+[[question.partie.choix]]
+texte = '''Comparer la moyenne à la formule exacte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Refaire 2 lignes à la main'''
+erreur = 'methode:controle'
+retour = '''Verrais-tu une petite dérive de la moyenne sur deux scénarios ?'''
+
+[[question.partie.choix]]
+texte = '''Lire le plus petit et le plus grand'''
+erreur = 'methode:controle'
+retour = '''Un oubli de quelques pour cent se voit-il aux extrêmes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le cumul se fait dans le mauvais sens du tableau.'''
+solution = '''Avec deux lignes et trois colonnes, l'erreur saute aux yeux.'''
+
+[[question.partie.choix]]
+texte = '''Refaire 2 lignes à la main'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Lire le plus petit et le plus grand'''
+erreur = 'methode:controle'
+retour = '''Que verrais-tu de l'ordre des additions ?'''
+
+[[question.partie.choix]]
+texte = '''Comparer la moyenne à la formule exacte'''
+erreur = 'methode:controle'
+retour = '''Si les pas valent 0 en moyenne, la moyenne change-t-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Certains prix sont négatifs.'''
+solution = '''Un prix de −12 € se voit au minimum, pas dans une moyenne.'''
+
+[[question.partie.choix]]
+texte = '''Lire le plus petit et le plus grand'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Comparer la moyenne à la formule exacte'''
+erreur = 'methode:controle'
+retour = '''Une moyenne montre-t-elle un prix négatif isolé ?'''
+
+[[question.partie.choix]]
+texte = '''Refaire 2 lignes à la main'''
+erreur = 'methode:controle'
+retour = '''Le prix négatif serait-il dans ces deux lignes ?'''
+
+[[question]]
+id = 'INFO-203.C5.K27'
+type = 'code'
+niveau = 4
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une option d'achat à `k` s'annule si le prix atteint `b` un seul jour. `z` : les rendements logarithmiques, un scénario par ligne. Complète le masque.'''
+corrige = '''
+import numpy as np
+
+def option(z, k, b):
+    c = np.cumsum(z, axis=1)
+    p = 100 * np.exp(c)
+    g = np.maximum(p - k, 0)
+    v = p.max(axis=1) < b
+    f = g[:, -1] * v
+    return f.mean()
+'''
+depart = '''
+import numpy as np
+
+def option(z, k, b):
+    c = np.cumsum(z, axis=1)
+    p = 100 * np.exp(c)
+    g = np.maximum(p - k, 0)
+    v = ___
+    f = g[:, -1] * v
+    return f.mean()
+'''
+indices = [
+  '''Le plus haut de chaque ligne doit rester sous `b`.''',
+]
+solution = '''Des chemins, une barrière, un gain, une moyenne : aucune boucle.'''
+
+[[question.test]]
+appel = '''option([[0.1, 0.1], [0.3, -0.1], [-0.1, 0.3], [0.1, 0]], 100, 130)'''
+tolerance = '0.001'
+attendu = '''13.699411'''
+message = '''Quel scénario est monté au-dessus de 130, avant de redescendre ?'''
+
+[[question.test]]
+appel = '''option([[0.5, -0.2], [0.3, 0.1]], 100, 140)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.0'''
+message = '''Et avec une autre barrière ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def option(z, k, b):
+    c = np.cumsum(z, axis=1)
+    p = 100 * np.exp(c)
+    g = np.maximum(p - k, 0)
+    v = p[:, -1] < b
+    f = g[:, -1] * v
+    return f.mean()
+'''
+erreur = 'notion:chemin'
+retour = '''Regardes-tu tout le chemin, ou seulement l'arrivée ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def option(z, k, b):
+    c = np.cumsum(z, axis=1)
+    p = 100 * np.exp(c)
+    g = np.minimum(p - k, 0)
+    v = p.max(axis=1) < b
+    f = g[:, -1] * v
+    return f.mean()
+'''
+erreur = 'notion:quantificateur'
+retour = '''Cherches-tu le plus haut du chemin, ou le plus bas ?'''
+
+[[question]]
+id = 'INFO-203.C5.K28'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Une estimation vaut $<<m>>$, avec une erreur standard de $<<e>>$. Avec **deux** erreurs de chaque côté, quelle est la borne haute ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux erreurs au-dessus.''',
+]
+solution = '''$<<m>> + 2 \times <<e>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs ajoute-t-on ?'''
+
+[[question.jeu]]
+valeurs = { m = '8', e = '0.1', r = '8.2', w1 = '8.1' }
+
+[[question.jeu]]
+valeurs = { m = '15', e = '0.4', r = '15.8', w1 = '15.4' }
+
+[[question.jeu]]
+valeurs = { m = '3', e = '0.05', r = '3.1', w1 = '3.05' }
+
+[[question]]
+id = 'INFO-203.C5.K29'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''`z` a 1 000 lignes et 12 colonnes, une par mois. `s` contient 12 volatilités. Que fait `z * s` ?'''
+solution = '''NumPy recopie la petite ligne sur les 1 000 lignes, sans boucle.'''
+
+[[question.choix]]
+texte = '''Chaque mois est multiplié par sa propre volatilité'''
+correct = true
+
+[[question.choix]]
+texte = '''Une erreur : les deux tableaux n'ont pas la même taille'''
+erreur = 'notion:formes'
+retour = '''Les deux tableaux ont-ils le même nombre de colonnes ?'''
+
+[[question.choix]]
+texte = '''Chaque scénario reçoit sa volatilité, dans l'ordre des lignes et non dans celui des mois'''
+erreur = 'notion:formes'
+retour = '''Combien de volatilités as-tu ? Combien de scénarios ?'''
+
+[[question]]
+id = 'INFO-203.C5.K30'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''`np.ones((2, 3))` : deux lignes de trois 1. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+z = np.ones((2, 3))
+s = np.array([1, 2, 3])
+x = z * s
+print(x.shape)
+print(x.sum(axis=1))
+'''
+acceptees = ['''(2, 3)
+[6. 6.]''']
+solution = '''Chaque ligne devient 1, 2, 3. La somme de chaque ligne vaut 6.'''
+
+[[question.piege]]
+reponse = '''(2, 3)
+[2. 4. 6.]'''
+erreur = 'notion:axe'
+retour = '''Une somme par ligne, ou par colonne ?'''
+
+[[question.piege]]
+reponse = '''(3,)
+[6. 6.]'''
+erreur = 'notion:formes'
+retour = '''La petite ligne change-t-elle la forme du tableau ?'''

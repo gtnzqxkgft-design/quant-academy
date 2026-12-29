@@ -1,0 +1,1268 @@
+# Parcours en cartes de INFO-203.C2. Estimer par simulation, avec son erreur. Exemples fictifs.
+
+[[notion]]
+id = 'INFO-203.C2:estimer'
+titre = '''Une moyenne sur des scénarios'''
+competence = 'INFO-203:estimation_monte_carlo'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K28', 'E01', 'E03', 'E07', 'Q01', 'Q02', 'Q03', 'Q10']
+
+[[notion]]
+id = 'INFO-203.C2:erreur'
+titre = '''De combien on se trompe'''
+competence = 'INFO-203:estimation_monte_carlo'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K29', 'K30', 'E02', 'E04', 'Q04', 'Q05', 'Q07']
+
+[[notion]]
+id = 'INFO-203.C2:intervalle'
+titre = '''Une fourchette'''
+competence = 'INFO-203:estimation_monte_carlo'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'E05', 'E06', 'E08', 'Q06', 'Q08', 'Q12']
+
+[[notion]]
+id = 'INFO-203.C2:reduire'
+titre = '''Mieux, avec le même hasard'''
+competence = 'INFO-203:estimation_monte_carlo'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'Q09', 'Q11']
+
+[[point]]
+id = 'INFO-203.C2.P1'
+indices = [
+  '''Une part de tous les scénarios.''',
+]
+solution = '''$320 \div 10\,000 = 0{,}032$.'''
+
+[[point.piege]]
+reponse = '0.968'
+erreur = 'enonce:lecture'
+retour = '''Les scénarios qui franchissent le seuil, ou les autres ?'''
+
+[[point]]
+id = 'INFO-203.C2.P2'
+indices = [
+  '''Divise par la racine du nombre de tirages.''',
+]
+solution = '''$20 \div \sqrt{400} = 1$.'''
+
+[[point.piege]]
+reponse = '0.05'
+erreur = 'notion:racine_n'
+retour = '''Divise-t-on par le nombre, ou par sa racine ?'''
+
+[[point]]
+id = 'INFO-203.C2.P3'
+indices = [
+  '''L'estimation, plus 1,96 erreur.''',
+]
+solution = '''$50 + 1{,}96 \times 2 = 53{,}92$.'''
+
+[[point.piege]]
+reponse = '52'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs ajoute-t-on ?'''
+
+[[point.piege]]
+reponse = '46.08'
+erreur = 'signe:sens'
+retour = '''La borne du haut, ou celle du bas ?'''
+
+[[point]]
+id = 'INFO-203.C2.P4'
+indices = [
+  '''Les prix simulés sont 2 trop hauts. Retire ce surplus au gain.''',
+]
+solution = '''$6 - (52 - 50) = 4$.'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'signe:sens'
+retour = '''Le hasard a-t-il été trop généreux, ou pas assez ?'''
+
+[[question]]
+id = 'INFO-203.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Un jeu est trop compliqué pour une formule. Tu le fais jouer 10 000 fois par l'ordinateur, qui gagne 4 200 fois. Que sais-tu de la probabilité de gagner ?'''
+solution = '''Une part observée donne une estimation, et le nombre de parties donne sa précision.'''
+
+[[question.choix]]
+texte = '''Elle est proche de 0,42, à 0,01 près environ'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle vaut 0,42 exactement, puisque dix mille parties suffisent à effacer le hasard'''
+erreur = 'notion:erreur_estimation'
+retour = '''Une autre série de 10 000 parties donnerait-elle encore 4 200 ?'''
+
+[[question.choix]]
+texte = '''Rien : c'est du hasard'''
+erreur = 'notion:erreur_estimation'
+retour = '''Croirais-tu une probabilité de 0,9, après ce résultat ?'''
+
+[[question]]
+id = 'INFO-203.C2.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Quatre prix simulés. Tu as le droit d'acheter à 5, sans obligation. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+s = np.array([3, 8, 12, 1])
+g = np.maximum(s - 5, 0)
+print(g.mean())
+'''
+acceptees = ['''2.5''']
+solution = '''Les gains sont 0, 3, 7 et 0. Leur moyenne vaut 2,5 : c'est une première estimation de la valeur de ce droit.'''
+
+[[question.piege]]
+reponse = '''1.0'''
+erreur = 'notion:gain_moyenne'
+retour = '''Est-ce la moyenne des gains, ou le gain sur le prix moyen ?'''
+
+[[question.piege]]
+reponse = '''5.0'''
+erreur = 'notion:gain_moyenne'
+retour = '''Les scénarios sans gain comptent-ils dans la moyenne ?'''
+
+[[question]]
+id = 'INFO-203.C2.K03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Sur $<<n>>$ scénarios, $<<k>>$ finissent en perte. Quelle probabilité de perte estimes-tu ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<k>>/<<n>>' }
+indices = [
+  '''Une part de tous les scénarios.''',
+]
+solution = '''$<<k>> \div <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Les scénarios en perte, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { n = '10000', k = '250', r = '0.025', w1 = '0.975' }
+
+[[question.jeu]]
+valeurs = { n = '5000', k = '400', r = '0.08', w1 = '0.92' }
+
+[[question.jeu]]
+valeurs = { n = '2000', k = '90', r = '0.045', w1 = '0.955' }
+
+[[question]]
+id = 'INFO-203.C2.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Complète : le gain moyen d'un droit d'acheter à `k`, sur les prix simulés `s`.'''
+corrige = '''
+import numpy as np
+
+def droit(s, k):
+    s = np.array(s)
+    g = np.maximum(s - k, 0)
+    return g.mean()
+'''
+depart = '''
+import numpy as np
+
+def droit(s, k):
+    s = np.array(s)
+    g = ___
+    return g.mean()
+'''
+indices = [
+  '''Le prix moins `k`, mais jamais moins que zéro.''',
+]
+solution = '''Chaque scénario donne son gain, puis on fait la moyenne.'''
+
+[[question.test]]
+appel = '''droit([90, 110, 130, 100], 100)'''
+attendu = '''10.0'''
+message = '''Dans quels scénarios exerces-tu ton droit ?'''
+
+[[question.test]]
+appel = '''droit([50, 60], 70)'''
+cache = true
+attendu = '''0.0'''
+message = '''Et si tous les prix restent sous `k` ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def droit(s, k):
+    s = np.array(s)
+    g = s - k
+    return g.mean()
+'''
+erreur = 'notion:option'
+retour = '''Es-tu obligé d'acheter quand le prix est bas ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def droit(s, k):
+    s = np.array(s)
+    g = np.maximum(k - s, 0)
+    return g.mean()
+'''
+erreur = 'notion:option'
+retour = '''Gagnes-tu quand le prix monte, ou quand il baisse ?'''
+
+[[question]]
+id = 'INFO-203.C2.K05'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Les prix simulés ont une moyenne de 100. Ton droit permet d'acheter à 100. Vaut-il zéro ?'''
+solution = '''La moyenne des gains n'est pas le gain sur la moyenne. Un droit ne perd jamais, donc chaque hausse compte et aucune baisse ne la compense.'''
+
+[[question.choix]]
+texte = '''Non : certains scénarios gagnent, aucun ne perd'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : en moyenne, le prix final est exactement égal au prix que tu paies avec ton droit'''
+erreur = 'notion:gain_moyenne'
+retour = '''Que gagnes-tu si le prix finit à 120 ? Et à 80 ?'''
+
+[[question.choix]]
+texte = '''Non : il vaut 100'''
+erreur = 'notion:gain_moyenne'
+retour = '''Combien gagnes-tu si le prix finit à 100 ?'''
+
+[[question]]
+id = 'INFO-203.C2.K06'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''`x` contient des milliers de prix simulés dans un an. L'action vaut 100 aujourd'hui. Que calculer ?'''
+solution = '''Tout est une moyenne : il suffit de choisir ce qu'on met dedans.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La probabilité de finir sous 100.'''
+solution = '''Un masque vaut 0 ou 1 : sa moyenne est une part.'''
+
+[[question.partie.choix]]
+texte = '''`(x < 100).mean()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`x.mean()`'''
+erreur = 'notion:estimation'
+retour = '''Un prix, ou une probabilité ?'''
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x - 100, 0).mean()`'''
+erreur = 'notion:estimation'
+retour = '''Un gain, ou une probabilité ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le prix moyen dans un an.'''
+solution = '''La moyenne des prix eux-mêmes.'''
+
+[[question.partie.choix]]
+texte = '''`x.mean()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`(x < 100).mean()`'''
+erreur = 'notion:estimation'
+retour = '''Ce nombre peut-il dépasser 1 ?'''
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x - 100, 0).mean()`'''
+erreur = 'notion:estimation'
+retour = '''Un prix, ou un gain ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le gain moyen d'un droit d'acheter à 100.'''
+solution = '''Le gain de chaque scénario, puis la moyenne.'''
+
+[[question.partie.choix]]
+texte = '''`np.maximum(x - 100, 0).mean()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`x.mean()`'''
+erreur = 'notion:estimation'
+retour = '''Que fait-on des scénarios où l'action baisse ?'''
+
+[[question.partie.choix]]
+texte = '''`(x < 100).mean()`'''
+erreur = 'notion:estimation'
+retour = '''Un gain, ou une probabilité ?'''
+
+[[question]]
+id = 'INFO-203.C2.K07'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Les quatre gestes d'une simulation de Monte-Carlo. Dans quel ordre ?'''
+elements = [
+  '''Choisir ce qui est au hasard, et sa loi''',
+  '''Tirer un grand nombre de scénarios''',
+  '''Calculer le gain de chaque scénario''',
+  '''Faire la moyenne, avec son erreur''',
+]
+solution = '''Un modèle, des tirages, un calcul, une moyenne.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''Avec quelle loi tirerais-tu ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Le gain de quels scénarios ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''La moyenne de quoi ?'''
+
+[[question]]
+id = 'INFO-203.C2.K08'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Avec 100 tirages, ton estimation bouge de $<<a>>$ € environ d'un essai à l'autre. De combien bougera-t-elle avec 10 000 tirages, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<a>>/10' }
+indices = [
+  '''Le nombre de tirages est multiplié par 100. Et sa racine ?''',
+]
+solution = '''L'erreur se divise par $\sqrt{100} = 10$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''Divise-t-on par le nombre, ou par sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:racine_n'
+retour = '''À quoi servent les tirages en plus ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', r = '0.2', w1 = '0.02', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '5', r = '0.5', w1 = '0.05', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '8', r = '0.8', w1 = '0.08', w2 = '8' }
+
+[[question]]
+id = 'INFO-203.C2.K09'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''`ddof=1` demande l'écart-type des statistiques, celui qui divise par $n - 1$. Complète l'**erreur standard** de la moyenne.'''
+corrige = '''
+import numpy as np
+
+def erreur(x):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    return s / np.sqrt(len(x))
+'''
+depart = '''
+import numpy as np
+
+def erreur(x):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    return ___
+'''
+indices = [
+  '''L'écart-type, puis la racine du nombre de tirages.''',
+]
+solution = '''La simulation mesure elle-même son erreur, sans calcul en plus.'''
+
+[[question.test]]
+appel = '''erreur([1, 3, 5, 7])'''
+tolerance = '0.001'
+attendu = '''1.290994'''
+message = '''L'écart-type est-il déjà l'erreur de la moyenne ?'''
+
+[[question.test]]
+appel = '''erreur([2, 2, 5, 5, 2, 5, 2, 5, 2])'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.527046'''
+message = '''Et avec 9 tirages ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def erreur(x):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    return s / len(x)
+'''
+erreur = 'notion:racine_n'
+retour = '''Divise-t-on par le nombre, ou par sa racine ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def erreur(x):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    return s
+'''
+erreur = 'notion:ecart_type_erreur'
+retour = '''Une moyenne bouge-t-elle autant qu'un seul tirage ?'''
+
+[[question]]
+id = 'INFO-203.C2.K10'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Tu estimes une probabilité proche de $<<p>>$ avec $<<n>>$ tirages. Son erreur standard vaut $\sqrt{p(1-p) \div n}$. Calcule-la.'''
+reponse = '<<r>>'
+tolerance = '0.0001'
+verif = { calcul = 'sqrt(<<p>>*(1-<<p>>)/<<n>>)' }
+indices = [
+  '''Le produit, la division, et la racine en dernier.''',
+]
+solution = '''$<<p>> \times (1 - <<p>>)$, divisé par $<<n>>$, puis la racine.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de $1 - p$ ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '10000', r = '0.005', w1 = '0.000025', w2 = '0.0070710678' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', n = '1600', r = '0.01', w1 = '0.0001', w2 = '0.0111803399' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', n = '900', r = '0.01', w1 = '0.0001', w2 = '0.0105409255' }
+
+[[question]]
+id = 'INFO-203.C2.K11'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Tu veux une erreur $<<k>>$ fois plus petite. Combien de fois plus de tirages te faut-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>**2' }
+indices = [
+  '''La racine du nombre de tirages doit être multipliée par $<<k>>$.''',
+]
+solution = '''$<<k>> \times <<k>>$ : la précision coûte cher.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''L'erreur diminue-t-elle aussi vite que le nombre de tirages augmente ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:racine_n'
+retour = '''Quel nombre a pour racine $<<k>>$ ?'''
+
+[[question.jeu]]
+valeurs = { k = '4', r = '16', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { k = '20', r = '400', w1 = '20', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { k = '100', r = '10000', w1 = '100', w2 = '200' }
+
+[[question]]
+id = 'INFO-203.C2.K12'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Une catastrophe a une chance sur 10 000 d'arriver. Tu tires 10 000 scénarios. Que vaut ton estimation ?'''
+solution = '''Tu attends un seul cas. Tu peux en voir 0, 1, 2 ou 3 : l'estimation passe de rien au triple.'''
+
+[[question.choix]]
+texte = '''Presque rien : elle repose sur zéro, un ou deux cas'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est très précise, car dix mille tirages représentent déjà un très grand nombre'''
+erreur = 'notion:evenement_rare'
+retour = '''Combien de catastrophes vois-tu, sur ces tirages ?'''
+
+[[question.choix]]
+texte = '''Une sur 10 000, exactement'''
+erreur = 'notion:evenement_rare'
+retour = '''Es-tu sûr d'en voir une, et une seule ?'''
+
+[[question]]
+id = 'INFO-203.C2.K13'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Pour un événement rare, l'erreur relative vaut environ $1 \div \sqrt{m}$, où $m$ est le nombre de cas **observés**. Tu observes $<<m>>$ cas. Quelle est l'erreur relative, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100/sqrt(<<m>>)' }
+indices = [
+  '''La racine de $<<m>>$, puis l'inverse, puis les pour cent.''',
+]
+solution = '''$1 \div \sqrt{<<m>>}$. Ce sont les cas rares qui comptent, pas les tirages.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { m = '25', r = '20', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { m = '100', r = '10', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { m = '400', r = '5', w1 = '0.25' }
+
+[[question]]
+id = 'INFO-203.C2.K14'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Tu passes de 1 000 à 100 000 tirages. Que devient `x.std()`, l'écart-type des **tirages** ?'''
+solution = '''Un tirage ne devient pas plus sage parce qu'il y en a d'autres. C'est l'erreur de la **moyenne** qui est divisée par 10.'''
+
+[[question.choix]]
+texte = '''Il reste à peu près le même'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est divisé par 10, puisque le nombre de tirages est multiplié par cent'''
+erreur = 'notion:ecart_type_erreur'
+retour = '''Chaque scénario devient-il moins dispersé ?'''
+
+[[question.choix]]
+texte = '''Il est divisé par 100'''
+erreur = 'notion:ecart_type_erreur'
+retour = '''De quoi parle-t-on : d'un tirage, ou d'une moyenne ?'''
+
+[[question]]
+id = 'INFO-203.C2.K15'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''L'estimation vaut $<<m>>$, avec une erreur standard de $<<e>>$. Quelle est la borne **basse** de la fourchette à 95 % ?'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '<<m>>-1.96*<<e>>' }
+indices = [
+  '''1,96 erreur de chaque côté.''',
+]
+solution = '''$<<m>> - 1{,}96 \times <<e>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs faut-il retirer ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''La borne du bas, ou celle du haut ?'''
+
+[[question.jeu]]
+valeurs = { m = '12', e = '0.5', r = '11.02', w1 = '11.5', w2 = '12.98' }
+
+[[question.jeu]]
+valeurs = { m = '40', e = '2', r = '36.08', w1 = '38', w2 = '43.92' }
+
+[[question.jeu]]
+valeurs = { m = '5', e = '0.1', r = '4.804', w1 = '4.9', w2 = '5.196' }
+
+[[question]]
+id = 'INFO-203.C2.K16'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Complète : la fourchette à 95 % autour de la moyenne de `x`.'''
+corrige = '''
+import numpy as np
+
+def bornes(x):
+    x = np.array(x)
+    m = x.mean()
+    e = x.std(ddof=1)
+    e = e / np.sqrt(len(x))
+    d = 1.96 * e
+    return [m - d, m + d]
+'''
+depart = '''
+import numpy as np
+
+def bornes(x):
+    x = np.array(x)
+    m = x.mean()
+    e = x.std(ddof=1)
+    d = ___
+    return [m - d, m + d]
+'''
+indices = [
+  '''D'abord l'erreur de la moyenne, ensuite 1,96 fois cette erreur.''',
+]
+solution = '''Un résultat de simulation se donne toujours avec sa fourchette.'''
+
+[[question.test]]
+appel = '''bornes([2, 4, 4, 6])'''
+tolerance = '0.001'
+attendu = '''[2.399667, 5.600333]'''
+message = '''Quelle est l'erreur de la moyenne ? Combien en prends-tu ?'''
+
+[[question.test]]
+appel = '''bornes([10, 10, 13])'''
+tolerance = '0.001'
+cache = true
+attendu = '''[9.04, 12.96]'''
+message = '''Et avec trois tirages ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def bornes(x):
+    x = np.array(x)
+    m = x.mean()
+    e = x.std(ddof=1)
+    e = e
+    d = 1.96 * e
+    return [m - d, m + d]
+'''
+erreur = 'notion:ecart_type_erreur'
+retour = '''`e` est-il déjà l'erreur de la moyenne ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def bornes(x):
+    x = np.array(x)
+    m = x.mean()
+    e = x.std(ddof=1)
+    e = e / np.sqrt(len(x))
+    d = e
+    return [m - d, m + d]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une erreur de chaque côté suffit-elle pour 95 % ?'''
+
+[[question]]
+id = 'INFO-203.C2.K17'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Les gains simulés ont un écart-type de $<<s>>$ €. Tu veux connaître la moyenne à $<<d>>$ € près, avec **deux** erreurs de chaque côté. Combien de tirages ?'''
+reponse = '<<r>>'
+verif = { calcul = '(2*<<s>>/<<d>>)**2' }
+indices = [
+  '''Écris $2 \times <<s>> \div \sqrt{n} = <<d>>$, puis isole $n$.''',
+]
+solution = '''$\sqrt{n} = 2 \times <<s>> \div <<d>>$, puis on met au carré.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs de chaque côté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce $n$, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { s = '10', d = '0.5', r = '1600', w1 = '400', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { s = '30', d = '1', r = '3600', w1 = '900', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { s = '5', d = '0.1', r = '10000', w1 = '2500', w2 = '100' }
+
+[[question]]
+id = 'INFO-203.C2.K18'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Ta fourchette à 95 % va de 9,8 à 10,2. Que veut dire « à 95 % » ?'''
+solution = '''La vraie valeur ne bouge pas : c'est la fourchette qui change à chaque simulation. Elle manque sa cible environ une fois sur vingt.'''
+
+[[question.choix]]
+texte = '''En refaisant tout, 95 fourchettes sur 100 contiendraient la vraie valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''95 % des gains simulés se trouvent entre 9,8 et 10,2'''
+erreur = 'notion:intervalle'
+retour = '''La fourchette parle-t-elle des gains, ou de leur moyenne ?'''
+
+[[question.choix]]
+texte = '''La vraie valeur change, et passe 95 % de son temps entre ces deux nombres, d'un jour à l'autre'''
+erreur = 'notion:intervalle'
+retour = '''Qu'est-ce qui change, d'une simulation à l'autre ?'''
+
+[[question]]
+id = 'INFO-203.C2.K19'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Ta simulation déçoit. Que faut-il faire ?'''
+solution = '''Plus de tirages réduisent le bruit. Ils ne réparent ni un modèle, ni une faute de frappe.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le résultat change de 5 % dès que tu changes la graine.'''
+solution = '''C'est du bruit.'''
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un autre modèle'''
+erreur = 'methode:source_erreur'
+retour = '''Le modèle a-t-il changé, entre les deux graines ?'''
+
+[[question.partie.choix]]
+texte = '''Relire le programme'''
+erreur = 'methode:source_erreur'
+retour = '''Un résultat qui bouge avec la graine est-il une faute ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Ton modèle ne prévoit aucun krach, alors que ce marché en a connu.'''
+solution = '''Un million de scénarios sans krach n'en contiendra toujours aucun.'''
+
+[[question.partie.choix]]
+texte = '''Un autre modèle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+erreur = 'methode:source_erreur'
+retour = '''Un krach finirait-il par apparaître ?'''
+
+[[question.partie.choix]]
+texte = '''Relire le programme'''
+erreur = 'methode:source_erreur'
+retour = '''Le programme fait-il ce que tu as voulu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Sur un cas simple, la fourchette est loin de la réponse exacte.'''
+solution = '''Un cas connu sert justement à trouver les fautes.'''
+
+[[question.partie.choix]]
+texte = '''Relire le programme'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+erreur = 'methode:source_erreur'
+retour = '''La fourchette tient-elle déjà compte du bruit ?'''
+
+[[question.partie.choix]]
+texte = '''Un autre modèle'''
+erreur = 'methode:source_erreur'
+retour = '''Le cas simple a-t-il plusieurs modèles ?'''
+
+[[question]]
+id = 'INFO-203.C2.K20'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''La formule exacte donne 10,45. Ta simulation donne 10,90, avec une erreur standard de 0,05. Que conclus-tu ?'''
+solution = '''$(10{,}90 - 10{,}45) \div 0{,}05 = 9$. Neuf erreurs d'écart : le hasard n'explique plus rien.'''
+
+[[question.choix]]
+texte = '''Il y a une faute dans mon programme'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est ordinaire : une simulation ne tombe pas exactement sur la bonne valeur du premier coup'''
+erreur = 'notion:intervalle'
+retour = '''Combien d'erreurs standard séparent les deux nombres ?'''
+
+[[question.choix]]
+texte = '''La formule exacte est fausse'''
+erreur = 'methode:source_erreur'
+retour = '''Laquelle des deux a déjà été vérifiée mille fois ?'''
+
+[[question]]
+id = 'INFO-203.C2.K21'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''`z` contient des tirages normaux. On leur ajoute leur **miroir**, `-z`. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+z = np.array([3, -1, 4])
+y = np.append(z, -z)
+print(y.size)
+print(y.mean())
+'''
+acceptees = ['''6
+0.0''']
+solution = '''Chaque tirage est annulé par son miroir. La moyenne tombe juste, sans attendre des milliers de tirages.'''
+
+[[question.piege]]
+reponse = '''6
+2.0'''
+erreur = 'notion:symetrie'
+retour = '''Quelle est la somme d'un tirage et de son miroir ?'''
+
+[[question.piege]]
+reponse = '''3
+0.0'''
+erreur = 'notion:tableau'
+retour = '''Combien de nombres `append` ajoute-t-il ?'''
+
+[[question]]
+id = 'INFO-203.C2.K22'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''On calcule le gain de chaque tirage `z`, celui de son miroir, et on garde la **moyenne de la paire**. Complète.'''
+corrige = '''
+import numpy as np
+
+def paires(z):
+    z = np.array(z)
+    a = np.maximum(z, 0)
+    b = np.maximum(-z, 0)
+    return (a + b) / 2
+'''
+depart = '''
+import numpy as np
+
+def paires(z):
+    z = np.array(z)
+    a = np.maximum(z, 0)
+    b = ___
+    return (a + b) / 2
+'''
+indices = [
+  '''Le même gain, calculé sur le tirage opposé.''',
+]
+solution = '''Un tirage malchanceux est toujours accompagné d'un tirage chanceux : les paires sont moins dispersées.'''
+
+[[question.test]]
+appel = '''paires([1, -3, 0.5])'''
+attendu = '''[0.5, 1.5, 0.25]'''
+message = '''Que gagne le miroir de −3 ?'''
+
+[[question.test]]
+appel = '''paires([2, 2, -1])'''
+cache = true
+attendu = '''[1.0, 1.0, 0.5]'''
+message = '''Et avec d'autres tirages ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def paires(z):
+    z = np.array(z)
+    a = np.maximum(z, 0)
+    b = np.maximum(z, 0)
+    return (a + b) / 2
+'''
+erreur = 'notion:symetrie'
+retour = '''Le miroir de `z`, ou `z` lui-même ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def paires(z):
+    z = np.array(z)
+    a = np.maximum(z, 0)
+    b = -np.maximum(z, 0)
+    return (a + b) / 2
+'''
+erreur = 'notion:option'
+retour = '''Retourne-t-on le tirage, ou le gain ?'''
+
+[[question]]
+id = 'INFO-203.C2.K23'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Les deux gains d'une paire ont un écart-type de $<<s>>$ et une corrélation de $<<c>>$. L'écart-type de leur moyenne vaut $s\sqrt{(1 + \rho) \div 2}$. Calcule-le.'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '<<s>>*sqrt((1+<<c>>)/2)' }
+indices = [
+  '''$1 + \rho$, puis la moitié, puis la racine.''',
+]
+solution = '''Une corrélation négative rend la paire plus calme que deux tirages séparés.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Quel signe porte la corrélation, ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { s = '10', c = '-0.5', r = '5', w1 = '8.6602540378', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { s = '20', c = '-0.28', r = '12', w1 = '16', w2 = '7.2' }
+
+[[question.jeu]]
+valeurs = { s = '30', c = '-0.68', r = '12', w1 = '27.4954541697', w2 = '4.8' }
+
+[[question]]
+id = 'INFO-203.C2.K24'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''La moyenne des **prix** simulés vaut $<<m>>$, alors que la vraie moyenne est $<<v>>$. La moyenne des **gains** simulés vaut $<<g>>$. On retire du gain ce que le hasard a mis en trop. Quel gain gardes-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<g>>-(<<m>>-<<v>>)' }
+indices = [
+  '''De combien les prix simulés se trompent-ils ?''',
+]
+solution = '''$<<g>> - (<<m>> - <<v>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Si les prix sont trop hauts, le gain est-il trop haut, ou trop bas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que fais-tu de l'erreur observée sur les prix ?'''
+
+[[question.jeu]]
+valeurs = { g = '12', m = '103', v = '100', r = '9', w1 = '15', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { g = '7', m = '49', v = '50', r = '8', w1 = '6', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { g = '30', m = '204', v = '200', r = '26', w1 = '34', w2 = '30' }
+
+[[question]]
+id = 'INFO-203.C2.K25'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''La même correction, scénario par scénario. `g` : les gains, `s` : les prix, `v` : la vraie moyenne des prix. Complète.'''
+corrige = '''
+import numpy as np
+
+def corrige(g, s, v):
+    g = np.array(g)
+    s = np.array(s)
+    c = g - (s - v)
+    return c.mean()
+'''
+depart = '''
+import numpy as np
+
+def corrige(g, s, v):
+    g = np.array(g)
+    s = np.array(s)
+    c = ___
+    return c.mean()
+'''
+indices = [
+  '''Le gain, moins l'écart du prix à sa vraie moyenne.''',
+]
+solution = '''On appelle le prix une **variable de contrôle** : on connaît sa vraie moyenne, donc on connaît sa part de malchance.'''
+
+[[question.test]]
+appel = '''corrige([0, 10, 20], [95, 110, 119], 100)'''
+attendu = '''2.0'''
+message = '''De combien chaque prix s'écarte-t-il de 100 ?'''
+
+[[question.test]]
+appel = '''corrige([4, 0], [54, 48], 50)'''
+cache = true
+attendu = '''1.0'''
+message = '''Et autour de 50 ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def corrige(g, s, v):
+    g = np.array(g)
+    s = np.array(s)
+    c = g + (s - v)
+    return c.mean()
+'''
+erreur = 'signe:sens'
+retour = '''Un prix trop haut gonfle-t-il le gain, ou l'inverse ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def corrige(g, s, v):
+    g = np.array(g)
+    s = np.array(s)
+    c = g - s
+    return c.mean()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Retires-tu le prix entier, ou son écart ?'''
+
+[[question]]
+id = 'INFO-203.C2.K26'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Tu veux une fourchette plus étroite. Que faire en premier ?'''
+solution = '''On cherche d'abord ce que l'on sait déjà. La force brute vient ensuite.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Tu tires des nombres normaux, et le gain monte toujours avec eux.'''
+solution = '''Un tirage haut et son opposé se compensent.'''
+
+[[question.partie.choix]]
+texte = '''Des miroirs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une variable de contrôle'''
+erreur = 'methode:reduction'
+retour = '''Connais-tu ici une vraie moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+erreur = 'methode:reduction'
+retour = '''Peux-tu d'abord profiter de la symétrie ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Tu simules un produit compliqué. Un produit très proche a une formule exacte.'''
+solution = '''L'erreur observée sur le produit connu corrige l'autre.'''
+
+[[question.partie.choix]]
+texte = '''Une variable de contrôle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Des miroirs'''
+erreur = 'methode:reduction'
+retour = '''Quelle information te donne la formule exacte ?'''
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+erreur = 'methode:reduction'
+retour = '''Peux-tu d'abord te servir de la formule ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Rien n'est symétrique, et tu ne connais aucune valeur exacte.'''
+solution = '''Il reste la force du nombre.'''
+
+[[question.partie.choix]]
+texte = '''Plus de tirages'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Des miroirs'''
+erreur = 'methode:reduction'
+retour = '''Qu'est-ce qui servirait de miroir ?'''
+
+[[question.partie.choix]]
+texte = '''Une variable de contrôle'''
+erreur = 'methode:reduction'
+retour = '''Quelle vraie moyenne utiliserais-tu ?'''
+
+[[question]]
+id = 'INFO-203.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Tu as 1 000 tirages et leurs 1 000 miroirs. Tu calcules l'erreur avec $\sqrt{2000}$. Est-ce juste ?'''
+solution = '''Un tirage et son miroir sont liés. On fait d'abord la moyenne de chaque paire, puis on compte 1 000 valeurs indépendantes.'''
+
+[[question.choix]]
+texte = '''Non : seules les 1 000 paires sont indépendantes'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : il y a bien 2 000 nombres dans le tableau, et la formule demande leur nombre'''
+erreur = 'notion:independance'
+retour = '''Le miroir apporte-t-il un hasard nouveau ?'''
+
+[[question.choix]]
+texte = '''Non : l'erreur est nulle'''
+erreur = 'notion:independance'
+retour = '''La moyenne des **gains** tombe-t-elle toujours juste, avec des miroirs ?'''
+
+[[question]]
+id = 'INFO-203.C2.K28'
+type = 'ordre'
+forme = 'code'
+niveau = 3
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Remets ce programme en ordre. Il estime la valeur d'un droit d'acheter à 100.'''
+elements = [
+  '''import numpy as np''',
+  '''r = np.random.default_rng(3)''',
+  '''z = r.normal(0, 1, 10000)''',
+  '''s = 100 + 20 * z''',
+  '''g = np.maximum(s - 100, 0)''',
+  '''print(round(g.mean()))''',
+]
+solution = '''Du hasard brut, des prix, des gains, une moyenne. Le résultat est proche de 8.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Qui tire les nombres `z` ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:ordre_des_blocs'
+retour = '''De quel hasard partent les prix ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Le gain se calcule sur quels prix ?'''
+
+[[question]]
+id = 'INFO-203.C2.K29'
+type = 'code'
+niveau = 4
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Complète l'estimation **avec son erreur**, pour un droit d'acheter à `k`.'''
+corrige = '''
+import numpy as np
+
+def estime(s, k):
+    s = np.array(s)
+    g = np.maximum(s - k, 0)
+    e = g.std(ddof=1)
+    e = e / np.sqrt(len(g))
+    return [g.mean(), e]
+'''
+depart = '''
+import numpy as np
+
+def estime(s, k):
+    s = np.array(s)
+    g = np.maximum(s - k, 0)
+    e = ___
+    return [g.mean(), e]
+'''
+indices = [
+  '''L'erreur porte sur la moyenne des **gains**.''',
+]
+solution = '''Deux nombres, toujours donnés ensemble.'''
+
+[[question.test]]
+appel = '''estime([95, 120, 105, 100], 100)'''
+tolerance = '0.001'
+attendu = '''[6.25, 4.732424]'''
+message = '''De quel tableau prends-tu l'écart-type ?'''
+
+[[question.test]]
+appel = '''estime([60, 80, 40], 50)'''
+tolerance = '0.001'
+cache = true
+attendu = '''[13.333333, 8.819171]'''
+message = '''Et avec trois scénarios ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def estime(s, k):
+    s = np.array(s)
+    g = np.maximum(s - k, 0)
+    e = s.std(ddof=1)
+    e = e / np.sqrt(len(g))
+    return [g.mean(), e]
+'''
+erreur = 'enonce:lecture'
+retour = '''L'écart-type des gains, ou celui des prix ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def estime(s, k):
+    s = np.array(s)
+    g = np.maximum(s - k, 0)
+    e = g.std(ddof=1)
+    e = e / len(g)
+    return [g.mean(), e]
+'''
+erreur = 'notion:racine_n'
+retour = '''Divise-t-on par le nombre, ou par sa racine ?'''
+
+[[question]]
+id = 'INFO-203.C2.K30'
+type = 'nombre'
+niveau = 4
+competences = ['INFO-203:estimation_monte_carlo']
+enonce = '''Ta simulation prend $<<t>>$ secondes et donne une erreur de $<<e>>$. Combien de secondes faut-il pour une erreur de $<<f>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De combien de fois l'erreur doit-elle baisser ?''',
+]
+solution = '''L'erreur baisse de $<<e>> \div <<f>>$, et le temps grandit comme le **carré** de ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''Le temps suit-il l'erreur, ou son carré ?'''
+
+[[question.jeu]]
+valeurs = { t = '2', e = '0.4', f = '0.1', r = '32', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { t = '5', e = '0.6', f = '0.2', r = '45', w1 = '15' }
+
+[[question.jeu]]
+valeurs = { t = '3', e = '0.5', f = '0.05', r = '300', w1 = '30' }

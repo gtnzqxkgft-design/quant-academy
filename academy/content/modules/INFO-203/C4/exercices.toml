@@ -1,0 +1,307 @@
+
+
+[[question]]
+id = 'INFO-203.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Tu places $<<p>>$ % de ton argent dans une action qui fait $<<x>>$ %, et le reste dans une autre qui fait $<<y>>$ %. Quel est le rendement du portefeuille, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<p>>*<<x>>+(100-<<p>>)*<<y>>)/100' }
+indices = [
+  '''Chaque rendement, multiplié par sa part.''',
+]
+solution = '''La seconde part vaut $100 - <<p>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:portefeuille'
+retour = '''Les deux parts sont-elles égales ?'''
+
+[[question.jeu]]
+valeurs = { p = '40', x = '10', y = '5', r = '7', w1 = '7.5' }
+
+[[question.jeu]]
+valeurs = { p = '25', x = '20', y = '-4', r = '2', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { p = '60', x = '15', y = '5', r = '11', w1 = '10' }
+
+[[question]]
+id = 'INFO-203.C4.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Tu veux lier deux hasards avec $\rho = <<c>>$. Par quel nombre multiplies-tu le **second** tirage ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$\sqrt{1 - \rho^2}$.''',
+]
+solution = '''Le carré, la soustraction, la racine.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où sont le carré et la racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { c = '0.28', r = '0.96', w1 = '0.72', w2 = '0.9216' }
+
+[[question.jeu]]
+valeurs = { c = '0.8', r = '0.6', w1 = '0.2', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { c = '0.96', r = '0.28', w1 = '0.04', w2 = '0.0784' }
+
+[[question]]
+id = 'INFO-203.C4.E03'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+l = [2, -4, 6, -10, 1]
+g = np.array(l)
+q = np.quantile(g, 0.25)
+print(q)
+print(g[g <= q].mean())
+'''
+acceptees = ['''-4.0
+-7.0''']
+indices = [
+  '''Range d'abord les cinq gains.''',
+]
+solution = '''Rangés : −10, −4, 1, 2, 6. Le quantile est −4, et la moyenne de −10 et −4 vaut −7.'''
+
+[[question.piege]]
+reponse = '''-10.0
+-10.0'''
+erreur = 'notion:quantile'
+retour = '''Quelle est la deuxième valeur, une fois rangées ?'''
+
+[[question.piege]]
+reponse = '''-4.0
+-4.0'''
+erreur = 'notion:perte_au_dela'
+retour = '''Quelles valeurs passent le masque ?'''
+
+[[question]]
+id = 'INFO-203.C4.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''`np.corrcoef(x, y)` rend un petit tableau : des 1 sur la diagonale, la corrélation ailleurs. Écris la fonction qui rend la corrélation.'''
+corrige = '''
+import numpy as np
+
+def corr(x, y):
+    c = np.corrcoef(x, y)
+    return c[0, 1]
+'''
+depart = '''
+import numpy as np
+
+def corr(x, y):
+    return ___
+'''
+indices = [
+  '''Première ligne, deuxième colonne.''',
+]
+solution = '''Toujours entre −1 et 1. Compare-la à la corrélation que tu voulais fabriquer.'''
+
+[[question.test]]
+appel = '''corr([1, 2, 3], [2, 4, 7])'''
+tolerance = '0.001'
+attendu = '''0.993399'''
+message = '''Où se trouve la corrélation, dans le tableau ?'''
+
+[[question.test]]
+appel = '''corr([1, 2, 3], [3, 2, 1])'''
+tolerance = '0.001'
+cache = true
+attendu = '''-1.0'''
+message = '''Et quand l'une monte pendant que l'autre baisse ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def corr(x, y):
+    c = np.corrcoef(x, y)
+    return c[0, 0]
+'''
+erreur = 'notion:indice_zero'
+retour = '''Que contient la diagonale ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def corr(x, y):
+    c = np.cov(x, y)
+    return c[0, 1]
+'''
+erreur = 'notion:correlation'
+retour = '''Une covariance, ou une corrélation ?'''
+
+[[question]]
+id = 'INFO-203.C4.E05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Une VaR à $<<a>>$ % est suivie pendant $<<n>>$ jours. Combien de dépassements attends-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La part des jours au-delà de la VaR.''',
+]
+solution = '''$<<n>> \times (100 - <<a>>) \div 100$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:var'
+retour = '''Les jours de dépassement, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { n = '500', a = '99', r = '5', w1 = '495' }
+
+[[question.jeu]]
+valeurs = { n = '250', a = '96', r = '10', w1 = '240' }
+
+[[question.jeu]]
+valeurs = { n = '1000', a = '97', r = '30', w1 = '970' }
+
+[[question]]
+id = 'INFO-203.C4.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Les quatre pires pertes, sur 80 scénarios : $<<a>>$, $<<b>>$, $<<c>>$ et $<<d>>$ €. Quelle est la perte moyenne au-delà de la VaR à 95 %, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>+<<b>>+<<c>>+<<d>>)/4' }
+indices = [
+  '''5 % de 80 scénarios, cela fait 4.''',
+]
+solution = '''La moyenne des quatre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Est-ce le début de la zone, ou sa moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''Sur combien de scénarios fais-tu la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '14', c = '16', d = '40', r = '20', w1 = '10', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '6', c = '9', d = '20', r = '10', w1 = '5', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '100', b = '110', c = '130', d = '260', r = '150', w1 = '100', w2 = '7.5' }
+
+[[question]]
+id = 'INFO-203.C4.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Écris la VaR d'un portefeuille : une part `w` dans `x`, le reste dans `y`.'''
+corrige = '''
+import numpy as np
+
+def risque(x, y, w, a):
+    x = np.array(x)
+    y = np.array(y)
+    r = w * x + (1 - w) * y
+    q = np.quantile(r, 1 - a)
+    return -q
+'''
+depart = '''
+import numpy as np
+
+def risque(x, y, w, a):
+    x = np.array(x)
+    y = np.array(y)
+    return ___
+'''
+indices = [
+  '''D'abord un rendement par scénario, ensuite le quantile.''',
+]
+solution = '''On ne combine jamais deux VaR : on combine les scénarios, puis on lit une seule VaR.'''
+
+[[question.test]]
+appel = '''risque([-10, 0, 10, 5, -5], [0, 10, -10, 5, -5], 0.5, 0.75)'''
+attendu = '''5.0'''
+message = '''Quel est le rendement de chaque scénario ? Range-les ensuite.'''
+
+[[question.test]]
+appel = '''risque([-8, 4, 0, 12, -4], [4, -8, 0, 4, 8], 0.25, 0.75)'''
+cache = true
+attendu = '''-0.0'''
+message = '''Et avec un quart dans la première ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def risque(x, y, w, a):
+    x = np.array(x)
+    y = np.array(y)
+    r = x + y
+    q = np.quantile(r, 1 - a)
+    return -q
+'''
+erreur = 'notion:portefeuille'
+retour = '''Chaque action reçoit-elle tout l'argent ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def risque(x, y, w, a):
+    x = np.array(x)
+    y = np.array(y)
+    r = w * x + (1 - w) * y
+    q = np.quantile(r, 1 - a)
+    return q
+'''
+erreur = 'signe:sens'
+retour = '''Une perte s'écrit-elle ici avec un signe moins ?'''
+
+[[question]]
+id = 'INFO-203.C4.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Ton fichier contient une perte énorme, bien plus forte que les autres. Tu la retires, car elle est « aberrante ». Que se passe-t-il ?'''
+indices = [
+  '''Est-ce une faute de saisie, ou un vrai mauvais jour ?''',
+]
+solution = '''Si la perte a eu lieu, elle est l'information la plus utile du fichier. On ne retire qu'une erreur prouvée.'''
+
+[[question.choix]]
+texte = '''La mesure du risque baisse, et le vrai risque reste le même'''
+correct = true
+
+[[question.choix]]
+texte = '''La mesure devient plus juste, car une valeur extrême fausse toujours une moyenne'''
+erreur = 'methode:donnees_retirees'
+retour = '''Un tel jour peut-il revenir ?'''
+
+[[question.choix]]
+texte = '''Rien : une seule ligne ne compte pas'''
+erreur = 'methode:donnees_retirees'
+retour = '''Combien de lignes la perte moyenne au-delà utilise-t-elle ?'''

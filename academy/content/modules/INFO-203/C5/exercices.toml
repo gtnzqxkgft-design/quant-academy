@@ -1,0 +1,337 @@
+
+
+[[question]]
+id = 'INFO-203.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Combien de mégaoctets pour un tableau de $<<n>>$ lignes et $<<k>>$ colonnes, à 8 octets par nombre ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<k>>*8/1000000' }
+indices = [
+  '''Le nombre de cases, fois 8, puis un million d'octets par Mo.''',
+]
+solution = '''$<<n>> \times <<k>> \times 8 \div 1\,000\,000$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'octets par nombre ?'''
+
+[[question.jeu]]
+valeurs = { n = '50000', k = '20', r = '8', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '10000', k = '365', r = '29.2', w1 = '3.65' }
+
+[[question.jeu]]
+valeurs = { n = '200000', k = '10', r = '16', w1 = '2' }
+
+[[question]]
+id = 'INFO-203.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Écris, sans boucle : le nombre de jours de hausse de **chaque** scénario. `x` a une ligne par scénario.'''
+corrige = '''
+import numpy as np
+
+def hausses(x):
+    x = np.array(x)
+    m = x > 0
+    return m.sum(axis=1)
+'''
+depart = '''
+import numpy as np
+
+def hausses(x):
+    x = np.array(x)
+    return ___
+'''
+indices = [
+  '''Un masque, puis une somme par ligne.''',
+]
+solution = '''La somme d'un masque compte les vrais.'''
+
+[[question.test]]
+appel = '''hausses([[1, -1, 5], [0, 3, -2]])'''
+attendu = '''[2, 1]'''
+message = '''Combien de réponses attends-tu : 2, ou 3 ?'''
+
+[[question.test]]
+appel = '''hausses([[1, 1], [-1, -4]])'''
+cache = true
+attendu = '''[2, 0]'''
+message = '''Et avec deux jours ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def hausses(x):
+    x = np.array(x)
+    m = x > 0
+    return m.sum(axis=0)
+'''
+erreur = 'notion:axe'
+retour = '''Un total par scénario, ou par jour ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def hausses(x):
+    x = np.array(x)
+    m = x > 0
+    return x.sum(axis=1)
+'''
+erreur = 'notion:masque'
+retour = '''Additionnes-tu les hausses, ou les comptes-tu ?'''
+
+[[question]]
+id = 'INFO-203.C5.E03'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+z = np.array([[1, 2], [3, 4]])
+print(z.sum(axis=0))
+print(z.sum(axis=1))
+'''
+acceptees = ['''[4 6]
+[3 7]''']
+indices = [
+  '''`axis=0` descend le long des lignes.''',
+]
+solution = '''`axis=0` : un total par colonne. `axis=1` : un total par ligne.'''
+
+[[question.piege]]
+reponse = '''[3 7]
+[4 6]'''
+erreur = 'notion:axe'
+retour = '''Dans quel sens avance `axis=0` ?'''
+
+[[question.piege]]
+reponse = '''10
+10'''
+erreur = 'notion:axe'
+retour = '''Un seul total, ou un par colonne ?'''
+
+[[question]]
+id = 'INFO-203.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''100 000 scénarios prennent $<<t>>$ s. Combien de secondes pour $<<n>>$ scénarios ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le temps suit le nombre de scénarios.''',
+]
+solution = '''$<<t>> \times <<n>> \div 100\,000$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+tolerance = '0.01'
+erreur = 'notion:racine_n'
+retour = '''Est-ce l'erreur qui suit la racine, ou le temps ?'''
+
+[[question.jeu]]
+valeurs = { t = '2', n = '1000000', r = '20', w1 = '6.3246' }
+
+[[question.jeu]]
+valeurs = { t = '0.5', n = '400000', r = '2', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { t = '3', n = '50000', r = '1.5', w1 = '2.1213' }
+
+[[question]]
+id = 'INFO-203.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Compare deux droits d'acheter, à `k` et à `q`, sur les **mêmes** prix simulés `s`. Écris l'écart moyen entre leurs gains.'''
+corrige = '''
+import numpy as np
+
+def ecart(s, k, q):
+    s = np.array(s)
+    a = np.maximum(s - k, 0)
+    b = np.maximum(s - q, 0)
+    return (a - b).mean()
+'''
+depart = '''
+import numpy as np
+
+def ecart(s, k, q):
+    s = np.array(s)
+    return ___
+'''
+indices = [
+  '''Deux gains, une différence, une moyenne.''',
+]
+solution = '''Un écart scénario par scénario : la chance s'efface, car elle est la même des deux côtés.'''
+
+[[question.test]]
+appel = '''ecart([90, 105, 120, 101], 100, 110)'''
+attendu = '''4.0'''
+message = '''Quel est l'écart dans chaque scénario ?'''
+
+[[question.test]]
+appel = '''ecart([50, 70], 40, 60)'''
+cache = true
+attendu = '''15.0'''
+message = '''Et avec d'autres seuils ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(s, k, q):
+    s = np.array(s)
+    a = np.maximum(s - k, 0)
+    b = s - q
+    return (a - b).mean()
+'''
+erreur = 'notion:option'
+retour = '''Un gain peut-il être négatif ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(s, k, q):
+    s = np.array(s)
+    a = np.maximum(s - k, 0)
+    b = np.maximum(s - q, 0)
+    return a.mean()
+'''
+erreur = 'enonce:lecture'
+retour = '''L'écart entre les deux droits, ou la valeur du premier ?'''
+
+[[question]]
+id = 'INFO-203.C5.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un site fabrique des mots de passe avec `default_rng(42)`. Où est le danger ?'''
+indices = [
+  '''Que se passe-t-il si quelqu'un d'autre écrit la même ligne ?''',
+]
+solution = '''Une graine rend le hasard **refaisable** : c'est ce qu'on veut dans une simulation, et surtout pas pour un secret. Python a le module `secrets` pour cela.'''
+
+[[question.choix]]
+texte = '''N'importe qui peut retrouver les mêmes mots de passe'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : le générateur est si compliqué que personne ne peut deviner ses tirages'''
+erreur = 'notion:graine'
+retour = '''Faut-il deviner, quand on connaît la graine ?'''
+
+[[question.choix]]
+texte = '''Les mots de passe seront trop courts'''
+erreur = 'notion:graine'
+retour = '''La graine fixe-t-elle la longueur ?'''
+
+[[question]]
+id = 'INFO-203.C5.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Écris le contrôle d'une simulation : la moyenne de `x` est-elle à **trois** erreurs ou moins de `v` ?'''
+corrige = '''
+import numpy as np
+
+def valide(x, v):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    e = s / np.sqrt(len(x))
+    d = abs(x.mean() - v)
+    return bool(d <= 3 * e)
+'''
+depart = '''
+import numpy as np
+
+def valide(x, v):
+    x = np.array(x)
+    return ___
+'''
+indices = [
+  '''L'écart, comparé à trois erreurs standard.''',
+]
+solution = '''Une simulation qui échoue à ce contrôle ne sort pas du brouillon.'''
+
+[[question.test]]
+appel = '''valide([1, 2, 3, 4], 4)'''
+attendu = '''True'''
+message = '''Combien vaut l'erreur standard, ici ?'''
+
+[[question.test]]
+appel = '''valide([1, 2, 3, 4], 5)'''
+attendu = '''False'''
+message = '''Et si la valeur attendue est plus loin ?'''
+
+[[question.test]]
+appel = '''valide([10, 12, 14], 13)'''
+cache = true
+attendu = '''True'''
+message = '''Et avec trois tirages ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def valide(x, v):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    e = s / np.sqrt(len(x))
+    d = abs(x.mean() - v)
+    return bool(d <= e)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'erreurs acceptes-tu ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def valide(x, v):
+    x = np.array(x)
+    s = x.std(ddof=1)
+    e = s
+    d = abs(x.mean() - v)
+    return bool(d <= 3 * e)
+'''
+erreur = 'notion:ecart_type_erreur'
+retour = '''L'écart-type d'un tirage, ou celui de la moyenne ?'''
+
+[[question]]
+id = 'INFO-203.C5.E08'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:vectorisation_simulation']
+enonce = '''Un essai de 1 000 tirages donne une erreur de $<<e>>$. Combien de tirages en tout pour une erreur de $<<f>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De combien de fois l'erreur doit-elle baisser ? Mets ce nombre au carré.''',
+]
+solution = '''$1\,000 \times (<<e>> \div <<f>>)^2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_n'
+retour = '''Le nombre de tirages suit-il l'erreur, ou son carré ?'''
+
+[[question.jeu]]
+valeurs = { e = '0.5', f = '0.1', r = '25000', w1 = '5000' }
+
+[[question.jeu]]
+valeurs = { e = '0.3', f = '0.1', r = '9000', w1 = '3000' }
+
+[[question.jeu]]
+valeurs = { e = '2', f = '0.5', r = '16000', w1 = '4000' }

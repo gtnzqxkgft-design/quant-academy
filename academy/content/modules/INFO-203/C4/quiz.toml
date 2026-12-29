@@ -1,0 +1,324 @@
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'INFO-203.C4.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''La corrélation entre deux actions est de −0,7. Que se passe-t-il en général quand la première monte ?'''
+solution = '''Le signe donne le sens, la taille donne la force du lien.'''
+
+[[question.choix]]
+texte = '''La seconde baisse'''
+correct = true
+
+[[question.choix]]
+texte = '''La seconde monte, mais 0,7 fois moins que la première'''
+erreur = 'notion:correlation'
+retour = '''Que dit le signe moins ?'''
+
+[[question.choix]]
+texte = '''On ne peut rien dire'''
+erreur = 'notion:correlation'
+retour = '''Quelle corrélation voudrait dire « aucun lien » ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''$z_1 = <<a>>$, $z_2 = <<b>>$ et $\rho = <<c>>$. Que vaut $\rho z_1 + \sqrt{1 - \rho^2}\,z_2$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''La racine vaut $<<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où sont le carré et la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', c = '0.6', k = '0.8', r = '3.4', w1 = '2.6' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', c = '0.8', k = '0.6', r = '2.2', w1 = '1.8' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '-2', c = '0.6', k = '0.8', r = '-1', w1 = '-0.2' }
+
+[[question]]
+id = 'INFO-203.C4.Q03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''$<<a>>$ € font $<<p>>$ %, et $<<b>>$ € font $<<q>>$ %. Combien vaut le tout, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<a>>*(1+<<p>>/100)+<<b>>*(1+<<q>>/100)' }
+solution = '''$<<u>> + <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:portefeuille'
+retour = '''Chaque rendement s'applique-t-il à tout l'argent ?'''
+
+[[question.jeu]]
+valeurs = { a = '1000', p = '30', b = '3000', q = '-10', u = '1300', v = '2700', r = '4000', w1 = '4800' }
+
+[[question.jeu]]
+valeurs = { a = '4000', p = '-50', b = '6000', q = '40', u = '2000', v = '8400', r = '10400', w1 = '9000' }
+
+[[question.jeu]]
+valeurs = { a = '2500', p = '20', b = '2500', q = '4', u = '3000', v = '2600', r = '5600', w1 = '6200' }
+
+[[question]]
+id = 'INFO-203.C4.Q04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''VaR à 99 % sur un jour : 5 000 €. Combien de jours par an, environ, perd-on davantage ?'''
+solution = '''Un jour sur cent, sur environ 250 jours de Bourse.'''
+
+[[question.choix]]
+texte = '''Deux ou trois'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun, puisque la VaR est la perte maximale que la banque accepte de subir'''
+erreur = 'notion:var'
+retour = '''La VaR est-elle un maximum ?'''
+
+[[question.choix]]
+texte = '''Quatre-vingt-dix-neuf'''
+erreur = 'notion:var'
+retour = '''Les 99 % sont-ils les bons jours, ou les mauvais ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Des gains normaux, de moyenne $<<m>>$ et d'écart-type $<<s>>$. Quelle est la VaR à 95 %, égale à $1{,}645\,\sigma - \mu$ ?'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '1.645*<<s>>-<<m>>' }
+solution = '''$1{,}645 \times <<s>> - <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Un gain moyen augmente-t-il la perte ?'''
+
+[[question.jeu]]
+valeurs = { s = '30', m = '10', r = '39.35', w1 = '59.35' }
+
+[[question.jeu]]
+valeurs = { s = '8', m = '3', r = '10.16', w1 = '16.16' }
+
+[[question.jeu]]
+valeurs = { s = '12', m = '4', r = '15.74', w1 = '23.74' }
+
+[[question]]
+id = 'INFO-203.C4.Q06'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Complète : la probabilité de perdre **plus** que `s` euros. `g` contient les gains.'''
+corrige = '''
+import numpy as np
+
+def proba(g, s):
+    g = np.array(g)
+    return (g < -s).mean()
+'''
+depart = '''
+import numpy as np
+
+def proba(g, s):
+    g = np.array(g)
+    return ___
+'''
+solution = '''Un masque du côté des pertes, puis sa moyenne.'''
+
+[[question.test]]
+appel = '''proba([-5, 0, 2, -1, 8], 1)'''
+attendu = '''0.2'''
+message = '''Quels gains sont pires que −1 ?'''
+
+[[question.test]]
+appel = '''proba([-4, -6], 3)'''
+cache = true
+attendu = '''1.0'''
+message = '''Et quand tout est mauvais ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def proba(g, s):
+    g = np.array(g)
+    return (g < s).mean()
+'''
+erreur = 'signe:sens'
+retour = '''Une perte de `s` est un gain de combien ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def proba(g, s):
+    g = np.array(g)
+    return (g <= -s).mean()
+'''
+erreur = 'inegalite:stricte'
+retour = '''Perdre exactement `s`, est-ce perdre plus ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q07'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Les trois scénarios au-delà de la VaR perdent $<<a>>$, $<<b>>$ et $<<c>>$ €. Quelle est la perte moyenne au-delà, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>+<<b>>+<<c>>)/3' }
+solution = '''La moyenne des trois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Est-ce le début de la zone, ou sa moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '22', c = '48', r = '30', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '8', c = '15', r = '10', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '100', c = '200', r = '130', w1 = '90' }
+
+[[question]]
+id = 'INFO-203.C4.Q08'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''La perte moyenne au-delà peut-elle être plus petite que la VaR ?'''
+solution = '''C'est une moyenne de pertes qui dépassent toutes la VaR, ou l'égalent.'''
+
+[[question.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, quand les pires scénarios sont très rares et comptent peu dans la moyenne'''
+erreur = 'notion:perte_au_dela'
+retour = '''Quelles pertes entrent dans cette moyenne ?'''
+
+[[question.choix]]
+texte = '''Oui, si la moyenne des gains est positive'''
+erreur = 'notion:perte_au_dela'
+retour = '''Les bons scénarios entrent-ils dans cette moyenne ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q09'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Deux hasards de corrélation −1. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+z = np.array([2, -3])
+x = -1 * z
+print(x)
+print((z + x).sum())
+'''
+acceptees = ['''[-2 3]
+0''']
+solution = '''L'un annule l'autre dans chaque scénario : le risque du total est nul.'''
+
+[[question.piege]]
+reponse = '''[-2 -3]
+-6'''
+erreur = 'signe:sens'
+retour = '''Que devient −3, multiplié par −1 ?'''
+
+[[question.piege]]
+reponse = '''[-2 3]
+1'''
+erreur = 'notion:correlation'
+retour = '''Que se passe-t-il quand on les additionne ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q10'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Deux lignes apportent $<<a>>$ % et $<<b>>$ % de volatilité, avec une corrélation de $<<c>>$. Quelle est la volatilité totale, en % ? La variance vaut $a^2 + b^2 + 2\rho ab$.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.01'
+verif = { calcul = 'sqrt(<<a>>**2+<<b>>**2+2*<<c>>*<<a>>*<<b>>)' }
+solution = '''La racine de la variance totale.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:diversification'
+retour = '''Les volatilités s'additionnent-elles, quand la corrélation n'est pas 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '8', c = '0', r = '10', w1 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '3', c = '0.5', r = '9.8488578018', w1 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '7', c = '0.5', r = '19.4679223339', w1 = '22' }
+
+[[question]]
+id = 'INFO-203.C4.Q11'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Avec quelle corrélation le mélange de deux actions ne réduit-il **pas** le risque ?'''
+solution = '''Elles bougent alors exactement ensemble : rien ne compense rien.'''
+
+[[question.choix]]
+texte = '''1'''
+correct = true
+
+[[question.choix]]
+texte = '''0, car deux actions sans aucun lien ne peuvent pas se protéger l'une l'autre'''
+erreur = 'notion:diversification'
+retour = '''Deux actions indépendantes ont-elles toujours leurs mauvais jours ensemble ?'''
+
+[[question.choix]]
+texte = '''−1'''
+erreur = 'notion:diversification'
+retour = '''Que se passe-t-il quand l'une monte autant que l'autre baisse ?'''
+
+[[question]]
+id = 'INFO-203.C4.Q12'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_portefeuille']
+enonce = '''Tu multiplies la VaR d'un jour par $\sqrt{10}$ pour obtenir celle de dix jours. Que supposes-tu ?'''
+solution = '''Si un mauvais jour en annonce un autre, les pertes s'enchaînent et la vraie VaR est plus haute.'''
+
+[[question.choix]]
+texte = '''Que les jours sont indépendants'''
+correct = true
+
+[[question.choix]]
+texte = '''Que les dix jours seront tous aussi mauvais que le premier'''
+erreur = 'notion:racine_temps'
+retour = '''Par quel nombre multiplierais-tu, dans ce cas ?'''
+
+[[question.choix]]
+texte = '''Que la volatilité diminue'''
+erreur = 'notion:racine_temps'
+retour = '''La racine vient-elle d'une volatilité qui change ?'''

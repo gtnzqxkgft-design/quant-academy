@@ -1,0 +1,1233 @@
+# Parcours en cartes de INFO-203.C3. Des chemins entiers : marches, prix log-normaux, contrôles. Exemples fictifs.
+
+[[notion]]
+id = 'INFO-203.C3:marche'
+titre = '''Pas à pas'''
+competence = 'INFO-203:simulation_trajectoires'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-203.C3:prix'
+titre = '''Des rendements aux prix'''
+competence = 'INFO-203:simulation_trajectoires'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K28', 'K29', 'K30', 'E03', 'E04', 'Q04', 'Q05', 'Q10']
+
+[[notion]]
+id = 'INFO-203.C3:echelle'
+titre = '''Le temps et la volatilité'''
+competence = 'INFO-203:simulation_trajectoires'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K26', 'E05', 'E06', 'Q06', 'Q07', 'Q11']
+
+[[notion]]
+id = 'INFO-203.C3:verifier'
+titre = '''Le chemin et son contrôle'''
+competence = 'INFO-203:simulation_trajectoires'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'E07', 'E08', 'Q08', 'Q09', 'Q12']
+
+[[point]]
+id = 'INFO-203.C3.P1'
+indices = [
+  '''Ajoute les pas un par un.''',
+]
+solution = '''1, 2, 1, puis 2.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'signe:sens'
+retour = '''Que fait le pas de −1 ?'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'notion:cumul'
+retour = '''Le dernier pas, ou l'endroit où il mène ?'''
+
+[[point]]
+id = 'INFO-203.C3.P2'
+indices = [
+  '''Les rendements logarithmiques s'additionnent.''',
+]
+solution = '''$0{,}2 - 0{,}2 = 0$, et $80 \times e^0 = 80$.'''
+
+[[point.piege]]
+reponse = '76.8'
+erreur = 'notion:rendement_log'
+retour = '''Est-ce un rendement simple, ou logarithmique ?'''
+
+[[point]]
+id = 'INFO-203.C3.P3'
+indices = [
+  '''La racine du nombre de pas.''',
+]
+solution = '''$40 \div \sqrt{100} = 4$.'''
+
+[[point.piege]]
+reponse = '0.4'
+erreur = 'notion:racine_temps'
+retour = '''Divise-t-on par le nombre de pas, ou par sa racine ?'''
+
+[[point]]
+id = 'INFO-203.C3.P4'
+indices = [
+  '''Un nombre par pas, pour chaque scénario.''',
+]
+solution = '''$2\,000 \times 50 = 100\,000$.'''
+
+[[point.piege]]
+reponse = '2050'
+erreur = 'methode:operation'
+retour = '''Combien de nombres pour un seul scénario ?'''
+
+[[question]]
+id = 'INFO-203.C3.K01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Chaque jour, une action fictive monte de 1 € ou baisse de 1 €, à pile ou face. Après 100 jours, où est-elle le plus souvent ?'''
+solution = '''Les hausses et les baisses se compensent, mais jamais exactement. L'écart habituel vaut $\sqrt{100} = 10$ €.'''
+
+[[question.choix]]
+texte = '''À moins de 20 € du départ'''
+correct = true
+
+[[question.choix]]
+texte = '''Exactement au départ, puisqu'il y a autant de piles que de faces'''
+erreur = 'notion:marche'
+retour = '''Cent lancers donnent-ils toujours cinquante piles ?'''
+
+[[question.choix]]
+texte = '''À environ 100 € du départ'''
+erreur = 'notion:marche'
+retour = '''Faudrait-il gagner tous les lancers ?'''
+
+[[question]]
+id = 'INFO-203.C3.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''`cumsum` additionne au fur et à mesure. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+x = np.array([1, -1, 1, 1])
+print(np.cumsum(x))
+print(x.sum())
+'''
+acceptees = ['''[1 0 1 2]
+2''']
+solution = '''Le tableau des pas devient le tableau des positions. La dernière position est la somme de tous les pas.'''
+
+[[question.piege]]
+reponse = '''[1 -1 1 1]
+2'''
+erreur = 'notion:cumul'
+retour = '''Les pas, ou les endroits où ils mènent ?'''
+
+[[question.piege]]
+reponse = '''[1 2 3 4]
+4'''
+erreur = 'signe:sens'
+retour = '''Que fait le pas de −1 ?'''
+
+[[question]]
+id = 'INFO-203.C3.K03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Une marche fait $<<n>>$ pas de 1 €, dont $<<h>>$ vers le haut. De combien s'est-elle déplacée, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '2*<<h>>-<<n>>' }
+indices = [
+  '''Combien de pas vers le bas ?''',
+]
+solution = '''$<<h>>$ pas vers le haut, $<<b>>$ vers le bas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que font les autres pas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''Que retires-tu aux pas vers le haut ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', h = '7', b = '3', r = '4', w1 = '7', w2 = '-3' }
+
+[[question.jeu]]
+valeurs = { n = '20', h = '8', b = '12', r = '-4', w1 = '8', w2 = '-12' }
+
+[[question.jeu]]
+valeurs = { n = '100', h = '55', b = '45', r = '10', w1 = '55', w2 = '-45' }
+
+[[question]]
+id = 'INFO-203.C3.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Complète : les positions d'une marche qui part de `a`, avec les pas `x`.'''
+corrige = '''
+import numpy as np
+
+def marche(a, x):
+    x = np.array(x)
+    return a + np.cumsum(x)
+'''
+depart = '''
+import numpy as np
+
+def marche(a, x):
+    x = np.array(x)
+    return ___
+'''
+indices = [
+  '''Le départ, plus les pas cumulés.''',
+]
+solution = '''Une seule ligne, sans boucle, pour un chemin entier.'''
+
+[[question.test]]
+appel = '''marche(100, [1, -1, 1])'''
+attendu = '''[101, 100, 101]'''
+message = '''Où es-tu après chaque pas ?'''
+
+[[question.test]]
+appel = '''marche(50, [-2, 3])'''
+cache = true
+attendu = '''[48, 51]'''
+message = '''Et avec d'autres pas ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def marche(a, x):
+    x = np.array(x)
+    return np.cumsum(x)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''D'où part la marche ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def marche(a, x):
+    x = np.array(x)
+    return a + x
+'''
+erreur = 'notion:cumul'
+retour = '''Le deuxième pas part-il encore du départ ?'''
+
+[[question]]
+id = 'INFO-203.C3.K05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Chaque pas vaut $+<<a>>$ € ou $-<<a>>$ €, à pile ou face. Quel est l'écart-type de la position après $<<n>>$ pas, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<a>>*sqrt(<<n>>)' }
+indices = [
+  '''Les variances s'ajoutent, pas les écarts-types.''',
+]
+solution = '''$<<a>> \times \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''Tous les pas vont-ils dans le même sens ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle est la taille d'un pas ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', n = '25', r = '10', w1 = '50', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '5', n = '400', r = '100', w1 = '2000', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '3', n = '100', r = '30', w1 = '300', w2 = '10' }
+
+[[question]]
+id = 'INFO-203.C3.K06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''`z` a 1 000 lignes et 250 colonnes : un scénario par **ligne**, un jour par colonne. Comment obtiens-tu les 1 000 marches ?'''
+solution = '''`axis=1` avance de colonne en colonne, donc de jour en jour, dans chaque ligne.'''
+
+[[question.choix]]
+texte = '''`np.cumsum(z, axis=1)`'''
+correct = true
+
+[[question.choix]]
+texte = '''`np.cumsum(z, axis=0)`, car les scénarios sont rangés les uns sous les autres'''
+erreur = 'notion:axe'
+retour = '''Ajouterais-tu les pas d'un scénario à ceux du suivant ?'''
+
+[[question.choix]]
+texte = '''`np.cumsum(z)`'''
+erreur = 'notion:axe'
+retour = '''Combien de marches obtiendrais-tu ?'''
+
+[[question]]
+id = 'INFO-203.C3.K07'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Complète : où finit chaque scénario, à partir du tableau des pas `z` ?'''
+corrige = '''
+import numpy as np
+
+def fins(z):
+    z = np.array(z)
+    c = np.cumsum(z, axis=1)
+    return c[:, -1]
+'''
+depart = '''
+import numpy as np
+
+def fins(z):
+    z = np.array(z)
+    c = np.cumsum(z, axis=1)
+    return ___
+'''
+indices = [
+  '''Toutes les lignes, dernière colonne.''',
+]
+solution = '''Le dernier jour de chaque scénario.'''
+
+[[question.test]]
+appel = '''fins([[1, 2], [3, -1], [0, 4]])'''
+attendu = '''[3, 2, 4]'''
+message = '''Un résultat par ligne, ou par colonne ?'''
+
+[[question.test]]
+appel = '''fins([[1, 1, 1], [2, -5, 0]])'''
+cache = true
+attendu = '''[3, -3]'''
+message = '''Et avec trois pas ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def fins(z):
+    z = np.array(z)
+    c = np.cumsum(z, axis=1)
+    return c[-1]
+'''
+erreur = 'notion:axe'
+retour = '''Le dernier jour, ou le dernier scénario ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def fins(z):
+    z = np.array(z)
+    c = np.cumsum(z, axis=1)
+    return z[:, -1]
+'''
+erreur = 'notion:cumul'
+retour = '''Le dernier pas, ou la dernière position ?'''
+
+[[question]]
+id = 'INFO-203.C3.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Trois rendements **logarithmiques**. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+r = np.array([0.1, -0.1, 0.2])
+p = 100 * np.exp(r.cumsum())
+print(p[1])
+print(p[2] > 120)
+'''
+acceptees = ['''100.0
+True''']
+solution = '''$0{,}1 - 0{,}1 = 0$ : le prix revient à 100. Puis $e^{0{,}2} \approx 1{,}221$ : un peu plus que 20 %.'''
+
+[[question.piege]]
+reponse = '''99.0
+False'''
+erreur = 'notion:rendement_log'
+retour = '''Est-ce un rendement simple, ou logarithmique ?'''
+
+[[question.piege]]
+reponse = '''100.0
+False'''
+erreur = 'notion:exponentielle'
+retour = '''$e^{0{,}2}$ vaut-il exactement 1,2 ?'''
+
+[[question]]
+id = 'INFO-203.C3.K09'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Un prix part de $<<p>>$ €. Ses rendements logarithmiques sont $<<a>>$, puis $<<b>>$. Où finit-il, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '0.05'
+verif = { calcul = '<<p>>*exp(<<a>>+<<b>>)' }
+indices = [
+  '''Additionne les rendements, puis prends l'exponentielle.''',
+]
+solution = '''$<<p>> \times e^{<<c>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:rendement_log'
+retour = '''Est-ce un rendement simple, ou logarithmique ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris l'exponentielle ?'''
+
+[[question.jeu]]
+valeurs = { p = '100', a = '0.2', b = '0.05', c = '0.25', r = '128.4025416688', w1 = '126', w2 = '125' }
+
+[[question.jeu]]
+valeurs = { p = '50', a = '0.3', b = '0.1', c = '0.4', r = '74.5912348821', w1 = '71.5', w2 = '70' }
+
+[[question.jeu]]
+valeurs = { p = '200', a = '0.1', b = '0.2', c = '0.3', r = '269.9717615152', w1 = '264', w2 = '260' }
+
+[[question]]
+id = 'INFO-203.C3.K10'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Complète : le chemin d'un prix qui part de `a`, avec les rendements logarithmiques `r`.'''
+corrige = '''
+import numpy as np
+
+def chemin(a, r):
+    c = np.cumsum(r)
+    return a * np.exp(c)
+'''
+depart = '''
+import numpy as np
+
+def chemin(a, r):
+    c = np.cumsum(r)
+    return ___
+'''
+indices = [
+  '''Le départ, multiplié par l'exponentielle du cumul.''',
+]
+solution = '''Cumuler, prendre l'exponentielle, multiplier par le départ.'''
+
+[[question.test]]
+appel = '''chemin(100, [0.1, -0.1])'''
+tolerance = '0.001'
+attendu = '''[110.517092, 100.0]'''
+message = '''Une hausse, puis la baisse opposée : où reviens-tu ?'''
+
+[[question.test]]
+appel = '''chemin(40, [0.2, 0.2, -0.5])'''
+tolerance = '0.001'
+cache = true
+attendu = '''[48.85611, 59.672988, 36.193497]'''
+message = '''Et avec trois jours ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def chemin(a, r):
+    c = np.cumsum(r)
+    return a * (1 + c)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un rendement logarithmique se transforme-t-il en prix sans exponentielle ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def chemin(a, r):
+    c = np.cumsum(r)
+    return a + np.exp(c)
+'''
+erreur = 'methode:operation'
+retour = '''Le prix de départ s'ajoute-t-il, ou se multiplie-t-il ?'''
+
+[[question]]
+id = 'INFO-203.C3.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Un collègue simule un prix dans dix ans avec `100 + 60 * z`, où `z` est un tirage normal. Quel est le défaut ?'''
+solution = '''Dès que `z` passe sous −1,67, le prix devient négatif : environ une fois sur vingt. Avec l'exponentielle, cela n'arrive pas.'''
+
+[[question.choix]]
+texte = '''Certains prix simulés seront négatifs'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : la moyenne vaut bien 100, et l'écart-type est bien celui qu'il a choisi'''
+erreur = 'notion:lognormale'
+retour = '''Que vaut ce prix si `z` tombe à −2 ?'''
+
+[[question.choix]]
+texte = '''La loi normale ne va pas au-delà de 3'''
+erreur = 'notion:loi_normale'
+retour = '''Une cloche s'arrête-t-elle quelque part ?'''
+
+[[question]]
+id = 'INFO-203.C3.K12'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''La volatilité d'un trimestre est de $<<a>>$ %. Quelle est celle de $<<n>>$ trimestres, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>*sqrt(<<n>>)' }
+indices = [
+  '''La volatilité grandit comme la racine du temps.''',
+]
+solution = '''$<<a>> \times \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''La volatilité grandit-elle aussi vite que le temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', n = '4', r = '12', w1 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '5', n = '16', r = '20', w1 = '80' }
+
+[[question.jeu]]
+valeurs = { a = '3', n = '9', r = '9', w1 = '27' }
+
+[[question]]
+id = 'INFO-203.C3.K13'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Une action a une volatilité **annuelle** de $<<a>>$ %. Tu découpes l'année en $<<n>>$ pas. Quelle est la volatilité d'un pas, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>/sqrt(<<n>>)' }
+indices = [
+  '''Dans l'autre sens : on divise par la racine.''',
+]
+solution = '''$<<a>> \div \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''Divise-t-on par le nombre de pas, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '32', n = '256', r = '2', w1 = '0.125' }
+
+[[question.jeu]]
+valeurs = { a = '24', n = '4', r = '12', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '30', n = '100', r = '3', w1 = '0.3' }
+
+[[question]]
+id = 'INFO-203.C3.K14'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Tu passes d'un pas d'un mois à un pas de **quatre** mois. Par combien chaque nombre est-il multiplié ?'''
+solution = '''Moyenne et variance suivent le temps. L'écart-type suit sa racine.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La moyenne du rendement logarithmique.'''
+solution = '''Quatre mois, quatre fois la moyenne d'un mois.'''
+
+[[question.partie.choix]]
+texte = '''4'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''2'''
+erreur = 'notion:racine_temps'
+retour = '''Une moyenne s'ajoute-t-elle de mois en mois ?'''
+
+[[question.partie.choix]]
+texte = '''16'''
+erreur = 'notion:racine_temps'
+retour = '''Combien de mois additionnes-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Son écart-type.'''
+solution = '''$\sqrt{4} = 2$.'''
+
+[[question.partie.choix]]
+texte = '''2'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''4'''
+erreur = 'notion:racine_temps'
+retour = '''Les écarts se compensent-ils en partie ?'''
+
+[[question.partie.choix]]
+texte = '''16'''
+erreur = 'notion:racine_temps'
+retour = '''Les écarts peuvent-ils grandir plus vite que le temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Sa variance.'''
+solution = '''Les variances de mois indépendants s'ajoutent.'''
+
+[[question.partie.choix]]
+texte = '''4'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''2'''
+erreur = 'notion:racine_temps'
+retour = '''La variance, ou l'écart-type ?'''
+
+[[question.partie.choix]]
+texte = '''16'''
+erreur = 'notion:racine_temps'
+retour = '''Combien de variances additionnes-tu ?'''
+
+[[question]]
+id = 'INFO-203.C3.K15'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Une année en `n` pas. `m` : rendement logarithmique moyen d'un an. `s` : volatilité d'un an. Complète.'''
+corrige = '''
+import numpy as np
+
+def pas(z, m, s, n):
+    z = np.array(z)
+    d = 1 / n
+    e = s * np.sqrt(d)
+    return m * d + e * z
+'''
+depart = '''
+import numpy as np
+
+def pas(z, m, s, n):
+    z = np.array(z)
+    d = 1 / n
+    e = ___
+    return m * d + e * z
+'''
+indices = [
+  '''La moyenne se multiplie par `d`. Et la volatilité ?''',
+]
+solution = '''`m * d` pour la moyenne, `s * np.sqrt(d)` pour la dispersion.'''
+
+[[question.test]]
+appel = '''pas([1, -1], 0.04, 0.2, 4)'''
+tolerance = '0.0001'
+attendu = '''[0.11, -0.09]'''
+message = '''Quelle est la volatilité d'un quart d'année ?'''
+
+[[question.test]]
+appel = '''pas([0, 2], 0, 0.3, 9)'''
+tolerance = '0.0001'
+cache = true
+attendu = '''[0.0, 0.2]'''
+message = '''Et avec neuf pas ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def pas(z, m, s, n):
+    z = np.array(z)
+    d = 1 / n
+    e = s * d
+    return m * d + e * z
+'''
+erreur = 'notion:racine_temps'
+retour = '''La volatilité suit-elle le temps, ou sa racine ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def pas(z, m, s, n):
+    z = np.array(z)
+    d = 1 / n
+    e = s
+    return m * d + e * z
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un pas est-il aussi agité que l'année entière ?'''
+
+[[question]]
+id = 'INFO-203.C3.K16'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Tu veux que le prix **moyen** grandisse au rythme $m = <<m>>$ par an, avec une volatilité $\sigma = <<s>>$. Le rendement logarithmique doit avoir pour moyenne $m - \sigma^2 \div 2$. Calcule-la.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le carré d'abord, la moitié ensuite.''',
+]
+solution = '''$<<m>> - <<s>>^2 \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient la moyenne des prix, si tu ne corriges rien ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''La dispersion gonfle-t-elle la moyenne, ou l'inverse ?'''
+
+[[question.jeu]]
+valeurs = { m = '0.05', s = '0.2', r = '0.03', w1 = '0.05', w2 = '0.07' }
+
+[[question.jeu]]
+valeurs = { m = '0.1', s = '0.3', r = '0.055', w1 = '0.1', w2 = '0.145' }
+
+[[question.jeu]]
+valeurs = { m = '0.12', s = '0.4', r = '0.04', w1 = '0.12', w2 = '0.2' }
+
+[[question]]
+id = 'INFO-203.C3.K17'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''`z` est normal, de moyenne 0. Le prix vaut `100 * np.exp(0.3 * z)`. Combien vaut le prix **moyen**, sur un très grand nombre de scénarios ?'''
+solution = '''Avec `z` à 1, on gagne 35. Avec `z` à −1, on perd 26. Les hausses pèsent plus lourd : la moyenne est proche de 104,6.'''
+
+[[question.choix]]
+texte = '''Plus de 100'''
+correct = true
+
+[[question.choix]]
+texte = '''100, puisque `z` vaut 0 en moyenne et que l'exponentielle de 0 vaut 1'''
+erreur = 'notion:lognormale'
+retour = '''Compare le gain quand `z` vaut 1, et la perte quand il vaut −1. Sont-ils égaux ?'''
+
+[[question.choix]]
+texte = '''Moins de 100'''
+erreur = 'notion:lognormale'
+retour = '''Une exponentielle monte-t-elle plus vite qu'elle ne descend ?'''
+
+[[question]]
+id = 'INFO-203.C3.K18'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Un prix part de $<<p>>$ €, et sa moyenne grandit au rythme continu de $<<m>>$ par an. Quel prix moyen attends-tu dans $<<a>>$ ans, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+tolerance = '0.05'
+verif = { calcul = '<<p>>*exp(<<m>>*<<a>>)' }
+indices = [
+  '''Le rythme, multiplié par la durée, dans l'exponentielle.''',
+]
+solution = '''$<<p>> \times e^{<<m>> \times <<a>>}$. Ta simulation doit retrouver ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le rythme est-il continu, ou simple ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Combien d'années ?'''
+
+[[question.jeu]]
+valeurs = { p = '100', m = '0.05', a = '2', r = '110.5170918076', w1 = '110', w2 = '105.1271096376' }
+
+[[question.jeu]]
+valeurs = { p = '50', m = '0.1', a = '3', r = '67.4929403788', w1 = '65', w2 = '55.2585459038' }
+
+[[question.jeu]]
+valeurs = { p = '200', m = '0.02', a = '5', r = '221.0341836151', w1 = '220', w2 = '204.0402680054' }
+
+[[question]]
+id = 'INFO-203.C3.K19'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Tu cherches un nombre exact pour contrôler ta simulation. Lequel prends-tu ?'''
+solution = '''On contrôle là où une formule existe, puis on simule là où il n'y en a pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La position moyenne d'une marche à pile ou face, partie de 0.'''
+solution = '''Chaque pas vaut 0 en moyenne.'''
+
+[[question.partie.choix]]
+texte = '''`0`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`100 * np.exp(m)`'''
+erreur = 'methode:controle'
+retour = '''Une marche à pile ou face a-t-elle une tendance ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune formule simple'''
+erreur = 'methode:controle'
+retour = '''Que vaut un pas, en moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le prix moyen dans un an, parti de 100, au rythme `m`.'''
+solution = '''Une exponentielle, comme pour un placement.'''
+
+[[question.partie.choix]]
+texte = '''`100 * np.exp(m)`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`0`'''
+erreur = 'methode:controle'
+retour = '''Un prix moyen peut-il être nul ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune formule simple'''
+erreur = 'methode:controle'
+retour = '''Comment grandit un placement au rythme `m` ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le nombre moyen de jours passés au-dessus de la moyenne des 20 derniers jours.'''
+solution = '''Voilà une question faite pour la simulation.'''
+
+[[question.partie.choix]]
+texte = '''Aucune formule simple'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`0`'''
+erreur = 'methode:controle'
+retour = '''Le prix est-il parfois au-dessus de sa moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''`100 * np.exp(m)`'''
+erreur = 'methode:controle'
+retour = '''Un prix, ou un nombre de jours ?'''
+
+[[question]]
+id = 'INFO-203.C3.K20'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''`p` : un chemin de prix par ligne. Complète : la part des scénarios qui passent **au moins une fois** à `b` ou plus bas.'''
+corrige = '''
+import numpy as np
+
+def touche(p, b):
+    p = np.array(p)
+    t = (p <= b).any(axis=1)
+    return t.mean()
+'''
+depart = '''
+import numpy as np
+
+def touche(p, b):
+    p = np.array(p)
+    t = ___
+    return t.mean()
+'''
+indices = [
+  '''« Any » : au moins un. Sur chaque ligne.''',
+]
+solution = '''Un masque sur tous les jours, puis une réponse par scénario.'''
+
+[[question.test]]
+appel = '''touche([[100, 90, 120], [100, 110, 105], [100, 80, 85], [100, 99, 98]], 90)'''
+attendu = '''0.5'''
+message = '''Lesquels passent à 90 ou plus bas, un jour quelconque ?'''
+
+[[question.test]]
+appel = '''touche([[5, 3], [5, 6], [7, 9], [8, 8]], 4)'''
+cache = true
+attendu = '''0.25'''
+message = '''Et avec une autre barrière ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def touche(p, b):
+    p = np.array(p)
+    t = p[:, -1] <= b
+    return t.mean()
+'''
+erreur = 'notion:chemin'
+retour = '''Regardes-tu tout le chemin, ou seulement l'arrivée ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def touche(p, b):
+    p = np.array(p)
+    t = (p <= b).all(axis=1)
+    return t.mean()
+'''
+erreur = 'notion:quantificateur'
+retour = '''Un jour suffit-il, ou les faut-il tous ?'''
+
+[[question]]
+id = 'INFO-203.C3.K21'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Une option s'annule si le prix passe une seule fois sous 80. Suffit-il de simuler le prix final ?'''
+solution = '''Deux chemins peuvent finir au même prix, et un seul être passé sous 80.'''
+
+[[question.choix]]
+texte = '''Non : il faut le chemin entier'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : si le prix final dépasse 80, c'est qu'il n'est pas descendu plus bas pendant l'année'''
+erreur = 'notion:chemin'
+retour = '''Un prix peut-il descendre à 70, puis remonter à 110 ?'''
+
+[[question.choix]]
+texte = '''Oui, avec plus de scénarios'''
+erreur = 'notion:chemin'
+retour = '''Plus de prix finaux te diraient-ils par où ils sont passés ?'''
+
+[[question]]
+id = 'INFO-203.C3.K22'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Tu simules un prix **une fois par mois**, et tu comptes les scénarios qui touchent 80. Le contrat, lui, regarde chaque jour. Ton estimation est…'''
+solution = '''Entre deux mois, le prix peut plonger et remonter sans que tu le voies. Plus de scénarios n'y changent rien : il faut des pas plus courts.'''
+
+[[question.choix]]
+texte = '''Trop faible'''
+correct = true
+
+[[question.choix]]
+texte = '''Juste, si le nombre de scénarios est assez grand pour que l'erreur standard soit petite'''
+erreur = 'notion:pas_de_temps'
+retour = '''L'erreur standard voit-elle ce qui se passe entre deux mois ?'''
+
+[[question.choix]]
+texte = '''Trop forte'''
+erreur = 'notion:pas_de_temps'
+retour = '''Que rates-tu entre deux dates ?'''
+
+[[question]]
+id = 'INFO-203.C3.K23'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Tu simules $<<n>>$ scénarios de $<<k>>$ pas. Combien de nombres au hasard te faut-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<k>>' }
+indices = [
+  '''Combien pour un seul scénario ?''',
+]
+solution = '''$<<n>> \times <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Un seul nombre suffit-il à tout un scénario ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', k = '250', r = '250000', w1 = '1250' }
+
+[[question.jeu]]
+valeurs = { n = '5000', k = '12', r = '60000', w1 = '5012' }
+
+[[question.jeu]]
+valeurs = { n = '20000', k = '52', r = '1040000', w1 = '20052' }
+
+[[question]]
+id = 'INFO-203.C3.K24'
+type = 'ordre'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Simuler des prix, dans l'ordre. Que fais-tu ?'''
+elements = [
+  '''Tirer un tableau de normales, une ligne par scénario''',
+  '''Le changer en rendements, avec la moyenne et la volatilité du pas''',
+  '''Cumuler les rendements le long de chaque ligne''',
+  '''Prendre l'exponentielle, et multiplier par le prix de départ''',
+  '''Comparer la moyenne finale à la formule exacte''',
+]
+solution = '''Hasard, rendements, cumul, prix, contrôle.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Que mets-tu dans l'exponentielle : un rendement, ou leur cumul ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Que cumules-tu ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Quelle moyenne compares-tu ?'''
+
+[[question]]
+id = 'INFO-203.C3.K25'
+type = 'ordre'
+forme = 'code'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Remets ce programme en ordre. Il fabrique 500 chemins de 12 mois.'''
+elements = [
+  '''import numpy as np''',
+  '''r = np.random.default_rng(2)''',
+  '''z = r.normal(0, 1, (500, 12))''',
+  '''c = np.cumsum(z / 10, axis=1)''',
+  '''p = 100 * np.exp(c)''',
+  '''print(p.shape)''',
+]
+solution = '''Six lignes, aucun `for`, et 6 000 prix.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Qui tire les nombres `z` ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Que cumules-tu ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:ordre_des_blocs'
+retour = '''De quoi prends-tu l'exponentielle ?'''
+
+[[question]]
+id = 'INFO-203.C3.K26'
+type = 'code'
+niveau = 4
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Le prix dans un an, parti de 100, en **un seul pas**. Sa moyenne doit valoir $100\,e^m$. Complète la moyenne du rendement logarithmique.'''
+corrige = '''
+import numpy as np
+
+def final(z, m, s):
+    z = np.array(z)
+    a = m - s ** 2 / 2
+    r = a + s * z
+    return 100 * np.exp(r)
+'''
+depart = '''
+import numpy as np
+
+def final(z, m, s):
+    z = np.array(z)
+    a = ___
+    r = a + s * z
+    return 100 * np.exp(r)
+'''
+indices = [
+  '''La volatilité gonfle la moyenne des prix. Compense.''',
+]
+solution = '''Cette petite correction est l'oubli le plus courant dans une simulation de prix.'''
+
+[[question.test]]
+appel = '''final([0, 1], 0.08, 0.4)'''
+tolerance = '0.001'
+attendu = '''[100.0, 149.18247]'''
+message = '''Que vaut $m - \sigma^2 \div 2$, ici ?'''
+
+[[question.test]]
+appel = '''final([-1, 2], 0.05, 0.1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''[94.648515, 127.762131]'''
+message = '''Et avec une petite volatilité ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def final(z, m, s):
+    z = np.array(z)
+    a = m
+    r = a + s * z
+    return 100 * np.exp(r)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Sans correction, la moyenne des prix est-elle trop haute, ou trop basse ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def final(z, m, s):
+    z = np.array(z)
+    a = m + s ** 2 / 2
+    r = a + s * z
+    return 100 * np.exp(r)
+'''
+erreur = 'signe:sens'
+retour = '''La dispersion gonfle déjà la moyenne. Faut-il ajouter, ou retirer ?'''
+
+[[question]]
+id = 'INFO-203.C3.K27'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Cinq marches à pile ou face. L'une d'elles monte presque sans arrêt. Que t'apprend-elle ?'''
+solution = '''Sur plusieurs marches, il y en a souvent une qui semble avoir une tendance. Le hasard fabrique de très belles courbes.'''
+
+[[question.choix]]
+texte = '''Rien : son prochain pas reste à pile ou face'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle a pris une tendance, qui a plus de chances de continuer que de s'arrêter'''
+erreur = 'notion:hasard_tendance'
+retour = '''La pièce se souvient-elle de ses derniers lancers ?'''
+
+[[question.choix]]
+texte = '''Elle va bientôt redescendre'''
+erreur = 'notion:hasard_tendance'
+retour = '''Le hasard doit-il quelque chose à ceux qui ont trop monté ?'''
+
+[[question]]
+id = 'INFO-203.C3.K28'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Un prix passe de $<<a>>$ € à $<<b>>$ €. Quel est son rendement **logarithmique** ?'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { calcul = 'ln(<<b>>/<<a>>)' }
+indices = [
+  '''Le logarithme du rapport des deux prix.''',
+]
+solution = '''$\ln(<<b>> \div <<a>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:rendement_log'
+retour = '''Est-ce un rendement simple, ou logarithmique ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '110', r = '0.0953101798', w1 = '0.1' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '60', r = '-0.2876820725', w1 = '-0.25' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '75', r = '0.4054651081', w1 = '0.5' }
+
+[[question]]
+id = 'INFO-203.C3.K29'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Dix mille prix simulés, partis de 100. Leur moyenne vaut 108, et pourtant un sur deux finit **sous** 100. Est-ce possible ?'''
+solution = '''Une baisse ne peut pas dépasser 100 €, une hausse n'a pas de limite. Quelques prix très hauts tirent la moyenne.'''
+
+[[question.choix]]
+texte = '''Oui : quelques fortes hausses tirent la moyenne vers le haut'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : si la moyenne dépasse 100, plus de la moitié des prix doivent dépasser 100 eux aussi'''
+erreur = 'notion:lognormale'
+retour = '''Que devient la moyenne de 90, 95 et 160 ? Combien dépassent 100 ?'''
+
+[[question.choix]]
+texte = '''Non : il y a une faute de graine'''
+erreur = 'notion:lognormale'
+retour = '''Une graine change-t-elle la forme de la loi ?'''
+
+[[question]]
+id = 'INFO-203.C3.K30'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:simulation_trajectoires']
+enonce = '''Du hasard aux prix, en une fonction : `z` a une ligne par scénario, `m` et `s` sont la moyenne et la volatilité d'**un pas**. Complète.'''
+corrige = '''
+import numpy as np
+
+def prix(z, m, s):
+    z = np.array(z)
+    r = m + s * z
+    c = np.cumsum(r, axis=1)
+    return 100 * np.exp(c)
+'''
+depart = '''
+import numpy as np
+
+def prix(z, m, s):
+    z = np.array(z)
+    r = m + s * z
+    return ___
+'''
+indices = [
+  '''Cumuler le long des lignes, puis l'exponentielle, puis 100.''',
+]
+solution = '''Trois lignes pour des milliers de chemins.'''
+
+[[question.test]]
+appel = '''prix([[1, 1], [0, -1]], 0.01, 0.1)'''
+tolerance = '0.001'
+attendu = '''[[111.627807, 124.607673], [101.005017, 92.311635]]'''
+message = '''Dans quel sens cumules-tu les jours ?'''
+
+[[question.test]]
+appel = '''prix([[0, 2]], 0, 0.2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''[[100.0, 149.18247]]'''
+message = '''Et sans tendance ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def prix(z, m, s):
+    z = np.array(z)
+    r = m + s * z
+    c = np.cumsum(r, axis=0)
+    return 100 * np.exp(c)
+'''
+erreur = 'notion:axe'
+retour = '''Cumules-tu les jours d'un scénario, ou les scénarios d'un jour ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def prix(z, m, s):
+    z = np.array(z)
+    r = m + s * z
+    c = r
+    return 100 * np.exp(c)
+'''
+erreur = 'notion:cumul'
+retour = '''Le deuxième jour part-il encore de 100 ?'''

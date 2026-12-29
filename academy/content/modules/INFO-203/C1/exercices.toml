@@ -1,0 +1,334 @@
+
+
+[[question]]
+id = 'INFO-203.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Que vaut `(<<a>> * <<x>> + <<c>>) % <<m>>` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<v>>' }
+indices = [
+  '''Le calcul entre parenthèses, puis le reste.''',
+]
+solution = '''$<<a>> \times <<x>> + <<c>> = <<t>>$, et le reste de la division par $<<m>>$ est $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que fait le signe `%` ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', x = '7', c = '1', m = '10', t = '22', v = '2', r = '2', w1 = '22' }
+
+[[question.jeu]]
+valeurs = { a = '5', x = '3', c = '2', m = '9', t = '17', v = '8', r = '8', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { a = '7', x = '5', c = '3', m = '20', t = '38', v = '18', r = '18', w1 = '38' }
+
+[[question]]
+id = 'INFO-203.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Écris un **dé à six faces** : `u` entre 0 et 1 devient un entier de 1 à 6. `astype(int)` coupe les décimales.'''
+corrige = '''
+import numpy as np
+
+def de(u):
+    u = np.array(u)
+    k = (6 * u).astype(int)
+    return k + 1
+'''
+depart = '''
+import numpy as np
+
+def de(u):
+    u = np.array(u)
+    return ___
+'''
+indices = [
+  '''Six morceaux de même longueur, numérotés à partir de 1.''',
+]
+solution = '''`6 * u` va de 0 à 6 non compris, donc `k` va de 0 à 5.'''
+
+[[question.test]]
+appel = '''de([0, 0.5, 0.99])'''
+attendu = '''[1, 4, 6]'''
+message = '''Quelle est la plus petite face ? La plus grande ?'''
+
+[[question.test]]
+appel = '''de([0.17, 0.34])'''
+cache = true
+attendu = '''[2, 3]'''
+message = '''Et entre les deux ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def de(u):
+    u = np.array(u)
+    k = (6 * u).astype(int)
+    return k
+'''
+erreur = 'notion:indice_zero'
+retour = '''Un dé a-t-il une face 0 ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def de(u):
+    u = np.array(u)
+    k = (7 * u).astype(int)
+    return k + 1
+'''
+erreur = 'notion:echelle'
+retour = '''La face 7 existe-t-elle ?'''
+
+[[question]]
+id = 'INFO-203.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Un rendement est tiré au hasard, uniformément, entre $<<a>>$ % et $<<b>>$ %. Quelle est la probabilité qu'il dépasse $<<c>>$ % ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(<<b>>-<<c>>)/(<<b>>-<<a>>)' }
+indices = [
+  '''La longueur au-dessus, sur la longueur totale.''',
+]
+solution = '''$(<<b>> - <<c>>) \div (<<b>> - <<a>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:uniforme'
+retour = '''Est-ce la partie au-dessus, ou au-dessous ?'''
+
+[[question.jeu]]
+valeurs = { a = '0', b = '10', c = '7', r = '0.3', w1 = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '40', c = '25', r = '0.75', w1 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '15', c = '9', r = '0.6', w1 = '0.4' }
+
+[[question]]
+id = 'INFO-203.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''$F(x) = (x \div <<b>>)^2$ pour $x$ entre 0 et $<<b>>$. Le hasard donne $u = 0{,}25$. Quel $x$ renvoies-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>/2' }
+indices = [
+  '''Défais le carré, puis la division.''',
+]
+solution = '''$x \div <<b>> = 0{,}5$, donc $x = <<b>> \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu défait le carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:inversion'
+retour = '''Défait-on un carré en mettant encore au carré ?'''
+
+[[question.jeu]]
+valeurs = { b = '8', r = '4', w1 = '2', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { b = '10', r = '5', w1 = '2.5', w2 = '0.625' }
+
+[[question.jeu]]
+valeurs = { b = '3', r = '1.5', w1 = '0.75', w2 = '0.1875' }
+
+[[question]]
+id = 'INFO-203.C1.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Les très grosses pertes suivent souvent $F(x) = 1 - x^{-a}$, pour $x \geq 1$. Écris le tirage.'''
+corrige = '''
+import numpy as np
+
+def perte(u, a):
+    u = np.array(u)
+    return (1 - u) ** (-1 / a)
+'''
+depart = '''
+import numpy as np
+
+def perte(u, a):
+    u = np.array(u)
+    return ___
+'''
+indices = [
+  '''$x^{-a} = 1 - u$, puis on élève à la puissance $-1 \div a$.''',
+]
+solution = '''Avec $a$ petit, un `u` proche de 1 donne une perte énorme : c'est une **queue épaisse**.'''
+
+[[question.test]]
+appel = '''perte([0.75], 2)'''
+tolerance = '0.001'
+attendu = '''[2.0]'''
+message = '''Isole $x$ dans $u = 1 - x^{-a}$. Que vaut $x^{-a}$ ?'''
+
+[[question.test]]
+appel = '''perte([0.9, 0.5], 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''[10.0, 2.0]'''
+message = '''Et avec $a = 1$ ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def perte(u, a):
+    u = np.array(u)
+    return (1 - u) ** (1 / a)
+'''
+erreur = 'signe:exposant'
+retour = '''Une perte peut-elle être plus petite que 1, ici ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def perte(u, a):
+    u = np.array(u)
+    return u ** (-1 / a)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut $x^{-a}$ : $u$, ou $1 - u$ ?'''
+
+[[question]]
+id = 'INFO-203.C1.E06'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Trois états ont pour probabilités $<<p>>$, $<<q>>$ et le reste. Où finit le **deuxième** morceau ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les morceaux sont mis bout à bout.''',
+]
+solution = '''$<<p>> + <<q>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cumul'
+retour = '''Où commence le deuxième morceau ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:cumul'
+retour = '''Est-ce la fin du premier, ou du deuxième ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.6', q = '0.3', r = '0.9', w1 = '0.3', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', q = '0.35', r = '0.85', w1 = '0.35', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { p = '0.15', q = '0.4', r = '0.55', w1 = '0.4', w2 = '0.15' }
+
+[[question]]
+id = 'INFO-203.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''La moyenne de $<<n>>$ tirages uniformes vaut $<<x>>$ au lieu de 0,5. L'erreur habituelle est $<<e>>$. Quelle **note** lui donnes-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart, compté en erreurs habituelles.''',
+]
+solution = '''$(<<x>> - 0{,}5) \div <<e>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Que retire-t-on à quoi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle valeur attendait-on ?'''
+
+[[question.jeu]]
+valeurs = { n = '841', x = '0.52', e = '0.01', r = '2', w1 = '-2', w2 = '52' }
+
+[[question.jeu]]
+valeurs = { n = '841', x = '0.47', e = '0.01', r = '-3', w1 = '3', w2 = '47' }
+
+[[question.jeu]]
+valeurs = { n = '210', x = '0.55', e = '0.02', r = '2.5', w1 = '-2.5', w2 = '27.5' }
+
+[[question]]
+id = 'INFO-203.C1.E08'
+type = 'code'
+niveau = 2
+competences = ['INFO-203:generation_aleatoire']
+enonce = '''Écris la fonction : la part des tirages entre `a` compris et `b` non compris.'''
+corrige = '''
+import numpy as np
+
+def part(x, a, b):
+    x = np.array(x)
+    m = (x >= a) & (x < b)
+    return m.mean()
+'''
+depart = '''
+import numpy as np
+
+def part(x, a, b):
+    x = np.array(x)
+    return ___
+'''
+indices = [
+  '''Deux masques reliés, puis une moyenne.''',
+]
+solution = '''Avec une borne comprise sur deux, chaque tirage tombe dans une seule boîte.'''
+
+[[question.test]]
+appel = '''part([0.1, 0.3, 0.5, 0.9], 0.3, 0.6)'''
+attendu = '''0.5'''
+message = '''La borne du bas est-elle comprise ?'''
+
+[[question.test]]
+appel = '''part([0.6, 0.2, 0.3, 0.1], 0.3, 0.6)'''
+cache = true
+attendu = '''0.25'''
+message = '''Et la borne du haut ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def part(x, a, b):
+    x = np.array(x)
+    m = (x > a) & (x < b)
+    return m.mean()
+'''
+erreur = 'inegalite:stricte'
+retour = '''La borne du bas est-elle comprise ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def part(x, a, b):
+    x = np.array(x)
+    m = (x >= a) & (x <= b)
+    return m.mean()
+'''
+erreur = 'inegalite:stricte'
+retour = '''La borne du haut est-elle comprise ?'''

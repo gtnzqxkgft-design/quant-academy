@@ -567,6 +567,32 @@ def thermador_marge_nette_2025_pct(d: Path) -> float:
     return float(_constante_finance(d, 'thermador_resultat_net_2025') / _constante_finance(d, 'thermador_ca_2025') * 100)
 
 
+# --- PORT-302 : règles du Comité de Bâle, krach de 1987 ---
+
+def bale_test_nb_jours(d: Path) -> float:
+    return float(_constante_finance(d, 'bale_test_nb_jours'))
+
+
+def bale_test_niveau(d: Path) -> float:
+    return float(_constante_finance(d, 'bale_test_niveau'))
+
+
+def bale_zone_verte_max(d: Path) -> float:
+    return float(_constante_finance(d, 'bale_zone_verte_max'))
+
+
+def bale_zone_rouge_min(d: Path) -> float:
+    return float(_constante_finance(d, 'bale_zone_rouge_min'))
+
+
+def bale_perte_moyenne_niveau(d: Path) -> float:
+    return float(_constante_finance(d, 'bale_perte_moyenne_niveau'))
+
+
+def dow_jones_1987_10_19_pct(d: Path) -> float:
+    return float(_constante_finance(d, 'dow_jones_1987_10_19'))
+
+
 RECIPES: dict[str, Callable[[Path], float]] = {
     f.__name__: f
     for f in (
@@ -613,6 +639,8 @@ RECIPES: dict[str, Callable[[Path], float]] = {
         test_numerique_nb_questions, test_numerique_duree_min,
         offres_finance_nb_lues, offres_finance_nb_tableur, offres_finance_nb_anglais, offres_finance_nb_bac4_ou_bac5,
         offres_finance_nb_rythme, offres_finance_nb_experience, offres_finance_nb_test_en_ligne,
+        bale_test_nb_jours, bale_test_niveau, bale_zone_verte_max, bale_zone_rouge_min,
+        bale_perte_moyenne_niveau, dow_jones_1987_10_19_pct,
     )
 }
 
