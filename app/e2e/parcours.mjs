@@ -371,6 +371,8 @@ async function playCard(page, chapter, here, plans, shoot) {
       if (k < card.refs.length - 1) await clickPrimary(page, ['Question suivante']);
       await settle(page);
     }
+  } else if (card.kind === 'python' && card.sortie && /\b(random|default_rng)\b/.test(card.code ?? '')) {
+    await clickPrimary(page, ['Voir le résultat']);   // drawn at random: shown, never typed
   } else if (card.kind === 'python' && card.sortie) {
     const area = page.locator('.qa-stage textarea');
     if (plan.includes('wrong')) {

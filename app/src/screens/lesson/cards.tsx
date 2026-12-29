@@ -396,6 +396,31 @@ export function StepsCard({ chapter, card, domains, onNext }: CardProps) {
 
 // ---- python -----------------------------------------------------------------------------------------
 
+/** A program that draws at random: nobody can type its exact output, so the card shows it instead of asking for it. */
+export const drawsAtRandom = (code: string | null | undefined): boolean => /\b(random|default_rng)\b/.test(code ?? '');
+
+function DrawCard({ chapter, card, domains, onNext }: CardProps) {
+  const [shown, setShown] = useState(false);
+  const startedAt = useRef(performance.now());
+  return (
+    <>
+      <CardFrame card={card} domains={domains}>
+        {card.code && <CodeBlock code={card.code} />}
+        {shown ? (
+          <div className="qa-after qa-rise">
+            <p className="qa-section-label mb-2"><Icon name="code" size={16} />Ce que Python affiche</p>
+            <pre className="qa-output">{card.sortie}</pre>
+          </div>
+        ) : <p className="qa-hint mt-4">Ce programme tire des nombres au hasard. Fais-toi une idée du résultat, puis regarde.</p>}
+        {shown && <After label="À retenir" html={card.apres_html} />}
+        {shown && card.code && <TryIt code={card.code} />}
+      </CardFrame>
+      <ActionBar primary={shown ? continueAction(() => { logRead(chapter, card, startedAt.current); onNext(); })
+        : { label: 'Voir le résultat', onClick: () => setShown(true) }} />
+    </>
+  );
+}
+
 export function PythonCard({ chapter, card, domains, onNext }: CardProps) {
   const expected = card.sortie ?? null;
   const [text, setText] = useState('');
@@ -405,6 +430,7 @@ export function PythonCard({ chapter, card, domains, onNext }: CardProps) {
   const startedAt = useRef(performance.now());
   const area = useRef<HTMLTextAreaElement | null>(null);
 
+  if (expected !== null && drawsAtRandom(card.code)) return <DrawCard chapter={chapter} card={card} domains={domains} onNext={onNext} />;
   if (expected === null) {
     return (
       <>

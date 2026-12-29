@@ -412,6 +412,8 @@ async function playCard(page, chapter, here, plans, shoot, keyboard) {
         await settle(page);
       }
     }
+  } else if (card.kind === 'python' && card.sortie && /\b(random|default_rng)\b/.test(card.code ?? '')) {
+    await clickPrimary(page, ['Voir le résultat']);   // drawn at random: shown, never typed
   } else if (card.kind === 'python' && card.sortie) {
     const area = page.locator('.qa-stage textarea');
     if (plan.includes('wrong')) {
