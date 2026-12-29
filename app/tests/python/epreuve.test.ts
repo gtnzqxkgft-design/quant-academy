@@ -28,6 +28,7 @@ let lancer: (source: string) => Lancer;
 beforeAll(async () => {
   python = await loadPyodide();
   python.FS.writeFile('/home/pyodide/epreuve.py', readFileSync(file('../../../academy/lab/epreuve.py'), 'utf-8'));
+  python.FS.writeFile('/home/pyodide/terminal.py', readFileSync(file('../../../academy/lab/terminal.py'), 'utf-8'));
   python.runPython(`
 import json, os, shutil, epreuve
 def appelle(faire, source, *suite):
@@ -66,6 +67,11 @@ function courses(tools: boolean): number {
 }
 
 describe('le Python de l\'app corrige comme celui des auteurs', () => {
+  it('le terminal du cours répond, et chaque programme en a un neuf', () => {
+    const source = "from terminal import taper\ntaper('''\nls cours | wc -l\nrm notes.txt\nls *.txt\n''')";
+    for (let k = 0; k < 2; k += 1) expect(lancer(source)).toMatchObject({ sortie: "3\nls: impossible d'accéder à '*.txt': Aucun fichier ou dossier de ce nom\n" });
+  });
+
   it.each(EXAMPLES.cas.map((one) => [`${one.question}, ${one.cas}`, one] as const))('%s', (_, one) => {
     const programme = EXAMPLES.questions[one.question]!;
     const found = verifier(one.source, programme);

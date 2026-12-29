@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import builtins
 import contextlib
+import importlib.util
 import io
 import itertools
 import linecache
@@ -165,6 +166,23 @@ def lire(requete, *valeurs, base=1):
 _BASE = types.ModuleType('base')
 _BASE.lire, _BASE.ouvrir, _BASE.ErreurSQL = lire, ouvrir, ErreurSQL
 sys.modules.setdefault('base', _BASE)
+
+
+# --- Le terminal du cours : `from terminal import taper`. Le fichier voisin n'est lu que par le premier programme qui s'en sert. ---
+
+def _terminal(nom):
+    if nom != 'taper':
+        raise AttributeError(nom)
+    fiche = importlib.util.spec_from_file_location('terminal', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'terminal.py'))
+    voisin = importlib.util.module_from_spec(fiche)
+    fiche.loader.exec_module(voisin)
+    _TERMINAL.taper = voisin.taper
+    return _TERMINAL.taper
+
+
+_TERMINAL = types.ModuleType('terminal')
+_TERMINAL.__getattr__ = _terminal
+sys.modules.setdefault('terminal', _TERMINAL)
 
 
 class _Partage:

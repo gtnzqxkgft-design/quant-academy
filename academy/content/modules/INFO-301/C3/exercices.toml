@@ -1,0 +1,411 @@
+
+
+[[question]]
+id = 'INFO-301.C3.E01'
+type = 'code'
+niveau = 1
+competences = ['INFO-301:git_branches']
+enonce = '''Passe sur la branche `minimum`, qui existe déjà, et regarde son programme.'''
+corrige = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git switch -q minimum
+cat frais.py
+""", monde)
+regarde()
+'''
+depart = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+___
+cat frais.py
+""", monde)
+regarde()
+'''
+indices = [
+  '''Un seul verbe : changer.''',
+]
+solution = '''Le taux est encore l'ancien : `minimum` est partie avant le changement de `main`.'''
+
+[[question.test]]
+appel = '''regarde()'''
+attendu = ''''TAUX = 0.01\ndef frais(m):\n    return max(m * TAUX, 2)''''
+message = '''Quel est le montant minimum des frais ?'''
+
+[[question.test]]
+appel = '''regarde(6)'''
+cache = true
+attendu = ''''TAUX = 0.01\ndef frais(m):\n    return max(m * TAUX, 5)''''
+message = '''Et avec d'autres montants ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git merge -q minimum
+cat frais.py
+""", monde)
+regarde()
+'''
+erreur = 'notion:fusion'
+retour = '''Veux-tu regarder la branche, ou la mélanger à `main` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git switch -q -c mini
+cat frais.py
+""", monde)
+regarde()
+'''
+erreur = 'notion:branche'
+retour = '''La branche existe-t-elle déjà ?'''
+
+[[question]]
+id = 'INFO-301.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:git_branches']
+enonce = '''Un dépôt a $<<b>>$ branches. Tu en crées $<<c>>$ avec `git switch -c`, puis tu supprimes $<<d>>$ branches déjà fusionnées. Combien de lignes affiche `git branch` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+<<c>>-<<d>>' }
+indices = [
+  '''Une ligne par branche.''',
+]
+solution = '''$<<b>> + <<c>> - <<d>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Les branches supprimées sont-elles encore dans la liste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:branche'
+retour = '''La branche où tu es a-t-elle une ligne en plus ?'''
+
+[[question.jeu]]
+valeurs = { b = '6', c = '3', d = '2', r = '7', w1 = '9', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { b = '9', c = '4', d = '5', r = '8', w1 = '13', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { b = '5', c = '2', d = '3', r = '4', w1 = '7', w2 = '5' }
+
+[[question]]
+id = 'INFO-301.C3.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:git_branches']
+enonce = '''Fais entrer dans `main` les **deux** branches sans conflit : `minimum`, puis `essais`.'''
+corrige = '''
+from terminal import taper
+def reunit(monde=5):
+    taper("""
+git merge minimum
+git merge essais
+""", monde)
+    return taper("cat *.py")
+reunit()
+'''
+depart = '''
+from terminal import taper
+def reunit(monde=5):
+    taper("""
+___
+""", monde)
+    return taper("cat *.py")
+reunit()
+'''
+indices = [
+  '''Deux fusions, l'une après l'autre.''',
+]
+solution = '''Chaque fusion part du résultat de la précédente.'''
+
+[[question.test]]
+appel = '''reunit()'''
+attendu = ''''TAUX = 0.005\ndef frais(m):\n    return max(m * TAUX, 2)\nfrom frais import frais\nprint(frais(1000))''''
+message = '''Le minimum et le programme d'essai sont-ils là tous les deux ?'''
+
+[[question.test]]
+appel = '''reunit(6)'''
+cache = true
+attendu = ''''TAUX = 0.03\ndef frais(m):\n    return max(m * TAUX, 5)\nfrom frais import frais\nprint(frais(1000))''''
+message = '''Et si `main` avait un autre taux ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def reunit(monde=5):
+    taper("""
+git status
+git merge essais
+""", monde)
+    return taper("cat *.py")
+reunit()
+'''
+erreur = 'enonce:lecture'
+retour = '''Combien de branches faut-il fusionner ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def reunit(monde=5):
+    taper("""
+git merge minimum
+git log
+""", monde)
+    return taper("cat *.py")
+reunit()
+'''
+erreur = 'enonce:lecture'
+retour = '''Où est le fichier `test.py` ?'''
+
+[[question]]
+id = 'INFO-301.C3.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:git_branches']
+enonce = '''`main` contient $<<n>>$ commits et ne bouge plus. Ta branche, partie de son dernier commit, en ajoute $<<m>>$. Tu la fusionnes dans `main`. Combien de commits contient `main` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<m>>' }
+indices = [
+  '''`main` a-t-il quelque chose à mélanger ?''',
+]
+solution = '''Avance rapide : $<<n>> + <<m>>$, sans commit de fusion.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:fusion'
+retour = '''Faut-il un commit de fusion quand un seul côté a bougé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:fusion'
+retour = '''Les commits sont-ils réunis en un seul ?'''
+
+[[question.jeu]]
+valeurs = { n = '30', m = '4', r = '34', w1 = '35', w2 = '31' }
+
+[[question.jeu]]
+valeurs = { n = '21', m = '6', r = '27', w1 = '28', w2 = '22' }
+
+[[question.jeu]]
+valeurs = { n = '48', m = '3', r = '51', w1 = '52', w2 = '49' }
+
+[[question]]
+id = 'INFO-301.C3.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:git_branches']
+enonce = '''Même conflit, décision contraire : garde le fichier de `main`, puis enregistre la fusion.'''
+corrige = '''
+from terminal import taper
+def garde(monde=5):
+    taper("""
+git merge taux
+git restore -s HEAD *.py
+git add . ; git commit -m Ok
+""", monde)
+    return taper("""
+git status -s ; cat *.py
+""")
+garde()
+'''
+depart = '''
+from terminal import taper
+def garde(monde=5):
+    taper("""
+git merge taux
+___
+git add . ; git commit -m Ok
+""", monde)
+    return taper("""
+git status -s ; cat *.py
+""")
+garde()
+'''
+indices = [
+  '''Tu es sur `main` : comment s'appelle son dernier commit ?''',
+]
+solution = '''Attention : `git add` accepte un fichier plein de marques. C'est à toi de relire.'''
+
+[[question.test]]
+appel = '''garde()'''
+attendu = ''''TAUX = 0.005\ndef frais(m):\n    return m * TAUX''''
+message = '''Quel taux reste-t-il ? Y a-t-il encore des marques ?'''
+
+[[question.test]]
+appel = '''garde(6)'''
+cache = true
+attendu = ''''TAUX = 0.03\ndef frais(m):\n    return m * TAUX''''
+message = '''Et avec d'autres taux ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def garde(monde=5):
+    taper("""
+git merge taux
+git restore -s taux *.py
+git add . ; git commit -m Ok
+""", monde)
+    return taper("""
+git status -s ; cat *.py
+""")
+garde()
+'''
+erreur = 'enonce:lecture'
+retour = '''De quel côté veux-tu la version ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def garde(monde=5):
+    taper("""
+git merge taux
+git status
+git add . ; git commit -m Ok
+""", monde)
+    return taper("""
+git status -s ; cat *.py
+""")
+garde()
+'''
+erreur = 'notion:conflit'
+retour = '''Que contient encore le fichier, si personne ne le corrige ?'''
+
+[[question]]
+id = 'INFO-301.C3.E06'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-301:git_branches']
+enonce = '''Depuis la séparation, `main` a changé $<<a>>$ fichiers et ta branche $<<b>>$. Parmi eux, $<<c>>$ fichiers sont dans les deux listes, avec les mêmes lignes changées. Combien de fichiers changés Git fusionne-t-il **sans ton aide** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>-2*<<c>>' }
+indices = [
+  '''Ceux qui ne sont que d'un seul côté.''',
+]
+solution = '''$<<a>> - <<c>>$ d'un côté, $<<b>> - <<c>>$ de l'autre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:conflit'
+retour = '''Les fichiers communs passent-ils sans toi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Demande-t-on ceux qui passent, ou ceux qui bloquent ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '7', c = '2', r = '12', w1 = '14', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '5', c = '3', r = '11', w1 = '14', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '6', c = '1', r = '12', w1 = '13', w2 = '1' }
+
+[[question]]
+id = 'INFO-301.C3.E07'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:git_branches']
+enonce = '''`git fetch` reçoit les commits des autres **sans** les fusionner. Regarde ce que Nina a changé avant de décider.'''
+corrige = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git fetch -q
+git diff main origin/main
+""", monde)
+regarde()
+'''
+depart = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+___
+""", monde)
+regarde()
+'''
+indices = [
+  '''`origin/main` : le `main` du dépôt partagé, tel qu'on l'a vu la dernière fois.''',
+]
+solution = '''`git pull`, c'est `git fetch` puis `git merge`.'''
+
+[[question.test]]
+appel = '''regarde()'''
+attendu = ''''--- /dev/null\n+++ b/exemple.py\n@@ -0,0 +1 @@\n+print(100)''''
+message = '''Quel fichier Nina a-t-elle ajouté ?'''
+
+[[question.test]]
+appel = '''regarde(6)'''
+cache = true
+attendu = ''''--- /dev/null\n+++ b/notes.md\n@@ -0,0 +1 @@\n+Relire les frais.''''
+message = '''Et avec un autre envoi ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git status -s
+git diff main origin/main
+""", monde)
+regarde()
+'''
+erreur = 'notion:distant'
+retour = '''Ta machine connaît-elle le commit de Nina avant `git fetch` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def regarde(monde=5):
+    return taper("""
+git fetch -q
+git diff origin/main main
+""", monde)
+regarde()
+'''
+erreur = 'notion:diff'
+retour = '''Dans quel sens lis-tu : de toi vers Nina ?'''
+
+[[question]]
+id = 'INFO-301.C3.E08'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:git_branches']
+enonce = '''Tu as $<<a>>$ commits de ton côté, Nina en a envoyé $<<b>>$. Tu tapes `git pull`, et Git crée un commit de fusion. De combien de commits ton historique grandit-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+1' }
+indices = [
+  '''Tes commits étaient déjà là.''',
+]
+solution = '''Les $<<b>>$ commits de Nina, et la fusion.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:oubli'
+retour = '''Et le commit de fusion ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Tes commits étaient-ils déjà dans ton historique ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', r = '5', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '7', r = '8', w1 = '7', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '3', r = '4', w1 = '3', w2 = '10' }

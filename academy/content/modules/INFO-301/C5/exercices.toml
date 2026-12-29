@@ -1,0 +1,359 @@
+
+
+[[question]]
+id = 'INFO-301.C5.E01'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Le contrôle est rouge : `moyenne` divise par 2. Remplace ce 2 par `len(p)` dans `prix.py`, puis relance le contrôle.'''
+corrige = '''
+from terminal import taper
+def repare(monde=8):
+    return taper("""
+sed -i 's/2/len(p)/' prix.py
+sh controle.sh && echo VERT
+cat prix.py
+""", monde)
+repare()
+'''
+depart = '''
+from terminal import taper
+def repare(monde=8):
+    return taper("""
+sed -i '___' prix.py
+sh controle.sh && echo VERT
+cat prix.py
+""", monde)
+repare()
+'''
+indices = [
+  '''`s/ancien/nouveau/`.''',
+]
+solution = '''On relance **tout** le contrôle après une réparation, pas seulement l'essai qui échouait.'''
+
+[[question.test]]
+appel = '''repare()'''
+attendu = ''''regles : ok\nessais : ok\nVERT\ndef moyenne(p):\n    return sum(p) / len(p)''''
+message = '''Le contrôle est-il vert ?'''
+
+[[question.test]]
+appel = '''repare(10)'''
+cache = true
+attendu = ''''prix.py 1 TODO oublié\n# TODO : la liste vide\ndef moyenne(p):\n    return sum(p) / len(p)''''
+message = '''Reste-t-il un autre défaut, dans cet autre projet ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def repare(monde=8):
+    return taper("""
+sed -i 's/2/3/' prix.py
+sh controle.sh && echo VERT
+cat prix.py
+""", monde)
+repare()
+'''
+erreur = 'enonce:lecture'
+retour = '''Par quoi faut-il diviser ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def repare(monde=8):
+    return taper("""
+sed -i 's/sum/len/' prix.py
+sh controle.sh && echo VERT
+cat prix.py
+""", monde)
+repare()
+'''
+erreur = 'notion:sed'
+retour = '''Quel morceau du programme veux-tu changer ?'''
+
+[[question]]
+id = 'INFO-301.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Un script lance trois contrôles de $<<a>>$, $<<b>>$ et $<<c>>$ secondes, dans cet ordre, et s'arrête au premier échec. Le deuxième échoue. Au bout de combien de secondes le sais-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>' }
+indices = [
+  '''Le troisième n'est pas lancé.''',
+]
+solution = '''$<<a>> + <<b>>$ secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:set_e'
+retour = '''Le troisième contrôle est-il lancé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''Le premier a-t-il pris du temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '12', c = '95', r = '15', w1 = '110', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '8', c = '60', r = '10', w1 = '70', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '20', c = '140', r = '25', w1 = '165', w2 = '20' }
+
+[[question]]
+id = 'INFO-301.C5.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Lance `controle.sh` en silence, puis affiche son code de sortie, et rien d'autre.'''
+corrige = '''
+from terminal import taper
+def feu(monde=7):
+    return taper("""
+sh controle.sh > r.txt
+echo $?
+""", monde)
+feu()
+'''
+depart = '''
+from terminal import taper
+def feu(monde=7):
+    return taper("""
+sh controle.sh > r.txt
+___
+""", monde)
+feu()
+'''
+indices = [
+  '''Le point d'interrogation, après un dollar.''',
+]
+solution = '''`$?` ne vaut que pour la commande juste avant. Une autre commande entre les deux le remplacerait.'''
+
+[[question.test]]
+appel = '''feu()'''
+attendu = ''''0''''
+message = '''Quel code quand tout passe ?'''
+
+[[question.test]]
+appel = '''feu(8)'''
+cache = true
+attendu = ''''1''''
+message = '''Et quand un essai échoue ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def feu(monde=7):
+    return taper("""
+sh controle.sh > r.txt
+cat r.txt
+""", monde)
+feu()
+'''
+erreur = 'notion:code_sortie'
+retour = '''Veux-tu le texte, ou le code ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def feu(monde=7):
+    return taper("""
+sh controle.sh > r.txt
+wc -l < r.txt
+""", monde)
+feu()
+'''
+erreur = 'notion:code_sortie'
+retour = '''Comptes-tu des lignes ?'''
+
+[[question]]
+id = 'INFO-301.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Un script commence par `set -e`. Il lance $<<n>>$ contrôles de $<<t>>$ secondes chacun. Le numéro $<<k>>$ échoue. Au bout de combien de secondes le script s'arrête-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>*<<t>>' }
+indices = [
+  '''Combien de contrôles ont tourné ?''',
+]
+solution = '''$<<k>> \times <<t>>$ secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:set_e'
+retour = '''Les derniers contrôles sont-ils lancés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''Celui qui échoue a-t-il pris du temps ?'''
+
+[[question.jeu]]
+valeurs = { n = '8', t = '12', k = '5', r = '60', w1 = '96', w2 = '48' }
+
+[[question.jeu]]
+valeurs = { n = '10', t = '9', k = '4', r = '36', w1 = '90', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { n = '6', t = '15', k = '3', r = '45', w1 = '90', w2 = '30' }
+
+[[question]]
+id = 'INFO-301.C5.E05'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Git affiche : « le crochet pre-commit est ignoré, car il n'est pas exécutable ». Quelle commande règle le problème ?'''
+indices = [
+  '''Un droit manque sur le fichier.''',
+]
+solution = '''Le `x` donne le droit de lancer.'''
+
+[[question.choix]]
+texte = '''`chmod +x .git/hooks/pre-commit`'''
+correct = true
+
+[[question.choix]]
+texte = '''`git add .git/hooks/pre-commit`'''
+erreur = 'notion:crochet'
+retour = '''Le dossier `.git` entre-t-il dans un commit ?'''
+
+[[question.choix]]
+texte = '''`sh .git/hooks/pre-commit`, à taper à la main avant chaque commit'''
+erreur = 'notion:droits'
+retour = '''Est-ce encore automatique ?'''
+
+[[question]]
+id = 'INFO-301.C5.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Aujourd'hui, tu tentes $<<n>>$ commits. Le crochet en refuse $<<d>>$. Tu en forces $<<f>>$ avec `--no-verify`, et tu abandonnes les autres. Combien de nouveaux commits dans l'historique ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<d>>+<<f>>' }
+indices = [
+  '''Ceux qui passent, et ceux qui sont forcés.''',
+]
+solution = '''$<<n>> - <<d>> + <<f>>$. Les commits forcés seront arrêtés plus loin, par l'intégration continue.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:oubli'
+retour = '''Et les commits forcés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:crochet'
+retour = '''Un commit refusé entre-t-il dans l'historique ?'''
+
+[[question.jeu]]
+valeurs = { n = '14', d = '5', f = '2', r = '11', w1 = '9', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { n = '20', d = '6', f = '1', r = '15', w1 = '14', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '11', d = '4', f = '3', r = '10', w1 = '7', w2 = '11' }
+
+[[question]]
+id = 'INFO-301.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Chaque envoi lance $<<m>>$ minutes de contrôle. L'équipe fait $<<p>>$ envois par jour, $<<j>>$ jours par mois. Combien d'**heures** de machine par mois ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>*<<p>>*<<j>>/60' }
+indices = [
+  '''D'abord les minutes de tout le mois.''',
+]
+solution = '''$<<m>> \times <<p>> \times <<j>> = <<g>>$ minutes, et $<<g>> \div 60$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:temps'
+retour = '''Est-ce des minutes, ou des heures ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''Combien de jours dans le mois ?'''
+
+[[question.jeu]]
+valeurs = { m = '4', p = '15', j = '20', g = '1200', r = '20', w1 = '1200', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { m = '6', p = '10', j = '22', g = '1320', r = '22', w1 = '1320', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { m = '3', p = '40', j = '21', g = '2520', r = '42', w1 = '2520', w2 = '2' }
+
+[[question]]
+id = 'INFO-301.C5.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:automatisation_tests']
+enonce = '''Écris la décision : « fusion » si le contrôle passe, « bloque » sinon. Une seule des deux réponses.'''
+corrige = '''
+from terminal import taper
+def decide(monde=7):
+    return taper("""
+sh controle.sh > r.txt &&
+  echo fusion ||
+  echo bloque
+""", monde)
+decide()
+'''
+depart = '''
+from terminal import taper
+def decide(monde=7):
+    return taper("""
+sh controle.sh > r.txt &&
+  ___
+""", monde)
+decide()
+'''
+indices = [
+  '''`&&` : si c'est réussi. `||` : sinon.''',
+]
+solution = '''C'est la règle de beaucoup d'équipes : le bouton « fusionner » reste fermé tant que le contrôle est rouge.'''
+
+[[question.test]]
+appel = '''decide()'''
+attendu = ''''fusion''''
+message = '''Tout passe : que décide-t-on ?'''
+
+[[question.test]]
+appel = '''decide(8)'''
+cache = true
+attendu = ''''bloque''''
+message = '''Un essai échoue : que décide-t-on ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def decide(monde=7):
+    return taper("""
+sh controle.sh > r.txt &&
+  echo bloque ||
+  echo fusion
+""", monde)
+decide()
+'''
+erreur = 'enonce:lecture'
+retour = '''Que veut dire `&&` : réussite, ou échec ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def decide(monde=7):
+    return taper("""
+sh controle.sh > r.txt &&
+  echo fusion ;
+  echo bloque
+""", monde)
+decide()
+'''
+erreur = 'notion:enchainement'
+retour = '''La deuxième réponse doit-elle s'afficher à chaque fois ?'''

@@ -773,7 +773,7 @@ def test_lab_sources_follow_the_conventions(path: Path) -> None:
             caught = ast.unparse(node.type)
             assert 'BaseException' not in caught, f'{path.name}:{node.lineno}'
             if 'SystemExit' in caught:
-                assert path.name in ('_child.py', 'epreuve.py') and caught == '(Exception, SystemExit)', f'{path.name}:{node.lineno}'
+                assert path.name in ('_child.py', 'epreuve.py', 'terminal.py') and caught == '(Exception, SystemExit)', f'{path.name}:{node.lineno}'
         if isinstance(node, ast.Call):
             func = node.func
             name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else ''

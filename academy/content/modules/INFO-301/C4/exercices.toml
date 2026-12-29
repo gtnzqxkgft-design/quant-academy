@@ -1,0 +1,368 @@
+
+
+[[question]]
+id = 'INFO-301.C4.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-301:qualite_code']
+enonce = '''Quel nom est le plus clair pour une fonction qui rend le prix le plus haut d'une liste ?'''
+indices = [
+  '''Que fait la fonction ? Que rend-elle ?''',
+]
+solution = '''Un verbe ou un résultat, sans abréviation.'''
+
+[[question.choix]]
+texte = '''`prix_maximal`'''
+correct = true
+
+[[question.choix]]
+texte = '''`fonction_qui_calcule_le_prix_le_plus_haut_de_la_liste`'''
+erreur = 'notion:nommage'
+retour = '''Combien de temps faut-il pour la lire à chaque appel ?'''
+
+[[question.choix]]
+texte = '''`pm`'''
+erreur = 'notion:nommage'
+retour = '''Que lira une personne qui ne connaît pas le projet ?'''
+
+[[question]]
+id = 'INFO-301.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:qualite_code']
+enonce = '''Mets un nom sur chaque nombre : 252 séances par an, et un placement de 100 € au départ.'''
+corrige = '''
+SEANCES = 252
+DEPART = 100
+
+def valeur(par_seance, ans):
+    n = ans * SEANCES
+    gain = par_seance * n
+    return DEPART + gain
+
+valeur(0.5, 1)
+'''
+depart = '''
+SEANCES = 252
+DEPART = 100
+
+def valeur(par_seance, ans):
+    n = ___
+    gain = par_seance * n
+    return DEPART + gain
+
+valeur(0.5, 1)
+'''
+indices = [
+  '''Le nombre d'années, fois une constante.''',
+]
+solution = '''On relit la fonction sans se demander d'où vient 252.'''
+
+[[question.test]]
+appel = '''valeur(0.5, 1)'''
+attendu = '''226.0'''
+message = '''Combien de séances en un an ?'''
+
+[[question.test]]
+appel = '''[valeur(0.25, 2), valeur(1, 3)]'''
+cache = true
+attendu = '''[226.0, 856]'''
+message = '''Et en deux ans ?'''
+
+[[question.piege]]
+programme = '''
+SEANCES = 252
+DEPART = 100
+
+def valeur(par_seance, ans):
+    n = ans * DEPART
+    gain = par_seance * n
+    return DEPART + gain
+
+valeur(0.5, 1)
+'''
+erreur = 'enonce:lecture'
+retour = '''Combien de séances compte une année ?'''
+
+[[question.piege]]
+programme = '''
+SEANCES = 252
+DEPART = 100
+
+def valeur(par_seance, ans):
+    n = SEANCES
+    gain = par_seance * n
+    return DEPART + gain
+
+valeur(0.5, 1)
+'''
+erreur = 'calcul:oubli'
+retour = '''Et le nombre d'années ?'''
+
+[[question]]
+id = 'INFO-301.C4.E03'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-301:qualite_code']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+def total(a: float, b: float):
+    return a + b
+
+print(total("3", "4"))
+'''
+acceptees = ['''34''']
+indices = [
+  '''Que fait `+` entre deux textes ?''',
+]
+solution = '''Deux textes se collent. Le vérificateur de types aurait signalé cet appel sans lancer le programme.'''
+
+[[question.piege]]
+reponse = '''7'''
+erreur = 'notion:annotation'
+retour = '''Python convertit-il les textes en nombres ?'''
+
+[[question.piege]]
+reponse = '''7.0'''
+erreur = 'notion:annotation'
+retour = '''L'annotation transforme-t-elle la valeur ?'''
+
+[[question]]
+id = 'INFO-301.C4.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:qualite_code']
+enonce = '''Un module contient $<<f>>$ fonctions de $<<p>>$ paramètres chacune. On annote chaque paramètre et chaque valeur rendue. Combien d'annotations en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<f>>*<<p>>+<<f>>' }
+indices = [
+  '''Une flèche par fonction, en plus.''',
+]
+solution = '''$<<f>> \times <<p>>$ paramètres, et $<<f>>$ flèches.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:oubli'
+retour = '''Et la valeur rendue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Combien de fonctions ont une flèche ?'''
+
+[[question.jeu]]
+valeurs = { f = '6', p = '2', r = '18', w1 = '12', w2 = '13' }
+
+[[question.jeu]]
+valeurs = { f = '4', p = '3', r = '16', w1 = '12', w2 = '13' }
+
+[[question.jeu]]
+valeurs = { f = '8', p = '2', r = '24', w1 = '16', w2 = '17' }
+
+[[question]]
+id = 'INFO-301.C4.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:qualite_code']
+enonce = '''Même piège, avec un dictionnaire : chaque appel sans compteur doit partir d'un compteur neuf.'''
+corrige = '''
+def compte(mot, vus=None):
+    if vus is None:
+        vus = {}
+    n = vus.get(mot, 0)
+    vus[mot] = n + 1
+    return vus
+
+def essai():
+    compte("a")
+    return compte("b")
+
+essai()
+'''
+depart = '''
+def compte(mot, vus=None):
+    ___
+    n = vus.get(mot, 0)
+    vus[mot] = n + 1
+    return vus
+
+def essai():
+    compte("a")
+    return compte("b")
+
+essai()
+'''
+indices = [
+  '''La même forme que pour la liste.''',
+]
+solution = '''Liste, dictionnaire, ensemble : jamais comme valeur par défaut.'''
+
+[[question.test]]
+appel = '''essai()'''
+attendu = '''{'b': 1}'''
+message = '''Le deuxième appel voit-il le « a » du premier ?'''
+
+[[question.test]]
+appel = '''compte("a", {"a": 4})'''
+attendu = '''{'a': 5}'''
+message = '''Le compteur donné est-il conservé ?'''
+
+[[question.piege]]
+programme = '''
+def compte(mot, vus=None):
+    vus = {}
+    n = vus.get(mot, 0)
+    vus[mot] = n + 1
+    return vus
+
+def essai():
+    compte("a")
+    return compte("b")
+
+essai()
+'''
+erreur = 'enonce:lecture'
+retour = '''Que devient le compteur que l'on te donne ?'''
+
+[[question.piege]]
+programme = '''
+def compte(mot, vus=None):
+    if vus is None:
+        vus = {mot: 1}
+    n = vus.get(mot, 0)
+    vus[mot] = n + 1
+    return vus
+
+def essai():
+    compte("a")
+    return compte("b")
+
+essai()
+'''
+erreur = 'notion:defaut_partage'
+retour = '''Le compteur neuf est-il vraiment vide ?'''
+
+[[question]]
+id = 'INFO-301.C4.E06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-301:qualite_code']
+enonce = '''Le linter signale `if prix == None`. Que conseille-t-il ?'''
+indices = [
+  '''Il n'existe qu'un seul `None`.''',
+]
+solution = '''`is` demande : « est-ce le même objet ? ». Avec un tableau NumPy, `==` comparerait chaque case.'''
+
+[[question.choix]]
+texte = '''`if prix is None`'''
+correct = true
+
+[[question.choix]]
+texte = '''`if prix = None`'''
+erreur = 'notion:valeur_absente'
+retour = '''Que fait un seul signe égal ?'''
+
+[[question.choix]]
+texte = '''`if not prix`, qui est plus court et revient au même dans tous les cas'''
+erreur = 'notion:valeur_absente'
+retour = '''Et si le prix vaut 0 ?'''
+
+[[question]]
+id = 'INFO-301.C4.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:qualite_code']
+enonce = '''En relecture, tu vois que `moyenne` s'arrête sur une liste vide. La règle de l'équipe : rendre 0.0 dans ce cas.'''
+corrige = '''
+def moyenne(p: list) -> float:
+    if len(p) == 0:
+        return 0.0
+    return sum(p) / len(p)
+
+moyenne([3, 4])
+'''
+depart = '''
+def moyenne(p: list) -> float:
+    ___
+    return sum(p) / len(p)
+
+moyenne([3, 4])
+'''
+indices = [
+  '''Traite le cas vide avant le calcul.''',
+]
+solution = '''Le cas limite d'abord, puis le calcul. On lit la règle dès la première ligne.'''
+
+[[question.test]]
+appel = '''moyenne([3, 4])'''
+attendu = '''3.5'''
+message = '''Le cas ordinaire marche-t-il encore ?'''
+
+[[question.test]]
+appel = '''moyenne([])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et la liste vide ?'''
+
+[[question.test]]
+appel = '''moyenne([8])'''
+cache = true
+attendu = '''8.0'''
+message = '''Et un seul prix ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(p: list) -> float:
+    if len(p) <= 1:
+        return 0.0
+    return sum(p) / len(p)
+
+moyenne([3, 4])
+'''
+erreur = 'enonce:lecture'
+retour = '''Une liste d'un seul prix est-elle vide ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(p: list) -> float:
+    if len(p) == 0:
+        return -1.0
+    return sum(p) / len(p)
+
+moyenne([3, 4])
+'''
+erreur = 'enonce:lecture'
+retour = '''Que demande la règle de l'équipe ?'''
+
+[[question]]
+id = 'INFO-301.C4.E08'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-301:qualite_code']
+enonce = '''Une équipe relit à $<<v>>$ lignes par heure, et pas plus d'une heure de suite. Une demande de fusion compte $<<n>>$ lignes. En combien de séances d'une heure sera-t-elle relue ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>/<<v>>' }
+indices = [
+  '''Combien de lignes par séance ?''',
+]
+solution = '''$<<n>> \div <<v>>$. Couper le travail en petites demandes évite d'attendre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:oubli'
+retour = '''Reste-t-il des lignes non relues ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''La dernière séance a-t-elle encore des lignes ?'''
+
+[[question.jeu]]
+valeurs = { v = '300', n = '1200', r = '4', w1 = '3', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { v = '250', n = '1500', r = '6', w1 = '5', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { v = '400', n = '1200', r = '3', w1 = '2', w2 = '4' }

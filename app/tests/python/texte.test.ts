@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Programme } from '../../src/content/types';
+import { lignes } from '../../src/python/dire';
 import { arretDit, enFrancais, plain, verdictDit, virgule } from '../../src/python/erreurs';
 import type { ResultatTest, Verdict } from '../../src/python/python';
 import { decale, hasBlock, noms, propres, retrait } from '../../src/python/texte';
@@ -133,5 +134,14 @@ describe('ce que l\'écran dit d\'un programme', () => {
     expect(virgule('print(200 * 1,5)\n')?.ligne).toBe(1);
     expect(virgule('a, b = 1, 2\npoint = (3,4)\n')).toBeNull();
     expect(virgule('a, b = 1,2\nfor k in range(1,5):\n    l = [1,2]\nprint("1,5", round(2.55,1))\nx = 1,2,3\n')).toBeNull();
+  });
+});
+
+describe('un texte de plusieurs lignes', () => {
+  it('is shown on several lines, and any other value as Python writes it', () => {
+    expect(lignes(String.raw`'un\ndeux'`)).toBe('un\ndeux');
+    expect(lignes(String.raw`"l'un\n\\n"`)).toBe("l'un\n\\n");
+    expect(lignes(String.raw`'c\'est\nfini'`)).toBe("c'est\nfini");
+    for (const autre of ["'un'", '[1, 2]', String.raw`'a\\n'`, String.raw`['a\nb', 'c']`, String.raw`'a\tb\n'`, String.raw`'a\n`, '']) expect(lignes(autre)).toBeNull();
   });
 });

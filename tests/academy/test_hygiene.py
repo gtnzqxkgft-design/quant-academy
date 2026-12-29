@@ -261,7 +261,7 @@ def test_the_execution_scan_catches_each_form(tmp_path: Path) -> None:
     assert _execution_problems(shadow) == []
 
 
-# --- §11.5: only `except Exception`; SystemExit only in lab/_child.py and lab/epreuve.py -----------
+# --- §11.5: only `except Exception`; SystemExit only in lab/_child.py, epreuve.py and terminal.py -----------
 
 # Classes that `except Exception` does not catch: catching them swallows Streamlit's rerun and stop
 # signals, KeyboardInterrupt or a pending sys.exit().
@@ -271,7 +271,7 @@ BASE_ONLY_NAMES = frozenset(
      and not issubclass(getattr(builtins, name), Exception)}
     | {'BaseException', 'BaseExceptionGroup', 'SystemExit', 'KeyboardInterrupt', 'GeneratorExit',
        'CancelledError', 'ScriptControlException', 'RerunException', 'StopException'})
-SYSTEM_EXIT_ALLOWED = frozenset({CHILD_FILE, EPREUVE_FILE})
+SYSTEM_EXIT_ALLOWED = frozenset({CHILD_FILE, EPREUVE_FILE, EPREUVE_FILE.with_name('terminal.py')})      # the three that run a learner's program
 
 
 def _caught_names(node: ast.AST | None) -> list[str]:
@@ -307,7 +307,7 @@ def _except_problems(path: Path) -> list[str]:
 def test_only_exception_is_caught(path: Path) -> None:
     _report(_except_problems(path),
             "except nu, BaseException ou SystemExit (SPEC §0 : seulement `except Exception` ; SystemExit "
-            'uniquement dans academy/lab/_child.py et academy/lab/epreuve.py)')
+            'uniquement dans academy/lab/_child.py, academy/lab/epreuve.py et academy/lab/terminal.py)')
 
 
 def test_the_except_scan_catches_each_form(tmp_path: Path) -> None:

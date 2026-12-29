@@ -1,0 +1,411 @@
+
+
+[[question]]
+id = 'INFO-301.C2.E01'
+type = 'code'
+niveau = 1
+competences = ['INFO-301:git_bases']
+enonce = '''Crée le premier commit d'un projet neuf : prépare `a.py`, puis enregistre-le avec le message « Ajoute a ».'''
+corrige = '''
+from terminal import taper
+taper("""
+mkdir essai && cd essai
+git init
+echo 'a = 1' > a.py
+git add a.py
+git commit -m "Ajoute a"
+""")
+'''
+depart = '''
+from terminal import taper
+taper("""
+mkdir essai && cd essai
+git init
+echo 'a = 1' > a.py
+___
+""")
+'''
+indices = [
+  '''Deux commandes : préparer, puis enregistrer.''',
+]
+solution = '''Après le commit, `git status -s` n'affiche rien : tout est enregistré.'''
+
+[[question.test]]
+appel = '''taper('git status -s')'''
+attendu = ''''''''
+message = '''Reste-t-il quelque chose à préparer ou à enregistrer ?'''
+
+[[question.test]]
+appel = '''taper('git show HEAD:a.py')'''
+attendu = ''''a = 1''''
+message = '''Le fichier est-il dans le commit ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+mkdir essai && cd essai
+git init
+echo 'a = 1' > a.py
+git status
+git commit -m "Ajoute a"
+""")
+'''
+erreur = 'notion:preparation'
+retour = '''Git suit-il ce fichier avant `git add` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+mkdir essai && cd essai
+git init
+echo 'a = 1' > a.py
+git add a.py
+git log
+""")
+'''
+erreur = 'notion:preparation'
+retour = '''Préparer, est-ce enregistrer ?'''
+
+[[question]]
+id = 'INFO-301.C2.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:git_bases']
+enonce = '''Un projet a $<<n>>$ fichiers suivis. Tu en modifies $<<m>>$ et tu en crées $<<k>>$ nouveaux. `git commit -am "…"` prépare tout seul les fichiers **déjà suivis**, puis enregistre. Combien de fichiers changés dans ce commit ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>' }
+indices = [
+  '''Un fichier nouveau est-il déjà suivi ?''',
+]
+solution = '''Seulement les $<<m>>$ fichiers modifiés. Les nouveaux attendent un `git add`.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:preparation'
+retour = '''Git suit-il un fichier qu'il n'a jamais vu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Combien de fichiers ont vraiment changé ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', m = '3', k = '2', r = '3', w1 = '5', w2 = '22' }
+
+[[question.jeu]]
+valeurs = { n = '35', m = '6', k = '4', r = '6', w1 = '10', w2 = '39' }
+
+[[question.jeu]]
+valeurs = { n = '14', m = '5', k = '1', r = '5', w1 = '6', w2 = '15' }
+
+[[question]]
+id = 'INFO-301.C2.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:git_bases']
+enonce = '''La modification est déjà préparée. Affiche ce qui partira dans le prochain commit.'''
+corrige = '''
+from terminal import taper
+def pret(monde=3):
+    return taper("""
+echo 'N = 252' >> README.md
+git add README.md
+git diff --staged
+""", monde)
+pret()
+'''
+depart = '''
+from terminal import taper
+def pret(monde=3):
+    return taper("""
+echo 'N = 252' >> README.md
+git add README.md
+___
+""", monde)
+pret()
+'''
+indices = [
+  '''Le mot qui veut dire « préparé ».''',
+]
+solution = '''Relire ce que l'on va enregistrer évite la moitié des erreurs.'''
+
+[[question.test]]
+appel = '''pret()'''
+attendu = '''"--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n Projet d'exercice.\n+N = 252"'''
+message = '''Quelle ligne est ajoutée ?'''
+
+[[question.test]]
+appel = '''pret(4)'''
+cache = true
+attendu = ''''--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n Autre projet.\n+N = 252''''
+message = '''Et dans un autre projet ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def pret(monde=3):
+    return taper("""
+echo 'N = 252' >> README.md
+git add README.md
+git diff
+""", monde)
+pret()
+'''
+erreur = 'notion:diff'
+retour = '''Que compare `git diff` tout seul ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def pret(monde=3):
+    return taper("""
+echo 'N = 252' >> README.md
+git add README.md
+git status -s
+""", monde)
+pret()
+'''
+erreur = 'enonce:lecture'
+retour = '''Veux-tu les noms des fichiers, ou les lignes changées ?'''
+
+[[question]]
+id = 'INFO-301.C2.E04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-301:git_bases']
+enonce = '''Un commit remplace `return sum(p) / len(p)` par `return sum(p) / 2`. Dans quel cas la moyenne reste-t-elle juste ?'''
+indices = [
+  '''Combien vaut `len(p)` dans ce cas ?''',
+]
+solution = '''Diviser par 2 n'est juste que si la liste a deux prix. Un essai avec deux prix ne voit pas ce défaut.'''
+
+[[question.choix]]
+texte = '''Avec une liste de deux prix'''
+correct = true
+
+[[question.choix]]
+texte = '''Avec toute liste dont la somme est paire, car la division tombe alors juste'''
+erreur = 'notion:diff'
+retour = '''Quelle est la moyenne de 1, 2 et 3 ?'''
+
+[[question.choix]]
+texte = '''Avec une liste vide'''
+erreur = 'notion:diff'
+retour = '''Que vaut `sum(p)` pour une liste vide ?'''
+
+[[question]]
+id = 'INFO-301.C2.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:git_bases']
+enonce = '''`README.md` a été écrasé, **puis** préparé. Remets tout comme au dernier commit : d'abord la préparation, ensuite le fichier.'''
+corrige = '''
+from terminal import taper
+def repare(monde=3):
+    taper("""
+echo oups > README.md
+git add .
+git restore --staged .
+git restore README.md
+""", monde)
+    return taper("""
+git status -s ; cat README.md
+""")
+repare()
+'''
+depart = '''
+from terminal import taper
+def repare(monde=3):
+    taper("""
+echo oups > README.md
+git add .
+___
+""", monde)
+    return taper("""
+git status -s ; cat README.md
+""")
+repare()
+'''
+indices = [
+  '''Deux fois la même commande, avec une option la première fois.''',
+]
+solution = '''Dans l'autre ordre, `git restore README.md` remettrait « oups », encore préparé.'''
+
+[[question.test]]
+appel = '''repare()'''
+attendu = '''"?? cles.env\nProjet d'exercice."'''
+message = '''Le fichier est-il réparé, et la préparation vide ?'''
+
+[[question.test]]
+appel = '''repare(4)'''
+cache = true
+attendu = ''''?? cles.env\nAutre projet.''''
+message = '''Et dans un autre projet ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def repare(monde=3):
+    taper("""
+echo oups > README.md
+git add .
+git status
+git restore README.md
+""", monde)
+    return taper("""
+git status -s ; cat README.md
+""")
+repare()
+'''
+erreur = 'notion:restauration'
+retour = '''D'où `git restore` tire-t-il le fichier, si « oups » est encore préparé ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def repare(monde=3):
+    taper("""
+echo oups > README.md
+git add .
+git restore --staged .
+git status
+""", monde)
+    return taper("""
+git status -s ; cat README.md
+""")
+repare()
+'''
+erreur = 'notion:restauration'
+retour = '''Le fichier du dossier a-t-il changé ?'''
+
+[[question]]
+id = 'INFO-301.C2.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:git_bases']
+enonce = '''L'historique contient $<<n>>$ commits. Le dernier est mauvais : tu l'annules avec `git revert`, puis tu fais $<<k>>$ nouveaux commits. Combien y en a-t-il au total ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<k>>+1' }
+indices = [
+  '''L'annulation compte aussi.''',
+]
+solution = '''$<<n>> + 1 + <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:revert'
+retour = '''Le mauvais commit a-t-il disparu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''Et le commit d'annulation ?'''
+
+[[question.jeu]]
+valeurs = { n = '22', k = '3', r = '26', w1 = '24', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '45', k = '6', r = '52', w1 = '50', w2 = '51' }
+
+[[question.jeu]]
+valeurs = { n = '13', k = '2', r = '16', w1 = '14', w2 = '15' }
+
+[[question]]
+id = 'INFO-301.C2.E07'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:git_bases']
+enonce = '''Le dossier `donnees` contient de gros fichiers. **Ajoute** `donnees/` à `.gitignore`, sans effacer ce qui y est déjà.'''
+corrige = '''
+from terminal import taper
+taper("""
+echo '*.env' > .gitignore
+mkdir donnees
+echo 1 > donnees/a.csv
+echo donnees/ >> .gitignore
+git add .
+git status -s
+""", 3)
+'''
+depart = '''
+from terminal import taper
+taper("""
+echo '*.env' > .gitignore
+mkdir donnees
+echo 1 > donnees/a.csv
+___
+git add .
+git status -s
+""", 3)
+'''
+indices = [
+  '''Un seul chevron efface, deux ajoutent.''',
+]
+solution = '''Le `/` à la fin désigne un dossier et tout ce qu'il contient.'''
+
+[[question.test]]
+appel = '''taper('git status -s')'''
+attendu = ''''A  .gitignore''''
+message = '''Quels fichiers sont préparés ?'''
+
+[[question.test]]
+appel = '''taper('cat .gitignore')'''
+attendu = ''''*.env\ndonnees/''''
+message = '''Les deux lignes sont-elles là ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+echo '*.env' > .gitignore
+mkdir donnees
+echo 1 > donnees/a.csv
+echo donnees/ > .gitignore
+git add .
+git status -s
+""", 3)
+'''
+erreur = 'notion:redirection'
+retour = '''Que devient la première ligne avec un seul `>` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+echo '*.env' > .gitignore
+mkdir donnees
+echo 1 > donnees/a.csv
+echo prix.py >> .gitignore
+git add .
+git status -s
+""", 3)
+'''
+erreur = 'enonce:lecture'
+retour = '''Quel dossier faut-il ignorer ?'''
+
+[[question]]
+id = 'INFO-301.C2.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-301:git_bases']
+enonce = '''Un même commit corrige un calcul et remet en forme 400 lignes. Le calcul est faux : il faut l'annuler. Quel est l'ennui ?'''
+indices = [
+  '''Que défait `git revert` ?''',
+]
+solution = '''Un commit s'annule en entier. Deux idées, deux commits.'''
+
+[[question.choix]]
+texte = '''L'annuler défait aussi la mise en forme'''
+correct = true
+
+[[question.choix]]
+texte = '''Git refuse d'annuler un commit de plus de cent lignes, il faut le faire à la main'''
+erreur = 'notion:commit_atomique'
+retour = '''As-tu vu une limite de lignes ?'''
+
+[[question.choix]]
+texte = '''Aucun : Git trouve tout seul la partie fausse'''
+erreur = 'notion:commit_atomique'
+retour = '''Git sait-il quel calcul est faux ?'''

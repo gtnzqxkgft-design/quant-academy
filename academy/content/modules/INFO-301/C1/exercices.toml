@@ -1,0 +1,405 @@
+
+
+[[question]]
+id = 'INFO-301.C1.E01'
+type = 'code'
+niveau = 1
+competences = ['INFO-301:terminal_linux']
+enonce = '''Complète : depuis ta maison, affiche le contenu du dossier `scripts` **sans** changer de dossier.'''
+corrige = '''
+from terminal import taper
+taper("""
+ls scripts
+pwd
+""")
+'''
+depart = '''
+from terminal import taper
+taper("""
+___
+pwd
+""")
+'''
+indices = [
+  '''`ls` accepte le nom d'un dossier.''',
+]
+solution = '''`ls scripts` regarde de loin, `cd scripts` entre.'''
+
+[[question.test]]
+sortie = true
+attendu = '''bonjour.sh
+/home/toi'''
+message = '''Que contient `scripts`, et où es-tu à la fin ?'''
+
+[[question.test]]
+appel = '''taper('pwd')'''
+attendu = ''''/home/toi''''
+message = '''As-tu changé de dossier ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+cd scripts
+pwd
+""")
+'''
+erreur = 'enonce:lecture'
+retour = '''Es-tu toujours dans ta maison ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+ls
+pwd
+""")
+'''
+erreur = 'enonce:lecture'
+retour = '''De quel dossier veux-tu le contenu ?'''
+
+[[question]]
+id = 'INFO-301.C1.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Le dossier `/home/toi` contient $<<d>>$ dossiers. Chacun contient $<<f>>$ fichiers et aucun dossier. Depuis `/home/toi`, combien de chemins différents finissent par un **fichier** de ces dossiers ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>*<<f>>' }
+indices = [
+  '''Un chemin par fichier.''',
+]
+solution = '''$<<d>> \times <<f>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:addition'
+retour = '''Combien de fichiers y a-t-il dans chaque dossier ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu aussi les dossiers ?'''
+
+[[question.jeu]]
+valeurs = { d = '6', f = '4', r = '24', w1 = '10', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { d = '5', f = '12', r = '60', w1 = '17', w2 = '65' }
+
+[[question.jeu]]
+valeurs = { d = '3', f = '9', r = '27', w1 = '12', w2 = '30' }
+
+[[question]]
+id = 'INFO-301.C1.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Complète : renomme `notes.txt` en `idees.txt`, puis fais-en une copie dans le dossier `cours`.'''
+corrige = '''
+from terminal import taper
+taper("""
+mv notes.txt idees.txt
+cp idees.txt cours
+""")
+'''
+depart = '''
+from terminal import taper
+taper("""
+___
+""")
+'''
+indices = [
+  '''Renommer, c'est `mv`.''',
+]
+solution = '''`mv` change le nom, `cp` fait le double.'''
+
+[[question.test]]
+appel = '''taper('ls *.txt')'''
+attendu = ''''idees.txt''''
+message = '''Quels fichiers `.txt` restent dans ta maison ?'''
+
+[[question.test]]
+appel = '''taper('ls cours')'''
+attendu = ''''alba.csv  boreal.csv  idees.txt  lisez-moi.txt''''
+message = '''Le double est-il dans `cours` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+cp notes.txt idees.txt
+cp idees.txt cours
+""")
+'''
+erreur = 'notion:copie'
+retour = '''Combien de fichiers veux-tu garder au départ ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+mv notes.txt idees.txt
+mv idees.txt cours
+""")
+'''
+erreur = 'notion:copie'
+retour = '''L'original doit-il rester dans ta maison ?'''
+
+[[question]]
+id = 'INFO-301.C1.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Complète : supprime le dossier `cours` et tout ce qu'il contient.'''
+corrige = '''
+from terminal import taper
+taper("""
+rm -r cours
+ls
+""")
+'''
+depart = '''
+from terminal import taper
+taper("""
+___
+ls
+""")
+'''
+indices = [
+  '''Une option descend dans les dossiers.''',
+]
+solution = '''`-r` : *recursive*, le dossier et ce qu'il contient. À relire deux fois avant de valider.'''
+
+[[question.test]]
+sortie = true
+attendu = '''journal.log  notes.txt  ordres.csv  scripts'''
+message = '''Le dossier `cours` est-il encore là ?'''
+
+[[question.test]]
+appel = '''taper('cat notes.txt')'''
+attendu = ''''relire le cours\nappeler Nina\nrendre le livre''''
+message = '''Tes notes sont-elles intactes ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+rm cours
+ls
+""")
+'''
+erreur = 'notion:suppression'
+retour = '''`rm` seul accepte-t-il un dossier ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+taper("""
+rmdir cours
+ls
+""")
+'''
+erreur = 'notion:suppression'
+retour = '''`rmdir` accepte-t-il un dossier plein ?'''
+
+[[question]]
+id = 'INFO-301.C1.E05'
+type = 'code'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Complète : combien d'**achats** contient `ordres.csv` ? Affiche seulement le nombre.'''
+corrige = '''
+from terminal import taper
+def achats(monde=1):
+    return taper("""
+grep achat ordres.csv |
+  wc -l
+""", monde)
+achats()
+'''
+depart = '''
+from terminal import taper
+def achats(monde=1):
+    return taper("""
+___
+""", monde)
+achats()
+'''
+indices = [
+  '''Garder les lignes, puis les compter.''',
+]
+solution = '''`grep -c achat ordres.csv` donne le même nombre, en une seule commande.'''
+
+[[question.test]]
+appel = '''achats()'''
+attendu = ''''4''''
+message = '''Combien de lignes contiennent « achat » ?'''
+
+[[question.test]]
+appel = '''achats(2)'''
+cache = true
+attendu = ''''3''''
+message = '''Et avec d'autres ordres ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def achats(monde=1):
+    return taper("""
+grep -v achat ordres.csv |
+  wc -l
+""", monde)
+achats()
+'''
+erreur = 'logique:negation'
+retour = '''Que garde `grep -v` ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def achats(monde=1):
+    return taper("""
+grep vente ordres.csv |
+  wc -l
+""", monde)
+achats()
+'''
+erreur = 'enonce:lecture'
+retour = '''Cherches-tu les achats, ou les ventes ?'''
+
+[[question]]
+id = 'INFO-301.C1.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Un journal a $<<t>>$ lignes : $<<e>>$ contiennent ERREUR, $<<a>>$ contiennent ALERTE, aucune ne contient les deux. Combien de lignes sortent de `grep -v ERREUR journal.log`, puis de `grep -v ALERTE` à la suite, par un tube ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<t>>-<<e>>-<<a>>' }
+indices = [
+  '''`-v` garde les lignes **sans** le mot.''',
+]
+solution = '''$<<t>> - <<e>> - <<a>>$ : chaque filtre retire un groupe.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:negation'
+retour = '''Que garde `-v` : les lignes avec, ou sans le mot ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:oubli'
+retour = '''Et le second filtre ?'''
+
+[[question.jeu]]
+valeurs = { t = '500', e = '40', a = '60', r = '400', w1 = '100', w2 = '460' }
+
+[[question.jeu]]
+valeurs = { t = '800', e = '90', a = '10', r = '700', w1 = '100', w2 = '710' }
+
+[[question.jeu]]
+valeurs = { t = '350', e = '25', a = '75', r = '250', w1 = '100', w2 = '325' }
+
+[[question]]
+id = 'INFO-301.C1.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-301:terminal_linux']
+enonce = '''Tu veux que toi seul puisses lire et modifier `cles.txt`. Quelle commande ?'''
+indices = [
+  '''Le premier chiffre est pour toi, puis viennent le groupe et les autres.''',
+]
+solution = '''6 = lire et écrire pour toi, 0 pour le groupe, 0 pour les autres.'''
+
+[[question.choix]]
+texte = '''`chmod 600 cles.txt`'''
+correct = true
+
+[[question.choix]]
+texte = '''`chmod 777 cles.txt`'''
+erreur = 'notion:droits'
+retour = '''Que donne chaque 7 ?'''
+
+[[question.choix]]
+texte = '''`chmod 644 cles.txt`'''
+erreur = 'notion:droits'
+retour = '''Le groupe et les autres peuvent-ils lire avec 4 ?'''
+
+[[question.choix]]
+texte = '''`chmod 006 cles.txt`'''
+erreur = 'notion:droits'
+retour = '''Quel chiffre est pour toi ?'''
+
+[[question]]
+id = 'INFO-301.C1.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-301:terminal_linux']
+enonce = '''Complète le script `n.sh` : il affiche le **nombre** de lignes du journal qui contiennent le mot reçu, `$1`.'''
+corrige = '''
+from terminal import taper
+def nb(mot, monde=1):
+    taper("""
+echo 'grep -c $1 *.log' > n.sh
+chmod u+x n.sh
+""", monde)
+    return taper("""
+./n.sh """ + mot)
+nb("INFO")
+'''
+depart = '''
+from terminal import taper
+def nb(mot, monde=1):
+    taper("""
+echo '___ *.log' > n.sh
+chmod u+x n.sh
+""", monde)
+    return taper("""
+./n.sh """ + mot)
+nb("INFO")
+'''
+indices = [
+  '''`$1` est le premier mot écrit après le nom du script.''',
+]
+solution = '''Le même script compte les INFO, les ERREUR ou n'importe quel mot.'''
+
+[[question.test]]
+appel = '''nb("INFO")'''
+attendu = ''''2''''
+message = '''Combien de lignes contiennent INFO ?'''
+
+[[question.test]]
+appel = '''nb("ALERTE")'''
+cache = true
+attendu = ''''1''''
+message = '''Et avec un autre mot ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def nb(mot, monde=1):
+    taper("""
+echo 'grep -c INFO *.log' > n.sh
+chmod u+x n.sh
+""", monde)
+    return taper("""
+./n.sh """ + mot)
+nb("INFO")
+'''
+erreur = 'notion:script'
+retour = '''Le mot cherché change-t-il d'un lancer à l'autre ?'''
+
+[[question.piege]]
+programme = '''
+from terminal import taper
+def nb(mot, monde=1):
+    taper("""
+echo 'grep $1 *.log' > n.sh
+chmod u+x n.sh
+""", monde)
+    return taper("""
+./n.sh """ + mot)
+nb("INFO")
+'''
+erreur = 'enonce:lecture'
+retour = '''Veux-tu les lignes, ou leur nombre ?'''
