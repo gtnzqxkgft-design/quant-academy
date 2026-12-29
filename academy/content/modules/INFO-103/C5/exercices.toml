@@ -1,0 +1,462 @@
+# Exercices de INFO-103.C5
+
+[[question]]
+id = 'INFO-103.C5.E01'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-103:exceptions']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+for t in ["3", "x", "5"]:
+    try:
+        print(int(t) * 2)
+    except ValueError:
+        print("?")
+'''
+acceptees = ['''6
+?
+10''']
+indices = [
+  '''Trois tours, trois essais séparés.''',
+]
+solution = '''Le deuxième tour échoue, le troisième a lieu quand même.'''
+
+[[question.piege]]
+reponse = '''6
+?'''
+erreur = 'notion:exception'
+retour = '''L'erreur arrête-t-elle la boucle, quand elle est attrapée ?'''
+
+[[question.piege]]
+reponse = '''33
+?
+55'''
+erreur = 'notion:type_apres_lecture'
+retour = '''`int(t) * 2` : un nombre, ou un texte répété ?'''
+
+[[question]]
+id = 'INFO-103.C5.E02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-103:exceptions']
+enonce = '''$<<a>>$ textes à convertir, chacun dans son `try`. $<<b>>$ réussissent. Combien de passages dans `except` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<b>>' }
+indices = [
+  '''Chaque texte réussit ou échoue.''',
+]
+solution = '''$<<a>>$ moins $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:enonce_ignore'
+retour = '''Ce sont les réussites.'''
+
+[[question.jeu]]
+valeurs = { a = '80', b = '71', r = '9', w1 = '71' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '5', r = '7', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '964', r = '36', w1 = '964' }
+
+[[question]]
+id = 'INFO-103.C5.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-103:dictionnaires']
+enonce = '''Cherche un cours dans un dictionnaire. Si l'action est absente, attrape l'erreur et rends `0`.'''
+corrige = '''
+def cours(d, k):
+    try:
+        return d[k]
+    except KeyError:
+        return 0
+'''
+depart = '''
+def cours(d, k):
+    try:
+        ___
+    except KeyError:
+        return 0
+'''
+indices = [
+  '''La lecture normale d'une case.''',
+]
+solution = '''On essaie la lecture normale. Le secours ne sert que si la clé manque.'''
+
+[[question.test]]
+appel = '''cours({"A": 12}, "A")'''
+attendu = '''12'''
+message = '''Quelle case ouvre-t-on ?'''
+
+[[question.test]]
+appel = '''cours({"A": 12}, "B")'''
+attendu = '''0'''
+message = '''Et si la clé manque ?'''
+
+[[question.test]]
+appel = '''cours({"C": 7}, "C")'''
+cache = true
+attendu = '''7'''
+message = '''Et avec une autre action ?'''
+
+[[question.piege]]
+programme = '''
+def cours(d, k):
+    try:
+        return k
+    except KeyError:
+        return 0
+'''
+erreur = 'notion:cle_ou_valeur'
+retour = '''Rends-tu la clé, ou ce qu'il y a derrière ?'''
+
+[[question.piege]]
+programme = '''
+def cours(d, k):
+    try:
+        return len(d)
+    except KeyError:
+        return 0
+'''
+erreur = 'notion:longueur'
+retour = '''Rends-tu un cours, ou le nombre de cours ?'''
+
+[[question]]
+id = 'INFO-103.C5.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-103:exceptions']
+enonce = '''Une fraction est entre 0 et 1. Complète le test qui **refuse** les autres valeurs.'''
+corrige = '''
+def part(x):
+    m = "part impossible"
+    if x < 0 or x > 1:
+        raise ValueError(m)
+    return x
+
+def essai(x):
+    try:
+        return part(x)
+    except ValueError:
+        return "refus"
+'''
+depart = '''
+def part(x):
+    m = "part impossible"
+    if ___:
+        raise ValueError(m)
+    return x
+
+def essai(x):
+    try:
+        return part(x)
+    except ValueError:
+        return "refus"
+'''
+indices = [
+  '''Deux raisons de refuser, reliées par « ou ».''',
+]
+solution = '''Trop petit **ou** trop grand : une seule raison suffit.'''
+
+[[question.test]]
+appel = '''essai(1.5)'''
+attendu = ''''refus''''
+message = '''1,5 est-il entre 0 et 1 ?'''
+
+[[question.test]]
+appel = '''essai(-0.2)'''
+attendu = ''''refus''''
+message = '''Et une valeur négative ?'''
+
+[[question.test]]
+appel = '''essai(0.4)'''
+cache = true
+attendu = '''0.4'''
+message = '''Et une valeur normale ?'''
+
+[[question.piege]]
+programme = '''
+def part(x):
+    m = "part impossible"
+    if x < 0 and x > 1:
+        raise ValueError(m)
+    return x
+
+def essai(x):
+    try:
+        return part(x)
+    except ValueError:
+        return "refus"
+'''
+erreur = 'logique:et_ou'
+retour = '''Un nombre peut-il être plus petit que 0 **et** plus grand que 1 ?'''
+
+[[question.piege]]
+programme = '''
+def part(x):
+    m = "part impossible"
+    if x < 0:
+        raise ValueError(m)
+    return x
+
+def essai(x):
+    try:
+        return part(x)
+    except ValueError:
+        return "refus"
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et au-dessus de 1 ?'''
+
+[[question]]
+id = 'INFO-103.C5.E05'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-103:exceptions']
+enonce = '''Une fonction reçoit une quantité impossible. Pourquoi `raise` plutôt que `print("erreur")` ?'''
+indices = [
+  '''Que fait le programme juste après ?''',
+]
+solution = '''Une erreur levée peut être attrapée par celui qui appelle. Un texte affiché, non.'''
+
+[[question.choix]]
+texte = '''`print` n'arrête rien : le calcul continue avec la mauvaise valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''`raise` corrige la quantité, puis relance le calcul avec une valeur acceptable'''
+erreur = 'notion:lever_ou_afficher'
+retour = '''D'où viendrait la bonne valeur ?'''
+
+[[question.choix]]
+texte = '''C'est la même chose'''
+erreur = 'notion:lever_ou_afficher'
+retour = '''La ligne suivante est-elle exécutée, après chacun ?'''
+
+[[question]]
+id = 'INFO-103.C5.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-103:exceptions']
+enonce = '''`a(x)` rend `x * <<b>>`. `c(x)` rend `a(x) + a(<<d>>)`. Que vaut `c(<<g>>)` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<g>>*<<b>>+<<d>>*<<b>>' }
+indices = [
+  '''Deux appels de `a`, puis une somme.''',
+]
+solution = '''$<<u>>$ plus $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second nombre passe-t-il aussi par `a` ?'''
+
+[[question.jeu]]
+valeurs = { b = '3', d = '2', g = '5', u = '15', v = '6', r = '21', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { b = '10', d = '1', g = '4', u = '40', v = '10', r = '50', w1 = '41' }
+
+[[question.jeu]]
+valeurs = { b = '2', d = '7', g = '6', u = '12', v = '14', r = '26', w1 = '19' }
+
+[[question]]
+id = 'INFO-103.C5.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-103:modules_organisation']
+enonce = '''`lire` est prête. Complète `bilan`, qui compte les textes **lisibles**.'''
+corrige = '''
+def lire(t):
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+def bilan(l):
+    n = 0
+    for t in l:
+        x = lire(t)
+        if x is not None:
+            n = n + 1
+    return n
+'''
+depart = '''
+def lire(t):
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+def bilan(l):
+    n = 0
+    for t in l:
+        x = lire(t)
+        if ___:
+            n = n + 1
+    return n
+'''
+indices = [
+  '''`None` veut dire « rien ». On compte ce qui n'est pas rien.''',
+]
+solution = '''`None` et 0 ne sont pas la même chose : l'un est une absence, l'autre une valeur.'''
+
+[[question.test]]
+appel = '''bilan(["2", "abs", "7"])'''
+attendu = '''2'''
+message = '''Que rend `lire("abs")` ?'''
+
+[[question.test]]
+appel = '''bilan(["0", "-1", "x", "4"])'''
+cache = true
+attendu = '''3'''
+message = '''Et avec un zéro, qui est un vrai nombre ?'''
+
+[[question.piege]]
+programme = '''
+def lire(t):
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+def bilan(l):
+    n = 0
+    for t in l:
+        x = lire(t)
+        if x:
+            n = n + 1
+    return n
+'''
+erreur = 'notion:zero_ou_rien'
+retour = '''Dans un `if`, que vaut le nombre 0 ?'''
+
+[[question.piege]]
+programme = '''
+def lire(t):
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+def bilan(l):
+    n = 0
+    for t in l:
+        x = lire(t)
+        if x is None:
+            n = n + 1
+    return n
+'''
+erreur = 'signe:sens_inverse'
+retour = '''Comptes-tu les textes lisibles, ou les autres ?'''
+
+[[question]]
+id = 'INFO-103.C5.E08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-103:modules_organisation']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+from math import sqrt, floor
+print(sqrt(16))
+print(floor(7.9))
+'''
+acceptees = ['''4.0
+7''']
+indices = [
+  '''`floor` descend à l'entier juste en dessous.''',
+]
+solution = '''`sqrt` rend un nombre à virgule, `floor` un entier.'''
+
+[[question.piege]]
+reponse = '''4.0
+8'''
+erreur = 'notion:outil_module'
+retour = '''*Floor*, c'est le plancher : monte-t-on, ou descend-on ?'''
+
+[[question.piege]]
+reponse = '''4
+7'''
+erreur = 'notion:outil_module'
+retour = '''`sqrt` rend-il un nombre à virgule ?'''
+
+[[question]]
+id = 'INFO-103.C5.E09'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-103:modules_organisation']
+enonce = '''Un programme de 240 lignes est découpé en 12 fonctions de même taille. Une erreur est dans l'une d'elles. Chaque test d'une fonction prend 2 minutes.'''
+indices = [
+  '''Combien de lignes par fonction ?''',
+]
+solution = '''Découper ne supprime pas l'erreur. Cela réduit l'endroit où la chercher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Lignes à relire, une fois la fonction fautive connue ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$240 \div 12$.'''
+
+[[question.partie.piege]]
+reponse = '240'
+erreur = 'methode:etape_oubliee'
+retour = '''Faut-il relire les autres fonctions ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Temps pour tester les 12 fonctions, en minutes ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''$12 \times 2$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:operation'
+retour = '''Chaque fonction prend 2 minutes.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Part du programme à relire, en % ? (à 0,1 près)'''
+reponse = '8.33'
+tolerance = '0.06'
+verif = { calcul = '8.33' }
+solution = '''$20 \div 240$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'methode:mauvaise_reference'
+retour = '''C'est le nombre de fonctions.'''
+
+[[question]]
+id = 'INFO-103.C5.E10'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-103:modules_organisation']
+enonce = '''Un camarade importe ton fichier `strategie.py`. Aussitôt, ton programme télécharge des prix et envoie un e-mail. Que faut-il changer ?'''
+indices = [
+  '''Que fait Python quand il importe un fichier ?''',
+]
+solution = '''Un fichier importé ne doit rien faire tout seul : il propose des fonctions, et attend.'''
+
+[[question.choix]]
+texte = '''Mettre ces actions sous `if __name__ == "__main__":`'''
+correct = true
+
+[[question.choix]]
+texte = '''Lui demander de copier ton fichier dans le sien, au lieu de l'importer avec Python'''
+erreur = 'methode:outil_ignore'
+retour = '''Que devient sa copie quand tu corriges ton fichier ?'''
+
+[[question.choix]]
+texte = '''Rien : c'est normal'''
+erreur = 'methode:risque_ignore'
+retour = '''A-t-il demandé d'envoyer un e-mail ?'''

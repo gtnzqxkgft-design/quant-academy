@@ -1,0 +1,486 @@
+# Exercices de INFO-103.C4
+
+[[question]]
+id = 'INFO-103.C4.E01'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-103:fichiers']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+n = "b.txt"
+with open(n, "w") as f:
+    f.write("A\nB\n")
+with open(n) as f:
+    for l in f:
+        print(l.strip())
+'''
+acceptees = ['''A
+B''']
+indices = [
+  '''`strip()` retire la fin de ligne, `print` en ajoute une.''',
+]
+solution = '''Sans `strip()`, il y aurait une ligne vide entre les deux.'''
+
+[[question.piege]]
+reponse = '''A
+
+B'''
+erreur = 'notion:fin_de_ligne'
+retour = '''Que retire `strip()` ?'''
+
+[[question.piege]]
+reponse = '''AB'''
+erreur = 'notion:fin_de_ligne'
+retour = '''Que veut dire `\n` ?'''
+
+[[question]]
+id = 'INFO-103.C4.E02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-103:fichiers']
+enonce = '''Un fichier CSV a $<<a>>$ lignes, titres compris, et $<<b>>$ colonnes. Combien de **valeurs**, sans compter les titres ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-1)*<<b>>' }
+indices = [
+  '''Une ligne de moins.''',
+]
+solution = '''$<<u>>$ lignes de données, fois $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:titres_non_sautes'
+retour = '''Les titres sont-ils des valeurs ?'''
+
+[[question.jeu]]
+valeurs = { a = '11', b = '3', u = '10', r = '30', w1 = '33' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '5', u = '5', r = '25', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '101', b = '2', u = '100', r = '200', w1 = '202' }
+
+[[question]]
+id = 'INFO-103.C4.E03'
+type = 'code'
+niveau = 1
+competences = ['INFO-103:fichiers']
+enonce = '''Un prix est écrit `"12 €"`. Complète la fonction qui rend le nombre.'''
+corrige = '''
+def prix(t):
+    t = t.replace(" €", "")
+    return float(t)
+'''
+depart = '''
+def prix(t):
+    t = ___
+    return float(t)
+'''
+indices = [
+  '''On remplace l'espace et le signe par un texte vide.''',
+]
+solution = '''Remplacer par `""`, c'est effacer.'''
+
+[[question.test]]
+appel = '''prix("12 €")'''
+attendu = '''12.0'''
+message = '''Quel texte `float` reçoit-il ?'''
+
+[[question.test]]
+appel = '''prix("7.5 €")'''
+cache = true
+attendu = '''7.5'''
+message = '''Et avec un prix à virgule ?'''
+
+[[question.piege]]
+programme = '''
+def prix(t):
+    t = t.replace(" €", "0")
+    return float(t)
+'''
+erreur = 'notion:conversion'
+retour = '''120 € ou 12 € : qu'as-tu mis à la place du signe ?'''
+
+[[question.piege]]
+programme = '''
+def prix(t):
+    t = t[0]
+    return float(t)
+'''
+erreur = 'notion:indice_zero'
+retour = '''`t[0]` : tout le nombre, ou son premier chiffre ?'''
+
+[[question]]
+id = 'INFO-103.C4.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-103:fichiers']
+enonce = '''Rends les noms des actions dont la quantité dépasse **10**.'''
+corrige = '''
+import csv
+def gros(f):
+    r = []
+    t = csv.DictReader(f)
+    for l in t:
+        if int(l["q"]) > 10:
+            r.append(l["nom"])
+    return r
+'''
+depart = '''
+import csv
+def gros(f):
+    r = []
+    t = csv.DictReader(f)
+    for l in t:
+        if ___:
+            r.append(l["nom"])
+    return r
+'''
+indices = [
+  '''Convertis avant de comparer.''',
+]
+solution = '''Comparer du texte range `"9"` après `"10"`, comme `"b"` après `"a"`. Il faut un vrai nombre.'''
+
+[[question.test]]
+appel = '''gros(["nom,q", "A,9", "B,25"])'''
+attendu = '''['B']'''
+message = '''A en a 9, B en a 25. Qui dépasse 10 ?'''
+
+[[question.test]]
+appel = '''gros(["nom,q", "C,100"])'''
+cache = true
+attendu = '''['C']'''
+message = '''Et avec 100 ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def gros(f):
+    r = []
+    t = csv.DictReader(f)
+    for l in t:
+        if l["q"] > "10":
+            r.append(l["nom"])
+    return r
+'''
+erreur = 'notion:type_apres_lecture'
+retour = '''Dans un dictionnaire, « 9 » vient-il après « 10 » ? Compares-tu des nombres, ou du texte ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def gros(f):
+    r = []
+    t = csv.DictReader(f)
+    for l in t:
+        if int(l["q"]) < 10:
+            r.append(l["nom"])
+    return r
+'''
+erreur = 'signe:sens_inverse'
+retour = '''Gardes-tu les grosses quantités, ou les petites ?'''
+
+[[question]]
+id = 'INFO-103.C4.E05'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-103:dictionnaires']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+import json
+t = '{"A": [4, 5, 6]}'
+d = json.loads(t)
+print(len(d))
+print(d["A"][0])
+'''
+acceptees = ['''1
+4''']
+indices = [
+  '''Une seule clé, dont la valeur est une liste.''',
+]
+solution = '''D'abord la clé, puis la place dans la liste.'''
+
+[[question.piege]]
+reponse = '''3
+4'''
+erreur = 'notion:longueur'
+retour = '''Combien de clés dans ce dictionnaire ?'''
+
+[[question.piege]]
+reponse = '''1
+[4, 5, 6]'''
+erreur = 'notion:indice_zero'
+retour = '''Que fait le `[0]`, à la fin ?'''
+
+[[question]]
+id = 'INFO-103.C4.E06'
+type = 'code'
+niveau = 2
+competences = ['INFO-103:fichiers']
+enonce = '''`e` est la fin de ligne. Complète la fonction qui fabrique **tout** le texte d'un CSV.'''
+corrige = '''
+def texte(l):
+    e = "\n"
+    t = "nom,q" + e
+    for n, q in l:
+        t = t + f"{n},{q}" + e
+    return t
+'''
+depart = '''
+def texte(l):
+    e = "\n"
+    t = "nom,q" + e
+    for n, q in l:
+        t = ___
+    return t
+'''
+indices = [
+  '''L'ancien texte, la nouvelle ligne, la fin de ligne.''',
+]
+solution = '''Le même geste que pour un total, avec du texte.'''
+
+[[question.test]]
+appel = '''texte([("A", 3), ("B", 5)])'''
+attendu = ''''nom,q\nA,3\nB,5\n''''
+message = '''Que contient `t`, après chaque tour ?'''
+
+[[question.test]]
+appel = '''texte([("C", 1)])'''
+cache = true
+attendu = ''''nom,q\nC,1\n''''
+message = '''Et avec une seule ligne ?'''
+
+[[question.piege]]
+programme = '''
+def texte(l):
+    e = "\n"
+    t = "nom,q" + e
+    for n, q in l:
+        t = f"{n},{q}" + e
+    return t
+'''
+erreur = 'methode:accumulateur'
+retour = '''Où est passée la ligne des titres ?'''
+
+[[question.piege]]
+programme = '''
+def texte(l):
+    e = "\n"
+    t = "nom,q" + e
+    for n, q in l:
+        t = t + f"{n},{q}"
+    return t
+'''
+erreur = 'notion:fin_de_ligne'
+retour = '''Où finit la ligne de A ?'''
+
+[[question]]
+id = 'INFO-103.C4.E07'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-103:fichiers']
+enonce = '''Une colonne lue dans un fichier contient trois textes : `"12,5"`, `""` et `"7.5"`.'''
+indices = [
+  '''Nettoie, puis calcule.''',
+]
+solution = '''Trois cases, deux écritures, un trou : c'est l'état normal d'un vrai fichier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de cases donneront un nombre, une fois nettoyées ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''La case vide n'en donne pas.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut une case vide ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Leur somme ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$12{,}5 + 7{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '132.5'
+erreur = 'notion:conversion'
+retour = '''As-tu effacé la virgule au lieu de la remplacer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Leur moyenne ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$20 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '6.67'
+erreur = 'methode:mauvaise_reference'
+retour = '''Par combien as-tu divisé ?'''
+
+[[question]]
+id = 'INFO-103.C4.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-103:dictionnaires']
+enonce = '''Un fichier donne un secteur `s` et une quantité `q` par ligne. Complète le total **par secteur**.'''
+corrige = '''
+import csv
+def parts(f):
+    d = {}
+    t = csv.DictReader(f)
+    for l in t:
+        s = l["s"]
+        q = int(l["q"])
+        d[s] = d.get(s, 0) + q
+    return d
+'''
+depart = '''
+import csv
+def parts(f):
+    d = {}
+    t = csv.DictReader(f)
+    for l in t:
+        s = l["s"]
+        q = int(l["q"])
+        d[s] = ___
+    return d
+'''
+indices = [
+  '''L'ancien total de ce secteur, ou zéro, plus la quantité.''',
+]
+solution = '''Un fichier, une boucle, un dictionnaire : la moitié du travail d'un analyste tient dans ces lignes.'''
+
+[[question.test]]
+appel = '''parts(["s,q", "tech,3", "luxe,2", "tech,4"])'''
+attendu = '''{'tech': 7, 'luxe': 2}'''
+message = '''Combien pour « tech » ?'''
+
+[[question.test]]
+appel = '''parts(["s,q", "luxe,9"])'''
+cache = true
+attendu = '''{'luxe': 9}'''
+message = '''Et avec un seul secteur ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def parts(f):
+    d = {}
+    t = csv.DictReader(f)
+    for l in t:
+        s = l["s"]
+        q = int(l["q"])
+        d[s] = q
+    return d
+'''
+erreur = 'methode:accumulateur'
+retour = '''Que devient le premier « tech » ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def parts(f):
+    d = {}
+    t = csv.DictReader(f)
+    for l in t:
+        s = l["s"]
+        q = int(l["q"])
+        d[s] = d.get(s, 0) + 1
+    return d
+'''
+erreur = 'notion:longueur'
+retour = '''Comptes-tu les lignes, ou les quantités ?'''
+
+[[question]]
+id = 'INFO-103.C4.E09'
+type = 'code'
+niveau = 4
+competences = ['INFO-103:fichiers']
+enonce = '''`t` est un portefeuille en JSON. Ajoute la quantité, puis rends le portefeuille **en JSON**.'''
+corrige = '''
+import json
+def ajoute(t, n, q):
+    d = json.loads(t)
+    d[n] = d.get(n, 0) + q
+    return json.dumps(d)
+'''
+depart = '''
+import json
+def ajoute(t, n, q):
+    d = json.loads(t)
+    d[n] = d.get(n, 0) + q
+    return ___
+'''
+indices = [
+  '''`loads` a ouvert le texte. Qui le referme ?''',
+]
+solution = '''`str(d)` ressemble à du JSON, mais n'en est pas : ses guillemets sont simples.'''
+
+[[question.test]]
+appel = '''ajoute('{"A": 3}', "A", 2)'''
+attendu = ''''{"A": 5}''''
+message = '''Quels guillemets le JSON demande-t-il ?'''
+
+[[question.test]]
+appel = '''ajoute('{"A": 3}', "B", 4)'''
+cache = true
+attendu = ''''{"A": 3, "B": 4}''''
+message = '''Et pour une action nouvelle ?'''
+
+[[question.piege]]
+programme = '''
+import json
+def ajoute(t, n, q):
+    d = json.loads(t)
+    d[n] = d.get(n, 0) + q
+    return str(d)
+'''
+erreur = 'notion:type_apres_lecture'
+retour = '''Des guillemets simples : un autre programme pourra-t-il relire ce texte comme du JSON ?'''
+
+[[question.piege]]
+programme = '''
+import json
+def ajoute(t, n, q):
+    d = json.loads(t)
+    d[n] = d.get(n, 0) + q
+    return d
+'''
+erreur = 'notion:type_apres_lecture'
+retour = '''Rends-tu un dictionnaire, ou un texte ?'''
+
+[[question]]
+id = 'INFO-103.C4.E10'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-103:fichiers']
+enonce = '''En UTF-8, un texte de $<<a>>$ lettres dont $<<b>>$ accentuées prend combien d'octets ? (une lettre accentuée en prend 2)'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>' }
+indices = [
+  '''Un octet de plus par accent.''',
+]
+solution = '''$<<a>>$ plus $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les accents ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '1', r = '6', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '4', r = '16', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '3', r = '11', w1 = '8' }
