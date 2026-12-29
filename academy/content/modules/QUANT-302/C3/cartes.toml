@@ -1,0 +1,948 @@
+# Parcours en cartes de QUANT-302.C3. Résultat d'une option couverte : gamma contre thêta, mouvement d'équilibre, volatilité réalisée et implicite, cumul. Données fictives.
+
+[[notion]]
+id = 'QUANT-302.C3:bilan'
+titre = '''Opposer gamma et thêta'''
+competence = 'QUANT-302:pnl_gamma_theta'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K23', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-302.C3:seuil'
+titre = '''Trouver le mouvement d'équilibre'''
+competence = 'QUANT-302:pnl_gamma_theta'
+questions = ['P2', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K26', 'K30', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-302.C3:volatilite'
+titre = '''Comparer réalisée et implicite'''
+competence = 'QUANT-302:pnl_gamma_theta'
+questions = ['P3', 'K13', 'K14', 'K15', 'K16', 'K17', 'K24', 'K27', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-302.C3:cumul'
+titre = '''Additionner les jours'''
+competence = 'QUANT-302:pnl_gamma_theta'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K22', 'K25', 'K28', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-302.C3.P1'
+indices = [
+  '''La courbure d'abord, l'usure ensuite.''',
+]
+solution = '''$\frac{1}{2} \times 0{,}02 \times 9 - 0{,}05 = 0{,}04$.'''
+
+[[point.piege]]
+reponse = '0.09'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le jour qui a passé ?'''
+
+[[point]]
+id = 'QUANT-302.C3.P2'
+indices = [
+  '''$\sqrt{256} = 16$.''',
+]
+solution = '''$48 \div 16 = 3$.'''
+
+[[point.piege]]
+reponse = '48'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un an. Et pour un jour ?'''
+
+[[point]]
+id = 'QUANT-302.C3.P3'
+indices = [
+  '''Compare les **carrés** des volatilités.''',
+]
+solution = '''$200 \times (0{,}09 - 0{,}01) = 16$.'''
+
+[[point.piege]]
+reponse = '40'
+erreur = 'puissance:exposant_oublie'
+retour = '''As-tu mis chaque volatilité au carré ?'''
+
+[[point]]
+id = 'QUANT-302.C3.P4'
+indices = [
+  '''Un carré par jour, une usure par jour.''',
+]
+solution = '''$0{,}01 \times (4 + 16) - 2 \times 0{,}05 = 0{,}1$.'''
+
+[[point.piege]]
+reponse = '0.26'
+erreur = 'puissance:somme'
+retour = '''Le gain d'un jour dépend-il du mouvement de la veille ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K01'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu achètes une option, puis tu annules ton delta avec des actions. Une petite hausse ou une petite baisse ne te fait plus rien. Que te faut-il pour gagner ?'''
+solution = '''La courbure joue pour toi, dans les deux sens. Le temps joue contre toi.'''
+
+[[question.choix]]
+texte = '''Que le cours bouge beaucoup, dans un sens ou dans l'autre'''
+correct = true
+
+[[question.choix]]
+texte = '''Que le cours monte, puisque tu as acheté un call et qu'un call gagne à la hausse'''
+erreur = 'notion:couverture'
+retour = '''Que perdent les actions que tu as vendues, pendant cette hausse ?'''
+
+[[question.choix]]
+texte = '''Que rien ne bouge'''
+erreur = 'notion:theta'
+retour = '''Que fait le temps à une option achetée ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K02'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu détiens un call couvert en delta. Son gamma vaut 0,04. L'action **perd** 5 € d'un coup. Combien te rapporte la courbure, en euros ?'''
+reponse = '0.5'
+verif = { calcul = '0.5' }
+indices = [
+  '''$\frac{1}{2} \Gamma (\Delta S)^2$.''',
+]
+solution = '''$\frac{1}{2} \times 0{,}04 \times 25$. Le carré efface le signe.'''
+
+[[question.piege]]
+reponse = '-0.5'
+erreur = 'signe:sens'
+retour = '''Quel est le signe d'un carré ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu détiens un call couvert en delta : gamma $<<g>>$, usure de $<<t>>$ € par jour. En un jour, l'action bouge de $<<h>>$ €. Quel est ton résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Gain de courbure, moins l'usure.''',
+]
+solution = '''$\frac{1}{2} \times <<g>> \times <<h>>^2 - <<t>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'usure du jour ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié du terme en gamma ?'''
+
+[[question.jeu]]
+valeurs = { g = '0.04', h = '5', t = '0.1', r = '0.4', w1 = '0.5', w2 = '0.9' }
+
+[[question.jeu]]
+valeurs = { g = '0.02', h = '10', t = '0.2', r = '0.8', w1 = '1', w2 = '1.8' }
+
+[[question.jeu]]
+valeurs = { g = '0.05', h = '2', t = '0.15', r = '-0.05', w1 = '0.1', w2 = '0.05' }
+
+[[question]]
+id = 'QUANT-302.C3.K04'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu détiens un call couvert en delta. Lequel de ces jours te rapporte le plus ?'''
+solution = '''Seule compte la taille du mouvement : $6^2 = 36$ contre $4^2 = 16$.'''
+
+[[question.choix]]
+texte = '''L'action perd 6 €'''
+correct = true
+
+[[question.choix]]
+texte = '''L'action gagne 4 €, ce qui est une bonne nouvelle pour un call'''
+erreur = 'notion:couverture'
+retour = '''Compare les carrés des deux mouvements. Lequel est le plus grand ?'''
+
+[[question.choix]]
+texte = '''L'action ne bouge pas'''
+erreur = 'notion:theta'
+retour = '''Que te coûte une journée ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu détiens $<<m>>$ calls couverts. Chacun a un gamma de $<<g>>$ et perd $<<t>>$ € par jour. L'action bouge de $<<h>>$ €. Quel est ton résultat du jour, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''D'abord pour un seul call.''',
+]
+solution = '''$<<m>> \times \left(\frac{1}{2} \times <<g>> \times <<h>>^2 - <<t>>\right)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'usure de chaque call ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de calls détiens-tu ?'''
+
+[[question.jeu]]
+valeurs = { m = '100', g = '0.03', h = '4', t = '0.14', r = '10', w1 = '24', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { m = '200', g = '0.02', h = '3', t = '0.1', r = '-2', w1 = '18', w2 = '-0.01' }
+
+[[question.jeu]]
+valeurs = { m = '50', g = '0.04', h = '5', t = '0.2', r = '15', w1 = '25', w2 = '0.3' }
+
+[[question]]
+id = 'QUANT-302.C3.K06'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu as **vendu** un call, et tu es couvert : gamma $<<g>>$, usure de $<<t>>$ € par jour. L'action bouge de $<<h>>$ €. Quel est ton résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Tout ce que perd l'acheteur, tu le gagnes. Et l'inverse.''',
+]
+solution = '''$<<t>> - \frac{1}{2} \times <<g>> \times <<h>>^2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''De quel côté es-tu : qui encaisse l'usure ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'action a bougé. Que te coûte la courbure ?'''
+
+[[question.jeu]]
+valeurs = { g = '0.04', h = '1', t = '0.05', r = '0.03', w1 = '-0.03', w2 = '0.05' }
+
+[[question.jeu]]
+valeurs = { g = '0.02', h = '4', t = '0.1', r = '-0.06', w1 = '0.06', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { g = '0.05', h = '2', t = '0.12', r = '0.02', w1 = '-0.02', w2 = '0.12' }
+
+[[question]]
+id = 'QUANT-302.C3.K07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''La courbe donne le résultat d'un jour pour un call acheté et couvert. À partir de quel mouvement du cours, en euros, ce jour cesse-t-il de te coûter ?'''
+reponse = '4'
+verif = { calcul = '4' }
+indices = [
+  '''Cherche où la courbe croise zéro.''',
+]
+solution = '''À 4 € de mouvement, en hausse ou en baisse, la courbure paie l'usure.'''
+
+[[question.piege]]
+reponse = '0.32'
+erreur = 'notion:theta'
+retour = '''C'est l'usure du jour. Quel mouvement la compense ?'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est la largeur entière de la zone de perte. Et à partir du centre ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K08'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Le lendemain, le même call est couvert de nouveau. Le cours bouge encore exactement de la distance d'équilibre. Quel est ton résultat ?'''
+solution = '''Le mouvement attendu par le prix ne rapporte rien. Seul compte ce qui le dépasse.'''
+
+[[question.choix]]
+texte = '''Zéro, à peu près'''
+correct = true
+
+[[question.choix]]
+texte = '''Un petit gain, puisque le cours a bougé et que la courbure joue pour toi'''
+erreur = 'notion:theta'
+retour = '''Que t'a coûté la journée ?'''
+
+[[question.choix]]
+texte = '''Une petite perte'''
+erreur = 'notion:gamma'
+retour = '''Que t'a rapporté la courbure ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K09'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un call acheté et couvert : gamma 0,02, usure de 0,04 € par jour. Quel mouvement du cours équilibre la journée ?'''
+solution = '''En un jour, 2 € de mouvement : ni gain, ni perte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien la courbure doit-elle rapporter, en euros ?'''
+reponse = '0.04'
+verif = { calcul = '0.04' }
+solution = '''Exactement l'usure du jour.'''
+
+[[question.partie.piege]]
+reponse = '0.02'
+erreur = 'notion:theta'
+retour = '''C'est le gamma. Que faut-il compenser ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$\frac{1}{2} \times 0{,}02 \times (\Delta S)^2 = 0{,}04$. Combien vaut $(\Delta S)^2$ ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$0{,}04 \div 0{,}01$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié du gamma ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est donc le mouvement d'équilibre, en euros ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$\sqrt{4}$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'racine:oubliee'
+retour = '''C'est son carré. Et lui ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K10'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Volatilité implicite : $<<q>>$ % par an. L'année compte environ 256 jours de bourse, et $\sqrt{256} = 16$. Quel mouvement quotidien équilibre l'option, en **pour cent** du cours ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<q>>/16' }
+indices = [
+  '''L'incertitude suit la racine du temps.''',
+]
+solution = '''$<<q>> \div 16$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''L'incertitude d'un jour est-elle 256 fois plus petite que celle d'un an ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un an. Et pour un jour ?'''
+
+[[question.jeu]]
+valeurs = { q = '32', r = '2', w1 = '0.125', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { q = '24', r = '1.5', w1 = '0.09375', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { q = '40', r = '2.5', w1 = '0.15625', w2 = '40' }
+
+[[question]]
+id = 'QUANT-302.C3.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Une option est cotée avec une volatilité implicite de 32 %. L'action bouge de 2 % **chaque jour**. Tu détiens l'option, couverte. Où en es-tu après un mois ?'''
+solution = '''$32 \div 16 = 2$ : le prix contenait déjà ce mouvement.'''
+
+[[question.choix]]
+texte = '''Presque au point de départ'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu gagnes beaucoup : 2 % par jour, c'est énorme à l'échelle d'une année'''
+erreur = 'notion:implicite'
+retour = '''Quel mouvement quotidien as-tu déjà payé, dans le prix ?'''
+
+[[question.choix]]
+texte = '''Tu perds chaque jour'''
+erreur = 'notion:theta'
+retour = '''Que rapporte la courbure, ces jours-là ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K12'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''L'action vaut $<<S>>$ €, et la volatilité implicite $<<q>>$ %. Avec la règle du 16, quel mouvement quotidien, en **euros**, équilibre l'option ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<S>>*<<q>>/1600' }
+indices = [
+  '''En pour cent d'abord, en euros ensuite.''',
+]
+solution = '''$<<S>> \times \frac{<<q>>}{100} \div 16$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un an. Et pour un jour ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''C'est en pour cent. Et en euros ?'''
+
+[[question.jeu]]
+valeurs = { S = '200', q = '16', r = '2', w1 = '32', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { S = '50', q = '32', r = '1', w1 = '16', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { S = '400', q = '24', r = '6', w1 = '96', w2 = '1.5' }
+
+[[question]]
+id = 'QUANT-302.C3.K13'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Une option est vendue avec une volatilité implicite de 20 %. Ensuite, l'action bouge comme une action à 30 %. Acheteur et vendeur se couvrent tous les deux. Qui gagne ?'''
+solution = '''L'acheteur a payé pour 20 % de mouvement, et il en a reçu 30.'''
+
+[[question.choix]]
+texte = '''L'acheteur'''
+correct = true
+
+[[question.choix]]
+texte = '''Le vendeur, car il encaisse la prime et l'usure de chaque jour qui passe'''
+erreur = 'notion:implicite'
+retour = '''L'usure de chaque jour paie combien de mouvement ?'''
+
+[[question.choix]]
+texte = '''Celui qui a deviné si l'action monterait'''
+erreur = 'notion:couverture'
+retour = '''Avec un delta nul, le sens compte-t-il ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K14'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Option achetée et couverte. $\frac{1}{2} \Gamma S^2 = <<G>>$ €. Volatilité réalisée $<<a>>$, implicite $<<b>>$, durée en années : $<<T>>$. Quel est le résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$\frac{1}{2} \Gamma S^2 (\sigma_r^2 - \sigma_i^2) \, T$.''',
+]
+solution = '''$<<G>> \times (<<a>>^2 - <<b>>^2) \times <<T>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''As-tu mis chaque volatilité au carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Tu as acheté. Gagnes-tu quand le cours bouge plus que prévu, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { G = '100', a = '0.3', b = '0.2', T = '1', r = '5', w1 = '10', w2 = '-5' }
+
+[[question.jeu]]
+valeurs = { G = '1000', a = '0.2', b = '0.3', T = '0.1', r = '-5', w1 = '-10', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { G = '500', a = '0.4', b = '0.2', T = '0.5', r = '30', w1 = '50', w2 = '-30' }
+
+[[question]]
+id = 'QUANT-302.C3.K15'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu achètes une option à 20 % de volatilité implicite et tu la couvres pendant trois mois. $S = 100$ €, $\Gamma = 0{,}02$. L'action réalise 30 %. On suppose que le gamma reste le même.'''
+solution = '''Le gain dépend de l'écart entre les carrés, du gamma et de la durée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut $\frac{1}{2} \Gamma S^2$, en euros ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''$\frac{1}{2} \times 0{,}02 \times 10\,000$.'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'puissance:exposant_oublie'
+retour = '''Le cours est-il au carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut $\sigma_r^2 - \sigma_i^2$ ?'''
+reponse = '0.05'
+verif = { calcul = '0.05' }
+solution = '''$0{,}09 - 0{,}04$.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'puissance:exposant_oublie'
+retour = '''As-tu comparé les volatilités, ou leurs carrés ?'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'puissance:difference'
+retour = '''$0{,}3^2 - 0{,}2^2$ est-il égal à $0{,}1^2$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est ton gain en trois mois, en euros ?'''
+reponse = '1.25'
+verif = { calcul = '1.25' }
+solution = '''$100 \times 0{,}05 \times 0{,}25$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un an. Et pour trois mois ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K16'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu es sûr que l'action va monter. Ton idée : acheter un call **et** le couvrir en delta. Est-ce logique ?'''
+solution = '''Les actions vendues pour la couverture reprennent ce que la hausse donne au call.'''
+
+[[question.choix]]
+texte = '''Non : la couverture efface ton pari sur la hausse'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : le call gagne avec la hausse, et la couverture te protège seulement d'une baisse'''
+erreur = 'notion:couverture'
+retour = '''Que perdent les actions vendues, quand le cours monte ?'''
+
+[[question.choix]]
+texte = '''Non : il faut vendre le call'''
+erreur = 'signe:sens'
+retour = '''Un call vendu gagne-t-il, quand l'action monte ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K17'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu as **vendu** une option et tu la couvres pendant un an. $\frac{1}{2} \Gamma S^2 = <<G>>$ €. Implicite $<<b>>$, réalisée $<<a>>$. Quel est ton résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le vendeur reçoit l'implicite et paie la réalisée.''',
+]
+solution = '''$<<G>> \times (<<b>>^2 - <<a>>^2)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Es-tu content, quand le cours bouge plus que prévu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''As-tu mis chaque volatilité au carré ?'''
+
+[[question.jeu]]
+valeurs = { G = '100', b = '0.3', a = '0.1', r = '8', w1 = '-8', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { G = '200', b = '0.2', a = '0.3', r = '-10', w1 = '10', w2 = '-20' }
+
+[[question.jeu]]
+valeurs = { G = '400', b = '0.4', a = '0.3', r = '28', w1 = '-28', w2 = '40' }
+
+[[question]]
+id = 'QUANT-302.C3.K18'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Deux actions finissent avec la même volatilité réalisée. La ligne pointillée est le prix d'exercice de l'option que tu détiens, couverte. Avec laquelle gagnes-tu le plus ?'''
+solution = '''Chaque jour compte au poids de son gamma, et le gamma est grand près du prix d'exercice.'''
+
+[[question.choix]]
+texte = '''Celle qui s'agite près du prix d'exercice'''
+correct = true
+
+[[question.choix]]
+texte = '''Les deux pareil, puisque la volatilité réalisée est la même'''
+erreur = 'notion:gamma'
+retour = '''Le gamma est-il le même, loin du prix d'exercice ?'''
+
+[[question.choix]]
+texte = '''Celle qui s'agite loin au-dessus, car le call y vaut plus cher'''
+erreur = 'notion:gamma'
+retour = '''Loin au-dessus, le prix du call suit-il une courbe, ou presque une droite ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K19'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un call acheté, couvert de nouveau chaque soir : gamma $<<g>>$ (supposé fixe), usure de $<<t>>$ € par jour. En trois jours, l'action bouge de $<<a>>$ €, $<<b>>$ € et $<<c>>$ €. Quel est ton résultat total, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un carré par jour, puis trois jours d'usure.''',
+]
+solution = '''$\frac{1}{2} \times <<g>> \times (<<a>>^2 + <<b>>^2 + <<c>>^2) - 3 \times <<t>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:somme'
+retour = '''Tu ajustes chaque soir. Le gain d'un jour dépend-il des autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de jours d'usure ?'''
+
+[[question.jeu]]
+valeurs = { g = '0.04', a = '1', b = '2', c = '3', t = '0.05', r = '0.13', w1 = '0.57', w2 = '0.23' }
+
+[[question.jeu]]
+valeurs = { g = '0.02', a = '3', b = '0', c = '4', t = '0.1', r = '-0.05', w1 = '0.19', w2 = '0.15' }
+
+[[question.jeu]]
+valeurs = { g = '0.06', a = '1', b = '1', c = '2', t = '0.04', r = '0.06', w1 = '0.36', w2 = '0.14' }
+
+[[question]]
+id = 'QUANT-302.C3.K20'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Pendant un mois, une action couverte bouge de 1 % vingt jours, et de 10 % un seul jour. Quelle part du gain de courbure vient de ce jour-là ?'''
+solution = '''$10^2 = 100$, contre $20 \times 1^2 = 20$ pour tous les autres jours réunis.'''
+
+[[question.choix]]
+texte = '''Plus des trois quarts'''
+correct = true
+
+[[question.choix]]
+texte = '''Un vingt et unième, comme n'importe quel autre jour du mois'''
+erreur = 'puissance:exposant_oublie'
+retour = '''Compare $10^2$ et $1^2$. Lequel pèse le plus ?'''
+
+[[question.choix]]
+texte = '''Un tiers environ, soit 10 sur 30'''
+erreur = 'puissance:exposant_oublie'
+retour = '''Additionnes-tu les mouvements, ou leurs carrés ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K21'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Option achetée et couverte, volatilité implicite de 16 %. Que donne chaque semaine ?'''
+solution = '''La règle du 16 : 16 % par an, c'est 1 % par jour.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''L'action bouge de 0,3 % par jour.'''
+solution = '''Moins que le mouvement payé.'''
+
+[[question.partie.choix]]
+texte = '''Une perte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+erreur = 'notion:theta'
+retour = '''Quel mouvement quotidien as-tu payé ?'''
+
+[[question.partie.choix]]
+texte = '''Ni gain, ni perte'''
+erreur = 'notion:theta'
+retour = '''0,3 % suffit-il à payer l'usure ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''L'action s'effondre de 12 % en deux jours.'''
+solution = '''Bien plus que le mouvement payé, même à la baisse.'''
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une perte'''
+erreur = 'notion:couverture'
+retour = '''Le sens du mouvement compte-t-il, avec un delta nul ?'''
+
+[[question.partie.choix]]
+texte = '''Ni gain, ni perte'''
+erreur = 'notion:gamma'
+retour = '''Compare ce mouvement à celui que tu as payé. Lequel est plus grand ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'action bouge de 1 % par jour, dans un sens ou dans l'autre.'''
+solution = '''Exactement le mouvement payé.'''
+
+[[question.partie.choix]]
+texte = '''Ni gain, ni perte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+erreur = 'notion:implicite'
+retour = '''Ce mouvement dépasse-t-il celui que tu as payé ?'''
+
+[[question.partie.choix]]
+texte = '''Une perte'''
+erreur = 'notion:implicite'
+retour = '''Ce mouvement est-il plus petit que celui que tu as payé ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K22'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un vendeur d'options couvert gagne $<<u>>$ € chaque jour calme et perd $<<c>>$ € chaque jour agité. Le mois compte $<<n>>$ jours calmes et $<<m>>$ jour(s) agité(s). Quel est son résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<u>>-<<m>>*<<c>>' }
+indices = [
+  '''Beaucoup de petits gains, quelques grosses pertes.''',
+]
+solution = '''$<<n>> \times <<u>> - <<m>> \times <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours agités ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', u = '5', c = '90', m = '1', r = '10', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '18', u = '4', c = '40', m = '2', r = '-8', w1 = '72' }
+
+[[question.jeu]]
+valeurs = { n = '15', u = '6', c = '60', m = '1', r = '30', w1 = '90' }
+
+[[question]]
+id = 'QUANT-302.C3.K23'
+type = 'ordre'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Remets dans l'ordre le raisonnement qui donne le résultat d'une option couverte. Le taux est nul.'''
+elements = [
+  '''Développer le prix de l'option en trois termes : delta, gamma, thêta''',
+  '''Retirer le résultat des actions : le terme en delta disparaît''',
+  '''Écrire le thêta avec l'implicite, et le mouvement avec la réalisée''',
+  '''Mettre $\frac{1}{2} \Gamma S^2$ en facteur : il reste $\sigma_r^2 - \sigma_i^2$''',
+]
+solution = '''À la fin, le résultat ne contient plus que le gamma et l'écart entre les deux volatilités.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:etape_oubliee'
+retour = '''D'où vient le terme en delta que tu retires ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:etape_oubliee'
+retour = '''Où étaient les volatilités, avant de factoriser ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K24'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu penses que l'action va s'agiter bien plus que le marché ne le croit. Tu n'as aucune idée du sens. Que fais-tu ?'''
+solution = '''C'est un pari sur la volatilité seule : tu gagnes si la réalisée dépasse l'implicite.'''
+
+[[question.choix]]
+texte = '''Acheter des options, et les couvrir en delta'''
+correct = true
+
+[[question.choix]]
+texte = '''Acheter l'action, puis attendre le mouvement qui finira par venir'''
+erreur = 'notion:couverture'
+retour = '''Que gagnes-tu, si le mouvement est une chute ?'''
+
+[[question.choix]]
+texte = '''Vendre des options, et les couvrir en delta'''
+erreur = 'signe:sens'
+retour = '''Qui paie, quand le cours s'agite : l'acheteur, ou le vendeur ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K25'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un fonds vend des options et les couvre. Il affiche 23 mois de gains réguliers, sans une seule perte. Que faut-il en penser ?'''
+solution = '''Petits gains fréquents, grosse perte rare : le passé calme ne montre pas le risque.'''
+
+[[question.choix]]
+texte = '''Le mauvais mois n'est peut-être pas encore venu'''
+correct = true
+
+[[question.choix]]
+texte = '''La stratégie a fait ses preuves : avec 23 mois sur 23, le hasard est exclu'''
+erreur = 'notion:risque'
+retour = '''À quoi ressemblent les mois calmes, pour un vendeur d'options ?'''
+
+[[question.choix]]
+texte = '''Le fonds devine le sens du marché'''
+erreur = 'notion:couverture'
+retour = '''Le sens compte-t-il, pour une position couverte ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K26'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un call acheté et couvert : gamma $<<g>>$, usure de $<<t>>$ € par jour. Quel mouvement du cours, en euros, équilibre la journée ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris que la courbure paie l'usure.''',
+]
+solution = '''$(\Delta S)^2 = 2 \times <<t>> \div <<g>>$, puis la racine.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''C'est le carré du mouvement. Et lui ?'''
+
+[[question.jeu]]
+valeurs = { g = '0.02', t = '0.04', r = '2', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { g = '0.04', t = '0.18', r = '3', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { g = '0.01', t = '0.08', r = '4', w1 = '16' }
+
+[[question]]
+id = 'QUANT-302.C3.K27'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Tu achètes une option à 20 % d'implicite. L'action réalise 25 %. Tu t'es couvert chaque jour, sans erreur, et pourtant tu as **perdu**. Comment est-ce possible ?'''
+solution = '''Le résultat est une somme pondérée par le gamma de chaque jour. Le chemin compte, pas seulement la volatilité finale.'''
+
+[[question.choix]]
+texte = '''Les grands mouvements sont venus quand le gamma était faible'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est impossible : réalisée au-dessus de l'implicite, donc gain assuré pour l'acheteur couvert'''
+erreur = 'notion:gamma'
+retour = '''Le gamma est-il resté le même tous les jours ?'''
+
+[[question.choix]]
+texte = '''L'action a fini plus bas'''
+erreur = 'notion:couverture'
+retour = '''Le sens compte-t-il, avec un delta nul ?'''
+
+[[question]]
+id = 'QUANT-302.C3.K28'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Un vendeur couvert encaisse $<<t>>$ € d'usure par jour. Le gamma de sa position vaut $<<g>>$ (supposé fixe). Le premier jour, l'action ne bouge pas. Le deuxième, elle bouge de $<<h>>$ €. Quel est son résultat sur les deux jours, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux jours d'usure encaissés, un seul mouvement à payer.''',
+]
+solution = '''$2 \times <<t>> - \frac{1}{2} \times <<g>> \times <<h>>^2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de jours d'usure encaisse-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que lui coûte le deuxième jour ?'''
+
+[[question.jeu]]
+valeurs = { t = '5', g = '2', h = '3', r = '1', w1 = '-4', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { t = '8', g = '3', h = '4', r = '-8', w1 = '-16', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { t = '10', g = '4', h = '2', r = '12', w1 = '2', w2 = '20' }
+
+[[question]]
+id = 'QUANT-302.C3.K29'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Taux nul. Pour une option, $\frac{1}{2} \Gamma S^2 = <<G>>$ €, et l'usure vaut $<<u>>$ € **par an**. Quelle est la volatilité implicite ? Donne un nombre comme 0,25.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'usure annuelle vaut $\frac{1}{2} \Gamma S^2 \sigma_i^2$.''',
+]
+solution = '''$\sigma_i^2 = <<u>> \div <<G>>$, puis la racine.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''C'est le carré de la volatilité. Et elle ?'''
+
+[[question.jeu]]
+valeurs = { G = '100', u = '4', r = '0.2', w1 = '0.04' }
+
+[[question.jeu]]
+valeurs = { G = '100', u = '9', r = '0.3', w1 = '0.09' }
+
+[[question.jeu]]
+valeurs = { G = '50', u = '8', r = '0.4', w1 = '0.16' }
+
+[[question]]
+id = 'QUANT-302.C3.K30'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:pnl_gamma_theta']
+enonce = '''Une option est cotée à 20 % de volatilité implicite. Tu prévois que l'action bougera de 1,5 % par jour. Tu te couvriras. Que fais-tu ?'''
+solution = '''$16 \times 1{,}5 = 24$ % : tu attends plus de mouvement que le prix n'en contient.'''
+
+[[question.choix]]
+texte = '''J'achète l'option'''
+correct = true
+
+[[question.choix]]
+texte = '''Je vends l'option, car 1,5 % par jour, c'est bien moins que les 20 % du prix'''
+erreur = 'unite:conversion'
+retour = '''Un mouvement par jour et une volatilité par an se comparent-ils directement ?'''
+
+[[question.choix]]
+texte = '''Rien : les deux volatilités sont égales'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien font 1,5 % par jour, sur un an ?'''

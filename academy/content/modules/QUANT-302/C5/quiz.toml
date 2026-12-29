@@ -1,0 +1,327 @@
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'QUANT-302.C5.Q01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Erreur typique : $<<e>>$ € avec $<<n>>$ ajustements. Et avec $<<m>>$, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''$<<e>> \div \sqrt{<<m>> \div <<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '25', m = '100', e = '1.6', r = '0.8', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { n = '8', m = '72', e = '2.1', r = '0.7', w1 = '0.233333' }
+
+[[question.jeu]]
+valeurs = { n = '5', m = '125', e = '1.5', r = '0.3', w1 = '0.06' }
+
+[[question]]
+id = 'QUANT-302.C5.Q02'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''D'où vient l'erreur d'une couverture ajustée une fois par semaine ?'''
+solution = '''Le gamma déplace le delta entre deux échanges.'''
+
+[[question.choix]]
+texte = '''Du delta qui change entre deux ajustements'''
+correct = true
+
+[[question.choix]]
+texte = '''D'une erreur de calcul dans la prime demandée au client le premier jour'''
+erreur = 'notion:couverture'
+retour = '''Et si la prime est juste, l'erreur disparaît-elle ?'''
+
+[[question.choix]]
+texte = '''Des frais d'échange'''
+erreur = 'notion:cout'
+retour = '''Sans frais, l'erreur serait-elle nulle ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q03'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Pour quel événement ajuster plus souvent ne sert-il à rien ?'''
+solution = '''On ne peut pas échanger pendant un saut.'''
+
+[[question.choix]]
+texte = '''Un saut du cours entre la clôture et l'ouverture'''
+correct = true
+
+[[question.choix]]
+texte = '''Une hausse lente et régulière du cours, étalée sur plusieurs semaines'''
+erreur = 'notion:couverture'
+retour = '''Peux-tu ajuster, pendant une hausse lente ?'''
+
+[[question.choix]]
+texte = '''Une journée agitée, sans saut'''
+erreur = 'notion:couverture'
+retour = '''Peux-tu échanger, pendant cette journée ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''`q` donne les actions détenues chaque jour. Tu gardes la trace du compte d'argent. Complète la ligne qui paie les actions achetées à ce pas.'''
+corrige = '''
+def suivre(q, cours, prime):
+    compte = prime
+    b = 0
+    for a, s in zip(q, cours):
+        compte -= (a - b) * s
+        b = a
+    return compte
+'''
+depart = '''
+def suivre(q, cours, prime):
+    compte = prime
+    b = 0
+    for a, s in zip(q, cours):
+        compte -= ___
+        b = a
+    return compte
+'''
+solution = '''Une vente donne une quantité négative : le compte remonte.'''
+
+[[question.test]]
+appel = '''suivre([5], [10], 8)'''
+attendu = '''-42'''
+message = '''Un seul achat : que reste-t-il de la prime ?'''
+
+[[question.test]]
+appel = '''suivre([5, 7, 4], [10, 12, 11], 8)'''
+attendu = '''-33'''
+message = '''Que rapporte une vente ?'''
+
+[[question.test]]
+appel = '''suivre([3, 3, 0], [20, 25, 30], 15)'''
+cache = true
+attendu = '''45'''
+message = '''Et un jour sans échange ?'''
+
+[[question.piege]]
+programme = '''
+def suivre(q, cours, prime):
+    compte = prime
+    b = 0
+    for a, s in zip(q, cours):
+        compte -= a * s
+        b = a
+    return compte
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Rachètes-tu tout, à chaque pas ?'''
+
+[[question.piege]]
+programme = '''
+def suivre(q, cours, prime):
+    compte = prime
+    b = 0
+    for a, s in zip(q, cours):
+        compte -= (b - a) * s
+        b = a
+    return compte
+'''
+erreur = 'signe:sens'
+retour = '''Que devient le compte, quand tu achètes ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Fin d'une couverture : compte de $-<<c>>$ €, $<<a>>$ action détenue, cours de $<<s>>$ €, call vendu de prix d'exercice 100 €. Quel est le résultat, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''$<<a>> \times <<s>> - <<c>> - (<<s>> - 100)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que réclame le client ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.7', c = '60', s = '110', r = '7', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { a = '0.95', c = '90', s = '130', r = '3.5', w1 = '33.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', c = '45', s = '104', r = '3', w1 = '7' }
+
+[[question]]
+id = 'QUANT-302.C5.Q06'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Comment vérifier un programme qui simule des couvertures vendues au prix du modèle, sans frais ?'''
+solution = '''Deux signes attendus : moyenne proche de zéro, écart type qui suit la racine.'''
+
+[[question.choix]]
+texte = '''L'erreur moyenne est proche de zéro, et son écart type baisse avec la fréquence'''
+correct = true
+
+[[question.choix]]
+texte = '''L'erreur est nulle sur chaque chemin, quel que soit le nombre d'ajustements'''
+erreur = 'notion:couverture'
+retour = '''Un ajustement par mois suffit-il pour ne jamais se tromper ?'''
+
+[[question.choix]]
+texte = '''L'erreur moyenne est positive'''
+erreur = 'notion:risque'
+retour = '''D'où viendrait ce gain ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Frais de $<<c>>$ € par an avec $<<n>>$ ajustements. Et avec $<<m>>$, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''$<<c>> \times \sqrt{<<m>> \div <<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''Chaque échange est-il aussi gros qu'avant ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', m = '40', c = '25', r = '50', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '25', m = '400', c = '12', r = '48', w1 = '192' }
+
+[[question.jeu]]
+valeurs = { n = '12', m = '108', c = '30', r = '90', w1 = '270' }
+
+[[question]]
+id = 'QUANT-302.C5.Q08'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Tu multiplies par quatre le nombre d'ajustements. Que se passe-t-il ?'''
+solution = '''Racine de quatre, des deux côtés.'''
+
+[[question.choix]]
+texte = '''L'erreur est divisée par deux, les frais sont doublés'''
+correct = true
+
+[[question.choix]]
+texte = '''L'erreur est divisée par quatre, les frais sont multipliés par quatre'''
+erreur = 'racine:oubliee'
+retour = '''Que vaut la racine de 4 ?'''
+
+[[question.choix]]
+texte = '''L'erreur et les frais sont divisés par deux'''
+erreur = 'notion:cout'
+retour = '''Échanger plus souvent coûte-t-il moins ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q09'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Une règle : n'échanger que si le delta du livre dépasse 50 actions, en plus ou en moins. À quoi sert-elle ?'''
+solution = '''Elle évite de payer pour de petits écarts qui se corrigent souvent seuls.'''
+
+[[question.choix]]
+texte = '''À éviter les frais des petits ajustements'''
+correct = true
+
+[[question.choix]]
+texte = '''À garder un delta nul en permanence, sans jamais avoir à le surveiller'''
+erreur = 'notion:couverture'
+retour = '''Quel delta la règle tolère-t-elle ?'''
+
+[[question.choix]]
+texte = '''À supprimer le gamma'''
+erreur = 'notion:gamma'
+retour = '''Des actions changent-elles le gamma ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q10'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:livre_options']
+enonce = '''Un livre : $<<a>>$ calls achetés de delta $<<d>>$, $<<b>>$ calls vendus de delta $<<q>>$. Combien d'actions **achètes**-tu pour annuler son delta ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''Delta du livre : $<<a>> \times <<d>> - <<b>> \times <<q>>$. On détient l'opposé.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''C'est le delta du livre. Quel nombre d'actions l'annule ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Laquelle des deux lignes est vendue ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', d = '0.4', b = '200', q = '0.5', r = '60', w1 = '-60', w2 = '140' }
+
+[[question.jeu]]
+valeurs = { a = '50', d = '0.6', b = '100', q = '0.7', r = '40', w1 = '-40', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '200', d = '0.3', b = '300', q = '0.6', r = '120', w1 = '-120', w2 = '240' }
+
+[[question]]
+id = 'QUANT-302.C5.Q11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-302:livre_options']
+enonce = '''Le vega total d'un livre est nul. Quelle information manque encore ?'''
+solution = '''Un total peut cacher deux gros risques opposés, sur des échéances différentes.'''
+
+[[question.choix]]
+texte = '''Sa répartition par échéance'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nombre d'actions détenues, car elles changent le vega du livre'''
+erreur = 'notion:vega'
+retour = '''Quel est le vega d'une action ?'''
+
+[[question.choix]]
+texte = '''Aucune : zéro veut dire sans risque'''
+erreur = 'notion:risque'
+retour = '''Les volatilités à un mois et à deux ans bougent-elles ensemble ?'''
+
+[[question]]
+id = 'QUANT-302.C5.Q12'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-302:livre_options']
+enonce = '''Pourquoi expliquer chaque matin le résultat de la veille avec les grecques ?'''
+solution = '''Une grosse part inexpliquée révèle une erreur de prix, de saisie ou de modèle.'''
+
+[[question.choix]]
+texte = '''Pour repérer un résultat que les risques connus n'expliquent pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour prévoir le résultat du lendemain, une fois les grecques recalculées'''
+erreur = 'notion:risque'
+retour = '''Connais-tu déjà le mouvement de demain ?'''
+
+[[question.choix]]
+texte = '''Pour décider du prix d'exercice'''
+erreur = 'notion:couverture'
+retour = '''Le prix d'exercice change-t-il, après la vente ?'''

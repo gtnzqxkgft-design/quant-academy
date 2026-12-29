@@ -1,0 +1,302 @@
+
+
+[[question]]
+id = 'QUANT-302.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Chaque passage au supermarché te coûte $<<t>>$ € de transport. Tu y vas $<<n>>$ fois par mois. En y allant deux fois moins, tu jettes $<<g>>$ € de nourriture en plus. Combien économises-tu par mois ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les trajets évités, moins le gaspillage.''',
+]
+solution = '''$<<n>> \times <<t>> \div 2 - <<g>>$. Le vendeur d'options fait le même calcul : moins de frais, plus d'erreur.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la nourriture jetée ?'''
+
+[[question.jeu]]
+valeurs = { t = '3', n = '12', g = '8', r = '10', w1 = '18' }
+
+[[question.jeu]]
+valeurs = { t = '4', n = '10', g = '5', r = '15', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { t = '2.5', n = '8', g = '3', r = '7', w1 = '10' }
+
+[[question]]
+id = 'QUANT-302.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Une couverture ajustée $<<n>>$ fois a une erreur typique de $<<e>>$ €. Avec $<<m>>$ ajustements, quelle erreur attends-tu, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Regarde le rapport des fréquences.''',
+]
+solution = '''$<<e>> \div \sqrt{<<m>> \div <<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''L'erreur suit-elle la fréquence, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', m = '80', e = '1.4', r = '0.7', w1 = '0.35' }
+
+[[question.jeu]]
+valeurs = { n = '10', m = '90', e = '3', r = '1', w1 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { n = '4', m = '100', e = '2.5', r = '0.5', w1 = '0.1' }
+
+[[question]]
+id = 'QUANT-302.C5.E03'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Une couverture qui suit le cours. Qu'affiche ce programme ?'''
+affiche = '''
+actions = [50, 60, 45]
+av = 0
+for a in actions:
+    if a > av:
+        print('achat', a - av)
+    else:
+        print('vente', av - a)
+    av = a
+'''
+acceptees = ['''achat 50
+achat 10
+vente 15''']
+indices = [
+  '''`av` garde la quantité du tour précédent.''',
+]
+solution = '''Le premier achat est le plus gros. Ensuite, on n'échange que les écarts.'''
+
+[[question.piege]]
+reponse = '''achat 50
+achat 60
+achat 45'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient `av`, à la fin de chaque tour ?'''
+
+[[question.piege]]
+reponse = '''achat 50
+achat 10
+achat 15'''
+erreur = 'signe:sens'
+retour = '''Passer de 60 à 45 actions, est-ce acheter ?'''
+
+[[question]]
+id = 'QUANT-302.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Tu as **vendu** un put de prix d'exercice 100 €. La simulation te donne le compte final, le nombre d'actions détenues (négatif si tu en as vendu) et le cours final. Écris le résultat.'''
+corrige = '''
+def bilan(compte, a, s):
+    put = max(100 - s, 0)
+    r = compte + a * s - put
+    return round(r, 4)
+'''
+depart = '''
+def bilan(compte, a, s):
+    return ___
+'''
+indices = [
+  '''Trois morceaux : le compte, les actions, le put à payer.''',
+]
+solution = '''Avec un put, on se couvre en vendant des actions : leur nombre est négatif.'''
+
+[[question.test]]
+appel = '''bilan(48, -0.4, 100)'''
+attendu = '''8.0'''
+message = '''Le put n'est pas exercé : que reste-t-il ?'''
+
+[[question.test]]
+appel = '''bilan(75, -0.7, 90)'''
+attendu = '''2.0'''
+message = '''Le client te vend une action 100 €, alors qu'elle en vaut 90. Combien perds-tu là-dessus ?'''
+
+[[question.test]]
+appel = '''bilan(20, -0.1, 130)'''
+cache = true
+attendu = '''7.0'''
+message = '''Et si le cours a beaucoup monté ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(compte, a, s):
+    put = max(100 - s, 0)
+    r = compte + a * s - 0 * put
+    return round(r, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le put vendu ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(compte, a, s):
+    put = max(s - 100, 0)
+    r = compte + a * s - put
+    return round(r, 4)
+'''
+erreur = 'notion:payoff'
+retour = '''Quand un put est-il exercé ?'''
+
+[[question]]
+id = 'QUANT-302.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Ton erreur typique vaut $<<e>>$ € avec $<<n>>$ ajustements par an. Tu ne veux pas dépasser $<<o>>$ €. Combien d'ajustements te faut-il, au moins ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<e>>/<<o>>)**2' }
+indices = [
+  '''De combien de fois faut-il réduire l'erreur ?''',
+]
+solution = '''$<<n>> \times \left(\frac{<<e>>}{<<o>>}\right)^2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''L'erreur suit-elle la fréquence, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { e = '2', n = '12', o = '0.5', r = '192', w1 = '48' }
+
+[[question.jeu]]
+valeurs = { e = '3', n = '10', o = '1', r = '90', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { e = '1.5', n = '20', o = '0.3', r = '500', w1 = '100' }
+
+[[question]]
+id = 'QUANT-302.C5.E06'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:erreur_couverture']
+enonce = '''Une couverture coûte $<<c>>$ € de frais avec $<<n>>$ ajustements par an. Tu passes à $<<m>>$ ajustements. Combien de frais **économises**-tu, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les nouveaux frais d'abord, avec la racine.''',
+]
+solution = '''$<<c>> - <<c>> \times \sqrt{<<m>> \div <<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Ce sont les nouveaux frais. Et l'économie ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:oubliee'
+retour = '''Chaque échange reste-t-il aussi petit ?'''
+
+[[question.jeu]]
+valeurs = { n = '160', m = '10', c = '60', r = '45', w1 = '15', w2 = '56.25' }
+
+[[question.jeu]]
+valeurs = { n = '250', m = '10', c = '50', r = '40', w1 = '10', w2 = '48' }
+
+[[question.jeu]]
+valeurs = { n = '90', m = '10', c = '45', r = '30', w1 = '15', w2 = '40' }
+
+[[question]]
+id = 'QUANT-302.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-302:livre_options']
+enonce = '''Un livre : $<<a>>$ calls achetés de gamma $<<g>>$, $<<b>>$ calls vendus de gamma $<<q>>$, et $<<s>>$ actions. Quel est le gamma du livre ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les actions ont-elles un gamma ?''',
+]
+solution = '''$<<a>> \times <<g>> - <<b>> \times <<q>>$. Les actions n'apportent rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Laquelle des deux lignes est vendue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:gamma'
+retour = '''Quel est le gamma d'une action ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', g = '0.02', b = '100', q = '0.05', s = '60', r = '-1', w1 = '9', w2 = '59' }
+
+[[question.jeu]]
+valeurs = { a = '500', g = '0.01', b = '200', q = '0.04', s = '30', r = '-3', w1 = '13', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { a = '300', g = '0.03', b = '100', q = '0.02', s = '90', r = '7', w1 = '11', w2 = '97' }
+
+[[question]]
+id = 'QUANT-302.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-302:livre_options']
+enonce = '''Hier soir, un livre avait un delta de 30, un gamma de −6, un vega de −50 € par point et un gain d'usure de 45 € par jour. Aujourd'hui, le cours a gagné 5 € et la volatilité 1 point. Le résultat affiché est de 72 €.'''
+indices = [
+  '''Un terme par grecque, puis la comparaison.''',
+]
+solution = '''Chaque matin, un vendeur d'options explique ainsi son résultat de la veille.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que rapportent ensemble le delta et le gamma, en euros ?'''
+reponse = '75'
+verif = { calcul = '75' }
+solution = '''$30 \times 5 - \frac{1}{2} \times 6 \times 25$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la moitié du terme en gamma ?'''
+
+[[question.partie.piege]]
+reponse = '225'
+erreur = 'signe:sens'
+retour = '''Un gamma négatif fait-il gagner ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le résultat total expliqué par les quatre grecques ?'''
+reponse = '70'
+verif = { calcul = '70' }
+solution = '''$75 - 50 + 45$.'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la hausse de la volatilité ?'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'usure encaissée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle part reste inexpliquée ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$72 - 70$ : presque tout est compris.'''
+
+[[question.partie.piege]]
+reponse = '72'
+erreur = 'methode:etape_oubliee'
+retour = '''Que faut-il retirer du résultat affiché ?'''
