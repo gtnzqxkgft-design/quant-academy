@@ -1,0 +1,1263 @@
+# Parcours en cartes de INFO-104.C4. Lire un fichier de prix et ne pas le croire sur parole. Exemples fictifs.
+
+[[notion]]
+id = 'INFO-104.C4:lecture'
+titre = '''Du fichier à la table'''
+competence = 'INFO-104:pandas_lecture'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'E01', 'E04', 'Q01', 'Q02', 'Q11']
+
+[[notion]]
+id = 'INFO-104.C4:types'
+titre = '''Des nombres lus comme du texte'''
+competence = 'INFO-104:pandas_lecture'
+questions = ['P2', 'K01', 'K07', 'K08', 'K09', 'K10', 'K11', 'K27', 'E02', 'E05', 'Q03', 'Q04', 'Q12']
+
+[[notion]]
+id = 'INFO-104.C4:dates'
+titre = '''Le temps dans l'index'''
+competence = 'INFO-104:pandas_lecture'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'E03', 'E06', 'Q05', 'Q06', 'Q07']
+
+[[notion]]
+id = 'INFO-104.C4:controle'
+titre = '''Trous, doublons, ordre'''
+competence = 'INFO-104:pandas_lecture'
+questions = ['P4', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K28', 'K29', 'K30', 'E07', 'E08', 'E09', 'Q08', 'Q09', 'Q10', 'Q13']
+
+[[point]]
+id = 'INFO-104.C4.P1'
+indices = [
+  '''La ligne des titres devient les noms des colonnes.''',
+]
+solution = '''Il reste 8 lignes de données.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'notion:ligne_titres'
+retour = '''Où va la première ligne du fichier ?'''
+
+[[point]]
+id = 'INFO-104.C4.P2'
+indices = [
+  '''Deux textes, mis bout à bout.''',
+]
+solution = ''''2' puis '3' : le texte 23.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:type_texte'
+retour = '''Les guillemets disent-ils nombre, ou texte ?'''
+
+[[point]]
+id = 'INFO-104.C4.P3'
+indices = [
+  '''Le jour est écrit en premier.''',
+]
+solution = '''Le 5 février : le mois est 2.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:format_date'
+retour = '''Quel nombre est le jour ?'''
+
+[[point]]
+id = 'INFO-104.C4.P4'
+indices = [
+  '''`dropna` retire les lignes à trou.''',
+]
+solution = '''10 lignes, moins 2.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'notion:valeur_manquante'
+retour = '''Les lignes à trou restent-elles ?'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'enonce:lecture'
+retour = '''Les lignes retirées, ou les lignes gardées ?'''
+
+[[question]]
+id = 'INFO-104.C4.K01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un fichier français contient deux prix : 100,5 et 102,0. Tu demandes leur somme, et Python affiche `100,5102,0`. Que s'est-il passé ?'''
+solution = '''Avec une virgule, pandas n'a pas reconnu des nombres. « Additionner » deux textes, c'est les coller.'''
+
+[[question.choix]]
+texte = '''pandas a lu des textes, et les a collés'''
+correct = true
+
+[[question.choix]]
+texte = '''La somme est trop grande pour tenir sur une seule ligne de l'écran'''
+erreur = 'notion:type_texte'
+retour = '''Combien font à peu près 100 et 102 ?'''
+
+[[question.choix]]
+texte = '''Le fichier est abîmé'''
+erreur = 'notion:type_texte'
+retour = '''Retrouves-tu les deux prix dans l'affichage ?'''
+
+[[question]]
+id = 'INFO-104.C4.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Dans l'app, un texte joue le rôle du fichier, grâce à `StringIO`. Que va afficher ce programme ?'''
+affiche = '''
+from io import StringIO
+from pandas import read_csv
+x = """jour,prix
+lundi,10
+mardi,12"""
+t = read_csv(StringIO(x))
+print(t.shape)
+print(t['prix'].sum())
+'''
+acceptees = ['''(2, 2)
+22''']
+solution = '''La première ligne donne les noms, les suivantes les données. Avec un vrai fichier : `read_csv('cours.csv')`.'''
+
+[[question.piege]]
+reponse = '''(3, 2)
+22'''
+erreur = 'notion:ligne_titres'
+retour = '''La première ligne contient-elle des données ?'''
+
+[[question.piege]]
+reponse = '''(2, 2)
+1012'''
+erreur = 'notion:type_texte'
+retour = '''pandas a-t-il reconnu des nombres, ici ?'''
+
+[[question]]
+id = 'INFO-104.C4.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Trois fichiers, trois réglages de `read_csv`. Lequel choisir ?'''
+solution = '''Regarde le fichier dans un éditeur avant d'écrire le programme : tout se voit dans les premières lignes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Les colonnes sont séparées par des points-virgules.'''
+solution = '''`sep` donne le séparateur.'''
+
+[[question.partie.choix]]
+texte = '''`sep=';'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`decimal=','`'''
+erreur = 'notion:lecture'
+retour = '''Le problème est-il entre les colonnes, ou dans les nombres ?'''
+
+[[question.partie.choix]]
+texte = '''`skiprows=3`'''
+erreur = 'notion:lecture'
+retour = '''Y a-t-il des lignes à sauter ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Les prix s'écrivent 100,5.'''
+solution = '''`decimal` donne le signe des décimales.'''
+
+[[question.partie.choix]]
+texte = '''`decimal=','`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`sep=';'`'''
+erreur = 'notion:lecture'
+retour = '''Le problème est-il entre les colonnes, ou dans les nombres ?'''
+
+[[question.partie.choix]]
+texte = '''`skiprows=3`'''
+erreur = 'notion:lecture'
+retour = '''Y a-t-il des lignes à sauter ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Trois lignes de commentaire précèdent les titres.'''
+solution = '''`skiprows` saute des lignes au début.'''
+
+[[question.partie.choix]]
+texte = '''`skiprows=3`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`sep=';'`'''
+erreur = 'notion:lecture'
+retour = '''Le séparateur est-il en cause ?'''
+
+[[question.partie.choix]]
+texte = '''`decimal=','`'''
+erreur = 'notion:lecture'
+retour = '''Les nombres sont-ils en cause ?'''
+
+[[question]]
+id = 'INFO-104.C4.K04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Ton fichier a deux colonnes, une date et un prix. Après la lecture, `t.shape` vaut `(250, 1)`. Quelle est la cause la plus probable ?'''
+solution = '''pandas cherche des virgules. Il n'en trouve pas : chaque ligne reste d'un seul bloc.'''
+
+[[question.choix]]
+texte = '''Le fichier utilise un autre séparateur'''
+correct = true
+
+[[question.choix]]
+texte = '''Une des deux colonnes est vide, et pandas ne garde que les colonnes remplies'''
+erreur = 'notion:lecture'
+retour = '''pandas efface-t-il une colonne sans le dire ?'''
+
+[[question.choix]]
+texte = '''Il manque des lignes'''
+erreur = 'notion:forme_tableau'
+retour = '''Que compte le 1 : des lignes, ou des colonnes ?'''
+
+[[question]]
+id = 'INFO-104.C4.K05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un fichier de $<<n>>$ lignes : d'abord $<<k>>$ lignes de commentaire, puis les titres, puis les données. Tu lis avec `skiprows=<<k>>`. Que vaut `len(t)` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k>>-1' }
+indices = [
+  '''Trois sortes de lignes, une seule contient des données.''',
+]
+solution = '''$<<n>> - <<k>>$, moins la ligne des titres.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ligne_titres'
+retour = '''Où vont les titres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les commentaires sont-ils lus ?'''
+
+[[question.jeu]]
+valeurs = { n = '255', k = '4', r = '250', w1 = '251', w2 = '254' }
+
+[[question.jeu]]
+valeurs = { n = '103', k = '2', r = '100', w1 = '101', w2 = '102' }
+
+[[question.jeu]]
+valeurs = { n = '33', k = '8', r = '24', w1 = '25', w2 = '32' }
+
+[[question]]
+id = 'INFO-104.C4.K06'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Dans un texte, `\n` veut dire « à la ligne ». Complète : les **noms des colonnes** d'un fichier à points-virgules.'''
+corrige = '''
+from io import StringIO
+from pandas import read_csv
+
+def noms(x):
+    f = StringIO(x)
+    t = read_csv(f, sep=';')
+    return list(t.columns)
+'''
+depart = '''
+from io import StringIO
+from pandas import read_csv
+
+def noms(x):
+    f = StringIO(x)
+    t = read_csv(___)
+    return list(t.columns)
+'''
+indices = [
+  '''`sep` reçoit le signe entre guillemets.''',
+]
+solution = '''Le bon séparateur, et les titres deviennent deux noms au lieu d'un.'''
+
+[[question.test]]
+appel = '''noms('jour;prix\nA;10\nB;12')'''
+attendu = '''['jour', 'prix']'''
+message = '''Combien de colonnes vois-tu ?'''
+
+[[question.test]]
+appel = '''noms('date;p;n\n1;5;2')'''
+cache = true
+attendu = '''['date', 'p', 'n']'''
+message = '''Et avec trois colonnes ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def noms(x):
+    f = StringIO(x)
+    t = read_csv(f, sep=',')
+    return list(t.columns)
+'''
+erreur = 'notion:lecture'
+retour = '''Quel signe sépare les colonnes ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def noms(x):
+    f = StringIO(x)
+    t = read_csv(f, sep=';', header=None)
+    return list(t.columns)
+'''
+erreur = 'notion:ligne_titres'
+retour = '''D'où viennent les noms des colonnes ?'''
+
+[[question]]
+id = 'INFO-104.C4.K07'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Attention aux guillemets. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+s = pd.Series(['2', '10'])
+print(s.sum())
+print(s.max())
+'''
+acceptees = ['''210
+2''']
+solution = '''Des textes se collent. Et ils se rangent comme des mots : « 10 » vient avant « 2 ».'''
+
+[[question.piege]]
+reponse = '''12
+10'''
+erreur = 'notion:type_texte'
+retour = '''Les guillemets disent-ils nombre, ou texte ?'''
+
+[[question.piege]]
+reponse = '''210
+10'''
+erreur = 'notion:type_texte'
+retour = '''Dans un dictionnaire, lequel vient après l'autre : 10 ou 2 ?'''
+
+[[question]]
+id = 'INFO-104.C4.K08'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''`t.dtypes` annonce `str` pour la colonne des prix, au lieu de `float64`. Que cherches-tu ?'''
+solution = '''Une seule case illisible suffit : toute la colonne devient du texte.'''
+
+[[question.choix]]
+texte = '''La case qui n'est pas un nombre'''
+correct = true
+
+[[question.choix]]
+texte = '''Une version plus récente de pandas, capable de lire correctement les prix'''
+erreur = 'notion:type_texte'
+retour = '''Le problème vient-il de l'outil, ou du fichier ?'''
+
+[[question.choix]]
+texte = '''La plus grande valeur'''
+erreur = 'notion:type_texte'
+retour = '''Le maximum d'une colonne de textes a-t-il un sens ?'''
+
+[[question]]
+id = 'INFO-104.C4.K09'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''`to_numeric` transforme des textes en nombres. Avec `errors='coerce'`, une case illisible devient NaN. Complète : **combien** de cases sont illisibles ?'''
+corrige = '''
+import pandas as pd
+
+def rates(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return n.isna().sum()
+'''
+depart = '''
+import pandas as pd
+
+def rates(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return ___
+'''
+indices = [
+  '''Un masque des NaN, puis un comptage.''',
+]
+solution = '''Convertir, puis compter les trous : tu sais ce que la conversion a coûté.'''
+
+[[question.test]]
+appel = '''rates(['10', 'n.d.', '12'])'''
+attendu = '''1'''
+message = '''Quelle case n'est pas un nombre ?'''
+
+[[question.test]]
+appel = '''rates(['-', '5', '?', '7', 'x'])'''
+cache = true
+attendu = '''3'''
+message = '''Et avec plusieurs cases illisibles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def rates(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return len(n)
+'''
+erreur = 'enonce:lecture'
+retour = '''Toutes les cases, ou seulement les illisibles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def rates(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return n.count()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Comptes-tu les cases lues, ou les autres ?'''
+
+[[question]]
+id = 'INFO-104.C4.K10'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Une colonne contient les textes « $<<a>>$ », « n.d. » et « $<<b>>$ ». Après `to_numeric` avec `errors='coerce'`, que vaut la moyenne ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>+<<b>>)/2' }
+indices = [
+  '''Que devient « n.d. » ?''',
+]
+solution = '''Deux nombres lisibles : la moyenne porte sur eux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:valeur_manquante'
+retour = '''NaN compte-t-il comme un zéro ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La somme, ou la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '14', r = '12', w1 = '8', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '12', r = '9', w1 = '6', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '50', r = '35', w1 = '23.3333333333', w2 = '70' }
+
+[[question]]
+id = 'INFO-104.C4.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Tous les prix du fichier s'écrivent avec une virgule, comme 100,5. Tu appliques `to_numeric` avec `errors='coerce'`. Qu'obtiens-tu ?'''
+solution = '''Aucune case n'est lisible, donc toutes deviennent NaN. Il fallait `decimal=','` à la lecture.'''
+
+[[question.choix]]
+texte = '''Une colonne vide, sans message'''
+correct = true
+
+[[question.choix]]
+texte = '''Les bons prix, car pandas remplace la virgule par un point tout seul'''
+erreur = 'notion:lecture'
+retour = '''pandas l'a-t-il fait pendant la lecture ?'''
+
+[[question.choix]]
+texte = '''Une erreur'''
+erreur = 'notion:valeur_manquante'
+retour = '''Que demande-t-on de faire avec une case illisible ?'''
+
+[[question]]
+id = 'INFO-104.C4.K12'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Une date n'est pas un texte. Que va afficher ce programme ?'''
+affiche = '''
+from pandas import Timestamp
+d = Timestamp('2026-03-05')
+print(d.month)
+print(d.day)
+'''
+acceptees = ['''3
+5''']
+solution = '''Année, mois, jour : ce format ne se confond avec aucun autre, et l'ordre des textes est aussi celui du temps.'''
+
+[[question.piege]]
+reponse = '''5
+3'''
+erreur = 'notion:format_date'
+retour = '''Dans ce format, qu'écrit-on juste après l'année ?'''
+
+[[question.piege]]
+reponse = '''2026
+5'''
+erreur = 'notion:format_date'
+retour = '''Demande-t-on l'année ?'''
+
+[[question]]
+id = 'INFO-104.C4.K13'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un fichier français contient `0<<a>>/0<<b>>/2026`. Tu écris `pd.to_datetime('0<<a>>/0<<b>>/2026').month`. Quel nombre obtiens-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>' }
+indices = [
+  '''À qui ressemble ce format, pour un Américain ?''',
+]
+solution = '''Sans précision, pandas lit à l'américaine : le mois d'abord.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:format_date'
+retour = '''As-tu dit à pandas que le jour vient en premier ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', r = '5', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '9', r = '4', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '7', r = '2', w1 = '7' }
+
+[[question]]
+id = 'INFO-104.C4.K14'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Complète : le mois de chaque date, écrite à la **française**.'''
+corrige = '''
+import pandas as pd
+
+def mois(l):
+    s = pd.Series(l)
+    d = pd.to_datetime(s,
+          dayfirst=True)
+    return list(d.dt.month)
+'''
+depart = '''
+import pandas as pd
+
+def mois(l):
+    s = pd.Series(l)
+    d = pd.to_datetime(s,
+          ___)
+    return list(d.dt.month)
+'''
+indices = [
+  '''En anglais, « le jour d'abord » s'écrit `dayfirst`.''',
+]
+solution = '''`dayfirst=True` lit le jour d'abord. Puis `.dt` ouvre les morceaux d'une colonne de dates.'''
+
+[[question.test]]
+appel = '''mois(['05/03/2026', '06/03/2026'])'''
+attendu = '''[3, 3]'''
+message = '''Ces deux dates sont-elles du même mois ?'''
+
+[[question.test]]
+appel = '''mois(['25/12/2025'])'''
+cache = true
+attendu = '''[12]'''
+message = '''Et à Noël ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def mois(l):
+    s = pd.Series(l)
+    d = pd.to_datetime(s,
+          dayfirst=False)
+    return list(d.dt.month)
+'''
+erreur = 'notion:format_date'
+retour = '''Le jour vient-il en premier, ou le mois ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def mois(l):
+    s = pd.Series(l)
+    d = pd.to_datetime(s,
+          dayfirst=True)
+    return list(d.dt.day)
+'''
+erreur = 'enonce:lecture'
+retour = '''Le mois, ou le jour ?'''
+
+[[question]]
+id = 'INFO-104.C4.K15'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Les dates deviennent les étiquettes. Que va afficher ce programme ?'''
+affiche = '''
+from io import StringIO
+from pandas import read_csv
+x = """date,p
+2026-01-30,10
+2026-02-02,12
+2026-02-03,14"""
+t = read_csv(StringIO(x),
+      index_col=0,
+      parse_dates=True)
+f = t.loc['2026-02']
+print(len(f))
+print(f['p'].mean())
+'''
+acceptees = ['''2
+13.0''']
+solution = '''`index_col=0` met les dates en étiquettes, `parse_dates=True` les lit comme des dates. Un morceau de date choisit alors toute une période.'''
+
+[[question.piege]]
+reponse = '''3
+12.0'''
+erreur = 'notion:index_dates'
+retour = '''Le 30 janvier est-il en février ?'''
+
+[[question.piege]]
+reponse = '''1
+12.0'''
+erreur = 'notion:index_dates'
+retour = '''Un jour, ou tout un mois ?'''
+
+[[question]]
+id = 'INFO-104.C4.K16'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Les étiquettes de `t` sont des dates, dans l'ordre. Que demander ?'''
+solution = '''Une année, un mois ou un jour : on écrit la partie de la date qu'on connaît.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Toute l'année 2025.'''
+solution = '''L'année suffit.'''
+
+[[question.partie.choix]]
+texte = '''`t.loc['2025']`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.loc['2026-01']`'''
+erreur = 'notion:index_dates'
+retour = '''Quelle période désigne cette étiquette ?'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1]`'''
+erreur = 'notion:loc_iloc'
+retour = '''Une période, ou une place ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le mois de janvier 2026.'''
+solution = '''L'année et le mois.'''
+
+[[question.partie.choix]]
+texte = '''`t.loc['2026-01']`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.loc['2025']`'''
+erreur = 'notion:index_dates'
+retour = '''Quelle période désigne cette étiquette ?'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1]`'''
+erreur = 'notion:loc_iloc'
+retour = '''Une période, ou une place ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le dernier jour coté, quel qu'il soit.'''
+solution = '''Une place, comptée depuis la fin.'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1]`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.loc['2025']`'''
+erreur = 'notion:index_dates'
+retour = '''Connais-tu la date de ce jour ?'''
+
+[[question.partie.choix]]
+texte = '''`t.loc['2026-01']`'''
+erreur = 'notion:index_dates'
+retour = '''Un mois entier, ou une seule ligne ?'''
+
+[[question]]
+id = 'INFO-104.C4.K17'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Une case du fichier est vide. Que va afficher ce programme ?'''
+affiche = '''
+from io import StringIO
+from pandas import read_csv
+x = """jour,p
+lundi,10
+mardi,
+jeudi,14"""
+t = read_csv(StringIO(x))
+print(t['p'].isna().sum())
+print(t['p'].mean())
+'''
+acceptees = ['''1
+12.0''']
+solution = '''Un trou, sauté par la moyenne. Et mercredi ? Il n'est pas dans le fichier : `isna` ne peut pas le voir.'''
+
+[[question.piege]]
+reponse = '''1
+8.0'''
+erreur = 'notion:valeur_manquante'
+retour = '''Une case vide est-elle un zéro ?'''
+
+[[question.piege]]
+reponse = '''0
+12.0'''
+erreur = 'notion:valeur_manquante'
+retour = '''Combien de cases sont vides ?'''
+
+[[question]]
+id = 'INFO-104.C4.K18'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Trois défauts, trois remèdes. Lequel choisir ?'''
+solution = '''Reporter, retirer, dédoublonner : chaque geste change les données, donc on compte avant et après.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un prix manque un jour, au milieu de la série.'''
+solution = '''On reporte le dernier prix connu.'''
+
+[[question.partie.choix]]
+texte = '''`t.ffill()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.drop_duplicates()`'''
+erreur = 'notion:nettoyage'
+retour = '''Y a-t-il une ligne en double ?'''
+
+[[question.partie.choix]]
+texte = '''`t.dropna()`'''
+erreur = 'notion:nettoyage'
+retour = '''Veux-tu perdre ce jour-là ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Les deux dernières lignes du fichier sont vides.'''
+solution = '''Elles ne contiennent rien : on les retire.'''
+
+[[question.partie.choix]]
+texte = '''`t.dropna()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.ffill()`'''
+erreur = 'notion:nettoyage'
+retour = '''Veux-tu inventer deux jours de plus ?'''
+
+[[question.partie.choix]]
+texte = '''`t.drop_duplicates()`'''
+erreur = 'notion:nettoyage'
+retour = '''Le défaut est-il une répétition ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La même ligne apparaît deux fois.'''
+solution = '''On garde la première.'''
+
+[[question.partie.choix]]
+texte = '''`t.drop_duplicates()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.dropna()`'''
+erreur = 'notion:nettoyage'
+retour = '''Y a-t-il une case vide ?'''
+
+[[question.partie.choix]]
+texte = '''`t.ffill()`'''
+erreur = 'notion:nettoyage'
+retour = '''Y a-t-il une case vide ?'''
+
+[[question]]
+id = 'INFO-104.C4.K19'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Complète : chaque trou reçoit le **dernier prix connu**. `None` est le vide de Python.'''
+corrige = '''
+import pandas as pd
+
+def bouche(l):
+    s = pd.Series(l)
+    s = s.ffill()
+    return s.to_list()
+'''
+depart = '''
+import pandas as pd
+
+def bouche(l):
+    s = pd.Series(l)
+    s = ___
+    return s.to_list()
+'''
+indices = [
+  '''Le `f` vient de « forward » : vers l'avant.''',
+]
+solution = '''Le prix de la veille avance jusqu'au prochain prix.'''
+
+[[question.test]]
+appel = '''bouche([10, None, 12])'''
+attendu = '''[10.0, 10.0, 12.0]'''
+message = '''Quel prix connaissait-on ce jour-là ?'''
+
+[[question.test]]
+appel = '''bouche([5, None, None, 6])'''
+cache = true
+attendu = '''[5.0, 5.0, 5.0, 6.0]'''
+message = '''Et avec deux trous de suite ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bouche(l):
+    s = pd.Series(l)
+    s = s.bfill()
+    return s.to_list()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Ce prix était-il déjà connu ce jour-là ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bouche(l):
+    s = pd.Series(l)
+    s = s.fillna(0)
+    return s.to_list()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Le titre valait-il zéro ?'''
+
+[[question]]
+id = 'INFO-104.C4.K20'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Le prix de mardi manque. Tu y mets celui de mercredi, puis tu testes une stratégie qui décide chaque soir. Quel est le problème ?'''
+solution = '''Mardi soir, personne ne connaissait le prix de mercredi. Le test triche, et la stratégie paraît meilleure qu'elle n'est.'''
+
+[[question.choix]]
+texte = '''La stratégie voit un prix du futur'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun, puisque deux jours qui se suivent ont presque toujours le même prix'''
+erreur = 'methode:regard_futur'
+retour = '''Quand la décision est-elle prise ?'''
+
+[[question.choix]]
+texte = '''La moyenne change un peu'''
+erreur = 'methode:regard_futur'
+retour = '''Est-ce le plus grave, pour un test de stratégie ?'''
+
+[[question]]
+id = 'INFO-104.C4.K21'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un fichier de $<<n>>$ lignes contient $<<d>>$ lignes répétées et $<<m>>$ autres lignes à trou. Combien de lignes après `drop_duplicates()` puis `dropna()` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<d>>-<<m>>' }
+indices = [
+  '''Deux nettoyages, deux soustractions.''',
+]
+solution = '''$<<n>> - <<d>> - <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les lignes à trou ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les lignes répétées ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', d = '2', m = '5', r = '243', w1 = '248', w2 = '245' }
+
+[[question.jeu]]
+valeurs = { n = '100', d = '10', m = '4', r = '86', w1 = '90', w2 = '96' }
+
+[[question.jeu]]
+valeurs = { n = '60', d = '1', m = '9', r = '50', w1 = '59', w2 = '51' }
+
+[[question]]
+id = 'INFO-104.C4.K22'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Le fichier commence par la date la plus **récente**. Tu divises chaque prix par celui de la ligne du dessus. Que sont tes rendements ?'''
+solution = '''La ligne du dessus est ici le lendemain. `t.sort_index()` remet le temps dans l'ordre.'''
+
+[[question.choix]]
+texte = '''Faux : le temps est à l'envers'''
+correct = true
+
+[[question.choix]]
+texte = '''Justes, puisque pandas lit les dates et compare toujours avec la veille'''
+erreur = 'notion:ordre_temps'
+retour = '''L'opération parle-t-elle de dates, ou de lignes ?'''
+
+[[question.choix]]
+texte = '''Justes, au signe près'''
+erreur = 'notion:ordre_temps'
+retour = '''Monter de 10 à 12, est-ce l'opposé exact de descendre de 12 à 10 ?'''
+
+[[question]]
+id = 'INFO-104.C4.K23'
+type = 'code'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Le **bulletin** d'un fichier : nombre de lignes, de trous dans `p`, de lignes répétées. Complète.'''
+corrige = '''
+from io import StringIO
+from pandas import read_csv
+
+def bilan(x):
+    t = read_csv(StringIO(x))
+    a = len(t)
+    b = t['p'].isna().sum()
+    c = t.duplicated().sum()
+    return [a, b, c]
+'''
+depart = '''
+from io import StringIO
+from pandas import read_csv
+
+def bilan(x):
+    t = read_csv(StringIO(x))
+    a = len(t)
+    b = ___
+    c = t.duplicated().sum()
+    return [a, b, c]
+'''
+indices = [
+  '''Un masque, puis un comptage, comme pour les répétitions.''',
+]
+solution = '''Trois nombres, et tu sais si le fichier mérite ta confiance.'''
+
+[[question.test]]
+appel = '''bilan('d,p\n1,10\n1,10\n2,\n3,')'''
+attendu = '''[4, 2, 1]'''
+message = '''Quelles cases sont vides ? Quelle ligne se répète ?'''
+
+[[question.test]]
+appel = '''bilan('d,p\n1,5\n2,6')'''
+cache = true
+attendu = '''[2, 0, 0]'''
+message = '''Et avec un fichier propre ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def bilan(x):
+    t = read_csv(StringIO(x))
+    a = len(t)
+    b = t['p'].notna().sum()
+    c = t.duplicated().sum()
+    return [a, b, c]
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Comptes-tu les trous, ou les cases remplies ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def bilan(x):
+    t = read_csv(StringIO(x))
+    a = len(t)
+    b = t['p'].isna().sum()
+    c = t['p'].isna().sum()
+    return [a, b, c]
+'''
+erreur = 'notion:nettoyage'
+retour = '''Le dernier nombre compte-t-il des trous, ou des répétitions ?'''
+
+[[question]]
+id = 'INFO-104.C4.K24'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un cours passe de $<<a>>$ € à $<<b>>$ € en une nuit. Quel rendement ton programme calcule-t-il, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<b>>-<<a>>)/<<a>>*100' }
+indices = [
+  '''Le prix du jour, divisé par celui de la veille, moins 1.''',
+]
+solution = '''$<<b>> \div <<a>> - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:mauvaise_reference'
+retour = '''Quel prix sert de départ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré la mise de départ ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', b = '20', r = '-90', w1 = '-900', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '45', r = '-50', w1 = '-100', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '120', b = '30', r = '-75', w1 = '-300', w2 = '25' }
+
+[[question]]
+id = 'INFO-104.C4.K25'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Une action solide perd 90 % en une nuit dans ton fichier. Aucune nouvelle, et son indice n'a pas bougé. Quelle est ta première hypothèse ?'''
+solution = '''Une entreprise peut diviser ses actions : dix nouvelles pour une ancienne, dix fois moins chères. Personne n'a rien perdu. On travaille avec des prix **ajustés**.'''
+
+[[question.choix]]
+texte = '''L'action a été divisée en dix'''
+correct = true
+
+[[question.choix]]
+texte = '''L'entreprise a fait faillite dans la nuit, et je dois la retirer du fichier'''
+erreur = 'methode:controle'
+retour = '''L'indice n'aurait-il pas bougé ?'''
+
+[[question.choix]]
+texte = '''C'est un arrondi'''
+erreur = 'methode:controle'
+retour = '''Un arrondi enlève-t-il 90 % ?'''
+
+[[question]]
+id = 'INFO-104.C4.K26'
+type = 'code'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''`shift(1)` décale tout d'une case : chaque prix rencontre celui de la veille. Complète : les places où le cours **saute** de plus de `m`, à la hausse ou à la baisse.'''
+corrige = '''
+import pandas as pd
+
+def sauts(l, m):
+    s = pd.Series(l)
+    r = s / s.shift(1) - 1
+    g = r[r.abs() > m]
+    return list(g.index)
+'''
+depart = '''
+import pandas as pd
+
+def sauts(l, m):
+    s = pd.Series(l)
+    r = s / s.shift(1) - 1
+    g = r[___]
+    return list(g.index)
+'''
+indices = [
+  '''`abs` retire le signe.''',
+]
+solution = '''Un saut dans les deux sens, sans son signe.'''
+
+[[question.test]]
+appel = '''sauts([100, 101, 50, 51], 0.2)'''
+attendu = '''[2]'''
+message = '''Où le cours tombe-t-il ?'''
+
+[[question.test]]
+appel = '''sauts([10, 13, 13, 6], 0.25)'''
+cache = true
+attendu = '''[1, 3]'''
+message = '''Et avec une hausse et une baisse ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sauts(l, m):
+    s = pd.Series(l)
+    r = s / s.shift(1) - 1
+    g = r[r > m]
+    return list(g.index)
+'''
+erreur = 'signe:valeur_absolue'
+retour = '''Une chute est-elle un saut ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sauts(l, m):
+    s = pd.Series(l)
+    r = s / s.shift(1) - 1
+    g = r[r < -m]
+    return list(g.index)
+'''
+erreur = 'signe:valeur_absolue'
+retour = '''Une envolée est-elle un saut ?'''
+
+[[question]]
+id = 'INFO-104.C4.K27'
+type = 'ordre'
+forme = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Remets ce programme en ordre. Il convertit, bouche le trou, puis affiche `[5.0, 5.0, 7.0]`.'''
+elements = [
+  '''import pandas as pd''',
+  '''s = pd.Series(['5', 'x', '7'])''',
+  '''n = pd.to_numeric(s, 'coerce')''',
+  '''n = n.ffill()''',
+  '''print(n.to_list())''',
+]
+solution = '''L'outil, les textes, la conversion, le report, l'affichage.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Y a-t-il déjà un trou, avant la conversion ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Le trou est-il bouché au moment d'afficher ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'logique:ordre_des_blocs'
+retour = '''Que convertit-on, si `s` n'existe pas encore ?'''
+
+[[question]]
+id = 'INFO-104.C4.K28'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Tu reçois un fichier de prix. Dans quel ordre travailles-tu ?'''
+elements = [
+  '''Regarder les premières lignes, la taille et les types''',
+  '''Convertir les dates et les nombres mal lus''',
+  '''Compter les trous et les lignes répétées''',
+  '''Calculer les rendements''',
+]
+solution = '''Voir, convertir, compter, calculer.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:controle'
+retour = '''Que devient un rendement calculé sur un trou ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:controle'
+retour = '''Une case mal lue est-elle déjà un trou ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:controle'
+retour = '''Comment sais-tu ce qui est mal lu ?'''
+
+[[question]]
+id = 'INFO-104.C4.K29'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''`len(t)` vaut $<<n>>$ et `t['p'].count()` vaut $<<k>>$. Combien de prix manquent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k>>' }
+indices = [
+  '''`count` ne compte que les cases remplies.''',
+]
+solution = '''$<<n>> - <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:valeur_manquante'
+retour = '''`count` compte-t-il les trous ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', k = '243', r = '7', w1 = '243' }
+
+[[question.jeu]]
+valeurs = { n = '60', k = '52', r = '8', w1 = '52' }
+
+[[question.jeu]]
+valeurs = { n = '1000', k = '990', r = '10', w1 = '990' }
+
+[[question]]
+id = 'INFO-104.C4.K30'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Ton fichier contient les actions qui forment un indice **aujourd'hui**, avec vingt ans de prix. Aucun trou, aucun doublon. Que manque-t-il pour tester une stratégie ?'''
+solution = '''Les entreprises disparues ou sorties de l'indice ne sont plus là. Le passé paraît plus beau qu'il n'était : c'est le **biais du survivant**.'''
+
+[[question.choix]]
+texte = '''Les entreprises qui en sont sorties'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : toutes les dates sont remplies et les types sont bons, le fichier est donc complet'''
+erreur = 'notion:biais_survivant'
+retour = '''Qui était dans l'indice il y a vingt ans ?'''
+
+[[question.choix]]
+texte = '''Les prix du week-end'''
+erreur = 'notion:biais_survivant'
+retour = '''La bourse est-elle ouverte ces jours-là ?'''

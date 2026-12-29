@@ -1,0 +1,424 @@
+
+
+[[question]]
+id = 'INFO-104.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Un fichier a $<<c>>$ colonnes. Tu le lis avec `index_col=0`. Que vaut `t.shape[1]` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>-1' }
+indices = [
+  '''La première colonne change de rôle.''',
+]
+solution = '''Elle est devenue les étiquettes : il en reste $<<c>> - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:lecture'
+retour = '''Une étiquette compte-t-elle comme une colonne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:lecture'
+retour = '''Ajoute-t-on une colonne, ou en déplace-t-on une ?'''
+
+[[question.jeu]]
+valeurs = { c = '6', r = '5', w1 = '6', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { c = '3', r = '2', w1 = '3', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { c = '9', r = '8', w1 = '9', w2 = '10' }
+
+[[question]]
+id = 'INFO-104.C4.E02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+s = pd.Series(['1', '2', '3'])
+n = pd.to_numeric(s)
+print(s.sum())
+print(n.sum())
+'''
+acceptees = ['''123
+6''']
+indices = [
+  '''Les guillemets, puis la conversion.''',
+]
+solution = '''Des textes collés, puis de vrais nombres.'''
+
+[[question.piege]]
+reponse = '''6
+6'''
+erreur = 'notion:type_texte'
+retour = '''`s` contient-elle des nombres ?'''
+
+[[question.piege]]
+reponse = '''123
+123'''
+erreur = 'notion:type_texte'
+retour = '''Que fait `to_numeric` ?'''
+
+[[question]]
+id = 'INFO-104.C4.E03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Que vaut `pd.to_datetime('0<<a>>/0<<b>>/2026', dayfirst=True).month` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>' }
+indices = [
+  '''`dayfirst` : le jour d'abord.''',
+]
+solution = '''Le jour est $<<a>>$, le mois est $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:format_date'
+retour = '''Que change `dayfirst=True` ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '4', r = '4', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '6', r = '6', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '9', r = '9', w1 = '1' }
+
+[[question]]
+id = 'INFO-104.C4.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Écris la lecture d'un fichier **français** : points-virgules et virgules. La fonction rend la somme de la colonne `p`.'''
+corrige = '''
+from io import StringIO
+from pandas import read_csv
+
+def total(x):
+    t = read_csv(StringIO(x),
+        sep=';', decimal=',')
+    return t['p'].sum()
+'''
+depart = '''
+from io import StringIO
+from pandas import read_csv
+
+def total(x):
+    t = read_csv(StringIO(x),
+        ___)
+    return t['p'].sum()
+'''
+indices = [
+  '''Deux réglages, séparés par une virgule.''',
+]
+solution = '''`sep` pour les colonnes, `decimal` pour les nombres.'''
+
+[[question.test]]
+appel = '''total('j;p\nA;1,5\nB;2,5')'''
+attendu = '''4.0'''
+message = '''Quel signe sépare les colonnes ? Et les décimales ?'''
+
+[[question.test]]
+appel = '''total('j;p\nA;10,25\nB;0,5\nC;1')'''
+cache = true
+attendu = '''11.75'''
+message = '''Et avec trois lignes ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def total(x):
+    t = read_csv(StringIO(x),
+        sep=';', decimal='.')
+    return t['p'].sum()
+'''
+erreur = 'notion:type_texte'
+retour = '''Une virgule dans un nombre, est-ce encore un nombre pour pandas ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def total(x):
+    t = read_csv(StringIO(x),
+        sep=';', decimal=',')
+    return t['p'].max()
+'''
+erreur = 'enonce:lecture'
+retour = '''La somme, ou le plus grand ?'''
+
+[[question]]
+id = 'INFO-104.C4.E05'
+type = 'code'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Écris la fin de la fonction : la moyenne des cases **lisibles**.'''
+corrige = '''
+import pandas as pd
+
+def moyenne(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return n.mean()
+'''
+depart = '''
+import pandas as pd
+
+def moyenne(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return ___
+'''
+indices = [
+  '''Les NaN sont sautés d'eux-mêmes.''',
+]
+solution = '''Une moyenne sur les seules valeurs connues.'''
+
+[[question.test]]
+appel = '''moyenne(['10', 'n.d.', '20'])'''
+attendu = '''15.0'''
+message = '''Combien de nombres sont lisibles ?'''
+
+[[question.test]]
+appel = '''moyenne(['4', '?', '-', '8'])'''
+cache = true
+attendu = '''6.0'''
+message = '''Et avec deux cases illisibles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def moyenne(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return n.fillna(0).mean()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Une case illisible vaut-elle zéro ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def moyenne(l):
+    s = pd.Series(l)
+    n = pd.to_numeric(s,
+          errors='coerce')
+    return n.sum()
+'''
+erreur = 'enonce:lecture'
+retour = '''La moyenne, ou la somme ?'''
+
+[[question]]
+id = 'INFO-104.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Écris la fonction : la somme de `p` pendant le mois `m`, donné sous la forme '2026-02'.'''
+corrige = '''
+from io import StringIO
+from pandas import read_csv
+
+def mois(x, m):
+    t = read_csv(StringIO(x),
+          index_col=0,
+          parse_dates=True)
+    return t.loc[m, 'p'].sum()
+'''
+depart = '''
+from io import StringIO
+from pandas import read_csv
+
+def mois(x, m):
+    t = read_csv(StringIO(x),
+          index_col=0,
+          parse_dates=True)
+    return ___
+'''
+indices = [
+  '''Une étiquette de date incomplète choisit toute une période.''',
+]
+solution = '''`loc` prend le mois, puis la colonne.'''
+
+[[question.test]]
+appel = '''mois('d,p\n2026-01-30,1\n2026-02-02,5\n2026-02-03,7', '2026-02')'''
+attendu = '''12'''
+message = '''Quelles lignes sont en février ?'''
+
+[[question.test]]
+appel = '''mois('d,p\n2025-12-31,4\n2026-01-02,6', '2025-12')'''
+cache = true
+attendu = '''4'''
+message = '''Et pour un autre mois ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def mois(x, m):
+    t = read_csv(StringIO(x),
+          index_col=0,
+          parse_dates=True)
+    return t['p'].sum()
+'''
+erreur = 'notion:index_dates'
+retour = '''Toutes les lignes, ou un seul mois ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def mois(x, m):
+    t = read_csv(StringIO(x),
+          index_col=0,
+          parse_dates=True)
+    return t.loc[m, 'p'].max()
+'''
+erreur = 'enonce:lecture'
+retour = '''La somme, ou le plus grand ?'''
+
+[[question]]
+id = 'INFO-104.C4.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Une colonne contient $<<a>>$, un trou, un trou, puis $<<b>>$. Que vaut la moyenne après `ffill()` ?'''
+reponse = '<<r>>'
+verif = { calcul = '(3*<<a>>+<<b>>)/4' }
+indices = [
+  '''Écris les quatre cases après le report.''',
+]
+solution = '''Trois fois $<<a>>$, puis $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les trous sont-ils encore vides ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:valeur_manquante'
+retour = '''Un trou reçoit-il zéro ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '16', r = '11.5', w1 = '13', w2 = '6.5' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '40', r = '25', w1 = '30', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '12', r = '9', w1 = '10', w2 = '5' }
+
+[[question]]
+id = 'INFO-104.C4.E08'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-104:pandas_lecture']
+enonce = '''`t.duplicated().sum()` affiche 3. Que sais-tu ?'''
+indices = [
+  '''La première apparition n'est pas un doublon.''',
+]
+solution = '''Trois lignes répètent une ligne déjà lue plus haut.'''
+
+[[question.choix]]
+texte = '''Trois lignes répètent une ligne plus haute'''
+correct = true
+
+[[question.choix]]
+texte = '''Trois cases sont vides dans la table, réparties dans une ou plusieurs colonnes'''
+erreur = 'notion:nettoyage'
+retour = '''Quel mot compte les trous ?'''
+
+[[question.choix]]
+texte = '''Il n'y a que trois lignes différentes'''
+erreur = 'notion:nettoyage'
+retour = '''Compte-t-on les répétitions, ou le reste ?'''
+
+[[question]]
+id = 'INFO-104.C4.E09'
+type = 'code'
+niveau = 3
+competences = ['INFO-104:pandas_lecture']
+enonce = '''Écris le nettoyage : le temps dans l'ordre, puis le dernier prix connu dans les trous.'''
+corrige = '''
+from io import StringIO
+from pandas import read_csv
+
+def propre(x):
+    t = read_csv(StringIO(x),
+          index_col=0)
+    t = t.sort_index()
+    p = t['p'].ffill()
+    return list(p)
+'''
+depart = '''
+from io import StringIO
+from pandas import read_csv
+
+def propre(x):
+    t = read_csv(StringIO(x),
+          index_col=0)
+    return ___
+'''
+indices = [
+  '''D'abord trier, ensuite reporter.''',
+]
+solution = '''L'ordre des deux gestes compte : reporter avant de trier prendrait le mauvais « dernier prix ».'''
+
+[[question.test]]
+appel = '''propre('d,p\n3,12\n1,10\n2,')'''
+attendu = '''[10.0, 10.0, 12.0]'''
+message = '''Quel est l'ordre des jours ?'''
+
+[[question.test]]
+appel = '''propre('d,p\n2,\n1,5\n4,9\n3,')'''
+cache = true
+attendu = '''[5.0, 5.0, 5.0, 9.0]'''
+message = '''Et avec deux trous ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def propre(x):
+    t = read_csv(StringIO(x),
+          index_col=0)
+    t = t
+    p = t['p'].ffill()
+    return list(p)
+'''
+erreur = 'notion:ordre_temps'
+retour = '''Le jour 3 vient-il avant le jour 1 ?'''
+
+[[question.piege]]
+programme = '''
+from io import StringIO
+from pandas import read_csv
+
+def propre(x):
+    t = read_csv(StringIO(x),
+          index_col=0)
+    t = t.sort_index()
+    p = t['p'].bfill()
+    return list(p)
+'''
+erreur = 'methode:regard_futur'
+retour = '''Ce prix était-il déjà connu ce jour-là ?'''
