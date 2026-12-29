@@ -1,0 +1,1230 @@
+# Parcours en cartes de INFO-105.C3. pct_change, cumprod, rendements logarithmiques, annualisation. Données fictives.
+
+[[notion]]
+id = 'INFO-105.C3:simple'
+titre = '''Des prix aux rendements'''
+competence = 'INFO-105:rendements_pandas'
+questions = ['P1', 'K03', 'K04', 'K05', 'K06', 'K26', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-105.C3:cumul'
+titre = '''Des rendements à la richesse'''
+competence = 'INFO-105:rendements_pandas'
+questions = ['P2', 'K01', 'K02', 'K07', 'K08', 'K09', 'K11', 'K12', 'K28', 'K29', 'K30', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-105.C3:log'
+titre = '''Des rendements qui s'additionnent'''
+competence = 'INFO-105:rendements_pandas'
+questions = ['P3', 'K10', 'K13', 'K14', 'K15', 'K16', 'K17', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-105.C3:annee'
+titre = '''Ramener à l'année'''
+competence = 'INFO-105:rendements_pandas'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K27', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-105.C3.P1'
+indices = [
+  '''L'écart, divisé par le prix de départ.''',
+]
+solution = '''$5 \div 20 = 25$ %.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:rendement'
+retour = '''Est-ce un écart en euros ?'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'notion:rendement'
+retour = '''Par quel prix divise-t-on ?'''
+
+[[point]]
+id = 'INFO-105.C3.P2'
+indices = [
+  '''Multiplie, l'un après l'autre.''',
+]
+solution = '''$100 \times 1{,}5 \times 0{,}6 = 90$.'''
+
+[[point.piege]]
+reponse = '110'
+erreur = 'notion:composition'
+retour = '''La baisse porte-t-elle sur 100, ou sur 150 ?'''
+
+[[point]]
+id = 'INFO-105.C3.P3'
+indices = [
+  '''Les rendements logarithmiques s'ajoutent.''',
+]
+solution = '''$0{,}2 + 0{,}1 = 0{,}3$.'''
+
+[[point.piege]]
+reponse = '0.32'
+erreur = 'notion:log'
+retour = '''Faut-il les composer, ou les additionner ?'''
+
+[[point]]
+id = 'INFO-105.C3.P4'
+indices = [
+  '''Deux semestres, donc deux multiplications.''',
+]
+solution = '''$1{,}1 \times 1{,}1 = 1{,}21$.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'notion:composition'
+retour = '''Le second semestre part-il du même montant ?'''
+
+[[question]]
+id = 'INFO-105.C3.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un fonds gagne 50 % la première année et perd 40 % la seconde. Sa publicité annonce : « 5 % de rendement moyen par an ». Tu y avais mis 100 €. Combien te reste-t-il ?'''
+solution = '''$100 \times 1{,}5 = 150$, puis $150 \times 0{,}6 = 90$. La moyenne est exacte, et trompeuse.'''
+
+[[question.choix]]
+texte = '''90 €'''
+correct = true
+
+[[question.choix]]
+texte = '''110 €, puisque deux fois 5 % font 10 % de gain sur les deux années'''
+erreur = 'notion:composition'
+retour = '''Sur quelle somme porte la perte de 40 % ?'''
+
+[[question.choix]]
+texte = '''100 €'''
+erreur = 'notion:composition'
+retour = '''Calcule la première année, puis la seconde ?'''
+
+[[question]]
+id = 'INFO-105.C3.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''`cumprod` multiplie au fur et à mesure. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+r = pd.Series([0.5, -0.5])
+v = 100 * (1 + r).cumprod()
+print(r.mean())
+print(v.iloc[-1])
+'''
+acceptees = ['''0.0
+75.0''']
+solution = '''Zéro de moyenne, et un quart de l'argent envolé.'''
+
+[[question.piege]]
+reponse = '''0.0
+100.0'''
+erreur = 'notion:composition'
+retour = '''Gagner la moitié, puis perdre la moitié de quoi ?'''
+
+[[question.piege]]
+reponse = '''0.0
+50.0'''
+erreur = 'notion:composition'
+retour = '''As-tu compté le gain de la première période ?'''
+
+[[question]]
+id = 'INFO-105.C3.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-105:rendements_pandas']
+enonce = '''`t` est une table de prix : un jour par ligne, une action par colonne. Que demander ?'''
+solution = '''Trois questions proches, trois gestes différents.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le rendement de chaque jour, pour chaque action.'''
+solution = '''Une table de la même forme, avec une première ligne vide.'''
+
+[[question.partie.choix]]
+texte = '''`t.pct_change()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.diff()`'''
+erreur = 'notion:rendement'
+retour = '''Un écart en euros, ou une variation relative ?'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1] / t.iloc[0] - 1`'''
+erreur = 'notion:rendement'
+retour = '''Un nombre par jour, ou un seul par action ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le rendement de toute la période, pour chaque action.'''
+solution = '''Le dernier prix, comparé au premier.'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1] / t.iloc[0] - 1`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.pct_change()`'''
+erreur = 'notion:rendement'
+retour = '''Un nombre par jour, ou un seul par action ?'''
+
+[[question.partie.choix]]
+texte = '''`t.diff()`'''
+erreur = 'notion:rendement'
+retour = '''Un écart en euros, ou une variation relative ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le nombre d'euros gagnés chaque jour sur une action.'''
+solution = '''Un écart, sans division.'''
+
+[[question.partie.choix]]
+texte = '''`t.diff()`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`t.pct_change()`'''
+erreur = 'notion:rendement'
+retour = '''Des euros, ou une variation relative ?'''
+
+[[question.partie.choix]]
+texte = '''`t.iloc[-1] / t.iloc[0] - 1`'''
+erreur = 'notion:rendement'
+retour = '''Des euros, ou une variation relative ?'''
+
+[[question]]
+id = 'INFO-105.C3.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Complète : le **meilleur jour** de chaque action, en rendement.'''
+corrige = '''
+import pandas as pd
+
+def meilleur(x):
+    t = pd.DataFrame(x)
+    r = t.pct_change()
+    return r.max().to_dict()
+'''
+depart = '''
+import pandas as pd
+
+def meilleur(x):
+    t = pd.DataFrame(x)
+    r = ___
+    return r.max().to_dict()
+'''
+indices = [
+  '''Le geste qui compare à la veille, en proportion.''',
+]
+solution = '''Une seule ligne traite toutes les actions à la fois.'''
+
+[[question.test]]
+appel = '''meilleur({'A': [10, 15, 30], 'B': [8, 10, 5]})'''
+attendu = '''{'A': 1.0, 'B': 0.25}'''
+message = '''A double le second jour : quel est son meilleur rendement ?'''
+
+[[question.test]]
+appel = '''meilleur({'A': [4, 5, 10], 'B': [16, 4, 6]})'''
+cache = true
+attendu = '''{'A': 1.0, 'B': 0.5}'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meilleur(x):
+    t = pd.DataFrame(x)
+    r = t.diff()
+    return r.max().to_dict()
+'''
+erreur = 'notion:rendement'
+retour = '''Des euros, ou une variation relative ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meilleur(x):
+    t = pd.DataFrame(x)
+    r = t / t.iloc[0] - 1
+    return r.max().to_dict()
+'''
+erreur = 'notion:rendement'
+retour = '''Compares-tu à la veille, ou au premier jour ?'''
+
+[[question]]
+id = 'INFO-105.C3.K05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Tu places $<<w>>$ % de ton argent sur A et le reste sur B. Aujourd'hui, A gagne $<<a>>$ % et B gagne $<<b>>$ %. Quel est ton rendement, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<w>>*<<a>>+(100-<<w>>)*<<b>>)/100' }
+indices = [
+  '''Chaque rendement compte selon la part placée.''',
+]
+solution = '''$\frac{<<w>> \times <<a>> + (100 - <<w>>) \times <<b>>}{100}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ponderation'
+retour = '''Les deux parts sont-elles égales ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:ponderation'
+retour = '''As-tu mis tout ton argent deux fois ?'''
+
+[[question.jeu]]
+valeurs = { w = '60', a = '5', b = '10', r = '7', w1 = '7.5', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { w = '25', a = '8', b = '4', r = '5', w1 = '6', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { w = '80', a = '2', b = '7', r = '3', w1 = '4.5', w2 = '9' }
+
+[[question]]
+id = 'INFO-105.C3.K06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Le prix de mardi manque. Combien de rendements quotidiens deviennent impossibles à calculer ?'''
+solution = '''Il manque l'arrivée de l'un et le départ de l'autre.'''
+
+[[question.choix]]
+texte = '''Deux : celui de mardi et celui de mercredi'''
+correct = true
+
+[[question.choix]]
+texte = '''Un seul, celui de mardi, car mercredi a bien son propre prix de clôture'''
+erreur = 'notion:valeur_manquante'
+retour = '''À quel prix compares-tu celui de mercredi ?'''
+
+[[question.choix]]
+texte = '''Aucun'''
+erreur = 'notion:valeur_manquante'
+retour = '''Que vaut une division par une case vide ?'''
+
+[[question]]
+id = 'INFO-105.C3.K07'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Remets dans l'ordre le calcul de la valeur de 100 €, jour après jour.'''
+elements = [
+  '''Calculer le rendement de chaque jour''',
+  '''Remplacer la case vide du premier jour par 0''',
+  '''Ajouter 1 à chaque rendement''',
+  '''Multiplier au fur et à mesure''',
+  '''Multiplier par 100 €''',
+]
+solution = '''Un rendement de 2 % multiplie la richesse par 1,02.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''D'où vient la case vide du premier jour ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Que donnerait le produit des rendements seuls ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''100 € compterait-il à chaque multiplication ?'''
+
+[[question]]
+id = 'INFO-105.C3.K08'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Complète : la valeur de 100 €, à partir des **rendements**.'''
+corrige = '''
+import pandas as pd
+
+def courbe(x):
+    r = pd.Series(x)
+    c = (1 + r).cumprod()
+    v = 100 * c
+    return v.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def courbe(x):
+    r = pd.Series(x)
+    c = ___
+    v = 100 * c
+    return v.tolist()
+'''
+indices = [
+  '''Un plus le rendement, puis le produit au fur et à mesure.''',
+]
+solution = '''Chaque jour multiplie ce que le jour précédent a laissé.'''
+
+[[question.test]]
+appel = '''courbe([1.0, -0.5, 0.5])'''
+attendu = '''[200.0, 100.0, 150.0]'''
+message = '''L'argent double, puis perd la moitié : combien, à chaque étape ?'''
+
+[[question.test]]
+appel = '''courbe([-0.5, 1.0, 1.0])'''
+cache = true
+attendu = '''[50.0, 100.0, 200.0]'''
+message = '''Et avec d'autres rendements ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def courbe(x):
+    r = pd.Series(x)
+    c = 1 + r.cumsum()
+    v = 100 * c
+    return v.tolist()
+'''
+erreur = 'notion:composition'
+retour = '''Ajoutes-tu les rendements, ou les composes-tu ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def courbe(x):
+    r = pd.Series(x)
+    c = 1 + r
+    v = 100 * c
+    return v.tolist()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque jour repart-il de 100 € ?'''
+
+[[question]]
+id = 'INFO-105.C3.K09'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un placement gagne $<<a>>$ %, puis $<<b>>$ %. Quel est le rendement total, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Multiplie les deux coefficients.''',
+]
+solution = '''$(1 + \frac{<<a>>}{100}) \times (1 + \frac{<<b>>}{100}) - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:composition'
+retour = '''Sur quelle somme porte le second gain ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '10', r = '32', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '40', r = '110', w1 = '90' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '30', r = '43', w1 = '40' }
+
+[[question]]
+id = 'INFO-105.C3.K10'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Les rendements logarithmiques de quatre trimestres sont 0,0$<<a>>$, 0,0$<<b>>$, 0,0$<<c>>$ et 0,0$<<d>>$. Quel est celui de l'année ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Aucune multiplication n'est nécessaire.''',
+]
+solution = '''On additionne les quatre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:log'
+retour = '''Un total, ou une moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '1', d = '4', r = '0.12', w1 = '0.03' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '6', c = '2', d = '8', r = '0.19', w1 = '0.0475' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', c = '7', d = '3', r = '0.15', w1 = '0.0375' }
+
+[[question]]
+id = 'INFO-105.C3.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une action perd 10 % par jour, cinq jours de suite. Combien a-t-elle perdu en tout ?'''
+solution = '''$0{,}9^5 \approx 0{,}59$ : une perte d'environ 41 %. Chaque baisse porte sur un prix plus petit.'''
+
+[[question.choix]]
+texte = '''Un peu plus de 40 %'''
+correct = true
+
+[[question.choix]]
+texte = '''Exactement 50 %, puisque cinq fois 10 % font 50 % de baisse'''
+erreur = 'notion:composition'
+retour = '''Le cinquième jour, 10 % de quel prix ?'''
+
+[[question.choix]]
+texte = '''Plus de 50 %'''
+erreur = 'notion:composition'
+retour = '''Les baisses, en euros, grandissent-elles ?'''
+
+[[question]]
+id = 'INFO-105.C3.K12'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''La **perte maximale** compare chaque valeur au plus haut atteint **jusque-là**. Complète.'''
+corrige = '''
+import pandas as pd
+
+def pire(x):
+    v = pd.Series(x)
+    h = v.cummax()
+    p = v / h - 1
+    return p.min()
+'''
+depart = '''
+import pandas as pd
+
+def pire(x):
+    v = pd.Series(x)
+    h = ___
+    p = v / h - 1
+    return p.min()
+'''
+indices = [
+  '''Le maximum, au fur et à mesure.''',
+]
+solution = '''C'est la perte de celui qui a acheté au pire moment.'''
+
+[[question.test]]
+appel = '''pire([100, 200, 120, 300, 240])'''
+tolerance = '0.001'
+attendu = '''-0.4'''
+message = '''Quelle chute est la pire : de 200 à 120, ou de 300 à 240 ?'''
+
+[[question.test]]
+appel = '''pire([50, 40, 80, 60])'''
+tolerance = '0.001'
+cache = true
+attendu = '''-0.25'''
+message = '''Et avec d'autres valeurs ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def pire(x):
+    v = pd.Series(x)
+    h = v.max()
+    p = v / h - 1
+    return p.min()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Connaissait-on ce sommet, au début ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def pire(x):
+    v = pd.Series(x)
+    h = v.iloc[0]
+    p = v / h - 1
+    return p.min()
+'''
+erreur = 'notion:perte_maximale'
+retour = '''Compares-tu au sommet, ou au départ ?'''
+
+[[question]]
+id = 'INFO-105.C3.K13'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Le prix double, puis perd la moitié. `np.log` donne le logarithme. Que va afficher ce programme ?'''
+affiche = '''
+import numpy as np
+a = np.log(2)
+b = np.log(0.5)
+print(round(a + b, 2))
+'''
+acceptees = ['''0.0''']
+solution = '''Le prix est revenu au départ, et la somme le dit : zéro.'''
+
+[[question.piege]]
+reponse = '''0.5'''
+erreur = 'notion:log'
+retour = '''Où se retrouve le prix, à la fin ?'''
+
+[[question.piege]]
+reponse = '''2.5'''
+erreur = 'notion:log'
+retour = '''Additionnes-tu les coefficients, ou leurs logarithmes ?'''
+
+[[question]]
+id = 'INFO-105.C3.K14'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Complète : les rendements **logarithmiques** de chaque jour. Leur somme redonne le rendement total.'''
+corrige = '''
+import numpy as np
+import pandas as pd
+
+def total(x):
+    p = pd.Series(x)
+    r = np.log(p).diff()
+    return np.exp(r.sum()) - 1
+'''
+depart = '''
+import numpy as np
+import pandas as pd
+
+def total(x):
+    p = pd.Series(x)
+    r = ___
+    return np.exp(r.sum()) - 1
+'''
+indices = [
+  '''Le logarithme d'abord, l'écart avec la veille ensuite.''',
+]
+solution = '''`np.exp` fait le chemin inverse du logarithme.'''
+
+[[question.test]]
+appel = '''total([50, 80, 100])'''
+tolerance = '0.001'
+attendu = '''1.0'''
+message = '''De 50 à 100 : quel est le rendement total ?'''
+
+[[question.test]]
+appel = '''total([20, 10, 15])'''
+tolerance = '0.001'
+cache = true
+attendu = '''-0.25'''
+message = '''Et si le prix finit plus bas ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+import pandas as pd
+
+def total(x):
+    p = pd.Series(x)
+    r = p.pct_change()
+    return np.exp(r.sum()) - 1
+'''
+erreur = 'notion:log'
+retour = '''Peut-on additionner des rendements simples ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+import pandas as pd
+
+def total(x):
+    p = pd.Series(x)
+    r = np.log(p)
+    return np.exp(r.sum()) - 1
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu comparé chaque logarithme à la veille ?'''
+
+[[question]]
+id = 'INFO-105.C3.K15'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Quel rendement utiliser ?'''
+solution = '''Le logarithme s'additionne dans le **temps**. Le rendement simple s'additionne entre **actions**, selon leur poids.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Additionner 250 jours pour obtenir l'année.'''
+solution = '''Une somme remplace 250 multiplications.'''
+
+[[question.partie.choix]]
+texte = '''Le logarithmique'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le simple'''
+erreur = 'notion:log'
+retour = '''La somme de rendements simples donne-t-elle le total ?'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre'''
+erreur = 'notion:log'
+retour = '''Sur 250 jours, l'écart est-il petit ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le rendement d'un jour, pour un portefeuille de trois actions.'''
+solution = '''Chaque rendement simple, multiplié par sa part.'''
+
+[[question.partie.choix]]
+texte = '''Le simple'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le logarithmique'''
+erreur = 'notion:log'
+retour = '''Une moyenne de logarithmes donne-t-elle le gain en euros ?'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre'''
+erreur = 'notion:log'
+retour = '''Lequel dit combien d'euros tu gagnes ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Dire si une action a bougé de 0,1 % aujourd'hui.'''
+solution = '''Pour un tout petit mouvement, les deux se confondent.'''
+
+[[question.partie.choix]]
+texte = '''L'un ou l'autre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le simple'''
+erreur = 'notion:log'
+retour = '''Combien vaut le logarithme de 1,001 ?'''
+
+[[question.partie.choix]]
+texte = '''Le logarithmique'''
+erreur = 'notion:log'
+retour = '''Combien vaut le rendement simple, ici ?'''
+
+[[question]]
+id = 'INFO-105.C3.K16'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Sur une année, la somme des rendements logarithmiques vaut $<<x>>$. Par combien le prix a-t-il été **multiplié** ? Arrondis au centième.'''
+reponse = '<<r>>'
+tolerance = '0.006'
+verif = { calcul = '<<m>>' }
+indices = [
+  '''Le chemin inverse du logarithme.''',
+]
+solution = '''$\mathrm{e}^{<<x>>} \approx <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:log'
+retour = '''Est-ce un rendement simple ?'''
+
+[[question.jeu]]
+valeurs = { x = '0.2', m = '1.2214', r = '1.2214', w1 = '1.2' }
+
+[[question.jeu]]
+valeurs = { x = '0.5', m = '1.6487', r = '1.6487', w1 = '1.5' }
+
+[[question.jeu]]
+valeurs = { x = '0.7', m = '2.0138', r = '2.0138', w1 = '1.7' }
+
+[[question]]
+id = 'INFO-105.C3.K17'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une action a un rendement logarithmique de **−1,2** sur l'année. Est-ce possible, puisqu'on ne peut pas perdre plus de 100 % ?'''
+solution = '''$\mathrm{e}^{-1{,}2} \approx 0{,}30$ : le prix a perdu environ 70 %. Un logarithme n'a pas de plancher à −1.'''
+
+[[question.choix]]
+texte = '''Oui : le prix garde environ 30 % de sa valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : un rendement ne descend jamais sous −1, il y a donc une erreur dans les données'''
+erreur = 'notion:log'
+retour = '''Est-ce un rendement simple ?'''
+
+[[question.choix]]
+texte = '''Oui : l'action doit de l'argent'''
+erreur = 'notion:log'
+retour = '''Que vaut l'exponentielle d'un nombre négatif ?'''
+
+[[question]]
+id = 'INFO-105.C3.K18'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un placement rapporte 2 % par **mois**. Au même rythme, combien sur une année ?'''
+solution = '''$1{,}02^{12} \approx 1{,}268$ : environ 26,8 %.'''
+
+[[question.choix]]
+texte = '''Un peu plus de 24 %'''
+correct = true
+
+[[question.choix]]
+texte = '''Exactement 24 %, soit douze mois à 2 % chacun'''
+erreur = 'notion:composition'
+retour = '''Le douzième mois part-il de la même somme que le premier ?'''
+
+[[question.choix]]
+texte = '''Un peu moins de 24 %'''
+erreur = 'notion:composition'
+retour = '''Les gains des premiers mois travaillent-ils aussi ?'''
+
+[[question]]
+id = 'INFO-105.C3.K19'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un placement rapporte $<<q>>$ % par semestre. Quel est le rendement d'une année, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux semestres, l'un après l'autre.''',
+]
+solution = '''$(1 + \frac{<<q>>}{100})^2 - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:composition'
+retour = '''Le second semestre part-il de la même somme ?'''
+
+[[question.jeu]]
+valeurs = { q = '10', r = '21', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { q = '20', r = '44', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { q = '5', r = '10.25', w1 = '10' }
+
+[[question]]
+id = 'INFO-105.C3.K20'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''`t` : par combien la richesse a été multipliée en `n` périodes. Il y a `m` périodes par an. Complète le rendement **annuel**.'''
+corrige = '''
+import pandas as pd
+
+def annuel(x, m):
+    p = pd.Series(x)
+    n = len(p) - 1
+    t = p.iloc[-1] / p.iloc[0]
+    return t ** (m / n) - 1
+'''
+depart = '''
+import pandas as pd
+
+def annuel(x, m):
+    p = pd.Series(x)
+    n = len(p) - 1
+    t = p.iloc[-1] / p.iloc[0]
+    return ___
+'''
+indices = [
+  '''Une puissance : combien d'années tiennent dans `n` périodes ?''',
+]
+solution = '''La durée est de `n / m` années : on prend la puissance inverse.'''
+
+[[question.test]]
+appel = '''annuel([100, 110, 121], 1)'''
+tolerance = '0.001'
+attendu = '''0.1'''
+message = '''Deux années à 10 % : quel rendement par an ?'''
+
+[[question.test]]
+appel = '''annuel([50, 60], 2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.44'''
+message = '''Et avec un seul semestre ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def annuel(x, m):
+    p = pd.Series(x)
+    n = len(p) - 1
+    t = p.iloc[-1] / p.iloc[0]
+    return (t - 1) * m / n
+'''
+erreur = 'notion:composition'
+retour = '''Les années se composent-elles, ou s'ajoutent-elles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def annuel(x, m):
+    p = pd.Series(x)
+    n = len(p) - 1
+    t = p.iloc[-1] / p.iloc[0]
+    return t ** (n / m) - 1
+'''
+erreur = 'fraction:inverse'
+retour = '''Combien d'années durent `n` périodes ?'''
+
+[[question]]
+id = 'INFO-105.C3.K21'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Le risque grandit comme la **racine** du temps. La volatilité quotidienne est de $<<v>>$ %. Avec 256 jours de Bourse par an, quelle est la volatilité annuelle, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '16*<<v>>' }
+indices = [
+  '''Quelle est la racine de 256 ?''',
+]
+solution = '''$\sqrt{256} = 16$, puis $16 \times <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''Le risque grandit-il aussi vite que le temps ?'''
+
+[[question.jeu]]
+valeurs = { v = '1.5', r = '24', w1 = '384' }
+
+[[question.jeu]]
+valeurs = { v = '0.5', r = '8', w1 = '128' }
+
+[[question.jeu]]
+valeurs = { v = '2', r = '32', w1 = '512' }
+
+[[question]]
+id = 'INFO-105.C3.K22'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Comment passer à l'année ?'''
+solution = '''Une richesse se compose, un risque suit la racine, un compte s'additionne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un rendement mensuel.'''
+solution = '''Douze multiplications.'''
+
+[[question.partie.choix]]
+texte = '''Une puissance 12'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Multiplier par 12'''
+erreur = 'notion:composition'
+retour = '''Les gains du premier mois travaillent-ils ensuite ?'''
+
+[[question.partie.choix]]
+texte = '''Multiplier par $\sqrt{12}$'''
+erreur = 'notion:racine_temps'
+retour = '''Est-ce un risque ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Une volatilité mensuelle.'''
+solution = '''Des hausses et des baisses se compensent en partie.'''
+
+[[question.partie.choix]]
+texte = '''Multiplier par $\sqrt{12}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Multiplier par 12'''
+erreur = 'notion:racine_temps'
+retour = '''Les bons et les mauvais mois ne se compensent-ils pas ?'''
+
+[[question.partie.choix]]
+texte = '''Une puissance 12'''
+erreur = 'notion:racine_temps'
+retour = '''Un risque se compose-t-il comme un gain ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un nombre mensuel de clients.'''
+solution = '''Les clients de chaque mois s'ajoutent.'''
+
+[[question.partie.choix]]
+texte = '''Multiplier par 12'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Multiplier par $\sqrt{12}$'''
+erreur = 'notion:racine_temps'
+retour = '''Est-ce un risque ?'''
+
+[[question.partie.choix]]
+texte = '''Une puissance 12'''
+erreur = 'notion:composition'
+retour = '''Les clients se multiplient-ils entre eux ?'''
+
+[[question]]
+id = 'INFO-105.C3.K23'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''« Notre fonds a gagné 3 % cette semaine, soit **365 % par an** ! » Que vaut ce chiffre ?'''
+solution = '''Le calcul est juste : $1{,}03^{52} \approx 4{,}65$. L'hypothèse, elle, est absurde.'''
+
+[[question.choix]]
+texte = '''Rien : une semaine ne dit pas l'année'''
+correct = true
+
+[[question.choix]]
+texte = '''Beaucoup : la formule de l'annualisation est exacte, on peut donc lui faire confiance'''
+erreur = 'notion:annualisation'
+retour = '''Que suppose-t-on pour les 51 autres semaines ?'''
+
+[[question.choix]]
+texte = '''Il est faux : 3 × 52 = 156 %'''
+erreur = 'notion:composition'
+retour = '''Le calcul, ou l'hypothèse, pose-t-il problème ?'''
+
+[[question]]
+id = 'INFO-105.C3.K24'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une stratégie a multiplié l'argent par $<<t>>$ en $<<n>>$ ans. Quel est son rendement annuel, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<g>>' }
+indices = [
+  '''Quel nombre, multiplié $<<n>>$ fois par lui-même, donne $<<t>>$ ?''',
+]
+solution = '''$<<c>>^{<<n>>} = <<t>>$, avec $<<c>> = 1 + \frac{<<g>>}{100}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:composition'
+retour = '''Partage-t-on le gain en parts égales ?'''
+
+[[question.jeu]]
+valeurs = { t = '1.44', n = '2', c = '1.2', g = '20', r = '20', w1 = '22' }
+
+[[question.jeu]]
+valeurs = { t = '1.331', n = '3', c = '1.1', g = '10', r = '10', w1 = '11.033333' }
+
+[[question.jeu]]
+valeurs = { t = '2.25', n = '2', c = '1.5', g = '50', r = '50', w1 = '62.5' }
+
+[[question]]
+id = 'INFO-105.C3.K25'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Deux analystes annualisent la même volatilité quotidienne. L'un utilise 252 jours, l'autre 365. Lequel a raison, pour une action ?'''
+solution = '''Le marché ne bouge que les jours où il ouvre. Pour une cryptomonnaie, échangée tous les jours, 365 serait juste.'''
+
+[[question.choix]]
+texte = '''Celui des 252 jours de Bourse'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui des 365 jours, puisqu'une année a 365 jours pour tout le monde'''
+erreur = 'notion:annualisation'
+retour = '''Combien de rendements quotidiens as-tu dans une année ?'''
+
+[[question.choix]]
+texte = '''Les deux : l'écart est négligeable'''
+erreur = 'notion:annualisation'
+retour = '''Que vaut $\sqrt{365 \div 252}$ ?'''
+
+[[question]]
+id = 'INFO-105.C3.K26'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une action verse 3 % de dividende par an. Ta série ne contient que les **prix**. Que valent tes rendements ?'''
+solution = '''Le jour du dividende, le prix baisse, et l'argent reçu n'est pas dans la série. On cherche une série « dividendes réinvestis ».'''
+
+[[question.choix]]
+texte = '''Trop bas : les dividendes manquent'''
+correct = true
+
+[[question.choix]]
+texte = '''Trop hauts, car le dividende fait monter le prix de l'action le jour où il est versé'''
+erreur = 'notion:rendement'
+retour = '''Que devient le prix, une fois l'argent sorti de l'entreprise ?'''
+
+[[question.choix]]
+texte = '''Justes : le prix contient tout'''
+erreur = 'notion:rendement'
+retour = '''L'argent reçu est-il encore dans le prix ?'''
+
+[[question]]
+id = 'INFO-105.C3.K27'
+type = 'code'
+niveau = 4
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Complète le bilan : rendement et volatilité **annuels**. `m` : le nombre de périodes par an.'''
+corrige = '''
+import pandas as pd
+
+def bilan(x, m):
+    r = pd.Series(x)
+    t = (1 + r).prod()
+    a = t ** (m / len(r)) - 1
+    v = r.std() * m**.5
+    return [a, v]
+'''
+depart = '''
+import pandas as pd
+
+def bilan(x, m):
+    r = pd.Series(x)
+    t = (1 + r).prod()
+    ___
+    return [a, v]
+'''
+indices = [
+  '''Une puissance pour le rendement, une racine pour le risque.''',
+]
+solution = '''Ces deux nombres résument une stratégie. Ils cachent la perte maximale : donne-la aussi.'''
+
+[[question.test]]
+appel = '''bilan([0.5, 0.5], 2)'''
+tolerance = '0.001'
+attendu = '''[1.25, 0.0]'''
+message = '''Deux semestres à 50 %, sans aucune surprise : quel rendement, et quel risque ?'''
+
+[[question.test]]
+appel = '''bilan([0.1, 0.3, 0.1, 0.3], 4)'''
+tolerance = '0.001'
+cache = true
+attendu = '''[1.0449, 0.23094]'''
+message = '''Et avec des trimestres irréguliers ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bilan(x, m):
+    r = pd.Series(x)
+    t = (1 + r).prod()
+    a = t ** (m / len(r)) - 1
+    v = r.std() * m
+    return [a, v]
+'''
+erreur = 'notion:racine_temps'
+retour = '''Le risque grandit-il aussi vite que le temps ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bilan(x, m):
+    r = pd.Series(x)
+    t = (1 + r).prod()
+    a = r.mean() * m
+    v = r.std() * m**.5
+    return [a, v]
+'''
+erreur = 'notion:composition'
+retour = '''Les rendements se composent-ils ?'''
+
+[[question]]
+id = 'INFO-105.C3.K28'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Deux fonds ont la **même moyenne** de rendements annuels. L'un est calme, l'autre très agité. Lequel laisse le plus d'argent au bout de vingt ans ?'''
+solution = '''Perdre 40 % demande de gagner 67 % pour revenir. L'agitation coûte de la richesse.'''
+
+[[question.choix]]
+texte = '''Le calme'''
+correct = true
+
+[[question.choix]]
+texte = '''L'agité, car il a des années bien meilleures que celles de l'autre fonds'''
+erreur = 'notion:composition'
+retour = '''Que faut-il gagner, après une perte de 40 % ?'''
+
+[[question.choix]]
+texte = '''Les deux finissent au même point'''
+erreur = 'notion:composition'
+retour = '''Que donnent +50 % puis −50 % ?'''
+
+[[question]]
+id = 'INFO-105.C3.K29'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Ta courbe monte à $<<h>>$ €, descend à $<<b>>$ €, puis remonte plus haut. Quelle est la perte entre le sommet et le creux, en % du sommet ? Donne un nombre positif.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*(<<h>>-<<b>>)/<<h>>' }
+indices = [
+  '''Divise par le sommet.''',
+]
+solution = '''$(<<h>> - <<b>>) \div <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_maximale'
+retour = '''Divises-tu par le sommet, ou par le creux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Des euros, ou un pourcentage ?'''
+
+[[question.jeu]]
+valeurs = { h = '200', b = '150', r = '25', w1 = '33.333333', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { h = '500', b = '300', r = '40', w1 = '66.666667', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { h = '160', b = '120', r = '25', w1 = '33.333333', w2 = '40' }
+
+[[question]]
+id = 'INFO-105.C3.K30'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un placement perd $<<p>>$ %. Quel gain, en %, faut-il ensuite pour **revenir** au départ ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*<<p>>/(100-<<p>>)' }
+indices = [
+  '''Pars de 100 €. Combien reste-t-il ?''',
+]
+solution = '''Il reste $100 - <<p>>$ € : il faut regagner $<<p>>$ € à partir de là.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:composition'
+retour = '''Le gain porte-t-il sur 100 €, ou sur ce qui reste ?'''
+
+[[question.jeu]]
+valeurs = { p = '20', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '50', r = '100', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { p = '60', r = '150', w1 = '60' }

@@ -1,0 +1,393 @@
+
+
+[[question]]
+id = 'INFO-105.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Un capteur note la température toutes les heures pendant $<<j>>$ jours. Tu gardes la moyenne de chaque jour. Combien de nombres disparaissent ?'''
+reponse = '<<r>>'
+verif = { calcul = '23*<<j>>' }
+indices = [
+  '''Combien de mesures par jour, avant et après ?''',
+]
+solution = '''$24 \times <<j>>$ mesures deviennent $<<j>>$ moyennes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Combien de nombres reste-t-il ?'''
+
+[[question.jeu]]
+valeurs = { j = '30', r = '690', w1 = '720' }
+
+[[question.jeu]]
+valeurs = { j = '7', r = '161', w1 = '168' }
+
+[[question.jeu]]
+valeurs = { j = '365', r = '8395', w1 = '8760' }
+
+[[question]]
+id = 'INFO-105.C2.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : la température **moyenne** de chaque mois.'''
+corrige = '''
+import pandas as pd
+
+def meteo(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    m = s.resample('ME')
+    return m.mean().tolist()
+'''
+depart = '''
+import pandas as pd
+
+def meteo(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    m = ___
+    return m.mean().tolist()
+'''
+indices = [
+  '''Un paquet par mois.''',
+]
+solution = '''Le paquet d'abord, le geste ensuite.'''
+
+[[question.test]]
+appel = '''meteo([4, 6, 10, 20], '2026-02-27')'''
+attendu = '''[5.0, 15.0]'''
+message = '''Deux jours en février, deux en mars : quelles moyennes ?'''
+
+[[question.test]]
+appel = '''meteo([0, 8, 9, 3, 6], '2026-04-29')'''
+cache = true
+attendu = '''[4.0, 6.0]'''
+message = '''Et avec d'autres mois ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meteo(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    m = s.resample('D')
+    return m.mean().tolist()
+'''
+erreur = 'notion:resample'
+retour = '''Un paquet par mois, ou par jour ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meteo(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    m = s.resample('YE')
+    return m.mean().tolist()
+'''
+erreur = 'notion:resample'
+retour = '''Un paquet par mois, ou par année ?'''
+
+[[question]]
+id = 'INFO-105.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''La moyenne de tes $<<k>>$ dernières courses est de $<<m>>$ minutes. La plus ancienne, $<<a>>$ minutes, sort. La nouvelle dure $<<b>>$ minutes. Quelle est ta nouvelle moyenne ?'''
+reponse = '<<r>>'
+unite = 'min'
+verif = { calcul = '<<m>>+(<<b>>-<<a>>)/<<k>>' }
+indices = [
+  '''De combien change le total ?''',
+]
+solution = '''$<<m>> + (<<b>> - <<a>>) \div <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Partages-tu l'écart entre toutes les courses ?'''
+
+[[question.jeu]]
+valeurs = { k = '5', m = '48', a = '55', b = '45', r = '46', w1 = '38' }
+
+[[question.jeu]]
+valeurs = { k = '4', m = '30', a = '36', b = '28', r = '28', w1 = '22' }
+
+[[question.jeu]]
+valeurs = { k = '8', m = '52', a = '60', b = '44', r = '50', w1 = '36' }
+
+[[question]]
+id = 'INFO-105.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : pour chaque jour, le **record** des `n` derniers jours. Sans les jours vides du début.'''
+corrige = '''
+import pandas as pd
+
+def records(x, n):
+    s = pd.Series(x)
+    m = s.rolling(n).max()
+    return m.dropna().tolist()
+'''
+depart = '''
+import pandas as pd
+
+def records(x, n):
+    s = pd.Series(x)
+    m = ___
+    return m.dropna().tolist()
+'''
+indices = [
+  '''La fenêtre, puis le geste.''',
+]
+solution = '''`cummax` donnerait le record depuis le début : la fenêtre, elle, oublie.'''
+
+[[question.test]]
+appel = '''records([3, 8, 5, 4, 2], 3)'''
+attendu = '''[8.0, 8.0, 5.0]'''
+message = '''Quel est le plus grand des trois derniers, chaque jour ?'''
+
+[[question.test]]
+appel = '''records([9, 1, 2, 7], 2)'''
+cache = true
+attendu = '''[9.0, 2.0, 7.0]'''
+message = '''Et avec une fenêtre de deux jours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def records(x, n):
+    s = pd.Series(x)
+    m = s.cummax()[n - 1:]
+    return m.dropna().tolist()
+'''
+erreur = 'notion:fenetre'
+retour = '''Le record de la fenêtre, ou celui de toujours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def records(x, n):
+    s = pd.Series(x)
+    m = s.rolling(n).min()
+    return m.dropna().tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''Le plus grand, ou le plus petit ?'''
+
+[[question]]
+id = 'INFO-105.C2.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : le total de deux boutiques, jour par jour. Une boutique **fermée** n'a rien vendu.'''
+corrige = '''
+import pandas as pd
+
+def total(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.fillna(0)
+    e = t[0] + t[1]
+    return e.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def total(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = ___
+    e = t[0] + t[1]
+    return e.tolist()
+'''
+indices = [
+  '''Une boutique fermée vend zéro.''',
+]
+solution = '''Pour des prix, zéro serait une faute. Pour des ventes, c'est la vérité.'''
+
+[[question.test]]
+appel = '''total({'lun': 5, 'mar': 6, 'mer': 7}, {'lun': 1, 'mer': 2})'''
+attendu = '''[6.0, 6.0, 9.0]'''
+message = '''Mardi, une seule boutique est ouverte : quel total ?'''
+
+[[question.test]]
+appel = '''total({'lun': 4, 'mar': 3}, {'mar': 8, 'lun': 9, 'mer': 1})'''
+cache = true
+attendu = '''[13.0, 11.0, 1.0]'''
+message = '''Et si l'autre boutique ferme ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def total(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.dropna()
+    e = t[0] + t[1]
+    return e.tolist()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Veux-tu perdre les ventes du mardi ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def total(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.ffill()
+    e = t[0] + t[1]
+    return e.tolist()
+'''
+erreur = 'notion:alignement'
+retour = '''La boutique fermée a-t-elle vendu autant que la veille ?'''
+
+[[question]]
+id = 'INFO-105.C2.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Tu compares le nombre de voyageurs du métro et la météo. Le métro a fait grève trois jours. Que fais-tu de ces trois jours ?'''
+indices = [
+  '''Que cherches-tu à mesurer ?''',
+]
+solution = '''Ces jours-là, ce n'est pas la pluie qui a vidé le métro.'''
+
+[[question.choix]]
+texte = '''Je les retire, et je l'écris'''
+correct = true
+
+[[question.choix]]
+texte = '''Je mets zéro voyageur et je garde les jours, puisque c'est le nombre exact'''
+erreur = 'notion:alignement'
+retour = '''Que croirait ton calcul de la pluie de ces jours-là ?'''
+
+[[question.choix]]
+texte = '''Je répète le jour d'avant'''
+erreur = 'notion:alignement'
+retour = '''D'où viendraient ces voyageurs ?'''
+
+[[question]]
+id = 'INFO-105.C2.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une appli recommande un parapluie le matin, d'après la pluie tombée **dans la journée**. Elle a toujours raison dans les tests. Que se passera-t-il en vrai ?'''
+indices = [
+  '''Que sait-on, le matin ?''',
+]
+solution = '''Le matin, il faut utiliser la prévision, pas la mesure du soir.'''
+
+[[question.choix]]
+texte = '''Elle ne pourra pas fonctionner : l'information arrive le soir'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle aura toujours raison, comme dans les tests faits sur dix ans de données'''
+erreur = 'methode:regard_futur'
+retour = '''À 8 h, la pluie de l'après-midi est-elle mesurée ?'''
+
+[[question.choix]]
+texte = '''Elle aura raison une fois sur deux'''
+erreur = 'methode:regard_futur'
+retour = '''Le problème est-il la chance, ou l'heure ?'''
+
+[[question]]
+id = 'INFO-105.C2.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Un bus note sa position. Complète : pour chaque heure demandée, le dernier arrêt **déjà** atteint.'''
+corrige = '''
+import pandas as pd
+
+def arret(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'nom']
+    b = b.sort_values('h')
+    t = pd.merge_asof(
+        a, b, on='h')
+    return t['nom'].tolist()
+'''
+depart = '''
+import pandas as pd
+
+def arret(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'nom']
+    b = b.sort_values('h')
+    ___
+    return t['nom'].tolist()
+'''
+indices = [
+  '''`pd.merge_asof`, les deux tables, et la colonne `h`.''',
+]
+solution = '''Sans le tri, `merge_asof` refuserait de travailler.'''
+
+[[question.test]]
+appel = '''arret([5, 12], [[10, 'B'], [0, 'A'], [15, 'C']])'''
+attendu = '''['A', 'B']'''
+message = '''À 5 minutes, quel arrêt est déjà passé ?'''
+
+[[question.test]]
+appel = '''arret([10, 14, 40], [[30, 'D'], [15, 'C'], [2, 'A'], [10, 'B']])'''
+cache = true
+attendu = '''['B', 'B', 'D']'''
+message = '''Et avec un trajet plus long ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def arret(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'nom']
+    b = b.sort_values('h')
+    t = pd.merge_asof(
+        a, b, on='h', direction='forward')
+    return t['nom'].tolist()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Le bus a-t-il déjà atteint cet arrêt ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def arret(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'nom']
+    b = b.sort_values('h')
+    t = pd.merge_asof(
+        a, b, on='h', direction='nearest')
+    return t['nom'].tolist()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Le plus proche est-il toujours derrière lui ?'''

@@ -1,0 +1,1412 @@
+# Parcours en cartes de INFO-105.C4. groupby, agg, transform, pivot_table, melt, merge, validate. Données fictives.
+
+[[notion]]
+id = 'INFO-105.C4:grouper'
+titre = '''Regrouper par plusieurs clés'''
+competence = 'INFO-105:agregation_pivot'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K26', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-105.C4:rendre'
+titre = '''Résumer ou rendre à chaque ligne'''
+competence = 'INFO-105:agregation_pivot'
+questions = ['P2', 'K07', 'K08', 'K09', 'K10', 'K11', 'K27', 'K29', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-105.C4:forme'
+titre = '''Table longue, table large'''
+competence = 'INFO-105:agregation_pivot'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K28', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-105.C4:fusion'
+titre = '''Fusionner sans multiplier'''
+competence = 'INFO-105:agregation_pivot'
+questions = ['P4', 'K01', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K30', 'K31', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-105.C4.P1'
+indices = [
+  '''Chaque couple qui existe donne un groupe.''',
+]
+solution = '''(Paris, lundi), (Paris, mardi), (Lyon, lundi) : 3 groupes.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'notion:groupe'
+retour = '''Le couple (Lyon, mardi) existe-t-il ?'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'notion:groupe'
+retour = '''Regroupes-tu selon une clé, ou selon deux ?'''
+
+[[point]]
+id = 'INFO-105.C4.P2'
+indices = [
+  '''Autant de résultats que de lignes au départ.''',
+]
+solution = '''`transform` rend un nombre à chacune des 6 lignes.'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'notion:transform'
+retour = '''Est-ce `sum`, ou `transform('sum')` ?'''
+
+[[point]]
+id = 'INFO-105.C4.P3'
+indices = [
+  '''Une ligne par date, une colonne par action.''',
+]
+solution = '''$3 \times 4 = 12$ cases.'''
+
+[[point.piege]]
+reponse = '7'
+erreur = 'methode:compte'
+retour = '''Combien de cases dans chaque ligne ?'''
+
+[[point]]
+id = 'INFO-105.C4.P4'
+indices = [
+  '''Chaque ligne de gauche rencontre chaque ligne de droite de même clé.''',
+]
+solution = '''$2 \times 3 = 6$.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'notion:jointure'
+retour = '''Additionne-t-on les lignes, ou les croise-t-on ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:jointure'
+retour = '''La seconde ligne de gauche a-t-elle aussi des correspondances ?'''
+
+[[question]]
+id = 'INFO-105.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Ta table contient 1 000 ventes, pour 80 000 € en tout. Tu y ajoutes le secteur de chaque client. Le total affiche maintenant **92 000 €**. Aucun message d'erreur. Que s'est-il passé ?'''
+solution = '''Un client inscrit deux fois dans la table des clients : chacune de ses ventes apparaît deux fois.'''
+
+[[question.choix]]
+texte = '''Des ventes ont été comptées deux fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Des ventes manquantes ont été retrouvées dans la table des clients'''
+erreur = 'notion:jointure'
+retour = '''La table des clients contient-elle des ventes ?'''
+
+[[question.choix]]
+texte = '''Le secteur a changé les prix'''
+erreur = 'notion:jointure'
+retour = '''Un rapprochement modifie-t-il les montants ?'''
+
+[[question]]
+id = 'INFO-105.C4.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''On regroupe selon la ville **et** le jour. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+t = pd.DataFrame({
+    'v': ['P', 'P', 'L', 'P'],
+    'j': [1, 2, 1, 1],
+    'n': [5, 3, 4, 6]})
+g = t.groupby(['v', 'j'])
+print(len(g))
+print(g['n'].sum().max())
+'''
+acceptees = ['''3
+11''']
+solution = '''Trois couples : (L, 1), (P, 1) et (P, 2). Le plus gros total est $5 + 6$.'''
+
+[[question.piege]]
+reponse = '''2
+14'''
+erreur = 'notion:groupe'
+retour = '''Combien de couples différents ?'''
+
+[[question.piege]]
+reponse = '''4
+6'''
+erreur = 'notion:groupe'
+retour = '''Deux lignes ont-elles le même couple ?'''
+
+[[question]]
+id = 'INFO-105.C4.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une table de transactions : client, mois, montant. Quelle **clé** de regroupement ?'''
+solution = '''La clé, c'est ce qui suit le mot « par » dans la question.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le total de chaque client, toutes périodes confondues.'''
+solution = '''Un nombre par client.'''
+
+[[question.partie.choix]]
+texte = '''`'client'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'mois'`'''
+erreur = 'notion:groupe'
+retour = '''Un nombre par client, ou un nombre par mois ?'''
+
+[[question.partie.choix]]
+texte = '''`['client', 'mois']`'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les mois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le total de chaque mois, tous clients confondus.'''
+solution = '''Un nombre par mois.'''
+
+[[question.partie.choix]]
+texte = '''`'mois'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'client'`'''
+erreur = 'notion:groupe'
+retour = '''Un nombre par mois, ou un nombre par client ?'''
+
+[[question.partie.choix]]
+texte = '''`['client', 'mois']`'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les clients ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Ce que chaque client a payé chaque mois.'''
+solution = '''Un nombre par couple.'''
+
+[[question.partie.choix]]
+texte = '''`['client', 'mois']`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'client'`'''
+erreur = 'notion:groupe'
+retour = '''Verras-tu encore les mois ?'''
+
+[[question.partie.choix]]
+texte = '''`'mois'`'''
+erreur = 'notion:groupe'
+retour = '''Verras-tu encore les clients ?'''
+
+[[question]]
+id = 'INFO-105.C4.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : le total de chaque **couple** ville et jour.'''
+corrige = '''
+import pandas as pd
+
+def totaux(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v','j','n']
+    g = t.groupby(['v', 'j'])
+    s = g['n'].sum()
+    return s.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def totaux(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v','j','n']
+    g = ___
+    s = g['n'].sum()
+    return s.tolist()
+'''
+indices = [
+  '''Une liste de deux clés.''',
+]
+solution = '''Les groupes sortent triés, par ville puis par jour.'''
+
+[[question.test]]
+appel = '''totaux([['L', 1, 4], ['P', 1, 5], ['P', 2, 3], ['P', 1, 6]])'''
+attendu = '''[4, 11, 3]'''
+message = '''Deux lignes ont le même couple : lesquelles ?'''
+
+[[question.test]]
+appel = '''totaux([['A', 2, 1], ['A', 2, 7], ['B', 2, 3], ['B', 3, 2]])'''
+cache = true
+attendu = '''[8, 3, 2]'''
+message = '''Et avec d'autres villes ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def totaux(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v','j','n']
+    g = t.groupby('v')
+    s = g['n'].sum()
+    return s.tolist()
+'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les jours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def totaux(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v','j','n']
+    g = t.groupby('j')
+    s = g['n'].sum()
+    return s.tolist()
+'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les villes ?'''
+
+[[question]]
+id = 'INFO-105.C4.K05'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`agg` calcule **plusieurs** résumés à la fois. Complète : le nombre de ventes et la plus grosse vente, pour chaque ville.'''
+corrige = '''
+import pandas as pd
+
+def bilan(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    a = g.agg(['count','max'])
+    return a.values.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def bilan(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    a = ___
+    return a.values.tolist()
+'''
+indices = [
+  '''Une liste avec deux noms de gestes.''',
+]
+solution = '''On obtient une table : une ligne par ville, une colonne par geste.'''
+
+[[question.test]]
+appel = '''bilan([['L', 4], ['P', 5], ['P', 3]])'''
+attendu = '''[[1, 4], [2, 5]]'''
+message = '''Combien de ventes à P, et laquelle est la plus grosse ?'''
+
+[[question.test]]
+appel = '''bilan([['A', 2], ['A', 9], ['A', 6], ['B', 8]])'''
+cache = true
+attendu = '''[[3, 9], [1, 8]]'''
+message = '''Et avec d'autres ventes ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bilan(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    a = g.agg(['sum','max'])
+    return a.values.tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''Le nombre de ventes, ou leur somme ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bilan(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    a = g.agg(['count','last'])
+    return a.values.tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''La plus grosse, ou la dernière ?'''
+
+[[question]]
+id = 'INFO-105.C4.K06'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Le rendement **moyen** est de 4 % pour le groupe A (2 fonds) et de 10 % pour le groupe B (8 fonds). Quelle est la moyenne des dix fonds ?'''
+solution = '''$(2 \times 4 + 8 \times 10) \div 10 = 8{,}8$. La moyenne des moyennes oublie la taille des groupes.'''
+
+[[question.choix]]
+texte = '''8,8 %'''
+correct = true
+
+[[question.choix]]
+texte = '''7 %, la moyenne des deux moyennes, puisque les deux groupes sont représentés'''
+erreur = 'notion:ponderation'
+retour = '''Les deux groupes ont-ils le même nombre de fonds ?'''
+
+[[question.choix]]
+texte = '''14 %'''
+erreur = 'notion:ponderation'
+retour = '''Une moyenne peut-elle dépasser le plus grand des deux ?'''
+
+[[question]]
+id = 'INFO-105.C4.K07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Tu veux la **part** de chaque vente dans le total de sa ville. Il te faut donc le total de la ville sur…'''
+solution = '''On divise ligne par ligne : il faut un total en face de chaque vente.'''
+
+[[question.choix]]
+texte = '''Chaque ligne de vente'''
+correct = true
+
+[[question.choix]]
+texte = '''Une seule ligne par ville, comme le donne un regroupement suivi de `sum`'''
+erreur = 'notion:transform'
+retour = '''Comment diviser 1 000 ventes par 3 totaux ?'''
+
+[[question.choix]]
+texte = '''Une seule ligne pour toute la table'''
+erreur = 'notion:transform'
+retour = '''Est-ce le total de toutes les villes ?'''
+
+[[question]]
+id = 'INFO-105.C4.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`transform` calcule par groupe, puis **rend** le résultat à chaque ligne. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+t = pd.DataFrame({
+    'v': ['P', 'L', 'P'],
+    'n': [5, 4, 3]})
+g = t.groupby('v')['n']
+s = g.transform('sum')
+print(s.tolist())
+'''
+acceptees = ['''[8, 4, 8]''']
+solution = '''Trois lignes entrent, trois nombres sortent, dans le même ordre.'''
+
+[[question.piege]]
+reponse = '''[4, 8]'''
+erreur = 'notion:transform'
+retour = '''Combien de lignes au départ ?'''
+
+[[question.piege]]
+reponse = '''[12, 12, 12]'''
+erreur = 'notion:transform'
+retour = '''Le total de la ville, ou celui de la table ?'''
+
+[[question]]
+id = 'INFO-105.C4.K09'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : la **part** de chaque vente dans le total de sa ville.'''
+corrige = '''
+import pandas as pd
+
+def parts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    s = g.transform('sum')
+    p = t['n'] / s
+    return p.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def parts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    s = ___
+    p = t['n'] / s
+    return p.tolist()
+'''
+indices = [
+  '''Le geste qui rend un résultat à chaque ligne.''',
+]
+solution = '''Dans chaque ville, les parts font 1.'''
+
+[[question.test]]
+appel = '''parts([['P', 6], ['L', 4], ['P', 2]])'''
+tolerance = '0.001'
+attendu = '''[0.75, 1.0, 0.25]'''
+message = '''À P, le total est 8 : quelle part pour 6 ?'''
+
+[[question.test]]
+appel = '''parts([['A', 1], ['B', 3], ['B', 1], ['A', 4]])'''
+tolerance = '0.001'
+cache = true
+attendu = '''[0.2, 0.75, 0.25, 0.8]'''
+message = '''Et avec d'autres villes ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def parts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    s = g.transform('max')
+    p = t['n'] / s
+    return p.tolist()
+'''
+erreur = 'notion:transform'
+retour = '''Le total de la ville, ou le plus grand de la ville ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def parts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['v', 'n']
+    g = t.groupby('v')['n']
+    s = t['n'].sum()
+    p = t['n'] / s
+    return p.tolist()
+'''
+erreur = 'notion:transform'
+retour = '''Le total de la ville, ou celui de toute la table ?'''
+
+[[question]]
+id = 'INFO-105.C4.K10'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Résumer le groupe, ou rendre un résultat à chaque ligne ?'''
+solution = '''Demande-toi combien de lignes tu veux à la fin.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un tableau des moyennes, une ligne par secteur.'''
+solution = '''Peu de lignes, une par groupe.'''
+
+[[question.partie.choix]]
+texte = '''`agg`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`transform`'''
+erreur = 'notion:transform'
+retour = '''Combien de lignes veux-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Ni l'un ni l'autre'''
+erreur = 'notion:groupe'
+retour = '''Y a-t-il un calcul par secteur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''L'écart de chaque action à la moyenne de **son** secteur.'''
+solution = '''Chaque action reste sur sa ligne.'''
+
+[[question.partie.choix]]
+texte = '''`transform`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`agg`'''
+erreur = 'notion:transform'
+retour = '''Combien de lignes veux-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Ni l'un ni l'autre'''
+erreur = 'notion:groupe'
+retour = '''Y a-t-il un calcul par secteur ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le total de toute la table.'''
+solution = '''Aucun groupe : `sum` suffit.'''
+
+[[question.partie.choix]]
+texte = '''Ni l'un ni l'autre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`agg`'''
+erreur = 'notion:groupe'
+retour = '''Y a-t-il un « par » dans la question ?'''
+
+[[question.partie.choix]]
+texte = '''`transform`'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu un nombre par ligne ?'''
+
+[[question]]
+id = 'INFO-105.C4.K11'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Un score compare chaque action à la moyenne de **toutes les dates** de son secteur. En 2015, que sait déjà ce score ?'''
+solution = '''La moyenne de 2010 à 2025 contient l'avenir de 2015. On regroupe aussi par date.'''
+
+[[question.choix]]
+texte = '''Ce qui se passera après 2015'''
+correct = true
+
+[[question.choix]]
+texte = '''Seulement le passé, car chaque ligne porte bien la date à laquelle elle a été écrite'''
+erreur = 'methode:regard_futur'
+retour = '''Quelles années entrent dans la moyenne ?'''
+
+[[question.choix]]
+texte = '''Rien d'autre que l'année 2015'''
+erreur = 'methode:regard_futur'
+retour = '''Le regroupement sépare-t-il les dates ?'''
+
+[[question]]
+id = 'INFO-105.C4.K12'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Les mêmes prix peuvent se ranger de deux façons. Laquelle est décrite ?'''
+solution = '''Longue : une observation par ligne. Large : un tableau croisé.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Trois colonnes : la date, le nom de l'action, le prix.'''
+solution = '''Un prix par ligne.'''
+
+[[question.partie.choix]]
+texte = '''Longue'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Large'''
+erreur = 'notion:forme_table'
+retour = '''Combien de prix sur chaque ligne ?'''
+
+[[question.partie.choix]]
+texte = '''Ni l'une ni l'autre'''
+erreur = 'notion:forme_table'
+retour = '''Combien de prix sur chaque ligne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Une ligne par date, une colonne par action.'''
+solution = '''Chaque ligne contient tous les prix du jour.'''
+
+[[question.partie.choix]]
+texte = '''Large'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Longue'''
+erreur = 'notion:forme_table'
+retour = '''Un seul prix par ligne ?'''
+
+[[question.partie.choix]]
+texte = '''Ni l'une ni l'autre'''
+erreur = 'notion:forme_table'
+retour = '''Que lit-on sur la ligne d'une date ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une simple liste de prix, sans date ni nom.'''
+solution = '''Sans étiquettes, on ne sait plus de quoi l'on parle.'''
+
+[[question.partie.choix]]
+texte = '''Ni l'une ni l'autre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Longue'''
+erreur = 'notion:forme_table'
+retour = '''De quelle action est le premier prix ?'''
+
+[[question.partie.choix]]
+texte = '''Large'''
+erreur = 'notion:forme_table'
+retour = '''Où sont les dates ?'''
+
+[[question]]
+id = 'INFO-105.C4.K13'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`pivot_table` croise deux colonnes. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+t = pd.DataFrame({
+    'j': [1, 1, 2],
+    'a': ['A', 'B', 'A'],
+    'p': [10, 20, 12]})
+w = t.pivot_table(index='j',
+    columns='a', values='p')
+print(w.shape)
+print(w.isna().sum().sum())
+'''
+acceptees = ['''(2, 2)
+1''']
+solution = '''Deux dates, deux actions, quatre cases. B n'a pas de prix le jour 2.'''
+
+[[question.piege]]
+reponse = '''(3, 3)
+0'''
+erreur = 'notion:forme_table'
+retour = '''Combien de dates, et combien d'actions ?'''
+
+[[question.piege]]
+reponse = '''(2, 2)
+0'''
+erreur = 'notion:valeur_manquante'
+retour = '''B a-t-elle un prix le jour 2 ?'''
+
+[[question]]
+id = 'INFO-105.C4.K14'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : une ligne par jour, une colonne par action, puis le prix de chaque case.'''
+corrige = '''
+import pandas as pd
+
+def large(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','a','p']
+    w = t.pivot_table(
+      index='j', columns='a',
+      values='p')
+    return w.values.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def large(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','a','p']
+    w = t.pivot_table(
+      ___
+      values='p')
+    return w.values.tolist()
+'''
+indices = [
+  '''`index` donne les lignes, `columns` donne les colonnes.''',
+]
+solution = '''Avec cette forme, `pct_change` traite toutes les actions d'un coup.'''
+
+[[question.test]]
+appel = '''large([[1, 'A', 10], [1, 'B', 20], [2, 'A', 12], [2, 'B', 18]])'''
+attendu = '''[[10.0, 20.0], [12.0, 18.0]]'''
+message = '''Sur la première ligne, les prix du jour 1 : lesquels ?'''
+
+[[question.test]]
+appel = '''large([[1, 'A', 3], [1, 'B', 4], [1, 'C', 5]])'''
+cache = true
+attendu = '''[[3.0, 4.0, 5.0]]'''
+message = '''Et avec un seul jour ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def large(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','a','p']
+    w = t.pivot_table(
+      index='a', columns='j',
+      values='p')
+    return w.values.tolist()
+'''
+erreur = 'notion:forme_table'
+retour = '''Une ligne par jour, ou une ligne par action ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def large(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','a','p']
+    w = t.pivot_table(
+      index='a', columns='a',
+      values='p')
+    return w.values.tolist()
+'''
+erreur = 'notion:forme_table'
+retour = '''Où sont passés les jours ?'''
+
+[[question]]
+id = 'INFO-105.C4.K15'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Deux lignes de ta table longue ont la même date et la même action. Que met `pivot_table` dans la case, sans rien te dire ?'''
+solution = '''Sans autre consigne, `aggfunc` vaut `'mean'`. Un doublon passe inaperçu : on compte les doublons avant.'''
+
+[[question.choix]]
+texte = '''Leur moyenne'''
+correct = true
+
+[[question.choix]]
+texte = '''Un message d'erreur, puisque deux prix ne tiennent pas dans une seule case'''
+erreur = 'notion:pivot'
+retour = '''As-tu choisi `aggfunc` ? Que vaut-il sinon ?'''
+
+[[question.choix]]
+texte = '''Le dernier prix'''
+erreur = 'notion:pivot'
+retour = '''N'est-ce pas `aggfunc='last'` ?'''
+
+[[question]]
+id = 'INFO-105.C4.K16'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une table longue de prix. Remets dans l'ordre le calcul de la corrélation entre toutes les actions.'''
+elements = [
+  '''Compter les doublons de date et d'action''',
+  '''Passer à une table large''',
+  '''Calculer les rendements de chaque colonne''',
+  '''Retirer les lignes incomplètes''',
+  '''Demander la corrélation''',
+]
+solution = '''Dans la table longue, la ligne d'avant est souvent une **autre** action.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''Que fait `pivot_table` de deux prix pour la même case ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Quelle serait la ligne d'avant, dans la table longue ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Que contient encore la première ligne ?'''
+
+[[question]]
+id = 'INFO-105.C4.K17'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une table large a $<<d>>$ dates et $<<a>>$ actions, sans aucun trou. Combien de lignes dans la table longue ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>*<<a>>' }
+indices = [
+  '''Un prix par ligne.''',
+]
+solution = '''$<<d>> \times <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''Combien de prix chaque date apporte-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { d = '250', a = '4', r = '1000', w1 = '254' }
+
+[[question.jeu]]
+valeurs = { d = '12', a = '30', r = '360', w1 = '42' }
+
+[[question.jeu]]
+valeurs = { d = '60', a = '5', r = '300', w1 = '65' }
+
+[[question]]
+id = 'INFO-105.C4.K18'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''À gauche, le client 7 a deux ventes. À droite, il est inscrit deux fois. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+v = pd.DataFrame({
+    'c': [7, 7],
+    'n': [10, 20]})
+k = pd.DataFrame({
+    'c': [7, 7],
+    's': ['x', 'y']})
+t = v.merge(k, on='c')
+print(len(t))
+print(t['n'].sum())
+'''
+acceptees = ['''4
+60''']
+solution = '''Deux fois deux lignes, et un total doublé.'''
+
+[[question.piege]]
+reponse = '''2
+30'''
+erreur = 'notion:jointure'
+retour = '''Chaque vente rencontre-t-elle une seule ligne à droite ?'''
+
+[[question.piege]]
+reponse = '''3
+50'''
+erreur = 'notion:jointure'
+retour = '''La première vente est-elle doublée, elle aussi ?'''
+
+[[question]]
+id = 'INFO-105.C4.K19'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`validate='m:1'` exige **une seule** ligne à droite pour chaque clé. Complète pour refuser les doublons.'''
+corrige = '''
+import pandas as pd
+
+def sur(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    e = pd.errors.MergeError
+    try:
+        t = a.merge(b, on='c',
+            validate='m:1')
+        return len(t)
+    except e:
+        return 'doublon'
+'''
+depart = '''
+import pandas as pd
+
+def sur(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    e = pd.errors.MergeError
+    try:
+        t = a.merge(b, on='c',
+            ___
+        return len(t)
+    except e:
+        return 'doublon'
+'''
+indices = [
+  '''Plusieurs à gauche, une seule à droite.''',
+]
+solution = '''Une ligne de contrôle qui aurait évité les 92 000 €.'''
+
+[[question.test]]
+appel = '''sur([1, 1, 2], [1, 2])'''
+attendu = '''3'''
+message = '''Chaque client n'est inscrit qu'une fois : combien de lignes ?'''
+
+[[question.test]]
+appel = '''sur([1, 2], [1, 1, 2])'''
+attendu = ''''doublon''''
+message = '''Le client 1 est inscrit deux fois : que doit-on dire ?'''
+
+[[question.test]]
+appel = '''sur([5, 5, 5, 6], [6, 5])'''
+cache = true
+attendu = '''4'''
+message = '''Et avec d'autres clients ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sur(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    e = pd.errors.MergeError
+    try:
+        t = a.merge(b, on='c',
+            validate='1:1')
+        return len(t)
+    except e:
+        return 'doublon'
+'''
+erreur = 'notion:jointure'
+retour = '''Veux-tu refuser aussi deux ventes du même client ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sur(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    e = pd.errors.MergeError
+    try:
+        t = a.merge(b, on='c',
+            validate='1:m')
+        return len(t)
+    except e:
+        return 'doublon'
+'''
+erreur = 'notion:jointure'
+retour = '''De quel côté faut-il une seule ligne ?'''
+
+[[question]]
+id = 'INFO-105.C4.K20'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Combien de lignes de chaque côté, pour une même clé ?'''
+solution = '''« m » comme plusieurs : `'m:1'`, `'1:1'`, `'1:m'`.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''À gauche les ventes, à droite la fiche unique de chaque client.'''
+solution = '''Un client achète souvent, il n'a qu'une fiche.'''
+
+[[question.partie.choix]]
+texte = '''`'m:1'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'1:1'`'''
+erreur = 'notion:jointure'
+retour = '''Un client peut-il acheter deux fois ?'''
+
+[[question.partie.choix]]
+texte = '''`'1:m'`'''
+erreur = 'notion:jointure'
+retour = '''De quel côté sont les répétitions ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''À gauche les élèves, à droite leur unique photo.'''
+solution = '''Un de chaque côté.'''
+
+[[question.partie.choix]]
+texte = '''`'1:1'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'m:1'`'''
+erreur = 'notion:jointure'
+retour = '''Un élève est-il répété à gauche ?'''
+
+[[question.partie.choix]]
+texte = '''`'1:m'`'''
+erreur = 'notion:jointure'
+retour = '''Un élève a-t-il plusieurs photos ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''À gauche les entreprises, à droite tous leurs dividendes.'''
+solution = '''Une entreprise, beaucoup de dividendes.'''
+
+[[question.partie.choix]]
+texte = '''`'1:m'`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`'1:1'`'''
+erreur = 'notion:jointure'
+retour = '''Une entreprise verse-t-elle un seul dividende ?'''
+
+[[question.partie.choix]]
+texte = '''`'m:1'`'''
+erreur = 'notion:jointure'
+retour = '''De quel côté sont les répétitions ?'''
+
+[[question]]
+id = 'INFO-105.C4.K21'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`indicator=True` ajoute une colonne `_merge` qui dit d'où vient chaque ligne. Complète : les ventes **sans** fiche client.'''
+corrige = '''
+import pandas as pd
+
+def seuls(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    t = a.merge(b, how='left',
+        indicator=True)
+    f = t['_merge']
+    t = t[f == 'left_only']
+    return t['c'].tolist()
+'''
+depart = '''
+import pandas as pd
+
+def seuls(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    t = a.merge(b, how='left',
+        indicator=True)
+    f = t['_merge']
+    t = t[___]
+    return t['c'].tolist()
+'''
+indices = [
+  '''Seulement à gauche.''',
+]
+solution = '''Les trois valeurs possibles : `both`, `left_only`, `right_only`.'''
+
+[[question.test]]
+appel = '''seuls([1, 2, 3], [1, 3])'''
+attendu = '''[2]'''
+message = '''Quel client n'a pas de fiche ?'''
+
+[[question.test]]
+appel = '''seuls([4, 9, 6, 8], [6, 7])'''
+cache = true
+attendu = '''[4, 9, 8]'''
+message = '''Et avec d'autres clients ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def seuls(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    t = a.merge(b, how='left',
+        indicator=True)
+    f = t['_merge']
+    t = t[f == 'both']
+    return t['c'].tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''Les clients avec fiche, ou sans fiche ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def seuls(a, b):
+    a = pd.DataFrame({'c': a})
+    b = pd.DataFrame({'c': b})
+    t = a.merge(b, how='left',
+        indicator=True)
+    f = t['_merge']
+    t = t[f == 'right_only']
+    return t['c'].tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''Cherches-tu des ventes sans fiche, ou des fiches sans vente ?'''
+
+[[question]]
+id = 'INFO-105.C4.K22'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''La clé s'écrit « BNP » à gauche et « bnp » suivi d'une espace à droite. Que donne la fusion ?'''
+solution = '''Pour l'ordinateur, ce sont deux textes différents. On nettoie les clés **avant**.'''
+
+[[question.choix]]
+texte = '''Aucune correspondance, et aucun message'''
+correct = true
+
+[[question.choix]]
+texte = '''Une correspondance : pandas reconnaît que c'est la même banque'''
+erreur = 'notion:cle'
+retour = '''Un ordinateur sait-il lire un nom ?'''
+
+[[question.choix]]
+texte = '''Un message d'erreur'''
+erreur = 'notion:cle'
+retour = '''Une clé sans correspondance est-elle interdite ?'''
+
+[[question]]
+id = 'INFO-105.C4.K23'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Un client a $<<v>>$ ventes, il est inscrit $<<k>>$ fois. Tous les autres sont en règle : $<<n>>$ ventes, une fiche chacun. Combien de lignes après la fusion ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<v>>*<<k>>+<<n>>' }
+indices = [
+  '''Combien de lignes pour ce client ?''',
+]
+solution = '''$<<v>> \times <<k>> + <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:jointure'
+retour = '''Croise-t-on les lignes, ou les additionne-t-on ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:jointure'
+retour = '''Chaque vente rencontre-t-elle une seule fiche ?'''
+
+[[question.jeu]]
+valeurs = { v = '5', k = '3', n = '100', r = '115', w1 = '108', w2 = '105' }
+
+[[question.jeu]]
+valeurs = { v = '8', k = '2', n = '50', r = '66', w1 = '60', w2 = '58' }
+
+[[question.jeu]]
+valeurs = { v = '4', k = '4', n = '30', r = '46', w1 = '38', w2 = '34' }
+
+[[question]]
+id = 'INFO-105.C4.K24'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Tu ajoutes la fiche client avec `how='left'`. Quel contrôle, en une ligne, juste après ?'''
+solution = '''Une fiche ajoute des colonnes, jamais des lignes.'''
+
+[[question.choix]]
+texte = '''Le nombre de lignes n'a pas changé'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nombre de colonnes n'a pas changé, car on garde la même table de ventes'''
+erreur = 'notion:jointure'
+retour = '''Que devait apporter la fiche ?'''
+
+[[question.choix]]
+texte = '''La table n'a aucune case vide'''
+erreur = 'notion:jointure'
+retour = '''Un client sans fiche est-il impossible ?'''
+
+[[question]]
+id = 'INFO-105.C4.K25'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Tu ajoutes à chaque prix **quotidien** le bénéfice de l'entreprise, avec le trimestre comme clé. Quel piège reste-t-il, même sans doublon ?'''
+solution = '''Le bénéfice du premier trimestre est publié en avril ou en mai. Sur les lignes de janvier, c'est l'avenir.'''
+
+[[question.choix]]
+texte = '''Le bénéfice est posé sur des jours où il n'était pas publié'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : chaque jour appartient à un seul trimestre, la fusion est donc juste'''
+erreur = 'methode:regard_futur'
+retour = '''Le 15 janvier, connaît-on le bénéfice de janvier à mars ?'''
+
+[[question.choix]]
+texte = '''Le bénéfice est compté 90 fois'''
+erreur = 'methode:regard_futur'
+retour = '''Additionnes-tu cette colonne ?'''
+
+[[question]]
+id = 'INFO-105.C4.K26'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une ligne a une ville **vide**. Que devient-elle dans `groupby('ville')`, sans autre réglage ?'''
+solution = '''Elle est retirée en silence. `dropna=False` la garde, dans un groupe à part.'''
+
+[[question.choix]]
+texte = '''Elle disparaît du résultat'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle rejoint le plus grand groupe, comme le ferait un remplacement par la valeur fréquente'''
+erreur = 'notion:valeur_manquante'
+retour = '''pandas invente-t-il une ville ?'''
+
+[[question.choix]]
+texte = '''Elle provoque une erreur'''
+erreur = 'notion:valeur_manquante'
+retour = '''As-tu déjà vu `groupby` refuser une case vide ?'''
+
+[[question]]
+id = 'INFO-105.C4.K27'
+type = 'code'
+niveau = 4
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : l'écart de chaque rendement à la moyenne de son secteur, **le même jour**.'''
+corrige = '''
+import pandas as pd
+
+def ecarts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','s','r']
+    g = t.groupby(['j', 's'])
+    g = g['r']
+    m = g.transform('mean')
+    e = t['r'] - m
+    return e.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def ecarts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','s','r']
+    ___
+    e = t['r'] - m
+    return e.tolist()
+'''
+indices = [
+  '''Deux clés, puis une moyenne rendue à chaque ligne.''',
+]
+solution = '''On dit que le score est « neutre » par secteur : il compare ce qui est comparable.'''
+
+[[question.test]]
+appel = '''ecarts([[1, 'x', 2], [1, 'x', 4], [2, 'x', 9], [2, 'x', 5]])'''
+attendu = '''[-1.0, 1.0, 2.0, -2.0]'''
+message = '''Le jour 1, la moyenne est 3 : quels écarts ?'''
+
+[[question.test]]
+appel = '''ecarts([[1, 'x', 8], [1, 'y', 1], [1, 'x', 2], [1, 'y', 5]])'''
+cache = true
+attendu = '''[3.0, -2.0, -3.0, 2.0]'''
+message = '''Et avec deux secteurs ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def ecarts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','s','r']
+    g = t.groupby('s')
+    g = g['r']
+    m = g.transform('mean')
+    e = t['r'] - m
+    return e.tolist()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Les autres jours étaient-ils connus ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def ecarts(x):
+    t = pd.DataFrame(x)
+    t.columns = ['j','s','r']
+    g = t.groupby('j')
+    g = g['r']
+    m = g.transform('mean')
+    e = t['r'] - m
+    return e.tolist()
+'''
+erreur = 'notion:groupe'
+retour = '''Compares-tu une action à son secteur, ou à tout le marché ?'''
+
+[[question]]
+id = 'INFO-105.C4.K28'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Tu lances `pct_change` directement sur la table **longue**, triée par date. Que compares-tu ?'''
+solution = '''Au jour 1, la ligne de B suit celle de A : 20 € comparés à 10 €. On passe à la table large, ou on regroupe par action.'''
+
+[[question.choix]]
+texte = '''Souvent le prix d'une action à celui d'une autre'''
+correct = true
+
+[[question.choix]]
+texte = '''Chaque action à elle-même la veille, puisque la table est triée par date'''
+erreur = 'notion:forme_table'
+retour = '''Quelle ligne se trouve juste au-dessus ?'''
+
+[[question.choix]]
+texte = '''Chaque prix à la moyenne du jour'''
+erreur = 'notion:forme_table'
+retour = '''`pct_change` calcule-t-il une moyenne ?'''
+
+[[question]]
+id = 'INFO-105.C4.K29'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Un secteur compte $<<n>>$ actions et vaut $<<t>>$ milliards en tout. Une action vaut $<<a>>$ milliards. Quelle est sa part dans le secteur, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*<<a>>/<<t>>' }
+indices = [
+  '''Quel total faut-il mettre en face ?''',
+]
+solution = '''$<<a>> \div <<t>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ponderation'
+retour = '''Toutes les actions ont-elles la même taille ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', t = '200', a = '30', r = '15', w1 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '5', t = '400', a = '100', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '10', t = '500', a = '60', r = '12', w1 = '10' }
+
+[[question]]
+id = 'INFO-105.C4.K30'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`how='left'` : $<<n>>$ ventes à gauche, des fiches uniques à droite. $<<m>>$ ventes n'ont pas de fiche. Combien de lignes à la fin ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>' }
+indices = [
+  '''Que fait `left` des lignes sans fiche ?''',
+]
+solution = '''Toutes les ventes restent, avec des cases vides pour les $<<m>>$ sans fiche.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:jointure'
+retour = '''N'est-ce pas `how='inner'` ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:jointure'
+retour = '''Une vente sans fiche est-elle ajoutée deux fois ?'''
+
+[[question.jeu]]
+valeurs = { n = '500', m = '20', r = '500', w1 = '480', w2 = '520' }
+
+[[question.jeu]]
+valeurs = { n = '80', m = '5', r = '80', w1 = '75', w2 = '85' }
+
+[[question.jeu]]
+valeurs = { n = '1200', m = '45', r = '1200', w1 = '1155', w2 = '1245' }
+
+[[question]]
+id = 'INFO-105.C4.K31'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une entreprise a changé de secteur en 2018. Ta table donne **un** secteur par entreprise : celui d'aujourd'hui. Que fait la fusion sur les prix de 2015 ?'''
+solution = '''Une clé unique, aucun doublon, et une information qui vient du futur. Il faut une table des secteurs avec des dates.'''
+
+[[question.choix]]
+texte = '''Elle leur donne un secteur que l'entreprise n'avait pas encore'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle les retire, puisque le secteur de 2015 n'est pas dans la table'''
+erreur = 'notion:jointure'
+retour = '''La clé, est-ce la date, ou l'entreprise ?'''
+
+[[question.choix]]
+texte = '''Elle leur donne l'ancien secteur'''
+erreur = 'methode:regard_futur'
+retour = '''Où l'ancien secteur serait-il écrit ?'''

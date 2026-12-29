@@ -1,0 +1,295 @@
+
+
+[[question]]
+id = 'INFO-105.C5.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Un site affiche 4,9 étoiles pour un cours en ligne. Seules les personnes qui ont **fini** le cours peuvent noter. Que manque-t-il ?'''
+indices = [
+  '''Qui n'a pas le droit de répondre ?''',
+]
+solution = '''Ceux qui n'ont pas aimé sont souvent partis avant la fin.'''
+
+[[question.choix]]
+texte = '''L'avis de ceux qui ont abandonné'''
+correct = true
+
+[[question.choix]]
+texte = '''Un plus grand nombre d'avis, afin que la moyenne soit plus précise'''
+erreur = 'notion:survivant'
+retour = '''Mille avis des mêmes personnes changeraient-ils le problème ?'''
+
+[[question.choix]]
+texte = '''L'avis du professeur'''
+erreur = 'notion:survivant'
+retour = '''Qui est parti avant la fin ?'''
+
+[[question]]
+id = 'INFO-105.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:qualite_donnees']
+enonce = '''$<<n>>$ entreprises naissent la même année. Dix ans après, $<<s>>$ existent encore, et valent en moyenne $<<v>>$ k€. Les autres ne valent plus rien. Quelle est la valeur moyenne d'une entreprise **au départ de l'étude**, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<s>>*<<v>>/<<n>>' }
+indices = [
+  '''Quel est le total, dix ans après ?''',
+]
+solution = '''$<<s>> \times <<v>> \div <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:survivant'
+retour = '''Et les entreprises disparues ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', s = '40', v = '500', r = '200', w1 = '500' }
+
+[[question.jeu]]
+valeurs = { n = '200', s = '50', v = '800', r = '200', w1 = '800' }
+
+[[question.jeu]]
+valeurs = { n = '80', s = '20', v = '600', r = '150', w1 = '600' }
+
+[[question]]
+id = 'INFO-105.C5.E03'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Une balance est passée des grammes aux kilos à la position `d`. Complète : tout remettre en **kilos**.'''
+corrige = '''
+import pandas as pd
+
+def kilos(x, d):
+    p = pd.Series(x)
+    a = p.where(p.index >= d,
+        p / 1000)
+    return a.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def kilos(x, d):
+    p = pd.Series(x)
+    a = p.where(___,
+        p / 1000)
+    return a.tolist()
+'''
+indices = [
+  '''Garde les pesées à partir de `d`.''',
+]
+solution = '''C'est le même geste que pour une action divisée.'''
+
+[[question.test]]
+appel = '''kilos([1500, 2000, 2.5], 2)'''
+attendu = '''[1.5, 2.0, 2.5]'''
+message = '''Quelles pesées sont en grammes ?'''
+
+[[question.test]]
+appel = '''kilos([500, 0.7, 0.9], 1)'''
+cache = true
+attendu = '''[0.5, 0.7, 0.9]'''
+message = '''Et si le changement arrive plus tôt ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def kilos(x, d):
+    p = pd.Series(x)
+    a = p.where(p.index < d,
+        p / 1000)
+    return a.tolist()
+'''
+erreur = 'inegalite:sens'
+retour = '''Quelles pesées gardes-tu telles quelles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def kilos(x, d):
+    p = pd.Series(x)
+    a = p.where(p.index > d,
+        p / 1000)
+    return a.tolist()
+'''
+erreur = 'inegalite:borne'
+retour = '''À la position `d`, est-on déjà en kilos ?'''
+
+[[question]]
+id = 'INFO-105.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Ton billet pour Tokyo coûtait $<<a>>$ yens, à 160 yens pour un euro. Il coûte maintenant $<<b>>$ yens, à $<<c>>$ yens pour un euro. De combien d'**euros** le prix a-t-il augmenté ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<b>>/<<c>>-<<a>>/160' }
+indices = [
+  '''Convertis chaque prix avec le cours de son jour.''',
+]
+solution = '''$<<b>> \div <<c>> - <<a>> \div 160$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:change'
+retour = '''Le cours est-il encore de 160 ?'''
+
+[[question.jeu]]
+valeurs = { a = '80000', b = '90000', c = '150', r = '100', w1 = '62.5' }
+
+[[question.jeu]]
+valeurs = { a = '96000', b = '98000', c = '140', r = '100', w1 = '12.5' }
+
+[[question.jeu]]
+valeurs = { a = '64000', b = '75000', c = '125', r = '200', w1 = '68.75' }
+
+[[question]]
+id = 'INFO-105.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:qualite_donnees']
+enonce = '''La météo publie plusieurs prévisions pour samedi. Complète : celle que tu connaissais à l'heure `h`.'''
+corrige = '''
+import pandas as pd
+
+def meteo(x, h):
+    t = pd.DataFrame(x)
+    t.columns = ['pub', 'v']
+    t = t.sort_values('pub')
+    t = t[t['pub'] <= h]
+    return t['v'].iloc[-1]
+'''
+depart = '''
+import pandas as pd
+
+def meteo(x, h):
+    t = pd.DataFrame(x)
+    t.columns = ['pub', 'v']
+    t = t.sort_values('pub')
+    t = t[___]
+    return t['v'].iloc[-1]
+'''
+indices = [
+  '''Ce qui est paru au plus tard à l'heure `h`.''',
+]
+solution = '''Pour juger ta décision, on regarde la prévision de 16 h, pas le temps qu'il a fait.'''
+
+[[question.test]]
+appel = '''meteo([[8, 'pluie'], [20, 'soleil'], [14, 'nuages']], 16)'''
+attendu = ''''nuages''''
+message = '''À 16 h, quelle prévision est la dernière parue ?'''
+
+[[question.test]]
+appel = '''meteo([[5, 'neige'], [9, 'pluie'], [1, 'vent']], 9)'''
+cache = true
+attendu = ''''pluie''''
+message = '''Et à l'heure même d'une publication ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meteo(x, h):
+    t = pd.DataFrame(x)
+    t.columns = ['pub', 'v']
+    t = t.sort_values('pub')
+    t = t[t['pub'] > 0]
+    return t['v'].iloc[-1]
+'''
+erreur = 'methode:regard_futur'
+retour = '''La prévision de 20 h était-elle parue ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def meteo(x, h):
+    t = pd.DataFrame(x)
+    t.columns = ['pub', 'v']
+    t = t.sort_values('pub')
+    t = t[t['pub'] < h]
+    return t['v'].iloc[-1]
+'''
+erreur = 'inegalite:borne'
+retour = '''Une prévision parue à cette heure est-elle connue ?'''
+
+[[question]]
+id = 'INFO-105.C5.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Un ami affirme avoir prévu tous les vainqueurs du tournoi. Il t'envoie sa liste **après** la finale. Que lui demandes-tu ?'''
+indices = [
+  '''Quand cette liste a-t-elle été écrite ?''',
+]
+solution = '''Une prévision sans date ne vaut rien.'''
+
+[[question.choix]]
+texte = '''Une preuve de la date de sa liste'''
+correct = true
+
+[[question.choix]]
+texte = '''La méthode qu'il a utilisée pour choisir chaque vainqueur'''
+erreur = 'methode:regard_futur'
+retour = '''Une belle méthode prouve-t-elle la date ?'''
+
+[[question.choix]]
+texte = '''Sa liste pour le tournoi d'avant'''
+erreur = 'methode:regard_futur'
+retour = '''Serait-elle datée, elle ?'''
+
+[[question]]
+id = 'INFO-105.C5.E07'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Une bibliothèque compte $<<n>>$ livres. $<<p>>$ sont prêtés, $<<v>>$ sont en réparation, $<<e>>$ sont sur les étagères. Combien manquent sans explication ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<p>>-<<v>>-<<e>>' }
+indices = [
+  '''Additionne ce que tu sais expliquer.''',
+]
+solution = '''$<<n>> - <<p>> - <<v>> - <<e>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les livres prêtés ont-ils disparu ?'''
+
+[[question.jeu]]
+valeurs = { n = '2000', p = '310', v = '25', e = '1650', r = '15', w1 = '350' }
+
+[[question.jeu]]
+valeurs = { n = '850', p = '120', v = '10', e = '708', r = '12', w1 = '142' }
+
+[[question.jeu]]
+valeurs = { n = '1200', p = '200', v = '15', e = '980', r = '5', w1 = '220' }
+
+[[question]]
+id = 'INFO-105.C5.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:qualite_donnees']
+enonce = '''Tu écris une recette. Ton gâteau est réussi une fois sur deux, et tu ne sais pas pourquoi. Quel réflexe de ce chapitre t'aiderait ?'''
+indices = [
+  '''Que faudrait-il pour refaire **exactement** le même ?''',
+]
+solution = '''Sans trace, on ne sait pas ce qui a changé.'''
+
+[[question.choix]]
+texte = '''Noter les quantités, le four et la durée, à chaque essai'''
+correct = true
+
+[[question.choix]]
+texte = '''Garder seulement la meilleure fournée, et oublier les autres essais'''
+erreur = 'notion:survivant'
+retour = '''Qu'apprendrais-tu des gâteaux ratés ?'''
+
+[[question.choix]]
+texte = '''Changer trois choses à la fois'''
+erreur = 'notion:trace'
+retour = '''Laquelle aurait compté ?'''

@@ -1,0 +1,290 @@
+
+
+[[question]]
+id = 'INFO-105.C3.E01'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''`t` contient les prix de plusieurs actions. Complète : le rendement de chacune sur **toute** la période.'''
+corrige = '''
+import pandas as pd
+
+def periode(x):
+    t = pd.DataFrame(x)
+    r = t.iloc[-1] / t.iloc[0]
+    r = r - 1
+    return r.to_dict()
+'''
+depart = '''
+import pandas as pd
+
+def periode(x):
+    t = pd.DataFrame(x)
+    r = ___
+    r = r - 1
+    return r.to_dict()
+'''
+indices = [
+  '''Le dernier prix, divisé par le premier.''',
+]
+solution = '''Les prix du milieu ne comptent pas.'''
+
+[[question.test]]
+appel = '''periode({'A': [10, 30, 15], 'B': [4, 3, 2]})'''
+attendu = '''{'A': 0.5, 'B': -0.5}'''
+message = '''A passe de 10 à 15 : quel rendement ?'''
+
+[[question.test]]
+appel = '''periode({'A': [8, 9, 10], 'B': [5, 1, 20]})'''
+cache = true
+attendu = '''{'A': 0.25, 'B': 3.0}'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def periode(x):
+    t = pd.DataFrame(x)
+    r = t.iloc[0] / t.iloc[-1]
+    r = r - 1
+    return r.to_dict()
+'''
+erreur = 'fraction:inverse'
+retour = '''Quel prix est le point de départ ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def periode(x):
+    t = pd.DataFrame(x)
+    r = t.iloc[-1] / t.iloc[-2]
+    r = r - 1
+    return r.to_dict()
+'''
+erreur = 'enonce:lecture'
+retour = '''Le dernier jour, ou toute la période ?'''
+
+[[question]]
+id = 'INFO-105.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Ton livret rapporte $<<a>>$ % et tes actions $<<b>>$ %. Un quart de ton épargne est en actions. Quel est ton rendement total, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(3*<<a>>+<<b>>)/4' }
+indices = [
+  '''Quelle part est sur le livret ?''',
+]
+solution = '''$\frac{3 \times <<a>> + <<b>>}{4}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ponderation'
+retour = '''Les deux parts sont-elles égales ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '10', r = '4', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '11', r = '5', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '13', r = '4', w1 = '7' }
+
+[[question]]
+id = 'INFO-105.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Un prix baisse de $<<a>>$ % pendant les soldes, puis encore de $<<b>>$ % le dernier jour. Quelle est la baisse totale, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La seconde baisse porte sur le prix déjà réduit.''',
+]
+solution = '''$1 - (1 - \frac{<<a>>}{100}) \times (1 - \frac{<<b>>}{100})$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:composition'
+retour = '''La seconde baisse porte-t-elle sur le prix de départ ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '20', r = '44', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '10', r = '55', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '40', r = '52', w1 = '60' }
+
+[[question]]
+id = 'INFO-105.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Complète : combien de périodes la courbe passe **sous** son plus haut sommet.'''
+corrige = '''
+import pandas as pd
+
+def sous_l_eau(x):
+    v = pd.Series(x)
+    h = v.cummax()
+    return (v < h).sum()
+'''
+depart = '''
+import pandas as pd
+
+def sous_l_eau(x):
+    v = pd.Series(x)
+    h = v.cummax()
+    return (___).sum()
+'''
+indices = [
+  '''La valeur, comparée au sommet du moment.''',
+]
+solution = '''Cette durée use les nerfs des clients autant que la perte elle-même.'''
+
+[[question.test]]
+appel = '''sous_l_eau([10, 12, 11, 9, 13])'''
+attendu = '''2'''
+message = '''Combien de fois est-on plus bas qu'un sommet déjà atteint ?'''
+
+[[question.test]]
+appel = '''sous_l_eau([5, 4, 4, 3, 7])'''
+cache = true
+attendu = '''3'''
+message = '''Et avec une autre courbe ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sous_l_eau(x):
+    v = pd.Series(x)
+    h = v.cummax()
+    return (v <= h).sum()
+'''
+erreur = 'inegalite:borne'
+retour = '''Au sommet même, est-on sous le sommet ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def sous_l_eau(x):
+    v = pd.Series(x)
+    h = v.cummax()
+    return (v == h).sum()
+'''
+erreur = 'inegalite:sens'
+retour = '''Sous le sommet, ou au sommet ?'''
+
+[[question]]
+id = 'INFO-105.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une population a des croissances logarithmiques annuelles de 0,0$<<a>>$, 0,0$<<b>>$ et 0,0$<<c>>$. Quelle est la croissance logarithmique **totale** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Elles s'ajoutent.''',
+]
+solution = '''On additionne les trois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:log'
+retour = '''Un total, ou une moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '4', r = '0.07', w1 = '0.023333' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', c = '5', r = '0.09', w1 = '0.03' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '6', c = '3', r = '0.11', w1 = '0.036667' }
+
+[[question]]
+id = 'INFO-105.C3.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Tu as deux actions, moitié-moitié. A double, B perd la moitié. Leurs rendements logarithmiques font une moyenne de zéro. As-tu gagné de l'argent ?'''
+indices = [
+  '''Compte en euros, avec 100 € au départ.''',
+]
+solution = '''50 € deviennent 100 €, et 50 € deviennent 25 € : 125 € en tout.'''
+
+[[question.choix]]
+texte = '''Oui, 25 %'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : la moyenne des logarithmes est nulle, donc le portefeuille n'a pas bougé'''
+erreur = 'notion:log'
+retour = '''Combien valent tes deux actions, en euros ?'''
+
+[[question.choix]]
+texte = '''Oui, 50 %'''
+erreur = 'notion:ponderation'
+retour = '''Combien d'euros as-tu à la fin ?'''
+
+[[question]]
+id = 'INFO-105.C3.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une rivière monte en moyenne de zéro, mais son niveau varie de $<<v>>$ cm d'un jour à l'autre, au hasard. Quel est l'écart type de sa variation sur $<<n>>$ jours, en cm ?'''
+reponse = '<<r>>'
+unite = 'cm'
+verif = { calcul = '<<v>>*<<s>>' }
+indices = [
+  '''Le hasard grandit comme la racine du temps.''',
+]
+solution = '''$<<v>> \times \sqrt{<<n>>} = <<v>> \times <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''Toutes les variations vont-elles dans le même sens ?'''
+
+[[question.jeu]]
+valeurs = { v = '3', n = '25', s = '5', r = '15', w1 = '75' }
+
+[[question.jeu]]
+valeurs = { v = '2', n = '49', s = '7', r = '14', w1 = '98' }
+
+[[question.jeu]]
+valeurs = { v = '4', n = '9', s = '3', r = '12', w1 = '36' }
+
+[[question]]
+id = 'INFO-105.C3.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:rendements_pandas']
+enonce = '''Une chaîne de vidéos gagne 10 % d'abonnés en un mois. Son créateur annonce « +214 % par an ». Que lui dis-tu ?'''
+indices = [
+  '''Que suppose ce calcul ?''',
+]
+solution = '''$1{,}1^{12} \approx 3{,}14$. Le calcul est bon, un seul mois ne suffit pas.'''
+
+[[question.choix]]
+texte = '''Le calcul est juste, l'hypothèse est fragile'''
+correct = true
+
+[[question.choix]]
+texte = '''Le calcul est faux : douze mois à 10 % donnent toujours 120 %'''
+erreur = 'notion:composition'
+retour = '''Les nouveaux abonnés comptent-ils le mois suivant ?'''
+
+[[question.choix]]
+texte = '''C'est une bonne prévision'''
+erreur = 'notion:annualisation'
+retour = '''Que sait-on des onze autres mois ?'''

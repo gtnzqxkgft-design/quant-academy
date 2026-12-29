@@ -1,0 +1,393 @@
+
+
+[[question]]
+id = 'INFO-105.C4.E01'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : le nombre de courses de chaque sportif (`s`) pour chaque **distance** (`km`).'''
+corrige = '''
+import pandas as pd
+
+def compter(x):
+    t = pd.DataFrame(x)
+    t.columns = ['s', 'km']
+    g = t.groupby(['s', 'km'])
+    return g.size().tolist()
+'''
+depart = '''
+import pandas as pd
+
+def compter(x):
+    t = pd.DataFrame(x)
+    t.columns = ['s', 'km']
+    g = ___
+    return g.size().tolist()
+'''
+indices = [
+  '''Deux clés, dans une liste.''',
+]
+solution = '''`size` compte les lignes de chaque groupe.'''
+
+[[question.test]]
+appel = '''compter([['Ana', 5], ['Ana', 10], ['Ana', 5], ['Léo', 5]])'''
+attendu = '''[2, 1, 1]'''
+message = '''Combien de courses de 5 km pour Ana ?'''
+
+[[question.test]]
+appel = '''compter([['Bo', 3], ['Zoé', 3], ['Zoé', 3], ['Zoé', 8]])'''
+cache = true
+attendu = '''[1, 2, 1]'''
+message = '''Et avec d'autres sportifs ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def compter(x):
+    t = pd.DataFrame(x)
+    t.columns = ['s', 'km']
+    g = t.groupby('s')
+    return g.size().tolist()
+'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les distances ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def compter(x):
+    t = pd.DataFrame(x)
+    t.columns = ['s', 'km']
+    g = t.groupby('km')
+    return g.size().tolist()
+'''
+erreur = 'notion:groupe'
+retour = '''Veux-tu séparer les sportifs ?'''
+
+[[question]]
+id = 'INFO-105.C4.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Classe A : $<<a>>$ élèves, moyenne $<<x>>$. Classe B : $<<b>>$ élèves, moyenne $<<y>>$. Quelle est la moyenne de tous les élèves ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>*<<x>>+<<b>>*<<y>>)/(<<a>>+<<b>>)' }
+indices = [
+  '''Quel est le total des points ?''',
+]
+solution = '''$\frac{<<a>> \times <<x>> + <<b>> \times <<y>>}{<<a>> + <<b>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ponderation'
+retour = '''Les deux classes ont-elles la même taille ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '30', x = '8', y = '12', r = '11', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '5', x = '10', y = '14', r = '11', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '30', x = '11', y = '16', r = '14', w1 = '13.5' }
+
+[[question]]
+id = 'INFO-105.C4.E03'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : pour chaque note, `True` si elle est la **meilleure** de sa matière.'''
+corrige = '''
+import pandas as pd
+
+def tops(x):
+    t = pd.DataFrame(x)
+    t.columns = ['m', 'n']
+    g = t.groupby('m')['n']
+    h = g.transform('max')
+    b = t['n'] == h
+    return b.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def tops(x):
+    t = pd.DataFrame(x)
+    t.columns = ['m', 'n']
+    g = t.groupby('m')['n']
+    h = ___
+    b = t['n'] == h
+    return b.tolist()
+'''
+indices = [
+  '''Le maximum du groupe, rendu à chaque ligne.''',
+]
+solution = '''Deux notes égales sont toutes les deux les meilleures.'''
+
+[[question.test]]
+appel = '''tops([['maths', 12], ['sport', 9], ['maths', 15]])'''
+attendu = '''[False, True, True]'''
+message = '''Quelle est la meilleure note en sport ?'''
+
+[[question.test]]
+appel = '''tops([['art', 7], ['art', 7], ['maths', 3], ['maths', 18]])'''
+cache = true
+attendu = '''[True, True, False, True]'''
+message = '''Et avec deux notes à égalité ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def tops(x):
+    t = pd.DataFrame(x)
+    t.columns = ['m', 'n']
+    g = t.groupby('m')['n']
+    h = t['n'].max()
+    b = t['n'] == h
+    return b.tolist()
+'''
+erreur = 'notion:transform'
+retour = '''Le meilleur de la matière, ou de toute la table ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def tops(x):
+    t = pd.DataFrame(x)
+    t.columns = ['m', 'n']
+    g = t.groupby('m')['n']
+    h = g.transform('min')
+    b = t['n'] == h
+    return b.tolist()
+'''
+erreur = 'enonce:lecture'
+retour = '''La meilleure note, ou la moins bonne ?'''
+
+[[question]]
+id = 'INFO-105.C4.E04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Tu veux afficher, à côté de chaque dépense, le pourcentage du budget de sa catégorie. Quel geste ?'''
+indices = [
+  '''Combien de lignes veux-tu garder ?''',
+]
+solution = '''Une dépense, un pourcentage.'''
+
+[[question.choix]]
+texte = '''`transform('sum')`, puis une division'''
+correct = true
+
+[[question.choix]]
+texte = '''`sum`, puis une division, puisque l'on cherche un total par catégorie'''
+erreur = 'notion:transform'
+retour = '''Reste-t-il une ligne par dépense ?'''
+
+[[question.choix]]
+texte = '''`max`, puis une division'''
+erreur = 'notion:transform'
+retour = '''Un budget est-il sa plus grosse dépense ?'''
+
+[[question]]
+id = 'INFO-105.C4.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''`melt` fait le chemin inverse : du tableau large vers la table longue. Complète.'''
+corrige = '''
+import pandas as pd
+
+def longue(x):
+    w = pd.DataFrame(x)
+    t = w.melt(id_vars='jour',
+        var_name='ville',
+        value_name='t')
+    return t.values.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def longue(x):
+    w = pd.DataFrame(x)
+    t = w.melt(___
+        var_name='ville',
+        value_name='t')
+    return t.values.tolist()
+'''
+indices = [
+  '''La colonne qui ne bouge pas.''',
+]
+solution = '''Chaque température retrouve sa ligne, avec son jour et sa ville.'''
+
+[[question.test]]
+appel = '''longue({'jour': [1, 2], 'Lyon': [15, 18], 'Nice': [22, 21]})'''
+attendu = '''[[1, 'Lyon', 15], [2, 'Lyon', 18], [1, 'Nice', 22], [2, 'Nice', 21]]'''
+message = '''Combien de températures, donc combien de lignes ?'''
+
+[[question.test]]
+appel = '''longue({'jour': [3], 'Brest': [9], 'Lille': [7], 'Metz': [4]})'''
+cache = true
+attendu = '''[[3, 'Brest', 9], [3, 'Lille', 7], [3, 'Metz', 4]]'''
+message = '''Et avec trois villes ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def longue(x):
+    w = pd.DataFrame(x)
+    t = w.melt(id_vars=w.columns[1],
+        var_name='ville',
+        value_name='t')
+    return t.values.tolist()
+'''
+erreur = 'notion:forme_table'
+retour = '''Quelle colonne doit rester en face de chaque valeur ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def longue(x):
+    w = pd.DataFrame(x)
+    t = w.melt(id_vars=None,
+        var_name='ville',
+        value_name='t')
+    return t.values.tolist()
+'''
+erreur = 'notion:forme_table'
+retour = '''Le jour est-il une ville ?'''
+
+[[question]]
+id = 'INFO-105.C4.E06'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Un tableau croise $<<m>>$ mois et $<<p>>$ produits. $<<v>>$ cases sont vides. Combien de ventes la table longue contient-elle, sans les vides ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>*<<p>>-<<v>>' }
+indices = [
+  '''Combien de cases en tout ?''',
+]
+solution = '''$<<m>> \times <<p>> - <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les cases vides ?'''
+
+[[question.jeu]]
+valeurs = { m = '12', p = '8', v = '6', r = '90', w1 = '96' }
+
+[[question.jeu]]
+valeurs = { m = '6', p = '15', v = '9', r = '81', w1 = '90' }
+
+[[question.jeu]]
+valeurs = { m = '4', p = '20', v = '7', r = '73', w1 = '80' }
+
+[[question]]
+id = 'INFO-105.C4.E07'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Complète : ajouter à chaque commande le prix de l'article, **sans perdre** les commandes d'articles inconnus.'''
+corrige = '''
+import pandas as pd
+
+def prix(c, p):
+    c = pd.DataFrame({'a': c})
+    p = pd.DataFrame(p)
+    p.columns = ['a', 'prix']
+    t = c.merge(p, on='a',
+        how='left')
+    t = t.fillna(-1)
+    return t['prix'].tolist()
+'''
+depart = '''
+import pandas as pd
+
+def prix(c, p):
+    c = pd.DataFrame({'a': c})
+    p = pd.DataFrame(p)
+    p.columns = ['a', 'prix']
+    t = c.merge(p, on='a',
+        ___
+    t = t.fillna(-1)
+    return t['prix'].tolist()
+'''
+indices = [
+  '''Toutes les lignes de gauche.''',
+]
+solution = '''Ici, `-1` marque un prix inconnu, pour qu'on le voie.'''
+
+[[question.test]]
+appel = '''prix(['pain', 'thé'], [['pain', 2], ['lait', 1]])'''
+attendu = '''[2.0, -1.0]'''
+message = '''Le thé n'a pas de prix : doit-il disparaître ?'''
+
+[[question.test]]
+appel = '''prix(['riz', 'riz', 'sel'], [['riz', 3]])'''
+cache = true
+attendu = '''[3.0, 3.0, -1.0]'''
+message = '''Et avec d'autres articles ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def prix(c, p):
+    c = pd.DataFrame({'a': c})
+    p = pd.DataFrame(p)
+    p.columns = ['a', 'prix']
+    t = c.merge(p, on='a',
+        how='inner')
+    t = t.fillna(-1)
+    return t['prix'].tolist()
+'''
+erreur = 'notion:jointure'
+retour = '''Une commande peut-elle disparaître ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def prix(c, p):
+    c = pd.DataFrame({'a': c})
+    p = pd.DataFrame(p)
+    p.columns = ['a', 'prix']
+    t = c.merge(p, on='a',
+        how='right')
+    t = t.fillna(-1)
+    return t['prix'].tolist()
+'''
+erreur = 'notion:jointure'
+retour = '''Veux-tu toutes les commandes, ou tous les articles ?'''
+
+[[question]]
+id = 'INFO-105.C4.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:agregation_pivot']
+enonce = '''Une appli de livraison relie chaque commande à l'adresse du client. Certains clients ont deux adresses. Que voit le livreur ?'''
+indices = [
+  '''Une commande rencontre combien d'adresses ?''',
+]
+solution = '''Il faut d'abord choisir une adresse par commande.'''
+
+[[question.choix]]
+texte = '''La même commande deux fois'''
+correct = true
+
+[[question.choix]]
+texte = '''La commande une fois, avec l'adresse la plus récente du client'''
+erreur = 'notion:jointure'
+retour = '''Qui aurait dit à l'ordinateur laquelle choisir ?'''
+
+[[question.choix]]
+texte = '''Aucune commande'''
+erreur = 'notion:jointure'
+retour = '''Les clés correspondent-elles ?'''

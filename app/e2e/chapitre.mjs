@@ -182,7 +182,7 @@ async function fill(question, wrong, layout) {
         if (!(await button.isDisabled()) && await button.getAttribute('aria-checked') !== 'true') await button.click();
       }
     } else if (part.type === 'ordre') {
-      if (bad) await putInOrder(scope, orderOf(part, true), fail); else await fillOrder(scope, part, false, fail);
+      await fillOrder(scope, part, bad, fail);
     } else {
       const field = scope.locator('input.qa-input, textarea').first();
       if (!(await field.isEditable())) continue;

@@ -1,0 +1,333 @@
+
+
+[[question]]
+id = 'INFO-105.C1.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-105:nettoyage']
+enonce = '''Un fichier de notes sur 20 contient la valeur 99. Quelle est l'explication la plus probable ?'''
+indices = [
+  '''Une note peut-elle dépasser 20 ?''',
+]
+solution = '''On vérifie dans la notice, puis on en fait un trou.'''
+
+[[question.choix]]
+texte = '''Un code pour les élèves absents'''
+correct = true
+
+[[question.choix]]
+texte = '''Un élève exceptionnel, qui a reçu des points de bonus pendant toute l'année'''
+erreur = 'notion:code_absence'
+retour = '''Une note sur 20 peut-elle valoir 99 ?'''
+
+[[question.choix]]
+texte = '''Une note sur 100'''
+erreur = 'notion:code_absence'
+retour = '''Les autres notes sont-elles sur 100 ?'''
+
+[[question]]
+id = 'INFO-105.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:nettoyage']
+enonce = '''Un club note −1 quand le poids est inconnu. Complète : le poids moyen **connu**.'''
+corrige = '''
+import pandas as pd
+
+def poids(x):
+    s = pd.Series(x)
+    s = s.mask(s < 0)
+    return s.mean()
+'''
+depart = '''
+import pandas as pd
+
+def poids(x):
+    s = pd.Series(x)
+    s = ___
+    return s.mean()
+'''
+indices = [
+  '''Vide les cases négatives.''',
+]
+solution = '''Un poids négatif n'existe pas : la condition est sans danger ici.'''
+
+[[question.test]]
+appel = '''poids([60, -1, 70])'''
+attendu = '''65.0'''
+message = '''Quelle est la moyenne des deux poids connus ?'''
+
+[[question.test]]
+appel = '''poids([-1, 80, 90, -1])'''
+cache = true
+attendu = '''85.0'''
+message = '''Et avec deux inconnus ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def poids(x):
+    s = pd.Series(x)
+    s = s.abs()
+    return s.mean()
+'''
+erreur = 'signe:sens'
+retour = '''−1 est-il un poids, une fois le signe enlevé ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def poids(x):
+    s = pd.Series(x)
+    s = s.mask(s < 0, 0)
+    return s.mean()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Un poids inconnu vaut-il zéro ?'''
+
+[[question]]
+id = 'INFO-105.C1.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:nettoyage']
+enonce = '''Des villes sont tapées à la main. Complète : le nombre de lignes de **chaque** ville, après nettoyage.'''
+corrige = '''
+import pandas as pd
+
+def villes(x):
+    s = pd.Series(x)
+    s = s.str.strip()
+    s = s.str.title()
+    n = s.value_counts()
+    return n.to_dict()
+'''
+depart = '''
+import pandas as pd
+
+def villes(x):
+    s = pd.Series(x)
+    s = s.str.strip()
+    s = ___
+    n = s.value_counts()
+    return n.to_dict()
+'''
+indices = [
+  '''Le geste de texte qui met une majuscule au début.''',
+]
+solution = '''`title` convient aux noms propres. Il se trompe parfois : « Saint-denis » devient « Saint-Denis », mais « d'Alba » devient « D'Alba ».'''
+
+[[question.test]]
+appel = '''villes(['lyon', 'Lyon ', 'NICE'])'''
+attendu = '''{'Lyon': 2, 'Nice': 1}'''
+message = '''`title` écrit « Lyon » : combien de lignes par ville ?'''
+
+[[question.test]]
+appel = '''villes([' lyon', 'nice', 'NICE', 'Nice'])'''
+cache = true
+attendu = '''{'Nice': 3, 'Lyon': 1}'''
+message = '''Et avec d'autres villes ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def villes(x):
+    s = pd.Series(x)
+    s = s.str.strip()
+    s = s.str.upper()
+    n = s.value_counts()
+    return n.to_dict()
+'''
+erreur = 'notion:ecriture'
+retour = '''Veux-tu tout en majuscules, ou une majuscule au début ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def villes(x):
+    s = pd.Series(x)
+    s = s.str.strip()
+    s = s
+    n = s.value_counts()
+    return n.to_dict()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''« lyon » et « Lyon » sont-ils réunis ?'''
+
+[[question]]
+id = 'INFO-105.C1.E04'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:nettoyage']
+enonce = '''Une colonne contient « M », « H », « Homme », « F » et « Femme ». Que fais-tu ?'''
+indices = [
+  '''Que veut dire « M » ?''',
+]
+solution = '''Madame, Monsieur, ou masculin ? On ne devine pas une correspondance, on la vérifie.'''
+
+[[question.choix]]
+texte = '''Je vérifie le sens de « M », puis j'écris un dictionnaire'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde seulement la première lettre de chaque mot, ce qui règle tous les cas'''
+erreur = 'notion:ecriture'
+retour = '''« M » et « H » seraient-ils réunis ?'''
+
+[[question.choix]]
+texte = '''Je supprime les lignes abrégées'''
+erreur = 'notion:ecriture'
+retour = '''L'information est-elle perdue ?'''
+
+[[question]]
+id = 'INFO-105.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:nettoyage']
+enonce = '''Les temps d'une course, en minutes : $<<a>>$, $<<b>>$, $<<c>>$, $<<d>>$, et un temps mal saisi de $<<e>>$. Que vaut la médiane des cinq ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>' }
+indices = [
+  '''Range les cinq temps.''',
+]
+solution = '''Le troisième, une fois rangés : $<<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:mediane'
+retour = '''Est-ce la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '42', b = '39', c = '45', d = '41', e = '4100', m = '42', r = '42', w1 = '853.4' }
+
+[[question.jeu]]
+valeurs = { a = '55', b = '61', c = '52', d = '50', e = '5800', m = '55', r = '55', w1 = '1203.6' }
+
+[[question.jeu]]
+valeurs = { a = '33', b = '30', c = '38', d = '36', e = '3700', m = '36', r = '36', w1 = '767.4' }
+
+[[question]]
+id = 'INFO-105.C1.E06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:nettoyage']
+enonce = '''Un magasin vend 40 parapluies par jour. Un mardi, il en vend 600. Que fais-tu de cette valeur ?'''
+indices = [
+  '''Quelle autre information regarder ?''',
+]
+solution = '''S'il a plu, ou si une école a tout acheté, la valeur est vraie. On garde, et on note.'''
+
+[[question.choix]]
+texte = '''Je regarde la météo et les tickets de ce jour-là'''
+correct = true
+
+[[question.choix]]
+texte = '''Je la remplace par 40, puisque c'est la valeur habituelle du magasin'''
+erreur = 'notion:aberrante'
+retour = '''Et si les ventes étaient vraies ?'''
+
+[[question.choix]]
+texte = '''Je la supprime'''
+erreur = 'notion:aberrante'
+retour = '''Que devient la recette du mois ?'''
+
+[[question]]
+id = 'INFO-105.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:nettoyage']
+enonce = '''Tu reçois $<<n>>$ lignes. Tu retires $<<d>>$ doublons, puis $<<v>>$ lignes vides. Quel pourcentage des lignes **gardes**-tu ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*(<<n>>-<<d>>-<<v>>)/<<n>>' }
+indices = [
+  '''Combien de lignes reste-t-il ?''',
+]
+solution = '''$(<<n>> - <<d>> - <<v>>) \div <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Est-ce la part gardée, ou la part retirée ?'''
+
+[[question.jeu]]
+valeurs = { n = '800', d = '60', v = '20', r = '90', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '250', d = '30', v = '20', r = '80', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '1200', d = '200', v = '100', r = '75', w1 = '25' }
+
+[[question]]
+id = 'INFO-105.C1.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:nettoyage']
+enonce = '''Complète : on bouche les trous avec la **médiane**, et on rend aussi le nombre de cases bouchées.'''
+corrige = '''
+import pandas as pd
+
+def bouche(x):
+    s = pd.Series(x)
+    n = s.isna().sum()
+    m = s.median()
+    s = s.fillna(m)
+    return [n, s.sum()]
+'''
+depart = '''
+import pandas as pd
+
+def bouche(x):
+    s = pd.Series(x)
+    n = s.isna().sum()
+    m = s.median()
+    s = ___
+    return [n, s.sum()]
+'''
+indices = [
+  '''Le geste qui remplit, avec `m`.''',
+]
+solution = '''Remplir une case, c'est inventer une valeur. Le compte dit combien tu en as inventé.'''
+
+[[question.test]]
+appel = '''bouche([4, None, 6, 5])'''
+attendu = '''[1, 20.0]'''
+message = '''Quelle valeur entre dans le trou ?'''
+
+[[question.test]]
+appel = '''bouche([10, None, None, 90, 20])'''
+cache = true
+attendu = '''[2, 160.0]'''
+message = '''Et avec deux trous ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bouche(x):
+    s = pd.Series(x)
+    n = s.isna().sum()
+    m = s.median()
+    s = s.fillna(s.mean() + 1)
+    return [n, s.sum()]
+'''
+erreur = 'notion:mediane'
+retour = '''La médiane, ou la moyenne ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def bouche(x):
+    s = pd.Series(x)
+    n = s.isna().sum()
+    m = s.median()
+    s = s.fillna(0)
+    return [n, s.sum()]
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Un trou vaut-il zéro ?'''

@@ -1,0 +1,1277 @@
+# Parcours en cartes de INFO-105.C2. resample, rolling, alignement de dates, information connue. Données fictives.
+
+[[notion]]
+id = 'INFO-105.C2:frequence'
+titre = '''Changer de rythme'''
+competence = 'INFO-105:series_temporelles_pandas'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K13', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-105.C2:fenetre'
+titre = '''Une fenêtre qui glisse'''
+competence = 'INFO-105:series_temporelles_pandas'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K26', 'K29', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-105.C2:aligner'
+titre = '''Deux calendriers'''
+competence = 'INFO-105:series_temporelles_pandas'
+questions = ['P3', 'K01', 'K14', 'K15', 'K16', 'K17', 'K18', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-105.C2:connu'
+titre = '''Ce que l'on savait à cette heure'''
+competence = 'INFO-105:series_temporelles_pandas'
+questions = ['P4', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K28', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-105.C2.P1'
+indices = [
+  '''Pour un volume, on additionne.''',
+]
+solution = '''$100 + 50 = 150$.'''
+
+[[point.piege]]
+reponse = '50'
+erreur = 'notion:resample'
+retour = '''Est-ce le dernier jour, ou tout le mois ?'''
+
+[[point.piege]]
+reponse = '75'
+erreur = 'notion:resample'
+retour = '''Est-ce la moyenne, ou le total ?'''
+
+[[point]]
+id = 'INFO-105.C2.P2'
+indices = [
+  '''Les trois dernières valeurs seulement.''',
+]
+solution = '''$(6 + 9 + 12) \div 3 = 9$.'''
+
+[[point.piege]]
+reponse = '7.5'
+erreur = 'notion:fenetre'
+retour = '''La première valeur est-elle dans la fenêtre ?'''
+
+[[point]]
+id = 'INFO-105.C2.P3'
+indices = [
+  '''Mardi manque d'un côté.''',
+]
+solution = '''Lundi et mercredi : 2 jours.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:alignement'
+retour = '''Le mardi a-t-il deux prix ?'''
+
+[[point]]
+id = 'INFO-105.C2.P4'
+indices = [
+  '''Cherche le dernier prix noté avant 11 h.''',
+]
+solution = '''Le prix de 10 h : 52.'''
+
+[[point.piege]]
+reponse = '55'
+erreur = 'methode:regard_futur'
+retour = '''Ce prix existait-il à 11 h ?'''
+
+[[point.piege]]
+reponse = '50'
+erreur = 'notion:asof'
+retour = '''Y a-t-il un prix plus récent, avant 11 h ?'''
+
+[[question]]
+id = 'INFO-105.C2.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Tu colles deux colonnes de prix côte à côte, **ligne par ligne** : Paris et New York, 250 lignes chacune. En mai, Paris a fermé un jour où New York travaillait. Que contiennent les lignes d'après ?'''
+solution = '''Sur la même ligne, le mercredi de Paris et le mardi de New York. Rien ne le signale.'''
+
+[[question.choix]]
+texte = '''Des prix de deux jours différents'''
+correct = true
+
+[[question.choix]]
+texte = '''Des prix du même jour, puisque les deux colonnes ont le même nombre de lignes'''
+erreur = 'notion:alignement'
+retour = '''Qu'y a-t-il dans la colonne de Paris, le jour de fermeture ?'''
+
+[[question.choix]]
+texte = '''Des cases vides'''
+erreur = 'notion:alignement'
+retour = '''Un collage ligne par ligne laisse-t-il un trou ?'''
+
+[[question]]
+id = 'INFO-105.C2.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Le 30 et le 31 janvier, puis le 1er et le 2 février. `resample('ME')` fait un paquet par mois. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+d = pd.date_range(
+    '2026-01-30', periods=4)
+x = [10, 12, 9, 11]
+p = pd.Series(x, d)
+m = p.resample('ME').last()
+print(m.tolist())
+'''
+acceptees = ['''[12, 11]''']
+solution = '''Deux paquets, et le **dernier** prix de chacun.'''
+
+[[question.piege]]
+reponse = '''[10, 9]'''
+erreur = 'notion:resample'
+retour = '''Que veut dire `last` ?'''
+
+[[question.piege]]
+reponse = '''[22, 20]'''
+erreur = 'notion:resample'
+retour = '''Additionne-t-on des prix ?'''
+
+[[question]]
+id = 'INFO-105.C2.K03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Tu passes du jour au mois. Que gardes-tu ?'''
+solution = '''Le geste dépend de ce que mesure le nombre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le prix d'une action.'''
+solution = '''On détient l'action jusqu'au dernier jour.'''
+
+[[question.partie.choix]]
+texte = '''Le dernier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La somme'''
+erreur = 'notion:resample'
+retour = '''Vingt prix additionnés veulent-ils dire quelque chose ?'''
+
+[[question.partie.choix]]
+texte = '''Le nombre de lignes'''
+erreur = 'notion:resample'
+retour = '''Veux-tu un prix, ou un compte de jours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le nombre d'actions échangées.'''
+solution = '''Les échanges de chaque jour s'ajoutent.'''
+
+[[question.partie.choix]]
+texte = '''La somme'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le dernier'''
+erreur = 'notion:resample'
+retour = '''Et les échanges des autres jours ?'''
+
+[[question.partie.choix]]
+texte = '''Le nombre de lignes'''
+erreur = 'notion:resample'
+retour = '''Une ligne, est-ce un échange, ou un jour ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le nombre de jours où le marché a ouvert.'''
+solution = '''Une ligne par jour d'ouverture.'''
+
+[[question.partie.choix]]
+texte = '''Le nombre de lignes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La somme'''
+erreur = 'notion:resample'
+retour = '''Que donnerait la somme des prix ?'''
+
+[[question.partie.choix]]
+texte = '''Le dernier'''
+erreur = 'notion:resample'
+retour = '''Un prix dit-il combien de jours ont passé ?'''
+
+[[question]]
+id = 'INFO-105.C2.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : le **total** échangé chaque mois.'''
+corrige = '''
+import pandas as pd
+
+def par_mois(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    s = s.resample('ME').sum()
+    return s.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def par_mois(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    s = ___
+    return s.tolist()
+'''
+indices = [
+  '''`resample`, le rythme, puis le geste.''',
+]
+solution = '''`'ME'` veut dire fin de mois. `'W'` donne la semaine, `'YE'` l'année.'''
+
+[[question.test]]
+appel = '''par_mois([5, 7, 1, 2], '2026-01-30')'''
+attendu = '''[12, 3]'''
+message = '''Deux jours en janvier, deux en février : quel total pour chacun ?'''
+
+[[question.test]]
+appel = '''par_mois([1, 3, 4, 6], '2026-02-27')'''
+cache = true
+attendu = '''[4, 10]'''
+message = '''Et avec un autre mois ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def par_mois(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    s = s.resample('ME').last()
+    return s.tolist()
+'''
+erreur = 'notion:resample'
+retour = '''Le total, ou le dernier jour ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def par_mois(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    s = pd.Series(x, d)
+    s = s.resample('ME').mean()
+    return s.tolist()
+'''
+erreur = 'notion:resample'
+retour = '''Le total, ou la moyenne ?'''
+
+[[question]]
+id = 'INFO-105.C2.K05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une série de prix couvre $<<a>>$ années complètes. Tu gardes le dernier prix de chaque mois. Combien de rendements mensuels peux-tu calculer ?'''
+reponse = '<<r>>'
+verif = { calcul = '12*<<a>>-1' }
+indices = [
+  '''Il faut deux prix pour un rendement.''',
+]
+solution = '''$12 \times <<a>>$ prix, donc un rendement de moins.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''Le premier mois a-t-il un prix avant lui ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:compte'
+retour = '''Perd-on un mois, ou un mois par an ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', r = '59', w1 = '60', w2 = '48' }
+
+[[question.jeu]]
+valeurs = { a = '10', r = '119', w1 = '120', w2 = '108' }
+
+[[question.jeu]]
+valeurs = { a = '3', r = '35', w1 = '36', w2 = '24' }
+
+[[question]]
+id = 'INFO-105.C2.K06'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Les marchés ferment le samedi et le dimanche. Tu répètes le prix du vendredi pour remplir ces deux jours, puis tu calcules l'écart type des rendements **quotidiens**. Que devient-il ?'''
+solution = '''Chaque semaine, deux rendements nuls inventés. Le marché paraît plus calme qu'il ne l'est.'''
+
+[[question.choix]]
+texte = '''Il baisse, sans raison réelle'''
+correct = true
+
+[[question.choix]]
+texte = '''Il ne change pas, puisque le prix n'a pas bougé pendant ces deux jours'''
+erreur = 'notion:resample'
+retour = '''Quel rendement calcule-t-on le samedi ?'''
+
+[[question.choix]]
+texte = '''Il monte'''
+erreur = 'notion:resample'
+retour = '''Un rendement nul est-il loin de la moyenne ?'''
+
+[[question]]
+id = 'INFO-105.C2.K07'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une période compte $<<n>>$ semaines complètes. Le marché ouvre du lundi au vendredi, et ferme $<<f>>$ jours fériés, qui tombent tous en semaine. Combien de prix de clôture ?'''
+reponse = '<<r>>'
+verif = { calcul = '5*<<n>>-<<f>>' }
+indices = [
+  '''Combien de jours ouvrés dans une semaine ?''',
+]
+solution = '''$5 \times <<n>> - <<f>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Le marché ouvre-t-il le dimanche ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours fériés ?'''
+
+[[question.jeu]]
+valeurs = { n = '52', f = '8', r = '252', w1 = '356', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { n = '26', f = '3', r = '127', w1 = '179', w2 = '130' }
+
+[[question.jeu]]
+valeurs = { n = '13', f = '2', r = '63', w1 = '89', w2 = '65' }
+
+[[question]]
+id = 'INFO-105.C2.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''`rolling(2)` regarde le jour et la veille. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+p = pd.Series([4, 9, 7, 5])
+m = p.rolling(2).max()
+print(m.dropna().tolist())
+'''
+acceptees = ['''[9.0, 9.0, 7.0]''']
+solution = '''Trois fenêtres : (4, 9), (9, 7), (7, 5). Chacune donne un nombre.'''
+
+[[question.piege]]
+reponse = '''[9.0]'''
+erreur = 'notion:fenetre'
+retour = '''Un seul maximum, ou un par fenêtre ?'''
+
+[[question.piege]]
+reponse = '''[4.0, 9.0, 9.0, 7.0]'''
+erreur = 'notion:fenetre'
+retour = '''Le premier jour a-t-il une veille ?'''
+
+[[question]]
+id = 'INFO-105.C2.K09'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Quelle fenêtre choisir pour une moyenne mobile ?'''
+solution = '''Courte : elle suit tout, y compris le bruit. Longue : elle est calme, et en retard.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Réagir en quelques jours à un changement.'''
+solution = '''Peu de jours, donc chaque nouveau jour pèse lourd.'''
+
+[[question.partie.choix]]
+texte = '''5 jours'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''60 jours'''
+erreur = 'notion:fenetre'
+retour = '''Combien pèse un nouveau jour, sur 60 ?'''
+
+[[question.partie.choix]]
+texte = '''250 jours'''
+erreur = 'notion:fenetre'
+retour = '''Combien pèse un nouveau jour, sur 250 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Voir la tendance de l'année, sans les secousses.'''
+solution = '''Une année de Bourse a environ 250 jours.'''
+
+[[question.partie.choix]]
+texte = '''250 jours'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''60 jours'''
+erreur = 'notion:fenetre'
+retour = '''Est-ce une année, ou un trimestre ?'''
+
+[[question.partie.choix]]
+texte = '''5 jours'''
+erreur = 'notion:fenetre'
+retour = '''Les secousses disparaissent-elles en cinq jours ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Résumer le dernier trimestre.'''
+solution = '''Trois mois de Bourse, environ 60 jours.'''
+
+[[question.partie.choix]]
+texte = '''60 jours'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''5 jours'''
+erreur = 'notion:fenetre'
+retour = '''Est-ce un trimestre, ou une semaine ?'''
+
+[[question.partie.choix]]
+texte = '''250 jours'''
+erreur = 'notion:fenetre'
+retour = '''Est-ce un trimestre, ou une année ?'''
+
+[[question]]
+id = 'INFO-105.C2.K10'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''La **volatilité** : l'écart type des rendements des `n` derniers jours, ramené à l'année avec $\sqrt{252}$. Complète.'''
+corrige = '''
+import pandas as pd
+
+def vol(x, n):
+    r = pd.Series(x)
+    v = r.rolling(n).std()
+    a = 252**.5
+    return v.iloc[-1] * a
+'''
+depart = '''
+import pandas as pd
+
+def vol(x, n):
+    r = pd.Series(x)
+    v = ___
+    a = 252**.5
+    return v.iloc[-1] * a
+'''
+indices = [
+  '''`rolling`, la taille de la fenêtre, puis l'écart type.''',
+]
+solution = '''Chaque jour, la fenêtre avance : le risque mesuré change avec elle.'''
+
+[[question.test]]
+appel = '''vol([1, 3, 5, 7], 2)'''
+tolerance = '0.001'
+attendu = '''22.449944'''
+message = '''Quels jours entrent dans la dernière fenêtre ?'''
+
+[[question.test]]
+appel = '''vol([0, 2, 0, 4], 3)'''
+tolerance = '0.001'
+cache = true
+attendu = '''31.749016'''
+message = '''Et avec une fenêtre de trois jours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def vol(x, n):
+    r = pd.Series(x)
+    v = r.rolling(n).mean()
+    a = 252**.5
+    return v.iloc[-1] * a
+'''
+erreur = 'notion:fenetre'
+retour = '''Une moyenne, ou une dispersion ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def vol(x, n):
+    r = pd.Series(x)
+    v = r.expanding().std()
+    a = 252**.5
+    return v.iloc[-1] * a
+'''
+erreur = 'notion:fenetre'
+retour = '''Les `n` derniers jours, ou tous les jours ?'''
+
+[[question]]
+id = 'INFO-105.C2.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''`rolling(20).mean()` laisse les 19 premiers jours vides. Un collègue ajoute `min_periods=1` et le vide disparaît. Que vaut maintenant la **première** valeur ?'''
+solution = '''Une « moyenne sur 20 jours » faite avec un seul jour. Le trou était plus honnête.'''
+
+[[question.choix]]
+texte = '''Le prix du premier jour, tout seul'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne des 20 premiers jours, calculée un peu en avance'''
+erreur = 'notion:fenetre'
+retour = '''Le premier jour, combien de prix sont déjà connus ?'''
+
+[[question.choix]]
+texte = '''Zéro'''
+erreur = 'notion:fenetre'
+retour = '''Que vaut la moyenne d'un seul nombre ?'''
+
+[[question]]
+id = 'INFO-105.C2.K12'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''La moyenne des $<<k>>$ derniers jours vaut $<<m>>$. Demain, une valeur de $<<a>>$ sort de la fenêtre et une valeur de $<<b>>$ y entre. Que vaut la nouvelle moyenne ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>+(<<b>>-<<a>>)/<<k>>' }
+indices = [
+  '''De combien change la somme ?''',
+]
+solution = '''La somme change de $<<b>> - <<a>>$, partagé entre $<<k>>$ jours.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Partages-tu ce changement entre tous les jours ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:fenetre'
+retour = '''Combien de jours pèse l'ancienne moyenne ?'''
+
+[[question.jeu]]
+valeurs = { k = '5', m = '20', a = '10', b = '30', r = '24', w1 = '40', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { k = '4', m = '50', a = '42', b = '54', r = '53', w1 = '62', w2 = '52' }
+
+[[question.jeu]]
+valeurs = { k = '10', m = '12', a = '15', b = '5', r = '11', w1 = '2', w2 = '8.5' }
+
+[[question]]
+id = 'INFO-105.C2.K13'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Tu gardes seulement le dernier prix de chaque mois. Le 10, une action perd 30 % ; le 28, elle a tout regagné. Que montre ta série mensuelle ?'''
+solution = '''Changer de rythme fait gagner en clarté, et perdre ce qui se passe entre deux points.'''
+
+[[question.choix]]
+texte = '''Presque rien'''
+correct = true
+
+[[question.choix]]
+texte = '''Une baisse de 30 %, car le mois garde la trace de tout ce qui s'y est passé'''
+erreur = 'notion:resample'
+retour = '''Quel prix gardes-tu, celui du 10 ou celui de la fin ?'''
+
+[[question.choix]]
+texte = '''Une case vide'''
+erreur = 'notion:resample'
+retour = '''Le dernier jour du mois a-t-il un prix ?'''
+
+[[question]]
+id = 'INFO-105.C2.K14'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''`concat` avec `axis=1` met deux séries côte à côte, d'après leurs **étiquettes**. Que va afficher ce programme ?'''
+affiche = '''
+import pandas as pd
+a = pd.Series([1, 2, 3],
+    ['lun', 'mar', 'mer'])
+b = pd.Series([5, 7],
+    ['lun', 'mer'])
+t = pd.concat([a, b], axis=1)
+print(len(t))
+print(len(t.dropna()))
+'''
+acceptees = ['''3
+2''']
+solution = '''Mardi a un trou à droite. `dropna` ne garde que les jours présents des deux côtés.'''
+
+[[question.piege]]
+reponse = '''3
+3'''
+erreur = 'notion:alignement'
+retour = '''Que contient la ligne du mardi, à droite ?'''
+
+[[question.piege]]
+reponse = '''2
+2'''
+erreur = 'notion:alignement'
+retour = '''Le mardi disparaît-il dès le rapprochement ?'''
+
+[[question]]
+id = 'INFO-105.C2.K15'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : l'écart entre deux marchés, les jours où **les deux** ont un prix.'''
+corrige = '''
+import pandas as pd
+
+def ecart(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.dropna()
+    e = t[0] - t[1]
+    return e.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def ecart(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = ___
+    e = t[0] - t[1]
+    return e.tolist()
+'''
+indices = [
+  '''Retire les lignes qui ont un trou.''',
+]
+solution = '''Les colonnes s'appellent 0 et 1, car les séries n'avaient pas de nom.'''
+
+[[question.test]]
+appel = '''ecart({'lun': 9, 'mar': 8, 'mer': 7}, {'lun': 5, 'mer': 1})'''
+attendu = '''[4.0, 6.0]'''
+message = '''Le mardi n'a qu'un prix : que faire de cette ligne ?'''
+
+[[question.test]]
+appel = '''ecart({'lun': 4, 'mer': 6}, {'lun': 1, 'mar': 2, 'mer': 9})'''
+cache = true
+attendu = '''[3.0, -3.0]'''
+message = '''Et si le trou est de l'autre côté ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def ecart(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.fillna(0)
+    e = t[0] - t[1]
+    return e.tolist()
+'''
+erreur = 'notion:valeur_manquante'
+retour = '''Un marché fermé a-t-il un prix de zéro ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def ecart(a, b):
+    a = pd.Series(a)
+    b = pd.Series(b)
+    t = pd.concat([a, b],
+        axis=1)
+    t = t.ffill().bfill()
+    e = t[0] - t[1]
+    return e.tolist()
+'''
+erreur = 'notion:alignement'
+retour = '''Compares-tu le prix de mardi à celui de lundi ?'''
+
+[[question]]
+id = 'INFO-105.C2.K16'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Paris est fermé, New York est ouvert. Que mettre dans la case de Paris ?'''
+solution = '''Le remède dépend de la question, comme pour tous les trous.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Tu compares les mouvements des deux marchés.'''
+solution = '''On ne compare que des jours où les deux ont bougé.'''
+
+[[question.partie.choix]]
+texte = '''Rien : je retire ce jour'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le dernier prix connu'''
+erreur = 'notion:alignement'
+retour = '''Quel mouvement inventerais-tu pour Paris ?'''
+
+[[question.partie.choix]]
+texte = '''Zéro'''
+erreur = 'notion:valeur_manquante'
+retour = '''Le marché a-t-il perdu toute sa valeur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Tu veux la valeur de ton portefeuille, qui contient des actions des deux villes.'''
+solution = '''Tes actions de Paris existent encore : on prend leur dernier prix.'''
+
+[[question.partie.choix]]
+texte = '''Le dernier prix connu'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rien : je retire ce jour'''
+erreur = 'notion:alignement'
+retour = '''Ton portefeuille n'a-t-il plus de valeur ce jour-là ?'''
+
+[[question.partie.choix]]
+texte = '''Zéro'''
+erreur = 'notion:valeur_manquante'
+retour = '''As-tu perdu tes actions ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu additionnes les **échanges** des deux villes, jour par jour.'''
+solution = '''Aucun échange à Paris : ici, zéro est la vérité.'''
+
+[[question.partie.choix]]
+texte = '''Zéro'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le dernier prix connu'''
+erreur = 'notion:alignement'
+retour = '''Les échanges d'hier ont-ils recommencé ?'''
+
+[[question.partie.choix]]
+texte = '''Rien : je retire ce jour'''
+erreur = 'notion:alignement'
+retour = '''New York n'a-t-elle rien échangé ?'''
+
+[[question]]
+id = 'INFO-105.C2.K17'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Paris est fermé mardi. Tu calcules d'abord les rendements quotidiens de chaque marché, **puis** tu gardes les jours communs. Qu'as-tu perdu ?'''
+solution = '''Mercredi, Paris rattrape deux jours d'un coup, et New York n'en montre qu'un. On garde d'abord les **prix** communs, puis on calcule.'''
+
+[[question.choix]]
+texte = '''Le mouvement de New York pendant le mardi'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : les rendements gardés sont tous justes, et ils portent sur les mêmes dates'''
+erreur = 'notion:ordre_calcul'
+retour = '''Combien de jours couvre le rendement de Paris, mercredi ?'''
+
+[[question.choix]]
+texte = '''Le mouvement de Paris pendant le mardi'''
+erreur = 'notion:ordre_calcul'
+retour = '''Paris a-t-il bougé mardi ?'''
+
+[[question]]
+id = 'INFO-105.C2.K18'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une série a $<<n>>$ dates, l'autre $<<m>>$, et $<<c>>$ dates sont communes. Tu les mets côte à côte. Combien de cases **vides** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<m>>-2*<<c>>' }
+indices = [
+  '''Combien de dates n'ont qu'un seul prix ?''',
+]
+solution = '''$(<<n>> - <<c>>) + (<<m>> - <<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les lignes, ou les cases vides ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les dates qui manquent de l'autre côté ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', m = '245', c = '240', r = '15', w1 = '255', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '120', m = '118', c = '110', r = '18', w1 = '128', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '60', m = '57', c = '55', r = '7', w1 = '62', w2 = '5' }
+
+[[question]]
+id = 'INFO-105.C2.K19'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Ta règle : « acheter le 10 mai si le prix est sous la moyenne du mois de **mai** ». Le test est superbe. Qu'est-ce qui cloche ?'''
+solution = '''Le 10 mai, on ne connaît que dix jours de mai. On peut utiliser la moyenne d'avril.'''
+
+[[question.choix]]
+texte = '''Le 10 mai, cette moyenne n'existe pas encore'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : la moyenne d'un mois est une donnée publique, que tout le monde peut calculer'''
+erreur = 'methode:regard_futur'
+retour = '''Quand peut-on la calculer ?'''
+
+[[question.choix]]
+texte = '''Un mois est trop court pour une moyenne'''
+erreur = 'methode:regard_futur'
+retour = '''Est-ce une question de longueur, ou de date ?'''
+
+[[question]]
+id = 'INFO-105.C2.K20'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''`merge_asof` prend, pour chaque heure, le **dernier** prix déjà connu. Complète.'''
+corrige = '''
+import pandas as pd
+
+def connu(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'p']
+    t = pd.merge_asof(
+        a, b, on='h')
+    return t['p'].tolist()
+'''
+depart = '''
+import pandas as pd
+
+def connu(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'p']
+    t = pd.merge_asof(
+        ___
+    return t['p'].tolist()
+'''
+indices = [
+  '''La table des heures, celle des prix, et la colonne commune.''',
+]
+solution = '''Les deux tables doivent être triées dans l'ordre du temps.'''
+
+[[question.test]]
+appel = '''connu([11, 15], [[9, 50], [12, 52], [16, 55]])'''
+attendu = '''[50, 52]'''
+message = '''À 11 h, quel est le dernier prix noté ?'''
+
+[[question.test]]
+appel = '''connu([10, 20], [[8, 7], [10, 6], [19, 9], [21, 3]])'''
+cache = true
+attendu = '''[6, 9]'''
+message = '''Et avec d'autres heures ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def connu(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'p']
+    t = pd.merge_asof(
+        a, b, on='h', direction='forward')
+    return t['p'].tolist()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Ce prix existait-il déjà ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def connu(h, x):
+    a = pd.DataFrame({'h': h})
+    b = pd.DataFrame(x)
+    b.columns = ['h', 'p']
+    t = pd.merge_asof(
+        a, b, on='h', direction='nearest')
+    return t['p'].tolist()
+'''
+erreur = 'methode:regard_futur'
+retour = '''Le plus proche peut-il être dans le futur ?'''
+
+[[question]]
+id = 'INFO-105.C2.K21'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Quand cette information est-elle connue ?'''
+solution = '''Pour chaque colonne d'une table, pose-toi cette question.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le prix de clôture d'hier.'''
+solution = '''Il est connu depuis hier soir.'''
+
+[[question.partie.choix]]
+texte = '''Avant l'ouverture d'aujourd'hui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Après la clôture d'aujourd'hui'''
+erreur = 'notion:date_publication'
+retour = '''Hier soir, le marché avait-il fermé ?'''
+
+[[question.partie.choix]]
+texte = '''Des semaines plus tard'''
+erreur = 'notion:date_publication'
+retour = '''Un prix de clôture est-il secret ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le plus haut prix d'aujourd'hui.'''
+solution = '''Tant que le marché est ouvert, un prix plus haut peut encore arriver.'''
+
+[[question.partie.choix]]
+texte = '''Après la clôture d'aujourd'hui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Avant l'ouverture d'aujourd'hui'''
+erreur = 'notion:date_publication'
+retour = '''La journée a-t-elle eu lieu ?'''
+
+[[question.partie.choix]]
+texte = '''Des semaines plus tard'''
+erreur = 'notion:date_publication'
+retour = '''Qui doit encore le calculer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le bénéfice du trimestre qui finit aujourd'hui.'''
+solution = '''L'entreprise doit compter, faire vérifier, puis publier.'''
+
+[[question.partie.choix]]
+texte = '''Des semaines plus tard'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Après la clôture d'aujourd'hui'''
+erreur = 'notion:date_publication'
+retour = '''Les comptes sont-ils déjà faits ce soir ?'''
+
+[[question.partie.choix]]
+texte = '''Avant l'ouverture d'aujourd'hui'''
+erreur = 'notion:date_publication'
+retour = '''Le trimestre était-il fini ?'''
+
+[[question]]
+id = 'INFO-105.C2.K22'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Tokyo ferme avant que New York n'ouvre. Tu étudies comment Tokyo **réagit** à New York. Quel jour de Tokyo compares-tu au mardi de New York ?'''
+solution = '''Quand New York bouge mardi, il fait déjà nuit à Tokyo.'''
+
+[[question.choix]]
+texte = '''Le mercredi'''
+correct = true
+
+[[question.choix]]
+texte = '''Le mardi, puisqu'il faut toujours comparer les deux marchés à la même date'''
+erreur = 'methode:regard_futur'
+retour = '''Tokyo était-il encore ouvert, quand New York a bougé ?'''
+
+[[question.choix]]
+texte = '''Le lundi'''
+erreur = 'methode:regard_futur'
+retour = '''Peut-on réagir avant l'événement ?'''
+
+[[question]]
+id = 'INFO-105.C2.K23'
+type = 'ordre'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Deux marchés, deux calendriers. Remets dans l'ordre la mesure de leur lien.'''
+elements = [
+  '''Trier chaque série dans l'ordre du temps''',
+  '''Mettre les prix côte à côte, par date''',
+  '''Garder les dates communes''',
+  '''Calculer les rendements''',
+  '''Mesurer la corrélation''',
+]
+solution = '''Les prix communs d'abord, les rendements ensuite.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Comment connaître les dates communes, sans les rapprocher ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Que perds-tu, si tu calcules avant de retirer les jours isolés ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''La corrélation porte-t-elle sur les prix, ou sur les rendements ?'''
+
+[[question]]
+id = 'INFO-105.C2.K24'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Un signal regarde les $<<k>>$ derniers prix de fin de mois, puis s'applique au mois **suivant**. Tu as $<<n>>$ prix de fin de mois. Combien de mois peux-tu tester ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k>>' }
+indices = [
+  '''Le dernier signal s'applique-t-il à un mois connu ?''',
+]
+solution = '''Le premier signal arrive au mois $<<k>>$, le premier mois testé est le suivant.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:regard_futur'
+retour = '''Connais-tu le mois qui suit le dernier prix ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le signal existe-t-il dès le premier mois ?'''
+
+[[question.jeu]]
+valeurs = { n = '120', k = '12', r = '108', w1 = '109', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { n = '60', k = '6', r = '54', w1 = '55', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '240', k = '10', r = '230', w1 = '231', w2 = '240' }
+
+[[question]]
+id = 'INFO-105.C2.K25'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Avec `center=True`, la moyenne mobile annonce chaque virage du marché avec dix jours d'avance. Pourquoi ?'''
+solution = '''Une fenêtre centrée sert à dessiner le passé, jamais à décider.'''
+
+[[question.choix]]
+texte = '''Elle utilise les dix jours d'après'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle enlève mieux le bruit, ce qui permet de voir les virages plus tôt'''
+erreur = 'methode:regard_futur'
+retour = '''Quels jours entrent dans une fenêtre centrée ?'''
+
+[[question.choix]]
+texte = '''Elle est calculée sur moins de jours'''
+erreur = 'methode:regard_futur'
+retour = '''Le nombre de jours a-t-il changé ?'''
+
+[[question]]
+id = 'INFO-105.C2.K26'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Ta volatilité sur 20 jours chute brutalement un matin. Le marché n'a rien fait de spécial. Qu'est-il arrivé il y a 21 jours, sans doute ?'''
+solution = '''Un jour extrême entre dans la fenêtre, y reste 20 jours, puis en sort d'un coup.'''
+
+[[question.choix]]
+texte = '''Un très gros mouvement, qui vient de sortir de la fenêtre'''
+correct = true
+
+[[question.choix]]
+texte = '''Une période très calme, dont l'effet se fait sentir avec un peu de retard'''
+erreur = 'notion:fenetre'
+retour = '''Sortir des jours calmes ferait-il baisser l'écart type ?'''
+
+[[question.choix]]
+texte = '''Rien : c'est une erreur de calcul'''
+erreur = 'notion:fenetre'
+retour = '''Qu'est-ce qui change dans la fenêtre, chaque matin ?'''
+
+[[question]]
+id = 'INFO-105.C2.K27'
+type = 'code'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Complète : le **rendement** de chaque mois, d'une fin de mois à l'autre.'''
+corrige = '''
+import pandas as pd
+
+def mensuel(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    p = pd.Series(x, d)
+    m = p.resample('ME')
+    r = m.last().pct_change()
+    return r.dropna().tolist()
+'''
+depart = '''
+import pandas as pd
+
+def mensuel(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    p = pd.Series(x, d)
+    ___
+    return r.dropna().tolist()
+'''
+indices = [
+  '''D'abord les prix de fin de mois, puis la variation relative.''',
+]
+solution = '''Deux lignes, et un an de prix quotidiens devient onze rendements.'''
+
+[[question.test]]
+appel = '''mensuel([10, 20, 5, 25], '2026-01-30')'''
+attendu = '''[0.25]'''
+message = '''De 20 fin janvier à 25 fin février : quel rendement ?'''
+
+[[question.test]]
+appel = '''mensuel([8, 10, 7, 12], '2026-02-27')'''
+tolerance = '0.001'
+cache = true
+attendu = '''[0.2]'''
+message = '''Et avec d'autres prix ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def mensuel(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    p = pd.Series(x, d)
+    m = p.resample('ME')
+    r = m.first().pct_change()
+    return r.dropna().tolist()
+'''
+erreur = 'notion:resample'
+retour = '''Du début au début, ou d'une fin de mois à l'autre ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def mensuel(x, j):
+    d = pd.date_range(j,
+        periods=len(x))
+    p = pd.Series(x, d)
+    m = p.resample('ME')
+    r = m.last().diff()
+    return r.dropna().tolist()
+'''
+erreur = 'notion:rendement'
+retour = '''Un écart en euros, ou un rendement ?'''
+
+[[question]]
+id = 'INFO-105.C2.K28'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Un fichier note « 15:30 » à côté d'un prix. Que demandes-tu ?'''
+solution = '''Un marché de New York et un marché de Paris ne sont pas à la même heure. Beaucoup d'équipes rangent tout en temps universel.'''
+
+[[question.choix]]
+texte = '''L'heure de quelle ville ?'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nombre de secondes, afin d'avoir une heure plus précise'''
+erreur = 'notion:fuseau'
+retour = '''Une erreur de six heures se corrige-t-elle avec des secondes ?'''
+
+[[question.choix]]
+texte = '''Rien : une heure est une heure'''
+erreur = 'notion:fuseau'
+retour = '''Est-il la même heure à Tokyo et à Paris ?'''
+
+[[question]]
+id = 'INFO-105.C2.K29'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une moyenne mobile de $<<k>>$ jours s'applique à une série de $<<n>>$ jours. Quelle part de la série reste vide, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*(<<k>>-1)/<<n>>' }
+indices = [
+  '''Combien de jours faut-il attendre ?''',
+]
+solution = '''$(<<k>> - 1) \div <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''Le jour numéro $<<k>>$ a-t-il déjà sa moyenne ?'''
+
+[[question.jeu]]
+valeurs = { k = '21', n = '250', r = '8', w1 = '8.4' }
+
+[[question.jeu]]
+valeurs = { k = '61', n = '240', r = '25', w1 = '25.4166666667' }
+
+[[question.jeu]]
+valeurs = { k = '11', n = '200', r = '5', w1 = '5.5' }
+
+[[question]]
+id = 'INFO-105.C2.K30'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-105:series_temporelles_pandas']
+enonce = '''Une année a 260 jours de semaine. Paris ferme $<<f>>$ de ces jours, Tokyo $<<g>>$, dont $<<c>>$ le même jour. Combien de jours les **deux** marchés sont-ils ouverts ?'''
+reponse = '<<r>>'
+verif = { calcul = '260-<<f>>-<<g>>+<<c>>' }
+indices = [
+  '''Les fermetures communes sont-elles comptées deux fois ?''',
+]
+solution = '''$260 - (<<f>> + <<g>> - <<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:double_compte'
+retour = '''As-tu retiré deux fois les fermetures communes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les fermetures de Paris ?'''
+
+[[question.jeu]]
+valeurs = { f = '7', g = '16', c = '2', r = '239', w1 = '237', w2 = '244' }
+
+[[question.jeu]]
+valeurs = { f = '9', g = '14', c = '3', r = '240', w1 = '237', w2 = '246' }
+
+[[question.jeu]]
+valeurs = { f = '6', g = '18', c = '1', r = '237', w1 = '236', w2 = '242' }
