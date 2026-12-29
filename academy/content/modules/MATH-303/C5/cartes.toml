@@ -1,0 +1,1252 @@
+# Parcours en cartes de MATH-303.C5. Euler, point milieu, Runge-Kutta 4, coût, systèmes, énergie.
+
+[[notion]]
+id = 'MATH-303.C5:euler'
+titre = '''Programmer la méthode d'Euler'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K32', 'E01', 'E02', 'Q01', 'Q02']
+
+[[notion]]
+id = 'MATH-303.C5:milieu'
+titre = '''Corriger la pente au milieu'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P2', 'K06', 'K07', 'K08', 'K09', 'E03', 'E04', 'Q03', 'Q04']
+
+[[notion]]
+id = 'MATH-303.C5:rk4'
+titre = '''Utiliser Runge-Kutta 4'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P3', 'K10', 'K11', 'K12', 'K13', 'K14', 'E05', 'E06', 'Q05', 'Q06', 'Q07']
+
+[[notion]]
+id = 'MATH-303.C5:comparer'
+titre = '''Comparer à travail égal'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P4', 'K15', 'K16', 'K17', 'K28', 'K29', 'K31', 'E07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'MATH-303.C5:systeme'
+titre = '''Avancer plusieurs grandeurs'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P5', 'K19', 'K20', 'K21', 'K22', 'K18', 'K27', 'E08', 'E10', 'Q10', 'Q11']
+
+[[notion]]
+id = 'MATH-303.C5:energie'
+titre = '''Vérifier une trajectoire'''
+competence = 'MATH-303:edo_numeriques'
+questions = ['P6', 'K23', 'K24', 'K25', 'K26', 'K30', 'E09', 'Q12', 'Q13']
+
+[[point]]
+id = 'MATH-303.C5.P1'
+indices = [
+  '''La pente d'abord : 2 × 3.''',
+]
+solution = '''3 + 0,1 × 6 = 3,6.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le pas de 0,1 ?'''
+
+[[point]]
+id = 'MATH-303.C5.P2'
+indices = [
+  '''Un demi-pas d'Euler, puis la pente à cet endroit.''',
+]
+solution = '''Au milieu : 4 + 0,25 × 4 = 5. Puis 4 + 0,5 × 5 = 6,5.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est Euler. Prends la pente du milieu.'''
+
+[[point]]
+id = 'MATH-303.C5.P3'
+indices = [
+  '''Poids 1, 2, 2, 1, et l'on divise par 6.''',
+]
+solution = '''0,6 ÷ 6 × (1 + 4 + 4 + 3) = 1,2.'''
+
+[[point.piege]]
+reponse = '0.8'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux pentes du milieu comptent double.'''
+
+[[point]]
+id = 'MATH-303.C5.P4'
+indices = [
+  '''Ordre 4 : 2 × 2 × 2 × 2.''',
+]
+solution = '''0,0032 ÷ 16 = 0,0002.'''
+
+[[point.piege]]
+reponse = '0.0016'
+erreur = 'puissance:exposant_oublie'
+retour = '''C'est l'ordre 1. Et l'ordre 4 ?'''
+
+[[point]]
+id = 'MATH-303.C5.P5'
+indices = [
+  '''La position change avec la vitesse.''',
+]
+solution = '''10 + 0,5 × 4 = 12.'''
+
+[[point.piege]]
+reponse = '14'
+erreur = 'methode:etape_oubliee'
+retour = '''Le pas dure une demi-seconde.'''
+
+[[point]]
+id = 'MATH-303.C5.P6'
+indices = [
+  '''Calcule les deux carrés, puis additionne.''',
+]
+solution = '''46,24 + 54,76 = 101.'''
+
+[[point.piege]]
+reponse = '100'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est la valeur avant le pas.'''
+
+[[question]]
+id = 'MATH-303.C5.K01'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Une sonde file vers Mars. À chaque instant, on sait calculer sa **pente** : comment sa position et sa vitesse changent. Aucune formule pour la trajectoire. Comment la prédire ?'''
+solution = '''On suit la pente un court instant, on la recalcule, et l'on recommence. Le chapitre cherche comment bien choisir cette pente.'''
+
+[[question.choix]]
+texte = '''Par petits pas, en recalculant la pente à chaque fois'''
+correct = true
+
+[[question.choix]]
+texte = '''En suivant la première pente tout droit jusqu'à l'arrivée, sans rien recalculer'''
+erreur = 'methode:enonce_ignore'
+retour = '''La gravité reste-t-elle la même en route ?'''
+
+[[question.choix]]
+texte = '''C'est impossible sans formule'''
+erreur = 'methode:enonce_ignore'
+retour = '''Comment fait-on alors pour envoyer des sondes ?'''
+
+[[question]]
+id = 'MATH-303.C5.K02'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''$x' = -<<a>>x$. On est en $x = <<c>>$. Un pas d'Euler de $<<h>>$ mène à… ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Pente, fois le pas, ajoutée à $x$.''',
+]
+solution = '''Pente : $<<u>>$. Elle est négative : $x$ diminue.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la durée du pas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:signe_perdu'
+retour = '''$x$ doit-il monter, ou descendre ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', c = '5', h = '0.1', u = '-10', r = '4', w1 = '-5', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', c = '8', h = '0.2', u = '-4', r = '7.2', w1 = '4', w2 = '8.8' }
+
+[[question.jeu]]
+valeurs = { a = '3', c = '10', h = '0.05', u = '-30', r = '8.5', w1 = '-20', w2 = '11.5' }
+
+[[question]]
+id = 'MATH-303.C5.K03'
+type = 'ordre'
+forme = 'code'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Trois pas d'Euler sur $x' = 2x$, à partir de 1. Remets le programme dans l'ordre.'''
+elements = [
+  '''x = 1''',
+  '''for i in range(3):''',
+  '''    p = 2 * x''',
+  '''    x = x + 0.1 * p''',
+  '''print(x)''',
+]
+solution = '''Départ, puis la boucle : la pente, le pas. L'affichage vient à la fin.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Connaît-on déjà la pente ?'''
+
+[[question.piege]]
+reponse = '5 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''A-t-on déjà avancé ?'''
+
+[[question]]
+id = 'MATH-303.C5.K04'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''La pente dépend du temps **et** de la position : $x' = t - x$. Complète le pas d'Euler.'''
+corrige = '''
+def f(t, x):
+    return t - x
+
+def euler(x, h, n):
+    t = 0
+    for i in range(n):
+        p = f(t, x)
+        x = x + h * p
+        t = t + h
+    return round(x, 6)
+'''
+depart = '''
+def f(t, x):
+    return t - x
+
+def euler(x, h, n):
+    t = 0
+    for i in range(n):
+        p = f(t, x)
+        x = ___
+        t = t + h
+    return round(x, 6)
+'''
+indices = [
+  '''Nouvelle position = ancienne position, plus pas fois pente.''',
+]
+solution = '''Le même programme sert pour toutes les équations : seule la fonction `f` change.'''
+
+[[question.test]]
+appel = '''euler(1, 0.5, 1)'''
+attendu = '''0.5'''
+message = '''Un seul pas d'une demi-seconde ?'''
+
+[[question.test]]
+appel = '''euler(2, 0.5, 2)'''
+attendu = '''0.75'''
+message = '''Et deux pas, depuis 2 ?'''
+
+[[question.test]]
+appel = '''euler(1, 0.1, 10)'''
+cache = true
+attendu = '''0.697357'''
+message = '''Et dix pas plus courts, jusqu'à 1 ?'''
+
+[[question.piege]]
+programme = '''
+def f(t, x):
+    return t - x
+
+def euler(x, h, n):
+    t = 0
+    for i in range(n):
+        p = f(t, x)
+        x = x + p
+        t = t + h
+    return round(x, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de temps suit-on cette pente ?'''
+
+[[question.piege]]
+programme = '''
+def f(t, x):
+    return t - x
+
+def euler(x, h, n):
+    t = 0
+    for i in range(n):
+        p = f(t, x)
+        x = h * p
+        t = t + h
+    return round(x, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''D'où part-on ?'''
+
+[[question]]
+id = 'MATH-303.C5.K05'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Un stagiaire déplace `t = t + h` **au début** de la boucle, avant de calculer la pente. Que se passe-t-il ?'''
+solution = '''Le programme ne plante pas. Il suit seulement une pente en avance d'un pas : l'erreur est silencieuse.'''
+
+[[question.choix]]
+texte = '''La pente est calculée au mauvais instant'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, puisque le temps avance de la même durée à la fin de la boucle'''
+erreur = 'methode:enonce_ignore'
+retour = '''La pente dépend de $t$ : quel $t$ utilise-t-elle maintenant ?'''
+
+[[question.choix]]
+texte = '''Python affiche une erreur'''
+erreur = 'methode:enonce_ignore'
+retour = '''La ligne est-elle mal écrite ?'''
+
+[[question]]
+id = 'MATH-303.C5.K06'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Trait plein : la vraie courbe. Trois pentes possibles pour ce pas : celle du **départ**, celle du **milieu**, celle de l'**arrivée**. Laquelle mène le plus près du but ?'''
+solution = '''La pente du milieu est presque celle qui relie les deux bouts. Trop faible au départ, trop forte à l'arrivée.'''
+
+[[question.choix]]
+texte = '''Celle du milieu'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle du départ, car c'est la seule que l'on connaît avec certitude'''
+erreur = 'methode:lecture'
+retour = '''Suis-la jusqu'au bout : arrives-tu sur la courbe ?'''
+
+[[question.choix]]
+texte = '''Celle de l'arrivée'''
+erreur = 'methode:lecture'
+retour = '''Est-elle plus forte, ou plus faible que la moyenne ?'''
+
+[[question]]
+id = 'MATH-303.C5.K07'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''$x' = <<a>>x$, on est en $<<c>>$, le pas vaut $<<h>>$. Où mène la méthode du **point milieu** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un demi-pas d'Euler. La pente à cet endroit. Puis un pas entier, depuis le **départ**.''',
+]
+solution = '''Au milieu : $<<u>>$. Pente là-bas : $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est Euler : tu as gardé la pente du départ.'''
+
+[[question.jeu]]
+valeurs = { a = '2', c = '10', h = '0.2', u = '12', v = '24', r = '14.8', w1 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '4', c = '8', h = '0.5', u = '16', v = '64', r = '40', w1 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', c = '16', h = '1', u = '20', v = '10', r = '26', w1 = '24' }
+
+[[question]]
+id = 'MATH-303.C5.K08'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''$x' = x^2$, on part de $x = 1$, avec un pas de $0{,}2$. Méthode du point milieu.'''
+solution = '''La vraie valeur est 1,25. Euler donnerait 1,2 : l'erreur passe de 0,05 à moins de 0,01, pour une seule pente de plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pente au départ ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$1^2$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'puissance:produit'
+retour = '''$1^2$, ce n'est pas $1 \times 2$.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Valeur au milieu du pas ?'''
+reponse = '1.1'
+verif = { calcul = '1.1' }
+solution = '''$1 + 0{,}1 \times 1$.'''
+
+[[question.partie.piege]]
+reponse = '1.2'
+erreur = 'methode:etape_oubliee'
+retour = '''Un **demi**-pas.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Valeur à l'arrivée ?'''
+reponse = '1.242'
+verif = { calcul = '1.242' }
+solution = '''$1 + 0{,}2 \times 1{,}21$.'''
+
+[[question.partie.piege]]
+reponse = '1.32'
+erreur = 'methode:ordre_des_etapes'
+retour = '''On repart du départ, pas du milieu… et la pente est au carré.'''
+
+[[question]]
+id = 'MATH-303.C5.K09'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Le même calcul, pour toute fonction `f`. Complète la valeur au **milieu**.'''
+corrige = '''
+def f(x):
+    return x * x
+
+def pas(x, h):
+    a = f(x)
+    m = x + h / 2 * a
+    y = x + h * f(m)
+    return round(y, 6)
+'''
+depart = '''
+def f(x):
+    return x * x
+
+def pas(x, h):
+    a = f(x)
+    m = ___
+    y = x + h * f(m)
+    return round(y, 6)
+'''
+indices = [
+  '''Un demi-pas d'Euler.''',
+]
+solution = '''`f` est appelée deux fois par pas : c'est le prix de la correction.'''
+
+[[question.test]]
+appel = '''pas(1, 0.2)'''
+attendu = '''1.242'''
+message = '''Retrouves-tu 1,242 ?'''
+
+[[question.test]]
+appel = '''pas(2, 0.1)'''
+attendu = '''2.484'''
+message = '''Et depuis 2 ?'''
+
+[[question.test]]
+appel = '''pas(1, 0.5)'''
+cache = true
+attendu = '''1.78125'''
+message = '''Et avec un grand pas ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x * x
+
+def pas(x, h):
+    a = f(x)
+    m = x + h * a
+    y = x + h * f(m)
+    return round(y, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Jusqu'où va-t-on, pour trouver le milieu ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x * x
+
+def pas(x, h):
+    a = f(x)
+    m = h / 2 * a
+    y = x + h * f(m)
+    return round(y, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''D'où part-on ?'''
+
+[[question]]
+id = 'MATH-303.C5.K10'
+type = 'ordre'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Runge-Kutta 4 calcule quatre pentes, puis les mélange. Dans quel ordre ?'''
+elements = [
+  '''La pente au départ''',
+  '''Une pente au milieu, atteinte avec la première''',
+  '''Une seconde pente au milieu, atteinte avec la deuxième''',
+  '''La pente à l'arrivée, atteinte avec la troisième''',
+  '''La moyenne pesée des quatre''',
+]
+solution = '''Chaque pente sert à trouver la suivante. On finit par une moyenne.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Avec quelle pente atteint-on l'arrivée ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Avec quelle pente atteint-on le milieu ?'''
+
+[[question]]
+id = 'MATH-303.C5.K11'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Les quatre pentes valent $<<a>>$, $<<b>>$, $<<c>>$ et $<<d>>$. Le pas vaut $<<h>>$. De combien $x$ **augmente-t-il** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Poids 1, 2, 2, 1. Leur somme vaut 6.''',
+]
+solution = '''Somme pesée : $<<u>>$. On la multiplie par le pas, et l'on divise par 6.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les pentes du milieu comptent double.'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '4', d = '8', h = '1', u = '27', r = '4.5', w1 = '4.75' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '3', d = '7', h = '0.6', u = '18', r = '1.8', w1 = '1.95' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '12', c = '13', d = '16', h = '0.3', u = '76', r = '3.8', w1 = '3.825' }
+
+[[question]]
+id = 'MATH-303.C5.K12'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Poids **1, 2, 2, 1**, somme 6. Quelle méthode du chapitre précédent cela rappelle-t-il ?'''
+solution = '''Deux pentes au milieu, au lieu d'une qui compte quatre fois. Si la pente ne dépend que du temps, c'est exactement Simpson.'''
+
+[[question.choix]]
+texte = '''Simpson, avec 1, 4, 1'''
+correct = true
+
+[[question.choix]]
+texte = '''Les trapèzes, dont les deux bouts comptent à moitié'''
+erreur = 'methode:conditions_melangees'
+retour = '''Où sont les points du milieu, dans un trapèze ?'''
+
+[[question.choix]]
+texte = '''Lagrange'''
+erreur = 'methode:conditions_melangees'
+retour = '''Fait-on passer une courbe par des points ?'''
+
+[[question]]
+id = 'MATH-303.C5.K13'
+type = 'code'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''`f` est donnée. Les trois premières pentes sont prêtes. Où faut-il aller pour calculer la **quatrième** ?'''
+corrige = '''
+def f(x):
+    return x
+
+def rk4(x, h):
+    a = f(x)
+    b = f(x + h / 2 * a)
+    c = f(x + h / 2 * b)
+    d = f(x + h * c)
+    s = a + 2 * b + 2 * c + d
+    y = x + h * s / 6
+    return round(y, 6)
+'''
+depart = '''
+def f(x):
+    return x
+
+def rk4(x, h):
+    a = f(x)
+    b = f(x + h / 2 * a)
+    c = f(x + h / 2 * b)
+    d = f(___)
+    s = a + 2 * b + 2 * c + d
+    y = x + h * s / 6
+    return round(y, 6)
+'''
+indices = [
+  '''À l'arrivée : un pas entier, avec la dernière pente trouvée.''',
+]
+solution = '''Quatre appels à `f`, une ligne de moyenne. Beaucoup de simulations du monde tournent avec ces six lignes.'''
+
+[[question.test]]
+appel = '''rk4(1, 1)'''
+attendu = '''2.708333'''
+message = '''Un seul pas de 1, sur $x' = x$ : le résultat est-il proche de 2,718 ?'''
+
+[[question.test]]
+appel = '''rk4(2, 0.5)'''
+attendu = '''3.296875'''
+message = '''Et depuis 2, avec un demi-pas ?'''
+
+[[question.test]]
+appel = '''rk4(1, 2)'''
+cache = true
+attendu = '''7.0'''
+message = '''Et avec un très grand pas ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x
+
+def rk4(x, h):
+    a = f(x)
+    b = f(x + h / 2 * a)
+    c = f(x + h / 2 * b)
+    d = f(x + h / 2 * c)
+    s = a + 2 * b + 2 * c + d
+    y = x + h * s / 6
+    return round(y, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La quatrième pente est-elle au milieu, ou à l'arrivée ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x
+
+def rk4(x, h):
+    a = f(x)
+    b = f(x + h / 2 * a)
+    c = f(x + h / 2 * b)
+    d = f(x + h * b)
+    s = a + 2 * b + 2 * c + d
+    y = x + h * s / 6
+    return round(y, 6)
+'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quelle est la meilleure pente connue, à ce moment ?'''
+
+[[question]]
+id = 'MATH-303.C5.K14'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''$x' = x$, de 1, avec **un seul pas** de 1. Vraie valeur : 2,718. Euler : 2. Point milieu : 2,5. Runge-Kutta 4 : 2,708.'''
+solution = '''Une pente, deux pentes, quatre pentes : l'erreur passe de 0,72 à 0,01.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Erreur d'Euler ? (au centième)'''
+reponse = '0.72'
+tolerance = '0.003'
+verif = { calcul = '0.72' }
+solution = '''$2{,}718 - 2$.'''
+
+[[question.partie.piege]]
+reponse = '1.36'
+erreur = 'methode:operation'
+retour = '''Une différence, pas un rapport.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Erreur du point milieu ? (au centième)'''
+reponse = '0.22'
+tolerance = '0.003'
+verif = { calcul = '0.22' }
+solution = '''$2{,}718 - 2{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '1.09'
+erreur = 'methode:operation'
+retour = '''Une différence, pas un rapport.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Erreur de Runge-Kutta 4 ? (au centième)'''
+reponse = '0.01'
+tolerance = '0.001'
+verif = { calcul = '0.01' }
+solution = '''$2{,}718 - 2{,}708$.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'methode:lecture'
+retour = '''Regarde bien : 718 contre 708 millièmes.'''
+
+[[question]]
+id = 'MATH-303.C5.K15'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Runge-Kutta 4. Erreur : $<<e>>$. On prend un pas $<<k>>$ fois plus petit. Nouvelle erreur ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Ordre 4 : la puissance quatrième.''',
+]
+solution = '''On divise par $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant_oublie'
+retour = '''C'est l'ordre 1, celui d'Euler.'''
+
+[[question.jeu]]
+valeurs = { e = '0.16', k = '2', u = '16', r = '0.01', w1 = '0.08' }
+
+[[question.jeu]]
+valeurs = { e = '8.1', k = '3', u = '81', r = '0.1', w1 = '2.7' }
+
+[[question.jeu]]
+valeurs = { e = '0.5', k = '10', u = '10000', r = '0.00005', w1 = '0.05' }
+
+[[question]]
+id = 'MATH-303.C5.K16'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Tu as droit à **400 calculs de pente**, pour aller de $t = 0$ à $t = 1$. L'erreur d'Euler est à peu près $h$, celle de Runge-Kutta 4 à peu près $h^4$.'''
+solution = '''Même travail : une erreur de quelques millièmes d'un côté, de quelques milliardièmes de l'autre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pas d'Euler ?'''
+reponse = '0.0025'
+verif = { calcul = '0.0025' }
+solution = '''Une pente par pas : 400 pas.'''
+
+[[question.partie.piege]]
+reponse = '0.01'
+erreur = 'methode:conditions_melangees'
+retour = '''Combien de pentes par pas, pour Euler ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pas de Runge-Kutta 4 ?'''
+reponse = '0.01'
+verif = { calcul = '0.01' }
+solution = '''Quatre pentes par pas : 100 pas.'''
+
+[[question.partie.piege]]
+reponse = '0.0025'
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque pas coûte quatre pentes.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de **zéros après la virgule**, avant le 1, dans l'erreur $h^4$ ?'''
+reponse = '7'
+verif = { calcul = '7' }
+solution = '''$0{,}01^4 = 10^{-8} = 0{,}00000001$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'puissance:puissance_de_10'
+retour = '''$10^{-2} = 0{,}01$ : combien de zéros après la virgule, avant le 1 ?'''
+
+[[question]]
+id = 'MATH-303.C5.K17'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Ton Runge-Kutta 4 : quand tu divises le pas par 2, l'erreur n'est divisée que **par 2**. Que chercher ?'''
+solution = '''On attendait 16. Une seule pente mal placée, ou un moteur de fusée qui s'éteint d'un coup, et l'ordre s'effondre.'''
+
+[[question.choix]]
+texte = '''Une faute dans une pente, ou une force qui saute d'un coup'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, car une erreur qui diminue montre que le programme est juste'''
+erreur = 'methode:enonce_ignore'
+retour = '''L'erreur devait être divisée par combien ?'''
+
+[[question.choix]]
+texte = '''Un pas encore plus petit'''
+erreur = 'methode:conditions_melangees'
+retour = '''Un pas plus petit change-t-il l'ordre ?'''
+
+[[question]]
+id = 'MATH-303.C5.K18'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Une fusée monte à $<<v>>$ m/s et accélère de $<<a>>$ m/s². Pas de $<<h>>$ s. Sa **vitesse** après **deux** pas d'Euler, en m/s ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''À chaque pas, la vitesse gagne l'accélération fois le pas.''',
+]
+solution = '''Un pas ajoute $<<u>>$ m/s.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Deux pas.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la durée du pas ?'''
+
+[[question.jeu]]
+valeurs = { v = '20', a = '6', h = '0.5', u = '3', r = '26', w1 = '23', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { v = '100', a = '15', h = '0.2', u = '3', r = '106', w1 = '103', w2 = '130' }
+
+[[question.jeu]]
+valeurs = { v = '0', a = '8', h = '0.25', u = '2', r = '4', w1 = '2', w2 = '16' }
+
+[[question]]
+id = 'MATH-303.C5.K19'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Une pierre est lâchée à 100 m. Sa vitesse perd 10 m/s chaque seconde. Euler, avec un pas de **1 seconde**.'''
+solution = '''En vrai, elle est à 80 m après 2 secondes. Euler est en retard : il utilise la vitesse du début de chaque pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Vitesse après un pas, en m/s ?'''
+reponse = '-10'
+verif = { calcul = '-10' }
+solution = '''$0 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'signe:signe_perdu'
+retour = '''Elle tombe.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Hauteur après ce premier pas, en m ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''La vitesse de départ est nulle : $100 + 1 \times 0$.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quelle vitesse au **début** du pas ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Hauteur après deux pas, en m ?'''
+reponse = '90'
+verif = { calcul = '90' }
+solution = '''$100 + 1 \times (-10)$.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est la vraie hauteur. Et celle d'Euler ?'''
+
+[[question]]
+id = 'MATH-303.C5.K20'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Position : $<<c>>$ m. Vitesse : $<<v>>$ m/s. Pas : $<<h>>$ s. Nouvelle position, avec Euler, en m ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La pente de la position, c'est la vitesse.''',
+]
+solution = '''Déplacement : $<<u>>$ m.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la durée du pas ?'''
+
+[[question.jeu]]
+valeurs = { c = '100', v = '8', h = '0.5', u = '4', r = '104', w1 = '108' }
+
+[[question.jeu]]
+valeurs = { c = '50', v = '-6', h = '2', u = '-12', r = '38', w1 = '44' }
+
+[[question.jeu]]
+valeurs = { c = '0', v = '12', h = '0.25', u = '3', r = '3', w1 = '12' }
+
+[[question]]
+id = 'MATH-303.C5.K21'
+type = 'code'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Un ressort : la position change avec la vitesse, la vitesse avec l'**opposé** de la position. `E` contient les deux. Complète la liste des pentes.'''
+corrige = '''
+def pas(E, h):
+    x, v = E
+    p = [v, -x]
+    R = []
+    for i in range(2):
+        u = E[i] + h * p[i]
+        R += [round(u, 6)]
+    return R
+'''
+depart = '''
+def pas(E, h):
+    x, v = E
+    p = ___
+    R = []
+    for i in range(2):
+        u = E[i] + h * p[i]
+        R += [round(u, 6)]
+    return R
+'''
+indices = [
+  '''D'abord la pente de la position, puis celle de la vitesse.''',
+]
+solution = '''Avec six nombres au lieu de deux, le même programme suit une sonde dans l'espace.'''
+
+[[question.test]]
+appel = '''pas([1, 0], 0.1)'''
+attendu = '''[1.0, -0.1]'''
+message = '''Le ressort est tendu et immobile : que fait sa vitesse ?'''
+
+[[question.test]]
+appel = '''pas([3, 4], 0.1)'''
+attendu = '''[3.4, 3.7]'''
+message = '''Et s'il est déjà lancé ?'''
+
+[[question.test]]
+appel = '''pas([0, 2], 0.5)'''
+cache = true
+attendu = '''[1.0, 2.0]'''
+message = '''Et au passage du centre ?'''
+
+[[question.piege]]
+programme = '''
+def pas(E, h):
+    x, v = E
+    p = [-x, v]
+    R = []
+    for i in range(2):
+        u = E[i] + h * p[i]
+        R += [round(u, 6)]
+    return R
+'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Dans `E`, quel nombre vient en premier ? Et sa pente ?'''
+
+[[question.piege]]
+programme = '''
+def pas(E, h):
+    x, v = E
+    p = [v, x]
+    R = []
+    for i in range(2):
+        u = E[i] + h * p[i]
+        R += [round(u, 6)]
+    return R
+'''
+erreur = 'signe:signe_perdu'
+retour = '''Un ressort tendu revient-il, ou s'enfuit-il ?'''
+
+[[question]]
+id = 'MATH-303.C5.K22'
+type = 'qcm'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''$x'' = -x$ parle d'une dérivée **seconde**. Ton programme ne connaît que les pentes. Que faire ?'''
+solution = '''$x' = v$ et $v' = -x$. Une équation d'ordre 2 devient deux équations d'ordre 1.'''
+
+[[question.choix]]
+texte = '''Suivre deux nombres : la position et la vitesse'''
+correct = true
+
+[[question.choix]]
+texte = '''Appliquer Euler deux fois de suite à la position, avec la même pente'''
+erreur = 'methode:enonce_ignore'
+retour = '''D'où viendrait la vitesse ?'''
+
+[[question.choix]]
+texte = '''Changer de langage'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le problème vient-il de Python ?'''
+
+[[question]]
+id = 'MATH-303.C5.K23'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''La vraie orbite est le **cercle** en pointillé. Trait plein : le satellite calculé par Euler. Pourquoi s'éloigne-t-il ?'''
+solution = '''La tangente touche le cercle, puis passe dehors. L'erreur va toujours du même côté : elle s'accumule.'''
+
+[[question.choix]]
+texte = '''Chaque pas suit la tangente, et sort un peu du cercle'''
+correct = true
+
+[[question.choix]]
+texte = '''La vitesse du satellite est trop grande au départ pour rester en orbite'''
+erreur = 'methode:lecture'
+retour = '''Le vrai satellite, en pointillé, est parti avec la même vitesse. Que fait-il ?'''
+
+[[question.choix]]
+texte = '''C'est l'effet du Soleil'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le Soleil est-il dans le programme ?'''
+
+[[question]]
+id = 'MATH-303.C5.K24'
+type = 'probleme'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Le ressort : $x' = v$, $v' = -x$. En vrai, $x^2 + v^2$ ne change **jamais**. On part de $(3 \,; 4)$, avec Euler et un pas de $0{,}1$.'''
+solution = '''Le nombre qui devait rester fixe gagne 1 % à chaque pas. On tient là un détecteur d'erreur, sans connaître la solution.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$x^2 + v^2$ au départ ?'''
+reponse = '25'
+verif = { calcul = '25' }
+solution = '''$9 + 16$.'''
+
+[[question.partie.piege]]
+reponse = '49'
+erreur = 'puissance:somme_des_carres'
+retour = '''Les carrés d'abord, puis la somme.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Nouvelle position ?'''
+reponse = '3.4'
+verif = { calcul = '3.4' }
+solution = '''$3 + 0{,}1 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''Le pas vaut 0,1.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''$x^2 + v^2$ après le pas, avec une nouvelle vitesse de $3{,}7$ ?'''
+reponse = '25.25'
+verif = { calcul = '25.25' }
+solution = '''$11{,}56 + 13{,}69$.'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est la vraie loi. Et le calcul d'Euler ?'''
+
+[[question]]
+id = 'MATH-303.C5.K25'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''À chaque pas, Euler multiplie $x^2 + v^2$ par $1 + h^2$. Avec $h = <<h>>$, par combien est-il multiplié après $<<n>>$ pas ? (au centième)'''
+reponse = '<<r>>'
+tolerance = '0.006'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le même facteur, plusieurs fois de suite.''',
+]
+solution = '''$<<u>>$, à la puissance $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est la vraie loi. Et Euler ?'''
+
+[[question.jeu]]
+valeurs = { h = '0.1', n = '20', u = '1.01', r = '1.2202', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { h = '0.2', n = '5', u = '1.04', r = '1.2167', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { h = '0.5', n = '3', u = '1.25', r = '1.9531', w1 = '1' }
+
+[[question]]
+id = 'MATH-303.C5.K26'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Une seule ligne change : on calcule d'abord la **nouvelle** vitesse, et c'est elle qui fait avancer la position. Cette fois, $x^2 + v^2$ reste presque fixe pendant des milliers de tours. Pourquoi ?'''
+solution = '''L'erreur d'une moitié de tour annule celle de l'autre moitié. Les astronomes utilisent des méthodes de cette famille.'''
+
+[[question.choix]]
+texte = '''L'erreur change de sens au cours du tour'''
+correct = true
+
+[[question.choix]]
+texte = '''Le pas est devenu plus petit, donc chaque erreur est devenue négligeable'''
+erreur = 'methode:enonce_ignore'
+retour = '''A-t-on changé $h$ ?'''
+
+[[question.choix]]
+texte = '''La méthode est exacte'''
+erreur = 'methode:conditions_melangees'
+retour = '''« Presque fixe », est-ce « fixe » ?'''
+
+[[question]]
+id = 'MATH-303.C5.K27'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Une dette de **100 k€**, un taux de 5 %, et l'on rembourse 10 k€ par an, en continu : $x' = 0{,}05x - 10$.'''
+solution = '''Un prêt est une équation différentielle comme une autre. Sur vingt ans, l'écart entre les deux méthodes devient visible.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pente au départ, en k€ par an ?'''
+reponse = '-5'
+verif = { calcul = '-5' }
+solution = '''$5 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'signe:signe_perdu'
+retour = '''On rembourse plus que les intérêts : la dette baisse.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Dette après **deux** pas d'Euler d'un an, en k€ ?'''
+reponse = '89.75'
+verif = { calcul = '89.75' }
+solution = '''95, puis $95 + 4{,}75 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'methode:etape_oubliee'
+retour = '''Au second pas, la dette n'est plus de 100 : recalcule la pente.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et après **un** pas d'un an, avec le point milieu ? (dette au milieu : 97,5)'''
+reponse = '94.875'
+verif = { calcul = '94.875' }
+solution = '''$100 + (4{,}875 - 10)$.'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est Euler. Prends la pente du milieu.'''
+
+[[question]]
+id = 'MATH-303.C5.K28'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''En entretien : « Euler, ou Runge-Kutta 4 ? » Quelle réponse est la plus solide ?'''
+solution = '''Fonction lisse et précision demandée : Runge-Kutta 4. Simple ordre de grandeur, ou force qui saute : Euler peut suffire.'''
+
+[[question.choix]]
+texte = '''« Quelle précision, quel coût, et la pente est-elle lisse ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Runge-Kutta 4, car son ordre est plus grand, donc il est meilleur partout »'''
+erreur = 'methode:conditions_melangees'
+retour = '''Et si la pente saute d'un coup ?'''
+
+[[question.choix]]
+texte = '''« Euler, car il est plus simple »'''
+erreur = 'methode:enonce_ignore'
+retour = '''Et si l'on vise Mars ?'''
+
+[[question]]
+id = 'MATH-303.C5.K29'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Dans beaucoup de modèles, un cours de bourse avance avec un **choc au hasard** à chaque pas. Runge-Kutta 4 garde-t-il son ordre 4 ?'''
+solution = '''L'ordre 4 suppose une pente lisse. Avec du hasard à chaque instant, on revient souvent à un simple pas d'Euler, et l'on fait beaucoup de tirages.'''
+
+[[question.choix]]
+texte = '''Non : une trajectoire au hasard n'est pas lisse'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, car une méthode d'ordre 4 reste d'ordre 4 dans toutes les situations'''
+erreur = 'methode:conditions_melangees'
+retour = '''Que suppose le calcul de l'ordre ?'''
+
+[[question.choix]]
+texte = '''Oui, avec de la chance'''
+erreur = 'logique:regle_inventee'
+retour = '''L'ordre d'une méthode est-il une affaire de chance ?'''
+
+[[question]]
+id = 'MATH-303.C5.K30'
+type = 'qcm'
+niveau = 3
+competences = ['MATH-303:edo_numeriques']
+enonce = '''Tu simules la Terre pendant **mille ans** avec Euler. Elle s'éloigne lentement du Soleil. Que faire **avant** d'écrire un article ?'''
+solution = '''Si l'énergie calculée augmente alors qu'elle devrait rester fixe, c'est le programme qui s'éloigne, pas la Terre.'''
+
+[[question.choix]]
+texte = '''Vérifier si l'énergie calculée reste constante'''
+correct = true
+
+[[question.choix]]
+texte = '''Relancer le même programme sur mille ans, pour voir si le résultat se répète'''
+erreur = 'methode:enonce_ignore'
+retour = '''Un programme faux ne donne-t-il pas deux fois le même résultat ?'''
+
+[[question.choix]]
+texte = '''Prévenir les astronomes'''
+erreur = 'methode:enonce_ignore'
+retour = '''L'effet vient-il de la Terre, ou du calcul ?'''
+
+[[question]]
+id = 'MATH-303.C5.K31'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:edo_numeriques']
+enonce = '''« Le point milieu calcule **deux** pentes par pas. Autant faire deux pas d'Euler. » Où est l'erreur ?'''
+solution = '''Deux pas d'Euler divisent l'erreur par 2. Le point milieu la fait suivre $h^2$ : avec un petit pas, le gain est énorme.'''
+
+[[question.choix]]
+texte = '''Deux pas d'Euler restent d'ordre 1'''
+correct = true
+
+[[question.choix]]
+texte = '''Il n'y en a pas, car le nombre de calculs est exactement le même'''
+erreur = 'methode:enonce_ignore'
+retour = '''Même travail. Même erreur ?'''
+
+[[question.choix]]
+texte = '''Le point milieu calcule quatre pentes'''
+erreur = 'methode:conditions_melangees'
+retour = '''N'est-ce pas Runge-Kutta 4 ?'''
+
+[[question]]
+id = 'MATH-303.C5.K32'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:edo_numeriques']
+enonce = '''La vraie courbe est $t^2$. Euler part de $t = 1$ et suit la droite en pointillé, **sans recalculer** la pente. À quel instant l'écart atteint-il **4** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Compare les deux valeurs, à chaque pas.''',
+]
+solution = '''En 3 : 9 contre 5. L'écart vaut $(t - 1)^2$ : il grandit comme le **carré** du pas.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:lecture'
+retour = '''En 4, l'écart vaut 9.'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:lecture'
+retour = '''En 2, l'écart vaut 1.'''
