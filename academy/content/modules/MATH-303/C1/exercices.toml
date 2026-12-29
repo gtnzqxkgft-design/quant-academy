@@ -1,0 +1,344 @@
+# Exercices de MATH-303.C1
+
+[[question]]
+id = 'MATH-303.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''En base 2 : $0{,}<<a>>\,<<b>>\,<<c>>\,<<d>>$. Valeur en base 10 ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/2+<<b>>/4+<<c>>/8+<<d>>/16' }
+indices = [
+  '''Des demis, des quarts, des huitièmes, des seizièmes.''',
+]
+solution = '''Ajoute les morceaux marqués par un 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:lecture'
+retour = '''Que compte le premier chiffre, en base 2 ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '0', c = '0', d = '1', r = '0.5625', w1 = '0.1001' }
+
+[[question.jeu]]
+valeurs = { a = '0', b = '0', c = '1', d = '1', r = '0.1875', w1 = '0.0011' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '1', c = '0', d = '1', r = '0.8125', w1 = '0.1101' }
+
+[[question]]
+id = 'MATH-303.C1.E02'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Machine à **4 chiffres significatifs**. Que range-t-elle pour $<<a>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<y>>' }
+indices = [
+  '''Compte à partir du premier chiffre non nul.''',
+]
+solution = '''Quatre chiffres, puis on arrondit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:enonce_ignore'
+retour = '''Significatifs, pas « après la virgule ».'''
+
+[[question.jeu]]
+valeurs = { a = '2.718281', y = '2.718', r = '2.718', w1 = '2.7183' }
+
+[[question.jeu]]
+valeurs = { a = '0.00123456', y = '0.001235', r = '0.001235', w1 = '0.0012' }
+
+[[question.jeu]]
+valeurs = { a = '654321.5', y = '654300', r = '654300', w1 = '654321.5' }
+
+[[question]]
+id = 'MATH-303.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Erreur relative : $10^{-16}$. Un nombre proche de $10^{<<n>>}$ a une erreur absolue de $10$ à la puissance… ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-16' }
+indices = [
+  '''Ajoute les exposants.''',
+]
+solution = '''$<<n>> - 16$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:signe_perdu'
+retour = '''Un grand nombre a-t-il une erreur absolue plus petite ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', r = '-10', w1 = '-22' }
+
+[[question.jeu]]
+valeurs = { n = '15', r = '-1', w1 = '-31' }
+
+[[question.jeu]]
+valeurs = { n = '3', r = '-13', w1 = '-19' }
+
+[[question]]
+id = 'MATH-303.C1.E04'
+type = 'nombre'
+niveau = 1
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Vraie valeur : $<<a>>$. Valeur calculée : $<<b>>$. Erreur relative, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Divise l'écart par la **vraie** valeur.''',
+]
+solution = '''Écart : $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:mauvaise_reference'
+retour = '''Divise par la vraie valeur.'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '50', u = '10', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.25', u = '0.05', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '800', u = '200', r = '20', w1 = '25' }
+
+[[question]]
+id = 'MATH-303.C1.E05'
+type = 'qcm'
+niveau = 2
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Quelle écriture de $x^2 - y^2$ préférer, quand $x$ et $y$ sont presque égaux ?'''
+indices = [
+  '''Quels nombres soustrait-on, et ont-ils déjà été arrondis ?''',
+]
+solution = '''On soustrait $x$ et $y$ eux-mêmes, avant tout arrondi. Dans la première, on soustrait deux carrés déjà arrondis.'''
+
+[[question.choix]]
+texte = '''$(x - y)(x + y)$'''
+correct = true
+
+[[question.choix]]
+texte = '''$x^2 - y^2$, plus courte et plus proche de la question posée'''
+erreur = 'methode:enonce_ignore'
+retour = '''Que devient l'arrondi des deux carrés ?'''
+
+[[question.choix]]
+texte = '''$(x - y)^2$'''
+erreur = 'methode:operation'
+retour = '''Est-ce la même quantité ?'''
+
+[[question]]
+id = 'MATH-303.C1.E06'
+type = 'code'
+niveau = 2
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Complète la formule **centrée** : l'écart entre les deux côtés, divisé par la distance qui les sépare.'''
+corrige = '''
+def f(x):
+    return x ** 3
+
+def pente(x, h):
+    a = f(x + h)
+    b = f(x - h)
+    return (a - b) / (2 * h)
+'''
+depart = '''
+def f(x):
+    return x ** 3
+
+def pente(x, h):
+    a = f(x + h)
+    b = f(x - h)
+    return ___
+'''
+indices = [
+  '''Mets les deux parenthèses.''',
+]
+solution = '''Avec $f(x) = x^3$, elle donne $3x^2 + h^2$ : l'erreur est $h^2$.'''
+
+[[question.test]]
+appel = '''round(pente(1, 0.1), 4)'''
+attendu = '''3.01'''
+message = '''De 0,9 à 1,1 : quelle distance ?'''
+
+[[question.test]]
+appel = '''round(pente(2, 0.5), 4)'''
+attendu = '''12.25'''
+message = '''La vraie dérivée vaut 12 : es-tu proche ?'''
+
+[[question.test]]
+appel = '''round(pente(0, 1), 4)'''
+cache = true
+attendu = '''1.0'''
+message = '''Et autour de zéro ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x ** 3
+
+def pente(x, h):
+    a = f(x + h)
+    b = f(x - h)
+    return (a - b) / h
+'''
+erreur = 'methode:mauvaise_reference'
+retour = '''De x − h à x + h, quelle distance ?'''
+
+[[question.piege]]
+programme = '''
+def f(x):
+    return x ** 3
+
+def pente(x, h):
+    a = f(x + h)
+    b = f(x - h)
+    return a - b / (2 * h)
+'''
+erreur = 'priorite:parentheses'
+retour = '''Qu'est-ce qui est divisé, sans parenthèses ?'''
+
+[[question]]
+id = 'MATH-303.C1.E07'
+type = 'nombre'
+niveau = 2
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Méthode d'ordre $<<p>>$. Le pas est divisé par $<<c>>$. L'erreur est divisée par… ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>**<<p>>' }
+indices = [
+  '''Une puissance.''',
+]
+solution = '''$<<c>>^{<<p>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:produit'
+retour = '''Le pas est élevé à une puissance.'''
+
+[[question.jeu]]
+valeurs = { p = '2', c = '5', r = '25', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { p = '4', c = '3', r = '81', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { p = '3', c = '10', r = '1000', w1 = '30' }
+
+[[question]]
+id = 'MATH-303.C1.E08'
+type = 'nombre'
+niveau = 3
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Pas de 0,1 : erreur $<<a>>$. Pas de 0,01 : erreur $<<b>>$. Ordre de la méthode ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le pas est divisé par 10. Combien de zéros l'erreur gagne-t-elle ?''',
+]
+solution = '''L'erreur est divisée par $<<u>>$. Compte les zéros.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:produit'
+retour = '''Quelle puissance de 10 est-ce ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.05', b = '0.005', u = '10', r = '1', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '0.03', b = '0.0003', u = '100', r = '2', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.0002', u = '1000', r = '3', w1 = '1000' }
+
+[[question]]
+id = 'MATH-303.C1.E09'
+type = 'probleme'
+niveau = 3
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Dérivée simple, avec $h = 10^{-6}$.'''
+indices = [
+  '''Troncature : $h$. Arrondi : $10^{-16} \div h$.''',
+]
+solution = '''Avec ce pas, la formule est la seule coupable : six chiffres justes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Exposant de l'erreur de troncature ?'''
+reponse = '-6'
+verif = { calcul = '-6' }
+solution = '''C'est le pas.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'signe:signe_perdu'
+retour = '''Le pas est petit.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Exposant de l'erreur d'arrondi ?'''
+reponse = '-10'
+verif = { calcul = '-10' }
+solution = '''$-16 + 6$.'''
+
+[[question.partie.piege]]
+reponse = '-22'
+erreur = 'signe:signe_perdu'
+retour = '''On divise par le pas.'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Faut-il réduire le pas ?'''
+solution = '''Vers $10^{-8}$, les deux erreurs s'équilibrent.'''
+
+[[question.partie.choix]]
+texte = '''Oui, un peu'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : il est déjà bien plus petit que ce dont on a besoin'''
+erreur = 'methode:operation'
+retour = '''Laquelle des deux erreurs domine ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, jusqu'à $10^{-16}$'''
+erreur = 'methode:enonce_ignore'
+retour = '''Que devient l'arrondi, à ce pas ?'''
+
+[[question]]
+id = 'MATH-303.C1.E10'
+type = 'nombre'
+niveau = 4
+competences = ['MATH-303:erreurs_numeriques']
+enonce = '''Une machine a une erreur relative de $10^{-<<n>>}$. La dérivée simple a une troncature $h$, et un arrondi $10^{-<<n>>} \div h$. Exposant du **meilleur** pas ?'''
+reponse = '<<r>>'
+verif = { calcul = '-<<n>>/2' }
+indices = [
+  '''Écris l'égalité des deux erreurs.''',
+]
+solution = '''$h^2 = 10^{-<<n>>}$ : l'exposant est divisé par 2.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est $h^2$ qui vaut cela.'''
+
+[[question.jeu]]
+valeurs = { n = '8', r = '-4', w1 = '-8' }
+
+[[question.jeu]]
+valeurs = { n = '12', r = '-6', w1 = '-12' }
+
+[[question.jeu]]
+valeurs = { n = '20', r = '-10', w1 = '-20' }
