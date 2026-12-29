@@ -1,0 +1,240 @@
+
+
+[[question]]
+id = 'QUANT-403.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-403:risques_momentum']
+enonce = '''Gagnantes achetées : $<<a>>$ % ce mois-ci. Perdantes vendues : $<<b>>$ %. Gain de la stratégie, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le gain d'un côté, moins celui de l'autre.''',
+]
+solution = '''On retire $<<b>>$ à $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Que te coûte la hausse d'une action vendue ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '50', r = '-38', w1 = '62' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '-4', r = '7', w1 = '-1' }
+
+[[question.jeu]]
+valeurs = { a = '-6', b = '20', r = '-26', w1 = '14' }
+
+[[question]]
+id = 'QUANT-403.C5.E02'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-403:risques_momentum']
+enonce = '''Capital : 100. Un mois à $<<a>>$ %, puis un mois à $<<b>>$ %. Capital à la fin ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Après le premier mois : $<<y>>$.''',
+]
+solution = '''Le second pourcentage porte sur $<<y>>$, pas sur 100.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second pourcentage porte-t-il encore sur 100 ?'''
+
+[[question.jeu]]
+valeurs = { a = '-20', b = '20', y = '80', r = '96', w1 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '-60', b = '30', y = '40', r = '52', w1 = '70' }
+
+[[question.jeu]]
+valeurs = { a = '-25', b = '-20', y = '75', r = '60', w1 = '55' }
+
+[[question]]
+id = 'QUANT-403.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-403:risques_momentum']
+enonce = '''Actifs : $<<a>>$ M€. Dettes : $<<d>>$ M€. Les actifs prennent $<<h>>$ %. Hausse des fonds propres, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Fonds propres de départ : $<<y>>$ M€. Gain : $<<z>>$ M€.''',
+]
+solution = '''$<<z>> \div <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La dette augmente-t-elle avec les actifs ?'''
+
+[[question.jeu]]
+valeurs = { a = '80', d = '60', h = '10', y = '20', z = '8', r = '40', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '120', d = '100', h = '5', y = '20', z = '6', r = '30', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '400', d = '300', h = '3', y = '100', z = '12', r = '12', w1 = '3' }
+
+[[question]]
+id = 'QUANT-403.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-403:risques_momentum']
+enonce = '''Volatilité voulue : $<<c>>$ %. Volatilité récente : $<<v>>$ %. À pleine taille, le mois fait $<<r>>$ %. Résultat avec la taille réduite, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Taille : $<<y>>$.''',
+]
+solution = '''$<<y>>$ fois $<<r>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu appliqué la taille réduite ?'''
+
+[[question.jeu]]
+valeurs = { c = '20', v = '80', r = '-9', y = '0.25', w1 = '-36' }
+
+[[question.jeu]]
+valeurs = { c = '9', v = '18', r = '-7', y = '0.5', w1 = '-14' }
+
+[[question.jeu]]
+valeurs = { c = '12', v = '30', r = '-12', y = '0.4', w1 = '-30' }
+
+[[question]]
+id = 'QUANT-403.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['QUANT-403:risques_momentum']
+enonce = '''`a` : résultat de chaque seuil sur la période de validation. `b` : sur la période de test. Choisis le seuil **honnêtement**, puis rends son résultat de test.'''
+corrige = '''
+def annoncer(a, b):
+    k = max(a, key=a.get)
+    return b[k]
+'''
+depart = '''
+def annoncer(a, b):
+    ___
+    return b[k]
+'''
+indices = [
+  '''Le choix se fait sur `a`, l'annonce sur `b`.''',
+]
+solution = '''Le résultat annoncé est souvent moins beau : c'est le bon.'''
+
+[[question.test]]
+appel = '''annoncer({20: 0.6, 30: 0.9}, {20: 0.5, 30: 0.4})'''
+attendu = '''0.4'''
+message = '''Le seuil 30 gagne la validation : on annonce 0,4.'''
+
+[[question.test]]
+appel = '''annoncer({10: 0.3, 20: 0.7, 30: 0.5}, {10: 0.1, 20: 0.2, 30: 0.6})'''
+cache = true
+attendu = '''0.2'''
+message = '''Et avec trois seuils ?'''
+
+[[question.piege]]
+programme = '''
+def annoncer(a, b):
+    k = max(b, key=b.get)
+    return b[k]
+'''
+erreur = 'notion:honnete'
+retour = '''As-tu le droit de choisir en regardant le test ?'''
+
+[[question.piege]]
+programme = '''
+def annoncer(a, b):
+    k = min(a, key=a.get)
+    return b[k]
+'''
+erreur = 'signe:sens'
+retour = '''Gardes-tu le meilleur seuil, ou le pire ?'''
+
+[[question]]
+id = 'QUANT-403.C5.E06'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-403:risques_momentum']
+enonce = '''La taille passe de $<<a>>$ à $<<b>>$ fois le capital, du côté acheté **et** du côté vendu. Frais : $<<f>>$ % des montants échangés. Coût, en % du capital ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque côté bouge de $<<d>>$.''',
+]
+solution = '''$2 \times <<d>> \times <<f>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de côtés as-tu à changer ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '0.7', d = '0.3', f = '0.5', r = '0.3', w1 = '0.15' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.9', d = '0.7', f = '0.1', r = '0.14', w1 = '0.07' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.1', d = '0.5', f = '0.4', r = '0.4', w1 = '0.2' }
+
+[[question]]
+id = 'QUANT-403.C5.E07'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-403:risques_momentum']
+enonce = '''Le marché a perdu 45 % en un an. Ta stratégie est acheteuse de sociétés de santé, vendeuse de banques au bord du gouffre. Quel est ton **vrai** pari ?'''
+indices = [
+  '''Que se passe-t-il si le marché remonte de 15 % ?''',
+]
+solution = '''Le bêta des ventes dépasse de loin celui des achats.'''
+
+[[question.choix]]
+texte = '''Que le marché ne rebondira pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Que la santé montera'''
+erreur = 'notion:cause'
+retour = '''Et si les banques doublent le même mois ?'''
+
+[[question.choix]]
+texte = '''Aucun : achats et ventes se compensent'''
+erreur = 'notion:cause'
+retour = '''Les deux groupes ont-ils la même sensibilité ?'''
+
+[[question]]
+id = 'QUANT-403.C5.E08'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-403:risques_momentum']
+enonce = '''La règle de réduction t'a fait rater **un beau mois** à +12 %. Faut-il l'abandonner ?'''
+indices = [
+  '''Pourquoi l'avais-tu adoptée ?''',
+]
+solution = '''On juge une assurance sur toutes les années, pas sur un mois sans accident.'''
+
+[[question.choix]]
+texte = '''Non : c'est le prix de la protection'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : elle coûte trop cher'''
+erreur = 'notion:reduction'
+retour = '''Combien coûterait un mois à −40 % ?'''
+
+[[question.choix]]
+texte = '''Oui, puis la remettre après une perte'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Protège-t-on après l'accident ?'''

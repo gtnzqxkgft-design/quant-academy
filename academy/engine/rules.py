@@ -198,7 +198,7 @@ PROGRAM_LINE_CHARS = 30                 # W009: a line of code that fits a 360 p
 PROGRAM_MAX_DIGITS = 10                 # W009: an expected output nobody can compare by eye
 PROGRAM_FILES_MAX_CHARS = 4000          # [question.fichiers], all files together
 PROGRAM_MODULES = ('math', 'random', 'statistics', 'csv', 'json', 'datetime', 'collections', 'itertools', 'functools', 'heapq', 'bisect',
-                   'string', 'decimal', 'fractions', 'dataclasses', 're', 'io', 'sqlite3', 'base', 'terminal', 'numpy', 'pandas')      # what a program may import
+                   'string', 'decimal', 'fractions', 'dataclasses', 're', 'io', 'sqlite3', 'base', 'terminal', 'matplotlib', 'numpy', 'pandas')      # what a program may import
 PROGRAM_TOOLS = ('numpy', 'pandas')     # of which not in the standard library: kept apart in the app (app/scripts/python-outils.mjs)
 PROGRAM_CHECK_TIMEOUT_S = 60.0          # the child process that runs every program of a chapter
 PROGRAM_CHECK_MEMORY_BYTES = 1024 ** 3  # address space of that process

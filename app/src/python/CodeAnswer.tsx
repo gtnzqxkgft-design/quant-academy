@@ -20,7 +20,7 @@ import { CodeEditor } from './CodeEditor';
 import { verdictDit, virgule, type Dit } from './erreurs';
 import { lastRight } from './mine';
 import { check, stop, type Verdict } from './python';
-import { Explication, Phrase, Sortie, Valeur } from './Sortie';
+import { Dessins, Explication, Phrase, Sortie } from './Sortie';
 import { TryIt } from './TryIt';
 import { leave, useLancer } from './useLancer';
 import { usePython } from './usePython';
@@ -44,7 +44,7 @@ function Test({ test, ok }: { test: TestCode; ok: boolean | undefined }) {
       <span>
         {test.avec !== null && <>Avec {test.avec.trim().split('\n').map((line) => <Fragment key={line}><code className="qa-codeword">{line}</code>, </Fragment>)}</>}
         {test.sortie ? <>{test.avec === null ? 'Le' : 'le'} programme doit afficher</> : <><code className="qa-codeword">{test.appel}</code> doit donner{about}</>}
-        {alone ? <>{'\u202f'}:<code className="qa-codeword qa-tests-lines">{lines.join('\n')}</code></> : <>{' '}<Valeur>{lines[0]!}</Valeur></>}
+        {alone ? <>{'\u202f'}:<code className="qa-codeword qa-tests-lines">{lines.join('\n')}</code></> : <>{' '}<code className="qa-codeword">{lines[0]}</code></>}
         {ok !== undefined && <span className="sr-only">{ok ? ', réussi' : ', pas encore'}</span>}
       </span>
     </li>
@@ -287,6 +287,7 @@ export function useCodeRun(question: Question, options: RunOptions, reviewable: 
       )}
       {warning !== null && <p className="qa-notice"><Icon name="alert" size={18} /><span><Phrase pieces={warning} /></span></p>}
       {free.seen !== null && <Sortie lancer={free.seen.lancer} appels={free.appels} />}
+      {verdict !== null && 'dessins' in verdict.verdict && <Dessins dessins={verdict.verdict.dessins} />}
       <ul className="qa-tests" aria-label="Ce que ton programme doit donner">
         {visible.map(({ test, k }) => <Test key={k} test={test} ok={results[k]?.ok} />)}
         {hidden > 0 && (

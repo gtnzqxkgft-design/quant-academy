@@ -170,19 +170,50 @@ sys.modules.setdefault('base', _BASE)
 
 # --- Le terminal du cours : `from terminal import taper`. Le fichier voisin n'est lu que par le premier programme qui s'en sert. ---
 
+def _voisin(nom):
+    fiche = importlib.util.spec_from_file_location(nom, os.path.join(os.path.dirname(os.path.abspath(__file__)), nom + '.py'))
+    module = importlib.util.module_from_spec(fiche)
+    fiche.loader.exec_module(module)
+    return module
+
+
 def _terminal(nom):
     if nom != 'taper':
         raise AttributeError(nom)
-    fiche = importlib.util.spec_from_file_location('terminal', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'terminal.py'))
-    voisin = importlib.util.module_from_spec(fiche)
-    fiche.loader.exec_module(voisin)
-    _TERMINAL.taper = voisin.taper
+    _TERMINAL.taper = _voisin('terminal').taper
     return _TERMINAL.taper
 
 
 _TERMINAL = types.ModuleType('terminal')
 _TERMINAL.__getattr__ = _terminal
 sys.modules.setdefault('terminal', _TERMINAL)
+
+
+# --- Le dessin : `import matplotlib.pyplot as plt`. De même, graphique.py n'est lu qu'à la première commande. ---------------------
+
+def _pyplot(nom):
+    if nom.startswith('_'):
+        raise AttributeError(nom)
+    if not _DESSIN:
+        _DESSIN.append(_voisin('graphique'))
+    vars(_PYPLOT).update({k: v for k, v in vars(_DESSIN[0]).items() if not k.startswith('_')})
+    if nom not in vars(_PYPLOT):
+        raise AttributeError(f"module 'matplotlib.pyplot' has no attribute {nom!r}")
+    return vars(_PYPLOT)[nom]
+
+
+def _feuille_blanche():
+    """Le programme suivant ne trouve ni le dessin du précédent, ni ce qu'il a changé (`plt.title = 'Cours'`)."""
+    if _DESSIN:
+        _DESSIN[0].close()
+        for nom in [nom for nom in vars(_PYPLOT) if not nom.startswith('_')]:
+            delattr(_PYPLOT, nom)
+
+
+_DESSIN: list[types.ModuleType] = []
+_MATPLOTLIB, _PYPLOT = types.ModuleType('matplotlib'), types.ModuleType('matplotlib.pyplot')
+_PYPLOT.__getattr__, _MATPLOTLIB.pyplot, _MATPLOTLIB.__path__ = _pyplot, _PYPLOT, []
+sys.modules.update({'matplotlib': _MATPLOTLIB, 'matplotlib.pyplot': _PYPLOT})
 
 
 class _Partage:
@@ -214,6 +245,7 @@ class _Partage:
                 module = espace.get(n.value.id)
                 if isinstance(module, types.ModuleType) and module.__name__ not in self.modules:
                     sys.modules.pop(module.__name__, None)
+        _feuille_blanche()
         if 'decimal' in sys.modules:                      # le nombre de chiffres choisi par getcontext().prec
             sys.modules['decimal'].setcontext(sys.modules['decimal'].Context())
         sys.setrecursionlimit(self.recursion)
@@ -369,6 +401,7 @@ def _un_lancer(source, spec, appels=(), avec=None):
             if garde.cause or sortie.cause:
                 raise Arret(garde.cause or sortie.cause)
         r['sortie'] = affiche
+        r['dessins'] = _dessins(sortie.getvalue()[len(affiche):])
     except Arret as exc:
         # `tours` seulement quand il ne dépend pas de la vitesse de l'appareil
         cadre = garde.cadre or {}
@@ -408,6 +441,11 @@ def egal(a, b, tolerance=0.0):
 def texte_affiche(sortie):
     """Les espaces de fin de ligne et les lignes vides du début et de la fin ne comptent pas."""
     return '\n'.join(ligne.rstrip() for ligne in sortie.replace('\r\n', '\n').split('\n')).strip('\n')
+
+
+def _dessins(sortie):
+    """Les graphiques d'une sortie : ce que `plt.show()` de graphique.py écrit, une ligne par dessin."""
+    return [ligne for ligne in sortie.split('\n') if ligne.startswith('\x1dgraphique ')]
 
 
 def _lit(texte):
@@ -471,7 +509,7 @@ def verifier(source, spec):
     for k, regle in enumerate(spec.get('interdit', [])):
         if regle['mot'] in mots:
             return {'etat': 'consigne', 'regle': k}
-    tests = []
+    tests, dessins = [], []
     for k, test in enumerate(spec['tests']):
         signal(k)
         resultat, r = _essai(source, spec, test)
@@ -479,6 +517,8 @@ def verifier(source, spec):
             etat = 'erreur' if r['erreur'] else 'arret'
             return {'etat': etat, etat: r[etat], 'sortie': r['sortie']}
         tests.append(resultat)
+        if not test.get('cache'):
+            dessins += _dessins(r['sortie']) + r.get('dessins', [])
     if all(t['ok'] for t in tests):
         if all(test.get('avec') for test in spec['tests']):                  # ses propres données n'ont encore jamais servi
             signal(len(tests))
@@ -486,10 +526,11 @@ def verifier(source, spec):
             etat = 'erreur' if r['erreur'] else 'arret' if r['arret'] else None
             if etat:
                 return {'etat': etat, etat: r[etat], 'sortie': r['sortie']}
-        return {'etat': 'juste', 'tests': tests}
+        return {'etat': 'juste', 'tests': tests, **({'dessins': dessins} if dessins else {})}
     marque = [_empreinte(t) for t in tests]
     piege = next((k for k, p in enumerate(spec.get('pieges', [])) if all(map(_meme, marque, p['donne']))), None)
-    return {'etat': 'faux', 'tests': tests, 'rate': next(k for k, t in enumerate(tests) if not t['ok']), 'piege': piege}
+    return {'etat': 'faux', 'tests': tests, 'rate': next(k for k, t in enumerate(tests) if not t['ok']), 'piege': piege,
+            **({'dessins': dessins} if dessins else {})}
 
 
 def lancer(source, spec=None, appels=()):
@@ -497,7 +538,7 @@ def lancer(source, spec=None, appels=()):
     r, valeurs = _un_lancer(source, spec or {}, appels)
     etat = 'erreur' if r['erreur'] else 'arret' if r['arret'] else 'fini'
     return {'etat': etat, 'sortie': r['sortie'], 'erreur': r['erreur'], 'arret': r['arret'],
-            'appels': [_dit(v) for v in valeurs]}
+            'appels': [_dit(v) for v in valeurs], **({'dessins': r['dessins']} if r.get('dessins') else {})}
 
 
 # --- Côté auteur : appelé par academy/tools/programmes.py dans un processus enfant ------------------------------

@@ -19,13 +19,13 @@ export interface Arret {
 }
 export interface ResultatTest { ok: boolean; donne: string | null; erreur: Erreur | null; arret: Arret | null; absent: string | null }
 export type Verdict =
-  | { etat: 'juste'; tests: ResultatTest[] }
-  | { etat: 'faux'; tests: ResultatTest[]; rate: number; piege: number | null }
+  | { etat: 'juste'; tests: ResultatTest[]; dessins?: string[] }
+  | { etat: 'faux'; tests: ResultatTest[]; rate: number; piege: number | null; dessins?: string[] }
   | { etat: 'erreur'; erreur: Erreur; sortie: string }
   | { etat: 'arret'; arret: Arret; sortie: string }
   | { etat: 'a_completer'; ligne: number }
   | { etat: 'consigne'; regle: number };
-export interface Lancer { etat: 'fini' | 'erreur' | 'arret'; sortie: string; erreur: Erreur | null; arret: Arret | null; appels: string[] }
+export interface Lancer { etat: 'fini' | 'erreur' | 'arret'; sortie: string; erreur: Erreur | null; arret: Arret | null; appels: string[]; dessins?: string[] }
 
 // ---- between the page and the worker ----------------------------------------------------------------------------
 

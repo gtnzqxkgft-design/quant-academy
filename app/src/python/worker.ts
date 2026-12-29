@@ -8,6 +8,7 @@ import { loadPyodide } from 'pyodide';
 // @ts-expect-error no types in the package
 import createPyodideModule from 'pyodide/pyodide.asm.mjs';
 import epreuve from '../../../academy/lab/epreuve.py?raw';
+import graphique from '../../../academy/lab/graphique.py?raw';
 import terminal from '../../../academy/lab/terminal.py?raw';
 import type { BootFiles, FromWorker, Outils, ToWorker } from './python';
 
@@ -88,7 +89,8 @@ async function start(files: BootFiles, module: WebAssembly.Module | null): Promi
   const site = python.runPython('import site; site.getsitepackages()[0]') as string;
   python.FS.mkdirTree(site);
   python.FS.writeFile(`${site}/epreuve.py`, epreuve);
-  python.FS.writeFile(`${site}/terminal.py`, terminal);          // the terminal of the courses, read by epreuve.py when a program asks for it
+  python.FS.writeFile(`${site}/terminal.py`, terminal);          // the terminal and the drawing of the courses, read by epreuve.py when a program
+  python.FS.writeFile(`${site}/graphique.py`, graphique);        // asks for them
   python.runPython('import importlib; importlib.invalidate_caches()');
   python.runPython(BRIDGE);
   const heap = (python as unknown as { _module: { HEAP8: Int8Array } })._module;
