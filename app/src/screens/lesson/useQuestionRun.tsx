@@ -18,6 +18,7 @@ import { TryIt } from '../../python/TryIt';
 import {
   HYPERCORRECTION, HYPERCORRECTION_LATER, MAX_TRIES, checkAnswers, isFilled, keyLines, nudge, solutionHtml, type Nudge,
 } from '../../engine/lesson/attempt';
+import { sortOrders } from '../../engine/lesson/sortOrders';
 import {
   append, cardAnswered, hintRevealed, missionAnswered, solutionRevealed, type CardRef, type CardStatus, type Confidence as Level,
   type Context,
@@ -153,7 +154,8 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
   const inputs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
   const afterRef = useRef<HTMLDivElement | null>(null);
 
-  const orders = useMemo(() => Object.fromEntries(question.parts.map((part) => [part.id, displayOrder(part, question.id + part.id)])), [question]);
+  const orders = useMemo(() => (layout === 'sort' ? sortOrders(question)
+    : Object.fromEntries(question.parts.map((part) => [part.id, displayOrder(part, question.id + part.id)]))), [question, layout]);
   // Elements to put in order, after a wrong try: they stay as the student left them, and wait for a move.
   const [leftAs, setLeftAs] = useState<Record<string, number[]>>({});
 
@@ -353,7 +355,7 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
         const states = choiceStates(part);
         return (
           <div className="qa-sort-opts" role="radiogroup" aria-label={label}>
-            {part.choix.map((choice, index) => (
+            {(orders[part.id] ?? part.choix.map((_, k) => k)).map((index) => ({ choice: part.choix[index]!, index })).map(({ choice, index }) => (
               <button key={index} type="button" role="radio" className="qa-pill" aria-checked={chosen.includes(index)} data-index={index}
                 aria-label={spokenText(choice.texte_html ?? choice.texte_md) || undefined}
                 data-state={states[index] === 'struck' ? undefined : states[index]} disabled={inputLocked(part)}
