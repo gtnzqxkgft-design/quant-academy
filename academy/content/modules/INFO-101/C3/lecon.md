@@ -336,7 +336,14 @@ Frais : 10.00 EUR
 Remarque que la variable `taux` reçoit une valeur dans **chaque** branche, y compris le `else`. Si une branche l'oubliait, l'instruction `frais = montant * taux` provoquerait une `NameError` pour les montants qui passent par cette branche, et pour eux seulement : encore une raison de tester chaque branche.
 
 :::point id=P3 type=nombre reponse="2"
-La variable `rendement` vaut `0.035`. Combien de lignes affiche le programme à deux `if` successifs ci-dessus (celui qui teste `rendement > 0`, puis `rendement > 0.02`) ? Donne un entier.
+La variable `rendement` vaut `0.035`. Combien de lignes ce programme affiche-t-il ? Donne un entier.
+
+```python
+if rendement > 0:
+    print("hausse")
+if rendement > 0.02:
+    print("forte hausse")
+```
 :::
 
 ## Erreurs dans un bloc conditionnel {#S4}
@@ -474,14 +481,64 @@ Une règle de surveillance du risque signale les séances extrêmes. En 2025, le
 Avec un seuil d'alerte de 5 % en valeur absolue, choisi pour l'exemple, la condition s'écrit `rendement <= -0.05 or rendement >= 0.05`, où `rendement` est écrit en nombre décimal. Par la première loi de De Morgan, elle a la même valeur que `not (-0.05 < rendement and rendement < 0.05)`, c'est-à-dire `not (-0.05 < rendement < 0.05)`. Les deux séances citées déclenchent l'alerte, l'une par la première partie du `or`, l'autre par la seconde. Une alerte ne dit pas quoi faire : elle signale qu'une séance sort de l'ordinaire et mérite d'être examinée.
 :::
 
-Les deux labs du chapitre mettent ces outils en pratique, sur ton ordinateur, depuis le dossier racine du dépôt :
+Les deux derniers exercices du chapitre mettent ces outils en pratique, dans l'app : réparer une alerte de prix qui contient deux fautes signalées par Python et une faute de logique, puis écrire la décision d'exécution d'un ordre à cours limité. Dans les deux cas, ton programme est relancé avec d'autres valeurs que celles de départ : un programme qui ne marche que pour l'exemple fourni échoue.
 
-- `INFO-101.C3.L01` : réparer un script d'alerte de prix qui contient trois erreurs de syntaxe et une erreur de logique (`python -m academy lab start INFO-101.C3.L01`, puis `python -m academy lab check INFO-101.C3.L01`) ;
-- `INFO-101.C3.L02` : écrire la décision d'exécution d'un ordre à cours limité, à partir d'une règle donnée en français (`python -m academy lab start INFO-101.C3.L02`, puis `python -m academy lab check INFO-101.C3.L02`).
+:::point id=P5 type=nombre reponse="3"
+La variable `v` vaut 20. Quel nombre ce programme affiche-t-il ?
 
-Dans les deux cas, les tests relancent ton script avec d'autres valeurs que celles du fichier de départ : un script qui ne marche que pour l'exemple fourni échoue.
+```python
+if v < 0:
+    print(1)
+elif v < 20:
+    print(2)
+else:
+    print(3)
+```
+:::
 
-## Récapitulatif {#S6}
+## Comme en entretien : FizzBuzz {#S6}
+
+Un petit exercice est devenu un classique des entretiens de programmation. Pour un entier `n`, il faut afficher `Fizz` si `n` est un multiple de 3, `Buzz` si c'est un multiple de 5, `FizzBuzz` si c'est un multiple des deux, et le nombre lui-même dans les autres cas. Il ne demande aucune astuce : il vérifie que tu sais ranger des questions dans le bon ordre.
+
+Un nombre est un multiple de 3 quand le reste de sa division par 3 est nul, ce qui s'écrit `n % 3 == 0`. Donner un nom à chaque réponse rend la suite facile à lire.
+
+:::python
+```python
+n = 15
+trois = n % 3 == 0
+cinq = n % 5 == 0
+if trois and cinq:
+    print("FizzBuzz")
+elif trois:
+    print("Fizz")
+elif cinq:
+    print("Buzz")
+else:
+    print(n)
+```
+```sortie
+FizzBuzz
+```
+:::
+
+Le cas `trois and cinq` est le plus exigeant : il doit passer en premier. Placé après `elif trois`, il ne serait jamais atteint, car tout multiple de 15 est aussi un multiple de 3 et serait arrêté par cette question plus large.
+
+:::point id=P6 type=texte reponse="Buzz"
+Dans le programme ci-dessous, `n` vaut 20. Quel mot affiche-t-il ?
+
+```python
+if n % 3 == 0 and n % 5 == 0:
+    print("FizzBuzz")
+elif n % 3 == 0:
+    print("Fizz")
+elif n % 5 == 0:
+    print("Buzz")
+else:
+    print(n)
+```
+:::
+
+## Récapitulatif {#S7}
 
 :::resume
 - Une comparaison (`==`, `!=`, `<`, `<=`, `>`, `>=`) vaut `True` ou `False`. `=` range une valeur, `==` compare.

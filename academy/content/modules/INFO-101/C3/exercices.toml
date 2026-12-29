@@ -381,38 +381,178 @@ id = 'INFO-101.C3.E07'
 type = 'code'
 niveau = 3
 competences = ['INFO-101:erreurs', 'INFO-101:conditions']
-enonce = '''Lab : répare un script d'alerte de prix qui contient trois erreurs de syntaxe et une erreur de logique. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C3.L01'
+enonce = '''Répare cette alerte (exemple fictif). La règle : `vends` dès que le prix **touche** le stop, `attention` s'il est à moins de 55, `garde` sinon. Il y a deux fautes que Python signale, et une qu'il ne voit pas.'''
+depart = '''
+prix = 50
+stop = 50
+if prix < stop
+    print("vends")
+    elif prix < 55:
+    print("attention")
+else:
+    print("garde")
+'''
+corrige = '''
+prix = 50
+stop = 50
+if prix <= stop:
+    print("vends")
+elif prix < 55:
+    print("attention")
+else:
+    print("garde")
+'''
 indices = [
-  '''Lis la dernière ligne de chaque message : quel est le type d'erreur, et quelle ligne la ligne `File` indique-t-elle ? Pour une `IndentationError`, retrouve le message dans le tableau de la section *Erreurs dans un bloc conditionnel* du chapitre C3 et lis les remarques qui le suivent : quelle ligne faut-il décaler ?''',
-  '''Quand le script s'exécute sans message, essaie une valeur de `prix_jour` pour chaque catégorie du tableau de l'énoncé. Laquelle ne s'affiche jamais ? Pour atteindre son bloc, quelles conditions doivent être fausses avant lui ?''',
+  '''Regarde la fin de la ligne 3, puis le début de la ligne 5.''',
+  '''`if`, `elif` et `else` commencent dans la même colonne.''',
+  '''Essaie ensuite avec un prix de 50 exactement.''',
 ]
-solution = '''Le fichier `corrige.py` s'affiche dans l'écran Lab après un essai réussi. Les quatre erreurs et leur correction :
+solution = '''Trois corrections : `:` à la fin de la ligne 3, `elif` ramené au bord, et `<=` au lieu de `<`. Seules les deux premières provoquaient un message.'''
 
-1. Ligne 12, `if rendement > 0` : `SyntaxError: expected ':'`. On ajoute `:` à la fin.
-2. Ligne 16, `elif rendement = 0:` : `SyntaxError: invalid syntax. Maybe you meant '==' ...`. On écrit `==`.
-3. Ligne 21 : `IndentationError: expected an indented block after 'else' statement on line 20`. On décale `categorie = "forte baisse"` de 4 espaces.
-4. Erreur de logique, sans message : `rendement > 0` est testée avant `rendement > seuil`. Pour atteindre le bloc `forte hausse`, il faudrait que `rendement > 0` soit fausse, ce qui rend `rendement > seuil` impossible : ce bloc ne s'exécute jamais. On teste d'abord `rendement > seuil`, puis `rendement > 0`.
+[[question.test]]
+sortie = true
+attendu = '''vends'''
+message = '''Le prix touche le stop, pile. Que dit la règle ?'''
 
-Avec les valeurs du fichier, le rendement vaut environ $-2{,}77\,\%$ : le script affiche la catégorie `forte baisse` et la ligne d'alerte.'''
+[[question.test]]
+sortie = true
+avec = '''prix = 52'''
+cache = true
+attendu = '''attention'''
+message = '''À 52, on surveille.'''
+
+[[question.test]]
+sortie = true
+avec = '''prix = 55'''
+cache = true
+attendu = '''garde'''
+message = '''55 n'est pas « moins de 55 ».'''
+
+[[question.test]]
+sortie = true
+avec = '''prix = 44'''
+cache = true
+attendu = '''vends'''
+message = '''Sous le stop, un seul mot doit sortir.'''
+
+[[question.piege]]
+programme = '''
+prix = 50
+stop = 50
+if prix < stop:
+    print("vends")
+elif prix < 55:
+    print("attention")
+else:
+    print("garde")
+'''
+erreur = 'notion:frontiere_oubliee'
+retour = '''Python ne se plaint plus, mais ton programme se tait quand le prix touche le stop. Quel signe accepte l'égalité ?'''
+
+[[question.piege]]
+programme = '''
+prix = 50
+stop = 50
+if prix <= stop:
+    print("vends")
+if prix < 55:
+    print("attention")
+else:
+    print("garde")
+'''
+erreur = 'notion:if_pris_pour_elif'
+retour = '''À 44, ton programme affiche deux lignes. Quel mot relie les questions ?'''
 
 [[question]]
 id = 'INFO-101.C3.E08'
 type = 'code'
 niveau = 4
 competences = ['INFO-101:conditions', 'INFO-101:expressions']
-enonce = '''Lab : écris la décision d'exécution d'un ordre à cours limité, à l'achat comme à la vente, à partir d'une règle donnée en français. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C3.L02'
+enonce = '''Un ordre « à cours limité » (exemple fictif). À l'achat, il passe si le prix est **au plus** la limite. À la vente, s'il est **au moins** la limite. Range la réponse dans `ok`.'''
+depart = '''
+sens = "achat"
+prix = 48
+limite = 50
+if ___:
+    ok = ___
+else:
+    ok = ___
+print(ok)
+'''
+corrige = '''
+sens = "achat"
+prix = 48
+limite = 50
+if sens == "achat":
+    ok = prix <= limite
+else:
+    ok = prix >= limite
+print(ok)
+'''
 indices = [
-  '''Commence par dessiner la règle sous forme d'arbre : quelle question poses-tu en premier, et quelles questions ne se posent que pour un achat, ou que pour une vente ?''',
-  '''Le cas « ordre invalide » combine deux critères. Comment écris-tu « `sens` ne vaut ni `"achat"` ni `"vente"` » avec `==` ou `!=` ? Relis les lois de De Morgan.''',
-  '''As-tu essayé un prix exactement égal à la limite, et un coût exactement égal aux liquidités ? Relis les mots de la règle qui décrivent chaque refus : quel opérateur de comparaison les traduit exactement ?''',
+  '''La première question porte sur `sens`, qui est un texte.''',
+  '''`ok` reçoit directement la réponse d'une comparaison.''',
 ]
-solution = '''Le fichier `corrige.py` s'affiche dans l'écran Lab après un essai réussi. Sa structure :
+solution = '''`if sens == "achat":`, puis `ok = prix <= limite`. Dans l'autre bloc, `ok = prix >= limite`.'''
 
-1. Un premier `if` traite l'ordre invalide : `quantite <= 0 or (sens != "achat" and sens != "vente")`. « Ni achat ni vente » signifie « différent de achat **et** différent de vente » : c'est la deuxième loi de De Morgan appliquée à `not (sens == "achat" or sens == "vente")`. Écrire `or` entre les deux `!=` donnerait une condition toujours vraie.
-2. Un `elif sens == "achat":` contient une chaîne imbriquée : d'abord `prix_marche > prix_limite`, puis `quantite * prix_marche > liquidites`, sinon `"exécuté"`. Les comparaisons sont strictes, car un prix égal à la limite et un coût égal aux liquidités permettent l'exécution.
-3. Le `else` final traite la vente, seul cas restant : d'abord `prix_marche < prix_limite`, puis `quantite > titres_detenus`, sinon `"exécuté"`.
-4. Enfin `montant` vaut `quantite * prix_marche` si `decision == "exécuté"`, et `0.0` sinon.
+[[question.test]]
+sortie = true
+attendu = '''True'''
+message = '''Acheter à 48 quand on accepte jusqu'à 50 : l'ordre passe-t-il ?'''
 
-L'ordre des tests reproduit celui de l'énoncé : quand le prix et les moyens font tous deux défaut, c'est le prix qui est cité.'''
+[[question.test]]
+appel = '''ok'''
+avec = '''sens = "vente"'''
+cache = true
+attendu = '''False'''
+message = '''Vendre à 48 quand on veut au moins 50 ?'''
+
+[[question.test]]
+appel = '''ok'''
+avec = '''sens = "vente"
+prix = 50'''
+cache = true
+attendu = '''True'''
+message = '''Vendre pile à la limite ?'''
+
+[[question.test]]
+appel = '''ok'''
+avec = '''prix = 51'''
+cache = true
+attendu = '''False'''
+message = '''Acheter à 51 quand on accepte jusqu'à 50 ?'''
+
+[[question.test]]
+appel = '''ok'''
+avec = '''prix = 50'''
+cache = true
+attendu = '''True'''
+message = '''Acheter pile à la limite ?'''
+
+[[question.piege]]
+programme = '''
+sens = "achat"
+prix = 48
+limite = 50
+if sens == "achat":
+    ok = prix <= limite
+else:
+    ok = prix <= limite
+print(ok)
+'''
+erreur = 'enonce:sens_ignore'
+retour = '''Vends-tu aussi « au plus » à la limite ? Relis la deuxième phrase.'''
+
+[[question.piege]]
+programme = '''
+sens = "achat"
+prix = 48
+limite = 50
+if sens == "achat":
+    ok = prix < limite
+else:
+    ok = prix > limite
+print(ok)
+'''
+erreur = 'notion:frontiere_oubliee'
+retour = '''« Au plus » et « au moins » acceptent-ils la limite elle-même ?'''
