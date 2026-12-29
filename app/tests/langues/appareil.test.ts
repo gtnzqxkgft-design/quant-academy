@@ -88,7 +88,8 @@ describe('le chinois sur l\'appareil', () => {
     const app = await open(site, browser);
     await app.loadWeek((await app.loadIndex())!.langues[0]!.semaines[0]!);
     expect(names(browser)).toEqual(whole.filter((name) => !name.includes('sons/')));
-    expect(app.languesWords({ ...app.languesState(), read: true }, 'Chinois').text).toBe('Une partie du chinois est sur cet appareil.');
+    // the count of what is kept follows the page by a moment
+    await vi.waitFor(() => expect(app.languesWords({ ...app.languesState(), read: true }, 'Chinois').text).toBe('Une partie du chinois est sur cet appareil.'));
   });
 
   it('throws away a bundle spoilt here, and asks for it once', async () => {
