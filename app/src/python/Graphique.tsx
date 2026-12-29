@@ -96,7 +96,7 @@ export function Graphique({ dessin }: { dessin: Dessin }) {
     return (
       <g key={k} {...common}>
         {s.g === 'courbe' && s.t !== '' && <path className="qa-dessin-trait" strokeDasharray={DASH[s.t]} d={line(s)} />}
-        {s.p && s.x.map((v, i) => { const w = s.y[i]; return v !== null && w !== null && w !== undefined && <circle key={i} className="qa-dessin-point" cx={x(v)} cy={y(w)} r={3.4} />; })}
+        {s.p && s.x.map((v, i) => { const w = s.y[i]; return v !== null && w !== null && w !== undefined && <circle key={i} className="qa-dessin-point" cx={x(v)} cy={y(w)} r={s.x.length <= 20 ? 5 : 3.4} />; })}
       </g>
     );
   };

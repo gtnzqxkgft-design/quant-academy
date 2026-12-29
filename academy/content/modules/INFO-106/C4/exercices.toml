@@ -1,0 +1,418 @@
+
+
+[[question]]
+id = 'INFO-106.C4.E01'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-106:correlation_empirique']
+enonce = '''Somme des produits des écarts : $<<c>>$. Sommes des carrés : $<<a>>$ et $<<b>>$. Corrélation ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Racine de $<<a>>$ fois $<<b>>$ : $<<y>>$.''',
+]
+solution = '''$<<c>>$ divisé par $<<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine du produit ?'''
+
+[[question.jeu]]
+valeurs = { c = '7', a = '2', b = '98', y = '14', r = '0.5', w1 = '0.0357' }
+
+[[question.jeu]]
+valeurs = { c = '-6', a = '4', b = '36', y = '12', r = '-0.5', w1 = '-0.0417' }
+
+[[question.jeu]]
+valeurs = { c = '8', a = '5', b = '20', y = '10', r = '0.8', w1 = '0.08' }
+
+[[question]]
+id = 'INFO-106.C4.E02'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''Le **bêta** dit de combien l'action bouge quand le marché bouge de 1 %. C'est la covariance divisée par la variance du **marché**. Complète-le.'''
+corrige = '''
+def beta(marche, action):
+    m = sum(marche) / len(marche)
+    k = sum(action) / len(action)
+    c = u = v = 0
+    for a, b in zip(marche, action):
+        c += (a - m) * (b - k)
+        u += (a - m) ** 2
+        v += (b - k) ** 2
+    return round(c / u, 2)
+'''
+depart = '''
+def beta(marche, action):
+    m = sum(marche) / len(marche)
+    k = sum(action) / len(action)
+    c = u = v = 0
+    for a, b in zip(marche, action):
+        c += (a - m) * (b - k)
+        u += (a - m) ** 2
+        v += (b - k) ** 2
+    ___
+'''
+indices = [
+  '''u vient du marché, v vient de l'action.''',
+]
+solution = '''Corrélation 1 et bêta 2 : le lien est exact, et l'action bouge deux fois plus.'''
+
+[[question.test]]
+appel = '''beta([-2, -1, 0, 1, 2], [-4, -2, 0, 2, 4])'''
+attendu = '''2.0'''
+message = '''L'action amplifie le marché.'''
+
+[[question.test]]
+appel = '''beta([1, 2, 3], [6, 3, 0])'''
+cache = true
+attendu = '''-3.0'''
+message = '''Et une action qui va en sens contraire ?'''
+
+[[question.piege]]
+programme = '''
+def beta(marche, action):
+    m = sum(marche) / len(marche)
+    k = sum(action) / len(action)
+    c = u = v = 0
+    for a, b in zip(marche, action):
+        c += (a - m) * (b - k)
+        u += (a - m) ** 2
+        v += (b - k) ** 2
+    return round(c / v, 2)
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Divises-tu par la variance du marché, ou de l'action ?'''
+
+[[question.piege]]
+programme = '''
+def beta(marche, action):
+    m = sum(marche) / len(marche)
+    k = sum(action) / len(action)
+    c = u = v = 0
+    for a, b in zip(marche, action):
+        c += (a - m) * (b - k)
+        u += (a - m) ** 2
+        v += (b - k) ** 2
+    return round(c / (u * v) ** 0.5, 2)
+'''
+erreur = 'notion:correlation'
+retour = '''Est-ce un bêta, ou une corrélation ?'''
+
+[[question]]
+id = 'INFO-106.C4.E03'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''Matrice de covariance : 9 et 4 sur la diagonale, 1,5 ailleurs (en %²). Moitié-moitié.'''
+indices = [
+  '''Les écarts types sont 3 et 2.''',
+]
+solution = '''La corrélation est faible : le mélange est presque aussi calme que l'action la plus calme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Corrélation ?'''
+reponse = '0.25'
+verif = { calcul = '0.25' }
+solution = '''$1{,}5 \div (3 \times 2)$.'''
+
+[[question.partie.piege]]
+reponse = '0.04'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris les écarts types, ou les variances ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Variance du portefeuille, en %² ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$(9 + 1{,}5 + 1{,}5 + 4) \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '3.63'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté les deux cases à 1,5 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Son écart type, en % ?'''
+reponse = '2'
+unite = '%'
+verif = { calcul = '2' }
+solution = '''$\sqrt{4}$.'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'calcul:operation'
+retour = '''L'écart type du mélange est-il la moyenne de 3 et 2 ?'''
+
+[[question]]
+id = 'INFO-106.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''`m` : matrice de corrélation. `noms` : un nom d'une lettre par action. Trouve la paire **la moins corrélée**.'''
+corrige = '''
+def paire(m, noms):
+    bas = 2
+    nom = ''
+    for i in range(len(m)):
+        for j in range(i):
+            if m[i][j] < bas:
+                bas = m[i][j]
+                nom = noms[j] + noms[i]
+    return nom
+'''
+depart = '''
+def paire(m, noms):
+    bas = 2
+    nom = ''
+    for i in range(len(m)):
+        for j in range(i):
+            ___
+                bas = m[i][j]
+                nom = noms[j] + noms[i]
+    return nom
+'''
+indices = [
+  '''Compare au plus bas trouvé jusqu'ici.''',
+]
+solution = '''`range(i)` ne visite que la moitié sous la diagonale : chaque paire une fois.'''
+
+[[question.test]]
+appel = '''paire([[1, 0.6, 0.1], [0.6, 1, -0.3], [0.1, -0.3, 1]], 'ABC')'''
+attendu = ''''BC''''
+message = '''Une corrélation négative protège encore mieux.'''
+
+[[question.test]]
+appel = '''paire([[1, 0.2, 0.5], [0.2, 1, 0.9], [0.5, 0.9, 1]], 'ABC')'''
+cache = true
+attendu = ''''AB''''
+message = '''Et si la première paire est déjà la bonne ?'''
+
+[[question.piege]]
+programme = '''
+def paire(m, noms):
+    bas = 2
+    nom = ''
+    for i in range(len(m)):
+        for j in range(i):
+            if abs(m[i][j]) < bas:
+                bas = m[i][j]
+                nom = noms[j] + noms[i]
+    return nom
+'''
+erreur = 'signe:oubli_signe'
+retour = '''−0,3 est-il plus bas que 0,1 ?'''
+
+[[question.piege]]
+programme = '''
+def paire(m, noms):
+    bas = 2
+    nom = ''
+    for i in range(len(m)):
+        for j in range(i):
+            if m[i][j] < m[0][0]:
+                bas = m[i][j]
+                nom = noms[j] + noms[i]
+    return nom
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu au plus bas déjà trouvé ?'''
+
+[[question]]
+id = 'INFO-106.C4.E05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-106:correlation_empirique']
+enonce = '''$<<n>>$ jours de rendements, fenêtre de $<<w>>$ jours. Combien de corrélations glissantes ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<w>>+1' }
+indices = [
+  '''La première fenêtre finit au jour $<<w>>$.''',
+]
+solution = '''Du jour $<<w>>$ au jour $<<n>>$, les deux compris.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''As-tu compté la première fenêtre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Peux-tu calculer dès le premier jour ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', w = '20', r = '231', w1 = '230', w2 = '250' }
+
+[[question.jeu]]
+valeurs = { n = '500', w = '60', r = '441', w1 = '440', w2 = '500' }
+
+[[question.jeu]]
+valeurs = { n = '120', w = '30', r = '91', w1 = '90', w2 = '120' }
+
+[[question]]
+id = 'INFO-106.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''Avec pandas. Complète la corrélation **glissante** sur `w` jours. Les premiers jours, vides, sont retirés.'''
+corrige = '''
+import pandas as pd
+
+def glisse(x, y, w):
+    a = pd.Series(x)
+    b = pd.Series(y)
+    c = a.rolling(w).corr(b)
+    v = c.dropna().tolist()
+    return [round(t, 2) for t in v]
+'''
+depart = '''
+import pandas as pd
+
+def glisse(x, y, w):
+    a = pd.Series(x)
+    b = pd.Series(y)
+    ___
+    v = c.dropna().tolist()
+    return [round(t, 2) for t in v]
+'''
+indices = [
+  '''rolling prépare la fenêtre, corr calcule le lien avec b.''',
+]
+solution = '''`expanding` garde tout depuis le début : la fenêtre grandit au lieu de glisser.'''
+
+[[question.test]]
+appel = '''glisse([1, 2, 3, 1], [1, 2, 3, 2], 3)'''
+attendu = '''[1.0, 0.87]'''
+message = '''Les quatre jours du calcul en Python pur.'''
+
+[[question.test]]
+appel = '''glisse([4, 5, 7, 6, 8], [1, 3, 2, 5, 4], 4)'''
+cache = true
+attendu = '''[0.38, 0.0]'''
+message = '''Et avec d'autres jours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def glisse(x, y, w):
+    a = pd.Series(x)
+    b = pd.Series(y)
+    c = a.rolling(w).cov(b)
+    v = c.dropna().tolist()
+    return [round(t, 2) for t in v]
+'''
+erreur = 'notion:correlation'
+retour = '''Est-ce une corrélation, ou une covariance ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def glisse(x, y, w):
+    a = pd.Series(x)
+    b = pd.Series(y)
+    c = a.expanding(w).corr(b)
+    v = c.dropna().tolist()
+    return [round(t, 2) for t in v]
+'''
+erreur = 'notion:glissant'
+retour = '''La fenêtre oublie-t-elle les vieux jours ?'''
+
+[[question]]
+id = 'INFO-106.C4.E07'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''Un produit gagne quand le marché bouge **beaucoup**, dans n'importe quel sens. Marché : −3, 0, +3. Produit : +2, −4, +2 (en %).'''
+indices = [
+  '''Les deux moyennes sont nulles.''',
+]
+solution = '''La corrélation cherche une droite. Ce produit dessine un V.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des produits ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$-6 + 0 + 6$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'signe:oubli_signe'
+retour = '''Quel est le signe de (−3) × 2 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Corrélation ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''Zéro divisé par n'importe quel nombre positif.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'notion:correlation'
+retour = '''Que vaut la fraction quand le haut est nul ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le produit dépend-il du marché ?'''
+solution = '''Connaître le marché suffit à connaître le produit.'''
+
+[[question.partie.choix]]
+texte = '''Oui, entièrement'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non, la corrélation est nulle'''
+erreur = 'notion:correlation'
+retour = '''Si le marché fait −3 %, peux-tu prévoir le produit ?'''
+
+[[question.partie.choix]]
+texte = '''Un peu, à moitié'''
+erreur = 'enonce:mal_lu'
+retour = '''Reste-t-il un doute une fois le marché connu ?'''
+
+[[question]]
+id = 'INFO-106.C4.E08'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-106:correlation_empirique']
+enonce = '''$<<n>>$ actions sans aucun lien. Tu testes **toutes les paires**, avec 5 % de fausses alertes. Combien de faux liens ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compte d'abord les paires.''',
+]
+solution = '''Paires : $<<y>>$. On en prend 5 %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté chaque paire une seule fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Testes-tu des actions, ou des paires ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', y = '190', r = '9.5', w1 = '19', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '41', y = '820', r = '41', w1 = '82', w2 = '2.05' }
+
+[[question.jeu]]
+valeurs = { n = '16', y = '120', r = '6', w1 = '12', w2 = '0.8' }

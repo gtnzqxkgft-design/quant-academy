@@ -1,0 +1,423 @@
+
+
+[[question]]
+id = 'INFO-106.C5.E01'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Une action à $<<a>>$ € est coupée en $<<m>>$. Le lendemain, chaque morceau vaut $<<b>>$ €. Vrai rendement, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien valent tous tes morceaux ?''',
+]
+solution = '''Tu possèdes $<<y>>$ €, pour $<<a>>$ € la veille.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de morceaux possèdes-tu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''Est-ce un gain en euros, ou en % ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', m = '4', b = '51', y = '204', r = '2', w1 = '-74.5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '90', m = '3', b = '28.5', y = '85.5', r = '-5', w1 = '-68.33', w2 = '-4.5' }
+
+[[question.jeu]]
+valeurs = { a = '120', m = '2', b = '66', y = '132', r = '10', w1 = '-45', w2 = '12' }
+
+[[question]]
+id = 'INFO-106.C5.E02'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Nettoie un fichier : un cours nul est une **erreur**, et si une date revient, on garde la **dernière** valeur.'''
+corrige = '''
+def propre(jours):
+    d = {}
+    for jour, cours in jours:
+        if cours > 0:
+            d[jour] = cours
+    t = sorted(d.items())
+    return [list(x) for x in t]
+'''
+depart = '''
+def propre(jours):
+    d = {}
+    for jour, cours in jours:
+        ___
+            d[jour] = cours
+    t = sorted(d.items())
+    return [list(x) for x in t]
+'''
+indices = [
+  '''On ne garde que les cours positifs.''',
+]
+solution = '''Écrire deux fois dans un dictionnaire à la même clé remplace l'ancienne valeur.'''
+
+[[question.test]]
+appel = '''propre([(1, 100), (2, 0), (3, 102), (3, 103)])'''
+attendu = '''[[1, 100], [3, 103]]'''
+message = '''Un zéro et un doublon.'''
+
+[[question.test]]
+appel = '''propre([(2, 50), (1, 48)])'''
+cache = true
+attendu = '''[[1, 48], [2, 50]]'''
+message = '''Et un fichier dans le désordre ?'''
+
+[[question.piege]]
+programme = '''
+def propre(jours):
+    d = {}
+    for jour, cours in jours:
+        if cours >= 0:
+            d[jour] = cours
+    t = sorted(d.items())
+    return [list(x) for x in t]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un cours de zéro est-il possible ?'''
+
+[[question.piege]]
+programme = '''
+def propre(jours):
+    d = {}
+    for jour, cours in jours:
+        if jour not in d:
+            d[jour] = cours
+    t = sorted(d.items())
+    return [list(x) for x in t]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Garde-t-on la première valeur, ou la dernière ?'''
+
+[[question]]
+id = 'INFO-106.C5.E03'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Une action a perdu $<<p>>$ % depuis son plus haut. De combien de % doit-elle **monter** pour y revenir ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Pars de 100 €. Combien reste-t-il ?''',
+]
+solution = '''Il reste $<<y>>$ € sur 100. Il faut regagner $<<p>>$ € avec $<<y>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Le gain se calcule-t-il sur 100 €, ou sur ce qui reste ?'''
+
+[[question.jeu]]
+valeurs = { p = '20', y = '80', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '50', y = '50', r = '100', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { p = '60', y = '40', r = '150', w1 = '60' }
+
+[[question]]
+id = 'INFO-106.C5.E04'
+type = 'code'
+niveau = 2
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Quelle part des jours est **gagnante**, en % ? Un jour à 0 % n'est pas gagnant.'''
+corrige = '''
+def gagnants(r):
+    n = 0
+    for x in r:
+        if x > 0:
+            n = n + 1
+    return round(100 * n / len(r), 1)
+'''
+depart = '''
+def gagnants(r):
+    n = 0
+    for x in r:
+        ___
+            n = n + 1
+    return round(100 * n / len(r), 1)
+'''
+indices = [
+  '''Strictement au-dessus de zéro.''',
+]
+solution = '''Beaucoup d'actions montent un peu plus d'un jour sur deux.'''
+
+[[question.test]]
+appel = '''gagnants([1, -2, 0, 3])'''
+attendu = '''50.0'''
+message = '''Deux jours sur quatre.'''
+
+[[question.test]]
+appel = '''gagnants([2, -1, 1])'''
+cache = true
+attendu = '''66.7'''
+message = '''Et avec trois jours ?'''
+
+[[question.piege]]
+programme = '''
+def gagnants(r):
+    n = 0
+    for x in r:
+        if x >= 0:
+            n = n + 1
+    return round(100 * n / len(r), 1)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un jour à 0 % est-il gagnant ?'''
+
+[[question.piege]]
+programme = '''
+def gagnants(r):
+    n = 0
+    for x in r:
+        if x < 0:
+            n = n + 1
+    return round(100 * n / len(r), 1)
+'''
+erreur = 'signe:sens'
+retour = '''Comptes-tu les gains, ou les pertes ?'''
+
+[[question]]
+id = 'INFO-106.C5.E05'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Qu'affiche ce programme ?'''
+affiche = '''
+def nettoie(r):
+    r.remove(0)
+    return r
+a = [1, 0, 2]
+b = nettoie(a)
+print(len(a))
+print(len(b))
+'''
+acceptees = ['''2
+2''']
+indices = [
+  '''Combien de listes ce programme a-t-il créées ?''',
+]
+solution = '''La fonction a modifié la liste d'origine. Relancer la cellule planterait : il n'y a plus de zéro.'''
+
+[[question.piege]]
+reponse = '''3
+2'''
+erreur = 'notion:mutation'
+retour = '''a et b sont-elles deux listes, ou une seule ?'''
+
+[[question.piege]]
+reponse = '''3
+3'''
+erreur = 'enonce:mal_lu'
+retour = '''Que fait remove ?'''
+
+[[question]]
+id = 'INFO-106.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Même nettoyage, **sans abîmer** la liste d'origine. Complète `t`. La fonction `essai` compare les deux longueurs.'''
+corrige = '''
+def sans_zero(r):
+    t = [x for x in r if x != 0]
+    return t
+
+def essai(r):
+    t = sans_zero(r)
+    return [len(r), len(t)]
+'''
+depart = '''
+def sans_zero(r):
+    ___
+    return t
+
+def essai(r):
+    t = sans_zero(r)
+    return [len(r), len(t)]
+'''
+indices = [
+  '''Une nouvelle liste, avec tout sauf les zéros.''',
+]
+solution = '''Une fonction qui ne touche pas à ses données se relance autant qu'on veut.'''
+
+[[question.test]]
+appel = '''essai([1, 0, -2, 0])'''
+attendu = '''[4, 2]'''
+message = '''Quatre jours avant, deux après.'''
+
+[[question.test]]
+appel = '''essai([0, 3, -1])'''
+cache = true
+attendu = '''[3, 2]'''
+message = '''Et avec un seul zéro ?'''
+
+[[question.piege]]
+programme = '''
+def sans_zero(r):
+    t = r
+    t.remove(0)
+    return t
+
+def essai(r):
+    t = sans_zero(r)
+    return [len(r), len(t)]
+'''
+erreur = 'notion:mutation'
+retour = '''As-tu créé une nouvelle liste ?'''
+
+[[question.piege]]
+programme = '''
+def sans_zero(r):
+    t = [x for x in r if x > 0]
+    return t
+
+def essai(r):
+    t = sans_zero(r)
+    return [len(r), len(t)]
+'''
+erreur = 'signe:oubli_signe'
+retour = '''−2 est-il un jour vide ?'''
+
+[[question]]
+id = 'INFO-106.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Un fonds vaut 100 au départ, 150 après un an, 120 après deux ans.'''
+indices = [
+  '''Pour la perte, compare au plus haut.''',
+]
+solution = '''Trois nombres, trois histoires vraies sur le même fonds.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Rendement total, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''$120 \div 100 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '-20'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Compares-tu au départ, ou au plus haut ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pire perte depuis un plus haut, en % ?'''
+reponse = '-20'
+unite = '%'
+verif = { calcul = '-20' }
+solution = '''$120 \div 150 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '-30'
+erreur = 'unite:pourcentage_decimal'
+retour = '''Est-ce une perte en euros, ou en % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Hausse nécessaire pour revenir à 150, en % ?'''
+reponse = '25'
+unite = '%'
+verif = { calcul = '25' }
+solution = '''$150 \div 120 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'calcul:operation'
+retour = '''Pars-tu de 150, ou de 120 ?'''
+
+[[question]]
+id = 'INFO-106.C5.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:rapport_reproductible']
+enonce = '''Compare une action à son indice, en base 100. Complète la ligne de l'**indice**. La fonction rend l'écart final, en points.'''
+corrige = '''
+import matplotlib.pyplot as plt
+
+def compare(a, b):
+    x = [100 * c / a[0] for c in a]
+    y = [100 * c / b[0] for c in b]
+    plt.plot(x, label='action')
+    plt.plot(y, label='indice')
+    plt.legend()
+    plt.show()
+    return round(x[-1] - y[-1], 1)
+'''
+depart = '''
+import matplotlib.pyplot as plt
+
+def compare(a, b):
+    x = [100 * c / a[0] for c in a]
+    ___
+    plt.plot(x, label='action')
+    plt.plot(y, label='indice')
+    plt.legend()
+    plt.show()
+    return round(x[-1] - y[-1], 1)
+'''
+indices = [
+  '''La même formule que pour l'action, avec b.''',
+]
+solution = '''Les deux courbes partent de 100 : on voit tout de suite qui a gagné.'''
+
+[[question.test]]
+appel = '''compare([50, 55, 58, 60], [200, 204, 210, 220])'''
+attendu = '''10.0'''
+message = '''L'action finit devant.'''
+
+[[question.test]]
+appel = '''compare([10, 9], [5, 6])'''
+cache = true
+attendu = '''-30.0'''
+message = '''Et quand elle finit derrière ?'''
+
+[[question.piege]]
+programme = '''
+import matplotlib.pyplot as plt
+
+def compare(a, b):
+    x = [100 * c / a[0] for c in a]
+    y = [100 * c / a[0] for c in b]
+    plt.plot(x, label='action')
+    plt.plot(y, label='indice')
+    plt.legend()
+    plt.show()
+    return round(x[-1] - y[-1], 1)
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Quel est le premier cours de l'indice ?'''
+
+[[question.piege]]
+programme = '''
+import matplotlib.pyplot as plt
+
+def compare(a, b):
+    x = [100 * c / a[0] for c in a]
+    y = [100 * c / b[-1] for c in b]
+    plt.plot(x, label='action')
+    plt.plot(y, label='indice')
+    plt.legend()
+    plt.show()
+    return round(x[-1] - y[-1], 1)
+'''
+erreur = 'signe:sens'
+retour = '''La base est-elle le premier jour, ou le dernier ?'''

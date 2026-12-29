@@ -1,0 +1,374 @@
+
+
+[[question]]
+id = 'INFO-106.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''La fonction de répartition vaut $<<a>>$ à −1 % et $<<b>>$ à +1 %. Quelle part des jours se trouve **entre** les deux ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Retire ceux qui sont déjà passés.''',
+]
+solution = '''On retire $<<a>>$ à $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours sous −1 % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Veux-tu un milieu, ou une différence ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.65', r = '0.45', w1 = '0.65', w2 = '0.425' }
+
+[[question.jeu]]
+valeurs = { a = '0.1', b = '0.9', r = '0.8', w1 = '0.9', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.35', b = '0.5', r = '0.15', w1 = '0.5', w2 = '0.425' }
+
+[[question]]
+id = 'INFO-106.C3.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Écris $F(x)$ : la part des jours à `x` **ou moins**.'''
+corrige = '''
+def repartition(r, x):
+    n = 0
+    for v in r:
+        if v <= x:
+            n = n + 1
+    return n / len(r)
+'''
+depart = '''
+def repartition(r, x):
+    n = 0
+    for v in r:
+        ___
+            n = n + 1
+    return n / len(r)
+'''
+indices = [
+  '''« Ou moins » : le jour égal à x compte.''',
+]
+solution = '''C'est la hauteur de la courbe en x.'''
+
+[[question.test]]
+appel = '''repartition([1, 2, 2, 5], 2)'''
+attendu = '''0.75'''
+message = '''Trois jours sur quatre.'''
+
+[[question.test]]
+appel = '''repartition([1, 2, 3, 4, 5], 4)'''
+cache = true
+attendu = '''0.8'''
+message = '''Et un peu plus loin dans la file ?'''
+
+[[question.piege]]
+programme = '''
+def repartition(r, x):
+    n = 0
+    for v in r:
+        if v < x:
+            n = n + 1
+    return n / len(r)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le jour égal à x compte-t-il ?'''
+
+[[question.piege]]
+programme = '''
+def repartition(r, x):
+    n = 0
+    for v in r:
+        if v > x:
+            n = n + 1
+    return n / len(r)
+'''
+erreur = 'signe:sens'
+retour = '''Comptes-tu les jours en dessous, ou au-dessus ?'''
+
+[[question]]
+id = 'INFO-106.C3.E03'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''La loi normale laisse 0,3 % des jours au-delà de trois écarts types. Combien en attends-tu sur $<<n>>$ jours ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''0,3 % s'écrit 0,003.''',
+]
+solution = '''$<<n>>$ fois 0,003.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''0,3 %, est-ce 0,03 ou 0,003 ?'''
+
+[[question.jeu]]
+valeurs = { n = '2000', r = '6', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '5000', r = '15', w1 = '150' }
+
+[[question.jeu]]
+valeurs = { n = '500', r = '1.5', w1 = '15' }
+
+[[question]]
+id = 'INFO-106.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Selon la loi normale, un jour sous `z` écarts types arrive une fois tous les combien d'**années** ? `n` : jours par an.'''
+corrige = '''
+from statistics import NormalDist
+
+def annees(z, n):
+    p = NormalDist().cdf(z)
+    return round(1 / (p * n), 1)
+'''
+depart = '''
+from statistics import NormalDist
+
+def annees(z, n):
+    ___
+    return round(1 / (p * n), 1)
+'''
+indices = [
+  '''cdf est la fonction de répartition de la loi normale.''',
+]
+solution = '''À −5, la réponse dépasse 13 000 ans. Les marchés n'attendent pas si longtemps.'''
+
+[[question.test]]
+appel = '''annees(-3, 250)'''
+attendu = '''3.0'''
+message = '''Environ une fois tous les trois ans.'''
+
+[[question.test]]
+appel = '''annees(-4, 250)'''
+cache = true
+attendu = '''126.3'''
+message = '''Et un écart type plus loin ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import NormalDist
+
+def annees(z, n):
+    p = NormalDist().cdf(-z)
+    return round(1 / (p * n), 1)
+'''
+erreur = 'signe:sens'
+retour = '''Cherches-tu la part sous z, ou au-dessus ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import NormalDist
+
+def annees(z, n):
+    p = NormalDist().pdf(z)
+    return round(1 / (p * n), 1)
+'''
+erreur = 'notion:repartition'
+retour = '''Veux-tu la hauteur de la cloche, ou la part à sa gauche ?'''
+
+[[question]]
+id = 'INFO-106.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Moyenne des cubes des écarts : $<<c>>$. Écart type : $<<s0>>$. Asymétrie ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le cube de $<<s0>>$ vaut $<<y>>$.''',
+]
+solution = '''$<<c>>$ divisé par $<<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''Divises-tu par le carré, ou par le cube ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''As-tu élevé l'écart type au cube ?'''
+
+[[question.jeu]]
+valeurs = { c = '-27', s0 = '3', y = '27', r = '-1', w1 = '-3', w2 = '-9' }
+
+[[question.jeu]]
+valeurs = { c = '16', s0 = '2', y = '8', r = '2', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { c = '-4', s0 = '2', y = '8', r = '-0.5', w1 = '-1', w2 = '-2' }
+
+[[question]]
+id = 'INFO-106.C3.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Complète l'**asymétrie** : la moyenne des cubes `c`, divisée par le cube de l'écart type. `v` est la variance.'''
+corrige = '''
+def asymetrie(r):
+    n = len(r)
+    m = sum(r) / n
+    d = [x - m for x in r]
+    v = sum(x ** 2 for x in d) / n
+    c = sum(x ** 3 for x in d) / n
+    a = c / v ** 1.5
+    return round(a, 2)
+'''
+depart = '''
+def asymetrie(r):
+    n = len(r)
+    m = sum(r) / n
+    d = [x - m for x in r]
+    v = sum(x ** 2 for x in d) / n
+    c = sum(x ** 3 for x in d) / n
+    ___
+    return round(a, 2)
+'''
+indices = [
+  '''La racine, puis le cube : puissance 0,5 fois 3.''',
+]
+solution = '''Le résultat n'a pas d'unité : on peut comparer deux actions.'''
+
+[[question.test]]
+appel = '''asymetrie([-4, 1, 1, 1, 1])'''
+attendu = '''-1.5'''
+message = '''Une grosse perte.'''
+
+[[question.test]]
+appel = '''asymetrie([0, 0, 0, 4])'''
+cache = true
+attendu = '''1.15'''
+message = '''Et avec un gros gain ?'''
+
+[[question.piege]]
+programme = '''
+def asymetrie(r):
+    n = len(r)
+    m = sum(r) / n
+    d = [x - m for x in r]
+    v = sum(x ** 2 for x in d) / n
+    c = sum(x ** 3 for x in d) / n
+    a = c / v
+    return round(a, 2)
+'''
+erreur = 'puissance:exposant'
+retour = '''v est-il l'écart type, ou son carré ?'''
+
+[[question.piege]]
+programme = '''
+def asymetrie(r):
+    n = len(r)
+    m = sum(r) / n
+    d = [x - m for x in r]
+    v = sum(x ** 2 for x in d) / n
+    c = sum(x ** 3 for x in d) / n
+    a = c / v ** 3
+    return round(a, 2)
+'''
+erreur = 'puissance:exposant'
+retour = '''Le cube de la racine de v, est-ce v au cube ?'''
+
+[[question]]
+id = 'INFO-106.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Moyenne nulle, écart type 1 %. Quantiles observés : **−3,5 %** (à 1 %) et **+2,4 %** (à 99 %). La loi normale les place à 2,33 écarts types de la moyenne.'''
+indices = [
+  '''Calcule d'abord les deux quantiles normaux.''',
+]
+solution = '''À gauche, un gros écart. À droite, presque rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quantile normal à 1 %, en % ?'''
+reponse = '-2.33'
+unite = '%'
+verif = { calcul = '-2.33' }
+solution = '''$0 - 2{,}33 \times 1$.'''
+
+[[question.partie.piege]]
+reponse = '2.33'
+erreur = 'signe:oubli_signe'
+retour = '''Est-ce un bon jour, ou un mauvais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Écart à gauche, en points de % ?'''
+reponse = '-1.17'
+verif = { calcul = '-1.17' }
+solution = '''$-3{,}5 + 2{,}33$.'''
+
+[[question.partie.piege]]
+reponse = '-5.83'
+erreur = 'calcul:operation'
+retour = '''Veux-tu une somme, ou un écart ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que dit ce diagramme ?'''
+solution = '''Les fortes baisses dépassent la prévision, pas les fortes hausses.'''
+
+[[question.partie.choix]]
+texte = '''Queue épaisse à gauche seulement'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Queues épaisses des deux côtés'''
+erreur = 'enonce:mal_lu'
+retour = '''De combien 2,4 dépasse-t-il 2,33 ?'''
+
+[[question.partie.choix]]
+texte = '''Une loi normale'''
+erreur = 'notion:qq'
+retour = '''Un écart de 1,17 point est-il un détail ?'''
+
+[[question]]
+id = 'INFO-106.C3.E08'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-106:distributions_empiriques']
+enonce = '''Sur une droite quantile-quantile : à −1 écart type, l'action est à $<<a>>$ %. À +1 écart type, elle est à $<<b>>$ %. Quel est son **écart type**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Entre les deux points, il y a deux écarts types.''',
+]
+solution = '''Différence : $<<y>>$, sur deux écarts types.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Est-ce l'écart type, ou la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'écarts types séparent −1 et +1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '-1.8', b = '2.2', y = '4', r = '2', w1 = '0.2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '-1', b = '1.4', y = '2.4', r = '1.2', w1 = '0.2', w2 = '2.4' }
+
+[[question.jeu]]
+valeurs = { a = '-3.2', b = '2.8', y = '6', r = '3', w1 = '-0.2', w2 = '6' }
