@@ -147,21 +147,73 @@ id = 'INFO-101.C4.E04'
 type = 'code'
 niveau = 2
 competences = ['INFO-101:iteration_intro']
-enonce = '''Lab : écris les fonctions `rendement_simple`, `rendements` et `nb_hausses`, puis affiche les rendements hebdomadaires d'une liste de prix et le nombre de semaines en hausse. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C4.L01'
+enonce = '''`nb` doit compter les jours de hausse d'une liste de prix : ceux où le prix dépasse celui de la veille. Écris la condition.'''
+depart = '''
+def nb(p):
+    n = 0
+    for i in range(1, len(p)):
+        if ___:
+            n = n + 1
+    return n
+print(nb([40, 42, 41, 45]))
+'''
+corrige = '''
+def nb(p):
+    n = 0
+    for i in range(1, len(p)):
+        if p[i] > p[i-1]:
+            n = n + 1
+    return n
+print(nb([40, 42, 41, 45]))
+'''
 indices = [
-  '''Pour `rendement_simple` : la formule tient en une ligne. Comment une fonction transmet-elle son résultat au code qui l'appelle ? Relis la propriété *Ce que renvoie un appel de fonction* du chapitre C4.''',
-  '''Pour `rendements` : combien de rendements donne une liste de $n$ prix ? Quelles valeurs l'indice `i` doit-il prendre pour que `liste_prix[i - 1]` et `liste_prix[i]` existent toujours ?''',
-  '''Pour `nb_hausses` : crée un compteur avant la boucle, et augmente-le seulement quand une condition est vraie. Où places-tu le `return` ?''',
+  '''Le prix du jour est `p[i]`. Et celui de la veille ?''',
+  '''La condition a la forme : prix du jour, signe, prix de la veille.''',
 ]
-solution = '''Démarche :
+solution = '''`if p[i] > p[i-1]:`. La boucle part de 1, donc la veille existe toujours.'''
 
-1. `rendement_simple(p0, p1)` renvoie `p1 / p0 - 1` avec `return`.
-2. `rendements(liste_prix)` part d'une liste vide, parcourt les indices `i` de `range(1, len(liste_prix))`, ajoute `rendement_simple(liste_prix[i - 1], liste_prix[i])` à la liste avec `append`, puis renvoie la liste **après** la boucle. Pour $n$ prix, `range(1, n)` produit $n - 1$ indices, donc $n - 1$ rendements.
-3. `nb_hausses(liste_rendements)` crée un compteur à 0 avant la boucle, l'augmente de 1 pour chaque rendement `r` tel que `r > 0`, et le renvoie après la boucle.
-4. L'affichage parcourt les indices de `rdts` et écrit `i + 1` pour numéroter à partir de 1, avec le format `:.2f` sur le rendement multiplié par 100.
+[[question.test]]
+sortie = true
+attendu = '''2'''
+message = '''De 40 à 42, de 42 à 41, de 41 à 45 : combien de hausses ?'''
 
-Le fichier `corrige.py` s'affiche dans l'écran Lab après une exécution réussie, ou selon la règle des indices et des essais.'''
+[[question.test]]
+appel = '''nb([5, 5, 6])'''
+cache = true
+attendu = '''1'''
+message = '''Un prix qui ne bouge pas, est-ce une hausse ?'''
+
+[[question.test]]
+appel = '''nb([9, 8, 7])'''
+cache = true
+attendu = '''0'''
+message = '''Et si le prix ne fait que baisser ?'''
+
+[[question.piege]]
+programme = '''
+def nb(p):
+    n = 0
+    for i in range(1, len(p)):
+        if p[i] > p[0]:
+            n = n + 1
+    return n
+print(nb([40, 42, 41, 45]))
+'''
+erreur = 'notion:debut_pris_pour_veille'
+retour = '''41 dépasse bien 40, le premier prix. Mais dépasse-t-il celui de la veille ?'''
+
+[[question.piege]]
+programme = '''
+def nb(p):
+    n = 0
+    for i in range(1, len(p)):
+        if p[i] >= p[i-1]:
+            n = n + 1
+    return n
+print(nb([40, 42, 41, 45]))
+'''
+erreur = 'notion:frontiere_oubliee'
+retour = '''De 5 à 5, ta fonction compte une hausse. Quel signe refuse l'égalité ?'''
 
 [[question]]
 id = 'INFO-101.C4.E05'
@@ -221,31 +273,96 @@ valeurs = { n = '13', k = '12', v = '11' }
 id = 'INFO-101.C4.E06'
 type = 'code'
 niveau = 3
-competences = ['INFO-101:lecture_csv', 'INFO-101:iteration_intro']
-enonce = '''Lab : écris la fonction `lire_cours`, qui lit un fichier CSV avec le module `csv` et renvoie sa deuxième colonne convertie en nombres, puis applique-la au fichier des cours de SPY en 2025 et affiche le nombre de cours, le premier, le dernier et la variation sur la période. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C4.L02'
+competences = ['INFO-101:lecture_csv']
+enonce = '''Écris le milieu de `lire` : elle saute les titres, puis renvoie la deuxième colonne en nombres. `f` joue le rôle du fichier ouvert.'''
+depart = '''
+import csv
+def lire(f):
+    lect = csv.reader(f)
+    prix = []
+    # à toi
+    return prix
+f = ["j,prix", "1,40", "2,42"]
+print(lire(f))
+'''
+corrige = '''
+import csv
+def lire(f):
+    lect = csv.reader(f)
+    prix = []
+    next(lect)
+    for l in lect:
+        x = float(l[1])
+        prix.append(x)
+    return prix
+f = ["j,prix", "1,40", "2,42"]
+print(lire(f))
+'''
 indices = [
-  '''Dans quel ordre faut-il faire les choses : ouvrir le fichier, créer le lecteur, sauter l'en-tête, parcourir les lignes ? Relis la méthode de la section *Lire un fichier CSV avec le module csv* du chapitre C4.''',
-  '''De quel type est `ligne[1]` pour une ligne lue par `csv.reader`, et de quel type doivent être les éléments de la liste renvoyée ? Quelle fonction du chapitre C2 passe de l'un à l'autre ?''',
-  '''Si un test dit que `lire_cours` renvoie `None`, où as-tu placé `return`, et le corps de la fonction se termine-t-il par un `return` ?''',
+  '''D'abord une ligne qui saute les titres : `next(lect)`.''',
+  '''Puis une boucle `for l in lect:`, avec un bloc décalé de huit espaces.''',
+  '''Dans la boucle, prends `l[1]`, convertis-le, ajoute-le à `prix`.''',
 ]
-solution = '''Démarche :
+solution = '''Trois gestes : `next(lect)`, la boucle, puis `prix.append(float(l[1]))`. La fonction répond après la boucle.'''
 
-1. `lire_cours(chemin)` crée une liste vide, ouvre le fichier avec `with open(chemin, encoding="utf-8", newline="") as fichier:`, crée `csv.reader(fichier)`, consomme l'en-tête avec `next`, puis, dans une boucle `for`, ajoute `float(ligne[1])` à la liste. Le `return` de la liste vient **après** le bloc `with`, au niveau du corps de la fonction.
-2. `nb_cours` vaut `len(cours)`.
-3. Le premier cours est `cours[0]`, le dernier `cours[-1]` ; la variation est `cours[-1] / cours[0] - 1`, affichée en pourcentage avec `:.2f`.
-4. Contrôle : les cours affichés doivent être ceux du 2024-12-31 et du 2025-12-31 donnés dans l'énoncé.
+[[question.test]]
+sortie = true
+attendu = '''[40.0, 42.0]'''
+message = '''Deux lignes de prix : que doit contenir la liste renvoyée ?'''
 
-Le fichier `corrige.py` s'affiche dans l'écran Lab après une exécution réussie, ou selon la règle des indices et des essais.'''
+[[question.test]]
+appel = '''lire(["a,b", "x,3.5"])[0]'''
+cache = true
+attendu = '''3.5'''
+message = '''Avec d'autres titres et un prix à virgule, le premier élément est-il encore un nombre ?'''
+
+[[question.test]]
+appel = '''len(lire(["j,prix"]))'''
+cache = true
+attendu = '''0'''
+message = '''Un fichier qui n'a que ses titres : combien de prix ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def lire(f):
+    lect = csv.reader(f)
+    prix = []
+    next(lect)
+    for l in lect:
+        prix.append(l[1])
+    return prix
+f = ["j,prix", "1,40", "2,42"]
+print(lire(f))
+'''
+erreur = 'notion:conversion_oubliee'
+retour = '''Vois-tu les guillemets autour des prix ? Quelle fonction transforme un texte en nombre ?'''
+
+[[question.piege]]
+programme = '''
+import csv
+def lire(f):
+    lect = csv.reader(f)
+    prix = []
+    next(lect)
+    for l in lect:
+        prix.append(float(l[1]))
+        return prix
+    return prix
+f = ["j,prix", "1,40", "2,42"]
+print(lire(f))
+'''
+erreur = 'notion:return_dans_la_boucle'
+retour = '''Il ne reste qu'un prix. À quel moment ta fonction répond-elle ?'''
 
 [[question]]
 id = 'INFO-101.C4.E07'
 type = 'probleme'
 niveau = 4
 competences = ['INFO-101:lecture_csv', 'INFO-101:iteration_intro', 'INFO-101:erreurs']
-enonce = '''Le fichier `portefeuille.csv` (exemple fictif) décrit un petit portefeuille d'actions. Sa première ligne est l'en-tête `titre,quantite,prix` ; les trois lignes suivantes donnent, dans l'ordre : le titre `AAA`, détenu à $<<q1>>$ actions au prix de $<<p1>>$ EUR ; le titre `BBB`, $<<q2>>$ actions à $<<p2>>$ EUR ; le titre `CCC`, $<<q3>>$ actions à $<<p3>>$ EUR. Dans le fichier, les quantités et les prix sont écrits sans décimales.
+enonce = '''Le fichier `portefeuille.csv` (exemple fictif) décrit un petit portefeuille d'actions. Sa première ligne est l'en-tête `titre,quantite,prix` ; les trois lignes suivantes donnent, dans l'ordre : le titre `AAA`, détenu à $<<q1>>$ actions au prix de $<<p1>>$ € ; le titre `BBB`, $<<q2>>$ actions à $<<p2>>$ € ; le titre `CCC`, $<<q3>>$ actions à $<<p3>>$ €. Dans le fichier, les quantités et les prix sont écrits sans décimales.
 
-Un camarade a écrit ce script pour calculer la valeur totale du portefeuille. Les lignes sont numérotées à partir de 1, lignes vides comprises : la ligne 1 est `import csv`.
+Un camarade a écrit ce programme pour calculer la valeur totale du portefeuille. Les lignes sont numérotées à partir de 1, lignes vides comprises : la ligne 1 est `import csv`.
 
 ```python
 import csv
@@ -268,59 +385,59 @@ for v in valeurs:
 print(f"Valeur totale : {total} EUR")
 ```
 
-Quand on l'exécute, le script s'arrête sur une exception, sans rien afficher.'''
+Quand on l'exécute, le programme s'arrête sur une exception, sans rien afficher.'''
 indices = [
   '''Quel est le type des valeurs que `csv.reader` place dans la liste `ligne` ? Que se passe-t-il quand on multiplie deux valeurs de ce type ?''',
-  '''Le traceback cite deux lignes du script : celle de l'appel de la fonction et celle de l'instruction qui a échoué. Quelle ligne du script contient la multiplication qui échoue ? Compte à partir de `import csv`, lignes vides comprises.''',
+  '''Le message d'erreur cite deux lignes du programme : celle de l'appel de la fonction et celle de l'instruction qui a échoué. Quelle ligne du programme contient la multiplication qui échoue ? Compte à partir de `import csv`, lignes vides comprises.''',
   '''Une fois la fonction corrigée, calcule la valeur de chaque ligne du portefeuille, puis suis la boucle d'accumulation.''',
   '''La partie d demande une part de la valeur totale du portefeuille : quelle valeur la ligne `AAA` a-t-elle, et par quel total la divises-tu ?''',
 ]
-solution = '''Le script combine les trois outils du chapitre : une fonction, une lecture CSV et une boucle d'accumulation. L'erreur vient de la lecture : `csv.reader` donne des chaînes, que la fonction multiplie sans les convertir.'''
+solution = '''Le programme combine les trois outils du chapitre : une fonction, une lecture CSV et une boucle d'accumulation. L'erreur vient de la lecture : `csv.reader` donne des chaînes, que la fonction multiplie sans les convertir.'''
 
 [[question.partie]]
 id = 'a'
 type = 'texte'
 competences = ['INFO-101:lecture_csv', 'INFO-101:erreurs']
-enonce = '''Quel est le type de l'exception qui arrête le script ? Recopie le nom exact de l'exception, tel qu'il apparaît au début de la dernière ligne du message.'''
+enonce = '''Quel est le type de l'exception qui arrête le programme ? Recopie le nom exact de l'exception, tel qu'il apparaît au début de la dernière ligne du message.'''
 acceptees = ['TypeError']
 solution = '''1. `next(lecteur)` consomme l'en-tête ; le premier tour de boucle reçoit la ligne de `AAA`, sous la forme d'une liste de trois **chaînes**.
 2. L'appel `valeur_ligne(ligne)` calcule `ligne[1] * ligne[2]`, le produit de deux chaînes.
 3. Python sait répéter une chaîne un nombre entier de fois (`"ab" * 3`), mais pas multiplier une chaîne par une autre chaîne : c'est une opération impossible sur ces types. L'exception est une `TypeError`, avec le message `can't multiply sequence by non-int of type 'str'`.
 
-Ce n'est pas une `ValueError` : aucune conversion n'a été tentée, puisque le script n'appelle ni `int` ni `float`.'''
+Ce n'est pas une `ValueError` : aucune conversion n'a été tentée, puisque le programme n'appelle ni `int` ni `float`.'''
 
 [[question.partie.piege]]
 reponse = 'ValueError'
 erreur = 'type:exception_confondue'
-retour = '''Quelle opération échoue dans ce script, et sur quels types de valeurs porte-t-elle ? À quel genre de problème correspond une `ValueError` ?'''
+retour = '''Quelle opération échoue dans ce programme, et sur quels types de valeurs porte-t-elle ? À quel genre de problème correspond une `ValueError` ?'''
 
 [[question.partie]]
 id = 'b'
 type = 'nombre'
 competences = ['INFO-101:iteration_intro', 'INFO-101:erreurs']
-enonce = '''Le traceback cite deux lignes du script. Quel est le numéro de celle où l'opération a échoué ? Donne un entier.'''
+enonce = '''Le message d'erreur cite deux lignes du programme. Quel est le numéro de celle où l'opération a échoué ? Donne un entier.'''
 reponse = '5'
 verif = { calcul = '5' }
-solution = '''1. L'exception se produit pendant l'appel `valeur_ligne(ligne)`, écrit à la ligne 13 : le traceback cite d'abord cette ligne.
+solution = '''1. L'exception se produit pendant l'appel `valeur_ligne(ligne)`, écrit à la ligne 13 : le message d'erreur cite d'abord cette ligne.
 2. Puis il cite la ligne du corps de la fonction où le produit échoue : `return ligne[1] * ligne[2]`, à la ligne $5$ (ligne 1 : `import csv` ; lignes 2 et 3 vides ; ligne 4 : `def` ; ligne 5 : `return`).
-3. Le traceback se lit de bas en haut : la ligne citée en dernier, juste au-dessus du message, est la ligne $5$. C'est elle qu'il faut corriger ; la ligne 13 ne fait qu'appeler la fonction.'''
+3. Le message d'erreur se lit de bas en haut : la ligne citée en dernier, juste au-dessus du message, est la ligne $5$. C'est elle qu'il faut corriger ; la ligne 13 ne fait qu'appeler la fonction.'''
 
 [[question.partie.piege]]
 reponse = '13'
 erreur = 'notion:traceback_ligne_appel'
-retour = '''Dans quel ordre un traceback cite-t-il les lignes du script ? À quelle place de cette liste se trouve la ligne où l'opération a échoué ?'''
+retour = '''Dans quel ordre un message d'erreur cite-t-il les lignes du programme ? À quelle place de cette liste se trouve la ligne où l'opération a échoué ?'''
 
 [[question.partie]]
 id = 'c'
 type = 'nombre'
 competences = ['INFO-101:lecture_csv', 'INFO-101:iteration_intro']
-enonce = '''On corrige l'erreur de la façon la plus simple, sans rien modifier d'autre, de sorte que le script calcule la valeur totale du portefeuille comme son auteur le voulait. Quelle valeur de `total` le script affiche-t-il alors ? Donne le nombre, en EUR.'''
+enonce = '''On corrige l'erreur de la façon la plus simple, sans rien modifier d'autre, de sorte que le programme calcule la valeur totale du portefeuille comme son auteur le voulait. Quelle valeur de `total` le programme affiche-t-il alors ? Donne le nombre, en EUR.'''
 reponse = '<<t>>'
 verif = { calcul = '<<q1>> * <<p1>> + <<q2>> * <<p2>> + <<q3>> * <<p3>>' }
 solution = '''1. La correction la plus simple se fait à la ligne 5, dans la fonction : `return int(ligne[1]) * float(ligne[2])`. La fonction convertit la quantité en `int` et le prix en `float`, puis renvoie leur produit, la valeur de la ligne.
 2. La boucle de lecture remplit `valeurs` avec les trois valeurs de ligne : $<<q1>> \times <<p1>> = <<v1>>$, puis $<<q2>> \times <<p2>> = <<v2>>$, puis $<<q3>> \times <<p3>> = <<v3>>$.
 3. La boucle d'accumulation part de `total = 0` et ajoute chaque valeur : $<<v1>> + <<v2>> + <<v3>> = <<t>>$.
-4. Le produit d'un `int` et d'un `float` est un `float` : le script affiche `Valeur totale :` suivi de $<<t>>$ écrit avec `.0`, puis `EUR`. Avec `int` pour les deux champs, possible ici car le fichier écrit les nombres sans décimales, il affiche le même nombre sans `.0`.'''
+4. Le produit d'un `int` et d'un `float` est un `float` : le programme affiche `Valeur totale :` suivi de $<<t>>$ écrit avec `.0`, puis `EUR`. Avec `int` pour les deux champs, possible ici car le fichier écrit les nombres sans décimales, il affiche le même nombre sans `.0`.'''
 
 [[question.partie.piege]]
 reponse = '<<v3>>'
@@ -338,8 +455,8 @@ unite = '%'
 verif = { calcul = '100 * <<q1>> * <<p1>> / (<<q1>> * <<p1>> + <<q2>> * <<p2>> + <<q3>> * <<p3>>)' }
 solution = '''La part d'une ligne est sa valeur divisée par la valeur totale du portefeuille : ce sont des montants en euros qu'on compare, pas des nombres d'actions.
 
-1. Valeur de la ligne `AAA` : $<<v1>>$ EUR (partie c).
-2. Valeur totale : $<<t>>$ EUR.
+1. Valeur de la ligne `AAA` : $<<v1>>$ € (partie c).
+2. Valeur totale : $<<t>>$ €.
 3. Part : $\dfrac{<<v1>>}{<<t>>} \times 100 \approx <<w>>\,\%$, arrondi au centième.'''
 
 [[question.partie.piege]]
@@ -355,3 +472,86 @@ valeurs = { q1 = '8', p1 = '75', q2 = '40', p2 = '12', q3 = '15', p3 = '30', v1 
 
 [[question.jeu]]
 valeurs = { q1 = '30', p1 = '21', q2 = '12', p2 = '45', q3 = '6', p3 = '95', v1 = '630', v2 = '540', v3 = '570', t = '1740', w = '36.21', x = '62.5' }
+
+[[question]]
+id = 'INFO-101.C4.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-101:iteration_intro']
+enonce = '''Écris `pire` : elle renvoie la pire chute depuis un plus haut, par exemple `-0.25` pour 25 % de baisse. Si le prix ne baisse jamais, elle renvoie 0.'''
+depart = '''
+def pire(p):
+    haut = p[0]
+    res = 0
+    # à toi
+    return res
+print(pire([50, 40, 60, 45]))
+'''
+corrige = '''
+def pire(p):
+    haut = p[0]
+    res = 0
+    for x in p:
+        if x > haut:
+            haut = x
+        c = x / haut - 1
+        if c < res:
+            res = c
+    return res
+print(pire([50, 40, 60, 45]))
+'''
+indices = [
+  '''Deux mémoires avancent ensemble : `haut`, le record, et `res`, la pire chute.''',
+  '''À chaque tour : mets le record à jour, puis mesure la chute du jour.''',
+  '''La chute du jour vaut `x / haut - 1`. Garde-la seulement si elle est plus basse que `res`.''',
+]
+solution = '''Une seule boucle : le record d'abord, la chute ensuite, et on garde la plus basse. Le record ne connaît que les jours déjà passés, comme un vrai investisseur.'''
+
+[[question.test]]
+sortie = true
+attendu = '''-0.25'''
+message = '''De 50 à 40, puis de 60 à 45 : laquelle des deux chutes est la pire ?'''
+
+[[question.test]]
+appel = '''pire([10, 20, 30])'''
+cache = true
+attendu = '''0'''
+message = '''Et si le prix ne fait que monter ?'''
+
+[[question.test]]
+appel = '''pire([100, 80, 90, 45])'''
+tolerance = '0.0001'
+cache = true
+attendu = '''-0.55'''
+message = '''Le prix remonte un peu, sans battre son record. De quel plus haut faut-il partir ?'''
+
+[[question.piege]]
+programme = '''
+def pire(p):
+    haut = max(p)
+    res = 0
+    for x in p:
+        c = x / haut - 1
+        if c < res:
+            res = c
+    return res
+print(pire([50, 40, 60, 45]))
+'''
+erreur = 'notion:regarder_l_avenir'
+retour = '''Le jour où le prix vaut 40, le record de 60 a-t-il déjà eu lieu ? Un calcul ne doit pas connaître la suite.'''
+
+[[question.piege]]
+programme = '''
+def pire(p):
+    haut = p[0]
+    res = 0
+    for x in p:
+        c = x / haut - 1
+        if c < res:
+            res = c
+    return res
+print(pire([50, 40, 60, 45]))
+'''
+erreur = 'notion:debut_pris_pour_plus_haut'
+retour = '''Tu compares toujours au premier prix. Que devient le record quand le prix atteint 60 ?'''
+

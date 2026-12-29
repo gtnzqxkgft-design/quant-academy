@@ -117,8 +117,9 @@ function quizLog(id, day, reussi, questions = []) {
 }
 
 /** A new device, with a log brought in by « Importer un fichier » (the real way in). */
-async function device(browser, name, log, serviceWorkers = 'block') {
+async function device(browser, name, log, serviceWorkers = 'block', before = null) {
   const context = await browser.newContext({ ...DEVICE[name], locale: 'fr-FR', timezoneId: 'Europe/Paris', acceptDownloads: true, serviceWorkers });
+  if (before) await before(context);
   const page = await context.newPage();
   await page.clock.install({ time: NOW });
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) fail(`${name} : console « ${m.text()} »`); });      // the network cut by « horsligne »
@@ -425,13 +426,21 @@ async function section(browser, name) {
   await other.page.waitForSelector(`article[data-card="${last.cards[0].id}"]`);
   await read;
   check(!await other.page.locator('[data-action="connais-section"]').count(), 'l\'action est proposée sur la section de synthèse', 'rien sur la section de synthèse');
-  const python = chapterFile('INFO-101.C4');
-  await putKv(other.page, 'pos:INFO-101.C4', place(python, python.sections[0]));
-  read = practiceRead(other.page);
-  await other.page.goto(BASE + '#/lecon/INFO-101.C4');
-  await other.page.waitForSelector(`article[data-card="${python.sections[0].cards[0].id}"]`);
+  // Every section of the app has three questions by now: this one loses its own on the way to the page.
+  const poor = chapterFile(id);
+  const first = poor.sections[0];
+  const thin = await device(browser, name, [goal(25)], 'block', (context) => context.route(/content\/manifest\.json/, async (route) => {
+    const manifest = JSON.parse(await (await route.fetch()).text(), (key, value) => (key === 'pool' && Array.isArray(value)
+      && value.some((item) => String(item).startsWith(`${id}.`)) ? value.slice(0, 1) : value));
+    await route.fulfill({ json: manifest });
+  }));
+  await putKv(thin.page, `pos:${id}`, place(poor, first));
+  read = practiceRead(thin.page);
+  await thin.page.goto(BASE + `#/lecon/${id}`);
+  await thin.page.waitForSelector(`article[data-card="${first.cards[0].id}"]`);
   await read;
-  check(!await other.page.locator('[data-action="connais-section"]').count(), 'l\'action est proposée sans assez de questions', 'rien quand la section n\'a pas trois questions');
+  check(!await thin.page.locator('[data-action="connais-section"]').count(), 'l\'action est proposée sans assez de questions', 'rien quand la section n\'a pas trois questions');
+  await thin.context.close();
   await other.context.close();
 }
 

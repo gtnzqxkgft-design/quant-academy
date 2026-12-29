@@ -14,7 +14,7 @@ C'est une introduction : les modules INFO-102 et INFO-103 reprennent les boucles
 - Lire un fichier CSV avec le module `csv` et convertir une colonne en nombres décimaux.
 :::
 
-Commençons par un problème concret. Tu suis le cours de clôture d'une action pendant quatre semaines (exemple fictif) : 40,00 EUR, puis 41,20 EUR, puis 40,17 EUR, puis 41,37 EUR. Avec ce que tu connais déjà, il faudrait quatre variables. Avec une liste, une seule suffit :
+Commençons par un problème concret. Tu suis le cours de clôture d'une action pendant quatre semaines (exemple fictif) : 40,00 €, puis 41,20 €, puis 40,17 €, puis 41,37 €. Avec ce que tu connais déjà, il faudrait quatre variables. Avec une liste, une seule suffit :
 
 ```python
 prix = [40.0, 41.2, 40.17, 41.37]
@@ -247,7 +247,7 @@ Ces trois règles sont des règles du langage : on les admet, et tu peux les vé
 **Un `return` placé dans une boucle arrête tout.** Si `return total` est indenté sous `for`, la fonction se termine dès le premier tour (règle 1) : les éléments suivants ne sont jamais lus, et une fonction de somme renvoie seulement le premier élément.
 :::
 
-Quand une erreur se produit dans une fonction, le traceback (chapitre C1) cite **deux** endroits du fichier : d'abord la ligne de l'appel, puis, plus bas, la ligne du corps de la fonction où l'opération a échoué. On le lit toujours de bas en haut : la ligne à examiner en premier est la dernière citée, juste au-dessus du type et du message de l'erreur.
+Quand une erreur se produit dans une fonction, le message d'erreur (chapitre 1) cite **deux** endroits du fichier : d'abord la ligne de l'appel, puis, plus bas, la ligne du corps de la fonction où l'opération a échoué. On le lit toujours de bas en haut : la ligne à examiner en premier est la dernière citée, juste au-dessus du type et du message de l'erreur.
 
 :::exemple titre="Trace d'une fonction qui contient une boucle"
 Que vaut `m` après l'exécution de ce programme ?
@@ -287,7 +287,7 @@ $$r_i = \frac{P_i}{P_{i-1}} - 1, \qquad i = 1, 2, \dots, n - 1,$$
 où $P_{i-1}$ est le prix au début de la période et $P_i$ le prix à la fin. Il y a un rendement par couple de prix consécutifs, donc $n - 1$ rendements (propriété « Nombre de tours d'une boucle sur range »). Le premier prix n'a pas de rendement : il n'y a pas de prix la veille pour le comparer.
 
 :::finance sans_donnees="exemple fictif : quatre clôtures hebdomadaires d'une action, pour écrire la fonction de calcul des rendements avant de l'appliquer à des données réelles"
-Un analyste ne regarde presque jamais une série de prix brute : il la transforme d'abord en série de rendements. Un prix dépend de l'unité de compte et de l'histoire du titre (une action à 40 EUR n'est pas « moins chère » qu'une action à 400 EUR) ; un rendement est un nombre sans unité, comparable d'un titre à l'autre et d'une période à l'autre. Les statistiques que tu calculeras dans PRJ-M01 et en FIN-101 (moyenne, écart-type, plus forte baisse) portent toutes sur des rendements. Le programme ci-dessous écrit cette transformation une fois pour toutes, dans une fonction, sur quatre prix inventés.
+Un analyste ne regarde presque jamais une série de prix brute : il la transforme d'abord en série de rendements. Un prix dépend de l'unité de compte et de l'histoire du titre (une action à 40 € n'est pas « moins chère » qu'une action à 400 €) ; un rendement est un nombre sans unité, comparable d'un titre à l'autre et d'une période à l'autre. Les statistiques que tu calculeras dans PRJ-M01 et en FIN-101 (moyenne, écart-type, plus forte baisse) portent toutes sur des rendements. Le programme ci-dessous écrit cette transformation une fois pour toutes, dans une fonction, sur quatre prix inventés.
 :::
 
 :::python
@@ -320,7 +320,7 @@ Semaine 3 : 2.99 %
 Lis la fonction `rendements` avec les trois outils du chapitre : une liste vide `resultats` sert d'accumulateur ; la boucle parcourt les indices de 1 à `len(prix) - 1` ; à chaque tour, la fonction `rendement_simple` reçoit le prix de la veille `prix[i - 1]` et celui du jour `prix[i]`, et sa valeur est ajoutée à la fin de `resultats` ; le `return` placé **après** la boucle renvoie la liste complète. La seconde boucle affiche les rendements en pourcentage, numérotés à partir de 1 pour le lecteur, alors que les indices commencent à 0.
 
 :::exemple titre="Prévoir une liste de rendements"
-Trois prix successifs d'un titre valent 50, 55 et 44 EUR (exemple fictif). On appelle `rendements([50.0, 55.0, 44.0])` avec la fonction ci-dessus. Combien d'éléments contient la liste renvoyée, et que valent-ils ?
+Trois prix successifs d'un titre valent 50, 55 et 44 € (exemple fictif). On appelle `rendements([50.0, 55.0, 44.0])` avec la fonction ci-dessus. Combien d'éléments contient la liste renvoyée, et que valent-ils ?
 
 --- solution ---
 
@@ -352,7 +352,7 @@ date,prix
 Un fichier CSV ne contient que du texte : `101.5` y est une suite de cinq caractères, pas un nombre. Le fichier `spy_2025.csv` utilisé par Quant Academy a la même structure, avec l'en-tête `date,SPY`.
 :::
 
-Pour lire ce fichier, la bibliothèque standard de Python fournit le module `csv`. Le programme suivant lit la colonne `SPY` et la range dans une liste de nombres. Dans ce bloc, le fichier est dans le dossier courant. Dans le lab `INFO-101.C4.L02`, il sera dans le sous-dossier `donnees/` du dossier `travail/`, et le chemin s'écrira `"donnees/spy_2025.csv"` : ce chemin relatif part du dossier courant, donc exécute ton fichier depuis le dossier `travail` (`cd travail`, puis `python INFO-101.C4.L02.py`), comme l'explique le chapitre C1.
+Pour lire ce fichier, la bibliothèque standard de Python fournit le module `csv`. Le programme suivant lit la colonne `SPY` et la range dans une liste de nombres. Il s'exécute sur un ordinateur, avec le fichier placé dans le même dossier que lui. Dans l'app, une liste de textes joue le rôle du fichier ouvert : `csv.reader` lit l'une comme l'autre, et le reste du programme ne change pas.
 
 :::python
 ```python
@@ -435,7 +435,46 @@ with open("hebdo.csv", encoding="utf-8", newline="") as fichier:
 Une boucle `for ligne in lecteur:` reçoit chaque ligne d'un fichier CSV sous la forme d'une liste. Quel est le type Python de chacun de ses éléments, avant toute conversion ? Réponds par le nom du type.
 :::
 
-## Synthèse et références {#S6}
+## Comme un quant : la pire chute {#S6}
+
+Un rendement dit ce qu'un placement a rapporté entre deux dates. Il ne dit rien de ce qu'on a vécu entre les deux. Un investisseur demande donc aussi la **perte maximale** (*maximum drawdown*) : la pire baisse subie depuis un plus haut déjà atteint. Si $H$ est le plus haut prix vu jusqu'à une date et $P$ le prix ce jour-là, la chute du jour vaut
+
+$$c = \frac{P}{H} - 1,$$
+
+et la perte maximale est la plus basse de toutes ces valeurs. Une boucle suffit, avec deux variables qui gardent la mémoire du passé : le record, et la pire chute.
+
+:::python
+```python
+def pire_chute(prix):
+    haut = prix[0]
+    pire = 0
+    for x in prix:
+        if x > haut:
+            haut = x
+        chute = x / haut - 1
+        if chute < pire:
+            pire = chute
+    return pire
+
+
+print(f"{pire_chute([100, 120, 90, 110]) * 100:.0f} %")
+```
+```sortie
+-25 %
+```
+:::
+
+Suis les quatre tours. Au deuxième, le record passe à 120. Au troisième, le prix de 90 donne une chute de $90 / 120 - 1 = -25\,\%$. Au quatrième, 110 est encore sous le record, mais la chute est moins forte : la pire reste celle du troisième tour. Pourtant, du premier au dernier prix, l'action gagne 10 %.
+
+:::attention
+Le record ne doit connaître que les jours **déjà passés**. Remplacer `haut` par `max(prix)`, le plus haut de toute la série, compare les premiers jours à un prix qui n'existait pas encore. Le résultat est faux, sans aucun message. Utiliser sans le vouloir une information du futur est l'une des erreurs les plus graves dans l'étude d'une stratégie.
+:::
+
+:::point id=P6 type=nombre reponse="-30"
+Une action vaut successivement 80, 100, 70 et 90 (exemple fictif). Quelle est sa pire chute depuis un plus haut ? Donne le nombre de pour cent, avec son signe.
+:::
+
+## Récapitulatif {#S7}
 
 :::resume
 - Une liste `[a, b, c]` range des valeurs dans l'ordre ; les indices vont de 0 à `len(liste) - 1` ; `liste[-1]` est le dernier élément ; `liste.append(x)` ajoute `x` à la fin.
@@ -443,6 +482,7 @@ Une boucle `for ligne in lecteur:` reçoit chaque ligne d'un fichier CSV sous la
 - Un accumulateur se crée **avant** la boucle ; après $k$ tours, il contient le résultat des $k$ premiers éléments (invariant de boucle).
 - `def nom(parametres):` définit une fonction ; l'appel donne les arguments aux paramètres dans l'ordre ; `return` termine l'appel et renvoie une valeur ; sans `return`, la fonction renvoie `None`. Afficher n'est pas renvoyer.
 - Une série de $n$ prix donne $n - 1$ rendements simples $r_i = \dfrac{P_i}{P_{i-1}} - 1$.
+- La pire chute se mesure depuis le plus haut **déjà atteint** : `chute = x / haut - 1`, en mettant `haut` à jour à chaque tour.
 - Un fichier CSV se lit avec `csv.reader` sur un fichier ouvert par `with open(chemin, encoding="utf-8", newline="")` ; chaque ligne est une liste de chaînes ; `next` consomme l'en-tête ; `float` convertit chaque valeur.
 :::
 

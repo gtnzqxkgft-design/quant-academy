@@ -632,7 +632,7 @@ async function wholeChapter(browser, name) {
   return manifest;
 }
 
-// ---- a few cards of chapters converted automatically -----------------------------------------------
+// ---- a few cards of the first Python chapters --------------------------------------------------------
 
 const AUTO = [
   ['INFO-101.C2', 12, { 'S1.c08': 'wrong-right' }],
