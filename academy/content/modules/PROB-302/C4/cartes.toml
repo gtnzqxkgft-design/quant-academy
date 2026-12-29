@@ -1,0 +1,1103 @@
+# Parcours en cartes de PROB-302.C4. Variance qui change, mémoire des erreurs, White, Newey-West, groupes. Données inventées.
+
+[[notion]]
+id = 'PROB-302.C4:eventail'
+titre = '''Repérer une variance qui change'''
+competence = 'PROB-302:erreurs_robustes'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'PROB-302.C4:white'
+titre = '''Réparer la marge avec White'''
+competence = 'PROB-302:erreurs_robustes'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K22', 'E03', 'E05', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'PROB-302.C4:memoire'
+titre = '''Mesurer la mémoire des erreurs'''
+competence = 'PROB-302:erreurs_robustes'
+questions = ['P3', 'K01', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K23', 'K24', 'E04', 'E06', 'E08', 'Q07', 'Q08', 'Q09', 'Q13']
+
+[[notion]]
+id = 'PROB-302.C4:newey'
+titre = '''Compter la mémoire avec Newey-West'''
+competence = 'PROB-302:erreurs_robustes'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'E07', 'E09', 'Q10', 'Q11', 'Q12', 'Q14']
+
+[[point]]
+id = 'PROB-302.C4.P1'
+indices = [
+  '''Le nombre d'observations, multiplié par le $R^2$.''',
+]
+solution = '''100 × 0,05 = 5.'''
+
+[[point.piege]]
+reponse = '0.05'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le $R^2$. Et le nombre d'observations ?'''
+
+[[point]]
+id = 'PROB-302.C4.P2'
+indices = [
+  '''$S$ est au carré, en bas.''',
+]
+solution = '''18 ÷ 9 = 2.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'puissance:carre_oublie'
+retour = '''$S$, ou $S^2$ ?'''
+
+[[point]]
+id = 'PROB-302.C4.P3'
+indices = [
+  '''Deux fois (1 − 0,25).''',
+]
+solution = '''2 × 0,75 = 1,5.'''
+
+[[point.piege]]
+reponse = '0.75'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le facteur 2 ?'''
+
+[[point]]
+id = 'PROB-302.C4.P4'
+indices = [
+  '''Avec un seul retard, on divise par 2.''',
+]
+solution = '''1 − 1/2 = 0,5.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier retard compte-t-il en entier ?'''
+
+[[question]]
+id = 'PROB-302.C4.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Un tableau a 100 lignes. Par erreur, chaque ligne est **copiée deux fois**. Le logiciel lit 200 lignes. Que devient l'erreur type affichée ?'''
+solution = '''Le logiciel croit voir 200 informations séparées. Il y en a 100. Des observations qui se ressemblent posent le même problème, en moins visible.'''
+
+[[question.choix]]
+texte = '''Elle baisse, alors qu'on n'a rien appris'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle ne bouge pas, car le logiciel voit que les lignes sont les mêmes'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le logiciel compare-t-il les lignes entre elles ?'''
+
+[[question.choix]]
+texte = '''Elle double'''
+erreur = 'signe:sens_inverse'
+retour = '''Que fait l'erreur type quand $n$ grandit ?'''
+
+[[question]]
+id = 'PROB-302.C4.K02'
+type = 'qcm'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Tu prévois les ventes d'une petite boutique et d'un hypermarché avec la **même** marge : plus ou moins 10 000 €. Est-ce raisonnable ?'''
+solution = '''Les grandes valeurs bougent souvent plus que les petites. Une seule marge pour tous est alors fausse deux fois.'''
+
+[[question.choix]]
+texte = '''Non : trop large pour l'une, trop étroite pour l'autre'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la même méthode a servi pour les deux, donc la marge est la même'''
+erreur = 'methode:enonce_ignore'
+retour = '''Une boutique qui vend 5 000 € peut-elle se tromper de 10 000 € ?'''
+
+[[question.choix]]
+texte = '''Oui, si la droite est bien placée'''
+erreur = 'methode:conditions_melangees'
+retour = '''La position de la droite dit-elle à quel point les points s'en écartent ?'''
+
+[[question]]
+id = 'PROB-302.C4.K03'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''La variance des erreurs change avec $x$. Que vaut encore chaque sortie du logiciel ?'''
+solution = '''L'estimation reste centrée. C'est tout ce qui parle de **précision** qui se trompe.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le coefficient'''
+solution = '''La preuve de l'absence de biais n'utilise pas la variance.'''
+
+[[question.partie.choix]]
+texte = '''Toujours sans biais'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Faux'''
+erreur = 'methode:conditions_melangees'
+retour = '''Quelle condition garantit l'absence de biais ?'''
+
+[[question.partie.choix]]
+texte = '''Impossible à calculer'''
+erreur = 'methode:enonce_ignore'
+retour = '''La formule a-t-elle changé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''L'erreur type habituelle'''
+solution = '''Sa formule suppose une seule variance pour tous.'''
+
+[[question.partie.choix]]
+texte = '''Faux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Toujours sans biais'''
+erreur = 'methode:conditions_melangees'
+retour = '''De quelle hypothèse vient $\sigma^2 (X^{T}X)^{-1}$ ?'''
+
+[[question.partie.choix]]
+texte = '''Impossible à calculer'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le logiciel l'affiche-t-il quand même ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La conclusion du test $t$'''
+solution = '''Elle dépend de l'erreur type.'''
+
+[[question.partie.choix]]
+texte = '''Faux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Toujours sans biais'''
+erreur = 'methode:conditions_melangees'
+retour = '''Par quoi divise-t-on, dans $t$ ?'''
+
+[[question.partie.choix]]
+texte = '''Impossible à calculer'''
+erreur = 'methode:enonce_ignore'
+retour = '''Le logiciel l'affiche-t-il quand même ?'''
+
+[[question]]
+id = 'PROB-302.C4.K04'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Test de **Breusch-Pagan** : on explique les **carrés** des résidus par $x$. Le $R^2$ de cette régression vaut $<<b>>$, avec $<<a>>$ observations. La statistique est $n \times R^2$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une multiplication.''',
+]
+solution = '''$<<a>>$ fois $<<b>>$. Plus $x$ explique la taille des erreurs, plus elle est grande.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Est-ce une division ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', b = '0.04', r = '8', w1 = '5000' }
+
+[[question.jeu]]
+valeurs = { a = '100', b = '0.02', r = '2', w1 = '5000' }
+
+[[question.jeu]]
+valeurs = { a = '500', b = '0.012', r = '6', w1 = '41666.666667' }
+
+[[question]]
+id = 'PROB-302.C4.K05'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''150 observations. On explique les carrés des résidus par $x$ : $R^2 = 0{,}06$. Le seuil à 5 % est 3,84.'''
+solution = '''Un $R^2$ de 6 % semble petit. Avec 150 observations, il suffit pourtant à trahir un éventail.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Statistique du test ?'''
+reponse = '9'
+verif = { calcul = '9' }
+solution = '''$150 \times 0{,}06$.'''
+
+[[question.partie.piege]]
+reponse = '0.06'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre d'observations ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Conclusion ?'''
+solution = '''9 dépasse 3,84.'''
+
+[[question.partie.choix]]
+texte = '''La variance des erreurs change avec $x$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les coefficients sont biaisés, il faut donc changer entièrement de modèle'''
+erreur = 'methode:conditions_melangees'
+retour = '''Le test parle-t-il du centre, ou de la dispersion ?'''
+
+[[question.partie.choix]]
+texte = '''Tout va bien'''
+erreur = 'methode:lecture'
+retour = '''Compare 9 et 3,84.'''
+
+[[question]]
+id = 'PROB-302.C4.K06'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Sur **15** observations, le test de Breusch-Pagan ne trouve rien. Tu écris : « la variance est constante ». Correct ?'''
+solution = '''Avec 15 points, seul un éventail énorme serait visible. Beaucoup de praticiens utilisent des erreurs robustes sans attendre le test.'''
+
+[[question.choix]]
+texte = '''Non : 15 observations suffisent rarement à voir un éventail'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : si le test ne rejette pas l'hypothèse, c'est qu'elle est vraie'''
+erreur = 'logique:absence_de_preuve'
+retour = '''Ne rien voir dans le brouillard, est-ce prouver que la route est vide ?'''
+
+[[question.choix]]
+texte = '''Oui, à condition que $R^2$ soit grand'''
+erreur = 'logique:regle_inventee'
+retour = '''Quel lien entre le $R^2$ du modèle et la dispersion des erreurs ?'''
+
+[[question]]
+id = 'PROB-302.C4.K07'
+type = 'ordre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Remets dans l'ordre le test de Breusch-Pagan.'''
+elements = [
+  '''Estimer le modèle de départ''',
+  '''Calculer les résidus, puis leurs carrés''',
+  '''Expliquer ces carrés par les variables $x$''',
+  '''Multiplier le nouveau $R^2$ par le nombre d'observations''',
+  '''Comparer au seuil''',
+]
+solution = '''Le carré d'un résidu mesure la dispersion à cet endroit. Si $x$ l'explique, la dispersion dépend de $x$.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quels carrés veut-on expliquer ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''D'où vient ce $R^2$ ?'''
+
+[[question]]
+id = 'PROB-302.C4.K08'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''On compare les jours **calmes** (100 jours, somme des carrés des résidus : 100) aux jours d'**annonce** (10 jours, somme : 99). La variance de chaque moyenne est sa somme, divisée par le nombre de jours au carré.'''
+solution = '''La formule habituelle mélange tout et donne 0,45. La vraie marge est plus de deux fois plus grande : les rares jours agités sont mal connus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Jours calmes : variance ?'''
+reponse = '0.01'
+verif = { calcul = '0.01' }
+solution = '''$100 \div 100^2$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'puissance:carre_oublie'
+retour = '''On divise par le nombre de jours **au carré**.'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Jours d'annonce : variance ?'''
+reponse = '0.99'
+verif = { calcul = '0.99' }
+solution = '''$99 \div 10^2$.'''
+
+[[question.partie.piege]]
+reponse = '9.9'
+erreur = 'puissance:carre_oublie'
+retour = '''10, ou $10^2$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Erreur type de la **différence** ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$\sqrt{0{,}01 + 0{,}99}$.'''
+
+[[question.partie.piege]]
+reponse = '0.98'
+erreur = 'signe:ordre_de_la_soustraction'
+retour = '''Pour une différence, les variances se retranchent-elles ?'''
+
+[[question]]
+id = 'PROB-302.C4.K09'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Formule de **White** pour une pente : la somme des $(x_i - \bar{x})^2 e_i^2$, divisée par $S^2$. La somme vaut $<<a>>$, et $S = <<b>>$. Quelle est la variance ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$S$ au carré, d'abord.''',
+]
+solution = '''$<<a>>$ divisé par $<<u>>$. Chaque observation apporte sa propre dispersion.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:carre_oublie'
+retour = '''As-tu mis $S$ au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', b = '10', u = '100', r = '0.5', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '36', b = '12', u = '144', r = '0.25', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '128', b = '8', u = '64', r = '2', w1 = '16' }
+
+[[question]]
+id = 'PROB-302.C4.K10'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Dans quel cas l'erreur type de White est-elle nettement **plus grande** que l'habituelle ?'''
+solution = '''Un point éloigné du centre fait tourner la droite. S'il est en plus très bruyant, la pente est bien moins sûre qu'on ne le croit.'''
+
+[[question.choix]]
+texte = '''Quand les grosses erreurs sont loin du centre des $x$'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans tous les cas : une méthode robuste donne une marge plus large, par prudence'''
+erreur = 'logique:regle_inventee'
+retour = '''Et si les points du bord étaient les plus sages ?'''
+
+[[question.choix]]
+texte = '''Quand les $x$ sont tous les mêmes'''
+erreur = 'methode:enonce_ignore'
+retour = '''Peut-on alors calculer une pente ?'''
+
+[[question]]
+id = 'PROB-302.C4.K11'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Tu cliques sur « erreurs robustes » dans le logiciel. Que change-t-il dans le tableau ?'''
+solution = '''Les coefficients viennent des mêmes moindres carrés. On ne refait que le calcul de la marge.'''
+
+[[question.choix]]
+texte = '''Les erreurs types et les $t$, pas les coefficients'''
+correct = true
+
+[[question.choix]]
+texte = '''Tout : les coefficients deviennent eux aussi résistants aux valeurs extrêmes'''
+erreur = 'methode:enonce_ignore'
+retour = '''La formule de $\hat{\beta}$ contient-elle $\sigma^2$ ?'''
+
+[[question.choix]]
+texte = '''Seulement le $R^2$'''
+erreur = 'methode:mauvaise_ligne'
+retour = '''$R^2$ mesure-t-il une marge ?'''
+
+[[question]]
+id = 'PROB-302.C4.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Un choc de 100 frappe aujourd'hui. Chaque jour, il en reste 80 %. Après combien de jours **entiers** en reste-t-il moins de la moitié ?'''
+reponse = '4'
+verif = { calcul = '4' }
+indices = [
+  '''Avance jusqu'à passer sous 50.''',
+]
+solution = '''51,2 au troisième jour, 41 au quatrième. C'est cela, la mémoire d'une série : $\rho = 0{,}8$.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'methode:lecture'
+retour = '''Au troisième jour, il reste 51,2. Est-ce moins de la moitié ?'''
+
+[[question]]
+id = 'PROB-302.C4.K13'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Trois suites de résidus, jour après jour. Quelle mémoire ?'''
+solution = '''On regarde si un résidu **annonce** le suivant.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Suite 1'''
+solution = '''De longues vagues, d'un même côté.'''
+
+[[question.partie.choix]]
+texte = '''Le suivant ressemble au précédent'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucune mémoire'''
+erreur = 'methode:lecture'
+retour = '''Combien de points de suite restent du même côté ?'''
+
+[[question.partie.choix]]
+texte = '''Le suivant fait l'inverse'''
+erreur = 'methode:lecture'
+retour = '''Les points sautent-ils d'un côté à l'autre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Suite 2'''
+solution = '''Aucun ordre visible.'''
+
+[[question.partie.choix]]
+texte = '''Aucune mémoire'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le suivant ressemble au précédent'''
+erreur = 'methode:lecture'
+retour = '''Vois-tu de longues vagues ?'''
+
+[[question.partie.choix]]
+texte = '''Le suivant fait l'inverse'''
+erreur = 'methode:lecture'
+retour = '''Le changement de côté est-il régulier ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Suite 3'''
+solution = '''Un en haut, un en bas.'''
+
+[[question.partie.choix]]
+texte = '''Le suivant fait l'inverse'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Aucune mémoire'''
+erreur = 'methode:lecture'
+retour = '''Peux-tu deviner le côté du prochain point ?'''
+
+[[question.partie.choix]]
+texte = '''Le suivant ressemble au précédent'''
+erreur = 'methode:lecture'
+retour = '''Deux points voisins sont-ils du même côté ?'''
+
+[[question]]
+id = 'PROB-302.C4.K14'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''La statistique de **Durbin-Watson** vaut à peu près $2(1 - \rho)$, où $\rho$ est la corrélation entre un résidu et le précédent. Combien, si $\rho = <<a>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''1 moins $\rho$, puis le double.''',
+]
+solution = '''Deux fois $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le facteur 2 ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.3', u = '0.7', r = '1.4', w1 = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', u = '0.5', r = '1', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '-0.2', u = '1.2', r = '2.4', w1 = '1.2' }
+
+[[question]]
+id = 'PROB-302.C4.K15'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Durbin-Watson va de 0 à 4. Que lis-tu ?'''
+solution = '''Près de 2 : rien à signaler. Loin de 2 : les erreurs types habituelles sont fausses.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''0,4'''
+solution = '''$\rho$ est proche de 0,8.'''
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, dans le même sens'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Pas de mémoire visible'''
+erreur = 'methode:lecture'
+retour = '''Quelle valeur correspond à $\rho = 0$ ?'''
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, en sens inverse'''
+erreur = 'signe:sens_inverse'
+retour = '''$2(1 - \rho) = 0{,}4$ : quel est le signe de $\rho$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''2,03'''
+solution = '''$\rho$ est presque nul.'''
+
+[[question.partie.choix]]
+texte = '''Pas de mémoire visible'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, dans le même sens'''
+erreur = 'methode:lecture'
+retour = '''Que vaut $\rho$ ici ?'''
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, en sens inverse'''
+erreur = 'methode:lecture'
+retour = '''Que vaut $\rho$ ici ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''3,5'''
+solution = '''$\rho$ est proche de −0,75.'''
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, en sens inverse'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Pas de mémoire visible'''
+erreur = 'methode:lecture'
+retour = '''Est-on près de 2 ?'''
+
+[[question.partie.choix]]
+texte = '''Une forte mémoire, dans le même sens'''
+erreur = 'signe:sens_inverse'
+retour = '''$2(1 - \rho) = 3{,}5$ : quel est le signe de $\rho$ ?'''
+
+[[question]]
+id = 'PROB-302.C4.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''$<<n>>$ jours de données, avec une mémoire $\rho = <<a>>$. Pour connaître une **moyenne**, ils valent $n \times \frac{1 - \rho}{1 + \rho}$ jours séparés. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le haut, le bas, puis la fraction.''',
+]
+solution = '''$<<u>>$ divisé par $<<v>>$, fois $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la division par $1 + \rho$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '300', a = '0.5', u = '0.5', v = '1.5', r = '100', w1 = '150' }
+
+[[question.jeu]]
+valeurs = { n = '1100', a = '0.1', u = '0.9', v = '1.1', r = '900', w1 = '990' }
+
+[[question.jeu]]
+valeurs = { n = '90', a = '0.8', u = '0.2', v = '1.8', r = '10', w1 = '18' }
+
+[[question]]
+id = 'PROB-302.C4.K17'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Une moyenne a un $t$ de **3**, calculé comme si les erreurs étaient séparées. En réalité, $\rho = 0{,}6$.'''
+solution = '''De « très significatif » à « on ne sait pas », sans changer une seule donnée. Seule la marge était fausse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Par combien faut-il multiplier la **variance** : $\frac{1 + \rho}{1 - \rho}$ ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$1{,}6 \div 0{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'fraction:rapport_inverse'
+retour = '''La mémoire réduit-elle la marge ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et l'**erreur type** ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$\sqrt{4}$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'racine:racine_oubliee'
+retour = '''C'est pour la variance.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Que devient $t$ ?'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+solution = '''$3 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:operation'
+retour = '''Une marge plus large rend-elle plus sûr ?'''
+
+[[question]]
+id = 'PROB-302.C4.K18'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''$\mathrm{Var}(A) = <<a>>$, $\mathrm{Var}(B) = <<b>>$ et $\mathrm{Cov}(A, B) = <<c>>$. Que vaut $\mathrm{Var}(A + B)$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>+2*<<c>>' }
+indices = [
+  '''La covariance compte deux fois.''',
+]
+solution = '''$<<u>>$, plus deux fois $<<c>>$. Quand les termes vont dans le même sens, leur somme bouge plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la covariance ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois compte-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', c = '3', u = '9', r = '15', w1 = '9', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', c = '2', u = '16', r = '20', w1 = '16', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '1', u = '4', r = '6', w1 = '4', w2 = '5' }
+
+[[question]]
+id = 'PROB-302.C4.K19'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''**Newey-West** compte les covariances entre voisins, avec un poids qui baisse : $1 - \frac{l}{L + 1}$ pour le retard $l$, si l'on va jusqu'à $L$. Avec $L = <<b>>$, quel poids pour $l = <<a>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$L + 1$, d'abord.''',
+]
+solution = '''1, moins $<<a>>$ divisé par $<<u>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''$L$, ou $L + 1$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', u = '5', r = '0.8', w1 = '0.75' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', u = '4', r = '0.5', w1 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '9', u = '10', r = '0.7', w1 = '0.666667' }
+
+[[question]]
+id = 'PROB-302.C4.K20'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Erreurs d'une moyenne, sur **80** mois. Variance : 10. Covariance avec le mois d'avant : 6. Avec celui d'encore avant : 3. Poids de Newey-West : $\frac{2}{3}$ et $\frac{1}{3}$.'''
+solution = '''Sans la mémoire, on aurait annoncé 0,35. La mémoire ajoute 40 % à la marge.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Deux fois la somme des covariances, chacune avec son poids ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$2 \times (4 + 1)$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le facteur 2 ?'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis les poids ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Variance, mémoire comprise ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$10 + 10$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux parts s'ajoutent.'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Erreur type de la moyenne ?'''
+reponse = '0.5'
+verif = { calcul = '0.5' }
+solution = '''$\sqrt{20 \div 80}$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la variance de la moyenne.'''
+
+[[question]]
+id = 'PROB-302.C4.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Des rendements sur $<<h>>$ mois, recalculés **chaque** mois. Jusqu'à combien de mois d'écart deux calculs partagent-ils au moins un mois ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<h>>-1' }
+indices = [
+  '''Avec 2 mois : deux calculs voisins partagent un mois, pas deux calculs séparés de 2 mois.''',
+]
+solution = '''Au-delà, il n'y a plus rien de commun. C'est le nombre de retards minimal à donner à Newey-West.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''À $<<h>>$ mois d'écart, reste-t-il un mois commun ?'''
+
+[[question.jeu]]
+valeurs = { h = '12', r = '11', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { h = '3', r = '2', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { h = '24', r = '23', w1 = '24' }
+
+[[question]]
+id = 'PROB-302.C4.K22'
+type = 'qcm'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Une cause cachée agit sur $x$ et sur $y$. Tu passes aux erreurs robustes. Le problème est-il réglé ?'''
+solution = '''« Robuste » veut dire : robuste à une variance qui change. Pas à une mauvaise question.'''
+
+[[question.choix]]
+texte = '''Non : le coefficient reste biaisé'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : les erreurs robustes protègent de toutes les conditions qui ne sont pas respectées'''
+erreur = 'logique:regle_inventee'
+retour = '''Le bouton change-t-il le coefficient ?'''
+
+[[question.choix]]
+texte = '''Oui, sur un grand échantillon'''
+erreur = 'methode:enonce_ignore'
+retour = '''Un biais disparaît-il avec le nombre ?'''
+
+[[question]]
+id = 'PROB-302.C4.K23'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''200 classes de 50 élèves. Une méthode de lecture est tirée au sort **par classe**. Combien d'expériences séparées as-tu vraiment ?'''
+solution = '''Les élèves d'une classe partagent le professeur, la salle, le chauffage en panne. On calcule des erreurs types **par groupe**.'''
+
+[[question.choix]]
+texte = '''Environ 200 : c'est la classe qui a été tirée'''
+correct = true
+
+[[question.choix]]
+texte = '''10 000 : chaque élève passe son propre test et reçoit sa propre note'''
+erreur = 'methode:enonce_ignore'
+retour = '''Qu'est-ce qui a été tiré au sort : l'élève, ou la classe ?'''
+
+[[question.choix]]
+texte = '''Une seule'''
+erreur = 'methode:enonce_ignore'
+retour = '''Combien de tirages au sort ?'''
+
+[[question]]
+id = 'PROB-302.C4.K24'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Groupes de $<<m>>$ personnes, corrélation $<<a>>$ dans un même groupe. La variance est multipliée par $1 + (m - 1)\rho$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$m - 1$, d'abord.''',
+]
+solution = '''1, plus $<<u>>$ fois $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 1, et le $m - 1$ ?'''
+
+[[question.jeu]]
+valeurs = { m = '51', a = '0.1', u = '50', r = '6', w1 = '5.1' }
+
+[[question.jeu]]
+valeurs = { m = '11', a = '0.2', u = '10', r = '3', w1 = '2.2' }
+
+[[question.jeu]]
+valeurs = { m = '21', a = '0.05', u = '20', r = '2', w1 = '1.05' }
+
+[[question]]
+id = 'PROB-302.C4.K25'
+type = 'probleme'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Une stratégie gagne **0,5 %** par mois en moyenne. Erreur type habituelle : 0,2 %. Celle de Newey-West est 1,5 fois plus grande. (exemple fictif)'''
+solution = '''Dans une salle de marché, on te demandera toujours : « avec quelles erreurs types ? » Voilà pourquoi.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$t$ habituel ?'''
+reponse = '2.5'
+verif = { calcul = '2.5' }
+solution = '''$0{,}5 \div 0{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'fraction:rapport_inverse'
+retour = '''Combien de fois 0,2 dans 0,5 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$t$ de Newey-West ? (à 0,01 près)'''
+reponse = '1.667'
+tolerance = '0.006'
+verif = { calcul = '1.667' }
+solution = '''$0{,}5 \div 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '3.75'
+erreur = 'methode:operation'
+retour = '''L'erreur type grandit. Et $t$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Seuil : 1,96. Que dis-tu au comité ?'''
+solution = '''1,67 est sous le seuil.'''
+
+[[question.partie.choix]]
+texte = '''Le gain n'est pas établi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le gain est nul : cette stratégie ne rapporte rien, il faut donc l'arrêter'''
+erreur = 'logique:absence_de_preuve'
+retour = '''Non établi, est-ce nul ?'''
+
+[[question.partie.choix]]
+texte = '''Le gain est établi'''
+erreur = 'methode:mauvaise_reference'
+retour = '''Quel $t$ faut-il croire ?'''
+
+[[question]]
+id = 'PROB-302.C4.K26'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Un fonds détient des actifs rarement échangés. Leur valeur est mise à jour **lentement**. Ses rendements ont une forte mémoire. Et son risque affiché ?'''
+solution = '''Une baisse de 20 % étalée sur quatre trimestres a l'air douce. Le risque est là ; c'est la mesure qui le lisse.'''
+
+[[question.choix]]
+texte = '''Trop faible : les secousses sont étalées'''
+correct = true
+
+[[question.choix]]
+texte = '''Juste : la volatilité se calcule sur les rendements publiés, donc elle est exacte'''
+erreur = 'methode:risque_ignore'
+retour = '''Une secousse étalée sur quatre mois paraît-elle aussi forte ?'''
+
+[[question.choix]]
+texte = '''Trop élevé'''
+erreur = 'signe:sens_inverse'
+retour = '''Étaler une secousse la rend-elle plus visible ?'''
+
+[[question]]
+id = 'PROB-302.C4.K27'
+type = 'nombre'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Variance d'un mois : $<<a>>$. Corrélation entre deux mois qui se suivent : $<<b>>$. Variance sur **deux mois** : $2\sigma^2(1 + \rho)$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le double, puis la mémoire.''',
+]
+solution = '''$<<u>>$ fois $<<v>>$. La règle « deux fois plus de temps, deux fois plus de variance » suppose $\rho = 0$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est sans mémoire.'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '0.5', u = '8', v = '1.5', r = '12', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '0.2', u = '18', v = '1.2', r = '21.6', w1 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '-0.4', u = '2', v = '0.6', r = '1.2', w1 = '2' }
+
+[[question]]
+id = 'PROB-302.C4.K28'
+type = 'probleme'
+niveau = 2
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''Quel remède pour chaque étude ?'''
+solution = '''On choisit le remède d'après la **façon dont les données sont nées**, avant de voir les résultats.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Dépenses de 3 000 familles tirées au sort, riches et pauvres'''
+solution = '''Pas de suite dans le temps, pas de groupes : seule la dispersion change.'''
+
+[[question.partie.choix]]
+texte = '''White'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Newey-West'''
+erreur = 'methode:conditions_melangees'
+retour = '''Y a-t-il un ordre dans le temps ?'''
+
+[[question.partie.choix]]
+texte = '''Erreurs par groupe'''
+erreur = 'methode:conditions_melangees'
+retour = '''Des familles partagent-elles une cause commune ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Rendements sur 12 mois, recalculés chaque mois'''
+solution = '''Les périodes se chevauchent.'''
+
+[[question.partie.choix]]
+texte = '''Newey-West'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''White'''
+erreur = 'methode:conditions_melangees'
+retour = '''White compte-t-il les covariances entre voisins ?'''
+
+[[question.partie.choix]]
+texte = '''Erreurs par groupe'''
+erreur = 'methode:conditions_melangees'
+retour = '''Est-ce un groupe, ou une suite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Salaires de 5 000 employés dans 300 entreprises'''
+solution = '''Même patron, mêmes règles.'''
+
+[[question.partie.choix]]
+texte = '''Erreurs par groupe'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''White'''
+erreur = 'methode:conditions_melangees'
+retour = '''Deux collègues sont-ils sans lien ?'''
+
+[[question.partie.choix]]
+texte = '''Newey-West'''
+erreur = 'methode:conditions_melangees'
+retour = '''Y a-t-il un ordre dans le temps ?'''
+
+[[question]]
+id = 'PROB-302.C4.K29'
+type = 'qcm'
+niveau = 3
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''24 mois de données. Tu demandes Newey-West avec **18** retards. Que penses-tu du résultat ?'''
+solution = '''Pour le retard 18, il ne reste que 6 paires de mois. Aucune formule ne crée des données.'''
+
+[[question.choix]]
+texte = '''Peu fiable : trop de covariances, trop peu de données'''
+correct = true
+
+[[question.choix]]
+texte = '''Plus sûr qu'avec 3 retards, puisqu'on tient compte de plus de mémoire'''
+erreur = 'methode:enonce_ignore'
+retour = '''Combien de paires de mois sont séparées de 18 mois ?'''
+
+[[question.choix]]
+texte = '''Identique à l'erreur type habituelle'''
+erreur = 'methode:enonce_ignore'
+retour = '''Les covariances ajoutées sont-elles nulles ?'''
+
+[[question]]
+id = 'PROB-302.C4.K30'
+type = 'nombre'
+niveau = 1
+competences = ['PROB-302:erreurs_robustes']
+enonce = '''$<<n>>$ mois de données. On veut des rendements sur $<<h>>$ mois, **sans chevauchement**. Combien de périodes séparées ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>/<<h>>' }
+indices = [
+  '''Combien de blocs de $<<h>>$ mois ?''',
+]
+solution = '''$<<n>>$ divisé par $<<h>>$. C'est la vraie taille de l'étude, même si le tableau a bien plus de lignes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:enonce_ignore'
+retour = '''C'est le nombre de calculs qui se chevauchent.'''
+
+[[question.jeu]]
+valeurs = { n = '120', h = '12', r = '10', w1 = '109' }
+
+[[question.jeu]]
+valeurs = { n = '60', h = '3', r = '20', w1 = '58' }
+
+[[question.jeu]]
+valeurs = { n = '180', h = '6', r = '30', w1 = '175' }
