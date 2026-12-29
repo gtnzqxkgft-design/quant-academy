@@ -214,7 +214,8 @@ def test_new_fiches_are_complete():
                                'PRO-501', 'REC-602')]
     assert len(new) == 38
     for module in new:
-        assert module.statut == ('brouillon' if module.id in ('PHYS-101', 'PHYS-102', 'MATH-106', 'MATH-107', 'MATH-204') else
+        assert module.statut == ('brouillon' if module.id in ('PHYS-101', 'PHYS-102', 'MATH-106', 'MATH-107', 'MATH-204',
+                                                                'MATH-205') else
                                  'fiche'), module.id
         # research report 04 §10.4: the level of a new fiche follows its phase
         assert module.niveau == ('fondamental' if module.phase == 1 else
