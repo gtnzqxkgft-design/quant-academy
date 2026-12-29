@@ -3,6 +3,7 @@
 // value sets, a twin question with new values. A program is written and run here (src/python/); the labs of the former version stay there;
 // open questions end with « J'avais trouvé / Je n'avais pas trouvé ».
 
+import { WorkHead } from './WorkHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { ChapterInfo, ChapterPractice, Manifest, ModuleInfo, Question } from '../../content/types';
@@ -14,7 +15,6 @@ import { append, exerciseAnswered, solutionRevealed } from '../../store/events';
 import type { LearnerState } from '../../store/learner';
 import { useLearner } from '../../store/useLearner';
 import { ActionBar, Sheet } from '../../ui/ActionBar';
-import { DomainChip } from '../../ui/bits';
 import { plural } from '../../ui/format';
 import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
@@ -70,16 +70,10 @@ function Overview({ practice, learner, info, onOpen }:
   const firstTodo = statuses.findIndex((s) => s !== 'first' && s !== 'done');
   return (
     <div className="qa-page">
-      <header className="mb-6">
-        <p className="qa-eyebrow"><Link href={`/lecon/${info.chapter.id}`} className="underline underline-offset-2">{info.chapter.titre}</Link></p>
-        <h1 className="qa-h1 mt-1">Pratique</h1>
-        <p className="mt-2 flex flex-wrap items-center gap-2">
-          <DomainChip domain={info.module.domain} label={info.module.titre} />
-        </p>
-        <p className="qa-hint mt-3">
-          {done} sur {plural(practice.exercices.length, 'exercice')} faits. Un indice à la demande, la solution après deux essais faux, puis la même question avec d'autres valeurs quand il y en a.
-        </p>
-      </header>
+      <WorkHead title="Pratique" info={info}>
+        {done} sur {plural(practice.exercices.length, 'exercice')} faits
+      </WorkHead>
+      <p className="qa-hint mb-4">Un indice à la demande, la solution après deux essais faux, puis la même question avec d'autres valeurs quand il y en a.</p>
       <div className="qa-list">
         {practice.exercices.map((id, k) => {
           const question = practice.questions[id];

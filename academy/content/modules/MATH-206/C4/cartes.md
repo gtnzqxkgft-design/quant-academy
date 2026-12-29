@@ -13,7 +13,7 @@ Le même centimètre coûte plus du double sur le **petit** côté : la bande aj
 :::
 
 :::carte ref=K03 kp=MATH-206.C4:produit lire=prop-bandes figure=deux-bandes titre="Ce qui dépasse"
-Les deux côtés sont maintenant trop longs : $h$ mètres de trop à droite, $k$ mètres de trop en bas. Tout ce qui est grisé est en trop. Compte les morceaux.
+Les deux côtés sont maintenant trop longs : $h$ mètres de trop à droite, $k$ mètres de trop en bas. Tout ce qui est coloré est en trop. Compte les morceaux.
 :::
 
 :::manipuler modele=fonction famille=trinome a=1 b=17 c=0 niveau=0.5 x=0 x_min=0 x_max=0.05 x_pas=0.005 sans=racines,delta,sommet,formule nom_x="marge par côté" nom_y="surface en trop" unite_x=m unite_y=m² masquer=antecedent ref=K04 kp=MATH-206.C4:produit titre="Jusqu'où, avec la même marge ?"

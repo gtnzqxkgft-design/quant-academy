@@ -425,10 +425,10 @@ async function section(browser, name) {
   await other.page.waitForSelector(`article[data-card="${last.cards[0].id}"]`);
   await read;
   check(!await other.page.locator('[data-action="connais-section"]').count(), 'l\'action est proposée sur la section de synthèse', 'rien sur la section de synthèse');
-  const python = chapterFile('INFO-101.C2');
-  await putKv(other.page, 'pos:INFO-101.C2', place(python, python.sections[0]));
+  const python = chapterFile('INFO-101.C3');
+  await putKv(other.page, 'pos:INFO-101.C3', place(python, python.sections[0]));
   read = practiceRead(other.page);
-  await other.page.goto(BASE + '#/lecon/INFO-101.C2');
+  await other.page.goto(BASE + '#/lecon/INFO-101.C3');
   await other.page.waitForSelector(`article[data-card="${python.sections[0].cards[0].id}"]`);
   await read;
   check(!await other.page.locator('[data-action="connais-section"]').count(), 'l\'action est proposée sans assez de questions', 'rien quand la section n\'a pas trois questions');

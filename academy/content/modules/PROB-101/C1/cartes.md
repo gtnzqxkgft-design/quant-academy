@@ -13,7 +13,7 @@ Rouge $5$ et bleu $6$, ou rouge $6$ et bleu $5$ : deux façons. Pour deux $6$, u
 :::
 
 :::carte ref=K03 kp=PROB-101.C1:univers figure=deux-des lire=def-univers titre="Issue, univers, événement"
-Une **issue** est un résultat possible. L'**univers** $\Omega$ est la liste de toutes les issues : ici, $36$ couples. Un **événement** est une partie de $\Omega$. En gris, l'événement « la somme vaut $4$ » : trois issues le réalisent.
+Une **issue** est un résultat possible. L'**univers** $\Omega$ est la liste de toutes les issues : ici, $36$ couples. Un **événement** est une partie de $\Omega$. En couleur, l'événement « la somme vaut $4$ » : trois issues le réalisent.
 :::
 
 :::manipuler modele=loi famille=finie ref=K04 kp=PROB-101.C1:univers titre="Viser haut avec deux dés" confiance=oui valeurs=2,3,4,5,6,7,8,9,10,11,12 probas=1/36,2/36,3/36,4/36,5/36,6/36,5/36,4/36,3/36,2/36,1/36 seuil=7 seuil_min=2 seuil_max=12 seuil_pas=1 nom_x="somme des dés" sans=esperance,ecart_type

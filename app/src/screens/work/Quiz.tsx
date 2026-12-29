@@ -6,6 +6,7 @@
 // the next attempt waits (v1 delays: 24 h, then 72 h). The programs to write are only drawn when Python is on the device; they are run when
 // the paper is handed in, and one that Python could not run leaves the paper.
 
+import { WorkHead } from './WorkHead';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { Answers, ChapterInfo, ChapterQuiz, Manifest, ModuleInfo } from '../../content/types';
@@ -17,7 +18,7 @@ import { append, quizSubmitted } from '../../store/events';
 import { missOf, quizOpensAt, quizzesOf, toTeach, understood, type LearnerState } from '../../store/learner';
 import { useLearner, useNow } from '../../store/useLearner';
 import { ActionBar } from '../../ui/ActionBar';
-import { DomainChip, ELSEWHERE, PutAway } from '../../ui/bits';
+import { ELSEWHERE, PutAway } from '../../ui/bits';
 import { dateTimeText, plural } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import { PauseOffer } from '../../ui/Pause';
@@ -102,11 +103,7 @@ function Intro({ quiz, info, learner, now, elsewhere, onStart }: {
   const need = Math.ceil(quiz.seuil * n - 1e-9);
   return (
     <div className="qa-page">
-      <header className="mb-6">
-        <p className="qa-eyebrow"><Link href={`/lecon/${info.chapter.id}`} className="underline underline-offset-2">{info.chapter.titre}</Link></p>
-        <h1 className="qa-h1 mt-1">Quiz du chapitre</h1>
-        <p className="mt-2"><DomainChip domain={info.module.domain} label={info.module.titre} /></p>
-      </header>
+      <WorkHead title="Quiz du chapitre" info={info} />
       {elsewhere && (
         <PutAway focus data-elsewhere={info.chapter.id}>
           Ce quiz a déjà été rendu {ELSEWHERE}. Ce résultat compte{'\u202f'}: la copie ouverte ici est mise de côté.

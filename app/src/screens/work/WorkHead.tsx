@@ -1,0 +1,20 @@
+// The head of the exercises and of the quiz of a chapter: the plate of its subject, as in the library.
+
+import { Link } from 'wouter';
+import type { ReactNode } from 'react';
+import type { ChapterInfo, ModuleInfo } from '../../content/types';
+import { Drawing, inkOf } from '../library/Cover';
+import '../../ui/library.css';
+
+export function WorkHead({ title, info, children }: { title: string; info: { module: ModuleInfo; chapter: ChapterInfo }; children?: ReactNode }) {
+  const { module, chapter } = info;
+  return (
+    <header className="qa-modhead qa-workhead mb-6" style={inkOf(module.domain)}>
+      <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
+      <p className="qa-workhead-module">{module.titre}</p>
+      <h1 className="qa-modhead-title">{title}</h1>
+      <p className="qa-modhead-more"><Link href={`/lecon/${chapter.id}`} className="underline underline-offset-2">{chapter.titre}</Link></p>
+      {children && <p className="qa-modhead-meta">{children}</p>}
+    </header>
+  );
+}

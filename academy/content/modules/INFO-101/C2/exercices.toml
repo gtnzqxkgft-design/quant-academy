@@ -73,7 +73,7 @@ Une variable Python garde la valeur calculée au moment de l'affectation ; ce n'
 [[question.piege]]
 reponse = '<<w>>'
 erreur = 'notion:affectation_comme_formule'
-retour = '''Après la première ligne, `total` contient un nombre. Quelle instruction aurait pu modifier ce nombre ensuite ?'''
+retour = '''Après la première ligne, `total` contient un nombre. Quelle ligne aurait pu modifier ce nombre ensuite ?'''
 
 [[question.jeu]]
 valeurs = { p = '12', q = '5', t = '60', w = '65', p1 = '13' }
@@ -136,7 +136,7 @@ id = 'INFO-101.C2.E04'
 type = 'texte'
 niveau = 2
 competences = ['INFO-101:variables_types', 'INFO-101:expressions']
-enonce = '''Les variables `a` et `b` valent $a = <<a>>$ et $b = <<b>>$ (deux `int`). Qu'affiche l'instruction `print(a / b)` ? Recopie exactement ce que Python écrit dans le terminal.'''
+enonce = '''Les variables `a` et `b` valent $a = <<a>>$ et $b = <<b>>$ (deux `int`). Qu'affiche la ligne `print(a / b)` ? Recopie exactement ce que Python affiche.'''
 acceptees = ['<<s>>']
 strict = true
 indices = [
@@ -145,7 +145,7 @@ indices = [
 ]
 solution = '''1. Valeur : $<<a>> \div <<b>> = <<q>>$, la division tombe juste.
 2. Type : l'opérateur `/` donne toujours un `float`, quelles que soient les valeurs (propriété sur le type du résultat). Le résultat est donc le `float` de valeur $<<q>>$, et non l'`int` $<<q>>$.
-3. Affichage : `print` écrit un `float` avec au moins un chiffre après le point. Le terminal affiche le nombre $<<q>>$ suivi de `.0`.'''
+3. Affichage : `print` écrit un `float` avec au moins un chiffre après le point. Python affiche le nombre $<<q>>$ suivi de `.0`.'''
 
 [[question.piege]]
 reponse = '<<q>>'
@@ -339,74 +339,234 @@ solution = '''`valeur` vaut $52{,}4 \times 15 = 786$, puis `total` vaut $786 + 1
 id = 'INFO-101.C2.E07'
 type = 'code'
 niveau = 3
-competences = ['INFO-101:variables_types', 'INFO-101:expressions']
-enonce = '''Lab : calcule la plus-value et le rendement simple d'une position, puis affiche-les avec des f-strings à deux décimales. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C2.L01'
+competences = ['INFO-101:expressions']
+enonce = '''Exemple fictif. Tu as acheté puis revendu des actions. Calcule `gain`, en euros pour toute la position, et `taux`, la hausse du prix en nombre décimal.'''
+depart = '''
+nb = 30
+achat = 48.5
+vente = 52.38
+gain = ___
+taux = ___
+print(f"Gain : {gain:.2f} €")
+print(f"Hausse : {taux:.1%}")
+'''
+corrige = '''
+nb = 30
+achat = 48.5
+vente = 52.38
+gain = (vente - achat) * nb
+taux = (vente - achat) / achat
+print(f"Gain : {gain:.2f} €")
+print(f"Hausse : {taux:.1%}")
+'''
 indices = [
-  '''Un rendement simple compare la valeur finale à la valeur initiale : par quel prix divise-t-on l'écart ?''',
-  '''Écris d'abord la formule sur papier avec des parenthèses, puis traduis-la. Sans parenthèses, comment Python calculerait-il `prix_vente - prix_achat / prix_achat` ? Relis la définition *Priorités des opérateurs arithmétiques* du chapitre C2.''',
-  '''Compare la forme demandée pour `message`, avec une espace avant le signe `%`, aux affichages du rendement de la section *Afficher un résultat : print et f-strings* du chapitre C2 : lequel produit exactement cette forme ?''',
+  '''L'écart entre les deux prix sert aux deux calculs.''',
+  '''Des parenthèses autour de l'écart, dans les deux lignes.''',
 ]
-solution = '''Raisonnement, ligne par ligne :
+solution = '''L'écart vaut 3,88 € par action. Sur 30 actions : 116,40 €. Comparé à 48,50 € : 8 %.'''
 
-1. Le gain par action est `prix_vente - prix_achat` ; sur toute la position, on le multiplie par `nb_actions` : `plus_value = (prix_vente - prix_achat) * nb_actions`. Les parenthèses sont indispensables, car `*` passe avant `-`.
-2. Le rendement simple divise l'écart de prix par le prix d'achat : `rendement = (prix_vente - prix_achat) / prix_achat`, ou de façon équivalente `prix_vente / prix_achat - 1`. Comme `/` donne un `float`, `rendement` est un `float`.
-3. Le message demande une espace avant `%` : on multiplie soi-même par 100 et on utilise `.2f`, soit `message = f"Rendement : {rendement * 100:.2f} %"`. Le format `.2%` donnerait le même nombre, mais sans l'espace.
-4. De même, `message_gain = f"Plus-value : {plus_value:.2f} EUR"`.
+[[question.test]]
+sortie = true
+attendu = '''Gain : 116.40 €
+Hausse : 8.0%'''
+message = '''Combien gagnes-tu sur une action ? Et sur trente ?'''
 
-Contrôle à la main : $52{,}38 - 48{,}50 = 3{,}88$ EUR par action, $3{,}88 \times 30 = 116{,}40$ EUR, et $\dfrac{3{,}88}{48{,}50} = 0{,}08$, soit $8\,\%$. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+[[question.test]]
+appel = '''gain'''
+avec = '''vente = 50.5'''
+tolerance = '0.01'
+cache = true
+attendu = '''60.0'''
+message = '''Avec un autre prix de vente, ton gain suit-il ?'''
+
+[[question.test]]
+appel = '''taux'''
+avec = '''achat = 40
+vente = 50'''
+tolerance = '0.0001'
+cache = true
+attendu = '''0.25'''
+message = '''Par quel prix divises-tu ?'''
+
+[[question.piege]]
+programme = '''
+nb = 30
+achat = 48.5
+vente = 52.38
+gain = vente - achat * nb
+taux = vente - achat / achat
+print(f"Gain : {gain:.2f} €")
+print(f"Hausse : {taux:.1%}")
+'''
+erreur = 'priorite:parentheses_oubliees'
+retour = '''Python multiplie avant de soustraire. Que vaut `achat * nb` ?'''
+
+[[question.piege]]
+programme = '''
+nb = 30
+achat = 48.5
+vente = 52.38
+gain = (vente - achat) * nb
+taux = (vente - achat) / vente
+print(f"Gain : {gain:.2f} €")
+print(f"Hausse : {taux:.1%}")
+'''
+erreur = 'calcul:division_par_le_prix_final'
+retour = '''Une hausse se compare au prix de départ. Lequel as-tu pris ?'''
 
 [[question]]
 id = 'INFO-101.C2.E08'
 type = 'code'
 niveau = 3
 competences = ['INFO-101:variables_types']
-enonce = '''Lab : convertis les champs texte d'une ligne de relevé de compte-titres (prix avec une virgule décimale, quantité, seuil), calcule la valeur de la position, compare-la au seuil et affiche une ligne de rapport. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C2.L02'
+enonce = '''Une ligne de fichier (exemple fictif), tout en texte. Calcule `val`, la valeur en euros, puis `gros`, qui vaut `True` si `val` dépasse 2 500.'''
+depart = '''
+t_prix = "118,40"
+t_nb = "25"
+prix = ___
+nb = ___
+val = prix * nb
+gros = ___
+print(val, gros)
+'''
+corrige = '''
+t_prix = "118,40"
+t_nb = "25"
+net = t_prix.replace(",", ".")
+prix = float(net)
+nb = int(t_nb)
+val = prix * nb
+gros = val > 2500
+print(val, gros)
+'''
 indices = [
-  '''Lance une fois le script avec `float(prix_texte)` : que dit la dernière ligne du message d'erreur, et quel caractère pose problème ?''',
-  '''Quelle méthode des chaînes remplace un caractère par un autre ? Applique-la avant la conversion.''',
-  '''Quel type de valeur produit une comparaison comme `a > b` ?''',
+  '''La virgule d'abord : `t_prix.replace(",", ".")`.''',
+  '''`gros` est la réponse à une question : `val > 2500`.''',
 ]
-solution = '''Raisonnement, ligne par ligne :
+solution = '''Nettoyer, convertir, calculer : 118,40 × 25 = 2 960 €. Puis `gros = val > 2500` range directement la réponse, `True`.'''
 
-1. `float(prix_texte)` échoue sur `ValueError: could not convert string to float: '118,40'` : Python attend un point décimal. On remplace d'abord la virgule : `prix = float(prix_texte.replace(",", "."))`.
-2. La quantité et le seuil sont des entiers écrits en texte : `quantite = int(quantite_texte)` et `seuil = int(seuil_texte)`.
-3. `valeur = prix * quantite` est un `float`, car `prix` en est un.
-4. `depasse_seuil = valeur > seuil` : une comparaison produit directement un `bool`, inutile d'écrire `True` à la main.
-5. `ligne = f"{ticker} : {quantite} x {prix:.2f} EUR = {valeur:.2f} EUR"`.
+[[question.test]]
+sortie = true
+attendu = '''2960.0 True'''
+message = '''Que contient `prix` au moment de la multiplication ?'''
 
-Contrôle à la main : $118{,}40 \times 25 = 2960$, supérieur à $2500$, donc `depasse_seuil` vaut `True`. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+[[question.test]]
+appel = '''val'''
+avec = '''t_prix = "10,5"
+t_nb = "4"'''
+tolerance = '0.001'
+cache = true
+attendu = '''42.0'''
+message = '''Avec une autre ligne de fichier, trouves-tu la bonne valeur ?'''
+
+[[question.test]]
+appel = '''gros'''
+avec = '''t_prix = "10,5"
+t_nb = "4"'''
+cache = true
+attendu = '''False'''
+message = '''42 € dépassent-ils 2 500 € ?'''
+
+[[question.piege]]
+programme = '''
+t_prix = "118,40"
+t_nb = "25"
+net = t_prix.replace(",", ".")
+prix = float(net)
+nb = int(t_nb)
+val = prix * nb
+gros = True
+print(val, gros)
+'''
+erreur = 'notion:reponse_recopiee'
+retour = '''`gros` vaut toujours `True`. Et pour une petite ligne ?'''
+
+[[question.piege]]
+programme = '''
+t_prix = "118,40"
+t_nb = "25"
+prix = 118.4
+nb = 25
+val = prix * nb
+gros = val > 2500
+print(val, gros)
+'''
+erreur = 'notion:nombres_recopies'
+retour = '''Juste pour cette ligne. Le fichier en contient d'autres.'''
 
 [[question]]
 id = 'INFO-101.C2.E09'
 type = 'code'
-niveau = 4
-competences = ['INFO-101:expressions', 'INFO-101:variables_types']
-enonce = '''Lab : avec un budget, un prix et des frais exprimés en centimes (des `int`), calcule le nombre maximal d'actions achetables et l'argent restant, vérifie le calcul par une égalité entre entiers, puis affiche le résultat en euros avec une f-string. L'énoncé complet est dans l'écran Lab.'''
-lab = 'INFO-101.C2.L03'
+niveau = 3
+competences = ['INFO-101:expressions']
+enonce = '''Tout est en **centimes**, donc en entiers (exemple fictif). Paie d'abord les frais. Puis calcule `nb`, le nombre d'actions entières, et `reste`, en centimes.'''
+depart = '''
+budget = 500000
+prix = 11840
+frais = 199
+nb = ___
+reste = ___
+print(nb, reste)
+'''
+corrige = '''
+budget = 500000
+prix = 11840
+frais = 199
+libre = budget - frais
+nb = libre // prix
+reste = libre % prix
+print(nb, reste)
+'''
 indices = [
-  '''Que reste-t-il du budget une fois les frais payés ? Commence par cette variable.''',
-  '''Combien de fois le prix d'une action tient-il entièrement dans ce montant ? Quel opérateur répond exactement à cette question, et lequel donne ce qui reste ?''',
-  '''Comment passer de centimes à euros, et quel type obtiens-tu alors ? Pour le contrôle, écris l'égalité « coût des actions + frais + reste = budget » avec des `int`.''',
+  '''Donne un nom à ce qui reste une fois les frais payés.''',
 ]
-solution = '''Raisonnement, ligne par ligne :
+solution = '''Il reste 499 801 centimes. 42 actions coûtent 497 280 centimes. Il reste 2 521 centimes, soit 25,21 €.'''
 
-1. `disponible = budget_centimes - frais_centimes` : les frais sont payés une fois, avant l'achat.
-2. `nb_actions = disponible // prix_centimes` : le quotient de la division entière est le plus grand nombre d'actions entières payables. C'est un `int`, sans aucune approximation.
-3. `reste_centimes = disponible % prix_centimes` : le reste de la même division. La propriété du cours garantit que ce reste est positif ou nul et strictement inférieur au prix d'une action : on ne pourrait pas en acheter une de plus.
-4. `reste_euros = reste_centimes / 100` : `/` donne un `float`, utilisé seulement pour l'affichage.
-5. `verifie = nb_actions * prix_centimes + frais_centimes + reste_centimes == budget_centimes` : l'égalité entre `int` est exacte, c'est la relation $a = b \times q + r$ du cours, frais en plus ; elle vaut `True`.
-6. `message = f"{nb_actions} actions achetées, reste {reste_euros:.2f} EUR"`.
+[[question.test]]
+sortie = true
+attendu = '''42 2521'''
+message = '''Que reste-t-il pour acheter, une fois les frais payés ?'''
 
-Contrôle à la main : $500\,000 - 199 = 499\,801$ centimes disponibles ; $11\,840 \times 42 = 497\,280 \leq 499\,801 < 509\,120 = 11\,840 \times 43$, donc $42$ actions ; reste $499\,801 - 497\,280 = 2\,521$ centimes, soit $25{,}21$ EUR. La comparaison `==` est sûre ici parce que tous les termes sont des entiers exacts, alors que deux `float` peuvent différer d'un minuscule écart binaire. Le fichier `corrige.py` s'affiche dans l'écran Lab dans les conditions habituelles.'''
+[[question.test]]
+appel = '''[nb, reste]'''
+avec = '''budget = 100000
+prix = 20000
+frais = 500'''
+cache = true
+attendu = '''[4, 19500]'''
+message = '''Avec 1 000 € et 5 € de frais, combien d'actions à 200 € ?'''
+
+[[question.piege]]
+programme = '''
+budget = 500000
+prix = 11840
+frais = 199
+nb = budget // prix
+reste = budget % prix
+print(nb, reste)
+'''
+erreur = 'enonce:frais_oublies'
+retour = '''Il manque les frais. Qui les paie, et quand ?'''
+
+[[question.piege]]
+programme = '''
+budget = 500000
+prix = 11840
+frais = 199
+libre = budget - frais
+nb = libre / prix
+reste = libre % prix
+print(nb, reste)
+'''
+erreur = 'notion:division_avec_virgule'
+retour = '''42,2 actions ? Quel signe ne garde que les actions entières ?'''
 
 [[question]]
 id = 'INFO-101.C2.E10'
 type = 'probleme'
 niveau = 4
 competences = ['INFO-101:expressions']
-enonce = '''Un placement (exemple fictif) rapporte $<<m>>\,\%$ par mois, et les intérêts de chaque mois sont réinvestis. Sur douze mois, un capital est alors multiplié par $(1 + t)^{12}$, où $t$ est le taux mensuel écrit en nombre décimal. Dans un script, la variable `taux_mensuel` vaut donc $<<t>>$ (un `float`). La ligne correcte pour le taux annuel est :
+enonce = '''Un placement (exemple fictif) rapporte $<<m>>\,\%$ par mois, et les intérêts de chaque mois sont réinvestis. Sur douze mois, un capital est alors multiplié par $(1 + t)^{12}$, où $t$ est le taux mensuel écrit en nombre décimal. Dans un programme, la variable `taux_mensuel` vaut donc $<<t>>$ (un `float`). La ligne correcte pour le taux annuel est :
 
 ```python
 taux_annuel = (1 + taux_mensuel) ** 12 - 1

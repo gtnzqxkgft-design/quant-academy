@@ -3,7 +3,7 @@
 //
 //   npm run content && npm run build                          (once; then `npm run content` alone after a change of the chapter)
 //   node e2e/chapitre.mjs INFO-101/C1 [--fautes] [--section S2,S3 | --banques] [--device petit|telephone|bureau] [--sombre]
-//                         [--content <dossier>] [--dist <dossier>] [--out <dossier des captures>] [--port 5490]      (from app/)
+//                         [--content <dossier>] [--source <dossier du chapitre>] [--dist <dossier>] [--out <dossier des captures>] [--port 5490]      (from app/)
 //
 // --banques plays its exercises and one quiz in place of its cards. Without --fautes, every answer is right (always, in the quiz). With it, every program that is a trap is tried before the right one (each has to be
 // « faux », with its own question), and every other question gets one of its wrong answers first. A screenshot of each moment, the
@@ -70,7 +70,7 @@ const chapter = readJson(path.join(CONTENT, 'chapters', `${CH}.json`));
 const TRAPS = (() => {
   const read = 'import json, sys, tomllib\nfrom pathlib import Path\n'
     + 'print(json.dumps({q["id"]: [t["programme"] for t in q.get("piege", []) if "programme" in t] for n in sys.argv[1:] if Path(n).exists() for q in tomllib.loads(Path(n).read_text("utf-8")).get("question", [])}))';
-  const folder = path.join(ROOT, 'academy', 'content', 'modules', MODULE, CHAPTER);
+  const folder = path.resolve(arg('source', path.join(ROOT, 'academy', 'content', 'modules', MODULE, CHAPTER)));
   return JSON.parse(execFileSync('python3', ['-c', read, path.join(folder, 'cartes.toml'), path.join(folder, 'exercices.toml')], { encoding: 'utf8' }));
 })();
 const clean = (code) => code.replace(/^\n/, '');
@@ -105,6 +105,15 @@ async function shoot(what, full = false) {
   await page.screenshot({ path: path.join(OUT, `${String(shots).padStart(3, '0')}-${what}.png`), fullPage: full });
 }
 const label = async () => (await page.locator('.qa-confiance').count() ? 'Vérifier' : flat(await page.locator(PRIMARY).last().textContent()));
+/** What he types. The simulated phone enlarges the page a little while he does, and Playwright then aims beside the buttons: back to its size. */
+async function type(area, source) {
+  await area.fill(source);
+  const chrome = await page.context().newCDPSession(page);
+  await chrome.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  await chrome.detach();
+  await page.waitForFunction(() => Math.abs((visualViewport?.scale ?? 1) - 1) < 0.001);
+}
+
 async function press(expected) {
   // « Valide avec ta confiance » stands in the place of the button: the touch that says how sure one is checks the answer.
   const sure = page.locator('.qa-confiance button:enabled', { hasText: 'Hésitant' });
@@ -130,7 +139,7 @@ async function program(question, tag) {
   count('seconds', 30);
   count('signs', typed(programme.depart, programme.corrige));
   const check = async (source, expected, name) => {
-    await area.fill(source);
+    await type(area, source);
     await press(['Vérifier']);
     await page.waitForSelector('.qa-program[data-verdict]', { timeout: 30_000 });
     const got = await page.locator('.qa-program').getAttribute('data-verdict');
@@ -151,7 +160,7 @@ async function program(question, tag) {
       if (!said.includes('?')) fail(`${tag} : le piège ${k + 1} ne pose aucune question (« ${said} »)`);
     }
   } else {
-    await area.fill(programme.corrige);
+    await type(area, programme.corrige);
     await page.locator('[data-action="lancer"], .qa-actionbar .qa-btn-secondary').first().click();
     await page.waitForSelector('.qa-run', { timeout: 30_000 });
     await shoot(`${tag}-lancer`);
@@ -296,7 +305,7 @@ async function banks() {
 
 /** The lesson opened at the first card of a section: the place the app keeps, written as it writes it. */
 async function openAt(section) {
-  const card = chapter.sections.find((s) => s.id === `${CH}.${section}`)?.cards[0];
+  const card = chapter.sections.find((s) => [section, `${CH}.${section}`].includes(s.id))?.cards[0];
   if (!card) throw new Error(`section inconnue ${section}`);
   await page.evaluate(async ([id, key]) => {
     const open = indexedDB.open('quant-academy-v2');
@@ -347,7 +356,7 @@ async function main() {
       }
     }
   } catch (error) {
-    fail(`arrêt : ${error.message.split('\n')[0]}`);
+    fail(`arrêt : ${error.message.split('\n').filter((line) => line.trim()).slice(0, 12).join(' / ')}`);
     await shoot('arret', true).catch(() => undefined);
   }
   await browser.close();

@@ -614,6 +614,63 @@ def theme_svg(text: str, *, dark: bool) -> str:
     return ''.join(out)
 
 
+# The hue of a subject in its figures: (a line or a dot, the flat of an area), for the light and the dark theme. The
+# lines pass 4.5:1 on the ground of a figure. One hue only: light and dark areas keep their meaning without it.
+FIGURE_INKS: Mapping[str, tuple[tuple[str, str], tuple[str, str]]] = {
+    'maths': (('#3F46C8', '#7C86F5'), ('#A5B4FC', '#818CF8')),
+    'physique': (('#0B6A94', '#38BDF8'), ('#7DD3FC', '#38BDF8')),
+    'info': (('#7430CF', '#B98CFB'), ('#D8B4FE', '#A855F7')),
+    'finance': (('#875800', '#F2B01E'), ('#FCD34D', '#F2B01E')),
+    'pro': (('#3D4F6B', '#8FA3C2'), ('#CBD5E1', '#94A3B8')),
+}
+_SHAPE_RE = re.compile(r'<(?:path|rect|circle|ellipse|line|polyline|polygon|g)\b[^>]*currentColor[^>]*>')
+_ATTRIBUTE_RE = re.compile(r'(?<![\w-])(fill|stroke|fill-opacity|stroke-width)="([^"]*)"')
+_RULE_RE = re.compile(r'([^{}]+)\{([^{}]*)\}')
+_TEXT_RE = re.compile(r'font-|text-anchor|(?:^|;)\s*color\s*:')
+_THICK = 2.2                                                       # from this width on, a line is the subject of the figure
+
+
+def _declared(body: str) -> dict[str, str]:
+    return {name.strip(): value.strip() for name, _, value in (one.partition(':') for one in body.split(';')) if value}
+
+
+def _tint(said: Mapping[str, str], line: str, flat: str) -> dict[str, str]:
+    """What the hue changes in a drawing style: an area, a dot, a thick line. Nothing for an axis or a thin line."""
+    filled, tint = said.get('fill') == 'currentColor', {}
+    share = float(said.get('fill-opacity', '1'))
+    if filled:
+        tint['fill'] = flat if share < 0.5 else line
+        if share < 0.5:
+            tint['fill-opacity'] = f'{min(0.85, share * 2.2):.2g}'
+    if said.get('stroke') == 'currentColor' and (filled or float(said.get('stroke-width', '1').removesuffix('px')) >= _THICK):
+        tint['stroke'] = line
+    return tint
+
+
+def tint_svg(text: str, domain: str, *, dark: bool) -> str:
+    """The figure in the hue of its subject. A figure is drawn in one ink (`currentColor`), by named styles or by the
+    attributes of its shapes; its areas, its dots and its thick lines take the hue here, its words, its axes and its thin
+    lines keep the ink. The files of the chapters stay as they are. `text`: the figure of one theme (theme_svg)."""
+    inks = FIGURE_INKS.get(domain)
+    if inks is None:
+        return text
+    line, flat = inks[1 if dark else 0]
+    head, end, body = text.rpartition('</style>')
+    rules = []
+    for selector, said in _RULE_RE.findall(re.sub(r'/\*.*?\*/', '', head[head.find('<style>') + 7:] if end else '', flags=re.S)):
+        tint = {} if '@' in selector or _TEXT_RE.search(said) else _tint(_declared(said), line, flat)
+        if tint:
+            rules.append(f'{selector.strip()} {{ {"; ".join(f"{name}: {value}" for name, value in tint.items())}; }}')
+
+    def shape(found: re.Match[str]) -> str:
+        tag = found.group(0)
+        for name, value in _tint(dict(_ATTRIBUTE_RE.findall(tag)), line, flat).items():
+            tag = re.sub(rf'(?<![\w-]){name}="[^"]*"', f'{name}="{value}"', tag, count=1)
+        return tag
+    body = _SHAPE_RE.sub(shape, body)
+    return head + ('\n    ' + '\n    '.join(rules) + '\n  ' if rules else '') + end + body
+
+
 def _parcours(curriculum: Curriculum) -> list[dict[str, Any]]:
     """The learning paths (parcours.toml). The app follows them as they are: a module it does not know, or one
     listed twice, stops the export (the linter also checks the order of the prerequisites)."""
@@ -669,9 +726,9 @@ def compile_content(curriculum: Curriculum, errors: Sequence[ContentError] = (),
                 if directory.is_dir():
                     for path in sorted(directory.glob('*.svg')):
                         text = path.read_text(encoding='utf-8')
-                        files[f'{FIGURES_DIR}/{chapter.id}/{path.name}'] = theme_svg(text, dark=False).encode('utf-8')
-                        files[f'{FIGURES_DIR}/{chapter.id}/{path.stem}{DARK_SUFFIX}'] = theme_svg(
-                            text, dark=True).encode('utf-8')
+                        for dark, suffix in ((False, '.svg'), (True, DARK_SUFFIX)):
+                            files[f'{FIGURES_DIR}/{chapter.id}/{path.stem}{suffix}'] = tint_svg(
+                                theme_svg(text, dark=dark), DEPARTMENT_DOMAINS[module.departement], dark=dark).encode('utf-8')
                 for name, compiled in cards.files.items():
                     files[compiled] = (chapter_dir(curriculum, chapter) / sheets.FILES_DIR / name).read_bytes()
     body = {

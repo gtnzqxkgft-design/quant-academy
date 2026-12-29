@@ -37,7 +37,7 @@ Une distance se lit avec un **moins** au milieu : $x + 3 = x - (-3)$. Et $\lvert
 :::
 
 :::manipuler modele=limite f="abs(2x - 3)" en=1.5 limite=0 epsilon=1 delta=1 delta_min=0.1 delta_max=1 delta_pas=0.1 x_min=0 x_max=3 ref=K07 kp=MATH-206.C2:distance titre="Le boîtier qui compte double"
-Ce vieux boîtier devrait donner la distance au km $1{,}5$. Il affiche $\lvert 2x - 3 \rvert$, et il sonne au-dessus de $1$, le haut de la bande grise. Resserre $\delta$ (« delta »), l'éloignement permis, jusqu'à ce que la courbe ne sorte plus de la bande.
+Ce vieux boîtier devrait donner la distance au km $1{,}5$. Il affiche $\lvert 2x - 3 \rvert$, et il sonne au-dessus de $1$, le haut de la bande. Resserre $\delta$ (« delta »), l'éloignement permis, jusqu'à ce que la courbe ne sorte plus de la bande.
 --- apres ---
 $\lvert 2x - 3 \rvert = 2 \lvert x - 1{,}5 \rvert$ : sors le $2$, et la distance réapparaît. L'affichage grossit deux fois, donc la marge fond de moitié.
 :::

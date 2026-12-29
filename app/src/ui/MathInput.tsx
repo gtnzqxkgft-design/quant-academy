@@ -68,9 +68,14 @@ function TextInput({ id, part, value, onChange, locked, state, shake, autoFocus,
       : part.type === 'expression' ? 'Ton expression' : 'Ta réponse';
   const keys = part.type === 'ensemble' ? QUICK_SET : part.type === 'vecteur' ? QUICK_VECTOR : part.type === 'droite' ? QUICK_LINE : QUICK;
 
+  const unit = part.unite && part.unite !== '%' ? unitLabel(part.unite) : null;
+  // Said in the field while it is short; a long unit stays on its own line, the answer keeps its room.
+  const inside = unit !== null && [...unit].length <= 12;
+
   return (
     <div className="qa-field" ref={root}>
-      <div className="relative">
+      <div className="relative" data-unite={inside ? 'true' : undefined}
+        style={inside ? { ['--qa-unite' as string]: `${[...unit].length}ch` } : undefined}>
         <input
           ref={(element) => { ref.current = element; inputRef?.(element); }}
           id={id}
@@ -82,7 +87,7 @@ function TextInput({ id, part, value, onChange, locked, state, shake, autoFocus,
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-label={label}
+          aria-label={inside ? `${label}, en ${unit}` : label}
           placeholder={placeholder}
           value={value}
           readOnly={locked}
@@ -93,6 +98,7 @@ function TextInput({ id, part, value, onChange, locked, state, shake, autoFocus,
           // Échap leaves the field, so that the keys of the lesson (L, 1 to 4, flèche droite) work again.
           onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.blur(); }}
         />
+        {inside && <span className="qa-input-unite" aria-hidden="true">{unit}</span>}
         {state && (
           <span className="qa-input-mark" data-state={state} aria-hidden="true">
             <Icon name={state === 'correct' ? 'check' : 'cross'} size={20} strokeWidth={2.25} />
@@ -112,7 +118,7 @@ function TextInput({ id, part, value, onChange, locked, state, shake, autoFocus,
       {isMath && coarse && active && !locked && !labels && (
         <QuickKeys keys={keys} onInsert={(text) => { if (ref.current) onChange(insertAtCaret(ref.current, text)); }} />
       )}
-      {part.unite && part.unite !== '%' && <p className="qa-hint mt-2">Unité{' '}: {unitLabel(part.unite)}</p>}
+      {unit !== null && !inside && <p className="qa-hint mt-2">Unité{'\u202f'}: {unit}</p>}
       {isMath && <ReadAs part={part} value={value} quiet={quietError} />}
     </div>
   );

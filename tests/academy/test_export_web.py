@@ -1316,3 +1316,25 @@ def test_render_content_fails_on_an_invalid_formula_and_names_the_field(tmp_path
     result = _render(_node() or '', tmp_path)
     assert result.returncode == 1
     assert 'X.json' in result.stdout + result.stderr and 'body_md' in result.stdout + result.stderr
+
+
+def test_a_figure_takes_the_hue_of_its_subject_and_keeps_its_words_in_ink() -> None:
+    svg = ('<svg class="f"><style>.f { color: #111; font-family: serif; } .txt { fill: currentColor; font-size: 13px; }\n'
+           '.axe { stroke: currentColor; stroke-width: 1.4; fill: none; } .fort { stroke: currentColor; stroke-width: 3; fill: none; }\n'
+           '.zone { fill: currentColor; fill-opacity: 0.12; } .plein { fill: currentColor; }</style><path class="fort"/></svg>')
+    light, dark = (export_web.tint_svg(svg, 'finance', dark=dark) for dark in (False, True))
+    (line, flat), (night, _) = export_web.FIGURE_INKS['finance']
+    added = light.replace(svg[:svg.index('</style>')], '')
+    assert f'.fort {{ stroke: {line}; }}' in added and f'.plein {{ fill: {line}; }}' in added
+    assert f'.zone {{ fill: {flat}; fill-opacity: 0.26; }}' in added
+    assert '.txt' not in added and '.axe' not in added and '.f ' not in added
+    assert night in dark and line not in dark
+    assert light.endswith('</style><path class="fort"/></svg>')
+    assert export_web.tint_svg('<svg/>', 'finance', dark=False) == '<svg/>'
+    # the same, for a figure drawn by attributes
+    drawn = ('<svg><rect fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1"/>'
+             '<line stroke="currentColor" stroke-width="1.4"/><text fill="currentColor">a</text></svg>')
+    assert export_web.tint_svg(drawn, 'finance', dark=False) == drawn.replace(
+        'fill="currentColor" fill-opacity="0.2" stroke="currentColor"', f'fill="{flat}" fill-opacity="0.44" stroke="{line}"')
+    assert export_web.tint_svg(svg, 'inconnu', dark=False) == svg
+    assert set(export_web.FIGURE_INKS) == set(export_web.DEPARTMENT_DOMAINS.values()) - {'langues'}

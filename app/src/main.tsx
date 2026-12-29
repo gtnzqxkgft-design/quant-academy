@@ -6,6 +6,7 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 import './ui/base.css';
 import './ui/ordi.css';
+import './ui/lecon.css';
 import { App } from './App';
 import { isChapterId, loadChapter, loadManifest } from './content/loader';
 import { watchMathBreaks } from './ui/mathBreaks';

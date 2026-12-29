@@ -1,7 +1,7 @@
 // The bottom of a card: the feedback sheet that rises from the bottom, and one main button
 // (Entrée = Vérifier, then Continuer; flèche droite = Continuer).
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useHauteur } from './ecran';
 import { Icon } from './icons';
 import './accueil.css';
@@ -22,8 +22,12 @@ export interface Choix { titre: string; options: readonly { id: string; label: s
  * Entrée) was meant for the one before, and would leave a verdict unread. */
 export const SETTLE_MS = 450;
 
+/** « Précédente », given by the lesson to the bar of its cards. */
+export const BackContext = createContext<(() => void) | null>(null);
+
 export function ActionBar({ sheet, primary, secondary }: { sheet?: ReactNode; primary: Action; secondary?: Action | null }) {
   const [settled, setSettled] = useState(false);
+  const goBack = useContext(BackContext);
   const height = useHauteur('--qa-action');            // what is read or typed stops clear of it (styles.css)
   const wait = (action: Action | null | undefined): boolean => !settled && action?.settle === true;
   const ref = useRef(primary);
@@ -60,7 +64,12 @@ export function ActionBar({ sheet, primary, secondary }: { sheet?: ReactNode; pr
     <div className="qa-actionbar" ref={height}>
       <div className="qa-actionbar-keys" />{/* the keys of the program being typed: src/python/CodeEditor.tsx */}
       {sheet}
-      <div className="qa-actionbar-row">
+      <div className="qa-actionbar-row" data-retour={goBack ? 'true' : undefined}>
+        {goBack && (
+          <button type="button" className="qa-back qa-back-bas" onClick={goBack} aria-label="Carte précédente" title="Carte précédente (flèche gauche)">
+            <Icon name="arrow-left" size={20} strokeWidth={2} />
+          </button>
+        )}
         {secondary && (
           <button type="button" className="qa-btn qa-btn-secondary" disabled={secondary.disabled}
             aria-disabled={wait(secondary) || undefined} onClick={() => { if (!wait(secondary)) secondary.onClick(); }}>

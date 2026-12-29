@@ -37,7 +37,7 @@ $\int_0^{1/2}\left(\frac{x}{2} + \frac18\right)\mathrm{d}x = \frac{1}{16} + \fra
 :::
 
 :::classer ref=K06 kp=PROB-201.C4:region figure=regions titre="Une phrase, une région"
-Quatre carrés, quatre zones grisées. Prends un point au hasard dans la zone, et vérifie si la phrase est vraie pour lui.
+Quatre carrés, quatre zones colorées. Prends un point au hasard dans la zone, et vérifie si la phrase est vraie pour lui.
 --- apres ---
 Le réflexe : tracer la **frontière**, puis tester **un** point. C'est tout ce qu'il faut pour écrire les bornes.
 :::

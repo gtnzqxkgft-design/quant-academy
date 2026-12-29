@@ -14,7 +14,7 @@ L'objectif est précis : savoir prévoir, avant d'exécuter, ce que contient cha
 - Afficher un résultat avec une f-string et un format (`:.2f`, `:.1%`).
 :::
 
-Au chapitre précédent, tu as lancé des scripts qui affichent du texte. Pour calculer, un programme doit garder des valeurs en mémoire et les retrouver plus loin : c'est le rôle des variables. Voici un script de quatre lignes qui calcule la valeur d'une position de 15 actions achetées 52,40 EUR (exemple fictif).
+Au chapitre précédent, tu as lancé des programmes qui affichent du texte. Pour calculer, un programme doit garder des valeurs en mémoire et les retrouver plus loin : c'est le rôle des variables. Voici un script de quatre lignes qui calcule la valeur d'une position de 15 actions achetées 52,40 EUR (exemple fictif).
 
 :::python
 ```python
@@ -31,7 +31,7 @@ print(valeur)
 La première ligne ne dit pas « prix est égal à 52.4 » au sens des mathématiques. Elle donne un ordre : « range la valeur 52.4 et attache-lui le nom `prix` ». Ensuite, chaque fois que Python rencontre le nom `prix`, il le remplace par la valeur rangée.
 
 :::definition id=def-variable titre="Variable et affectation"
-Une **variable** est un nom qui désigne une valeur rangée en mémoire. L'instruction d'**affectation** `nom = expression` s'exécute en deux temps :
+Une **variable** est un nom qui désigne une valeur rangée en mémoire. La ligne d'**affectation** `nom = expression` s'exécute en deux temps :
 
 1. Python calcule la valeur de l'expression écrite à droite du signe `=`, avec les valeurs que les variables ont **à cet instant** ;
 2. il attache le nom écrit à gauche à cette valeur. Si le nom désignait déjà une valeur, l'ancienne est oubliée.
@@ -39,7 +39,7 @@ Une **variable** est un nom qui désigne une valeur rangée en mémoire. L'instr
 Une variable doit avoir reçu une valeur avant d'être utilisée : sinon Python s'arrête avec une `NameError`.
 :::
 
-Comme le côté droit est calculé avant d'être rangé, une variable peut apparaître des deux côtés du signe `=`. L'instruction `quantite = quantite + 5` se lit : « prends la valeur actuelle de `quantite`, ajoute 5, et range le résultat dans `quantite` ». Python offre une écriture courte pour ces mises à jour : `quantite += 5` signifie exactement `quantite = quantite + 5`. De même, `-=`, `*=`, `/=` et `//=` existent.
+Comme le côté droit est calculé avant d'être rangé, une variable peut apparaître des deux côtés du signe `=`. La ligne `quantite = quantite + 5` se lit : « prends la valeur actuelle de `quantite`, ajoute 5, et range le résultat dans `quantite` ». Python offre une écriture courte pour ces mises à jour : `quantite += 5` signifie exactement `quantite = quantite + 5`. De même, `-=`, `*=`, `/=` et `//=` existent.
 
 :::attention
 Le signe `=` de Python n'est pas l'égalité des mathématiques. `x = x + 1` est absurde en mathématiques, mais en Python c'est une mise à jour. Autre conséquence : `valeur = prix * quantite` calcule une valeur **une seule fois**, au moment où la ligne s'exécute. Si `prix` change ensuite, `valeur` ne change pas. Une variable Python n'est pas une cellule de tableur qui se recalcule toute seule.
@@ -55,7 +55,7 @@ Un nom de variable obéit à quelques règles :
 L'usage en Python est d'écrire les noms en minuscules, sans accents (Python les accepte, mais ils compliquent la saisie et le partage du code), avec des mots séparés par `_` : `prix_achat`, `nb_actions`, `quantite`. Choisis des noms qui disent ce que la variable contient ; tu reliras ton code dans trois mois.
 
 :::methode titre="Faire un tableau de trace"
-Pour prévoir ce que fait un programme, dessine un tableau : une colonne par variable, une ligne par instruction exécutée. Pour chaque instruction :
+Pour prévoir ce que fait un programme, dessine un tableau : une colonne par variable, une rangée par ligne exécutée. Pour chaque ligne :
 
 1. calcule le côté droit avec les valeurs de la ligne **précédente** du tableau ;
 2. écris le résultat dans la colonne de la variable affectée ;
@@ -76,7 +76,7 @@ b = a - b
 
 --- solution ---
 
-| instruction | `a` | `b` |
+| ligne | `a` | `b` |
 |---|---|---|
 | `a = 3` | 3 | pas encore définie |
 | `b = 10` | 3 | 10 |
@@ -338,7 +338,7 @@ Que vaut `-9 // 4` ?
 
 ## Afficher un résultat : print et f-strings {#S5}
 
-La fonction `print` écrit dans le terminal les valeurs qu'on lui donne, séparées par une espace, puis passe à la ligne. Un `float` est écrit avec tous les chiffres nécessaires pour le retrouver exactement, ce qui donne parfois des affichages comme le `0.30000000000000004` vu dans la section « Les quatre types de base ». Pour un rapport, on veut au contraire choisir le nombre de décimales : c'est le rôle des f-strings.
+La fonction `print` affiche les valeurs qu'on lui donne, séparées par une espace, puis passe à la ligne. Un `float` est écrit avec tous les chiffres nécessaires pour le retrouver exactement, ce qui donne parfois des affichages comme le `0.30000000000000004` vu dans la section « Les quatre types de base ». Pour un rapport, on veut au contraire choisir le nombre de décimales : c'est le rôle des f-strings.
 
 :::definition id=def-fstring titre="f-string"
 Une **f-string** est une chaîne précédée de la lettre `f`, comme `f"Prix : {prix} EUR"`. Chaque paire d'accolades contient une expression : Python la calcule et insère le texte de sa valeur à cet endroit. Après l'expression, le signe deux-points suivi d'un **format** règle l'affichage :
@@ -392,10 +392,10 @@ print(f"Intérêts : {capital * taux:.2f} EUR, soit {taux:.1%} par an")
 :::
 
 :::point id=P6 type=nombre reponse="7.5"
-Quel nombre affiche l'instruction `print(f"{7.456:.1f}")` ?
+Quel nombre affiche la ligne `print(f"{7.456:.1f}")` ?
 :::
 
-## Application : un petit portefeuille {#S6}
+## Comme en entretien : un petit portefeuille {#S6}
 
 :::finance sans_donnees="exemple fictif : portefeuille de deux actions et de liquidités"
 Un portefeuille (exemple fictif) contient 40 actions A cotées 25,50 EUR, 12 actions B cotées 118,40 EUR et 559,20 EUR de liquidités. Le **poids** d'une ligne est la part de la valeur totale qu'elle représente : $w_A = \dfrac{V_A}{V}$, où $V_A$ est la valeur de la ligne A (nombre d'actions multiplié par le cours) et $V$ la valeur totale du portefeuille, liquidités comprises. Les poids de toutes les lignes ont pour somme 1, soit 100 %.
@@ -449,7 +449,6 @@ Que vaut `rendement` ? Corrige la ligne.
 Un contrôle d'ordre de grandeur aurait suffi : un titre qui passe de 50 à 54 EUR ne rapporte pas 5300 %.
 :::
 
-## Synthèse et références {#S7}
 
 :::resume
 - `nom = expression` calcule d'abord le côté droit, puis attache le nom à la valeur ; une variable n'est pas une formule qui se recalcule.

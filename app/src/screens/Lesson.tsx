@@ -27,6 +27,9 @@ import { aboutDuration, plural } from '../ui/format';
 import { chapterChoices, Known, type KnownChoice } from '../ui/Known';
 import { CardView } from './lesson/CardView';
 import { MissionReturnCard, type NextInfo } from './lesson/cards';
+import '../ui/library.css';
+import { BackContext } from '../ui/ActionBar';
+import { inkOf } from './library/Cover';
 import { preloadManip } from './lesson/manip/ManipSlot';
 import { ReviewableContext } from './lesson/useQuestionRun';
 import { openCards, SectionTest, SectionTestedElsewhere, type SectionPaper } from './lesson/SectionTest';
@@ -354,6 +357,9 @@ export function Lesson({ id }: { id: string }) {
   const sub = slot.kind === 'mission' ? 'Mission du chapitre'
     : slot.kind === 'chapter_end' ? chapter.titre : section?.titre ?? '';
 
+  // On a card, « Précédente » is beside the main button, under the thumb; elsewhere it stays in the bar.
+  const below = previous !== null && !test && !asideNow && ['card', 'mission', 'mission_return'].includes(slot.kind);
+
   let body;
   if (asideNow) {
     body = <AsideEnd chapter={chapter} next={nextOf(work, chapter.id)} onResume={() => {
@@ -385,18 +391,19 @@ export function Lesson({ id }: { id: string }) {
   }
 
   return (
-    <div className="qa-lesson" data-slot={slot.kind}>
+    <div className="qa-lesson" data-slot={slot.kind} style={entry ? inkOf(entry.module.domain) : undefined}>
       <div className="qa-lessonbar" ref={topBar} data-scrolled={scrolled ? 'true' : undefined}>
         <div className="qa-lessonbar-inner">
           <Link href="/" className="qa-icon-btn" aria-label="Fermer la leçon"><Icon name="close" size={22} /></Link>
           <Segments chapter={chapter} slot={slot} />
+          {counter && <span className="qa-lesson-compte qa-num" aria-hidden="true">{counter}</span>}
           <Link href={`/lecon/${chapter.id}/texte`} className="qa-icon-btn" aria-label="Lire le cours en continu (L)"
             title="Lecture continue (L)"><Icon name="book" size={21} /></Link>
         </div>
         <div className="qa-lesson-sub">
           <span>{sub}</span>
           <span className="qa-lesson-sub-end">
-            {previous !== null && !test && !asideNow && (
+            {previous !== null && !test && !asideNow && !below && (
               <button type="button" className="qa-back" onClick={back} title="Carte précédente (flèche gauche)">
                 <Icon name="arrow-left" size={15} strokeWidth={2} />Précédente
               </button>
@@ -407,6 +414,7 @@ export function Lesson({ id }: { id: string }) {
       </div>
       <div className="qa-lesson-body">
         <ReviewableContext.Provider value={reviewable}>
+        <BackContext.Provider value={below ? back : null}>
           <div className="qa-stage">
             {testedElsewhere !== null && !asideNow && !test && (
               <SectionTestedElsewhere passed={knownElsewhere} onNext={() => void goAfter(testedElsewhere)} />
@@ -421,6 +429,7 @@ export function Lesson({ id }: { id: string }) {
             )}
             {body}
           </div>
+        </BackContext.Provider>
         </ReviewableContext.Provider>
         <Outline chapter={chapter} slot={slot} done={sectionDone} />
       </div>

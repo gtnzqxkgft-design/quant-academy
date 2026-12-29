@@ -20,7 +20,7 @@ import { useNext } from '../store/useNext';
 import { aboutDuration, hoursText, longDate, plural, shortTitle } from '../ui/format';
 import { Icon } from '../ui/icons';
 import { chapterChoices, Known, useFocusNext, type KnownChoice } from '../ui/Known';
-import { Constellation, Nuit } from '../ui/Nuit';
+import { Constellation, Nuit, type Point } from '../ui/Nuit';
 import { PauseOffer } from '../ui/Pause';
 import '../ui/accueil.css';
 import type { Position } from './Lesson';
@@ -207,14 +207,18 @@ function lateText(now: Date, end: string): string | null {
 
 const GOALS = [15, 20, 25, 30];
 
+/** A sky with nothing lit but where he stands: what a chapter looks like before its first card. */
+const FIRST_SKY: readonly Point[] = [{ etat: 'ici', titre: '' }, ...Array.from({ length: 4 }, () => ({ etat: 'a-faire' as const, titre: '' }))];
+
 /** First opening: one question, the weekly goal (changed later in Moi, from 10 to 30 h). */
 function FirstOpen() {
   const [busy, setBusy] = useState(false);
   return (
     <div className="qa-page qa-first">
-      <section className="qa-rise" aria-labelledby="qa-first-q">
-        <h1 className="qa-h1" id="qa-first-q">Combien d'heures veux-tu travailler par semaine{' '}?</h1>
-        <p className="qa-hint mt-3">Les blocs de chaque jour sont calculés à partir de ce nombre. Tu pourras le changer dans Moi, de 10 à 30 h.</p>
+      <Nuit bord="haut" graine="premiere" className="qa-first-nuit qa-rise">
+        <Constellation points={FIRST_SKY} quiz="a-faire" noms={false} haut={150} graine="premiere" />
+        <h1 className="qa-nuit-titre" id="qa-first-q">Combien d'heures <span className="whitespace-nowrap">veux-tu</span> travailler par semaine{' '}?</h1>
+        <p className="qa-nuit-texte mt-3">Les blocs de chaque jour sont calculés à partir de ce nombre. Tu pourras le changer dans Moi, de 10 à 30 h.</p>
         <div className="qa-goal-grid mt-8">
           {GOALS.map((h) => (
             <button key={h} type="button" className="qa-goal" disabled={busy}
@@ -224,8 +228,8 @@ function FirstOpen() {
             </button>
           ))}
         </div>
-        <AlreadyHere />
-      </section>
+      </Nuit>
+      <AlreadyHere />
     </div>
   );
 }
