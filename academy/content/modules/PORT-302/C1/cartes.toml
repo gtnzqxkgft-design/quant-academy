@@ -1,0 +1,1072 @@
+# Parcours en cartes de PORT-302.C1. Volatilité, VaR, perte moyenne au-delà (ES), mesure cohérente. Pertes comptées positivement. Exemples fictifs.
+
+[[notion]]
+id = 'PORT-302.C1:volatilite'
+titre = '''Ce que la volatilité cache'''
+competence = 'PORT-302:mesures_risque'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'E01', 'E03', 'Q01', 'Q12']
+
+[[notion]]
+id = 'PORT-302.C1:var'
+titre = '''La VaR'''
+competence = 'PORT-302:mesures_risque'
+questions = ['P2', 'K02', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K28', 'K30', 'E02', 'E05', 'Q02', 'Q04', 'Q05', 'Q09']
+
+[[notion]]
+id = 'PORT-302.C1:es'
+titre = '''La perte moyenne au-delà'''
+competence = 'PORT-302:mesures_risque'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K26', 'K27', 'E04', 'E07', 'Q03', 'Q06', 'Q11']
+
+[[notion]]
+id = 'PORT-302.C1:coherence'
+titre = '''Une mesure cohérente'''
+competence = 'PORT-302:mesures_risque'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K29', 'E06', 'E08', 'Q07', 'Q08', 'Q10']
+
+[[point]]
+id = 'PORT-302.C1.P1'
+indices = [
+  '''Quel est l'écart à la moyenne, dans chaque cas ?''',
+]
+solution = '''Le gain moyen est nul et chaque écart vaut 25 €.'''
+
+[[point.piege]]
+reponse = '50'
+erreur = 'notion:ecart_type'
+retour = '''De combien s'écarte-t-on de la moyenne ?'''
+
+[[point]]
+id = 'PORT-302.C1.P2'
+indices = [
+  '''Combien de scénarios peuvent perdre davantage ?''',
+]
+solution = '''5 % de 200 scénarios, cela fait 10. La VaR est donc la 11ᵉ perte.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'notion:var'
+retour = '''Combien de scénarios perdent plus que la 10ᵉ perte ?'''
+
+[[point]]
+id = 'PORT-302.C1.P3'
+indices = [
+  '''Pondère chaque perte par sa probabilité.''',
+]
+solution = '''$(1 \times 300 + 4 \times 50) \div 5 = 100$.'''
+
+[[point.piege]]
+reponse = '175'
+erreur = 'methode:poids'
+retour = '''Les deux pertes arrivent-elles aussi souvent ?'''
+
+[[point]]
+id = 'PORT-302.C1.P4'
+indices = [
+  '''La VaR suit la même règle que les euros.''',
+]
+solution = '''$12 - 3 = 9$.'''
+
+[[point.piege]]
+reponse = '15'
+erreur = 'signe:sens'
+retour = '''L'argent de côté augmente-t-il la perte ?'''
+
+[[question]]
+id = 'PORT-302.C1.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''Deux fonds ont le même gain moyen et la même volatilité. Le premier gagne ou perd un peu chaque mois. Le second gagne presque tous les mois, puis perd énormément une fois tous les dix ans. Ont-ils le même risque ?'''
+solution = '''La volatilité résume tous les écarts en un seul nombre. Elle ne dit pas s'ils viennent de cent petites pertes ou d'une seule énorme.'''
+
+[[question.choix]]
+texte = '''Non : le second peut te ruiner'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la volatilité mesure le risque, et elle est la même pour les deux fonds'''
+erreur = 'notion:volatilite'
+retour = '''Lequel des deux peut perdre une énorme somme d'un coup ?'''
+
+[[question.choix]]
+texte = '''Non : le premier est pire, il perd plus souvent'''
+erreur = 'notion:frequence_gravite'
+retour = '''Perdre souvent un peu, est-ce pire que tout perdre une fois ?'''
+
+[[question]]
+id = 'PORT-302.C1.K02'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''Sur 100 scénarios : $<<a>>$ ne perdent rien, $<<b>>$ perdent 10 €, et $<<c>>$ perdent 200 €. Dans combien de scénarios perd-on **plus** de 10 € ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>' }
+indices = [
+  '''« Plus de 10 € » : 10 € compte-t-il ?''',
+]
+solution = '''Seuls les $<<c>>$ derniers scénarios dépassent 10 €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:stricte'
+retour = '''Perdre exactement 10 €, est-ce perdre plus de 10 € ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '6', c = '4', r = '4', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '17', c = '3', r = '3', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '70', b = '25', c = '5', r = '5', w1 = '30' }
+
+[[question]]
+id = 'PORT-302.C1.K03'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un placement perd $<<l>>$ € avec une probabilité de $<<p>>$ %, et gagne $<<g>>$ € sinon. Sa moyenne est nulle. Sa volatilité vaut $(g + l)\sqrt{p(1 - p)}$, avec $p$ entre 0 et 1. Calcule-la, en €.'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris $p$ en nombre à virgule, puis fais le produit sous la racine.''',
+]
+solution = '''La somme $g + l$ vaut 100, et la racine vaut $<<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:volatilite'
+retour = '''Est-ce la perte possible, ou l'écart habituel ?'''
+
+[[question.jeu]]
+valeurs = { l = '80', g = '20', p = '20', k = '0.4', r = '40', w1 = '16', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { l = '20', g = '80', p = '80', k = '0.4', r = '40', w1 = '16', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { l = '98', g = '2', p = '2', k = '0.14', r = '14', w1 = '1.96', w2 = '98' }
+
+[[question]]
+id = 'PORT-302.C1.K04'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Peux-tu te contenter de la volatilité pour juger ce risque ?'''
+solution = '''Elle décrit bien une cloche. Elle décrit mal une perte rare et énorme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un panier de grandes actions, dont les gains forment à peu près une cloche.'''
+solution = '''Les gains et les pertes se ressemblent : un seul nombre suffit presque.'''
+
+[[question.partie.choix]]
+texte = '''Oui, à peu près'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non : elle cache une grosse perte rare'''
+erreur = 'notion:volatilite'
+retour = '''Où serait cette perte, dans une cloche ?'''
+
+[[question.partie.choix]]
+texte = '''Non : elle est nulle'''
+erreur = 'notion:volatilite'
+retour = '''Les gains bougent-ils ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Vendre à d'autres une assurance contre les krachs.'''
+solution = '''Une petite prime presque toujours, une facture énorme parfois.'''
+
+[[question.partie.choix]]
+texte = '''Non : elle cache une grosse perte rare'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui, à peu près'''
+erreur = 'notion:volatilite'
+retour = '''Que se passe-t-il le jour du krach ?'''
+
+[[question.partie.choix]]
+texte = '''Non : elle est nulle'''
+erreur = 'notion:volatilite'
+retour = '''Et le jour où il faut payer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un prêt remboursé 98 fois sur 100.'''
+solution = '''Dans deux cas sur cent, tout est perdu.'''
+
+[[question.partie.choix]]
+texte = '''Non : elle cache une grosse perte rare'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui, à peu près'''
+erreur = 'notion:volatilite'
+retour = '''Les résultats forment-ils une cloche ?'''
+
+[[question.partie.choix]]
+texte = '''Non : elle est nulle'''
+erreur = 'notion:volatilite'
+retour = '''Est-il remboursé à coup sûr ?'''
+
+[[question]]
+id = 'PORT-302.C1.K05'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''La volatilité d'une action double, à cause de trois hausses énormes et inattendues. Le risque de perdre a-t-il doublé ?'''
+solution = '''Un écart vers le haut compte autant qu'un écart vers le bas. La volatilité ne sait pas de quel côté tu souffres.'''
+
+[[question.choix]]
+texte = '''Pas forcément : elle compte aussi les hausses'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : plus la volatilité est haute, plus les pertes sont grandes, sans exception'''
+erreur = 'notion:volatilite'
+retour = '''De quel côté sont allés ces trois jours ?'''
+
+[[question.choix]]
+texte = '''Non : elle ignore les hausses'''
+erreur = 'notion:volatilite'
+retour = '''D'où vient alors l'augmentation ?'''
+
+[[question]]
+id = 'PORT-302.C1.K06'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un portefeuille de $<<v>>$ k€ a une volatilité de $<<p>>$ % par an. Combien cela fait-il, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<v>>*<<p>>/100' }
+indices = [
+  '''Une part de la valeur du portefeuille.''',
+]
+solution = '''$<<v>> \times <<p>> \div 100$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''L'écart habituel, ou ce qu'il reste ?'''
+
+[[question.jeu]]
+valeurs = { v = '400', p = '15', r = '60', w1 = '340' }
+
+[[question.jeu]]
+valeurs = { v = '250', p = '20', r = '50', w1 = '200' }
+
+[[question.jeu]]
+valeurs = { v = '600', p = '12', r = '72', w1 = '528' }
+
+[[question]]
+id = 'PORT-302.C1.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Les six pires pertes sur 100 scénarios, en € : $<<a>>$, $<<b>>$, $<<c>>$, $<<d>>$, $<<f>>$ et $<<g>>$. La VaR à 95 % est la perte que **5 scénarios** dépassent. Laquelle est-ce ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<g>>' }
+indices = [
+  '''Combien de scénarios perdent plus que $<<f>>$ € ?''',
+]
+solution = '''Cinq scénarios perdent plus que $<<g>>$ €. C'est donc la sixième perte.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:var'
+retour = '''Combien de scénarios perdent **plus** que cette perte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:var'
+retour = '''Est-ce la pire perte, ou un seuil ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '70', c = '55', d = '40', f = '30', g = '25', r = '25', w1 = '30', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { a = '120', b = '80', c = '60', d = '50', f = '45', g = '35', r = '35', w1 = '45', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { a = '64', b = '52', c = '41', d = '33', f = '27', g = '21', r = '21', w1 = '27', w2 = '64' }
+
+[[question]]
+id = 'PORT-302.C1.K08'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''« Notre VaR à 95 % sur un jour vaut 2 M€, donc nous ne perdrons jamais plus de 2 M€ en un jour. » Que réponds-tu ?'''
+solution = '''Un jour sur vingt, c'est environ une fois par mois de Bourse. Et ces jours-là, la VaR ne dit pas combien on perd.'''
+
+[[question.choix]]
+texte = '''C'est faux : on les dépassera environ un jour sur vingt'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est vrai, tant que les marchés restent dans les conditions prévues par le modèle'''
+erreur = 'notion:var'
+retour = '''Même si le modèle est juste, que se passe-t-il dans les 5 % restants ?'''
+
+[[question.choix]]
+texte = '''C'est faux : on perd 2 M€ en moyenne'''
+erreur = 'notion:var'
+retour = '''Une moyenne, ou un seuil ?'''
+
+[[question]]
+id = 'PORT-302.C1.K09'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un portefeuille de 500 k€ a une volatilité de 2 % par jour. Sa perte suit une loi normale, de moyenne nulle.'''
+indices = [
+  '''2 % de 500.''',
+  '''Multiplie la volatilité en euros.''',
+  '''Le même calcul, avec un autre multiplicateur.''',
+]
+solution = '''Des pourcentages aux euros, puis le multiplicateur du niveau choisi.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La volatilité d'un jour, en k€.'''
+reponse = '10'
+unite = 'k€'
+verif = { calcul = '10' }
+solution = '''$500 \times 0{,}02 = 10$.'''
+
+[[question.partie.piege]]
+reponse = '250'
+erreur = 'methode:operation'
+retour = '''Prends-tu 2 %, ou la moitié ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La VaR à 95 %, soit 1,645 volatilité, en k€.'''
+reponse = '16.45'
+unite = 'k€'
+verif = { calcul = '16.45' }
+solution = '''$1{,}645 \times 10 = 16{,}45$.'''
+
+[[question.partie.piege]]
+reponse = '1.645'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien de k€ une volatilité vaut-elle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La VaR à 99 %, soit 2,326 volatilités, en k€.'''
+reponse = '23.26'
+unite = 'k€'
+verif = { calcul = '23.26' }
+solution = '''$2{,}326 \times 10 = 23{,}26$. Plus exigeant, donc plus grand.'''
+
+[[question.partie.piege]]
+reponse = '2.326'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien de k€ une volatilité vaut-elle ?'''
+
+[[question]]
+id = 'PORT-302.C1.K10'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''La VaR à 95 % vaut 1,645 fois la volatilité. Ta limite de VaR est de 9,87 k€. Quelle volatilité, en k€, ne dois-tu pas dépasser ?'''
+reponse = '6'
+unite = 'k€'
+verif = { calcul = '6' }
+indices = [
+  '''Cherche le point de la droite à la hauteur de la limite.''',
+]
+solution = '''$9{,}87 \div 1{,}645 = 6$. Une limite de VaR est une limite de volatilité déguisée.'''
+
+[[question.piege]]
+reponse = '9.87'
+erreur = 'enonce:lecture'
+retour = '''Est-ce la VaR, ou la volatilité ?'''
+
+[[question]]
+id = 'PORT-302.C1.K11'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''La perte suit une loi normale. Le gain moyen vaut $<<m>>$ k€, la volatilité $<<s>>$ k€. Quelle est la VaR à 95 %, en k€ ? Elle vaut $1{,}645\,\sigma$ moins le gain moyen.'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.01'
+verif = { calcul = '1.645*<<s>>-<<m>>' }
+indices = [
+  '''Le gain moyen vient en déduction.''',
+]
+solution = '''$1{,}645 \times <<s>> - <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Gagner en moyenne augmente-t-il la perte ?'''
+
+[[question.jeu]]
+valeurs = { s = '20', m = '3', r = '29.9', w1 = '35.9' }
+
+[[question.jeu]]
+valeurs = { s = '8', m = '1', r = '12.16', w1 = '14.16' }
+
+[[question.jeu]]
+valeurs = { s = '50', m = '10', r = '72.25', w1 = '92.25' }
+
+[[question]]
+id = 'PORT-302.C1.K12'
+type = 'ordre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Tu lis une VaR à 95 % dans une liste de scénarios. Dans quel ordre ?'''
+elements = [
+  '''Choisir la durée et le niveau''',
+  '''Calculer la perte de chaque scénario''',
+  '''Ranger les pertes, de la pire à la plus faible''',
+  '''Écarter les 5 % les plus graves''',
+  '''Lire la plus grosse perte qui reste''',
+]
+solution = '''La durée d'abord : une VaR sans durée ne veut rien dire.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''La perte sur un jour, ou sur un an ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Que ranges-tu ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Comment repères-tu les plus graves ?'''
+
+[[question]]
+id = 'PORT-302.C1.K13'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Que devient la VaR, en euros ?'''
+solution = '''Le niveau, la durée et la taille : trois boutons, trois effets.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le niveau passe de 95 % à 99 %.'''
+solution = '''On cherche un seuil dépassé plus rarement, donc plus haut.'''
+
+[[question.partie.choix]]
+texte = '''Elle monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle baisse'''
+erreur = 'notion:var'
+retour = '''Un seuil dépassé un jour sur cent est-il plus bas que celui dépassé un jour sur vingt ?'''
+
+[[question.partie.choix]]
+texte = '''Elle ne change pas'''
+erreur = 'notion:var'
+retour = '''Le seuil dépend-il du nombre de scénarios écartés ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La durée passe de dix jours à un jour.'''
+solution = '''Moins de temps, moins de chemin parcouru.'''
+
+[[question.partie.choix]]
+texte = '''Elle baisse'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle monte'''
+erreur = 'notion:racine_temps'
+retour = '''Un prix bouge-t-il plus en un jour qu'en dix ?'''
+
+[[question.partie.choix]]
+texte = '''Elle ne change pas'''
+erreur = 'notion:racine_temps'
+retour = '''Un prix bouge-t-il autant en un jour qu'en dix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu déposes de l'argent sur un **autre** compte, que la VaR ne compte pas.'''
+solution = '''Le portefeuille mesuré est le même.'''
+
+[[question.partie.choix]]
+texte = '''Elle ne change pas'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle baisse'''
+erreur = 'enonce:lecture'
+retour = '''Ce compte fait-il partie du portefeuille mesuré ?'''
+
+[[question.partie.choix]]
+texte = '''Elle monte'''
+erreur = 'enonce:lecture'
+retour = '''Ce compte fait-il partie du portefeuille mesuré ?'''
+
+[[question]]
+id = 'PORT-302.C1.K14'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''Les cinq pires pertes sur 100 scénarios, en € : $<<a>>$, $<<b>>$, $<<c>>$, $<<d>>$ et $<<f>>$. Quand tu tombes dans ces 5 %, combien perds-tu **en moyenne** ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>+<<b>>+<<c>>+<<d>>+<<f>>)/5' }
+indices = [
+  '''Une moyenne sur cinq scénarios.''',
+]
+solution = '''La somme des cinq, divisée par 5.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Est-ce le pire cas, ou la moyenne des cinq ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Est-ce l'entrée de la zone, ou sa moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '70', c = '50', d = '45', f = '35', r = '60', w1 = '100', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { a = '85', b = '60', c = '50', d = '40', f = '15', r = '50', w1 = '85', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '90', c = '60', d = '30', f = '20', r = '80', w1 = '200', w2 = '20' }
+
+[[question]]
+id = 'PORT-302.C1.K15'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Dans les 5 % pires cas, 1 % perdent $<<a>>$ € et 4 % perdent $<<b>>$ €. Quelle est la perte moyenne au-delà de la VaR à 95 %, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>+4*<<b>>)/5' }
+indices = [
+  '''Le second cas est quatre fois plus fréquent.''',
+]
+solution = '''$(1 \times <<a>> + 4 \times <<b>>) \div 5$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:poids'
+retour = '''Les deux pertes arrivent-elles aussi souvent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''Fais-tu la moyenne sur 100 cas, ou sur les 5 pires ?'''
+
+[[question.jeu]]
+valeurs = { a = '500', b = '50', r = '140', w1 = '275', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '40', r = '48', w1 = '60', w2 = '2.4' }
+
+[[question.jeu]]
+valeurs = { a = '150', b = '25', r = '50', w1 = '87.5', w2 = '2.5' }
+
+[[question]]
+id = 'PORT-302.C1.K16'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''Pour une perte normale de moyenne nulle, la perte moyenne au-delà de la VaR à 95 % vaut 2,063 volatilités. La volatilité est de $<<s>>$ k€. Combien cela fait-il, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.01'
+verif = { calcul = '2.063*<<s>>' }
+indices = [
+  '''Une seule multiplication.''',
+]
+solution = '''$2{,}063 \times <<s>>$, contre $1{,}645 \times <<s>>$ pour la VaR.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Est-ce le multiplicateur de la VaR ?'''
+
+[[question.jeu]]
+valeurs = { s = '30', r = '61.89', w1 = '49.35' }
+
+[[question.jeu]]
+valeurs = { s = '15', r = '30.945', w1 = '24.675' }
+
+[[question.jeu]]
+valeurs = { s = '70', r = '144.41', w1 = '115.15' }
+
+[[question]]
+id = 'PORT-302.C1.K17'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Sur 1 000 scénarios, le pire perd 1 M€. Tu découvres une faute : il perd en fait **100 M€**. Que deviennent les deux mesures à 95 % ?'''
+solution = '''La VaR compte les scénarios au-delà du seuil. Elle ne regarde pas leur taille : 1 M€ ou 100 M€, c'est toujours « un scénario pire ».'''
+
+[[question.choix]]
+texte = '''La VaR ne bouge pas, la moyenne au-delà monte beaucoup'''
+correct = true
+
+[[question.choix]]
+texte = '''Les deux montent beaucoup, puisque le pire scénario est cent fois plus grave qu'avant'''
+erreur = 'notion:perte_au_dela'
+retour = '''Le seuil dépend-il de la taille du pire scénario, ou du nombre de scénarios au-delà ?'''
+
+[[question.choix]]
+texte = '''Aucune des deux ne bouge'''
+erreur = 'notion:perte_au_dela'
+retour = '''Une moyenne ignore-t-elle une valeur énorme ?'''
+
+[[question]]
+id = 'PORT-302.C1.K18'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Pour une loi normale, la VaR à 99 % vaut $2{,}326\,\sigma$. La moyenne au-delà vaut $2{,}063\,\sigma$ à 95 %, $2{,}338\,\sigma$ à 97,5 % et $2{,}665\,\sigma$ à 99 %. À quel niveau est-elle la plus proche de cette VaR ?'''
+solution = '''$2{,}338$ contre $2{,}326$ : presque le même nombre, mais l'une des deux regarde dans la zone des pires cas.'''
+
+[[question.choix]]
+texte = '''97,5 %'''
+correct = true
+
+[[question.choix]]
+texte = '''95 %'''
+erreur = 'methode:comparaison'
+retour = '''Compare 2,063 à 2,326, puis les deux autres.'''
+
+[[question.choix]]
+texte = '''99 %'''
+erreur = 'methode:comparaison'
+retour = '''Au même niveau, la moyenne est-elle égale au seuil ?'''
+
+[[question]]
+id = 'PORT-302.C1.K19'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Tu calcules les deux mesures à 99 %, sur 500 scénarios, puis tu recommences avec d'autres scénarios. Laquelle change le plus ?'''
+solution = '''Une moyenne de cinq valeurs extrêmes bouge beaucoup : il suffit d'un scénario monstrueux de plus ou de moins.'''
+
+[[question.choix]]
+texte = '''La moyenne au-delà : elle repose sur cinq scénarios extrêmes'''
+correct = true
+
+[[question.choix]]
+texte = '''La VaR, parce qu'elle ne regarde qu'un seul scénario et ignore tous les autres'''
+erreur = 'notion:perte_au_dela'
+retour = '''Le sixième pire scénario change-t-il autant que le tout premier ?'''
+
+[[question.choix]]
+texte = '''Aucune : 500 scénarios suffisent'''
+erreur = 'notion:evenement_rare'
+retour = '''Combien de scénarios se trouvent au-delà de 99 % ?'''
+
+[[question]]
+id = 'PORT-302.C1.K20'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Tu prêtes 100 k€ à une entreprise. Elle fait défaut avec une probabilité de 4 %, et tu perds tout. Tu fais le même prêt à une seconde entreprise, indépendante.'''
+indices = [
+  '''La perte arrive-t-elle dans plus de 5 % des cas ?''',
+  '''Passe par le contraire : aucun défaut.''',
+  '''Perdre au moins 100 k€ arrive-t-il dans plus de 5 % des cas ?''',
+]
+solution = '''Chaque prêt semble sans risque à 95 %, et les deux ensemble ne le sont plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La VaR à 95 % d'**un** prêt, en k€.'''
+reponse = '0'
+unite = 'k€'
+verif = { calcul = '0' }
+solution = '''On perd dans 4 % des cas seulement : le seuil dépassé dans 5 % des cas est 0.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'notion:var'
+retour = '''La perte de 100 k€ arrive-t-elle dans plus de 5 % des cas ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:var'
+retour = '''Est-ce la perte moyenne, ou le seuil ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La probabilité, en %, qu'**au moins un** des deux fasse défaut.'''
+reponse = '7.84'
+unite = '%'
+verif = { calcul = '7.84' }
+solution = '''$1 - 0{,}96^2 = 0{,}0784$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:au_moins_un'
+retour = '''As-tu compté deux fois le cas où les deux font défaut ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La VaR à 95 % des deux prêts ensemble, en k€.'''
+reponse = '100'
+unite = 'k€'
+verif = { calcul = '100' }
+solution = '''7,84 % dépasse 5 % : le seuil passe à 100 k€.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:sous_additivite'
+retour = '''La VaR de l'ensemble est-elle la somme des deux ?'''
+
+[[question]]
+id = 'PORT-302.C1.K21'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un prêt perd $<<x>>$ k€ dans $<<p>>$ % des cas, et rien sinon. Quelle est sa perte moyenne au-delà de la VaR à **95 %**, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<p>>*<<x>>/5' }
+indices = [
+  '''Dans les 5 % pires cas, combien perdent vraiment ?''',
+]
+solution = '''$<<p>> \times <<x>> \div 5$. La VaR, elle, vaut 0.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Tous les 5 % pires cas sont-ils des pertes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''Fais-tu la moyenne sur 100 cas, ou sur les 5 pires ?'''
+
+[[question.jeu]]
+valeurs = { x = '100', p = '4', r = '80', w1 = '100', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { x = '300', p = '2', r = '120', w1 = '300', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { x = '50', p = '3', r = '30', w1 = '50', w2 = '1.5' }
+
+[[question]]
+id = 'PORT-302.C1.K22'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:mesures_risque']
+enonce = '''Quelle règle de bon sens est appliquée ?'''
+solution = '''Une mesure qui suit ces trois règles, et qui monte quand les pertes montent, est dite **cohérente**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Un portefeuille deux fois plus gros est deux fois plus risqué.'''
+solution = '''Le risque grandit avec la taille.'''
+
+[[question.partie.choix]]
+texte = '''La taille'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'argent de côté'''
+erreur = 'notion:coherence'
+retour = '''A-t-on ajouté de l'argent sûr ?'''
+
+[[question.partie.choix]]
+texte = '''Le mélange'''
+erreur = 'notion:coherence'
+retour = '''Combien de portefeuilles différents y a-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Avec 10 k€ sûrs en plus, le risque baisse de 10 k€.'''
+solution = '''L'argent sûr absorbe la perte, euro pour euro.'''
+
+[[question.partie.choix]]
+texte = '''L'argent de côté'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La taille'''
+erreur = 'notion:coherence'
+retour = '''Le portefeuille risqué a-t-il grossi ?'''
+
+[[question.partie.choix]]
+texte = '''Le mélange'''
+erreur = 'notion:coherence'
+retour = '''A-t-on réuni deux portefeuilles risqués ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Réunir deux portefeuilles ne crée pas de risque nouveau.'''
+solution = '''Le risque du tout reste au plus égal à la somme. C'est la **sous-additivité**.'''
+
+[[question.partie.choix]]
+texte = '''Le mélange'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La taille'''
+erreur = 'notion:coherence'
+retour = '''Est-ce le même portefeuille, en plus gros ?'''
+
+[[question.partie.choix]]
+texte = '''L'argent de côté'''
+erreur = 'notion:coherence'
+retour = '''L'un des deux est-il sans risque ?'''
+
+[[question]]
+id = 'PORT-302.C1.K23'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Deux équipes ont chacune une VaR de 1 M€. Le directeur annonce : « Ensemble, notre VaR ne peut pas dépasser 2 M€. » A-t-il raison ?'''
+solution = '''Pour des pertes en cloche, oui. Avec des pertes rares et énormes, non : souviens-toi des deux prêts.'''
+
+[[question.choix]]
+texte = '''Pas toujours : la VaR d'un mélange peut dépasser la somme'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : se diversifier réduit le risque, donc la VaR totale est toujours plus petite'''
+erreur = 'notion:sous_additivite'
+retour = '''Que valait la VaR des deux prêts, et celle de chacun ?'''
+
+[[question.choix]]
+texte = '''Non : elle vaut forcément plus de 2 M€'''
+erreur = 'notion:sous_additivite'
+retour = '''Et si les pertes forment une cloche ?'''
+
+[[question]]
+id = 'PORT-302.C1.K24'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''La VaR d'un fonds vaut $<<v>>$ k€. Le gérant ajoute $<<c>>$ k€ d'argent sûr au fonds. Combien vaut la nouvelle VaR, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<v>>-<<c>>' }
+indices = [
+  '''L'argent sûr absorbe une partie de la perte.''',
+]
+solution = '''$<<v>> - <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''L'argent sûr augmente-t-il la perte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:coherence'
+retour = '''L'argent ajouté est-il compté dans le fonds ?'''
+
+[[question.jeu]]
+valeurs = { v = '80', c = '30', r = '50', w1 = '110', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { v = '45', c = '20', r = '25', w1 = '65', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { v = '120', c = '50', r = '70', w1 = '170', w2 = '120' }
+
+[[question]]
+id = 'PORT-302.C1.K25'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Deux portefeuilles **indépendants** ont des pertes normales, de moyenne nulle. Leurs VaR valent $<<a>>$ et $<<b>>$ k€. Quelle est la VaR de l'ensemble, en k€ ? Les VaR se combinent ici comme les volatilités : $\sqrt{a^2 + b^2}$.'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = 'sqrt(<<a>>**2+<<b>>**2)' }
+indices = [
+  '''Les carrés, la somme, la racine.''',
+]
+solution = '''Moins que la somme : ici, le mélange réduit bien le risque.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:diversification'
+retour = '''Les deux auront-ils leur pire jour en même temps ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '40', r = '50', w1 = '70', w2 = '2500' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '120', r = '130', w1 = '170', w2 = '16900' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '150', r = '170', w1 = '230', w2 = '28900' }
+
+[[question]]
+id = 'PORT-302.C1.K26'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un fonds annonce une VaR à 95 % de 1 M€, et une perte moyenne au-delà de 6 M€. Que lis-tu ?'''
+solution = '''Pour une cloche, le rapport des deux vaut environ 1,25. Ici il vaut 6.'''
+
+[[question.choix]]
+texte = '''Les mauvais jours sont rares, mais bien pires que dans une cloche'''
+correct = true
+
+[[question.choix]]
+texte = '''Une des deux mesures est fausse, car elles doivent presque toujours être voisines'''
+erreur = 'notion:perte_au_dela'
+retour = '''Dans quel cas sont-elles voisines ?'''
+
+[[question.choix]]
+texte = '''Le fonds perd 6 M€ un jour sur vingt'''
+erreur = 'notion:perte_au_dela'
+retour = '''Une moyenne, ou une perte à chaque fois ?'''
+
+[[question]]
+id = 'PORT-302.C1.K27'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''La VaR à 95 % vaut $<<v>>$ k€. Si les pertes étaient normales, de moyenne nulle, combien vaudrait la perte moyenne au-delà, en k€ ? Les multiplicateurs sont 1,645 et 2,063.'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.5'
+verif = { calcul = '<<v>>*2.063/1.645' }
+indices = [
+  '''Retrouve d'abord la volatilité.''',
+]
+solution = '''$<<v>> \div 1{,}645 = <<k>>$, puis $<<k>> \times 2{,}063$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La VaR est-elle la volatilité ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation'
+retour = '''La moyenne au-delà peut-elle être plus petite que la VaR ?'''
+
+[[question.jeu]]
+valeurs = { v = '329', k = '200', r = '412.6', w1 = '678.727', w2 = '262.338826951' }
+
+[[question.jeu]]
+valeurs = { v = '658', k = '400', r = '825.2', w1 = '1357.454', w2 = '524.6776539021' }
+
+[[question.jeu]]
+valeurs = { v = '1645', k = '1000', r = '2063', w1 = '3393.635', w2 = '1311.6941347552' }
+
+[[question]]
+id = 'PORT-302.C1.K28'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:mesures_risque']
+enonce = '''Un gérant doit garder une VaR à 95 % sous 1 M€. Il vend des assurances contre un krach : une petite prime chaque jour, une facture de 80 M€ si le krach arrive, environ une fois sur 200 jours. Que montre sa VaR ?'''
+solution = '''0,5 % des jours, c'est au-delà du seuil. Une limite de VaR seule peut même **pousser** à prendre ce genre de risque.'''
+
+[[question.choix]]
+texte = '''Presque rien : l'accident se cache dans les 5 %'''
+correct = true
+
+[[question.choix]]
+texte = '''80 M€, car la VaR tient compte de toutes les pertes possibles, même des plus rares'''
+erreur = 'notion:var'
+retour = '''L'accident arrive-t-il dans plus de 5 % des jours ?'''
+
+[[question.choix]]
+texte = '''Environ 4 M€, soit 5 % de 80 M€'''
+erreur = 'notion:var'
+retour = '''La VaR est-elle une moyenne, ou un seuil ?'''
+
+[[question]]
+id = 'PORT-302.C1.K29'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-302:mesures_risque']
+enonce = '''Deux prêts indépendants de $<<x>>$ k€. Les deux font défaut dans $<<q>>$ % des cas, un seul dans bien plus de 5 % des cas. Dans les 5 % pires cas, on perd donc $<<y>>$ k€ ou $<<x>>$ k€. Quelle est la perte moyenne au-delà de la VaR à 95 %, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<q>>$ % des cas perdent tout. Combien en reste-t-il, jusqu'à 5 % ?''',
+]
+solution = '''$(<<q>> \times <<y>> + <<z>> \times <<x>>) \div 5$. C'est moins que la somme des deux mesures prises à part.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:perte_au_dela'
+retour = '''Perd-on les deux prêts dans tous les 5 % pires cas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:poids'
+retour = '''Les deux pertes arrivent-elles aussi souvent ?'''
+
+[[question.jeu]]
+valeurs = { x = '100', y = '200', q = '0.16', z = '4.84', r = '103.2', w1 = '200', w2 = '150' }
+
+[[question.jeu]]
+valeurs = { x = '50', y = '100', q = '0.09', z = '4.91', r = '50.9', w1 = '100', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { x = '400', y = '800', q = '0.16', z = '4.84', r = '412.8', w1 = '800', w2 = '600' }
+
+[[question]]
+id = 'PORT-302.C1.K30'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-302:mesures_risque']
+enonce = '''« Notre VaR est de 3 M€. » Que manque-t-il à cette phrase ?'''
+solution = '''Trois nombres vont ensemble : un montant, une durée, un niveau. « 3 M€, sur un jour, à 99 %. »'''
+
+[[question.choix]]
+texte = '''La durée et le niveau'''
+correct = true
+
+[[question.choix]]
+texte = '''La volatilité du portefeuille et la forme exacte de la loi des pertes'''
+erreur = 'notion:var'
+retour = '''En a-t-on besoin pour **comprendre** le seuil annoncé ?'''
+
+[[question.choix]]
+texte = '''Rien'''
+erreur = 'notion:var'
+retour = '''Sur un jour, ou sur un an ? Dépassée une fois sur combien ?'''

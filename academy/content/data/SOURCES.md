@@ -282,3 +282,7 @@ le radar de vitesse moyenne calcule la vitesse moyenne sur une portion de route 
 MATH-103.C6) ; la luminance d'une couleur vaut 0,2126 R + 0,7152 G + 0,0722 B (`w3c-wcag-22`, MATH-105.C2).
 Écartés : la tolérance appliquée par les radars (sources commerciales) ; les prix d'obligations réelles, qui changent
 chaque jour (tous les prix du module sont des exemples fictifs).
+- PORT-302 (lignes ajoutées le 2026-12-29) : règles du test de Bâle pour une VaR à 99 % (250 jours, zone
+  verte jusqu'à 4 dépassements, zone rouge à partir de 10), niveau de 97,5 % de la perte moyenne au-delà,
+  chute du Dow Jones le 19 octobre 1987 (−22,6 %). Références `bale-mar32`, `bale-note-risque-marche` et
+  `fed-histoire-1987`.

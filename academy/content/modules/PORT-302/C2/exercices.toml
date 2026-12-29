@@ -1,0 +1,234 @@
+
+
+[[question]]
+id = 'PORT-302.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:var_methodes']
+enonce = '''Un portefeuille de $<<v>>$ k€ a une volatilité de $<<p>>$ % par jour. Quelle est sa VaR à **99 %** sur un jour, en k€ ? Le multiplicateur est 2,326.'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.01'
+verif = { calcul = '2.326*<<v>>*<<p>>/100' }
+indices = [
+  '''La volatilité en k€ d'abord.''',
+]
+solution = '''$<<v>> \times <<p>> \div 100$, puis $\times 2{,}326$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la volatilité, ou la VaR ?'''
+
+[[question.jeu]]
+valeurs = { v = '700', p = '2', r = '32.564', w1 = '14' }
+
+[[question.jeu]]
+valeurs = { v = '1500', p = '3', r = '104.67', w1 = '45' }
+
+[[question.jeu]]
+valeurs = { v = '250', p = '1.2', r = '6.978', w1 = '3' }
+
+[[question]]
+id = 'PORT-302.C2.E02'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:var_methodes']
+enonce = '''Deux lignes ont des volatilités de $<<a>>$ et $<<b>>$ k€ par jour, avec une corrélation de $<<c>>$. Quelle est la VaR à 95 % de l'ensemble, en k€ ? La variance vaut $a^2 + b^2 + 2\rho ab$, et le multiplicateur 1,645.'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.05'
+verif = { calcul = '1.645*sqrt(<<a>>**2+<<b>>**2+2*<<c>>*<<a>>*<<b>>)' }
+indices = [
+  '''La variance, la racine, le multiplicateur.''',
+]
+solution = '''La volatilité de l'ensemble vaut $<<k>>$ k€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:diversification'
+retour = '''Les volatilités s'additionnent-elles, quand la corrélation n'est pas 1 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la variance, ou la VaR ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '5', c = '0.5', k = '7', r = '11.515', w1 = '13.16', w2 = '49' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '12', c = '0', k = '15', r = '24.675', w1 = '34.545', w2 = '225' }
+
+[[question.jeu]]
+valeurs = { a = '16', b = '5', c = '0.5', k = '19', r = '31.255', w1 = '34.545', w2 = '361' }
+
+[[question]]
+id = 'PORT-302.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:var_methodes']
+enonce = '''Tu rejoues 500 jours sur un portefeuille de $<<v>>$ k€. Les six pires rendements sont, en % : −9 ; −7 ; −6 ; −5 ; −4,5 ; −4. Quelle est la VaR à 99 %, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+verif = { calcul = '<<v>>*4/100' }
+indices = [
+  '''1 % de 500 jours doivent être pires.''',
+]
+solution = '''Cinq jours sont pires, on lit donc le sixième : −4 %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:var'
+retour = '''Combien de jours sont pires que −4,5 % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:var'
+retour = '''Est-ce le pire jour, ou un seuil ?'''
+
+[[question.jeu]]
+valeurs = { v = '300', r = '12', w1 = '13.5', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { v = '1200', r = '48', w1 = '54', w2 = '108' }
+
+[[question.jeu]]
+valeurs = { v = '850', r = '34', w1 = '38.25', w2 = '76.5' }
+
+[[question]]
+id = 'PORT-302.C2.E04'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:var_methodes']
+enonce = '''Le simulateur donne une VaR de 50 k€. Tu doubles le nombre de scénarios, et tu trouves 50,3 k€. Que sais-tu maintenant ?'''
+indices = [
+  '''Qu'est-ce qui a changé, et qu'est-ce qui est resté pareil ?''',
+]
+solution = '''Plus de tirages réduisent le bruit du hasard. Ils ne corrigent pas une mauvaise hypothèse.'''
+
+[[question.choix]]
+texte = '''Le hasard des tirages compte peu, mais le modèle peut rester faux'''
+correct = true
+
+[[question.choix]]
+texte = '''Le modèle est juste, puisque deux calculs différents donnent presque le même résultat'''
+erreur = 'methode:source_erreur'
+retour = '''Les deux calculs ont-ils utilisé des hypothèses différentes ?'''
+
+[[question.choix]]
+texte = '''Il faut encore doubler'''
+erreur = 'methode:source_erreur'
+retour = '''De combien le résultat a-t-il bougé ?'''
+
+[[question]]
+id = 'PORT-302.C2.E05'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:var_methodes']
+enonce = '''La VaR à 95 % d'un jour vaut $<<v>>$ k€. Estime la VaR d'un **mois** de $<<n>>$ jours de Bourse, en k€, arrondie à l'unité.'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '1'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La racine de $<<n>>$, à la calculatrice.''',
+]
+solution = '''$<<v>> \times \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''Tous les jours du mois seront-ils mauvais ?'''
+
+[[question.jeu]]
+valeurs = { v = '20', n = '21', r = '92', w1 = '420' }
+
+[[question.jeu]]
+valeurs = { v = '15', n = '22', r = '70', w1 = '330' }
+
+[[question.jeu]]
+valeurs = { v = '70', n = '20', r = '313', w1 = '1400' }
+
+[[question]]
+id = 'PORT-302.C2.E06'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:var_methodes']
+enonce = '''Une VaR sur dix jours de $<<v>>$ k€ est convertie en VaR sur $<<n>>$ jours, par la racine du temps. Combien vaut-elle, en k€ ?'''
+reponse = '<<r>>'
+unite = 'k€'
+tolerance = '0.05'
+verif = { calcul = '<<v>>*sqrt(<<n>>/10)' }
+indices = [
+  '''Le rapport des durées, puis sa racine.''',
+]
+solution = '''$<<v>> \times \sqrt{<<n>> \div 10}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:racine_temps'
+retour = '''La VaR suit-elle la durée, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { v = '100', n = '40', r = '200', w1 = '400' }
+
+[[question.jeu]]
+valeurs = { v = '66', n = '90', r = '198', w1 = '594' }
+
+[[question.jeu]]
+valeurs = { v = '80', n = '2.5', r = '40', w1 = '20' }
+
+[[question]]
+id = 'PORT-302.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:var_methodes']
+enonce = '''La variance d'hier vaut $<<v>>$ (en %²). Aujourd'hui, l'action fait $<<x>>$ %. Avec les poids 0,94 et 0,06, quelle est la nouvelle **volatilité**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.01'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La nouvelle variance, puis sa racine.''',
+]
+solution = '''$\sqrt{0{,}94 \times <<v>> + 0{,}06 \times <<c>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la variance, ou la volatilité ?'''
+
+[[question.jeu]]
+valeurs = { v = '2.25', x = '-6', c = '36', r = '2.0676', w1 = '4.275' }
+
+[[question.jeu]]
+valeurs = { v = '1.44', x = '-4', c = '16', r = '1.5211', w1 = '2.3136' }
+
+[[question.jeu]]
+valeurs = { v = '4', x = '-9', c = '81', r = '2.936', w1 = '8.62' }
+
+[[question]]
+id = 'PORT-302.C2.E08'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:var_methodes']
+enonce = '''Pour rejouer le passé, tu hésites entre 250 jours et 2 500 jours. Que gagnes-tu, et que perds-tu, avec la fenêtre **longue** ?'''
+indices = [
+  '''Pense aux crises, puis à la réaction de la VaR.''',
+]
+solution = '''Une fenêtre courte oublie les crises, une longue réagit lentement. Beaucoup d'équipes regardent les deux.'''
+
+[[question.choix]]
+texte = '''Plus de crises dans la liste, mais une VaR qui réagit lentement'''
+correct = true
+
+[[question.choix]]
+texte = '''Une VaR meilleure sur tous les plans, puisque plus de données valent toujours mieux'''
+erreur = 'notion:simulation_historique'
+retour = '''Un jour d'il y a neuf ans ressemble-t-il à demain ?'''
+
+[[question.choix]]
+texte = '''Une VaR qui réagit plus vite'''
+erreur = 'notion:ponderation'
+retour = '''Quel poids reçoit la semaine dernière, sur 2 500 jours ?'''

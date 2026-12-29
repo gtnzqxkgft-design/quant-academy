@@ -1,0 +1,1009 @@
+# Parcours en cartes de PORT-302.C3. Compter les dépassements, la loi binomiale, le feu tricolore, juger un modèle. Exemples fictifs, règles de Bâle sourcées.
+
+[[notion]]
+id = 'PORT-302.C3:compter'
+titre = '''Compter les dépassements'''
+competence = 'PORT-302:backtest_var'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K28', 'E01', 'E03', 'Q01', 'Q02', 'Q10']
+
+[[notion]]
+id = 'PORT-302.C3:binomiale'
+titre = '''La part du hasard'''
+competence = 'PORT-302:backtest_var'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K25', 'K29', 'E02', 'E04', 'E06', 'E07', 'Q03', 'Q04', 'Q05']
+
+[[notion]]
+id = 'PORT-302.C3:feu'
+titre = '''Le feu tricolore'''
+competence = 'PORT-302:backtest_var'
+questions = ['P3', 'K13', 'K14', 'K15', 'K16', 'K17', 'K30', 'E05', 'Q06', 'Q07']
+
+[[notion]]
+id = 'PORT-302.C3:juger'
+titre = '''Juger un modèle'''
+competence = 'PORT-302:backtest_var'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K26', 'K27', 'K31', 'E08', 'Q08', 'Q09', 'Q11', 'Q12']
+
+[[point]]
+id = 'PORT-302.C3.P1'
+indices = [
+  '''5 % des jours.''',
+]
+solution = '''$200 \times 0{,}05 = 10$.'''
+
+[[point.piege]]
+reponse = '190'
+erreur = 'notion:var'
+retour = '''Les jours de dépassement, ou les autres ?'''
+
+[[point]]
+id = 'PORT-302.C3.P2'
+indices = [
+  '''Aucun dépassement, deux jours de suite.''',
+]
+solution = '''$0{,}9 \times 0{,}9 = 0{,}81$.'''
+
+[[point.piege]]
+reponse = '0.2'
+erreur = 'notion:evenement_contraire'
+retour = '''Est-ce la probabilité d'un dépassement, ou d'aucun ?'''
+
+[[point]]
+id = 'PORT-302.C3.P3'
+indices = [
+  '''Quel est le premier nombre hors de la zone verte ?''',
+]
+solution = '''La zone verte va jusqu'à 4.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'notion:feu_tricolore'
+retour = '''Quelle zone commence à 10 ?'''
+
+[[point]]
+id = 'PORT-302.C3.P4'
+indices = [
+  '''Le nombre de dépassements, divisé par le nombre de jours.''',
+]
+solution = '''$8 \div 400 = 2$ %.'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'enonce:lecture'
+retour = '''Un nombre de jours, ou un pourcentage ?'''
+
+[[question]]
+id = 'PORT-302.C3.K01'
+type = 'qcm'
+niveau = 1
+competences = ['PORT-302:backtest_var']
+enonce = '''Une banque annonce chaque soir une VaR à 99 % sur un jour. En trois ans, soit 750 jours, sa perte ne l'a **jamais** dépassée. Que penses-tu de son modèle ?'''
+solution = '''On attendait 7 ou 8 dépassements. Zéro, c'est presque impossible avec un modèle juste : la VaR est gonflée, et la banque garde de l'argent pour rien.'''
+
+[[question.choix]]
+texte = '''Il se trompe : sa VaR est trop haute'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est très bon : aucune perte n'a jamais dépassé la limite annoncée la veille'''
+erreur = 'notion:var'
+retour = '''Combien de dépassements une VaR à 99 % promet-elle, sur 750 jours ?'''
+
+[[question.choix]]
+texte = '''On ne peut rien dire'''
+erreur = 'notion:var'
+retour = '''Une VaR à 99 % annonce-t-elle un nombre de dépassements ?'''
+
+[[question]]
+id = 'PORT-302.C3.K02'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:backtest_var']
+enonce = '''Pertes de huit jours, en k€ : 3 ; −2 ; 12 ; 5 ; −8 ; 10 ; 15 ; 1. (Un nombre négatif est un gain.) La VaR annoncée était de $<<v>>$ k€ chaque jour. Combien de jours la perte l'a-t-elle **dépassée** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Compare chaque perte à $<<v>>$.''',
+]
+solution = '''Seules les pertes strictement plus grandes que $<<v>>$ comptent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:stricte'
+retour = '''Une perte égale à la VaR la dépasse-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { v = '10', k = '2', r = '2', w1 = '3' }
+
+[[question.jeu]]
+valeurs = { v = '12', k = '1', r = '1', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { v = '5', k = '3', r = '3', w1 = '4' }
+
+[[question]]
+id = 'PORT-302.C3.K03'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:backtest_var']
+enonce = '''Une VaR à $<<a>>$ % est suivie pendant $<<n>>$ jours. Combien de dépassements attends-tu, si le modèle est juste ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La part des jours au-delà.''',
+]
+solution = '''$<<n>> \times (100 - <<a>>) \div 100$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:var'
+retour = '''Les jours de dépassement, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { a = '99', n = '250', r = '2.5', w1 = '247.5' }
+
+[[question.jeu]]
+valeurs = { a = '95', n = '60', r = '3', w1 = '57' }
+
+[[question.jeu]]
+valeurs = { a = '97.5', n = '800', r = '20', w1 = '780' }
+
+[[question]]
+id = 'PORT-302.C3.K04'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''La perte d'aujourd'hui se compare à quelle VaR ?'''
+solution = '''Une prévision se juge sur ce qu'elle disait **avant**. Le modèle qui a déjà vu la perte triche.'''
+
+[[question.choix]]
+texte = '''Celle qui a été calculée hier soir'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle qui sera calculée ce soir, car elle tient compte des toutes dernières informations'''
+erreur = 'methode:regard_avance'
+retour = '''Ce modèle connaît-il déjà la perte d'aujourd'hui ?'''
+
+[[question.choix]]
+texte = '''La moyenne des VaR de l'année'''
+erreur = 'methode:regard_avance'
+retour = '''Quel nombre la banque avait-elle annoncé pour aujourd'hui ?'''
+
+[[question]]
+id = 'PORT-302.C3.K05'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Après un gros dépassement, une équipe corrige son modèle, puis refait le test **sur les mêmes jours** : plus aucun dépassement. Que vaut ce résultat ?'''
+solution = '''Le modèle a été ajusté sur la réponse. Il faut le juger sur des jours qu'il n'a jamais vus.'''
+
+[[question.choix]]
+texte = '''Presque rien : le modèle a été réglé en connaissant ces jours'''
+correct = true
+
+[[question.choix]]
+texte = '''Beaucoup : le nouveau modèle a passé le même examen que l'ancien, et il a mieux réussi'''
+erreur = 'methode:regard_avance'
+retour = '''Que connaissait l'équipe au moment de régler le nouveau modèle ?'''
+
+[[question.choix]]
+texte = '''Il prouve que l'ancien était juste'''
+erreur = 'methode:regard_avance'
+retour = '''Pourquoi l'aurait-on changé ?'''
+
+[[question]]
+id = 'PORT-302.C3.K06'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''La VaR annoncée hier soir vaut 20 k€. Est-ce un dépassement ?'''
+solution = '''On regarde le signe, puis on compare. Un gain énorme n'est jamais un dépassement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Aujourd'hui, le portefeuille **perd** 25 k€.'''
+solution = '''25 est plus grand que 20.'''
+
+[[question.partie.choix]]
+texte = '''Oui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Non'''
+erreur = 'notion:var'
+retour = '''La perte est-elle plus grande que 20 k€ ?'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+erreur = 'enonce:lecture'
+retour = '''Que te manque-t-il pour comparer ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Aujourd'hui, le portefeuille **gagne** 60 k€.'''
+solution = '''La VaR ne regarde que les pertes.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'signe:sens'
+retour = '''Est-ce une perte, ou un gain ?'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+erreur = 'enonce:lecture'
+retour = '''Que te manque-t-il pour comparer ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Aujourd'hui, le portefeuille perd 2 %. Tu ignores sa valeur.'''
+solution = '''Des euros et un pourcentage ne se comparent pas sans la valeur du portefeuille.'''
+
+[[question.partie.choix]]
+texte = '''On ne peut pas savoir'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui'''
+erreur = 'unite:pourcentage'
+retour = '''2 % de quel montant ?'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+erreur = 'unite:pourcentage'
+retour = '''2 % de quel montant ?'''
+
+[[question]]
+id = 'PORT-302.C3.K07'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Sur $<<n>>$ jours, tu comptes $<<d>>$ dépassements. Quel est le taux observé, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les dépassements, divisés par les jours.''',
+]
+solution = '''$<<d>> \div <<n>>$, en pourcentage.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Un nombre de jours, ou un pourcentage ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:var'
+retour = '''Les jours de dépassement, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', d = '5', r = '2', w1 = '5', w2 = '98' }
+
+[[question.jeu]]
+valeurs = { n = '500', d = '8', r = '1.6', w1 = '8', w2 = '98.4' }
+
+[[question.jeu]]
+valeurs = { n = '125', d = '4', r = '3.2', w1 = '4', w2 = '96.8' }
+
+[[question]]
+id = 'PORT-302.C3.K08'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Une VaR à 99 %, un modèle **tout à fait juste**, 250 jours. On attend 2,5 dépassements. Peut-on en compter 5, par simple hasard ?'''
+solution = '''Une moyenne n'est pas une promesse. La loi binomiale donne à « 5 ou plus » une probabilité d'environ 11 %.'''
+
+[[question.choix]]
+texte = '''Oui, environ une année sur dix'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : au-delà de 3, c'est la preuve que le modèle est faux'''
+erreur = 'notion:binomiale'
+retour = '''Une pièce équilibrée donne-t-elle toujours 5 piles sur 10 ?'''
+
+[[question.choix]]
+texte = '''Oui, une année sur deux'''
+erreur = 'notion:binomiale'
+retour = '''Est-ce plus fréquent que d'en compter 2 ou 3 ?'''
+
+[[question]]
+id = 'PORT-302.C3.K09'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Une VaR à **90 %**, suivie pendant 3 jours indépendants. Le modèle est juste : chaque jour a une probabilité 0,1 d'être un dépassement.'''
+indices = [
+  '''0,9, trois fois de suite.''',
+  '''Le dépassement peut tomber le premier, le deuxième ou le troisième jour.''',
+  '''Tout le reste.''',
+]
+solution = '''Les trois probabilités couvrent tous les cas : leur somme vaut 1.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La probabilité de n'avoir **aucun** dépassement.'''
+reponse = '0.729'
+forme = 'probabilite'
+verif = { calcul = '0.729' }
+solution = '''$0{,}9^3 = 0{,}729$.'''
+
+[[question.partie.piege]]
+reponse = '0.7'
+erreur = 'methode:operation'
+retour = '''Retire-t-on 0,1 par jour, ou multiplie-t-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La probabilité d'en avoir **exactement un**.'''
+reponse = '0.243'
+forme = 'probabilite'
+verif = { calcul = '0.243' }
+solution = '''$3 \times 0{,}1 \times 0{,}9^2 = 0{,}243$.'''
+
+[[question.partie.piege]]
+reponse = '0.081'
+erreur = 'notion:combinaisons'
+retour = '''Combien de jours possibles pour ce dépassement ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''La probabilité d'en avoir **au moins deux**.'''
+reponse = '0.028'
+forme = 'probabilite'
+verif = { calcul = '0.028' }
+solution = '''$1 - 0{,}729 - 0{,}243 = 0{,}028$.'''
+
+[[question.partie.piege]]
+reponse = '0.271'
+erreur = 'notion:evenement_contraire'
+retour = '''As-tu retiré aussi le cas « exactement un » ?'''
+
+[[question]]
+id = 'PORT-302.C3.K10'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Une VaR à 99 %, suivie 100 jours. Fais glisser le seuil : à partir de combien de dépassements la probabilité d'en avoir **au moins autant** passe-t-elle sous 5 % ?'''
+reponse = '4'
+verif = { calcul = '4' }
+indices = [
+  '''La zone colorée est la probabilité. Avance d'un cran à la fois.''',
+]
+solution = '''Au moins 3 : environ 8 %. Au moins 4 : environ 2 %.'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'enonce:lecture'
+retour = '''La probabilité de « au moins 3 » est-elle déjà sous 5 % ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'notion:binomiale'
+retour = '''Est-ce le nombre attendu ?'''
+
+[[question]]
+id = 'PORT-302.C3.K11'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''6 dépassements en 250 jours, avec une VaR à 99 %. Pour savoir si c'est surprenant, quelle probabilité calcules-tu ?'''
+solution = '''Chaque nombre exact est peu probable. On demande donc : « aussi étrange que cela, **ou pire** ».'''
+
+[[question.choix]]
+texte = '''Celle d'en avoir 6 ou plus'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle d'en avoir exactement 6, puisque c'est précisément ce que tu as observé'''
+erreur = 'notion:valeur_p'
+retour = '''Avoir exactement 125 piles sur 250 est-il probable ? Est-ce surprenant ?'''
+
+[[question.choix]]
+texte = '''Celle d'en avoir moins de 6'''
+erreur = 'notion:valeur_p'
+retour = '''De quel côté se trouvent les résultats inquiétants ?'''
+
+[[question]]
+id = 'PORT-302.C3.K12'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Le modèle est juste, avec un dépassement un jour sur cent. Quelle est la probabilité, en %, d'avoir **aucun** dépassement en $<<n>>$ jours ? Donne-la à 0,1 près.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.1'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''0,99, multiplié par lui-même $<<n>>$ fois.''',
+]
+solution = '''$0{,}99^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Retire-t-on 1 % par jour, ou multiplie-t-on ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', r = '90.4382', w1 = '90' }
+
+[[question.jeu]]
+valeurs = { n = '20', r = '81.7907', w1 = '80' }
+
+[[question.jeu]]
+valeurs = { n = '50', r = '60.5006', w1 = '50' }
+
+[[question]]
+id = 'PORT-302.C3.K13'
+type = 'probleme'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''VaR à 99 %, sur 250 jours. Quelle couleur ?'''
+solution = '''Vert jusqu'à 4, orange de 5 à 9, rouge à partir de 10.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''3 dépassements.'''
+solution = '''C'est ce qu'un bon modèle donne le plus souvent.'''
+
+[[question.partie.choix]]
+texte = '''Vert'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Orange'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où s'arrête la zone verte ?'''
+
+[[question.partie.choix]]
+texte = '''Rouge'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où commence la zone rouge ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''7 dépassements.'''
+solution = '''Entre 5 et 9 : le doute.'''
+
+[[question.partie.choix]]
+texte = '''Orange'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Vert'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où s'arrête la zone verte ?'''
+
+[[question.partie.choix]]
+texte = '''Rouge'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où commence la zone rouge ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''12 dépassements.'''
+solution = '''À partir de 10, le hasard n'explique plus rien.'''
+
+[[question.partie.choix]]
+texte = '''Rouge'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Orange'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où s'arrête la zone orange ?'''
+
+[[question.partie.choix]]
+texte = '''Vert'''
+erreur = 'notion:feu_tricolore'
+retour = '''Où s'arrête la zone verte ?'''
+
+[[question]]
+id = 'PORT-302.C3.K14'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''On attend 2,5 dépassements par an. Pourquoi la zone verte va-t-elle jusqu'à 4 ?'''
+solution = '''Un bon modèle reste à 4 ou moins dans 89 % des années. On évite de punir la malchance.'''
+
+[[question.choix]]
+texte = '''Un bon modèle en compte souvent 3 ou 4, par hasard'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour être gentil avec les banques, qui préfèrent toutes afficher un risque plus petit'''
+erreur = 'notion:binomiale'
+retour = '''Quelle probabilité un bon modèle a-t-il d'en compter 3 ou 4 ?'''
+
+[[question.choix]]
+texte = '''Parce que 250 jours ne suffisent jamais'''
+erreur = 'notion:binomiale'
+retour = '''La limite serait-elle inutile, dans ce cas ?'''
+
+[[question]]
+id = 'PORT-302.C3.K15'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Ton modèle est en zone orange, avec 6 dépassements. Ton chef conclut : « Il est donc faux. » Que réponds-tu ?'''
+solution = '''La couleur orange ouvre une enquête : une erreur de données, un marché exceptionnel, ou un modèle trop optimiste ?'''
+
+[[question.choix]]
+texte = '''Pas encore : un bon modèle y tombe environ une année sur dix'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est exact : la zone orange n'existe que pour les modèles dont on a prouvé la faute'''
+erreur = 'notion:feu_tricolore'
+retour = '''Quelle est la probabilité qu'un bon modèle compte 5 à 9 dépassements ?'''
+
+[[question.choix]]
+texte = '''Il est juste, car il n'est pas rouge'''
+erreur = 'notion:feu_tricolore'
+retour = '''Un mauvais modèle peut-il rester en orange ?'''
+
+[[question]]
+id = 'PORT-302.C3.K16'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Un bon modèle finit l'année en vert avec une probabilité de 89 %. Sur $<<n>>$ banques qui ont toutes un bon modèle, combien ne sont **pas** en vert, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La part qui reste, après 89 %.''',
+]
+solution = '''$<<n>> \times 0{,}11$. Ces banques n'ont rien fait de mal.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:evenement_contraire'
+retour = '''Celles en vert, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', r = '11', w1 = '89' }
+
+[[question.jeu]]
+valeurs = { n = '200', r = '22', w1 = '178' }
+
+[[question.jeu]]
+valeurs = { n = '50', r = '5.5', w1 = '44.5' }
+
+[[question]]
+id = 'PORT-302.C3.K17'
+type = 'nombre'
+niveau = 1
+competences = ['PORT-302:backtest_var']
+enonce = '''La zone rouge commence à 10 dépassements. Tu en as déjà $<<d>>$. Combien peux-tu encore en avoir **sans** entrer dans la zone rouge ?'''
+reponse = '<<r>>'
+verif = { calcul = '9-<<d>>' }
+indices = [
+  '''Quel est le dernier nombre de la zone orange ?''',
+]
+solution = '''$9 - <<d>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:stricte'
+retour = '''Avec 10 dépassements, dans quelle zone es-tu ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', r = '5', w1 = '6' }
+
+[[question.jeu]]
+valeurs = { d = '6', r = '3', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { d = '7', r = '2', w1 = '3' }
+
+[[question]]
+id = 'PORT-302.C3.K18'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Un modèle est **faux** : ses dépassements arrivent 2 % des jours, au lieu de 1 %. Quelle est la probabilité qu'il finisse quand même l'année en vert ?'''
+solution = '''Environ 44 %. Sur 250 jours, 5 dépassements attendus au lieu de 2,5 : la différence se perd facilement dans le hasard.'''
+
+[[question.choix]]
+texte = '''Presque une chance sur deux'''
+correct = true
+
+[[question.choix]]
+texte = '''Presque nulle, puisqu'il dépasse sa VaR deux fois plus souvent que prévu'''
+erreur = 'notion:puissance_test'
+retour = '''Combien de dépassements attend-on avec 2 % ? Est-ce loin de 4 ?'''
+
+[[question.choix]]
+texte = '''Une chance sur cent'''
+erreur = 'notion:puissance_test'
+retour = '''D'où viendrait ce 1 % ?'''
+
+[[question]]
+id = 'PORT-302.C3.K19'
+type = 'probleme'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''VaR à 99 %, 250 jours, 6 dépassements. Le **score de Kupiec** mesure l'écart entre le taux observé et le taux annoncé. On rejette le modèle quand il dépasse 3,84.'''
+indices = [
+  '''6 jours sur 250.''',
+]
+solution = '''Une limite simple : 6 passe encore, 7 ne passe plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le taux observé, en %.'''
+reponse = '2.4'
+unite = '%'
+verif = { calcul = '2.4' }
+solution = '''$6 \div 250 = 2{,}4$ %, contre 1 % annoncé.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'enonce:lecture'
+retour = '''Un nombre de jours, ou un pourcentage ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Pour 6 dépassements, le score vaut 3,56. Que fais-tu ?'''
+solution = '''Sous le seuil, on ne rejette pas. Mais on n'a pas prouvé que le modèle est bon.'''
+
+[[question.partie.choix]]
+texte = '''Je le garde, et je le surveille'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Je le rejette'''
+erreur = 'methode:seuil'
+retour = '''Le score dépasse-t-il 3,84 ?'''
+
+[[question.partie.choix]]
+texte = '''Je le déclare juste'''
+erreur = 'notion:test'
+retour = '''Ne pas rejeter, est-ce prouver ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un septième dépassement arrive : le score passe à 5,50. Que fais-tu ?'''
+solution = '''Au-delà du seuil, un bon modèle n'arriverait là que rarement, environ une fois sur vingt.'''
+
+[[question.partie.choix]]
+texte = '''Je le rejette'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Je le garde, et je le surveille'''
+erreur = 'methode:seuil'
+retour = '''Le score dépasse-t-il 3,84 ?'''
+
+[[question.partie.choix]]
+texte = '''Je le déclare juste'''
+erreur = 'notion:test'
+retour = '''Un grand score rapproche-t-il du taux annoncé ?'''
+
+[[question]]
+id = 'PORT-302.C3.K20'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Deux modèles ont chacun 3 dépassements dans l'année. Pour le premier, ils sont dispersés. Pour le second, ils tombent la **même semaine**. Lequel t'inquiète ?'''
+solution = '''Compter ne suffit pas. Un bon modèle monte sa VaR après le premier choc ; trois dépassements d'affilée montrent qu'il n'a pas réagi.'''
+
+[[question.choix]]
+texte = '''Le second : il n'a pas réagi au premier choc'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : ils ont le même nombre de dépassements, donc exactement la même qualité'''
+erreur = 'notion:dependance'
+retour = '''Que devrait faire une VaR le lendemain d'un choc ?'''
+
+[[question.choix]]
+texte = '''Le premier : il se trompe toute l'année'''
+erreur = 'notion:dependance'
+retour = '''Trois dépassements dispersés, est-ce trop, sur 250 jours ?'''
+
+[[question]]
+id = 'PORT-302.C3.K21'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Le test de Kupiec peut-il rejeter un modèle qui a **trop peu** de dépassements ?'''
+solution = '''Le score grandit dès que le taux observé s'éloigne du taux annoncé, d'un côté ou de l'autre.'''
+
+[[question.choix]]
+texte = '''Oui : il mesure l'écart dans les deux sens'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : une banque qui n'a aucun dépassement est forcément une banque bien protégée'''
+erreur = 'notion:test'
+retour = '''Et si sa VaR est cinq fois trop haute ?'''
+
+[[question.choix]]
+texte = '''Non : il faut au moins un dépassement pour calculer'''
+erreur = 'notion:test'
+retour = '''Le taux observé existe-t-il quand on en compte zéro ?'''
+
+[[question]]
+id = 'PORT-302.C3.K22'
+type = 'nombre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Un modèle faux dépasse sa VaR dans $<<p>>$ % des jours. Sur 250 jours, combien de dépassements attends-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une part de 250 jours.''',
+]
+solution = '''$250 \times <<p>> \div 100$. Compare à 2,5, le nombre d'un bon modèle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Est-ce le nombre d'un bon modèle, ou du tien ?'''
+
+[[question.jeu]]
+valeurs = { p = '2', r = '5', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { p = '3', r = '7.5', w1 = '2.5' }
+
+[[question.jeu]]
+valeurs = { p = '1.6', r = '4', w1 = '2.5' }
+
+[[question]]
+id = 'PORT-302.C3.K23'
+type = 'ordre'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Tu contrôles une VaR après coup. Dans quel ordre ?'''
+elements = [
+  '''Garder chaque soir la VaR annoncée pour le lendemain''',
+  '''Noter la perte du lendemain, et la comparer''',
+  '''Compter les dépassements sur l'année''',
+  '''Comparer ce nombre à ce que le hasard permet''',
+  '''Regarder les dates : dispersées, ou groupées ?''',
+]
+solution = '''Garder les VaR **au jour le jour** : c'est le seul moyen d'éviter de tricher.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''À quoi compares-tu la perte ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre'
+retour = '''Que comptes-tu ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Quel nombre compares-tu au hasard ?'''
+
+[[question]]
+id = 'PORT-302.C3.K24'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Ton modèle vient de passer à 11 dépassements. Tous viennent de la même action, dont la volatilité était mal mesurée. Que fais-tu d'abord ?'''
+solution = '''Une cause trouvée se corrige. Mais la correction repart de zéro : elle devra faire ses preuves sur de nouveaux jours.'''
+
+[[question.choix]]
+texte = '''Je corrige cette volatilité, et je préviens que la VaR passée était fausse'''
+correct = true
+
+[[question.choix]]
+texte = '''Je retire cette action du calcul, pour que le modèle repasse en vert avant le rapport'''
+erreur = 'methode:donnees_retirees'
+retour = '''L'action est-elle encore dans le portefeuille ?'''
+
+[[question.choix]]
+texte = '''J'attends l'année prochaine'''
+erreur = 'methode:reaction'
+retour = '''La VaR de ce soir est-elle juste ?'''
+
+[[question]]
+id = 'PORT-302.C3.K25'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''VaR à 99 %, modèle juste. Quelle est la probabilité, en %, d'avoir **exactement un** dépassement en $<<n>>$ jours ? Donne-la à 0,1 près.'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.1'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un jour parmi $<<n>>$, puis les autres sans dépassement.''',
+]
+solution = '''$<<n>> \times 0{,}01 \times 0{,}99^{<<k>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Aucun dépassement, ou exactement un ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', k = '199', r = '27.0666', w1 = '13.398' }
+
+[[question.jeu]]
+valeurs = { n = '30', k = '29', r = '22.4152', w1 = '73.97' }
+
+[[question.jeu]]
+valeurs = { n = '60', k = '59', r = '33.161', w1 = '54.7157' }
+
+[[question]]
+id = 'PORT-302.C3.K26'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Contrôler une **ES** est plus difficile que contrôler une VaR. Pourquoi ?'''
+solution = '''Pour la VaR, chaque jour répond oui ou non. Pour l'ES, il faut une moyenne sur deux ou trois jours par an.'''
+
+[[question.choix]]
+texte = '''Il faut la taille des pertes, sur très peu de jours'''
+correct = true
+
+[[question.choix]]
+texte = '''L'ES est toujours juste, puisqu'elle regarde la zone des pires cas au complet'''
+erreur = 'notion:perte_au_dela'
+retour = '''Une moyenne de trois valeurs est-elle précise ?'''
+
+[[question.choix]]
+texte = '''L'ES ne s'exprime pas en euros'''
+erreur = 'notion:perte_au_dela'
+retour = '''Quelle est l'unité d'une perte moyenne ?'''
+
+[[question]]
+id = 'PORT-302.C3.K27'
+type = 'nombre'
+niveau = 4
+competences = ['PORT-302:backtest_var']
+enonce = '''Un modèle trop optimiste reste vert avec une probabilité de $<<g>>$ % chaque année. Les années sont indépendantes. Quelle est la probabilité, en %, qu'il reste vert $<<n>>$ années de suite ?'''
+reponse = '<<r>>'
+unite = '%'
+tolerance = '0.1'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une probabilité, multipliée par elle-même.''',
+]
+solution = '''$(<<g>> \div 100)^{<<n>>}$. Avec le temps, un mauvais modèle finit par se trahir.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:operation'
+retour = '''Divise-t-on, ou multiplie-t-on ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:independance'
+retour = '''Les années suivantes n'apportent-elles rien ?'''
+
+[[question.jeu]]
+valeurs = { g = '44', n = '2', r = '19.36', w1 = '22', w2 = '44' }
+
+[[question.jeu]]
+valeurs = { g = '44', n = '3', r = '8.5184', w1 = '14.666667', w2 = '44' }
+
+[[question.jeu]]
+valeurs = { g = '60', n = '4', r = '12.96', w1 = '15', w2 = '60' }
+
+[[question]]
+id = 'PORT-302.C3.K28'
+type = 'qcm'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Un gérant a vendu la moitié de ses actions à midi. Le soir, il a perdu 8 k€, pour une VaR de 10 k€ calculée la veille sur **toutes** ses actions. Que manque-t-il pour juger le modèle ?'''
+solution = '''Le modèle parlait du portefeuille d'hier soir. On calcule donc aussi le résultat qu'il aurait eu **sans** les ventes du jour.'''
+
+[[question.choix]]
+texte = '''La perte qu'il aurait eue sans rien vendre'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : 8 est plus petit que 10, le modèle a donc bien fonctionné ce jour-là'''
+erreur = 'methode:comparaison'
+retour = '''Le portefeuille du soir est-il celui que le modèle a mesuré ?'''
+
+[[question.choix]]
+texte = '''Le nombre d'actions vendues dans l'année'''
+erreur = 'methode:comparaison'
+retour = '''De quel jour parle-t-on ?'''
+
+[[question]]
+id = 'PORT-302.C3.K29'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Une VaR à $<<a>>$ % est suivie $<<n>>$ jours. Le nombre de dépassements a pour écart-type $\sqrt{np(1 - p)}$. Calcule-le.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$p$ est la probabilité d'un dépassement : $1 - <<a>> \div 100$.''',
+]
+solution = '''$p = <<p>>$. Un écart de deux fois ce nombre reste assez banal.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:ecart_type'
+retour = '''Est-ce le nombre attendu, ou son écart habituel ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', n = '100', p = '0.1', r = '3', w1 = '10', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '90', n = '400', p = '0.1', r = '6', w1 = '40', w2 = '36' }
+
+[[question.jeu]]
+valeurs = { a = '95', n = '1900', p = '0.05', r = '9.5', w1 = '95', w2 = '90.25' }
+
+[[question]]
+id = 'PORT-302.C3.K30'
+type = 'qcm'
+niveau = 2
+competences = ['PORT-302:backtest_var']
+enonce = '''Une banque passe de la zone verte à la zone rouge. Que se passe-t-il ?'''
+solution = '''Le capital exigé dépend de la VaR **et** de la qualité du modèle. Annoncer un risque trop faible coûte cher.'''
+
+[[question.choix]]
+texte = '''Elle doit garder plus de capital'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle doit fermer immédiatement toutes ses positions et rembourser ses clients'''
+erreur = 'notion:feu_tricolore'
+retour = '''Le test juge-t-il les positions, ou le modèle ?'''
+
+[[question.choix]]
+texte = '''Rien : le test est facultatif'''
+erreur = 'notion:feu_tricolore'
+retour = '''À quoi serviraient les couleurs ?'''
+
+[[question]]
+id = 'PORT-302.C3.K31'
+type = 'nombre'
+niveau = 3
+competences = ['PORT-302:backtest_var']
+enonce = '''Une banque teste $<<n>>$ modèles, tous **justes**, avec un test qui rejette à tort 5 fois sur 100. Combien seront rejetés, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une part de $<<n>>$.''',
+]
+solution = '''$<<n>> \times 0{,}05$. Quand on teste beaucoup, il y a toujours des alarmes pour rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:erreur_premiere_espece'
+retour = '''Un bon modèle peut-il avoir une mauvaise année ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', r = '2', w1 = '0' }
+
+[[question.jeu]]
+valeurs = { n = '100', r = '5', w1 = '0' }
+
+[[question.jeu]]
+valeurs = { n = '260', r = '13', w1 = '0' }
