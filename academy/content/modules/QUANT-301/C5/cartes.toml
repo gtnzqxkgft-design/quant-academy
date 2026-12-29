@@ -1,0 +1,971 @@
+# Parcours en cartes de QUANT-301.C5. Volatilité historique, volatilité implicite, Newton et bissection, sourire. Données fictives ; prix de modèle calculés.
+
+[[notion]]
+id = 'QUANT-301.C5:historique'
+titre = '''Mesurer la volatilité passée'''
+competence = 'QUANT-301:volatilite_implicite'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K24', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-301.C5:implicite'
+titre = '''Lire la volatilité dans un prix'''
+competence = 'QUANT-301:volatilite_implicite'
+questions = ['P2', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K27', 'K28', 'K29', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-301.C5:newton'
+titre = '''Viser juste, plus vite'''
+competence = 'QUANT-301:volatilite_implicite'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-301.C5:sourire'
+titre = '''Le sourire de volatilité'''
+competence = 'QUANT-301:volatilite_implicite'
+questions = ['P4', 'K19', 'K20', 'K21', 'K22', 'K23', 'K25', 'K26', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-301.C5.P1'
+indices = [
+  '''$\sqrt{256} = 16$.''',
+]
+solution = '''$0{,}0075 \times 16 = 0{,}12$.'''
+
+[[point.piege]]
+reponse = '1.92'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par le nombre de jours, ou par sa racine ?'''
+
+[[point]]
+id = 'QUANT-301.C5.P2'
+indices = [
+  '''Renverse la règle : $\sigma = C \div (0{,}4 \, S_0 \sqrt{T})$.''',
+]
+solution = '''$5 \div 20 = 0{,}25$.'''
+
+[[point.piege]]
+reponse = '0.1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le coefficient 0,4 ?'''
+
+[[point]]
+id = 'QUANT-301.C5.P3'
+indices = [
+  '''Combien de points pour combler un écart de 1 € ?''',
+]
+solution = '''$20 + 1 \div 0{,}25 = 24$.'''
+
+[[point.piege]]
+reponse = '20.25'
+erreur = 'notion:operation'
+retour = '''Divises-tu par vega, ou multiplies-tu ?'''
+
+[[point]]
+id = 'QUANT-301.C5.P4'
+indices = [
+  '''90 € est au milieu de 80 € et 100 €.''',
+]
+solution = '''$(30 + 20) \div 2 = 25$.'''
+
+[[point.piege]]
+reponse = '30'
+erreur = 'enonce:lecture'
+retour = '''90 € est-il plus près de 80 € que de 100 € ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K01'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Deux calls d'un an, sur deux actions à 100 €, prix d'exercice 100 €. L'un cote 8 €, l'autre 12 €. Lequel est **cher** ?'''
+solution = '''12 € peut être une bonne affaire pour une action très agitée, et 8 € un mauvais prix pour une action très calme.'''
+
+[[question.choix]]
+texte = '''On ne peut pas le dire sans connaître l'agitation de chaque action'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui à 12 €, puisque tout le reste est identique'''
+erreur = 'notion:implicite'
+retour = '''Le cours, la durée et le prix d'exercice suffisent-ils à fixer un prix ?'''
+
+[[question.choix]]
+texte = '''Celui à 8 €, car il a moins de chances de gagner'''
+erreur = 'notion:implicite'
+retour = '''Le cours, la durée et le prix d'exercice suffisent-ils à fixer un prix ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K02'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''L'action A cote 100, 102, 99, puis 101 €. L'action B cote 100, 102, 104, puis 106 €. Laquelle est la plus **volatile** ?'''
+solution = '''La volatilité mesure l'écart entre les rendements, pas la direction. B avance presque sans à-coups.'''
+
+[[question.choix]]
+texte = '''L'action A'''
+correct = true
+
+[[question.choix]]
+texte = '''L'action B, car elle a parcouru le plus de chemin'''
+erreur = 'notion:volatilite'
+retour = '''Les rendements de B se ressemblent-ils ?'''
+
+[[question.choix]]
+texte = '''Aucune : elles ont le même premier mouvement'''
+erreur = 'notion:volatilite'
+retour = '''Compare les trois rendements de chaque action. Que vois-tu ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''La volatilité **quotidienne** d'une action est de $<<d>>$. On compte 256 séances par an. Quelle est sa volatilité annuelle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les variances s'ajoutent, pas les volatilités.''',
+]
+solution = '''$<<d>> \times \sqrt{256} = <<d>> \times 16$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par le nombre de jours, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { d = '0.01', r = '0.16', w1 = '2.56' }
+
+[[question.jeu]]
+valeurs = { d = '0.02', r = '0.32', w1 = '5.12' }
+
+[[question.jeu]]
+valeurs = { d = '0.0125', r = '0.2', w1 = '3.2' }
+
+[[question]]
+id = 'QUANT-301.C5.K04'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Cinq rendements quotidiens, en pour cent : 2, 0, 2, 0 et 1. On compte 256 séances par an.'''
+solution = '''Moyenne, écarts, racine, puis passage à l'année.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est leur moyenne, en pour cent ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$5 \div 5$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le nombre de jours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est leur écart-type, en pour cent ? Divise la somme des carrés par 4.'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''Écarts : 1, −1, 1, −1, 0. Somme des carrés : 4. Puis $\sqrt{4 \div 4}$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé, puis pris la racine ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:variance'
+retour = '''As-tu mis les écarts au carré ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle volatilité annuelle cela donne-t-il, en pour cent ?'''
+reponse = '16'
+verif = { calcul = '16' }
+solution = '''$1 \times 16$.'''
+
+[[question.partie.piege]]
+reponse = '256'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par le nombre de jours, ou par sa racine ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K05'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Sur les 20 derniers jours, une action a eu une volatilité annualisée de 12 %. Quelle volatilité dois-tu entrer pour valoriser une option d'un an ?'''
+solution = '''20 jours calmes disent peu de chose sur une année entière. La formule demande la volatilité **à venir**.'''
+
+[[question.choix]]
+texte = '''On ne le sait pas : 12 % décrit seulement le passé récent'''
+correct = true
+
+[[question.choix]]
+texte = '''12 %, puisque c'est la mesure la plus récente et donc la plus fiable'''
+erreur = 'notion:volatilite'
+retour = '''La formule parle-t-elle des jours passés, ou des jours à venir ?'''
+
+[[question.choix]]
+texte = '''12 % divisés par la racine de 20'''
+erreur = 'notion:volatilite'
+retour = '''12 % est-elle déjà annualisée ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K06'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''La volatilité **trimestrielle** d'une action est de $<<q>>$. Quelle est sa volatilité annuelle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de trimestres dans une année ? Prends la racine.''',
+]
+solution = '''$<<q>> \times \sqrt{4}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par le nombre de trimestres, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { q = '0.1', r = '0.2', w1 = '0.4' }
+
+[[question.jeu]]
+valeurs = { q = '0.15', r = '0.3', w1 = '0.6' }
+
+[[question.jeu]]
+valeurs = { q = '0.08', r = '0.16', w1 = '0.32' }
+
+[[question]]
+id = 'QUANT-301.C5.K07'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Un call cote 12 €. La formule donne 8 € avec $\sigma = 20$ %, et 16 € avec $\sigma = 40$ %. Quelle volatilité le marché utilise-t-il, environ ?'''
+solution = '''12 € est à mi-chemin, et le prix suit presque une droite. On a lu la volatilité **dans** le prix.'''
+
+[[question.choix]]
+texte = '''30 %'''
+correct = true
+
+[[question.choix]]
+texte = '''12 %, comme le prix'''
+erreur = 'enonce:lecture'
+retour = '''Que donnerait la formule avec 12 % : plus, ou moins de 8 € ?'''
+
+[[question.choix]]
+texte = '''60 %'''
+erreur = 'signe:sens'
+retour = '''Le prix monte-t-il avec la volatilité ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K08'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Qu'est-ce que la volatilité **implicite** d'une option ?'''
+solution = '''On connaît la réponse, le prix ; on cherche la donnée manquante.'''
+
+[[question.choix]]
+texte = '''Celle qui, placée dans la formule, redonne le prix du marché'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne des volatilités passées, calculée sur la durée de vie de l'option'''
+erreur = 'notion:implicite'
+retour = '''As-tu eu besoin des cours passés, à la carte précédente ?'''
+
+[[question.choix]]
+texte = '''La volatilité que l'action aura vraiment'''
+erreur = 'notion:implicite'
+retour = '''Le marché connaît-il l'avenir ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K09'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une action à 100 €, un call d'un an de prix d'exercice 100 €, un taux nul. Il cote 13,89 €. Le graphique donne son prix, à très peu près, pour chaque volatilité. Quelle est sa volatilité implicite ?'''
+reponse = '0.35'
+verif = { calcul = '0.35' }
+indices = [
+  '''Avance jusqu'à la ligne du prix coté.''',
+]
+solution = '''Le prix atteint 13,89 € à 0,35. Il monte toujours : une seule volatilité convient.'''
+
+[[question.piege]]
+reponse = '0.1389'
+erreur = 'enonce:lecture'
+retour = '''Lis-tu l'axe du prix, ou celui de la volatilité ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K10'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une action à 100 €, un call d'un an de prix d'exercice 100 €, un taux nul. Il cote **9 €**. La formule donne 7,97 € pour 20 % et 11,92 € pour 30 %. Tu coupes l'intervalle en deux.'''
+solution = '''À chaque étape, l'intervalle est divisé par deux : c'est la **bissection**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle volatilité essaies-tu, en pour cent ?'''
+reponse = '25'
+verif = { calcul = '25' }
+solution = '''Le milieu de 20 et 30.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''À 25 %, la formule donne 9,95 €. Quelle volatilité essaies-tu ensuite, en pour cent ?'''
+reponse = '22.5'
+verif = { calcul = '22.5' }
+solution = '''9,95 € dépasse 9 € : on garde la moitié basse, de 20 à 25.'''
+
+[[question.partie.piege]]
+reponse = '27.5'
+erreur = 'signe:sens'
+retour = '''9,95 € est-il au-dessus, ou en dessous du prix coté ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À 22,5 %, elle donne 8,96 €. Et ensuite, en pour cent ?'''
+reponse = '23.75'
+verif = { calcul = '23.75' }
+solution = '''8,96 € est trop bas : on garde la moitié haute, de 22,5 à 25.'''
+
+[[question.partie.piege]]
+reponse = '21.25'
+erreur = 'signe:sens'
+retour = '''8,96 € est-il au-dessus, ou en dessous du prix coté ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Volatilité implicite : 35 %. Volatilité des six derniers mois : 20 %. Un collègue conclut : « L'option est trop chère, on la vend. »'''
+solution = '''Un procès, un résultat, une élection : le marché attend peut-être un événement que le passé ne montre pas.'''
+
+[[question.choix]]
+texte = '''C'est trop rapide : l'écart a peut-être une bonne raison'''
+correct = true
+
+[[question.choix]]
+texte = '''Il a raison, puisque les deux nombres devraient toujours être égaux'''
+erreur = 'notion:implicite'
+retour = '''L'un regarde le passé. Et l'autre ?'''
+
+[[question.choix]]
+texte = '''Il a tort : l'option est trop bon marché'''
+erreur = 'signe:sens'
+retour = '''Un prix qui suppose 35 % est-il plus haut, ou plus bas qu'un prix qui suppose 20 % ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K12'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une bissection part d'un intervalle de largeur $<<w>>$. Quelle est sa largeur après $<<n>>$ étapes ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque étape la divise par deux.''',
+]
+solution = '''$<<w>> \div 2^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''Divises-tu par $2n$, ou par $2^n$ ?'''
+
+[[question.jeu]]
+valeurs = { w = '0.4', n = '3', r = '0.05', w1 = '0.066667' }
+
+[[question.jeu]]
+valeurs = { w = '0.8', n = '5', r = '0.025', w1 = '0.08' }
+
+[[question.jeu]]
+valeurs = { w = '0.64', n = '4', r = '0.04', w1 = '0.08' }
+
+[[question]]
+id = 'QUANT-301.C5.K13'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Taux nul, $S_0 = K = <<S>>$ €, échéance $<<T>>$ an(s). Le call cote $<<c>>$ €. Avec la règle $C \approx 0{,}4 \, S_0 \, \sigma \sqrt{T}$, quelle est sa volatilité implicite ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Isole $\sigma$.''',
+]
+solution = '''$<<c>> \div (0{,}4 \times <<S>> \times <<w>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la durée ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le coefficient 0,4 ?'''
+
+[[question.jeu]]
+valeurs = { S = '100', T = '0.25', c = '6', w = '0.5', r = '0.3', w1 = '0.15', w2 = '0.12' }
+
+[[question.jeu]]
+valeurs = { S = '50', T = '2.25', c = '12', w = '1.5', r = '0.4', w1 = '0.6', w2 = '0.16' }
+
+[[question.jeu]]
+valeurs = { S = '200', T = '0.25', c = '10', w = '0.5', r = '0.25', w1 = '0.125', w2 = '0.1' }
+
+[[question]]
+id = 'QUANT-301.C5.K14'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Avec 20 % de volatilité, la formule donne 8 €. Chaque **point** de volatilité en plus ajoute 0,40 €. Le marché cote 9,20 €. Combien de points ajouter ?'''
+solution = '''Il manque 1,20 €, et $1{,}20 \div 0{,}40 = 3$. La volatilité implicite est proche de 23 %.'''
+
+[[question.choix]]
+texte = '''3 points'''
+correct = true
+
+[[question.choix]]
+texte = '''1,2 point, comme l'écart de prix'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien rapporte un point ?'''
+
+[[question.choix]]
+texte = '''0,48 point'''
+erreur = 'notion:operation'
+retour = '''Combien de fois 0,40 € dans 1,20 € ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K15'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Tu essaies $\sigma = <<s>>$ %. La formule donne $<<c>>$ €, le marché $<<m>>$ €, et un point de volatilité vaut $<<v>>$ €. Quel est ton prochain essai, en pour cent ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart de prix, divisé par ce que vaut un point.''',
+]
+solution = '''$<<s>> + (<<m>> - <<c>>) \div <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''La formule est-elle trop haute, ou trop basse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:operation'
+retour = '''Divises-tu par vega, ou multiplies-tu ?'''
+
+[[question.jeu]]
+valeurs = { s = '20', c = '8', m = '10', v = '0.4', r = '25', w1 = '15', w2 = '20.8' }
+
+[[question.jeu]]
+valeurs = { s = '30', c = '14', m = '12.5', v = '0.5', r = '27', w1 = '33', w2 = '29.25' }
+
+[[question.jeu]]
+valeurs = { s = '25', c = '6', m = '7', v = '0.25', r = '29', w1 = '21', w2 = '25.25' }
+
+[[question]]
+id = 'QUANT-301.C5.K16'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Bissection ou Newton ? Chaque phrase décrit-elle l'une, l'autre, ou les deux ?'''
+solution = '''En pratique, on lance Newton, et on revient à la bissection s'il s'égare.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Elle avance à coup sûr, même loin de la solution'''
+solution = '''Un intervalle coupé en deux contient toujours la réponse.'''
+
+[[question.partie.choix]]
+texte = '''La bissection'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Newton'''
+erreur = 'notion:convergence'
+retour = '''Que fait Newton, si la courbe est presque plate ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'notion:convergence'
+retour = '''Que fait Newton, si la courbe est presque plate ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Elle utilise vega, la pente de la courbe'''
+solution = '''Elle suit la tangente jusqu'au prix du marché.'''
+
+[[question.partie.choix]]
+texte = '''Newton'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La bissection'''
+erreur = 'notion:newton'
+retour = '''De quoi la bissection a-t-elle besoin, à part « trop haut » ou « trop bas » ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+erreur = 'notion:newton'
+retour = '''De quoi la bissection a-t-elle besoin, à part « trop haut » ou « trop bas » ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Elle finit par donner la même volatilité implicite'''
+solution = '''La solution est unique : le chemin ne la change pas.'''
+
+[[question.partie.choix]]
+texte = '''Les deux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La bissection'''
+erreur = 'notion:implicite'
+retour = '''Combien de volatilités redonnent le prix coté ?'''
+
+[[question.partie.choix]]
+texte = '''Newton'''
+erreur = 'notion:implicite'
+retour = '''Combien de volatilités redonnent le prix coté ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K17'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Un call très loin **hors de la monnaie** vaut 0,02 €, et vega est presque nulle. Que risque la méthode de Newton ?'''
+solution = '''Diviser par presque zéro donne un saut énorme. On borne le pas, ou on passe à la bissection.'''
+
+[[question.choix]]
+texte = '''Proposer une volatilité absurde, comme 900 %'''
+correct = true
+
+[[question.choix]]
+texte = '''Converger plus vite, puisque la courbe est presque plate'''
+erreur = 'notion:newton'
+retour = '''Par quoi divises-tu l'écart de prix ?'''
+
+[[question.choix]]
+texte = '''S'arrêter tout de suite, car le prix est déjà juste'''
+erreur = 'notion:newton'
+retour = '''Un petit écart de prix, est-ce un petit écart de volatilité ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K18'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Vega vaut $<<V>>$ € pour une volatilité qui passerait de 0 à **1**, soit 100 points. La volatilité bouge de $<<p>>$ point(s). De combien le prix change-t-il, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que vaut un seul point ?''',
+]
+solution = '''Un point vaut $<<V>> \div 100$ €. On multiplie par $<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un point, est-ce 1 ou 0,01 ?'''
+
+[[question.jeu]]
+valeurs = { V = '40', p = '5', r = '2', w1 = '200' }
+
+[[question.jeu]]
+valeurs = { V = '25', p = '2', r = '0.5', w1 = '50' }
+
+[[question.jeu]]
+valeurs = { V = '60', p = '-3', r = '-1.8', w1 = '-180' }
+
+[[question]]
+id = 'QUANT-301.C5.K19'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une même action, une même échéance, trois prix d'exercice. Si le modèle était **exact**, que verrait-on en calculant les trois volatilités implicites ?'''
+solution = '''Le modèle suppose une seule volatilité pour l'action. Le prix d'exercice du contrat n'y change rien.'''
+
+[[question.choix]]
+texte = '''Trois fois le même nombre'''
+correct = true
+
+[[question.choix]]
+texte = '''Un nombre plus grand quand le prix d'exercice est plus grand'''
+erreur = 'notion:sourire'
+retour = '''L'action sait-elle quel contrat tu as signé ?'''
+
+[[question.choix]]
+texte = '''Trois nombres sans aucun rapport'''
+erreur = 'notion:sourire'
+retour = '''Combien de volatilités a l'action, dans le modèle ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K20'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Sur cet indice imaginaire, la volatilité implicite est plus haute pour les prix d'exercice **bas**. Qu'est-ce que cela révèle ?'''
+solution = '''Les puts bas protègent d'une chute. Beaucoup les achètent, et le modèle sous-estime les fortes baisses.'''
+
+[[question.choix]]
+texte = '''La protection contre une forte baisse se paie plus cher que ne le dit le modèle'''
+correct = true
+
+[[question.choix]]
+texte = '''L'indice sera plus agité, le jour où il montera'''
+erreur = 'notion:sourire'
+retour = '''Quels contrats servent quand le cours est bas ?'''
+
+[[question.choix]]
+texte = '''Les prix du marché contiennent des erreurs de saisie'''
+erreur = 'notion:sourire'
+retour = '''Une erreur donnerait-elle une courbe aussi régulière ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K21'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Deux options sur la même action ont des volatilités implicites de 28 % et 20 %. Peux-tu acheter l'une, vendre l'autre et gagner **sans risque** ?'''
+solution = '''Ce sont deux lectures du même modèle imparfait. Seules les bornes d'arbitrage, sur les prix eux-mêmes, donnent un gain certain.'''
+
+[[question.choix]]
+texte = '''Non : les prix peuvent être cohérents, c'est le modèle qui est trop simple'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : une action ne peut pas avoir deux volatilités à la fois'''
+erreur = 'notion:arbitrage'
+retour = '''Un gain **certain** : as-tu une copie qui paie la même somme dans tous les cas ?'''
+
+[[question.choix]]
+texte = '''Oui, à condition d'attendre l'échéance'''
+erreur = 'notion:arbitrage'
+retour = '''Qu'est-ce qui te garantit un gain, si le cours s'effondre ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K22'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''La volatilité implicite vaut $<<x>>$ % pour un prix d'exercice de $<<a>>$ €, et $<<y>>$ % pour $<<b>>$ €. Tu relies les deux par une droite. Que lis-tu à $<<k>>$ €, en pour cent ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle part du chemin as-tu faite entre $<<a>>$ et $<<b>>$ ?''',
+]
+solution = '''$<<x>> + (<<y>> - <<x>>) \times (<<k>> - <<a>>) \div (<<b>> - <<a>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''$<<k>>$ € est-il au milieu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''De quel côté $<<k>>$ € est-il le plus proche ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', x = '24', b = '100', y = '20', k = '92', r = '23.2', w1 = '22', w2 = '20.8' }
+
+[[question.jeu]]
+valeurs = { a = '80', x = '30', b = '100', y = '22', k = '85', r = '28', w1 = '26', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '100', x = '20', b = '120', y = '18', k = '115', r = '18.5', w1 = '19', w2 = '19.5' }
+
+[[question]]
+id = 'QUANT-301.C5.K23'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Quelle volatilité répond à chaque question ?'''
+solution = '''Une regarde derrière, l'autre lit les prix. Aucune ne lit l'avenir.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« L'action a-t-elle été agitée l'an dernier ? »'''
+solution = '''On la mesure sur les cours passés.'''
+
+[[question.partie.choix]]
+texte = '''L'historique'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'implicite'''
+erreur = 'notion:volatilite'
+retour = '''Laquelle se calcule avec les cours passés ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+erreur = 'notion:volatilite'
+retour = '''Les cours de l'an dernier sont-ils connus ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''« À quel prix coter une option peu échangée, voisine d'options très échangées ? »'''
+solution = '''On reste cohérent avec les prix voisins.'''
+
+[[question.partie.choix]]
+texte = '''L'implicite'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'historique'''
+erreur = 'notion:implicite'
+retour = '''Avec quels prix faut-il rester cohérent ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+erreur = 'notion:implicite'
+retour = '''Les options voisines ont-elles un prix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« Quelle sera **exactement** l'agitation de l'an prochain ? »'''
+solution = '''L'historique et l'implicite aident à deviner, rien de plus.'''
+
+[[question.partie.choix]]
+texte = '''Aucune des deux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'historique'''
+erreur = 'notion:implicite'
+retour = '''L'année prochaine ressemblera-t-elle forcément au passé ?'''
+
+[[question.partie.choix]]
+texte = '''L'implicite'''
+erreur = 'notion:implicite'
+retour = '''Le marché s'est-il déjà trompé ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K24'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une option a une volatilité implicite de $<<v>>$ % par an. Quel mouvement **quotidien** typique cela suppose-t-il, en pour cent ? Compte 256 séances.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le chemin inverse de l'annualisation.''',
+]
+solution = '''$<<v>> \div 16$. Les traders font ce calcul de tête.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilite'
+retour = '''Divises-tu par le nombre de jours, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { v = '32', r = '2', w1 = '0.125' }
+
+[[question.jeu]]
+valeurs = { v = '24', r = '1.5', w1 = '0.09375' }
+
+[[question.jeu]]
+valeurs = { v = '40', r = '2.5', w1 = '0.15625' }
+
+[[question]]
+id = 'QUANT-301.C5.K25'
+type = 'probleme'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Une option expire dans 16 séances. L'action bouge d'ordinaire de 1 % par jour. **Un** de ces jours, l'entreprise publie ses résultats : on attend alors 7 %. Année de 256 séances.'''
+solution = '''Un seul jour fait passer la volatilité implicite de 16 % à 32 %. Ce n'est pas une anomalie : c'est un calendrier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la variance totale, en « pour cent au carré » ?'''
+reponse = '64'
+verif = { calcul = '64' }
+solution = '''$15 \times 1^2 + 7^2$.'''
+
+[[question.partie.piege]]
+reponse = '22'
+erreur = 'notion:variance'
+retour = '''As-tu mis chaque mouvement au carré ?'''
+
+[[question.partie.piege]]
+reponse = '65'
+erreur = 'methode:compte'
+retour = '''Le jour des résultats compte-t-il deux fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est l'écart-type sur les 16 séances, en pour cent ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$\sqrt{64}$.'''
+
+[[question.partie.piege]]
+reponse = '64'
+erreur = 'notion:variance'
+retour = '''Est-ce la variance, ou l'écart-type ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle volatilité **annuelle** cela donne-t-il, en pour cent ?'''
+reponse = '32'
+verif = { calcul = '32' }
+solution = '''Il y a 16 périodes de 16 séances dans l'année : $8 \times \sqrt{16}$.'''
+
+[[question.partie.piege]]
+reponse = '128'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par le nombre de périodes, ou par sa racine ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K26'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Les résultats sont publiés. Le cours ne bouge presque pas. Que fait le call que tu avais acheté la veille ?'''
+solution = '''Le grand mouvement attendu n'est plus devant toi. La volatilité implicite retombe, et le prix avec elle.'''
+
+[[question.choix]]
+texte = '''Il perd de la valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''Il garde sa valeur, puisque l'action n'a pas bougé'''
+erreur = 'notion:implicite'
+retour = '''Le grand jour est-il encore à venir ?'''
+
+[[question.choix]]
+texte = '''Il gagne de la valeur, car l'incertitude est levée'''
+erreur = 'signe:sens'
+retour = '''Une option profite-t-elle de moins d'incertitude ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K27'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Taux nul, $S_0 = K = <<S>>$ €, $T = <<T>>$ an(s). Tu **vends** un call à $<<i>>$ de volatilité implicite, et tu te couvres. L'action réalise en fait $<<z>>$. Avec la règle des 0,4, que gagnes-tu, en euros ? Une perte est négative.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compare le prix encaissé au prix que valait vraiment l'option.''',
+]
+solution = '''$0{,}4 \times <<S>> \times <<w>> \times (<<i>> - <<z>>)$, en moyenne et hors frais.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Tu as vendu : préfères-tu une action calme, ou agitée ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le coût de la copie ?'''
+
+[[question.jeu]]
+valeurs = { S = '100', T = '1', i = '0.2', z = '0.15', w = '1', r = '2', w1 = '-2', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { S = '50', T = '0.25', i = '0.4', z = '0.3', w = '0.5', r = '1', w1 = '-1', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { S = '200', T = '1', i = '0.18', z = '0.2', w = '1', r = '-1.6', w1 = '1.6', w2 = '14.4' }
+
+[[question]]
+id = 'QUANT-301.C5.K28'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Pourquoi les professionnels se donnent-ils des prix « en volatilité », plutôt qu'en euros ?'''
+solution = '''8 € et 12 € ne se comparent pas. 20 % et 30 %, si.'''
+
+[[question.choix]]
+texte = '''Pour comparer des options de prix d'exercice, de durée et d'actions différents'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour cacher les vrais prix aux clients qui ne connaissent pas la formule'''
+erreur = 'notion:implicite'
+retour = '''Peux-tu retrouver le prix à partir de la volatilité ?'''
+
+[[question.choix]]
+texte = '''Parce que la volatilité est la même pour toutes les options'''
+erreur = 'notion:sourire'
+retour = '''Et le sourire ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K29'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''En entretien : « La volatilité implicite, est-ce la prévision du marché ? »'''
+solution = '''Le vendeur d'options demande une compensation pour le risque de krach. L'implicite dépasse donc souvent ce qui se réalise ensuite.'''
+
+[[question.choix]]
+texte = '''En partie : elle contient aussi une prime pour ceux qui portent le risque'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : c'est la moyenne exacte de ce que les investisseurs prévoient pour l'action'''
+erreur = 'notion:implicite'
+retour = '''Un vendeur accepte-t-il un risque sans rien demander ?'''
+
+[[question.choix]]
+texte = '''Non : elle n'a aucun rapport avec l'avenir'''
+erreur = 'notion:implicite'
+retour = '''Pourquoi monte-t-elle avant une publication de résultats ?'''
+
+[[question]]
+id = 'QUANT-301.C5.K30'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:volatilite_implicite']
+enonce = '''Ton programme cherche la volatilité implicite d'un call, et n'en trouve **aucune**. Que vérifies-tu d'abord ?'''
+solution = '''Sous $S_0 - K e^{-rT}$, aucune volatilité ne convient. Le plus souvent, le cours et l'option n'ont pas été relevés au même moment.'''
+
+[[question.choix]]
+texte = '''Que le prix respecte les bornes d'arbitrage'''
+correct = true
+
+[[question.choix]]
+texte = '''Que la volatilité historique est assez grande pour cette option'''
+erreur = 'notion:implicite'
+retour = '''La volatilité historique entre-t-elle dans ce calcul ?'''
+
+[[question.choix]]
+texte = '''Que Newton a fait assez d'étapes pour y arriver'''
+erreur = 'notion:newton'
+retour = '''Que donne la formule, quand $\sigma$ tend vers zéro ?'''

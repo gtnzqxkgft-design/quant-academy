@@ -1,0 +1,989 @@
+# Parcours en cartes de QUANT-301.C6. Hypothèses et limites de Black-Scholes : sauts, volatilité variable, couverture discrète et frais. Données fictives sauf le 19 octobre 1987 (fait dow_jones_1987_10_19_pct).
+
+[[notion]]
+id = 'QUANT-301.C6:hypotheses'
+titre = '''Ce que le modèle suppose'''
+competence = 'QUANT-301:hypotheses_limites'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K26', 'K29', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-301.C6:sauts'
+titre = '''Quand le cours saute'''
+competence = 'QUANT-301:hypotheses_limites'
+questions = ['P2', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K25', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-301.C6:variable'
+titre = '''Quand la volatilité change'''
+competence = 'QUANT-301:hypotheses_limites'
+questions = ['P3', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K28', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-301.C6:couverture'
+titre = '''Se couvrir pour de vrai'''
+competence = 'QUANT-301:hypotheses_limites'
+questions = ['P4', 'K02', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K27', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-301.C6.P1'
+indices = [
+  '''Ramène d'abord la volatilité à un jour : divise par 16.''',
+]
+solution = '''$32 \div 16 = 2$ % par jour, puis $8 \div 2 = 4$.'''
+
+[[point.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu un jour à une année ?'''
+
+[[point]]
+id = 'QUANT-301.C6.P2'
+indices = [
+  '''Le put ne gagne que si le saut a lieu.''',
+]
+solution = '''$0{,}04 \times (80 - 55) = 1$.'''
+
+[[point.piege]]
+reponse = '25'
+erreur = 'methode:etape_oubliee'
+retour = '''Le saut est-il certain ?'''
+
+[[point]]
+id = 'QUANT-301.C6.P3'
+indices = [
+  '''Une moyenne pondérée des deux prix.''',
+]
+solution = '''$0{,}25 \times 4 + 0{,}75 \times 0{,}4 = 1{,}3$.'''
+
+[[point.piege]]
+reponse = '2.2'
+erreur = 'notion:esperance'
+retour = '''Les deux cas ont-ils le même poids ?'''
+
+[[point]]
+id = 'QUANT-301.C6.P4'
+indices = [
+  '''L'erreur diminue comme la racine du nombre d'ajustements.''',
+]
+solution = '''$2 \div \sqrt{16} = 0{,}5$.'''
+
+[[point.piege]]
+reponse = '0.125'
+erreur = 'notion:convergence'
+retour = '''Divises-tu par 16, ou par sa racine ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K01'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Le 19 octobre 1987, un grand indice américain a perdu 22,6 % en **une** séance. Avec une volatilité ordinaire de 1 % par jour, que dit le modèle de Black-Scholes d'un tel jour ?'''
+solution = '''Plus de vingt écarts-types : la loi normale donne une probabilité si petite qu'on ne devrait jamais le voir.'''
+
+[[question.choix]]
+texte = '''Qu'il est pratiquement impossible'''
+correct = true
+
+[[question.choix]]
+texte = '''Qu'il arrive une fois par siècle environ'''
+erreur = 'notion:queue'
+retour = '''Un écart de quatre écarts-types est déjà très rare. Et de vingt ?'''
+
+[[question.choix]]
+texte = '''Rien, car le modèle ne dit rien des rendements'''
+erreur = 'notion:modele'
+retour = '''Quelle loi le modèle donne-t-il au logarithme du cours ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K02'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Tu as **vendu** un put, et tu te couvres comme le modèle le demande, en ajustant sans cesse. Une nuit, l'action passe de 100 € à 80 €, sans aucun échange entre les deux. Que se passe-t-il ?'''
+solution = '''Ajuster « en chemin » suppose qu'il y ait un chemin. Ici, le cours saute par-dessus toutes les étapes.'''
+
+[[question.choix]]
+texte = '''Tu n'as pas pu ajuster : tu perds'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : la copie reste exacte, car elle a été ajustée jusqu'à la veille'''
+erreur = 'notion:couverture'
+retour = '''À 100 €, combien d'actions la copie contenait-elle ? Et à 80 € ?'''
+
+[[question.choix]]
+texte = '''Tu gagnes, car le put valait moins cher'''
+erreur = 'signe:sens'
+retour = '''Un put vaut-il plus, ou moins, quand l'action baisse ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Une action a une volatilité de $<<V>>$ % par an. Hier, elle a bougé de $<<x>>$ %. Combien d'écarts-types **quotidiens** cela fait-il ? Compte 256 séances.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Divise d'abord $<<V>>$ par 16.''',
+]
+solution = '''Un jour ordinaire : $<<V>> \div 16 = <<j1>>$ %. Puis $<<x>> \div <<j1>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu un jour à une année ?'''
+
+[[question.jeu]]
+valeurs = { V = '16', x = '7', j1 = '1', r = '7', w1 = '0.4375' }
+
+[[question.jeu]]
+valeurs = { V = '32', x = '9', j1 = '2', r = '4.5', w1 = '0.28125' }
+
+[[question.jeu]]
+valeurs = { V = '24', x = '6', j1 = '1.5', r = '4', w1 = '0.25' }
+
+[[question]]
+id = 'QUANT-301.C6.K04'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Trois faits de marché. Quelle hypothèse du modèle chacun contredit-il ?'''
+solution = '''Aucune hypothèse n'est exacte. La question utile est : laquelle me coûte de l'argent, ici ?'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Après ses résultats, une action ouvre 12 % plus bas que la veille au soir.'''
+solution = '''Entre les deux cours, il n'y a eu aucun échange.'''
+
+[[question.partie.choix]]
+texte = '''Le cours bouge sans saut'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La volatilité est constante'''
+erreur = 'notion:hypothese'
+retour = '''Le cours est-il passé par toutes les valeurs intermédiaires ?'''
+
+[[question.partie.choix]]
+texte = '''Se couvrir ne coûte rien'''
+erreur = 'notion:hypothese'
+retour = '''Parle-t-on ici de frais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Deux options sur la même action, de même échéance, ont deux volatilités implicites.'''
+solution = '''C'est le sourire du chapitre 5.'''
+
+[[question.partie.choix]]
+texte = '''La volatilité est constante'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le cours bouge sans saut'''
+erreur = 'notion:hypothese'
+retour = '''Combien de volatilités le modèle donne-t-il à une action ?'''
+
+[[question.partie.choix]]
+texte = '''Se couvrir ne coûte rien'''
+erreur = 'notion:hypothese'
+retour = '''Combien de volatilités le modèle donne-t-il à une action ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Chaque ajustement de la copie paie une commission.'''
+solution = '''Un ajustement en continu coûterait une fortune.'''
+
+[[question.partie.choix]]
+texte = '''Se couvrir ne coûte rien'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La volatilité est constante'''
+erreur = 'notion:hypothese'
+retour = '''Qui encaisse la commission ?'''
+
+[[question.partie.choix]]
+texte = '''Le cours bouge sans saut'''
+erreur = 'notion:hypothese'
+retour = '''Qui encaisse la commission ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K05'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''« Les hypothèses sont fausses, donc le modèle est inutile. » Que réponds-tu ?'''
+solution = '''On y entre une volatilité implicite, différente pour chaque prix d'exercice : on corrige le modèle là où il se trompe.'''
+
+[[question.choix]]
+texte = '''Il reste une langue commune, que l'on corrige avec la volatilité implicite'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est vrai : les professionnels ont abandonné cette formule depuis longtemps'''
+erreur = 'notion:modele'
+retour = '''En quoi les professionnels se donnent-ils les prix, au chapitre 5 ?'''
+
+[[question.choix]]
+texte = '''C'est faux : les hypothèses sont exactes sur les grands marchés'''
+erreur = 'notion:hypothese'
+retour = '''Le sourire existe-t-il sur les grands marchés ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K06'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Selon un modèle, un mouvement a une chance sur $<<n>>$ d'arriver à chaque séance. Avec 250 séances par an, combien d'**années** le séparent en moyenne du suivant ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de séances faut-il attendre, en moyenne ?''',
+]
+solution = '''$<<n>> \div 250$. Quand le marché en montre un tous les cinq ans, le modèle se trompe de loi.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce un nombre de séances, ou d'années ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', r = '4', w1 = '1000' }
+
+[[question.jeu]]
+valeurs = { n = '31500', r = '126', w1 = '31500' }
+
+[[question.jeu]]
+valeurs = { n = '750', r = '3', w1 = '750' }
+
+[[question]]
+id = 'QUANT-301.C6.K07'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''L'action vaut 100 €. Un call de prix d'exercice 120 € expire **demain**. Un verdict tombe cette nuit : il y a 2 % de chances, sous la probabilité du prix, que l'action passe à 130 €. Que vaut ce call, environ ?'''
+solution = '''$0{,}02 \times 10 = 0{,}20$ €. Avec une volatilité ordinaire, Black-Scholes donnerait zéro.'''
+
+[[question.choix]]
+texte = '''0,20 €'''
+correct = true
+
+[[question.choix]]
+texte = '''0 €, car 20 % en une journée est impossible'''
+erreur = 'notion:saut'
+retour = '''Le verdict laisse-t-il le cours monter pas à pas ?'''
+
+[[question.choix]]
+texte = '''10 €'''
+erreur = 'methode:etape_oubliee'
+retour = '''Ce gain est-il certain ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Taux nul. Sous la probabilité du prix, il y a 90 % de chances qu'aucun saut n'arrive : un put vaut alors 2 €. Sinon, l'action s'effondre et il vaut 22 €.'''
+solution = '''Un cas rare peut porter la plus grande partie d'un prix.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le prix du put, en euros ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$0{,}9 \times 2 + 0{,}1 \times 22$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'notion:esperance'
+retour = '''Les deux cas ont-ils le même poids ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le cas de l'effondrement ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle part de ce prix vient du cas de l'effondrement, en pour cent ?'''
+reponse = '55'
+unite = '%'
+verif = { calcul = '55' }
+solution = '''$2{,}20 \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'notion:esperance'
+retour = '''Est-ce la chance du saut, ou son poids dans le prix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Par combien le risque de saut multiplie-t-il le prix du cas calme ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''De 2 € à 4 €.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'enonce:lecture'
+retour = '''Compares-tu 22 € à 2 €, ou 4 € à 2 € ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K09'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''L'action peut maintenant bouger un peu, **ou** sauter. Avec l'action et un placement, peux-tu encore copier exactement une option ?'''
+solution = '''C'est le marché incomplet du chapitre 1. Il faut accepter un risque, ou ajouter d'autres options à la copie.'''
+
+[[question.choix]]
+texte = '''Non : il y a plus de cas que de réglages'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, en ajustant plus souvent'''
+erreur = 'notion:replication'
+retour = '''Peux-tu ajuster **pendant** un saut ?'''
+
+[[question.choix]]
+texte = '''Oui, si l'on connaît la probabilité du saut'''
+erreur = 'notion:replication'
+retour = '''Une probabilité aide-t-elle à atteindre exactement un gain ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K10'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Taux nul. Un put de prix d'exercice $<<K>>$ € ne gagne que si l'action saute à $<<S>>$ €, avec une probabilité risque-neutre de $<<p>>$. Quel est son prix, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que paie le put, si le saut a lieu ?''',
+]
+solution = '''$<<p>> \times (<<K>> - <<S>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le saut est-il certain ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que paie un put, à l'échéance ?'''
+
+[[question.jeu]]
+valeurs = { K = '90', S = '70', p = '0.05', r = '1', w1 = '20', w2 = '3.5' }
+
+[[question.jeu]]
+valeurs = { K = '85', S = '60', p = '0.02', r = '0.5', w1 = '25', w2 = '1.2' }
+
+[[question.jeu]]
+valeurs = { K = '80', S = '75', p = '0.04', r = '0.2', w1 = '5', w2 = '3' }
+
+[[question]]
+id = 'QUANT-301.C6.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Les investisseurs craignent des sauts **vers le bas**. Que devient la volatilité implicite des prix d'exercice bas ?'''
+solution = '''Les puts bas valent plus que ne le dit la formule. Pour retrouver leur prix, il faut y entrer une volatilité plus haute.'''
+
+[[question.choix]]
+texte = '''Elle monte : c'est le côté gauche du sourire'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle baisse, car ces options ont très peu de chances d'être exercées'''
+erreur = 'signe:sens'
+retour = '''Leur prix est-il plus haut, ou plus bas que celui de la formule ?'''
+
+[[question.choix]]
+texte = '''Elle ne bouge pas'''
+erreur = 'notion:sourire'
+retour = '''Leur prix est-il celui de la formule ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K12'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Chaque mois, une action a une probabilité $<<p>>$ de sauter, indépendamment des autres mois. Quelle est la probabilité qu'elle ne saute **jamais** pendant $<<n>>$ mois ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle est la chance d'un mois sans saut ?''',
+]
+solution = '''$(1 - <<p>>)^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:contraire'
+retour = '''Est-ce la chance de n'en voir aucun, ou d'en voir au moins un ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.1', n = '2', r = '0.81', w1 = '0.19' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', n = '3', r = '0.512', w1 = '0.488' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', n = '2', r = '0.36', w1 = '0.64' }
+
+[[question]]
+id = 'QUANT-301.C6.K13'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''La volatilité de l'année sera de 10 % ou de 30 %, à pile ou face. Un call **à la monnaie** vaut 3,99 € dans le premier cas, 11,92 € dans le second. Compare la moyenne au prix pour 20 %, qui est de 7,97 €.'''
+solution = '''$(3{,}99 + 11{,}92) \div 2 \approx 7{,}96$ €. À la monnaie, le prix suit presque une droite : seule la volatilité moyenne compte.'''
+
+[[question.choix]]
+texte = '''C'est presque la même chose'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne est bien plus grande'''
+erreur = 'calcul:moyenne'
+retour = '''Combien vaut la moyenne de 3,99 et de 11,92 ?'''
+
+[[question.choix]]
+texte = '''La moyenne est bien plus petite'''
+erreur = 'calcul:moyenne'
+retour = '''Combien vaut la moyenne de 3,99 et de 11,92 ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K14'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Même incertitude : 10 % ou 30 % de volatilité, à pile ou face. Cette fois, le call a un prix d'exercice de 140 €, pour une action à 100 €. La courbe donne son prix. Quelle est la **moyenne** des deux prix possibles, en euros ?'''
+reponse = '1.16'
+tolerance = '0.02'
+verif = { calcul = '1.16' }
+indices = [
+  '''Lis le prix pour 0,1, puis pour 0,3.''',
+]
+solution = '''$(0 + 2{,}32) \div 2 = 1{,}16$ €. Pour 20 %, la courbe ne donne que 0,45 €.'''
+
+[[question.piege]]
+reponse = '0.45'
+erreur = 'notion:convexite'
+retour = '''Est-ce la moyenne des prix, ou le prix de la volatilité moyenne ?'''
+
+[[question.piege]]
+reponse = '2.32'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le cas à 10 % ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K15'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Tu ne sais pas si la volatilité sera de 10 % ou de 30 %. Tu entres 20 %, la moyenne, pour vendre une option **loin** de la monnaie. Que risques-tu ?'''
+solution = '''Loin de la monnaie, la courbe est creusée vers le haut : la moyenne des prix dépasse le prix de la moyenne.'''
+
+[[question.choix]]
+texte = '''De la vendre beaucoup trop peu cher'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, puisque 20 % est la moyenne exacte des deux volatilités'''
+erreur = 'notion:convexite'
+retour = '''La courbe du prix est-elle une droite, à cet endroit ?'''
+
+[[question.choix]]
+texte = '''De la vendre trop cher'''
+erreur = 'signe:sens'
+retour = '''Compare 0,45 € à la moyenne des deux prix. Lequel est le plus grand ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K16'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''La volatilité de demain est inconnue. Quelles options valent alors plus que ne le dit la formule avec la volatilité moyenne ?'''
+solution = '''Des deux côtés, la courbe du prix est creusée vers le haut : la volatilité implicite y monte. Voilà un sourire.'''
+
+[[question.choix]]
+texte = '''Celles qui sont loin de la monnaie, en haut comme en bas'''
+correct = true
+
+[[question.choix]]
+texte = '''Celles qui sont à la monnaie, car leur prix est le plus élevé'''
+erreur = 'notion:convexite'
+retour = '''Qu'as-tu trouvé, à la monnaie : un écart, ou presque rien ?'''
+
+[[question.choix]]
+texte = '''Toutes, exactement dans la même proportion'''
+erreur = 'notion:sourire'
+retour = '''Verrait-on alors un sourire ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K17'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Avec une probabilité $<<p>>$, la volatilité sera forte et une option vaudra $<<a>>$ €. Sinon, elle vaudra $<<b>>$ €. Quel est son prix, à taux nul, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une moyenne pondérée.''',
+]
+solution = '''$<<p>> \times <<a>> + (1 - <<p>>) \times <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:esperance'
+retour = '''Les deux cas ont-ils le même poids ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Quel cas a la probabilité $<<p>>$ ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.25', a = '3', b = '0.2', r = '0.9', w1 = '1.6', w2 = '2.3' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', a = '4', b = '0.5', r = '1.2', w1 = '2.25', w2 = '3.3' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', a = '5', b = '1', r = '2.6', w1 = '3', w2 = '3.4' }
+
+[[question]]
+id = 'QUANT-301.C6.K18'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Une action a une volatilité annualisée de $<<a>>$ % pendant $<<m>>$ mois, puis de $<<b>>$ % pendant $<<n>>$ mois. Quelle est sa volatilité sur l'**année**, en pour cent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<z>>' }
+indices = [
+  '''Ce sont les variances que l'on moyenne.''',
+]
+solution = '''$(<<m>> \times <<a>>^2 + <<n>> \times <<b>>^2) \div 12 = <<c>>$, puis la racine.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:variance'
+retour = '''Moyennes-tu les volatilités, ou les variances ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'racine:oubli'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '40', m = '7', n = '5', z = '30', c = '900', r = '30', w1 = '28.33', w2 = '900' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '70', m = '6', n = '6', z = '50', c = '2500', r = '50', w1 = '40', w2 = '2500' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '80', m = '3', n = '9', z = '70', c = '4900', r = '70', w1 = '65', w2 = '4900' }
+
+[[question]]
+id = 'QUANT-301.C6.K19'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Tu ajustes ta copie une fois par jour, au lieu de sans arrêt. À la fin, tu as une petite erreur, tantôt gagnante, tantôt perdante. Que devient-elle si tu ajustes **quatre** fois par jour ?'''
+solution = '''Les petites erreurs se compensent en partie. La racine de 4 vaut 2.'''
+
+[[question.choix]]
+texte = '''Elle est divisée par deux environ'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est divisée par quatre, comme le temps entre deux ajustements'''
+erreur = 'notion:convergence'
+retour = '''Les erreurs de chaque ajustement vont-elles toutes dans le même sens ?'''
+
+[[question.choix]]
+texte = '''Elle disparaît'''
+erreur = 'notion:couverture'
+retour = '''As-tu ajusté sans arrêt ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K20'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Tu as **vendu** un call, et tu détiens 0,5 action. En une journée, l'action passe de 100 € à 104 €, et le call de 10 € à 12,30 €.'''
+solution = '''L'action a bougé plus que d'ordinaire : la copie a pris du retard sur l'option.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien tes actions ont-elles rapporté, en euros ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$0{,}5 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Détiens-tu une action entière ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien as-tu perdu sur l'option vendue, en euros ?'''
+reponse = '2.3'
+verif = { calcul = '2.3' }
+solution = '''Pour la racheter, il faut 12,30 € au lieu de 10 €.'''
+
+[[question.partie.piege]]
+reponse = '12.3'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien avais-tu encaissé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est le résultat de ta journée, en euros ? Une perte est négative.'''
+reponse = '-0.3'
+verif = { calcul = '-0.3' }
+solution = '''$2 - 2{,}30$.'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'signe:oubli'
+retour = '''Est-ce un gain, ou une perte ?'''
+
+[[question.partie.piege]]
+reponse = '4.3'
+erreur = 'signe:sens'
+retour = '''Le call vendu te rapporte-t-il, quand il monte ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K21'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Chaque ajustement échange $<<q>>$ € d'actions et coûte $<<f>>$ % de ce montant. Combien paies-tu pour $<<n>>$ ajustements, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien coûte un seul ajustement ?''',
+]
+solution = '''$<<q>> \times <<f>> \div 100 = <<u1>>$ €, puis fois $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'ajustements fais-tu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:pourcentage'
+retour = '''As-tu divisé par 100 ?'''
+
+[[question.jeu]]
+valeurs = { q = '2000', f = '0.1', n = '50', u1 = '2', r = '100', w1 = '2', w2 = '10000' }
+
+[[question.jeu]]
+valeurs = { q = '500', f = '0.2', n = '250', u1 = '1', r = '250', w1 = '1', w2 = '25000' }
+
+[[question.jeu]]
+valeurs = { q = '10000', f = '0.05', n = '30', u1 = '5', r = '150', w1 = '5', w2 = '15000' }
+
+[[question]]
+id = 'QUANT-301.C6.K22'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''« J'ajuste ma copie toutes les minutes : elle sera presque exacte. » Qu'oublies-tu ?'''
+solution = '''Moins d'erreur, plus de frais. On cherche un compromis : ajuster quand l'écart devient trop grand, par exemple.'''
+
+[[question.choix]]
+texte = '''Que les frais grandissent avec chaque ajustement'''
+correct = true
+
+[[question.choix]]
+texte = '''Que l'erreur augmente quand on ajuste trop souvent'''
+erreur = 'notion:convergence'
+retour = '''Que fait l'erreur, quand le nombre d'ajustements augmente ?'''
+
+[[question.choix]]
+texte = '''Rien : c'est ce que demande le modèle, donc c'est la meilleure solution'''
+erreur = 'notion:hypothese'
+retour = '''Le modèle connaît-il les commissions ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K23'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Avec $<<n>>$ ajustements, l'erreur-type de ta couverture est de $<<e>>$ €. Combien vaut-elle environ avec $<<m>>$ ajustements, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Par combien le nombre d'ajustements est-il multiplié ? Prends la racine.''',
+]
+solution = '''$<<k1>>$ fois plus d'ajustements : l'erreur est divisée par $<<k2>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:convergence'
+retour = '''Divises-tu par ce nombre, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '25', m = '100', e = '2', k1 = '4', k2 = '2', r = '1', w1 = '0.5' }
+
+[[question.jeu]]
+valeurs = { n = '4', m = '36', e = '0.9', k1 = '9', k2 = '3', r = '0.3', w1 = '0.1' }
+
+[[question.jeu]]
+valeurs = { n = '10', m = '160', e = '1.2', k1 = '16', k2 = '4', r = '0.3', w1 = '0.075' }
+
+[[question]]
+id = 'QUANT-301.C6.K24'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Ta copie du call vendu perd un peu les jours très agités. Que se passe-t-il les jours très **calmes** ?'''
+solution = '''Le temps fait baisser le prix du call vendu, et les actions bougent peu. Le vendeur couvert gagne si l'action s'agite moins que la volatilité vendue.'''
+
+[[question.choix]]
+texte = '''Tu gagnes un peu : le call vendu perd de la valeur avec le temps'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu perds aussi, car une copie imparfaite coûte toujours de l'argent'''
+erreur = 'notion:couverture'
+retour = '''Que devient le prix d'une option, quand un jour passe sans rien ?'''
+
+[[question.choix]]
+texte = '''Il ne se passe rien, puisque l'action ne bouge pas'''
+erreur = 'notion:couverture'
+retour = '''Que devient le prix d'une option, quand un jour passe sans rien ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K25'
+type = 'probleme'
+niveau = 4
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Tu as vendu 100 puts à 2 € chacun, prix d'exercice 90 €, **sans** te couvrir. L'action valait 100 €. Elle saute à 70 € avant l'échéance, et y reste.'''
+solution = '''Beaucoup de petits gains, puis une perte énorme : c'est la signature du vendeur d'options non couvert.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien avais-tu encaissé, en euros ?'''
+reponse = '200'
+verif = { calcul = '200' }
+solution = '''$100 \times 2$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de puts as-tu vendus ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien dois-tu payer aux détenteurs des puts, en euros ?'''
+reponse = '2000'
+verif = { calcul = '2000' }
+solution = '''$100 \times (90 - 70)$.'''
+
+[[question.partie.piege]]
+reponse = '3000'
+erreur = 'enonce:lecture'
+retour = '''Le put protège-t-il à partir de 100 €, ou de 90 € ?'''
+
+[[question.partie.piege]]
+reponse = '7000'
+erreur = 'notion:option'
+retour = '''Que paie un put, à l'échéance ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est ton résultat, en euros ? Une perte est négative.'''
+reponse = '-1800'
+verif = { calcul = '-1800' }
+solution = '''$200 - 2\,000$ : neuf fois ce que tu avais gagné.'''
+
+[[question.partie.piege]]
+reponse = '1800'
+erreur = 'signe:oubli'
+retour = '''Est-ce un gain, ou une perte ?'''
+
+[[question.partie.piege]]
+reponse = '-2200'
+erreur = 'signe:sens'
+retour = '''Les 200 € encaissés s'ajoutent-ils à la perte ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K26'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Laquelle de ces hypothèses peut-on assouplir **le plus facilement**, sans changer de modèle ?'''
+solution = '''On remplace $S_0$ par $S_0 e^{-\delta T}$, comme au chapitre 4. Les sauts et la volatilité aléatoire demandent un autre modèle.'''
+
+[[question.choix]]
+texte = '''L'absence de dividende'''
+correct = true
+
+[[question.choix]]
+texte = '''L'absence de saut dans la trajectoire du cours'''
+erreur = 'notion:hypothese'
+retour = '''Que devient la copie, quand le cours saute ?'''
+
+[[question.choix]]
+texte = '''La volatilité constante dans le temps et selon le cours'''
+erreur = 'notion:hypothese'
+retour = '''Un seul nombre suffit-il encore ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K27'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Quelle réponse va avec chaque limite ?'''
+solution = '''Aucun modèle ne convient partout : on choisit celui qui corrige l'erreur qui coûte cher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le cours peut sauter'''
+solution = '''C'est l'idée des modèles « à sauts ».'''
+
+[[question.partie.choix]]
+texte = '''Ajouter des sauts au hasard du modèle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rendre la volatilité aléatoire'''
+erreur = 'notion:modele'
+retour = '''Une volatilité plus haute crée-t-elle un trou dans la trajectoire ?'''
+
+[[question.partie.choix]]
+texte = '''Ajuster la copie moins souvent'''
+erreur = 'notion:modele'
+retour = '''Peut-on ajuster pendant un saut ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La volatilité change avec le temps'''
+solution = '''C'est l'idée des modèles « à volatilité stochastique ».'''
+
+[[question.partie.choix]]
+texte = '''Rendre la volatilité aléatoire'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ajouter des sauts au hasard du modèle'''
+erreur = 'notion:modele'
+retour = '''Est-ce le cours qui saute, ou son agitation qui varie ?'''
+
+[[question.partie.choix]]
+texte = '''Ajuster la copie moins souvent'''
+erreur = 'notion:modele'
+retour = '''Est-ce un problème de frais ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Chaque ajustement coûte cher'''
+solution = '''On accepte une petite erreur pour économiser des frais.'''
+
+[[question.partie.choix]]
+texte = '''Ajuster la copie moins souvent'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rendre la volatilité aléatoire'''
+erreur = 'notion:modele'
+retour = '''Est-ce que cela réduit les commissions ?'''
+
+[[question.partie.choix]]
+texte = '''Ajouter des sauts au hasard du modèle'''
+erreur = 'notion:modele'
+retour = '''Est-ce que cela réduit les commissions ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K28'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Trois modèles, réglés sur les mêmes prix de marché, valorisent une option rare à $<<a>>$ €, $<<b>>$ € et $<<c>>$ €. De combien d'euros se contredisent-ils **au plus** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Du plus bas au plus haut.''',
+]
+solution = '''$<<z>> - <<y>>$. C'est le risque de modèle : une banque met cette somme de côté, ou l'ajoute à son prix.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''As-tu regardé les trois prix ?'''
+
+[[question.jeu]]
+valeurs = { a = '5.2', b = '6.1', c = '4.9', y = '4.9', z = '6.1', r = '1.2', w1 = '0.9' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '10.5', c = '13.1', y = '10.5', z = '13.1', r = '2.6', w1 = '1.5' }
+
+[[question.jeu]]
+valeurs = { a = '3.4', b = '3.1', c = '2.6', y = '2.6', z = '3.4', r = '0.8', w1 = '0.3' }
+
+[[question]]
+id = 'QUANT-301.C6.K29'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''En entretien : « Citez une hypothèse fausse du modèle, et ce qu'elle coûte. » Quelle réponse est la plus **solide** ?'''
+solution = '''Une hypothèse, un fait, une conséquence sur un prix ou une perte : la structure compte autant que le contenu.'''
+
+[[question.choix]]
+texte = '''« Le cours peut sauter ; la couverture arrive trop tard, et les puts bas valent plus que ne le dit la formule. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« La volatilité n'est pas constante ; c'est pourquoi plus personne n'utilise Black-Scholes. »'''
+erreur = 'notion:modele'
+retour = '''En quoi les professionnels se donnent-ils encore les prix ?'''
+
+[[question.choix]]
+texte = '''« Les marchés sont irrationnels, donc aucun modèle ne marche. »'''
+erreur = 'notion:hypothese'
+retour = '''Quelle hypothèse précise cite-t-elle ?'''
+
+[[question]]
+id = 'QUANT-301.C6.K30'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:hypotheses_limites']
+enonce = '''Ta copie, ajustée chaque jour, a perdu de l'argent sur l'année, sans saut ni erreur de calcul. Quelle est la première chose à comparer ?'''
+solution = '''Le résultat d'une option vendue et couverte vient surtout de cet écart.'''
+
+[[question.choix]]
+texte = '''La volatilité à laquelle tu as vendu, et celle qui s'est réalisée'''
+correct = true
+
+[[question.choix]]
+texte = '''Le rendement de l'action, et celui que tu attendais'''
+erreur = 'notion:couverture'
+retour = '''Une copie dépend-elle du sens dans lequel l'action a bougé ?'''
+
+[[question.choix]]
+texte = '''Le cours de l'action au début et à la fin de l'année'''
+erreur = 'notion:couverture'
+retour = '''Une copie dépend-elle du sens dans lequel l'action a bougé ?'''

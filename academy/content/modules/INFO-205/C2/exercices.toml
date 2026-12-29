@@ -1,0 +1,347 @@
+
+
+[[question]]
+id = 'INFO-205.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-205:recherche_tri']
+enonce = '''Je pense à un nombre entier entre 1 et $<<n>>$. Tu proposes, je réponds « plus », « moins » ou « gagné ». Combien de propositions suffisent toujours ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Propose toujours le milieu.''',
+]
+solution = '''$2^{<<k>>} - 1 = <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:dichotomie'
+retour = '''Essaies-tu les nombres un par un ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:dichotomie'
+retour = '''Que se passe-t-il après la première réponse ?'''
+
+[[question.jeu]]
+valeurs = { n = '31', k = '5', r = '5', w1 = '31', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '127', k = '7', r = '7', w1 = '127', w2 = '64' }
+
+[[question.jeu]]
+valeurs = { n = '511', k = '9', r = '9', w1 = '511', w2 = '256' }
+
+[[question]]
+id = 'INFO-205.C2.E02'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recherche_tri']
+enonce = '''Une page est bonne jusqu'à la page fautive, puis toutes les suivantes sont mauvaises. Trouve la **première** mauvaise page (`1`) en coupant en deux.'''
+corrige = '''
+def premiere(x):
+    g, d = 0, len(x) - 1
+    while g < d:
+        m = (g + d) // 2
+        if x[m] == 1:
+            d = m
+        else:
+            g = m + 1
+    return g
+'''
+depart = '''
+def premiere(x):
+    g, d = 0, len(x) - 1
+    while g < d:
+        m = (g + d) // 2
+        ___
+    return g
+'''
+indices = [
+  '''Mauvaise au milieu : la première est ici, ou avant.''',
+]
+solution = '''C'est ainsi que l'on retrouve la modification qui a cassé un programme.'''
+
+[[question.test]]
+appel = '''premiere([0, 0, 0, 0, 1, 1])'''
+attendu = '''4'''
+message = '''Quelle est la première page mauvaise, en comptant à partir de 0 ?'''
+
+[[question.test]]
+appel = '''premiere([0, 1])'''
+cache = true
+attendu = '''1'''
+message = '''Et avec deux pages ?'''
+
+[[question.piege]]
+programme = '''
+def premiere(x):
+    g, d = 0, len(x) - 1
+    while g < d:
+        m = (g + d) // 2
+        if x[m] == 1:
+            d = m - 1
+        else:
+            g = m + 1
+    return g
+'''
+erreur = 'notion:borne'
+retour = '''La page du milieu est mauvaise : peut-elle être la première ?'''
+
+[[question.piege]]
+programme = '''
+def premiere(x):
+    g, d = 0, len(x) - 1
+    while g < d:
+        m = (g + d) // 2
+        if x[m] == 1:
+            d = m
+        else:
+            g = d
+    return g
+'''
+erreur = 'enonce:lecture'
+retour = '''Et si la page du milieu est bonne ?'''
+
+[[question]]
+id = 'INFO-205.C2.E03'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-205:recherche_tri']
+enonce = '''Tu ranges tes cartes à jouer une par une, au fur et à mesure que tu les reçois. Quel tri fais-tu ?'''
+indices = [
+  '''Où glisses-tu chaque nouvelle carte ?''',
+]
+solution = '''La partie en main est toujours rangée.'''
+
+[[question.choix]]
+texte = '''Le tri par insertion'''
+correct = true
+
+[[question.choix]]
+texte = '''Le tri fusion, car la main finit par contenir toutes les cartes'''
+erreur = 'notion:tri'
+retour = '''As-tu coupé le paquet en deux ?'''
+
+[[question.choix]]
+texte = '''La recherche par moitiés'''
+erreur = 'notion:tri'
+retour = '''Cherches-tu une carte, ou les ranges-tu ?'''
+
+[[question]]
+id = 'INFO-205.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recherche_tri']
+enonce = '''Glisse un livre dans une étagère déjà rangée. Complète : la **place** du nouveau livre `v`.'''
+corrige = '''
+def place(x, v):
+    i, n = 0, len(x)
+    while i < n and x[i] < v:
+        i += 1
+    return i
+
+def range1(x, v):
+    i = place(x, v)
+    return x[:i] + [v] + x[i:]
+'''
+depart = '''
+def place(x, v):
+    i, n = 0, len(x)
+    ___
+    return i
+
+def range1(x, v):
+    i = place(x, v)
+    return x[:i] + [v] + x[i:]
+'''
+indices = [
+  '''Avance tant que le livre en place est plus petit.''',
+]
+solution = '''La condition `i < n` passe en premier : sinon, on lirait hors de la liste.'''
+
+[[question.test]]
+appel = '''range1([2, 5, 9], 7)'''
+attendu = '''[2, 5, 7, 9]'''
+message = '''Entre quels livres va le 7 ?'''
+
+[[question.test]]
+appel = '''range1([2, 5], 8)'''
+attendu = '''[2, 5, 8]'''
+message = '''Et s'il est plus grand que tous ?'''
+
+[[question.test]]
+appel = '''range1([4, 6], 1)'''
+cache = true
+attendu = '''[1, 4, 6]'''
+message = '''Et s'il est plus petit que tous ?'''
+
+[[question.piege]]
+programme = '''
+def place(x, v):
+    i, n = 0, len(x)
+    while i < n and x[i] > v:
+        i += 1
+    return i
+
+def range1(x, v):
+    i = place(x, v)
+    return x[:i] + [v] + x[i:]
+'''
+erreur = 'inegalite:sens'
+retour = '''Avances-tu tant que les livres sont plus petits, ou plus grands ?'''
+
+[[question.piege]]
+programme = '''
+def place(x, v):
+    i, n = 0, len(x)
+    if x and x[0] < v:
+        i += 1
+    return i
+
+def range1(x, v):
+    i = place(x, v)
+    return x[:i] + [v] + x[i:]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avances-tu d'une seule place ?'''
+
+[[question]]
+id = 'INFO-205.C2.E05'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:recherche_tri']
+enonce = '''Deux files d'enfants, chacune rangée par taille. Comment en faire **une seule** rangée, le plus vite ?'''
+indices = [
+  '''Qui peut être le plus petit de tous ?''',
+]
+solution = '''C'est la fusion.'''
+
+[[question.choix]]
+texte = '''Comparer les deux premiers, faire avancer le plus petit, recommencer'''
+correct = true
+
+[[question.choix]]
+texte = '''Mélanger les deux files, puis tout ranger en repartant de zéro'''
+erreur = 'notion:tri'
+retour = '''Que perds-tu, en mélangeant ?'''
+
+[[question.choix]]
+texte = '''Mettre une file derrière l'autre'''
+erreur = 'notion:tri'
+retour = '''Le premier de la seconde file est-il plus grand que tous les autres ?'''
+
+[[question]]
+id = 'INFO-205.C2.E06'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:recherche_tri']
+enonce = '''Deux paquets rangés de $<<a>>$ et $<<b>>$ copies. Combien de comparaisons au plus pour les fusionner ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>-1' }
+indices = [
+  '''Une comparaison place une copie. La dernière n'en demande pas.''',
+]
+solution = '''$<<a>> + <<b>> - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:complexite'
+retour = '''Compare-t-on chaque copie à toutes les autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:tri'
+retour = '''La dernière copie a-t-elle encore une adversaire ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '9', r = '20', w1 = '108', w2 = '21' }
+
+[[question.jeu]]
+valeurs = { a = '30', b = '25', r = '54', w1 = '750', w2 = '55' }
+
+[[question.jeu]]
+valeurs = { a = '18', b = '40', r = '57', w1 = '720', w2 = '58' }
+
+[[question]]
+id = 'INFO-205.C2.E07'
+type = 'code'
+niveau = 2
+competences = ['INFO-205:recherche_tri']
+enonce = '''Un classement de coureurs : le **plus petit** temps d'abord. Complète.'''
+corrige = '''
+def podium(x):
+    y = sorted(
+        x, key=lambda c: c[1])
+    y = y[:3]
+    return [c[0] for c in y]
+'''
+depart = '''
+def podium(x):
+    y = sorted(
+        x, key=___)
+    y = y[:3]
+    return [c[0] for c in y]
+'''
+indices = [
+  '''`c[1]` est le temps.''',
+]
+solution = '''`y[:3]` garde les trois premiers.'''
+
+[[question.test]]
+appel = '''podium([['Ana', 62], ['Bo', 58], ['Cy', 71], ['Dé', 60]])'''
+attendu = '''['Bo', 'Dé', 'Ana']'''
+message = '''Qui a mis le moins de temps ?'''
+
+[[question.test]]
+appel = '''podium([['E', 5], ['F', 3], ['G', 4]])'''
+cache = true
+attendu = '''['F', 'G', 'E']'''
+message = '''Et avec trois coureurs ?'''
+
+[[question.piege]]
+programme = '''
+def podium(x):
+    y = sorted(
+        x, key=lambda c: -c[1])
+    y = y[:3]
+    return [c[0] for c in y]
+'''
+erreur = 'inegalite:sens'
+retour = '''Le meilleur temps est-il le plus grand ?'''
+
+[[question.piege]]
+programme = '''
+def podium(x):
+    y = sorted(
+        x, key=lambda c: c[0])
+    y = y[:3]
+    return [c[0] for c in y]
+'''
+erreur = 'enonce:lecture'
+retour = '''Ranges-tu d'après le temps, ou d'après le nom ?'''
+
+[[question]]
+id = 'INFO-205.C2.E08'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recherche_tri']
+enonce = '''Tu ranges tes photos par **date**, puis tu les ranges par **ville** avec un tri stable. Que vois-tu dans chaque ville ?'''
+indices = [
+  '''À ville égale, que garde un tri stable ?''',
+]
+solution = '''Deux tris stables à la suite : le dernier critère domine, le premier départage.'''
+
+[[question.choix]]
+texte = '''Les photos restent dans l'ordre des dates'''
+correct = true
+
+[[question.choix]]
+texte = '''Les photos sont mélangées, car le second tri a effacé le premier'''
+erreur = 'notion:tri'
+retour = '''Que garde un tri stable, à égalité ?'''
+
+[[question.choix]]
+texte = '''Les photos sont rangées par nom de fichier'''
+erreur = 'notion:tri'
+retour = '''A-t-on demandé ce critère ?'''

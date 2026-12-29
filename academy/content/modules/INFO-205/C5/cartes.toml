@@ -1,0 +1,1338 @@
+# Parcours en cartes de INFO-205.C5. Programmation dynamique, treillis binomial, parcours de graphes. Données fictives.
+
+[[notion]]
+id = 'INFO-205.C5:memoire'
+titre = '''Se souvenir d'un résultat'''
+competence = 'INFO-205:programmation_dynamique'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-205.C5:table'
+titre = '''Remplir une table'''
+competence = 'INFO-205:programmation_dynamique'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-205.C5:graphe'
+titre = '''Parcourir un graphe'''
+competence = 'INFO-205:programmation_dynamique'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-205.C5:choisir'
+titre = '''Du graphe à la finance'''
+competence = 'INFO-205:programmation_dynamique'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-205.C5.P1'
+indices = [
+  '''Une fois calculée, une valeur est gardée.''',
+]
+solution = '''De 0 à 20, chaque valeur est calculée une seule fois : 21.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'methode:compte'
+retour = '''As-tu compté la valeur pour 0 ?'''
+
+[[point]]
+id = 'INFO-205.C5.P2'
+indices = [
+  '''La dernière marche vient de la marche 4, ou de la marche 3.''',
+]
+solution = '''1, 2, 3, 5, 8 : huit façons.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'methode:compte'
+retour = '''Est-ce la marche 4, ou la marche 5 ?'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'notion:operation'
+retour = '''Que faut-il additionner ?'''
+
+[[point]]
+id = 'INFO-205.C5.P3'
+indices = [
+  '''Pars de A, puis regarde ses voisins, puis les voisins de ses voisins.''',
+]
+solution = '''A–B–D : deux liens.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les liens, ou les points ?'''
+
+[[point]]
+id = 'INFO-205.C5.P4'
+indices = [
+  '''$1 + 2 + 3 + 4$.''',
+]
+solution = '''Les étages ont 1, 2, 3 et 4 cases : 10.'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les chemins, ou les cases ?'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les étages d'avant ?'''
+
+[[question]]
+id = 'INFO-205.C5.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Le chapitre 3 calculait une option en visitant $2^n$ chemins. Avec 50 pas, un million de milliards de chemins. Pourtant, une banque obtient la réponse en un instant. Comment ?'''
+solution = '''Beaucoup de chemins passent par la **même** case. Il suffit de la calculer une fois et de garder sa valeur.'''
+
+[[question.choix]]
+texte = '''Elle ne refait jamais deux fois le même calcul'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle utilise des ordinateurs un million de milliards de fois plus rapides'''
+erreur = 'notion:complexite'
+retour = '''Un tel ordinateur existe-t-il ?'''
+
+[[question.choix]]
+texte = '''Elle devine la réponse'''
+erreur = 'notion:memoire'
+retour = '''Peut-on vendre une option au hasard ?'''
+
+[[question]]
+id = 'INFO-205.C5.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''La suite de Fibonacci, avec un carnet `m` qui garde les réponses. On compte les calculs. Que va afficher ce programme ?'''
+affiche = '''
+m = {0: 0, 1: 1}
+n = 0
+
+def fib(k):
+    global n
+    if k not in m:
+        n += 1
+        a = fib(k - 1)
+        m[k] = a + fib(k - 2)
+    return m[k]
+
+print(fib(6))
+print(n)
+'''
+acceptees = ['''8
+5''']
+solution = '''2, 3, 4, 5 et 6 sont calculés une fois chacun. Sans carnet, il fallait 25 appels.'''
+
+[[question.piege]]
+reponse = '''8
+25'''
+erreur = 'notion:memoire'
+retour = '''Combien de fois calcule-t-on `fib(3)`, avec le carnet ?'''
+
+[[question.piege]]
+reponse = '''8
+7'''
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les calculs, ou les nombres du carnet ?'''
+
+[[question]]
+id = 'INFO-205.C5.K03'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Dans quel cas un carnet de réponses fait-il gagner du temps ?'''
+solution = '''On parle de **sous-problèmes qui se chevauchent**.'''
+
+[[question.choix]]
+texte = '''Quand la même question revient plusieurs fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Quand chaque question est différente de toutes les précédentes'''
+erreur = 'notion:memoire'
+retour = '''Relirais-tu un jour une réponse gardée ?'''
+
+[[question.choix]]
+texte = '''Quand les nombres sont grands'''
+erreur = 'notion:memoire'
+retour = '''Est-ce la taille des nombres qui coûte, ou la répétition ?'''
+
+[[question]]
+id = 'INFO-205.C5.K04'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un escalier : on monte 1 ou 2 marches à la fois. Combien de façons d'atteindre la marche `n` ? Complète avec un carnet.'''
+corrige = '''
+def facons(n, m=None):
+    if m is None:
+        m = {0: 1, 1: 1}
+    if n not in m:
+        a = facons(n - 1, m)
+        b = facons(n - 2, m)
+        m[n] = a + b
+    return m[n]
+'''
+depart = '''
+def facons(n, m=None):
+    if m is None:
+        m = {0: 1, 1: 1}
+    if n not in m:
+        a = facons(n - 1, m)
+        b = facons(n - 2, m)
+        ___
+    return m[n]
+'''
+indices = [
+  '''Le dernier pas vient de la marche `n - 1`, ou de la marche `n - 2`.''',
+]
+solution = '''On additionne, et on **garde** la réponse avant de la rendre.'''
+
+[[question.test]]
+appel = '''facons(4)'''
+attendu = '''5'''
+message = '''1+1+1+1, 1+1+2… : combien de façons ?'''
+
+[[question.test]]
+appel = '''facons(30)'''
+cache = true
+attendu = '''1346269'''
+message = '''Et pour 30 marches ?'''
+
+[[question.piege]]
+programme = '''
+def facons(n, m=None):
+    if m is None:
+        m = {0: 1, 1: 1}
+    if n not in m:
+        a = facons(n - 1, m)
+        b = facons(n - 2, m)
+        m[n] = a + 2 * b
+    return m[n]
+'''
+erreur = 'methode:double_compte'
+retour = '''Chaque façon est-elle comptée une seule fois ?'''
+
+[[question.piege]]
+programme = '''
+def facons(n, m=None):
+    if m is None:
+        m = {0: 1, 1: 1}
+    if n not in m:
+        a = facons(n - 1, m)
+        b = facons(n - 2, m)
+        m[n] = a
+    return m[n]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les façons qui finissent par un pas de 2 ?'''
+
+[[question]]
+id = 'INFO-205.C5.K05'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Python offre un raccourci : `@lru_cache(None)`, écrit au-dessus d'une fonction. Que fait-il ?'''
+solution = '''Il vient du module `functools`. La fonction doit toujours rendre la même chose pour les mêmes valeurs.'''
+
+[[question.choix]]
+texte = '''Il garde chaque réponse, et la rend si la même question revient'''
+correct = true
+
+[[question.choix]]
+texte = '''Il lance la fonction plusieurs fois à la fois pour gagner du temps'''
+erreur = 'notion:memoire'
+retour = '''Une question déjà posée est-elle recalculée ?'''
+
+[[question.choix]]
+texte = '''Il efface les variables inutiles'''
+erreur = 'notion:memoire'
+retour = '''Le mot *cache* parle-t-il d'effacer, ou de garder ?'''
+
+[[question]]
+id = 'INFO-205.C5.K06'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une fonction `prix(titre)` lit le **dernier** cours sur Internet. Quelqu'un lui ajoute un carnet de réponses. Quel danger ?'''
+solution = '''Un carnet ne convient qu'à une réponse qui ne change pas.'''
+
+[[question.choix]]
+texte = '''Elle rendra toujours le premier cours lu, même périmé'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : lire moins souvent Internet est toujours une bonne idée'''
+erreur = 'notion:memoire'
+retour = '''Le cours change-t-il, entre deux lectures ?'''
+
+[[question.choix]]
+texte = '''Le carnet refusera les nombres à virgule'''
+erreur = 'notion:memoire'
+retour = '''Un dictionnaire refuse-t-il une valeur à virgule ?'''
+
+[[question]]
+id = 'INFO-205.C5.K07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une fonction dépend de deux nombres : le jour, de 1 à $<<a>>$, et le prix, parmi $<<b>>$ niveaux. Avec un carnet, combien de calculs au plus ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>>' }
+indices = [
+  '''Combien de questions différentes ?''',
+]
+solution = '''$<<a>> \times <<b>>$ questions différentes, chacune calculée une fois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:operation'
+retour = '''Chaque jour a-t-il ses propres niveaux de prix ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:memoire'
+retour = '''Recalcule-t-on chaque chemin ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '30', r = '360', w1 = '42', w2 = '4096' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '45', r = '450', w1 = '55', w2 = '1024' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '25', r = '200', w1 = '33', w2 = '256' }
+
+[[question]]
+id = 'INFO-205.C5.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''On remplit une table, du plus petit au plus grand. Que va afficher ce programme ?'''
+affiche = '''
+t = [1, 1]
+for k in range(2, 6):
+    t.append(t[k-1] + t[k-2])
+print(t)
+'''
+acceptees = ['''[1, 1, 2, 3, 5, 8]''']
+solution = '''Pas de récursion : chaque case se sert des cases déjà remplies.'''
+
+[[question.piege]]
+reponse = '''[1, 1, 2, 3, 5]'''
+erreur = 'notion:table'
+retour = '''Quelle est la dernière valeur de `k` ?'''
+
+[[question.piege]]
+reponse = '''[1, 1, 2, 4, 8, 16]'''
+erreur = 'notion:table'
+retour = '''Combien de valeurs ajoute-t-on à chaque fois ?'''
+
+[[question]]
+id = 'INFO-205.C5.K09'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Résoudre un problème par programmation dynamique : remets les étapes dans l'ordre.'''
+elements = [
+  '''Dire ce que contient une case de la table''',
+  '''Écrire comment une case dépend de cases plus petites''',
+  '''Remplir les cases de départ''',
+  '''Remplir les autres cases, des plus petites aux plus grandes''',
+  '''Lire la case demandée''',
+]
+solution = '''L'étape difficile est la première : une phrase claire. « `t[k]` est le nombre de façons d'atteindre la marche `k` ».'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''De quelle case parles-tu ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Sur quoi s'appuie la première case calculée ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''La case demandée est-elle déjà remplie ?'''
+
+[[question]]
+id = 'INFO-205.C5.K10'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Rends la monnaie avec le **moins** de pièces possible. `t[s]` est le plus petit nombre de pièces pour la somme `s`. Complète.'''
+corrige = '''
+def pieces(p, n):
+    t = [0]
+    for s in range(1, n + 1):
+        x = [999]
+        for v in p:
+            if v <= s:
+                m = t[s-v] + 1
+                x.append(m)
+        t.append(min(x))
+    return t[n]
+'''
+depart = '''
+def pieces(p, n):
+    t = [0]
+    for s in range(1, n + 1):
+        x = [999]
+        for v in p:
+            if v <= s:
+                m = ___
+                x.append(m)
+        t.append(min(x))
+    return t[n]
+'''
+indices = [
+  '''Pose une pièce `v` : il reste `s - v` à rendre.''',
+]
+solution = '''Une pièce, plus la meilleure façon de rendre le reste. Cette réponse est déjà dans la table.'''
+
+[[question.test]]
+appel = '''pieces([1, 3, 4], 6)'''
+attendu = '''2'''
+message = '''4+1+1, ou 3+3 : quel est le plus court ?'''
+
+[[question.test]]
+appel = '''pieces([1, 5, 10], 27)'''
+cache = true
+attendu = '''5'''
+message = '''Et pour 27 ?'''
+
+[[question.piege]]
+programme = '''
+def pieces(p, n):
+    t = [0]
+    for s in range(1, n + 1):
+        x = [999]
+        for v in p:
+            if v <= s:
+                m = t[s-v]
+                x.append(m)
+        t.append(min(x))
+    return t[n]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté la pièce que tu viens de poser ?'''
+
+[[question.piege]]
+programme = '''
+def pieces(p, n):
+    t = [0]
+    for s in range(1, n + 1):
+        x = [999]
+        for v in p:
+            if v <= s:
+                m = t[s-1] + 1
+                x.append(m)
+        t.append(min(x))
+    return t[n]
+'''
+erreur = 'notion:table'
+retour = '''Combien reste-t-il à rendre, après une pièce de `v` ?'''
+
+[[question]]
+id = 'INFO-205.C5.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Avec des pièces de 1, 3 et 4, prendre toujours la **plus grosse** pièce possible donne, pour 6 : 4, 1, 1. Que vois-tu ?'''
+solution = '''3 + 3 fait mieux. La méthode « le meilleur tout de suite » s'appelle **gloutonne** : rapide, mais pas toujours juste.'''
+
+[[question.choix]]
+texte = '''Le meilleur choix immédiat ne donne pas toujours le meilleur total'''
+correct = true
+
+[[question.choix]]
+texte = '''Trois pièces est bien le minimum, puisque chaque choix est le meilleur'''
+erreur = 'notion:glouton'
+retour = '''Que donnent deux pièces de 3 ?'''
+
+[[question.choix]]
+texte = '''La somme de 6 est impossible'''
+erreur = 'notion:glouton'
+retour = '''Que donnent deux pièces de 3 ?'''
+
+[[question]]
+id = 'INFO-205.C5.K12'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Trois cases d'une table : `t[0] = <<a>>`, `t[1] = <<b>>`, et `t[k] = t[k-1] + t[k-2]`. Combien vaut `t[4]` ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<a>>+3*<<b>>' }
+indices = [
+  '''Calcule `t[2]`, puis `t[3]`, puis `t[4]`.''',
+]
+solution = '''`t[2]` vaut $<<c>>$, `t[3]` vaut $<<d>>$, puis on les additionne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''Est-ce `t[3]`, ou `t[4]` ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:compte'
+retour = '''Est-ce `t[2]`, ou `t[4]` ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '7', d = '12', r = '19', w1 = '12', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '3', c = '7', d = '10', r = '17', w1 = '10', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '6', c = '7', d = '13', r = '20', w1 = '13', w2 = '7' }
+
+[[question]]
+id = 'INFO-205.C5.K13'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Récursion avec carnet, ou table remplie dans l'ordre ? Quel est l'avantage de la **table** ?'''
+solution = '''Le carnet, lui, ne calcule que les cases utiles et suit la forme du problème.'''
+
+[[question.choix]]
+texte = '''Elle n'ouvre pas des milliers d'appels en même temps'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle donne un résultat plus précis, car elle commence par les petites cases'''
+erreur = 'notion:table'
+retour = '''Les deux font-elles les mêmes additions ?'''
+
+[[question.choix]]
+texte = '''Elle évite de réfléchir à la règle'''
+erreur = 'notion:table'
+retour = '''Comment remplirais-tu une case sans règle ?'''
+
+[[question]]
+id = 'INFO-205.C5.K14'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un **graphe** : des points et des liens. Ici, chaque point donne la liste de ses voisins. Que va afficher ce programme ?'''
+affiche = '''
+g = {'A': ['B', 'C'],
+     'B': ['A', 'D'],
+     'C': ['A'],
+     'D': ['B']}
+print(len(g['A']))
+for v in g['B']:
+    print(v, g[v])
+'''
+acceptees = ['''2
+A ['B', 'C']
+D ['B']''']
+solution = '''Un dictionnaire suffit pour décrire un réseau : amis, routes, banques qui se prêtent de l'argent.'''
+
+[[question.piege]]
+reponse = '''2
+B ['A', 'D']
+C ['A']'''
+erreur = 'enonce:lecture'
+retour = '''De quel point parcourt-on les voisins ?'''
+
+[[question.piege]]
+reponse = '''4
+A ['B', 'C']
+D ['B']'''
+erreur = 'notion:graphe'
+retour = '''`len(g['A'])` compte-t-il les points, ou les voisins de A ?'''
+
+[[question]]
+id = 'INFO-205.C5.K15'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Trouve tous les points que l'on peut atteindre. Complète le parcours **en largeur** : une file, et un ensemble de points déjà vus.'''
+corrige = '''
+from collections import deque
+
+def atteints(g, a):
+    vus = {a}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in vus:
+                vus.add(v)
+                f.append(v)
+    return sorted(vus)
+
+def essai(a):
+    g = {'A': 'BC', 'B': 'D',
+         'C': '', 'D': 'A',
+         'E': 'A'}
+    return atteints(g, a)
+'''
+depart = '''
+from collections import deque
+
+def atteints(g, a):
+    vus = {a}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in vus:
+                ___
+    return sorted(vus)
+
+def essai(a):
+    g = {'A': 'BC', 'B': 'D',
+         'C': '', 'D': 'A',
+         'E': 'A'}
+    return atteints(g, a)
+'''
+indices = [
+  '''Note-le comme vu, et mets-le dans la file.''',
+]
+solution = '''Chaque point entre une seule fois dans la file : le parcours finit toujours.'''
+
+[[question.test]]
+appel = '''essai('A')'''
+attendu = '''['A', 'B', 'C', 'D']'''
+message = '''A mène à B et C, B mène à D : et E ?'''
+
+[[question.test]]
+appel = '''essai('E')'''
+cache = true
+attendu = '''['A', 'B', 'C', 'D', 'E']'''
+message = '''Et depuis E ?'''
+
+[[question.piege]]
+programme = '''
+from collections import deque
+
+def atteints(g, a):
+    vus = {a}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in vus:
+                vus.add(v)
+    return sorted(vus)
+
+def essai(a):
+    g = {'A': 'BC', 'B': 'D',
+         'C': '', 'D': 'A',
+         'E': 'A'}
+    return atteints(g, a)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Faut-il aussi visiter les voisins de ce voisin ?'''
+
+[[question.piege]]
+programme = '''
+from collections import deque
+
+def atteints(g, a):
+    vus = {a}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in vus:
+                vus.add(v)
+                return sorted(vus)
+    return sorted(vus)
+
+def essai(a):
+    g = {'A': 'BC', 'B': 'D',
+         'C': '', 'D': 'A',
+         'E': 'A'}
+    return atteints(g, a)
+'''
+erreur = 'methode:arret'
+retour = '''Un seul voisin suffit-il ?'''
+
+[[question]]
+id = 'INFO-205.C5.K16'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Tu oublies l'ensemble des points **déjà vus**. A mène à B, et B mène à A. Que se passe-t-il ?'''
+solution = '''A, B, A, B… La file ne se vide jamais.'''
+
+[[question.choix]]
+texte = '''Le parcours ne finit pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Le parcours finit, mais il compte chaque point deux fois'''
+erreur = 'notion:graphe'
+retour = '''Qui empêche d'ajouter A une troisième fois ?'''
+
+[[question.choix]]
+texte = '''Python signale une boucle dans le graphe'''
+erreur = 'notion:graphe'
+retour = '''Python sait-il ce que représente ton dictionnaire ?'''
+
+[[question]]
+id = 'INFO-205.C5.K17'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''En largeur, on visite d'abord les voisins, puis les voisins des voisins… Que donne ce parcours **en plus** ?'''
+solution = '''Il avance par cercles : distance 1, puis 2, puis 3.'''
+
+[[question.choix]]
+texte = '''Le plus petit nombre de liens depuis le départ'''
+correct = true
+
+[[question.choix]]
+texte = '''Le chemin le plus rapide, même si chaque lien a une durée différente'''
+erreur = 'notion:graphe'
+retour = '''Compte-t-on ici les liens, ou les minutes ?'''
+
+[[question.choix]]
+texte = '''Tous les chemins possibles'''
+erreur = 'notion:graphe'
+retour = '''Combien de fois chaque point entre-t-il dans la file ?'''
+
+[[question]]
+id = 'INFO-205.C5.K18'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Le nombre de liens entre deux points. `d` garde la distance de chaque point déjà vu. Complète.'''
+corrige = '''
+from collections import deque
+
+def liens(g, a, b):
+    d = {a: 0}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in d:
+                d[v] = d[x]+1
+                f.append(v)
+    return d.get(b, -1)
+
+def essai(a, b):
+    g = {'A': 'BC', 'B': 'AD',
+         'C': 'AD', 'E': 'D',
+         'D': 'BCE', 'F': ''}
+    return liens(g, a, b)
+'''
+depart = '''
+from collections import deque
+
+def liens(g, a, b):
+    d = {a: 0}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in d:
+                d[v] = ___
+                f.append(v)
+    return d.get(b, -1)
+
+def essai(a, b):
+    g = {'A': 'BC', 'B': 'AD',
+         'C': 'AD', 'E': 'D',
+         'D': 'BCE', 'F': ''}
+    return liens(g, a, b)
+'''
+indices = [
+  '''Le voisin est un lien plus loin que `x`.''',
+]
+solution = '''Le premier passage est toujours le plus court. Un point jamais atteint rend -1.'''
+
+[[question.test]]
+appel = '''essai('A', 'E')'''
+attendu = '''3'''
+message = '''A, puis B ou C, puis D, puis E : combien de liens ?'''
+
+[[question.test]]
+appel = '''essai('A', 'D')'''
+cache = true
+attendu = '''2'''
+message = '''Et jusqu'à D ?'''
+
+[[question.piege]]
+programme = '''
+from collections import deque
+
+def liens(g, a, b):
+    d = {a: 0}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in d:
+                d[v] = d[x]
+                f.append(v)
+    return d.get(b, -1)
+
+def essai(a, b):
+    g = {'A': 'BC', 'B': 'AD',
+         'C': 'AD', 'E': 'D',
+         'D': 'BCE', 'F': ''}
+    return liens(g, a, b)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un lien de plus à chaque pas : l'as-tu compté ?'''
+
+[[question.piege]]
+programme = '''
+from collections import deque
+
+def liens(g, a, b):
+    d = {a: 0}
+    f = deque([a])
+    while f:
+        x = f.popleft()
+        for v in g[x]:
+            if v not in d:
+                d[v] = 1
+                f.append(v)
+    return d.get(b, -1)
+
+def essai(a, b):
+    g = {'A': 'BC', 'B': 'AD',
+         'C': 'AD', 'E': 'D',
+         'D': 'BCE', 'F': ''}
+    return liens(g, a, b)
+'''
+erreur = 'notion:etat'
+retour = '''Comptes-tu depuis A, ou depuis le point précédent ?'''
+
+[[question]]
+id = 'INFO-205.C5.K19'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un graphe, trois questions. Quel outil ?'''
+solution = '''La file avance par cercles, la pile s'enfonce, le tas choisit le moins cher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le moins de **correspondances** en métro'''
+solution = '''Chaque lien compte pour un.'''
+
+[[question.partie.choix]]
+texte = '''Un parcours en largeur, avec une file'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un tri des stations'''
+erreur = 'notion:graphe'
+retour = '''L'ordre alphabétique aide-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''Une recherche par moitiés'''
+erreur = 'notion:graphe'
+retour = '''Les stations sont-elles rangées sur une ligne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le trajet le plus **court en minutes**'''
+solution = '''On sort toujours du tas le point le plus proche : c'est l'algorithme de Dijkstra.'''
+
+[[question.partie.choix]]
+texte = '''Un parcours avec un tas des durées'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un parcours en largeur, avec une file'''
+erreur = 'notion:graphe'
+retour = '''Tous les liens durent-ils autant ?'''
+
+[[question.partie.choix]]
+texte = '''Une recherche par moitiés'''
+erreur = 'notion:graphe'
+retour = '''Les stations sont-elles rangées sur une ligne ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un ordre pour des tâches qui dépendent les unes des autres'''
+solution = '''On ne fait une tâche qu'une fois ses conditions remplies.'''
+
+[[question.partie.choix]]
+texte = '''Un tri du graphe selon ses dépendances'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une recherche par moitiés'''
+erreur = 'notion:graphe'
+retour = '''Que chercherais-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Un tri par durée'''
+erreur = 'notion:graphe'
+retour = '''Une tâche courte peut-elle attendre une longue ?'''
+
+[[question]]
+id = 'INFO-205.C5.K20'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un **treillis** : après `n` pas, le prix a monté `j` fois, `j` de 0 à `n`. On part des gains à la fin, et on remonte. Complète. (Une chance sur deux, taux nul.)'''
+corrige = '''
+def call(s, k, n):
+    v = []
+    for j in range(n + 1):
+        p = s + 10 * (2*j - n)
+        m = max(p - k, 0)
+        v.append(m)
+    while len(v) > 1:
+        w = []
+        d = len(v) - 1
+        for j in range(d):
+            m = (v[j] + v[j+1]) / 2
+            w.append(m)
+        v = w
+    return v[0]
+'''
+depart = '''
+def call(s, k, n):
+    v = []
+    for j in range(n + 1):
+        p = s + 10 * (2*j - n)
+        m = max(p - k, 0)
+        v.append(m)
+    while len(v) > 1:
+        w = []
+        d = len(v) - 1
+        for j in range(d):
+            m = ___
+            w.append(m)
+        v = w
+    return v[0]
+'''
+indices = [
+  '''Une case dépend des deux cases voisines de l'étage suivant.''',
+]
+solution = '''Même réponse que la récursion du chapitre 3, mais avec quelques milliers d'opérations au lieu de $2^n$.'''
+
+[[question.test]]
+appel = '''call(100, 100, 2)'''
+tolerance = '0.001'
+attendu = '''5.0'''
+message = '''Trois prix à la fin : 80, 100, 120. Que vaut l'option ?'''
+
+[[question.test]]
+appel = '''call(100, 95, 3)'''
+tolerance = '0.001'
+cache = true
+attendu = '''10.0'''
+message = '''Et avec trois pas ?'''
+
+[[question.piege]]
+programme = '''
+def call(s, k, n):
+    v = []
+    for j in range(n + 1):
+        p = s + 10 * (2*j - n)
+        m = max(p - k, 0)
+        v.append(m)
+    while len(v) > 1:
+        w = []
+        d = len(v) - 1
+        for j in range(d):
+            m = v[j] + v[j+1]
+            w.append(m)
+        v = w
+    return v[0]
+'''
+erreur = 'enonce:lecture'
+retour = '''Additionnes-tu, ou fais-tu la moyenne ?'''
+
+[[question.piege]]
+programme = '''
+def call(s, k, n):
+    v = []
+    for j in range(n + 1):
+        p = s + 10 * (2*j - n)
+        m = max(p - k, 0)
+        v.append(m)
+    while len(v) > 1:
+        w = []
+        d = len(v) - 1
+        for j in range(d):
+            m = v[j+1] / 2
+            w.append(m)
+        v = w
+    return v[0]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et si le prix baisse ?'''
+
+[[question]]
+id = 'INFO-205.C5.K21'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un treillis de $<<n>>$ pas a 1 case aujourd'hui, 2 après un pas, 3 après deux pas… Combien de cases **en tout** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>+1)*(<<n>>+2)/2' }
+indices = [
+  '''Additionne de 1 à $<<n>> + 1$.''',
+]
+solution = '''$1 + 2 + \dots + <<c>> = <<c>> \times (<<c>> + 1) \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les chemins, ou les cases ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:compte'
+retour = '''Combien de cases au dernier étage ?'''
+
+[[question.jeu]]
+valeurs = { n = '9', c = '10', r = '55', w1 = '512', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { n = '20', c = '21', r = '231', w1 = '1048576', w2 = '210' }
+
+[[question.jeu]]
+valeurs = { n = '49', c = '50', r = '1275', w1 = '562949953421312', w2 = '1225' }
+
+[[question]]
+id = 'INFO-205.C5.K22'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une option **américaine** peut être exercée à tout moment. Que change-t-on dans le treillis ?'''
+solution = '''À chaque case : attendre, ou exercer. On garde le mieux des deux. C'est la programmation dynamique appliquée à une décision.'''
+
+[[question.choix]]
+texte = '''À chaque case, on prend le plus grand entre attendre et exercer'''
+correct = true
+
+[[question.choix]]
+texte = '''On garde seulement la valeur la plus haute de toute la table'''
+erreur = 'notion:table'
+retour = '''Peut-on choisir après coup le meilleur moment ?'''
+
+[[question.choix]]
+texte = '''Rien, car la valeur est toujours la même'''
+erreur = 'notion:table'
+retour = '''Un droit en plus peut-il changer la valeur ?'''
+
+[[question]]
+id = 'INFO-205.C5.K23'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Le plus grand gain avec **un** achat puis **une** vente. On garde le plus petit prix vu. Complète.'''
+corrige = '''
+def gain(p):
+    bas = p[0]
+    g = 0
+    for x in p:
+        g = max(g, x - bas)
+        bas = min(bas, x)
+    return g
+'''
+depart = '''
+def gain(p):
+    bas = p[0]
+    g = 0
+    for x in p:
+        ___
+    return g
+'''
+indices = [
+  '''Deux mémoires : le meilleur gain, et le prix le plus bas jusqu'ici.''',
+]
+solution = '''Une seule lecture. Ce calcul regarde un passé **connu** : il mesure ce qui était possible, il ne prédit rien.'''
+
+[[question.test]]
+appel = '''gain([7, 2, 5, 9, 1])'''
+attendu = '''7'''
+message = '''Acheter à 2, vendre à 9 : combien ? Et à 1 ?'''
+
+[[question.test]]
+appel = '''gain([5, 8, 3, 7])'''
+attendu = '''4'''
+message = '''Deux bons moments : lequel gagne ?'''
+
+[[question.test]]
+appel = '''gain([9, 6, 4])'''
+cache = true
+attendu = '''0'''
+message = '''Et si le prix ne fait que baisser ?'''
+
+[[question.piege]]
+programme = '''
+def gain(p):
+    bas = p[0]
+    g = 0
+    for x in p:
+        g = max(p) - min(p)
+    return g
+'''
+erreur = 'enonce:lecture'
+retour = '''Peut-on vendre avant d'acheter ?'''
+
+[[question.piege]]
+programme = '''
+def gain(p):
+    bas = p[0]
+    g = 0
+    for x in p:
+        g = x - bas
+        bas = min(bas, x)
+    return g
+'''
+erreur = 'notion:etat'
+retour = '''Gardes-tu le meilleur gain, ou le dernier ?'''
+
+[[question]]
+id = 'INFO-205.C5.K24'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Des banques se prêtent de l'argent. La banque A ne peut plus payer. Quelles banques risquent d'être touchées, même indirectement ?'''
+solution = '''On part de A et on suit les prêts : on obtient toutes les banques atteintes.'''
+
+[[question.choix]]
+texte = '''Celles qu'un parcours du graphe atteint depuis A'''
+correct = true
+
+[[question.choix]]
+texte = '''Seulement celles qui ont prêté directement à A'''
+erreur = 'notion:graphe'
+retour = '''Et si l'une d'elles ne peut plus payer à son tour ?'''
+
+[[question.choix]]
+texte = '''Toutes les banques du pays'''
+erreur = 'notion:graphe'
+retour = '''Et une banque sans aucun lien avec A ?'''
+
+[[question]]
+id = 'INFO-205.C5.K25'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Un change en chaîne : 1 € vers des dollars, vers des yens, puis retour en euros. On **multiplie** les taux. Complète : combien d'euros à la fin ?'''
+corrige = '''
+def boucle(t, c):
+    m = 1
+    n = len(c) - 1
+    for k in range(n):
+        a, b = c[k], c[k+1]
+        m *= t[a + b]
+    return round(m, 4)
+
+def essai(c):
+    t = {'ED': 1.1, 'DY': 150,
+         'YE': 0.0062,
+         'DE': 0.9}
+    return boucle(t, c)
+'''
+depart = '''
+def boucle(t, c):
+    m = 1
+    n = len(c) - 1
+    for k in range(n):
+        ___
+    return round(m, 4)
+
+def essai(c):
+    t = {'ED': 1.1, 'DY': 150,
+         'YE': 0.0062,
+         'DE': 0.9}
+    return boucle(t, c)
+'''
+indices = [
+  '''Deux lettres voisines donnent un taux.''',
+]
+solution = '''1,023 € : dans la vraie vie, les frais et l'écart entre achat et vente font presque toujours disparaître ce gain.'''
+
+[[question.test]]
+appel = '''essai('EDYE')'''
+tolerance = '0.0001'
+attendu = '''1.023'''
+message = '''$1{,}1 \times 150 \times 0{,}0062$ : combien ?'''
+
+[[question.test]]
+appel = '''essai('EDE')'''
+tolerance = '0.0001'
+cache = true
+attendu = '''0.99'''
+message = '''Et pour un simple aller-retour ?'''
+
+[[question.piege]]
+programme = '''
+def boucle(t, c):
+    m = 1
+    n = len(c) - 1
+    for k in range(n):
+        a, b = c[k], c[k+1]
+        m += t[a + b]
+    return round(m, 4)
+
+def essai(c):
+    t = {'ED': 1.1, 'DY': 150,
+         'YE': 0.0062,
+         'DE': 0.9}
+    return boucle(t, c)
+'''
+erreur = 'notion:operation'
+retour = '''Les taux s'ajoutent-ils, ou se multiplient-ils ?'''
+
+[[question.piege]]
+programme = '''
+def boucle(t, c):
+    m = 1
+    n = len(c) - 1
+    for k in range(n):
+        a, b = c[k], c[k+1]
+        m = t[a + b]
+    return round(m, 4)
+
+def essai(c):
+    t = {'ED': 1.1, 'DY': 150,
+         'YE': 0.0062,
+         'DE': 0.9}
+    return boucle(t, c)
+'''
+erreur = 'notion:etat'
+retour = '''Gardes-tu le produit, ou le dernier taux ?'''
+
+[[question]]
+id = 'INFO-205.C5.K26'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Pourquoi une telle boucle gagnante disparaît-elle si vite sur un vrai marché ?'''
+solution = '''C'est l'**arbitrage** : en profitant de l'écart, on le referme.'''
+
+[[question.choix]]
+texte = '''Ceux qui la voient l'utilisent, et leurs ordres déplacent les taux'''
+correct = true
+
+[[question.choix]]
+texte = '''Les banques centrales interdisent de changer trois fois de monnaie'''
+erreur = 'enonce:lecture'
+retour = '''Est-ce une règle, ou l'effet des échanges ?'''
+
+[[question.choix]]
+texte = '''Les taux de change ne bougent qu'une fois par jour'''
+erreur = 'enonce:lecture'
+retour = '''Les monnaies s'échangent-elles en continu ?'''
+
+[[question]]
+id = 'INFO-205.C5.K27'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une case de la table dépend de la case du **dessus** et de celle de **gauche**. Dans quel ordre remplir ?'''
+solution = '''Les deux cases nécessaires sont alors toujours prêtes.'''
+
+[[question.choix]]
+texte = '''De haut en bas, et de gauche à droite'''
+correct = true
+
+[[question.choix]]
+texte = '''De bas en haut, car la réponse se trouve dans le coin en bas à droite'''
+erreur = 'notion:table'
+retour = '''La case du dessus serait-elle déjà remplie ?'''
+
+[[question.choix]]
+texte = '''Dans n'importe quel ordre'''
+erreur = 'notion:table'
+retour = '''Peut-on lire une case encore vide ?'''
+
+[[question]]
+id = 'INFO-205.C5.K28'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une grille de $<<a>>$ colonnes sur 2 lignes. On part en haut à gauche, on va à droite ou en bas. Combien de chemins jusqu'en bas à droite ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>' }
+indices = [
+  '''On ne descend qu'une seule fois. Où ?''',
+]
+solution = '''On choisit la colonne où l'on descend : $<<a>>$ choix.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''Combien de liens, ou combien de cases ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:table'
+retour = '''A-t-on deux choix à chaque case ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', r = '4', w1 = '5', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '7', r = '7', w1 = '8', w2 = '128' }
+
+[[question.jeu]]
+valeurs = { a = '12', r = '12', w1 = '13', w2 = '4096' }
+
+[[question]]
+id = 'INFO-205.C5.K29'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Quel signe te dit qu'un problème relève de la programmation dynamique ?'''
+solution = '''Deux conditions : une réponse faite de réponses plus petites, et des questions qui reviennent.'''
+
+[[question.choix]]
+texte = '''Sa réponse se construit avec des réponses plus petites, qui servent plusieurs fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Il contient beaucoup de données, et le programme doit aller vite'''
+erreur = 'notion:table'
+retour = '''Une simple somme relève-t-elle de cette méthode ?'''
+
+[[question.choix]]
+texte = '''Il parle de temps ou de dates'''
+erreur = 'notion:table'
+retour = '''La monnaie à rendre parle-t-elle de temps ?'''
+
+[[question]]
+id = 'INFO-205.C5.K30'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''En entretien : « Votre solution récursive est trop lente. Que faites-vous ? »'''
+solution = '''On compte les questions **différentes**, avant de chercher des astuces.'''
+
+[[question.choix]]
+texte = '''Je cherche les appels répétés, et je garde leurs réponses'''
+correct = true
+
+[[question.choix]]
+texte = '''J'augmente la limite d'appels de Python jusqu'à ce que le programme finisse'''
+erreur = 'notion:memoire'
+retour = '''Est-ce le nombre d'appels ouverts, ou les calculs refaits ?'''
+
+[[question.choix]]
+texte = '''J'écris le même programme dans un autre langage'''
+erreur = 'notion:complexite'
+retour = '''Un langage cent fois plus rapide suffit-il contre $2^{50}$ ?'''

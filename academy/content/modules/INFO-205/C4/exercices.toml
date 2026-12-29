@@ -1,0 +1,409 @@
+
+
+[[question]]
+id = 'INFO-205.C4.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-205:structures_donnees']
+enonce = '''Tu laves des assiettes et tu les empiles. Laquelle essuies-tu en premier ?'''
+indices = [
+  '''Laquelle est au-dessus ?''',
+]
+solution = '''Dernière posée, première reprise : une pile.'''
+
+[[question.choix]]
+texte = '''La dernière lavée'''
+correct = true
+
+[[question.choix]]
+texte = '''La première lavée, puisqu'elle attend depuis le plus longtemps'''
+erreur = 'notion:pile'
+retour = '''Où est-elle dans la pile ?'''
+
+[[question.choix]]
+texte = '''N'importe laquelle'''
+erreur = 'notion:pile'
+retour = '''Peux-tu tirer celle du milieu ?'''
+
+[[question]]
+id = 'INFO-205.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-205:structures_donnees']
+enonce = '''Le bouton « Annuler » : `mots` contient des mots tapés et des `'<'`. Chaque `'<'` efface le dernier mot. Complète.'''
+corrige = '''
+def texte(mots):
+    p = []
+    for m in mots:
+        if m != '<':
+            p.append(m)
+        elif p:
+            p.pop()
+    return p
+'''
+depart = '''
+def texte(mots):
+    p = []
+    for m in mots:
+        if m != '<':
+            p.append(m)
+        elif p:
+            ___
+    return p
+'''
+indices = [
+  '''Le dernier posé s'en va.''',
+]
+solution = '''`elif p` évite de dépiler une pile vide.'''
+
+[[question.test]]
+appel = '''texte(['il', 'fait', 'beau', '<', 'froid'])'''
+attendu = '''['il', 'fait', 'froid']'''
+message = '''Quel mot est effacé ?'''
+
+[[question.test]]
+appel = '''texte(['a', 'b', '<', '<', 'c'])'''
+cache = true
+attendu = '''['c']'''
+message = '''Et avec deux annulations de suite ?'''
+
+[[question.piege]]
+programme = '''
+def texte(mots):
+    p = []
+    for m in mots:
+        if m != '<':
+            p.append(m)
+        elif p:
+            p.pop(0)
+    return p
+'''
+erreur = 'notion:file'
+retour = '''Effaces-tu le dernier mot, ou le premier ?'''
+
+[[question.piege]]
+programme = '''
+def texte(mots):
+    p = []
+    for m in mots:
+        if m != '<':
+            p.append(m)
+        elif p:
+            pass
+    return p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le mot disparaît-il vraiment ?'''
+
+[[question]]
+id = 'INFO-205.C4.E03'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-205:structures_donnees']
+enonce = '''Aux urgences, le patient le plus **grave** passe d'abord, quelle que soit son heure d'arrivée. Quelle structure ?'''
+indices = [
+  '''Qui doit être en tête ?''',
+]
+solution = '''Un tas, rangé par gravité.'''
+
+[[question.choix]]
+texte = '''Un tas'''
+correct = true
+
+[[question.choix]]
+texte = '''Une file, car les patients attendent dans une salle les uns après les autres'''
+erreur = 'notion:file'
+retour = '''L'heure d'arrivée décide-t-elle ?'''
+
+[[question.choix]]
+texte = '''Une pile'''
+erreur = 'notion:pile'
+retour = '''Le dernier arrivé passe-t-il d'abord ?'''
+
+[[question]]
+id = 'INFO-205.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:structures_donnees']
+enonce = '''Relie des planches : relier deux planches coûte la **somme** de leurs longueurs. Le moins cher est de toujours relier les deux plus courtes. Complète.'''
+corrige = '''
+import heapq
+
+def cout(x):
+    t = list(x)
+    heapq.heapify(t)
+    c = 0
+    while len(t) > 1:
+        a = heapq.heappop(t)
+        b = heapq.heappop(t)
+        d = a + b
+        c += d
+        heapq.heappush(t, d)
+    return c
+'''
+depart = '''
+import heapq
+
+def cout(x):
+    t = list(x)
+    heapq.heapify(t)
+    c = 0
+    while len(t) > 1:
+        a = heapq.heappop(t)
+        b = heapq.heappop(t)
+        d = a + b
+        ___
+    return c
+'''
+indices = [
+  '''Compte le coût, puis remets la nouvelle planche dans le tas.''',
+]
+solution = '''$5 + 9 = 14$. La même idée sert à compresser les fichiers.'''
+
+[[question.test]]
+appel = '''cout([2, 3, 4])'''
+attendu = '''14'''
+message = '''2 et 3 d'abord, puis 5 et 4 : combien ?'''
+
+[[question.test]]
+appel = '''cout([1, 1, 1, 1])'''
+cache = true
+attendu = '''8'''
+message = '''Et avec quatre planches ?'''
+
+[[question.piege]]
+programme = '''
+import heapq
+
+def cout(x):
+    t = list(x)
+    heapq.heapify(t)
+    c = 0
+    while len(t) > 1:
+        a = heapq.heappop(t)
+        b = heapq.heappop(t)
+        d = a + b
+        c += d
+        pass
+    return c
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La nouvelle planche retourne-t-elle dans le tas ?'''
+
+[[question.piege]]
+programme = '''
+import heapq
+
+def cout(x):
+    t = list(x)
+    heapq.heapify(t)
+    c = 0
+    while len(t) > 1:
+        a = heapq.heappop(t)
+        b = heapq.heappop(t)
+        d = a + b
+        c += b
+        heapq.heappush(t, d)
+    return c
+'''
+erreur = 'enonce:lecture'
+retour = '''Combien coûte une liaison ?'''
+
+[[question]]
+id = 'INFO-205.C4.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:structures_donnees']
+enonce = '''Un vestiaire de $<<m>>$ casiers. Le casier d'un ticket est le **reste** de son numéro par $<<m>>$. Quel casier pour le ticket $<<c>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Divise, et garde ce qui reste.''',
+]
+solution = '''$<<c>>$ divisé par $<<m>>$ : quotient $<<q>>$, reste $<<w>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:division_entiere'
+retour = '''Est-ce le quotient, ou le reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Peux-tu encore retirer $<<m>>$ ?'''
+
+[[question.jeu]]
+valeurs = { m = '20', c = '93', q = '4', w = '13', r = '13', w1 = '4', w2 = '73' }
+
+[[question.jeu]]
+valeurs = { m = '15', c = '130', q = '8', w = '10', r = '10', w1 = '8', w2 = '115' }
+
+[[question.jeu]]
+valeurs = { m = '12', c = '103', q = '8', w = '7', r = '7', w1 = '8', w2 = '91' }
+
+[[question]]
+id = 'INFO-205.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:structures_donnees']
+enonce = '''Deux personnes ont-elles la même date d'anniversaire ? Complète, en une seule lecture, avec un ensemble.'''
+corrige = '''
+def meme(x):
+    vus = set()
+    for d in x:
+        if d in vus:
+            return d
+        vus.add(d)
+    return 'aucune'
+'''
+depart = '''
+def meme(x):
+    vus = set()
+    for d in x:
+        ___
+    return 'aucune'
+'''
+indices = [
+  '''Déjà vue ? On la rend. Sinon, on la retient.''',
+]
+solution = '''Un ensemble est une table de hachage sans valeurs : `in` y est immédiat.'''
+
+[[question.test]]
+appel = '''meme(['3/5', '1/2', '7/9', '1/2'])'''
+attendu = ''''1/2''''
+message = '''Quelle date revient ?'''
+
+[[question.test]]
+appel = '''meme(['3/5', '1/2'])'''
+cache = true
+attendu = ''''aucune''''
+message = '''Et si toutes sont différentes ?'''
+
+[[question.piege]]
+programme = '''
+def meme(x):
+    vus = set()
+    for d in x:
+        vus.add(d)
+        if d in vus:
+            return d
+    return 'aucune'
+'''
+erreur = 'methode:ordre'
+retour = '''Regardes-tu avant d'ajouter, ou après ?'''
+
+[[question.piege]]
+programme = '''
+def meme(x):
+    vus = set()
+    for d in x:
+        if d in vus:
+            return d
+        pass
+    return 'aucune'
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'ensemble se remplit-il ?'''
+
+[[question]]
+id = 'INFO-205.C4.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:structures_donnees']
+enonce = '''Une imprimante reçoit des documents de plusieurs personnes. Les documents doivent sortir dans l'ordre des demandes. Quelle structure ?'''
+indices = [
+  '''Qui sort le premier ?''',
+]
+solution = '''Premier demandé, premier imprimé.'''
+
+[[question.choix]]
+texte = '''Une file'''
+correct = true
+
+[[question.choix]]
+texte = '''Une pile, car la dernière feuille imprimée se retrouve au-dessus'''
+erreur = 'notion:pile'
+retour = '''Quel document sort en premier ?'''
+
+[[question.choix]]
+texte = '''Un tas des documents les plus courts'''
+erreur = 'notion:tas'
+retour = '''L'ordre des demandes est-il respecté ?'''
+
+[[question]]
+id = 'INFO-205.C4.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:structures_donnees']
+enonce = '''Un tri par tas : on range tout dans un tas, puis on retire la plus petite, encore et encore. Complète.'''
+corrige = '''
+import heapq
+
+def trie(x):
+    t = list(x)
+    heapq.heapify(t)
+    r = []
+    while t:
+        v = heapq.heappop(t)
+        r.append(v)
+    return r
+'''
+depart = '''
+import heapq
+
+def trie(x):
+    t = list(x)
+    heapq.heapify(t)
+    r = []
+    while t:
+        v = ___
+        r.append(v)
+    return r
+'''
+indices = [
+  '''Quelle fonction retire la plus petite ?''',
+]
+solution = '''$n$ retraits de $\log n$ étapes : encore un tri en $n \log n$.'''
+
+[[question.test]]
+appel = '''trie([5, 1, 4, 2, 3])'''
+attendu = '''[1, 2, 3, 4, 5]'''
+message = '''Du plus petit au plus grand : que doit-on lire ?'''
+
+[[question.test]]
+appel = '''trie([9, 9, 7])'''
+cache = true
+attendu = '''[7, 9, 9]'''
+message = '''Et avec deux valeurs égales ?'''
+
+[[question.piege]]
+programme = '''
+import heapq
+
+def trie(x):
+    t = list(x)
+    heapq.heapify(t)
+    r = []
+    while t:
+        v = t.pop()
+        r.append(v)
+    return r
+'''
+erreur = 'notion:tas'
+retour = '''La dernière case est-elle la plus grande de toutes ?'''
+
+[[question.piege]]
+programme = '''
+import heapq
+
+def trie(x):
+    t = list(x)
+    heapq.heapify(t)
+    r = []
+    while t:
+        v = t.pop(0)
+        r.append(v)
+    return r
+'''
+erreur = 'notion:tas'
+retour = '''Le tas est-il déjà trié, de la première à la dernière case ?'''

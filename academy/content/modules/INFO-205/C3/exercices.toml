@@ -1,0 +1,388 @@
+
+
+[[question]]
+id = 'INFO-205.C3.E01'
+type = 'code'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Un escalier : la marche `n` porte `n` pots de fleurs. Complète le nombre de pots jusqu'à la marche `n`.'''
+corrige = '''
+def pots(n):
+    if n == 0:
+        return 0
+    return n + pots(n - 1)
+'''
+depart = '''
+def pots(n):
+    if n == 0:
+        return 0
+    return ___
+'''
+indices = [
+  '''Les pots de cette marche, plus ceux d'en dessous.''',
+]
+solution = '''Une boucle ferait aussi bien : ici, il n'y a qu'un chemin.'''
+
+[[question.test]]
+appel = '''pots(4)'''
+attendu = '''10'''
+message = '''$4 + 3 + 2 + 1$ : combien ?'''
+
+[[question.test]]
+appel = '''pots(10)'''
+cache = true
+attendu = '''55'''
+message = '''Et avec dix marches ?'''
+
+[[question.piege]]
+programme = '''
+def pots(n):
+    if n == 0:
+        return 0
+    return n * pots(n - 1)
+'''
+erreur = 'notion:operation'
+retour = '''Ajoutes-tu les pots, ou les multiplies-tu ?'''
+
+[[question.piege]]
+programme = '''
+def pots(n):
+    if n == 0:
+        return 0
+    return 1 + pots(n - 1)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de pots sur la marche `n` ?'''
+
+[[question]]
+id = 'INFO-205.C3.E02'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-205:recursivite']
+enonce = '''Une recette de poupées russes : « ouvre la poupée ; s'il y en a une dedans, fais pareil avec elle ». Quel est le cas de base ?'''
+indices = [
+  '''Quand t'arrêtes-tu ?''',
+]
+solution = '''Rien à ouvrir : c'est fini.'''
+
+[[question.choix]]
+texte = '''La poupée est vide'''
+correct = true
+
+[[question.choix]]
+texte = '''La première poupée, la plus grande, car c'est par elle que l'on commence'''
+erreur = 'notion:cas_de_base'
+retour = '''T'arrêtes-tu à la première ?'''
+
+[[question.choix]]
+texte = '''Chaque poupée ouverte'''
+erreur = 'notion:cas_de_base'
+retour = '''T'arrêtes-tu à chacune ?'''
+
+[[question]]
+id = 'INFO-205.C3.E03'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Que va afficher ce programme ?'''
+affiche = '''
+def miroir(m):
+    if m == '':
+        return ''
+    r = miroir(m[1:])
+    return r + m[0]
+
+print(miroir('lac'))
+'''
+acceptees = ['''cal''']
+indices = [
+  '''Que rend `miroir('ac')`, si la fonction marche ?''',
+]
+solution = '''`'ca'`, puis `'l'` : la première lettre passe derrière.'''
+
+[[question.piege]]
+reponse = '''lac'''
+erreur = 'notion:pile'
+retour = '''Où place-t-on la première lettre : devant, ou derrière ?'''
+
+[[question.piege]]
+reponse = '''acl'''
+erreur = 'notion:recursion'
+retour = '''Que rend `miroir('ac')` ?'''
+
+[[question]]
+id = 'INFO-205.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Un arbre généalogique : chaque personne est une liste `[nom, enfants]`. Complète le nombre de personnes, elle comprise.'''
+corrige = '''
+def taille(p):
+    t = 1
+    for e in p[1]:
+        t += taille(e)
+    return t
+
+def essai():
+    a = ['Ana', []]
+    b = ['Bo', []]
+    c = ['Cléo', [a, b]]
+    d = ['Dan', [c]]
+    r = taille(d)
+    return [taille(a), r]
+'''
+depart = '''
+def taille(p):
+    ___
+    return t
+
+def essai():
+    a = ['Ana', []]
+    b = ['Bo', []]
+    c = ['Cléo', [a, b]]
+    d = ['Dan', [c]]
+    r = taille(d)
+    return [taille(a), r]
+'''
+indices = [
+  '''Une personne, plus la taille de la famille de chaque enfant.''',
+]
+solution = '''Une personne sans enfant est le cas de base : la boucle ne tourne pas.'''
+
+[[question.test]]
+appel = '''essai()'''
+attendu = '''[1, 4]'''
+message = '''Dan, Cléo, Ana et Bo : combien de personnes chez Dan ?'''
+
+[[question.test]]
+appel = '''taille(['X', [['Y', []]]])'''
+cache = true
+attendu = '''2'''
+message = '''Et avec un seul enfant ?'''
+
+[[question.piege]]
+programme = '''
+def taille(p):
+    t = 1
+    for e in p[1]:
+        t += 1
+    return t
+
+def essai():
+    a = ['Ana', []]
+    b = ['Bo', []]
+    c = ['Cléo', [a, b]]
+    d = ['Dan', [c]]
+    r = taille(d)
+    return [taille(a), r]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les petits-enfants ?'''
+
+[[question.piege]]
+programme = '''
+def taille(p):
+    t = 0
+    for e in p[1]:
+        t += taille(e)
+    return t
+
+def essai():
+    a = ['Ana', []]
+    b = ['Bo', []]
+    c = ['Cléo', [a, b]]
+    d = ['Dan', [c]]
+    r = taille(d)
+    return [taille(a), r]
+'''
+erreur = 'notion:cas_de_base'
+retour = '''La personne elle-même est-elle comptée ?'''
+
+[[question]]
+id = 'INFO-205.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Un tournoi à élimination directe : $<<n>>$ joueurs, la moitié sort à chaque tour. Combien de **matchs** en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-1' }
+indices = [
+  '''Chaque match élimine exactement une personne.''',
+]
+solution = '''Il faut éliminer $<<n>> - 1$ joueurs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les tours, ou les matchs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les tours suivants ?'''
+
+[[question.jeu]]
+valeurs = { n = '16', r = '15', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '32', r = '31', w1 = '5', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '128', r = '127', w1 = '7', w2 = '64' }
+
+[[question]]
+id = 'INFO-205.C3.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Combien de `v` dans une liste ? Coupe en deux, compte de chaque côté. Complète.'''
+corrige = '''
+def combien(x, v):
+    if not x:
+        return 0
+    if len(x) == 1:
+        return int(x[0] == v)
+    m = len(x) // 2
+    a = combien(x[:m], v)
+    b = combien(x[m:], v)
+    return a + b
+'''
+depart = '''
+def combien(x, v):
+    if not x:
+        return 0
+    if len(x) == 1:
+        return int(x[0] == v)
+    m = len(x) // 2
+    ___
+'''
+indices = [
+  '''Deux appels, puis une addition.''',
+]
+solution = '''Deux personnes peuvent compter en même temps : c'est tout l'intérêt de diviser.'''
+
+[[question.test]]
+appel = '''combien([3, 1, 3, 3, 2], 3)'''
+attendu = '''3'''
+message = '''Combien de 3 en tout ?'''
+
+[[question.test]]
+appel = '''combien([], 7)'''
+attendu = '''0'''
+message = '''Et dans une liste vide ?'''
+
+[[question.test]]
+appel = '''combien([1, 5, 5, 5], 5)'''
+cache = true
+attendu = '''3'''
+message = '''Et avec quatre cases ?'''
+
+[[question.piege]]
+programme = '''
+def combien(x, v):
+    if not x:
+        return 0
+    if len(x) == 1:
+        return int(x[0] == v)
+    m = len(x) // 2
+    a = combien(x[:m], v)
+    b = combien(x[m:], v)
+    return max(a, b)
+'''
+erreur = 'notion:operation'
+retour = '''Que fais-tu des deux comptes ?'''
+
+[[question.piege]]
+programme = '''
+def combien(x, v):
+    if not x:
+        return 0
+    if len(x) == 1:
+        return int(x[0] == v)
+    m = len(x) // 2
+    a = combien(x[:m], v)
+    b = combien(x[m:], v)
+    return a
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la seconde moitié ?'''
+
+[[question]]
+id = 'INFO-205.C3.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Une chaîne de messages : chacun prévient **deux** amis, qui en préviennent deux… Après 10 étages, combien de personnes prévenues au dernier ?'''
+indices = [
+  '''Le nombre double à chaque étage.''',
+]
+solution = '''$2^{10} = 1\,024$.'''
+
+[[question.choix]]
+texte = '''Environ 1 000'''
+correct = true
+
+[[question.choix]]
+texte = '''20, puisque chacun prévient deux amis pendant dix étages'''
+erreur = 'puissance:produit'
+retour = '''Le nombre augmente-t-il de deux, ou double-t-il ?'''
+
+[[question.choix]]
+texte = '''100'''
+erreur = 'puissance:exposant'
+retour = '''Quel nombre est répété dix fois ?'''
+
+[[question]]
+id = 'INFO-205.C3.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Le plus grand carreau possible : pour paver un sol de `a` sur `b` sans découpe, on cherche leur plus grand diviseur commun. Euclide : `pgcd(a, b) = pgcd(b, a % b)`, et `pgcd(a, 0) = a`. Complète.'''
+corrige = '''
+def pgcd(a, b):
+    if b == 0:
+        return a
+    return pgcd(b, a % b)
+'''
+depart = '''
+def pgcd(a, b):
+    if b == 0:
+        return a
+    return ___
+'''
+indices = [
+  '''Applique la règle d'Euclide telle qu'elle est écrite.''',
+]
+solution = '''48 et 36, puis 36 et 12, puis 12 et 0 : trois appels.'''
+
+[[question.test]]
+appel = '''pgcd(48, 36)'''
+attendu = '''12'''
+message = '''Quel est le plus grand carreau pour 48 sur 36 ?'''
+
+[[question.test]]
+appel = '''pgcd(35, 12)'''
+cache = true
+attendu = '''1'''
+message = '''Et pour 35 sur 12 ?'''
+
+[[question.piege]]
+programme = '''
+def pgcd(a, b):
+    if b == 0:
+        return a
+    return pgcd(b, a // b)
+'''
+erreur = 'notion:division_entiere'
+retour = '''Gardes-tu le reste, ou le quotient ?'''
+
+[[question.piege]]
+programme = '''
+def pgcd(a, b):
+    if b == 0:
+        return a
+    return a % b
+'''
+erreur = 'notion:recursion'
+retour = '''Faut-il recommencer avec le reste ?'''

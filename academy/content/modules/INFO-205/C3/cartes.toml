@@ -1,0 +1,1284 @@
+# Parcours en cartes de INFO-205.C3. Récursivité : cas de base, pile d'appels, diviser pour régner, arbre de prix. Données fictives.
+
+[[notion]]
+id = 'INFO-205.C3:base'
+titre = '''S'appeler, puis s'arrêter'''
+competence = 'INFO-205:recursivite'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-205.C3:pile'
+titre = '''Suivre les appels'''
+competence = 'INFO-205:recursivite'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-205.C3:diviser'
+titre = '''Diviser pour régner'''
+competence = 'INFO-205:recursivite'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-205.C3:choisir'
+titre = '''Boucle ou récursion ?'''
+competence = 'INFO-205:recursivite'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-205.C3.P1'
+indices = [
+  '''`f(3)` demande `f(2)`, qui demande `f(1)`, qui demande `f(0)`.''',
+]
+solution = '''$0 + 1 + 2 + 3 = 6$.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Et ce que rendent les appels suivants ?'''
+
+[[point]]
+id = 'INFO-205.C3.P2'
+indices = [
+  '''Combien d'appels attendent leur réponse, au plus profond ?''',
+]
+solution = '''`f(4)`, `f(3)`, `f(2)`, `f(1)` et `f(0)` : 5 appels ouverts.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'methode:compte'
+retour = '''As-tu compté l'appel `f(0)` ?'''
+
+[[point]]
+id = 'INFO-205.C3.P3'
+indices = [
+  '''$2^{16} = (2^8)^2$, puis $2^8 = (2^4)^2$…''',
+]
+solution = '''$2^2$, $2^4$, $2^8$, $2^{16}$ : 4 multiplications.'''
+
+[[point.piege]]
+reponse = '15'
+erreur = 'notion:diviser'
+retour = '''Multiplies-tu par 2 à chaque fois, ou élèves-tu au carré ?'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'notion:diviser'
+retour = '''Que fait un carré de plus à l'exposant ?'''
+
+[[point]]
+id = 'INFO-205.C3.P4'
+indices = [
+  '''Deux appels, puis quatre, puis huit…''',
+]
+solution = '''$2^{5} = 32$.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'puissance:produit'
+retour = '''Le nombre d'appels double-t-il, ou augmente-t-il de 2 ?'''
+
+[[question]]
+id = 'INFO-205.C3.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Pour compter les fichiers d'un dossier, il faut compter ceux de ses sous-dossiers, et des sous-dossiers de ses sous-dossiers… Tu ne sais pas jusqu'où. Quelle idée simplifie tout ?'''
+solution = '''Un dossier contient ses fichiers, et des dossiers plus petits, que l'on compte **de la même façon**.'''
+
+[[question.choix]]
+texte = '''Une fonction qui se sert d'elle-même pour chaque sous-dossier'''
+correct = true
+
+[[question.choix]]
+texte = '''Dix boucles emboîtées, en espérant que cela suffise'''
+erreur = 'notion:recursion'
+retour = '''Et avec un onzième niveau ?'''
+
+[[question.choix]]
+texte = '''Demander à l'utilisateur combien il y a de niveaux'''
+erreur = 'notion:recursion'
+retour = '''Le sait-il ?'''
+
+[[question]]
+id = 'INFO-205.C3.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-205:recursivite']
+enonce = '''Cette fonction s'appelle elle-même. Que va afficher ce programme ?'''
+affiche = '''
+def compte(n):
+    if n == 0:
+        print('fin')
+        return
+    print(n)
+    compte(n - 1)
+
+compte(3)
+'''
+acceptees = ['''3
+2
+1
+fin''']
+solution = '''Chaque appel affiche son nombre, puis confie la suite à un appel plus petit.'''
+
+[[question.piege]]
+reponse = '''3
+2'''
+erreur = 'notion:recursion'
+retour = '''Que fait `compte(2)`, une fois appelée ?'''
+
+[[question.piege]]
+reponse = '''3
+2
+1
+0
+fin'''
+erreur = 'notion:cas_de_base'
+retour = '''Affiche-t-on 0, ou « fin » ?'''
+
+[[question]]
+id = 'INFO-205.C3.K03'
+type = 'probleme'
+niveau = 1
+competences = ['INFO-205:recursivite']
+enonce = '''`def somme(n): return 0 if n == 0 else n + somme(n - 1)`. Quel est le rôle de chaque morceau ?'''
+solution = '''Un cas que l'on sait résoudre, un problème plus petit, et une façon de conclure.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`n == 0`, qui rend 0'''
+solution = '''Là, on sait répondre sans aide.'''
+
+[[question.partie.choix]]
+texte = '''Le cas de base'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le problème plus petit'''
+erreur = 'notion:cas_de_base'
+retour = '''Y a-t-il encore un appel ?'''
+
+[[question.partie.choix]]
+texte = '''L'assemblage'''
+erreur = 'notion:cas_de_base'
+retour = '''Assemble-t-on deux résultats ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`somme(n - 1)`'''
+solution = '''La même question, avec un nombre plus petit.'''
+
+[[question.partie.choix]]
+texte = '''Le problème plus petit'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le cas de base'''
+erreur = 'notion:cas_de_base'
+retour = '''Répond-on sans aide ?'''
+
+[[question.partie.choix]]
+texte = '''L'assemblage'''
+erreur = 'notion:recursion'
+retour = '''Que reste-t-il à faire, une fois la réponse reçue ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`n + …`'''
+solution = '''On ajoute sa part à la réponse reçue.'''
+
+[[question.partie.choix]]
+texte = '''L'assemblage'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le cas de base'''
+erreur = 'notion:cas_de_base'
+retour = '''Répond-on sans aide ?'''
+
+[[question.partie.choix]]
+texte = '''Le problème plus petit'''
+erreur = 'notion:recursion'
+retour = '''Appelle-t-on la fonction ?'''
+
+[[question]]
+id = 'INFO-205.C3.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''La **factorielle** : $4! = 4 \times 3 \times 2 \times 1$. On sait que $n! = n \times (n-1)!$ et que $0! = 1$. Complète.'''
+corrige = '''
+def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+'''
+depart = '''
+def fact(n):
+    if n == 0:
+        return 1
+    return ___
+'''
+indices = [
+  '''Ta part, multipliée par la factorielle du nombre précédent.''',
+]
+solution = '''Tu fais confiance à `fact(n - 1)` : elle résout le même problème, en plus petit.'''
+
+[[question.test]]
+appel = '''fact(4)'''
+attendu = '''24'''
+message = '''$4 \times 3 \times 2 \times 1$ : combien ?'''
+
+[[question.test]]
+appel = '''fact(6)'''
+cache = true
+attendu = '''720'''
+message = '''Et pour 6 ?'''
+
+[[question.piege]]
+programme = '''
+def fact(n):
+    if n == 0:
+        return 1
+    return n + fact(n - 1)
+'''
+erreur = 'notion:operation'
+retour = '''Multiplies-tu, ou ajoutes-tu ?'''
+
+[[question.piege]]
+programme = '''
+def fact(n):
+    if n == 0:
+        return 1
+    return fact(n - 1)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient ta part, `n` ?'''
+
+[[question]]
+id = 'INFO-205.C3.K05'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Tu oublies `if n == 0: return 1`. Que fait `fact(3)` ?'''
+solution = '''3, 2, 1, 0, -1, -2… Python s'arrête vers mille appels, avec `RecursionError`.'''
+
+[[question.choix]]
+texte = '''Elle s'appelle sans fin, jusqu'à une erreur'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle rend 0, car multiplier par zéro donne toujours zéro'''
+erreur = 'notion:cas_de_base'
+retour = '''Que fait-elle après être arrivée à 0 ?'''
+
+[[question.choix]]
+texte = '''Elle rend 6, comme avant'''
+erreur = 'notion:cas_de_base'
+retour = '''Qui l'arrête ?'''
+
+[[question]]
+id = 'INFO-205.C3.K06'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Le cas de base est `n == 0`, et l'appel est `f(n - 2)`. Pour quels départs la fonction s'arrête-t-elle ?'''
+solution = '''Depuis 5 : 3, 1, -1, -3… Elle saute par-dessus 0. On écrirait `n <= 0`.'''
+
+[[question.choix]]
+texte = '''Les nombres pairs, positifs ou nuls'''
+correct = true
+
+[[question.choix]]
+texte = '''Tous les nombres positifs, puisque `n` diminue à chaque appel'''
+erreur = 'notion:cas_de_base'
+retour = '''Depuis 5, passe-t-on par 0 ?'''
+
+[[question.choix]]
+texte = '''Aucun'''
+erreur = 'notion:cas_de_base'
+retour = '''Depuis 4, passe-t-on par 0 ?'''
+
+[[question]]
+id = 'INFO-205.C3.K07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''`f(0)` rend $<<a>>$, et `f(n)` rend `f(n - 1) + <<b>>`. Que rend `f(<<n>>)` ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>*<<n>>' }
+indices = [
+  '''Combien de fois ajoute-t-on $<<b>>$ ?''',
+]
+solution = '''$<<a>> + <<n>> \times <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'appels avant d'arriver à 0 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:cas_de_base'
+retour = '''Que rend `f(0)` ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '3', n = '5', r = '19', w1 = '7', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '2', n = '8', r = '26', w1 = '12', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '6', n = '4', r = '31', w1 = '13', w2 = '24' }
+
+[[question]]
+id = 'INFO-205.C3.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''L'affichage est placé **après** l'appel. Que va afficher ce programme ?'''
+affiche = '''
+def f(n):
+    if n == 0:
+        return
+    f(n - 1)
+    print(n)
+
+f(3)
+'''
+acceptees = ['''1
+2
+3''']
+solution = '''`f(3)` attend `f(2)`, qui attend `f(1)`. Le premier appel ouvert est le dernier à finir.'''
+
+[[question.piege]]
+reponse = '''3
+2
+1'''
+erreur = 'notion:pile'
+retour = '''Que doit finir `f(3)`, avant d'afficher ?'''
+
+[[question.piege]]
+reponse = '''3'''
+erreur = 'notion:pile'
+retour = '''Les appels suivants reviennent-ils ?'''
+
+[[question]]
+id = 'INFO-205.C3.K09'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''On appelle `fact(3)`. Dans quel ordre les appels **finissent**-ils ?'''
+elements = [
+  '''`fact(0)` rend 1''',
+  '''`fact(1)` rend 1''',
+  '''`fact(2)` rend 2''',
+  '''`fact(3)` rend 6''',
+]
+solution = '''Ils s'ouvrent de 3 à 0, et se ferment de 0 à 3, comme une pile d'assiettes.'''
+
+[[question.piege]]
+reponse = '4 avant 1'
+erreur = 'notion:pile'
+retour = '''De quoi `fact(3)` a-t-elle besoin pour finir ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'notion:pile'
+retour = '''De quoi `fact(2)` a-t-elle besoin pour finir ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'notion:pile'
+retour = '''De quoi `fact(1)` a-t-elle besoin pour finir ?'''
+
+[[question]]
+id = 'INFO-205.C3.K10'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Une liste peut contenir des listes, qui contiennent des listes… Complète la somme de **tous** les nombres.'''
+corrige = '''
+def total(x):
+    s = 0
+    for a in x:
+        if type(a) is list:
+            s += total(a)
+        else:
+            s += a
+    return s
+'''
+depart = '''
+def total(x):
+    s = 0
+    for a in x:
+        if type(a) is list:
+            ___
+        else:
+            s += a
+    return s
+'''
+indices = [
+  '''Une liste plus petite, le même problème.''',
+]
+solution = '''Le cas de base est caché : une liste sans liste à l'intérieur ne s'appelle plus.'''
+
+[[question.test]]
+appel = '''total([1, [2, 3], [4, [5]]])'''
+attendu = '''15'''
+message = '''Le 5 est à l'intérieur de deux listes : est-il compté ?'''
+
+[[question.test]]
+appel = '''total([[], [[7]], 1])'''
+cache = true
+attendu = '''8'''
+message = '''Et avec une liste vide ?'''
+
+[[question.piege]]
+programme = '''
+def total(x):
+    s = 0
+    for a in x:
+        if type(a) is list:
+            pass
+        else:
+            s += a
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que deviennent les nombres rangés plus loin ?'''
+
+[[question.piege]]
+programme = '''
+def total(x):
+    s = 0
+    for a in x:
+        if type(a) is list:
+            s += len(a)
+        else:
+            s += a
+    return s
+'''
+erreur = 'notion:recursion'
+retour = '''Comptes-tu les nombres, ou les cases ?'''
+
+[[question]]
+id = 'INFO-205.C3.K11'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''`fact(<<n>>)` s'appelle jusqu'à `fact(0)`. Combien d'appels sont ouverts en même temps, au plus profond ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+1' }
+indices = [
+  '''Compte de $<<n>>$ jusqu'à 0.''',
+]
+solution = '''De $<<n>>$ à 0, il y a $<<n>> + 1$ nombres.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:compte'
+retour = '''As-tu compté l'appel `fact(0)` ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:pile'
+retour = '''Le premier appel est-il fini, quand le deuxième commence ?'''
+
+[[question.jeu]]
+valeurs = { n = '7', r = '8', w1 = '7', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '12', r = '13', w1 = '12', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '30', r = '31', w1 = '30', w2 = '1' }
+
+[[question]]
+id = 'INFO-205.C3.K12'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''`somme(5000)`, écrite avec un appel par nombre, s'arrête sur `RecursionError`. Pourquoi ?'''
+solution = '''Chaque appel ouvert garde ses variables en mémoire. Python limite leur nombre à mille environ. Une boucle n'a pas cette limite.'''
+
+[[question.choix]]
+texte = '''Trop d'appels sont ouverts en même temps'''
+correct = true
+
+[[question.choix]]
+texte = '''La somme dépasse le plus grand nombre que Python sait écrire'''
+erreur = 'notion:pile'
+retour = '''Python a-t-il un plus grand entier ?'''
+
+[[question.choix]]
+texte = '''Le cas de base est faux'''
+erreur = 'notion:pile'
+retour = '''La fonction marche-t-elle pour 100 ?'''
+
+[[question]]
+id = 'INFO-205.C3.K13'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Tu lis une fonction récursive et tu te perds en suivant les appels un par un. Quelle est la bonne façon de la vérifier ?'''
+solution = '''C'est exactement une démonstration par récurrence : un départ, et un passage du petit au grand.'''
+
+[[question.choix]]
+texte = '''Vérifier le cas de base, puis supposer que l'appel plus petit est juste'''
+correct = true
+
+[[question.choix]]
+texte = '''Dérouler tous les appels à la main jusqu'au dernier, quelle que soit la taille'''
+erreur = 'notion:recursion'
+retour = '''Et pour `fact(50)` ?'''
+
+[[question.choix]]
+texte = '''La lancer sur un grand nombre et regarder si elle s'arrête'''
+erreur = 'notion:recursion'
+retour = '''S'arrêter, est-ce avoir raison ?'''
+
+[[question]]
+id = 'INFO-205.C3.K14'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Couper en deux, résoudre chaque moitié, assembler. Que va afficher ce programme ?'''
+affiche = '''
+def haut(x):
+    if len(x) == 1:
+        return x[0]
+    m = len(x) // 2
+    a = haut(x[:m])
+    b = haut(x[m:])
+    print(a, b)
+    return max(a, b)
+
+print(haut([4, 9, 2, 7]))
+'''
+acceptees = ['''4 9
+2 7
+9 7
+9''']
+solution = '''Les petits problèmes finissent d'abord. Le dernier assemblage compare les champions des deux moitiés.'''
+
+[[question.piege]]
+reponse = '''9 7
+4 9
+2 7
+9'''
+erreur = 'methode:ordre'
+retour = '''Les deux moitiés sont-elles réglées avant l'assemblage ?'''
+
+[[question.piege]]
+reponse = '''4 9
+2 7
+9'''
+erreur = 'notion:diviser'
+retour = '''Que compare le tout dernier assemblage ?'''
+
+[[question]]
+id = 'INFO-205.C3.K15'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Le tri fusion complet. `fusion` existe déjà. Complète la fin de `trie`.'''
+corrige = '''
+def fusion(a, b):
+    r = []
+    while a and b:
+        if a[0] <= b[0]:
+            r.append(a.pop(0))
+        else:
+            r.append(b.pop(0))
+    return r + a + b
+
+def trie(x):
+    if len(x) < 2:
+        return x
+    m = len(x) // 2
+    a = trie(x[:m])
+    b = trie(x[m:])
+    return fusion(a, b)
+'''
+depart = '''
+def fusion(a, b):
+    r = []
+    while a and b:
+        if a[0] <= b[0]:
+            r.append(a.pop(0))
+        else:
+            r.append(b.pop(0))
+    return r + a + b
+
+def trie(x):
+    if len(x) < 2:
+        return x
+    m = len(x) // 2
+    ___
+'''
+indices = [
+  '''Range chaque moitié avec `trie`, puis fusionne.''',
+]
+solution = '''Trois lignes, et la fonction range un million de valeurs.'''
+
+[[question.test]]
+appel = '''trie([5, 2, 9, 1, 7])'''
+attendu = '''[1, 2, 5, 7, 9]'''
+message = '''Du plus petit au plus grand : que doit-on lire ?'''
+
+[[question.test]]
+appel = '''trie([3, 8, 1, 1])'''
+cache = true
+attendu = '''[1, 1, 3, 8]'''
+message = '''Et avec deux valeurs égales ?'''
+
+[[question.piege]]
+programme = '''
+def fusion(a, b):
+    r = []
+    while a and b:
+        if a[0] <= b[0]:
+            r.append(a.pop(0))
+        else:
+            r.append(b.pop(0))
+    return r + a + b
+
+def trie(x):
+    if len(x) < 2:
+        return x
+    m = len(x) // 2
+    a = x[:m]
+    b = x[m:]
+    return fusion(a, b)
+'''
+erreur = 'notion:recursion'
+retour = '''Les deux moitiés sont-elles rangées avant la fusion ?'''
+
+[[question.piege]]
+programme = '''
+def fusion(a, b):
+    r = []
+    while a and b:
+        if a[0] <= b[0]:
+            r.append(a.pop(0))
+        else:
+            r.append(b.pop(0))
+    return r + a + b
+
+def trie(x):
+    if len(x) < 2:
+        return x
+    m = len(x) // 2
+    a = trie(x[:m])
+    b = trie(x[m:])
+    return a + b
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Suffit-il de coller les deux moitiés ?'''
+
+[[question]]
+id = 'INFO-205.C3.K16'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Pour calculer $a^{<<n>>}$, on élève au carré encore et encore : $a^2$, $a^4$, $a^8$… Combien de multiplications ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Chaque carré double l'exposant.''',
+]
+solution = '''$2^{<<k>>} = <<n>>$ : $<<k>>$ carrés.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:diviser'
+retour = '''Multiplies-tu par $a$ à chaque fois, ou élèves-tu au carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:diviser'
+retour = '''Après le premier carré, peux-tu recommencer ?'''
+
+[[question.jeu]]
+valeurs = { n = '32', k = '5', r = '5', w1 = '31', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '256', k = '8', r = '8', w1 = '255', w2 = '128' }
+
+[[question.jeu]]
+valeurs = { n = '1024', k = '10', r = '10', w1 = '1023', w2 = '512' }
+
+[[question]]
+id = 'INFO-205.C3.K17'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:recursivite']
+enonce = '''La puissance rapide : $a^n = (a^{n/2})^2$ si $n$ est pair, avec un facteur $a$ de plus sinon. Complète.'''
+corrige = '''
+def puis(a, n):
+    if n == 0:
+        return 1
+    p = puis(a, n // 2)
+    if n % 2 == 0:
+        return p * p
+    return a * p * p
+'''
+depart = '''
+def puis(a, n):
+    if n == 0:
+        return 1
+    p = puis(a, n // 2)
+    ___
+'''
+indices = [
+  '''`p` est déjà la moitié du travail.''',
+]
+solution = '''Pour $n$ d'un million : une vingtaine d'étapes. L'appel est rangé dans `p`, donc fait **une seule** fois.'''
+
+[[question.test]]
+appel = '''puis(2, 10)'''
+attendu = '''1024'''
+message = '''10 est pair, 5 ne l'est pas : retrouves-tu 1 024 ?'''
+
+[[question.test]]
+appel = '''puis(3, 5)'''
+cache = true
+attendu = '''243'''
+message = '''Et pour 3 puissance 5 ?'''
+
+[[question.piege]]
+programme = '''
+def puis(a, n):
+    if n == 0:
+        return 1
+    p = puis(a, n // 2)
+    if n % 2 == 0:
+        return p * p
+    return p * p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le facteur, quand `n` est impair ?'''
+
+[[question.piege]]
+programme = '''
+def puis(a, n):
+    if n == 0:
+        return 1
+    p = puis(a, n // 2)
+    if n % 2 == 0:
+        return 2 * p
+    return a * 2 * p
+'''
+erreur = 'puissance:exposant'
+retour = '''$(a^{n/2})^2$, est-ce $2 \times a^{n/2}$ ?'''
+
+[[question]]
+id = 'INFO-205.C3.K18'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-205:recursivite']
+enonce = '''Dans `puis`, quelqu'un remplace `p * p` par `puis(a, n // 2) * puis(a, n // 2)`. Le résultat est juste. Qu'a-t-on perdu ?'''
+solution = '''Deux appels à chaque étage : 2, 4, 8… On retrouve $n$ opérations au lieu de $\log n$.'''
+
+[[question.choix]]
+texte = '''Toute la vitesse : le même calcul est refait en double à chaque étage'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, car Python se souvient tout seul du premier résultat'''
+erreur = 'notion:diviser'
+retour = '''As-tu rangé ce résultat quelque part ?'''
+
+[[question.choix]]
+texte = '''Un peu de précision'''
+erreur = 'notion:diviser'
+retour = '''Les deux appels rendent-ils le même nombre ?'''
+
+[[question]]
+id = 'INFO-205.C3.K19'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''On coupe un problème de taille $n$ en deux moitiés. Quel est le coût total ?'''
+solution = '''Le nombre d'appels et le coût de l'assemblage décident de tout.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''On garde **une** moitié, assemblage immédiat.'''
+solution = '''La recherche par moitiés.'''
+
+[[question.partie.choix]]
+texte = '''$\log n$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$n$'''
+erreur = 'notion:complexite'
+retour = '''Lit-on toutes les valeurs ?'''
+
+[[question.partie.choix]]
+texte = '''$n \log n$'''
+erreur = 'notion:complexite'
+retour = '''Travaille-t-on sur les deux moitiés ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On traite les **deux** moitiés, et l'assemblage relit tout.'''
+solution = '''Le tri fusion.'''
+
+[[question.partie.choix]]
+texte = '''$n \log n$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\log n$'''
+erreur = 'notion:complexite'
+retour = '''Ne lit-on qu'une petite partie ?'''
+
+[[question.partie.choix]]
+texte = '''$n$'''
+erreur = 'notion:complexite'
+retour = '''Combien d'étages relisent les $n$ valeurs ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On traite les **deux** moitiés, assemblage immédiat.'''
+solution = '''Le maximum par moitiés : chaque valeur est vue une fois.'''
+
+[[question.partie.choix]]
+texte = '''$n$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\log n$'''
+erreur = 'notion:complexite'
+retour = '''Une valeur peut-elle être ignorée ?'''
+
+[[question.partie.choix]]
+texte = '''$n \log n$'''
+erreur = 'notion:complexite'
+retour = '''L'assemblage relit-il tout ?'''
+
+[[question]]
+id = 'INFO-205.C3.K20'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Somme d'une liste, ou parcours de dossiers dans des dossiers. Où la récursion est-elle la plus naturelle ?'''
+solution = '''Une ligne droite : boucle. Un arbre : récursion.'''
+
+[[question.choix]]
+texte = '''Pour les dossiers, qui contiennent des dossiers'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour la somme, car une fonction récursive est toujours plus courte et plus rapide'''
+erreur = 'notion:recursion'
+retour = '''Combien d'appels ouverts pour 5 000 valeurs ?'''
+
+[[question.choix]]
+texte = '''Pour aucun des deux'''
+erreur = 'notion:recursion'
+retour = '''Sais-tu d'avance combien de niveaux il y a ?'''
+
+[[question]]
+id = 'INFO-205.C3.K21'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''La suite de Fibonacci : chaque terme est la somme des deux précédents. On compte les appels. Que va afficher ce programme ?'''
+affiche = '''
+n = 0
+
+def fib(k):
+    global n
+    n += 1
+    if k < 2:
+        return k
+    return fib(k-1) + fib(k-2)
+
+print(fib(5))
+print(n)
+'''
+acceptees = ['''5
+15''']
+solution = '''`fib(3)` est recalculée deux fois, `fib(2)` trois fois, `fib(1)` cinq fois. Pour `fib(50)`, des milliards d'appels.'''
+
+[[question.piege]]
+reponse = '''5
+6'''
+erreur = 'notion:recursion'
+retour = '''Chaque appel en lance-t-il un seul ?'''
+
+[[question.piege]]
+reponse = '''8
+15'''
+erreur = 'notion:cas_de_base'
+retour = '''Que rendent `fib(0)` et `fib(1)` ?'''
+
+[[question]]
+id = 'INFO-205.C3.K22'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Chaque fonction s'appelle elle-même. Combien d'appels, environ, pour $n = 40$ ?'''
+solution = '''Un appel par étage, ou un nombre qui double à chaque étage.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`f(n) = 1 + f(n - 1)`'''
+solution = '''Un appel par nombre.'''
+
+[[question.partie.choix]]
+texte = '''40'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un millier de milliards'''
+erreur = 'notion:recursion'
+retour = '''Combien d'appels en lance chaque appel ?'''
+
+[[question.partie.choix]]
+texte = '''6'''
+erreur = 'notion:recursion'
+retour = '''`n` est-il divisé par deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`f(n) = 1 + f(n // 2)`'''
+solution = '''$40, 20, 10, 5, 2, 1$.'''
+
+[[question.partie.choix]]
+texte = '''6'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''40'''
+erreur = 'notion:recursion'
+retour = '''De combien `n` diminue-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''Un millier de milliards'''
+erreur = 'notion:recursion'
+retour = '''Combien d'appels en lance chaque appel ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`f(n) = f(n - 1) + f(n - 1)`'''
+solution = '''$2^{40}$, plus de mille milliards.'''
+
+[[question.partie.choix]]
+texte = '''Un millier de milliards'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''40'''
+erreur = 'notion:recursion'
+retour = '''Combien d'appels en lance chaque appel ?'''
+
+[[question.partie.choix]]
+texte = '''80'''
+erreur = 'notion:recursion'
+retour = '''Le nombre d'appels s'ajoute-t-il, ou double-t-il ?'''
+
+[[question]]
+id = 'INFO-205.C3.K23'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Réécris la factorielle **sans** récursion, avec une boucle.'''
+corrige = '''
+def fact(n):
+    r = 1
+    for k in range(2, n + 1):
+        r *= k
+    return r
+'''
+depart = '''
+def fact(n):
+    r = 1
+    for k in range(2, n + 1):
+        ___
+    return r
+'''
+indices = [
+  '''Multiplie `r` par `k`.''',
+]
+solution = '''Même résultat, un seul appel ouvert : `fact(5000)` ne pose plus de problème.'''
+
+[[question.test]]
+appel = '''fact(5)'''
+attendu = '''120'''
+message = '''$1 \times 2 \times 3 \times 4 \times 5$ : combien ?'''
+
+[[question.test]]
+appel = '''fact(0)'''
+attendu = '''1'''
+message = '''$0!$ vaut 1 : la boucle tourne-t-elle ?'''
+
+[[question.test]]
+appel = '''fact(7)'''
+cache = true
+attendu = '''5040'''
+message = '''Et pour 7 ?'''
+
+[[question.piege]]
+programme = '''
+def fact(n):
+    r = 1
+    for k in range(2, n + 1):
+        r += k
+    return r
+'''
+erreur = 'notion:operation'
+retour = '''Multiplies-tu, ou ajoutes-tu ?'''
+
+[[question.piege]]
+programme = '''
+def fact(n):
+    r = 1
+    for k in range(2, n + 1):
+        r = k
+    return r
+'''
+erreur = 'notion:etat'
+retour = '''Gardes-tu le produit, ou le dernier nombre ?'''
+
+[[question]]
+id = 'INFO-205.C3.K24'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Un arbre de prix : à chaque pas, le prix monte ou descend. Une fonction récursive visite **chaque chemin** jusqu'au bout. Combien de chemins pour $<<n>>$ pas ?'''
+reponse = '<<r>>'
+verif = { calcul = '2**<<n>>' }
+indices = [
+  '''Deux choix à chaque pas.''',
+]
+solution = '''$2^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:produit'
+retour = '''Les choix s'ajoutent-ils, ou se multiplient-ils ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les chemins, ou les prix différents à l'arrivée ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'puissance:exposant'
+retour = '''Quel nombre est répété $<<n>>$ fois ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', r = '64', w1 = '12', w2 = '7', w3 = '36' }
+
+[[question.jeu]]
+valeurs = { n = '10', r = '1024', w1 = '20', w2 = '11', w3 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '8', r = '256', w1 = '16', w2 = '9', w3 = '64' }
+
+[[question]]
+id = 'INFO-205.C3.K25'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:recursivite']
+enonce = '''La valeur d'un **call** sur un arbre : à la fin, on gagne `max(s - k, 0)`. Avant, la valeur est la moyenne de « ça monte » et « ça descend ». Complète. (Une chance sur deux, taux nul, données fictives.)'''
+corrige = '''
+def call(s, k, n):
+    if n == 0:
+        return max(s - k, 0)
+    h = call(s + 10, k, n - 1)
+    b = call(s - 10, k, n - 1)
+    return (h + b) / 2
+'''
+depart = '''
+def call(s, k, n):
+    if n == 0:
+        return max(s - k, 0)
+    ___
+'''
+indices = [
+  '''Deux appels, chacun avec un pas de moins.''',
+]
+solution = '''Le cas de base est l'échéance. On remonte ensuite vers aujourd'hui, étage par étage.'''
+
+[[question.test]]
+appel = '''call(100, 100, 1)'''
+tolerance = '0.001'
+attendu = '''5.0'''
+message = '''Une fois sur deux, on gagne 10 € : quelle valeur ?'''
+
+[[question.test]]
+appel = '''call(100, 100, 2)'''
+tolerance = '0.001'
+attendu = '''5.0'''
+message = '''120, 100, 100 ou 80 à l'arrivée : quelle moyenne des gains ?'''
+
+[[question.test]]
+appel = '''call(100, 95, 3)'''
+tolerance = '0.001'
+cache = true
+attendu = '''10.0'''
+message = '''Et avec trois pas ?'''
+
+[[question.piege]]
+programme = '''
+def call(s, k, n):
+    if n == 0:
+        return max(s - k, 0)
+    h = call(s + 10, k, n - 1)
+    b = call(s - 10, k, n - 1)
+    return h + b
+'''
+erreur = 'enonce:lecture'
+retour = '''Additionnes-tu, ou fais-tu la moyenne ?'''
+
+[[question.piege]]
+programme = '''
+def call(s, k, n):
+    if n == 0:
+        return max(s - k, 0)
+    h = call(s + 10, k, 0)
+    b = call(s - 10, k, 0)
+    return (h + b) / 2
+'''
+erreur = 'notion:recursion'
+retour = '''Descend-on à l'étage suivant, ou directement à la fin ?'''
+
+[[question]]
+id = 'INFO-205.C3.K26'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-205:recursivite']
+enonce = '''Cet arbre visite $2^n$ chemins. Pourtant, monter puis descendre mène au **même** prix que descendre puis monter. Comment en profiter ?'''
+solution = '''Il n'y a que $n + 1$ prix à l'arrivée, et $n(n+1) \div 2$ cases avant. C'est le sujet du chapitre 5.'''
+
+[[question.choix]]
+texte = '''Calculer chaque case une seule fois, et garder sa valeur'''
+correct = true
+
+[[question.choix]]
+texte = '''Tirer quelques chemins au hasard et ignorer tous les autres'''
+erreur = 'enonce:lecture'
+retour = '''Obtiendrait-on la valeur exacte ?'''
+
+[[question.choix]]
+texte = '''Utiliser un pas plus grand'''
+erreur = 'notion:recursion'
+retour = '''Le calcul est-il encore refait ?'''
+
+[[question]]
+id = 'INFO-205.C3.K27'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Une fonction récursive reçoit une liste et la **modifie**, avec `x.pop()`. Quel danger ?'''
+solution = '''Tous les appels ouverts regardent la même liste. On passe plutôt une copie, ou des positions.'''
+
+[[question.choix]]
+texte = '''Les appels ouverts partagent la même liste'''
+correct = true
+
+[[question.choix]]
+texte = '''Python refuse de modifier une liste dans une fonction récursive'''
+erreur = 'notion:alias'
+retour = '''As-tu déjà vu ce refus ?'''
+
+[[question.choix]]
+texte = '''Aucun : chaque appel reçoit sa propre copie'''
+erreur = 'notion:alias'
+retour = '''Passer une liste à une fonction, est-ce la copier ?'''
+
+[[question]]
+id = 'INFO-205.C3.K28'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''Le jeu des tours de Hanoï : déplacer $n$ disques demande de déplacer $n - 1$ disques, puis le grand, puis encore les $n - 1$. Avec $T(1) = 1$, combien de déplacements pour $<<n>>$ disques ?'''
+reponse = '<<r>>'
+verif = { calcul = '2**<<n>>-1' }
+indices = [
+  '''$T(n) = 2 \times T(n-1) + 1$. Calcule $T(2)$, puis $T(3)$…''',
+]
+solution = '''1, 3, 7, 15… : $2^{<<n>>} - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:produit'
+retour = '''Le nombre double-t-il à chaque disque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien valent $T(1)$ et $T(2)$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', r = '31', w1 = '9', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { n = '7', r = '127', w1 = '13', w2 = '128' }
+
+[[question.jeu]]
+valeurs = { n = '10', r = '1023', w1 = '19', w2 = '1024' }
+
+[[question]]
+id = 'INFO-205.C3.K29'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-205:recursivite']
+enonce = '''On te demande en entretien d'écrire une fonction récursive au tableau. Par quoi commences-tu ?'''
+solution = '''Le cas de base évite l'oubli le plus fréquent.'''
+
+[[question.choix]]
+texte = '''Par le cas le plus petit, et sa réponse'''
+correct = true
+
+[[question.choix]]
+texte = '''Par l'appel récursif, en ajoutant l'arrêt à la fin s'il reste du temps'''
+erreur = 'notion:cas_de_base'
+retour = '''Que se passe-t-il, si le temps manque ?'''
+
+[[question.choix]]
+texte = '''Par une boucle, que l'on transforme ensuite ligne par ligne'''
+erreur = 'notion:recursion'
+retour = '''Et si le problème est un arbre ?'''
+
+[[question]]
+id = 'INFO-205.C3.K30'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:recursivite']
+enonce = '''Une fonction récursive rend `None` au lieu du résultat. Quelle est la faute la plus fréquente ?'''
+solution = '''`f(n - 1)` calcule bien, mais sa réponse est perdue si l'on n'écrit pas `return f(n - 1)`.'''
+
+[[question.choix]]
+texte = '''Un `return` oublié devant l'appel'''
+correct = true
+
+[[question.choix]]
+texte = '''Une limite d'appels trop basse, qu'il faut augmenter'''
+erreur = 'notion:retour'
+retour = '''Verrait-on alors `None`, ou une erreur ?'''
+
+[[question.choix]]
+texte = '''Un cas de base trop simple'''
+erreur = 'notion:retour'
+retour = '''Que rend une fonction sans `return` ?'''

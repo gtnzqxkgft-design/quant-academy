@@ -1,0 +1,436 @@
+
+
+[[question]]
+id = 'INFO-205.C5.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Tu apprends les tables de multiplication par cœur. À quelle idée de ce chapitre cela ressemble-t-il ?'''
+indices = [
+  '''Que fais-tu, quand on te demande encore $7 \times 8$ ?''',
+]
+solution = '''La réponse est relue, pas refaite.'''
+
+[[question.choix]]
+texte = '''Garder une réponse pour ne plus la recalculer'''
+correct = true
+
+[[question.choix]]
+texte = '''Parcourir un graphe, en allant d'un nombre à son voisin'''
+erreur = 'notion:memoire'
+retour = '''Que fais-tu, quand la même question revient ?'''
+
+[[question.choix]]
+texte = '''Choisir le meilleur tout de suite'''
+erreur = 'notion:memoire'
+retour = '''Que fais-tu, quand la même question revient ?'''
+
+[[question]]
+id = 'INFO-205.C5.E02'
+type = 'code'
+niveau = 3
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une question coûte cher à calculer. Complète : on ne la calcule que si le carnet `m` ne la connaît pas. La fonction rend le nombre de calculs.'''
+corrige = '''
+def compte(x):
+    m = {}
+    n = 0
+    for q in x:
+        if q not in m:
+            m[q] = q * q
+            n += 1
+    return n
+'''
+depart = '''
+def compte(x):
+    m = {}
+    n = 0
+    for q in x:
+        if ___:
+            m[q] = q * q
+            n += 1
+    return n
+'''
+indices = [
+  '''Calcule seulement ce qui manque au carnet.''',
+]
+solution = '''Trois questions différentes, trois calculs.'''
+
+[[question.test]]
+appel = '''compte([4, 7, 4, 4, 9])'''
+attendu = '''3'''
+message = '''Combien de questions différentes ?'''
+
+[[question.test]]
+appel = '''compte([1, 1, 1])'''
+cache = true
+attendu = '''1'''
+message = '''Et si c'est toujours la même ?'''
+
+[[question.piege]]
+programme = '''
+def compte(x):
+    m = {}
+    n = 0
+    for q in x:
+        if q in m:
+            m[q] = q * q
+            n += 1
+    return n
+'''
+erreur = 'logique:contraire'
+retour = '''Calcules-tu quand la réponse est connue, ou inconnue ?'''
+
+[[question.piege]]
+programme = '''
+def compte(x):
+    m = {}
+    n = 0
+    for q in x:
+        if q > 0:
+            m[q] = q * q
+            n += 1
+    return n
+'''
+erreur = 'enonce:lecture'
+retour = '''Regardes-tu le carnet, ou la question ?'''
+
+[[question]]
+id = 'INFO-205.C5.E03'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Pour carreler une bande, tu as des carreaux de 1 et de 2. Il y a $<<p>>$ façons pour une bande de longueur $<<a>>$, et $<<q>>$ façons pour $<<b>>$. Combien pour une longueur de $<<n>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<p>>+<<q>>' }
+indices = [
+  '''Le dernier carreau mesure 1, ou 2.''',
+]
+solution = '''$<<p>> + <<q>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:operation'
+retour = '''Les deux cas arrivent-ils ensemble, ou l'un ou l'autre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:table'
+retour = '''Les deux nombres sont-ils égaux ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', p = '8', q = '5', a = '5', b = '4', r = '13', w1 = '40', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '7', p = '13', q = '8', a = '6', b = '5', r = '21', w1 = '104', w2 = '26' }
+
+[[question.jeu]]
+valeurs = { n = '8', p = '21', q = '13', a = '7', b = '6', r = '34', w1 = '273', w2 = '42' }
+
+[[question]]
+id = 'INFO-205.C5.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Des tas de fruits en ligne : tu prends ceux que tu veux, mais **jamais deux voisins**. Complète le plus grand total.'''
+corrige = '''
+def panier(x):
+    a, b = 0, 0
+    for v in x:
+        c = max(b, a + v)
+        a, b = b, c
+    return b
+'''
+depart = '''
+def panier(x):
+    a, b = 0, 0
+    for v in x:
+        c = ___
+        a, b = b, c
+    return b
+'''
+indices = [
+  '''`b` : le mieux jusqu'au tas précédent. `a` : le mieux jusqu'à celui d'avant.''',
+]
+solution = '''Laisser ce tas (`b`), ou le prendre avec le meilleur d'avant (`a + v`).'''
+
+[[question.test]]
+appel = '''panier([3, 8, 4, 7])'''
+attendu = '''15'''
+message = '''8 et 7 ne sont pas voisins : combien ?'''
+
+[[question.test]]
+appel = '''panier([5, 1, 1, 6])'''
+cache = true
+attendu = '''11'''
+message = '''Et si les deux meilleurs sont aux bouts ?'''
+
+[[question.piege]]
+programme = '''
+def panier(x):
+    a, b = 0, 0
+    for v in x:
+        c = a + v
+        a, b = b, c
+    return b
+'''
+erreur = 'notion:etat'
+retour = '''Que gagnes-tu à laisser ce tas ?'''
+
+[[question.piege]]
+programme = '''
+def panier(x):
+    a, b = 0, 0
+    for v in x:
+        c = max(b, b + v)
+        a, b = b, c
+    return b
+'''
+erreur = 'enonce:lecture'
+retour = '''As-tu le droit de prendre le voisin ?'''
+
+[[question]]
+id = 'INFO-205.C5.E05'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''$<<n>>$ personnes se tiennent en ligne. Chacune ne connaît que ses voisines directes. Un message passe d'une personne à la suivante. Combien de liens entre la première et la dernière ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-1' }
+indices = [
+  '''Essaie avec trois personnes.''',
+]
+solution = '''Un lien entre chaque personne et la suivante : $<<n>> - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:graphe'
+retour = '''Comptes-tu les personnes, ou les liens ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:graphe'
+retour = '''La première connaît-elle directement la dernière ?'''
+
+[[question.jeu]]
+valeurs = { n = '6', r = '5', w1 = '6', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '14', r = '13', w1 = '14', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '30', r = '29', w1 = '30', w2 = '1' }
+
+[[question]]
+id = 'INFO-205.C5.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Une rumeur part de `a`. Chaque jour, chacun la raconte à **tous** ses amis. Complète : combien de personnes la connaissent après `j` jours ?'''
+corrige = '''
+def rumeur(g, a, j):
+    s = {a}
+    for k in range(j):
+        for x in sorted(s):
+            s |= set(g[x])
+    return len(s)
+
+def essai(j):
+    g = {'A': 'B', 'B': 'AC',
+         'C': 'BDE', 'D': 'C',
+         'E': 'C'}
+    return rumeur(g, 'A', j)
+'''
+depart = '''
+def rumeur(g, a, j):
+    s = {a}
+    for k in range(j):
+        for x in sorted(s):
+            ___
+    return len(s)
+
+def essai(j):
+    g = {'A': 'B', 'B': 'AC',
+         'C': 'BDE', 'D': 'C',
+         'E': 'C'}
+    return rumeur(g, 'A', j)
+'''
+indices = [
+  '''Ajoute les amis de `x` à l'ensemble.''',
+]
+solution = '''`|=` ajoute sans jamais compter quelqu'un deux fois.'''
+
+[[question.test]]
+appel = '''essai(1)'''
+attendu = '''2'''
+message = '''A la raconte à B : combien de personnes savent ?'''
+
+[[question.test]]
+appel = '''essai(3)'''
+attendu = '''5'''
+message = '''A, puis B, puis C, puis ses amis : combien ?'''
+
+[[question.test]]
+appel = '''essai(2)'''
+cache = true
+attendu = '''3'''
+message = '''Et après deux jours ?'''
+
+[[question.piege]]
+programme = '''
+def rumeur(g, a, j):
+    s = {a}
+    for k in range(j):
+        for x in sorted(s):
+            s |= {x}
+    return len(s)
+
+def essai(j):
+    g = {'A': 'B', 'B': 'AC',
+         'C': 'BDE', 'D': 'C',
+         'E': 'C'}
+    return rumeur(g, 'A', j)
+'''
+erreur = 'enonce:lecture'
+retour = '''Qui apprend la rumeur : la personne, ou ses amis ?'''
+
+[[question.piege]]
+programme = '''
+def rumeur(g, a, j):
+    s = {a}
+    for k in range(j):
+        for x in sorted(s):
+            s = set(g[x])
+    return len(s)
+
+def essai(j):
+    g = {'A': 'B', 'B': 'AC',
+         'C': 'BDE', 'D': 'C',
+         'E': 'C'}
+    return rumeur(g, 'A', j)
+'''
+erreur = 'notion:etat'
+retour = '''Ceux qui savaient déjà l'oublient-ils ?'''
+
+[[question]]
+id = 'INFO-205.C5.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Pour un trajet en voiture, tu prends à chaque carrefour la route qui semble la plus rapide **sur le moment**. Quel est le risque ?'''
+indices = [
+  '''As-tu regardé plus loin que le carrefour ?''',
+]
+solution = '''Une méthode gloutonne : elle ne revient jamais sur un choix.'''
+
+[[question.choix]]
+texte = '''Finir sur un trajet plus long au total'''
+correct = true
+
+[[question.choix]]
+texte = '''Tourner en rond pour toujours, quelle que soit la carte des routes'''
+erreur = 'notion:glouton'
+retour = '''Est-ce certain, ou seulement possible ?'''
+
+[[question.choix]]
+texte = '''Aucun : le meilleur choix à chaque pas donne le meilleur trajet'''
+erreur = 'notion:glouton'
+retour = '''Et si la route rapide mène à un bouchon ?'''
+
+[[question]]
+id = 'INFO-205.C5.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-205:programmation_dynamique']
+enonce = '''Des tâches dépendent les unes des autres. `d` donne, pour chaque tâche, celles à finir avant. Complète un ordre possible.'''
+corrige = '''
+def ordre(d):
+    r = []
+    while len(r) < len(d):
+        for t in sorted(d):
+            q = set(d[t])
+            ok = q <= set(r)
+            if ok and t not in r:
+                r.append(t)
+    return r
+
+def essai():
+    d = {'cuire': ['pétrir'],
+         'manger': ['cuire'],
+         'pétrir': []}
+    return ordre(d)
+'''
+depart = '''
+def ordre(d):
+    r = []
+    while len(r) < len(d):
+        for t in sorted(d):
+            q = set(d[t])
+            ok = q <= set(r)
+            if ___:
+                r.append(t)
+    return r
+
+def essai():
+    d = {'cuire': ['pétrir'],
+         'manger': ['cuire'],
+         'pétrir': []}
+    return ordre(d)
+'''
+indices = [
+  '''Deux conditions : tout est prêt, et la tâche n'est pas déjà faite.''',
+]
+solution = '''Si deux tâches s'attendent l'une l'autre, aucun ordre n'existe, et cette boucle ne finirait pas.'''
+
+[[question.test]]
+appel = '''essai()'''
+attendu = '''['pétrir', 'cuire', 'manger']'''
+message = '''Que faut-il faire avant de cuire ?'''
+
+[[question.test]]
+appel = '''ordre({'a': ['c'], 'b': [], 'c': ['b']})'''
+cache = true
+attendu = '''['b', 'c', 'a']'''
+message = '''Et avec trois autres tâches ?'''
+
+[[question.piege]]
+programme = '''
+def ordre(d):
+    r = []
+    while len(r) < len(d):
+        for t in sorted(d):
+            q = set(d[t])
+            ok = q <= set(r)
+            if t not in r:
+                r.append(t)
+    return r
+
+def essai():
+    d = {'cuire': ['pétrir'],
+         'manger': ['cuire'],
+         'pétrir': []}
+    return ordre(d)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les tâches d'avant sont-elles finies ?'''
+
+[[question.piege]]
+programme = '''
+def ordre(d):
+    r = []
+    while len(r) < len(d):
+        for t in sorted(d):
+            q = set(d[t])
+            ok = q <= set(r)
+            if ok:
+                r.append(t)
+    return r
+
+def essai():
+    d = {'cuire': ['pétrir'],
+         'manger': ['cuire'],
+         'pétrir': []}
+    return ordre(d)
+'''
+erreur = 'methode:double_compte'
+retour = '''Une tâche peut-elle être faite deux fois ?'''

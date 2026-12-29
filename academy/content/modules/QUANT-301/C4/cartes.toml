@@ -1,0 +1,1017 @@
+# Parcours en cartes de QUANT-301.C4. La formule de Black-Scholes : d1, d2, sens de chaque terme, put, dividende, réactions du prix. Données fictives.
+
+[[notion]]
+id = 'QUANT-301.C4:formule'
+titre = '''Calculer avec la formule'''
+competence = 'QUANT-301:formule_black_scholes'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K06', 'K07', 'K24', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-301.C4:termes'
+titre = '''Lire chaque terme'''
+competence = 'QUANT-301:formule_black_scholes'
+questions = ['P2', 'K05', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K27', 'K29', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-301.C4:put'
+titre = '''Put, parité, dividende'''
+competence = 'QUANT-301:formule_black_scholes'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K25', 'K28', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-301.C4:reaction'
+titre = '''Comment le prix réagit'''
+competence = 'QUANT-301:formule_black_scholes'
+questions = ['P4', 'K19', 'K20', 'K21', 'K22', 'K23', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-301.C4.P1'
+indices = [
+  '''Additionne, puis divise par la volatilité.''',
+]
+solution = '''$(0{,}06 + 0{,}02) \div 0{,}2 = 0{,}4$.'''
+
+[[point.piege]]
+reponse = '0.3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu ajouté $r - \sigma^2/2$ ?'''
+
+[[point]]
+id = 'QUANT-301.C4.P2'
+indices = [
+  '''On ne paie que si l'option est exercée.''',
+]
+solution = '''$0{,}4 \times 90 = 36$.'''
+
+[[point.piege]]
+reponse = '90'
+erreur = 'methode:etape_oubliee'
+retour = '''Paie-t-on dans tous les cas ?'''
+
+[[point]]
+id = 'QUANT-301.C4.P3'
+indices = [
+  '''$C - P = S_0 - K e^{-rT}$.''',
+]
+solution = '''$9 - 100 + 96 = 5$.'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'signe:sens'
+retour = '''Le put vaut-il plus, ou moins que le call, quand l'action dépasse le prix d'exercice actualisé ?'''
+
+[[point]]
+id = 'QUANT-301.C4.P4'
+indices = [
+  '''$0{,}4 \times S_0 \times \sigma \times \sqrt{T}$.''',
+]
+solution = '''$0{,}4 \times 100 \times 0{,}25 = 10$.'''
+
+[[point.piege]]
+reponse = '25'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu multiplié par 0,4 ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Pour le même call, une simulation d'un million de tirages donne 10,45 €. Un arbre de 1 000 pas aussi. Une formule d'une seule ligne aussi. Comment est-ce possible ?'''
+solution = '''Le prix est une moyenne actualisée. Quand on connaît la loi du cours final, cette moyenne se calcule à la main.'''
+
+[[question.choix]]
+texte = '''La loi lognormale permet de calculer la moyenne exactement'''
+correct = true
+
+[[question.choix]]
+texte = '''La formule a été ajustée sur des millions de prix réels, pour tomber juste'''
+erreur = 'notion:modele'
+retour = '''As-tu eu besoin de prix réels, dans les trois premiers chapitres ?'''
+
+[[question.choix]]
+texte = '''La formule suppose que l'action monte sans hasard'''
+erreur = 'notion:modele'
+retour = '''Où serait alors la volatilité ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K02'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un call, c'est deux morceaux : recevoir l'action, payer $K$. **Quand** chacun a-t-il lieu ?'''
+solution = '''Le gain se coupe en deux : l'action reçue, moins $K$ payé, dans les mêmes cas.'''
+
+[[question.choix]]
+texte = '''Tous les deux, seulement si $S_T$ dépasse $K$'''
+correct = true
+
+[[question.choix]]
+texte = '''On reçoit toujours l'action, et on paie $K$ seulement si elle dépasse $K$'''
+erreur = 'notion:option'
+retour = '''Reçois-tu l'action, si tu n'exerces pas ?'''
+
+[[question.choix]]
+texte = '''On paie toujours $K$, et on reçoit l'action si elle dépasse $K$'''
+erreur = 'notion:option'
+retour = '''Le détenteur d'un call est-il obligé de payer ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''On donne $\ln(S_0/K) = <<a>>$, $r - \sigma^2/2 = <<v>>$, $\sigma = <<s>>$ et $T = 1$. Combien vaut $d_2$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''C'est la distance entre le milieu de la cloche et le seuil, en écarts-types.''',
+]
+solution = '''$d_2 = (<<a>> + (<<v>>)) \div <<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu ajouté $r - \sigma^2/2$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par l'écart-type ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.07', v = '0.03', s = '0.2', r = '0.5', w1 = '0.35', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { a = '-0.1', v = '-0.02', s = '0.4', r = '-0.3', w1 = '-0.25', w2 = '-0.12' }
+
+[[question.jeu]]
+valeurs = { a = '0.03', v = '0.045', s = '0.3', r = '0.25', w1 = '0.1', w2 = '0.075' }
+
+[[question]]
+id = 'QUANT-301.C4.K04'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un call : $S_0 = K = 100$ €, $r = 5$ %, $\sigma = 20$ %, un an. On donne $K e^{-rT} \approx 95{,}12$ €, $N(0{,}35) \approx 0{,}6368$ et $N(0{,}15) \approx 0{,}5596$.'''
+solution = '''Trois lignes de calcul, et le même prix que mille pas d'arbre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut $d_2$ ?'''
+reponse = '0.15'
+verif = { calcul = '0.15' }
+solution = '''$\ln(1) = 0$, puis $(0 + 0{,}03) \div 0{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré $\sigma^2/2$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut $d_1$ ?'''
+reponse = '0.35'
+verif = { calcul = '0.35' }
+solution = '''$d_1 = d_2 + \sigma \sqrt{T}$.'''
+
+[[question.partie.piege]]
+reponse = '-0.05'
+erreur = 'signe:sens'
+retour = '''$d_1$ est-il au-dessus, ou en dessous de $d_2$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut le call, en euros ?'''
+reponse = '10.45'
+tolerance = '0.02'
+verif = { calcul = '10.45' }
+solution = '''$100 \times 0{,}6368 - 95{,}12 \times 0{,}5596$.'''
+
+[[question.partie.piege]]
+reponse = '63.68'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix d'exercice à payer ?'''
+
+[[question.partie.piege]]
+reponse = '7.72'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le prix d'exercice **actualisé** ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K05'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''La formule donne $N(d_2) \approx 0{,}56$. Un ami dit : « Il y a donc 56 % de chances que mon option soit exercée. » A-t-il raison ?'''
+solution = '''Avec la probabilité **réelle**, le chiffre dépendrait du rendement attendu de l'action. La formule ne le connaît pas.'''
+
+[[question.choix]]
+texte = '''Seulement avec la probabilité risque-neutre'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est exact, puisque $N(d_2)$ est la probabilité que $S_T$ dépasse $K$'''
+erreur = 'notion:risque_neutre'
+retour = '''Avec quelle probabilité a-t-on calculé la loi de $S_T$ ?'''
+
+[[question.choix]]
+texte = '''C'est faux : 56 % est le gain moyen'''
+erreur = 'notion:formule'
+retour = '''Un gain se mesure-t-il sans unité ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K06'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Taux nul, $S_0 = K = 100$ €, un an. Le prix du call suit presque une droite : $0{,}4 \times 100 \times \sigma$. Quelle volatilité donne un prix de 12 € ?'''
+reponse = '0.3'
+verif = { calcul = '0.3' }
+indices = [
+  '''Déplace la volatilité jusqu'à la ligne des 12 €.''',
+]
+solution = '''$12 \div 40 = 0{,}3$, soit 30 %. Lire la volatilité dans un prix : ce sera le chapitre 5.'''
+
+[[question.piege]]
+reponse = '0.12'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien vaut l'option, pour 12 % de volatilité ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''$S_0 = <<S>>$ €, $K e^{-rT} = <<D>>$ €, $N(d_1) = <<n>>$ et $N(d_2) = <<m>>$. Combien vaut le call, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$S_0 N(d_1) - K e^{-rT} N(d_2)$.''',
+]
+solution = '''$<<S>> \times <<n>> - <<D>> \times <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix d'exercice à payer ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé $N(d_1)$ et $N(d_2)$ ?'''
+
+[[question.jeu]]
+valeurs = { S = '50', n = '0.6', D = '48', m = '0.5', r = '6', w1 = '30', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { S = '200', n = '0.55', D = '190', m = '0.5', r = '15', w1 = '110', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { S = '80', n = '0.7', D = '75', m = '0.6', r = '11', w1 = '56', w2 = '5' }
+
+[[question]]
+id = 'QUANT-301.C4.K08'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Le prix d'exercice est de 100 €, soit 95 € une fois actualisé. La probabilité risque-neutre d'exercer est de 0,56. Combien vaut aujourd'hui ce paiement **possible** ?'''
+solution = '''$0{,}56 \times 95 \approx 53$. C'est exactement le second terme de la formule.'''
+
+[[question.choix]]
+texte = '''Environ 53 €'''
+correct = true
+
+[[question.choix]]
+texte = '''95 €, le prix d'exercice actualisé'''
+erreur = 'methode:etape_oubliee'
+retour = '''Paies-tu dans tous les cas ?'''
+
+[[question.choix]]
+texte = '''56 €'''
+erreur = 'methode:etape_oubliee'
+retour = '''Ce paiement a-t-il lieu aujourd'hui ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K09'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un billet paie $<<a>>$ € si $S_T > K$, et rien sinon. $N(d_2) = <<n>>$, et un euro payé à la fin vaut $<<f>>$ € aujourd'hui. Quel est son prix, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Moyenne risque-neutre, puis actualisation.''',
+]
+solution = '''$<<a>> \times <<n>> \times <<f>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le billet paie-t-il à coup sûr ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', n = '0.45', f = '0.96', r = '43.2', w1 = '45', w2 = '96' }
+
+[[question.jeu]]
+valeurs = { a = '50', n = '0.4', f = '0.9', r = '18', w1 = '20', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '200', n = '0.25', f = '0.98', r = '49', w1 = '50', w2 = '196' }
+
+[[question]]
+id = 'QUANT-301.C4.K10'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Que mesure chaque morceau de $S_0 N(d_1) - K e^{-rT} N(d_2)$ ?'''
+solution = '''Chaque terme se lit : la formule est aussi une recette de copie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''$N(d_2)$'''
+solution = '''La chance que $S_T$ dépasse $K$, sous la probabilité du prix.'''
+
+[[question.partie.choix]]
+texte = '''La probabilité risque-neutre d'exercer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le nombre d'actions de la copie'''
+erreur = 'notion:formule'
+retour = '''Lequel des deux multiplie le cours $S_0$ ?'''
+
+[[question.partie.choix]]
+texte = '''Le prix d'exercice, vu d'aujourd'hui'''
+erreur = 'notion:formule'
+retour = '''Est-ce une somme en euros ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''$N(d_1)$'''
+solution = '''Il multiplie le cours : c'est une quantité d'actions.'''
+
+[[question.partie.choix]]
+texte = '''Le nombre d'actions de la copie'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La probabilité risque-neutre d'exercer'''
+erreur = 'notion:formule'
+retour = '''Lequel des deux multiplie le prix d'exercice ?'''
+
+[[question.partie.choix]]
+texte = '''Le prix d'exercice, vu d'aujourd'hui'''
+erreur = 'notion:formule'
+retour = '''Est-ce une somme en euros ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''$K e^{-rT}$'''
+solution = '''Le prix d'exercice se paie à la fin : on l'actualise.'''
+
+[[question.partie.choix]]
+texte = '''Le prix d'exercice, vu d'aujourd'hui'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le nombre d'actions de la copie'''
+erreur = 'notion:formule'
+retour = '''Une quantité d'actions se mesure-t-elle en euros ?'''
+
+[[question.partie.choix]]
+texte = '''La probabilité risque-neutre d'exercer'''
+erreur = 'notion:formule'
+retour = '''Une probabilité peut-elle valoir 95 € ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Tu lis $N(d_1) = 0{,}64$ et $N(d_2) = 0{,}56$. Que fait celui qui a **vendu** ce call et veut se couvrir ?'''
+solution = '''Pour copier un call, on détient $N(d_1)$ action, en partie à crédit. $N(d_2)$ sert à calculer l'emprunt.'''
+
+[[question.choix]]
+texte = '''Il achète 0,64 action par option vendue'''
+correct = true
+
+[[question.choix]]
+texte = '''Il achète 0,56 action, car l'option sera exercée avec cette probabilité'''
+erreur = 'notion:couverture'
+retour = '''Quel terme multiplie le cours, dans la formule ?'''
+
+[[question.choix]]
+texte = '''Il n'achète rien tant que l'action reste sous $K$'''
+erreur = 'notion:couverture'
+retour = '''Que contient la copie, au premier nœud d'un arbre ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K12'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Une action vaut $<<S>>$ €. Un call dessus vaut $<<C>>$ €, avec $N(d_1) = <<n>>$. Combien la copie doit-elle **emprunter**, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les actions valent plus que l'option. Qui paie la différence ?''',
+]
+solution = '''$<<S>> \times <<n>> - <<C>>$. C'est $K e^{-rT} N(d_2)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le prix du call paie-t-il une partie des actions ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'actions la copie contient-elle ?'''
+
+[[question.jeu]]
+valeurs = { S = '100', n = '0.6', C = '12', r = '48', w1 = '60', w2 = '88' }
+
+[[question.jeu]]
+valeurs = { S = '50', n = '0.7', C = '9', r = '26', w1 = '35', w2 = '41' }
+
+[[question.jeu]]
+valeurs = { S = '80', n = '0.25', C = '2', r = '18', w1 = '20', w2 = '78' }
+
+[[question]]
+id = 'QUANT-301.C4.K13'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''$d_2 = <<d>>$, $\sigma = <<s>>$, $T = <<T>>$ an(s). Combien vaut $d_1$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un écart-type de plus.''',
+]
+solution = '''$d_1 = <<d>> + <<s>> \times <<w>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''$d_1$ est-il au-dessus, ou en dessous de $d_2$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par la durée, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { d = '0.1', s = '0.2', T = '4', w = '2', r = '0.5', w1 = '-0.3', w2 = '0.9' }
+
+[[question.jeu]]
+valeurs = { d = '-0.3', s = '0.4', T = '0.25', w = '0.5', r = '-0.1', w1 = '-0.5', w2 = '-0.2' }
+
+[[question.jeu]]
+valeurs = { d = '0.5', s = '0.1', T = '9', w = '3', r = '0.8', w1 = '0.2', w2 = '1.4' }
+
+[[question]]
+id = 'QUANT-301.C4.K14'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Le call vaut 10,45 €, l'action 100 €, le prix d'exercice actualisé 95,12 €. Combien vaut le **put** de même prix d'exercice ?'''
+solution = '''$C - P = S_0 - K e^{-rT} = 4{,}88$, donc $P = 10{,}45 - 4{,}88$.'''
+
+[[question.choix]]
+texte = '''5,57 €'''
+correct = true
+
+[[question.choix]]
+texte = '''15,33 €'''
+erreur = 'signe:sens'
+retour = '''Quand l'action dépasse le prix d'exercice actualisé, lequel vaut le plus ?'''
+
+[[question.choix]]
+texte = '''10,45 €, comme le call, puisque l'action part du prix d'exercice'''
+erreur = 'notion:parite'
+retour = '''Que rapporte l'argent, pendant un an ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K15'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''$K e^{-rT} = <<D>>$ €, $S_0 = <<S>>$ €, $N(-d_2) = <<m>>$ et $N(-d_1) = <<n>>$. Combien vaut le put, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un put reçoit $K$ et livre l'action.''',
+]
+solution = '''$<<D>> \times <<m>> - <<S>> \times <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que dois-tu livrer, en exerçant un put ?'''
+
+[[question.jeu]]
+valeurs = { D = '95', m = '0.4', S = '100', n = '0.3', r = '8', w1 = '38' }
+
+[[question.jeu]]
+valeurs = { D = '48', m = '0.5', S = '50', n = '0.4', r = '4', w1 = '24' }
+
+[[question.jeu]]
+valeurs = { D = '190', m = '0.3', S = '200', n = '0.25', r = '7', w1 = '57' }
+
+[[question]]
+id = 'QUANT-301.C4.K16'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Une action de 100 € verse un dividende **continu**. On donne $e^{-\delta T} = 0{,}97$, $K e^{-rT} = 95$ €, et, une fois le dividende pris en compte, $N(d_1) = 0{,}6$ et $N(d_2) = 0{,}5$.'''
+solution = '''Un seul changement : $S_0 e^{-\delta T}$ remplace $S_0$, partout.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut l'action **sans** ses dividendes d'ici l'échéance, en euros ?'''
+reponse = '97'
+verif = { calcul = '97' }
+solution = '''$100 \times 0{,}97$.'''
+
+[[question.partie.piege]]
+reponse = '103'
+erreur = 'signe:sens'
+retour = '''Le détenteur du call reçoit-il les dividendes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut le premier terme de la formule, en euros ?'''
+reponse = '58.2'
+verif = { calcul = '58.2' }
+solution = '''$97 \times 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les dividendes ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut le call, en euros ?'''
+reponse = '10.7'
+verif = { calcul = '10.7' }
+solution = '''$58{,}20 - 95 \times 0{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '12.5'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les dividendes ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K17'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Une entreprise annonce un dividende plus élevé que prévu, versé avant l'échéance. Le cours ne bouge pas aujourd'hui. Que fait le prix d'un **call européen** ?'''
+solution = '''Le jour du versement, le cours baisse d'environ le dividende, et le détenteur du call ne le touche pas.'''
+
+[[question.choix]]
+texte = '''Il baisse'''
+correct = true
+
+[[question.choix]]
+texte = '''Il monte, car une entreprise qui verse plus à ses actionnaires est en meilleure santé'''
+erreur = 'notion:dividende'
+retour = '''Qui reçoit le dividende : l'actionnaire, ou le détenteur du call ?'''
+
+[[question.choix]]
+texte = '''Il ne bouge pas, puisque le cours ne bouge pas'''
+erreur = 'notion:dividende'
+retour = '''Que fera le cours, le jour du versement ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K18'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un call vaut $<<C>>$ €, l'action $<<S>>$ €, le prix d'exercice actualisé $<<D>>$ €. Combien vaut le put de mêmes caractéristiques, en euros ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<C>>-<<S>>+<<D>>' }
+indices = [
+  '''$P = C - S_0 + K e^{-rT}$.''',
+]
+solution = '''$<<C>> - <<S>> + <<D>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Lequel vaut le plus : le call, ou le put ?'''
+
+[[question.jeu]]
+valeurs = { C = '12', S = '100', D = '95', r = '7', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { C = '6', S = '50', D = '52', r = '8', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { C = '20', S = '150', D = '140', r = '10', w1 = '30' }
+
+[[question]]
+id = 'QUANT-301.C4.K19'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''L'action vaut 200 €, le prix d'exercice 100 €. L'exercice est presque certain : $N(d_1)$ et $N(d_2)$ valent presque 1. Que vaut le call, environ ?'''
+solution = '''La formule redonne le contrat à terme du chapitre 1 : une obligation d'acheter, car on achètera presque à coup sûr.'''
+
+[[question.choix]]
+texte = '''$S_0 - K e^{-rT}$'''
+correct = true
+
+[[question.choix]]
+texte = '''$S_0 - K$'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand paies-tu le prix d'exercice ?'''
+
+[[question.choix]]
+texte = '''$S_0$, le cours de l'action'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'action te sera-t-elle offerte ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K20'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Tout reste pareil, sauf un nombre. Que fait le prix du **call** ?'''
+solution = '''Monter la volatilité ou le taux aide le call. Monter le prix d'exercice le pénalise.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La volatilité augmente'''
+solution = '''Les branches s'écartent, la perte reste limitée.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens'
+retour = '''Que perd le détenteur, dans le pire des cas ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'notion:volatilite'
+retour = '''Où est $\sigma$, dans $d_1$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le prix d'exercice augmente'''
+solution = '''On paierait plus cher la même action.'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'signe:sens'
+retour = '''Préfères-tu payer plus, ou moins ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'notion:formule'
+retour = '''Où est $K$, dans la formule ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le taux sans risque augmente'''
+solution = '''Le paiement de $K$, plus tard, pèse moins lourd aujourd'hui.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens'
+retour = '''Que devient $K e^{-rT}$ ?'''
+
+[[question.partie.choix]]
+texte = '''Il ne bouge pas'''
+erreur = 'notion:formule'
+retour = '''Où est $r$, dans la formule ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K21'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Taux nul, $S_0 = K$. Un call d'un an vaut 8 €. Combien vaut, à peu près, le même call à **quatre** ans ?'''
+solution = '''Le prix suit $\sigma \sqrt{T}$, et $\sqrt{4} = 2$. L'approximation tient tant que $\sigma \sqrt{T}$ reste petit.'''
+
+[[question.choix]]
+texte = '''16 €'''
+correct = true
+
+[[question.choix]]
+texte = '''32 €, soit quatre fois plus de temps pour gagner'''
+erreur = 'notion:volatilite'
+retour = '''L'incertitude grandit-elle comme $T$, ou comme $\sqrt{T}$ ?'''
+
+[[question.choix]]
+texte = '''8 €, puisque le taux est nul'''
+erreur = 'notion:volatilite'
+retour = '''Le hasard a-t-il plus de temps pour agir ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K22'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Taux nul, $S_0 = K = <<S>>$ €, volatilité $<<s>>$, échéance $<<T>>$ an(s). Combien vaut le call, avec la règle $0{,}4 \, S_0 \, \sigma \sqrt{T}$ ? Réponds en euros.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Commence par $\sigma \sqrt{T}$.''',
+]
+solution = '''$0{,}4 \times <<S>> \times <<s>> \times <<w>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilite'
+retour = '''Multiplies-tu par la durée, ou par sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu multiplié par 0,4 ?'''
+
+[[question.jeu]]
+valeurs = { S = '50', s = '0.2', T = '2.25', w = '1.5', r = '6', w1 = '9', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { S = '100', s = '0.3', T = '0.25', w = '0.5', r = '6', w1 = '3', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { S = '200', s = '0.15', T = '4', w = '2', r = '24', w1 = '48', w2 = '60' }
+
+[[question]]
+id = 'QUANT-301.C4.K23'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un call vaut $<<c>>$ € quand $S_0 = K = 100$ €. Même taux, même volatilité, même durée. Combien vaut-il si $S_0 = K = <<S>>$ €, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$d_1$ et $d_2$ ne dépendent que du **rapport** $S_0/K$.''',
+]
+solution = '''$<<c>> \times <<S>> \div 100$. Changer d'échelle, c'est changer d'unité.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que deviennent $S_0$ et $K$, dans la formule ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:proportion'
+retour = '''Le prix suit-il l'écart, ou la proportion ?'''
+
+[[question.jeu]]
+valeurs = { c = '8', S = '300', r = '24', w1 = '8', w2 = '208' }
+
+[[question.jeu]]
+valeurs = { c = '6.4', S = '50', r = '3.2', w1 = '6.4', w2 = '-43.6' }
+
+[[question.jeu]]
+valeurs = { c = '9', S = '400', r = '36', w1 = '9', w2 = '309' }
+
+[[question]]
+id = 'QUANT-301.C4.K24'
+type = 'ordre'
+niveau = 4
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Remets dans l'ordre la démonstration de la formule du call.'''
+elements = [
+  '''Écrire le prix comme une moyenne actualisée des gains''',
+  '''Couper le gain en deux : l'action reçue, $K$ payé''',
+  '''Traduire $S_T > K$ en une condition sur $Z$''',
+  '''Lire dans cette condition la probabilité $N(d_2)$''',
+  '''Pour l'action reçue, décaler la cloche : $N(d_1)$ apparaît''',
+]
+solution = '''Une moyenne, deux morceaux, une cloche décalée. Rien d'autre.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''De quel gain parles-tu, et pourquoi en faire la moyenne ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''D'où viendrait la probabilité ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Commence par le morceau le plus simple. Lequel est-ce ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K25'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Un logiciel affiche un call européen à 3 €. L'action vaut 100 €, sans dividende, et le prix d'exercice actualisé 90 €.'''
+solution = '''Un prix de modèle se vérifie avec les bornes, avant toute discussion.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Sous quelle valeur, en euros, ce call ne peut-il **jamais** descendre ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$S_0 - K e^{-rT} = 100 - 90$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:arbitrage'
+retour = '''Que vaudrait une obligation d'acheter à ce prix ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaudrait le put, d'après la parité, en euros ?'''
+reponse = '-7'
+verif = { calcul = '-7' }
+solution = '''$3 - 100 + 90$ : un prix négatif, donc impossible.'''
+
+[[question.partie.piege]]
+reponse = '13'
+erreur = 'signe:sens'
+retour = '''Dans quel sens s'écrit la parité ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'signe:oubli'
+retour = '''Que vaut $3 - 100 + 90$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que fais-tu ?'''
+solution = '''Taux saisi en pour cent, durée en jours, signe oublié : l'erreur est presque toujours là.'''
+
+[[question.partie.choix]]
+texte = '''Je cherche une erreur de saisie ou de signe'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''J'achète ce call, puisqu'il n'est vraiment pas cher'''
+erreur = 'notion:modele'
+retour = '''Est-ce un prix de marché, ou un affichage ?'''
+
+[[question.partie.choix]]
+texte = '''Je garde 3 €, puisque la formule est exacte'''
+erreur = 'notion:arbitrage'
+retour = '''Un put peut-il avoir un prix négatif ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K26'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Quel nombre n'apparaît **pas** dans la formule ?'''
+solution = '''Deux investisseurs en désaccord sur l'avenir de l'action trouvent le même prix d'option.'''
+
+[[question.choix]]
+texte = '''Le rendement attendu de l'action'''
+correct = true
+
+[[question.choix]]
+texte = '''Le taux sans risque'''
+erreur = 'notion:formule'
+retour = '''Comment actualises-tu $K$ ?'''
+
+[[question.choix]]
+texte = '''La durée jusqu'à l'échéance'''
+erreur = 'notion:formule'
+retour = '''Que contient $\sigma \sqrt{T}$ ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K27'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Pour un call, $N(d_1) = <<n>>$. Combien d'actions contient la copie du **put** de mêmes caractéristiques, sans dividende ? Une vente compte en négatif.'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Dérive la parité : le call moins le put, c'est une action moins un placement.''',
+]
+solution = '''$<<n>> - 1$ : la copie du put **vend** l'action.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:oubli'
+retour = '''Le put gagne-t-il quand l'action monte, ou quand elle baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:parite'
+retour = '''Que donne le call moins le put ?'''
+
+[[question.jeu]]
+valeurs = { n = '0.6', r = '-0.4', w1 = '0.4', w2 = '-0.6' }
+
+[[question.jeu]]
+valeurs = { n = '0.25', r = '-0.75', w1 = '0.75', w2 = '-0.25' }
+
+[[question.jeu]]
+valeurs = { n = '0.9', r = '-0.1', w1 = '0.1', w2 = '-0.9' }
+
+[[question]]
+id = 'QUANT-301.C4.K28'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Tu achètes une action $<<S>>$ €, tu achètes un put $<<P>>$ € et tu **vends** un call $<<C>>$ €, tous deux de prix d'exercice $K$. Combien as-tu dépensé, en euros ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<S>>+<<P>>-<<C>>' }
+indices = [
+  '''Une vente fait rentrer de l'argent.''',
+]
+solution = '''$<<S>> + <<P>> - <<C>>$. À la fin, tu as $K$ dans tous les cas : c'est donc $K e^{-rT}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:oubli'
+retour = '''Le call te coûte-t-il de l'argent, ou t'en rapporte-t-il ?'''
+
+[[question.jeu]]
+valeurs = { S = '100', P = '6', C = '11', r = '95', w1 = '117' }
+
+[[question.jeu]]
+valeurs = { S = '50', P = '4', C = '6', r = '48', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { S = '80', P = '9', C = '13', r = '76', w1 = '102' }
+
+[[question]]
+id = 'QUANT-301.C4.K29'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''En entretien : « Pourquoi $N(d_1)$ est-il plus grand que $N(d_2)$ ? »'''
+solution = '''L'action reçue vaut d'autant plus que $S_T$ est haut. On la pèse donc avec une cloche décalée vers le haut, de $\sigma \sqrt{T}$.'''
+
+[[question.choix]]
+texte = '''Parce que l'action reçue vaut plus, justement dans les cas où l'on exerce'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce qu'on ajoute une marge de sécurité au nombre d'actions, pour couvrir les frais'''
+erreur = 'notion:formule'
+retour = '''As-tu vu des frais, dans la démonstration ?'''
+
+[[question.choix]]
+texte = '''Parce que $d_1$ utilise la probabilité réelle'''
+erreur = 'notion:risque_neutre'
+retour = '''Le rendement attendu apparaît-il dans $d_1$ ?'''
+
+[[question]]
+id = 'QUANT-301.C4.K30'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:formule_black_scholes']
+enonce = '''Cours, prix d'exercice, durée, taux, volatilité. Lequel de ces cinq nombres ne se lit **nulle part** sur le marché ?'''
+solution = '''Il faut l'estimer, ou la déduire du prix d'une option. C'est tout le chapitre suivant.'''
+
+[[question.choix]]
+texte = '''La volatilité future'''
+correct = true
+
+[[question.choix]]
+texte = '''Le taux, car il change tous les jours'''
+erreur = 'notion:observable'
+retour = '''Un nombre qui change se lit-il quand même ?'''
+
+[[question.choix]]
+texte = '''La durée jusqu'à l'échéance'''
+erreur = 'notion:observable'
+retour = '''Le contrat ne donne-t-il pas une date ?'''

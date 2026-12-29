@@ -1,0 +1,931 @@
+# Parcours en cartes de QUANT-301.C2. Modèle de Cox-Ross-Rubinstein : calibrer u et d, q, valoriser à plusieurs pas, option américaine. Données fictives.
+
+[[notion]]
+id = 'QUANT-301.C2:calibrer'
+titre = '''Régler l'arbre sur une volatilité'''
+competence = 'QUANT-301:modele_crr'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-301.C2:proba'
+titre = '''La probabilité dans cet arbre'''
+competence = 'QUANT-301:modele_crr'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-301.C2:valoriser'
+titre = '''Valoriser à plusieurs pas'''
+competence = 'QUANT-301:modele_crr'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-301.C2:americaine'
+titre = '''Attendre ou exercer'''
+competence = 'QUANT-301:modele_crr'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-301.C2.P1'
+indices = [
+  '''$\sigma \times \sqrt{\Delta t}$, avec $\Delta t = 1/4$.''',
+]
+solution = '''$0{,}3 \times 0{,}5 = 0{,}15$.'''
+
+[[point.piege]]
+reponse = '0.075'
+erreur = 'notion:volatilite'
+retour = '''Divises-tu par le nombre de pas, ou par sa racine ?'''
+
+[[point]]
+id = 'QUANT-301.C2.P2'
+indices = [
+  '''$q = (R - d) \div (u - d)$.''',
+]
+solution = '''$(1{,}034 - 0{,}8) \div (1{,}25 - 0{,}8) = 0{,}52$.'''
+
+[[point.piege]]
+reponse = '0.48'
+erreur = 'notion:risque_neutre'
+retour = '''Est-ce la chance de hausse, ou de baisse ?'''
+
+[[point]]
+id = 'QUANT-301.C2.P3'
+indices = [
+  '''Moyenne des deux valeurs, puis division par 1,25.''',
+]
+solution = '''$(0{,}5 \times 30 + 0{,}5 \times 10) \div 1{,}25 = 16$.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[point]]
+id = 'QUANT-301.C2.P4'
+indices = [
+  '''Compare ce que rapporte l'exercice à ce que vaut l'attente.''',
+]
+solution = '''Exercer rapporte $70 - 52 = 18$ €, plus que 15 €.'''
+
+[[point.piege]]
+reponse = '15'
+erreur = 'enonce:lecture'
+retour = '''Combien rapporte l'exercice, maintenant ?'''
+
+[[point.piege]]
+reponse = '33'
+erreur = 'notion:operation'
+retour = '''Peut-on exercer **et** attendre ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K01'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une action bouge d'environ 20 % **par an**. Tu construis un arbre avec un pas par semaine, soit 52 pas. De combien doit-elle bouger à chaque pas ?'''
+solution = '''$20 \div \sqrt{52} \approx 2{,}8$. Les hausses et les baisses se compensent en partie : il faut des pas plus grands que 20 ÷ 52.'''
+
+[[question.choix]]
+texte = '''D'environ 2,8 %'''
+correct = true
+
+[[question.choix]]
+texte = '''D'environ 0,4 %, soit 20 % partagés entre les 52 semaines'''
+erreur = 'notion:volatilite'
+retour = '''Que devient le mouvement total, si hausses et baisses se compensent ?'''
+
+[[question.choix]]
+texte = '''De 20 % à chaque pas'''
+erreur = 'notion:volatilite'
+retour = '''Que deviendrait l'action, en 52 pas ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K02'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une action de 100 € est multipliée par 1,25, puis par 0,8. Où est-elle ?'''
+solution = '''$1{,}25 \times 0{,}8 = 1$. Une hausse puis une baisse la ramènent exactement au départ.'''
+
+[[question.choix]]
+texte = '''À 100 €'''
+correct = true
+
+[[question.choix]]
+texte = '''À 105 €, car elle a gagné 25 % et perdu 20 %'''
+erreur = 'notion:variation'
+retour = '''De quel montant perd-elle 20 % ?'''
+
+[[question.choix]]
+texte = '''À 98 €'''
+erreur = 'notion:variation'
+retour = '''Combien vaut $1{,}25 \times 0{,}8$ ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''La volatilité vaut $<<s>>$ par an, et l'année est découpée en $<<n>>$ pas. Combien vaut $\sigma \sqrt{\Delta t}$, la taille d'un pas ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$\Delta t = 1/<<n>>$, donc $\sqrt{\Delta t} = 1/<<w>>$.''',
+]
+solution = '''$<<s>> \div <<w>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:volatilite'
+retour = '''Divises-tu par le nombre de pas, ou par sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce le mouvement d'un an, ou d'un pas ?'''
+
+[[question.jeu]]
+valeurs = { s = '0.2', n = '4', w = '2', r = '0.1', w1 = '0.05', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { s = '0.24', n = '16', w = '4', r = '0.06', w1 = '0.015', w2 = '0.24' }
+
+[[question.jeu]]
+valeurs = { s = '0.4', n = '25', w = '5', r = '0.08', w1 = '0.016', w2 = '0.4' }
+
+[[question]]
+id = 'QUANT-301.C2.K04'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une action vaut 100 €. Sa volatilité est de 20 % par an, et l'arbre fait **quatre** pas par an. On donne $e^{0{,}1} \approx 1{,}1052$ et $e^{-0{,}1} \approx 0{,}9048$.'''
+solution = '''Tout vient d'un seul nombre : la taille du pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut $\sigma \sqrt{\Delta t}$ ?'''
+reponse = '0.1'
+verif = { calcul = '0.1' }
+solution = '''$0{,}2 \times \sqrt{1/4}$.'''
+
+[[question.partie.piege]]
+reponse = '0.05'
+erreur = 'notion:volatilite'
+retour = '''Que vaut la racine de 1/4 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut l'action après une hausse, en euros ?'''
+reponse = '110.52'
+tolerance = '0.01'
+verif = { calcul = '110.52' }
+solution = '''$100 \times e^{0{,}1}$.'''
+
+[[question.partie.piege]]
+reponse = '110'
+erreur = 'notion:exponentielle'
+retour = '''As-tu utilisé l'exponentielle, ou ajouté 10 % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et après une hausse **puis** une baisse, en euros ?'''
+reponse = '100'
+tolerance = '0.01'
+verif = { calcul = '100' }
+solution = '''$e^{0{,}1} \times e^{-0{,}1} = 1$.'''
+
+[[question.partie.piege]]
+reponse = '90.48'
+erreur = 'enonce:lecture'
+retour = '''D'où part la baisse ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K05'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un camarade découpe l'année en 12 pas. Avec $\sigma = 24$ %, il fait bouger l'action de 2 % à chaque pas. Que se passe-t-il ?'''
+solution = '''Il faudrait $24 \div \sqrt{12} \approx 6{,}9$ %. Avec 2 %, la volatilité annuelle de l'arbre n'est que de $2 \times \sqrt{12} \approx 6{,}9$ %.'''
+
+[[question.choix]]
+texte = '''Son arbre est beaucoup trop calme'''
+correct = true
+
+[[question.choix]]
+texte = '''Son arbre est juste, puisque 12 fois 2 % redonnent bien 24 %'''
+erreur = 'notion:volatilite'
+retour = '''Les douze mouvements vont-ils tous dans le même sens ?'''
+
+[[question.choix]]
+texte = '''Son arbre est trop agité'''
+erreur = 'notion:volatilite'
+retour = '''Compare 2 % à $24 \div \sqrt{12}$. Lequel est le plus grand ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K06'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une action part de 100 €. Chaque hausse la multiplie par 1,1052, chaque baisse par 0,9048. Combien de hausses **de plus que de baisses** faut-il pour qu'elle dépasse 150 € ?'''
+reponse = '5'
+verif = { calcul = '5' }
+indices = [
+  '''Cherche le premier point au-dessus de la ligne.''',
+]
+solution = '''$1{,}1052^4 \approx 1{,}492$ ne suffit pas. $1{,}1052^5 \approx 1{,}649$ suffit.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:compte'
+retour = '''Combien vaut l'action après 4 hausses nettes ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''$u = 1{,}25$ et $d = 0{,}8$. Une action de 100 € connaît $<<a>>$ hausses et $<<b>>$ baisses, dans le désordre. Combien vaut-elle, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une hausse et une baisse s'annulent.''',
+]
+solution = '''Il reste l'effet de $<<a>> - <<b>>$ pas dans le même sens.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les baisses ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', r = '156.25', w1 = '195.3125' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', r = '64', w1 = '125' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', r = '125', w1 = '195.3125' }
+
+[[question]]
+id = 'QUANT-301.C2.K08'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Dans l'arbre de Cox, Ross et Rubinstein, on raccourcit les pas : un mois, un jour, une heure. Vers quoi va la probabilité risque-neutre d'une hausse ?'''
+solution = '''Sur un pas très court, le taux compte à peine, et $u$ et $d$ sont presque symétriques autour de 1.'''
+
+[[question.choix]]
+texte = '''Vers 0,5'''
+correct = true
+
+[[question.choix]]
+texte = '''Vers 1, car le taux pousse l'action à la hausse à chaque nouveau pas'''
+erreur = 'notion:risque_neutre'
+retour = '''Que rapporte un placement en une heure ?'''
+
+[[question.choix]]
+texte = '''Vers 0, car les pas deviennent minuscules'''
+erreur = 'notion:risque_neutre'
+retour = '''La hausse devient-elle plus rare que la baisse ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K09'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''$u = 1{,}25$, $d = 0{,}8$. Un euro placé pendant un pas devient $<<R>>$ €. Quelle est la probabilité risque-neutre d'une hausse ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$q = (R - d) \div (u - d)$.''',
+]
+solution = '''$(<<R>> - 0{,}8) \div 0{,}45$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:risque_neutre'
+retour = '''Est-ce la chance de hausse, ou de baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par $u - d$ ?'''
+
+[[question.jeu]]
+valeurs = { R = '1.07', r = '0.6', w1 = '0.4', w2 = '0.27' }
+
+[[question.jeu]]
+valeurs = { R = '1.016', r = '0.48', w1 = '0.52', w2 = '0.216' }
+
+[[question.jeu]]
+valeurs = { R = '1.043', r = '0.54', w1 = '0.46', w2 = '0.243' }
+
+[[question]]
+id = 'QUANT-301.C2.K10'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Tu changes **un seul** réglage de l'arbre. Que se passe-t-il d'abord ?'''
+solution = '''$\sigma$ écarte les branches, $r$ déplace la probabilité, le nombre de pas affine le dessin.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La volatilité $\sigma$ augmente'''
+solution = '''$u = e^{\sigma \sqrt{\Delta t}}$ monte, $d = 1/u$ baisse.'''
+
+[[question.partie.choix]]
+texte = '''Les branches s'écartent'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seule la probabilité $q$ bouge'''
+erreur = 'notion:volatilite'
+retour = '''$\sigma$ entre-t-elle dans $u$ ?'''
+
+[[question.partie.choix]]
+texte = '''Les branches se resserrent'''
+erreur = 'signe:sens'
+retour = '''Une action plus agitée fait-elle de plus petits pas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Le taux $r$ augmente'''
+solution = '''$u$ et $d$ ne contiennent pas $r$.'''
+
+[[question.partie.choix]]
+texte = '''Seule la probabilité $q$ bouge'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les branches s'écartent'''
+erreur = 'notion:risque_neutre'
+retour = '''Où est $r$, dans $u$ et $d$ ?'''
+
+[[question.partie.choix]]
+texte = '''Les branches se resserrent'''
+erreur = 'notion:risque_neutre'
+retour = '''Où est $r$, dans $u$ et $d$ ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le nombre de pas par an augmente'''
+solution = '''$\Delta t$ diminue, donc $\sigma \sqrt{\Delta t}$ aussi.'''
+
+[[question.partie.choix]]
+texte = '''Les branches se resserrent'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les branches s'écartent'''
+erreur = 'signe:sens'
+retour = '''Que devient $\sqrt{\Delta t}$ ?'''
+
+[[question.partie.choix]]
+texte = '''Rien ne bouge'''
+erreur = 'notion:volatilite'
+retour = '''Que devient $\sqrt{\Delta t}$ ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Des analystes attendent **12 %** de hausse par an pour cette action. Où entres-tu ce nombre dans l'arbre ?'''
+solution = '''Le cours d'aujourd'hui tient déjà compte des attentes. L'arbre n'a besoin que de $\sigma$, de $r$ et du découpage.'''
+
+[[question.choix]]
+texte = '''Nulle part'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans la probabilité de hausse, à la place du taux sans risque'''
+erreur = 'notion:risque_neutre'
+retour = '''Que ferait alors un concurrent, avec une copie du dérivé ?'''
+
+[[question.choix]]
+texte = '''Dans $u$, que l'on augmente un peu'''
+erreur = 'notion:risque_neutre'
+retour = '''De quoi dépend $u$ ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K12'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une devise bouge très peu : $\sigma = 2$ %. Le taux vaut 5 % et l'arbre fait un seul pas d'un an. Tu trouves $q \approx 1{,}8$. Que s'est-il passé ?'''
+solution = '''$u \approx 1{,}02$ est plus petit que $R \approx 1{,}05$. Avec plus de pas, $\sigma \sqrt{\Delta t}$ dépasse de nouveau $r \Delta t$, et $q$ redevient une probabilité.'''
+
+[[question.choix]]
+texte = '''Le pas est trop long : la hausse rapporte moins que le placement'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien d'anormal : une probabilité risque-neutre peut dépasser 1'''
+erreur = 'notion:risque_neutre'
+retour = '''Quel poids aurait alors la baisse ?'''
+
+[[question.choix]]
+texte = '''La volatilité est trop forte pour un seul pas'''
+erreur = 'signe:sens'
+retour = '''Compare $u$ et $R$. Lequel est le plus grand ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K13'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Chaque pas ajoute une variance de $<<v>>$ au rendement logarithmique. Les pas sont indépendants, et il y en a $<<n>>$ par an. Quelle est la **volatilité** annuelle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les variances s'ajoutent. La volatilité est la racine de la variance.''',
+]
+solution = '''$\sqrt{<<n>> \times <<v>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:variance'
+retour = '''Est-ce la variance, ou la volatilité ?'''
+
+[[question.jeu]]
+valeurs = { v = '0.0009', n = '100', r = '0.3', w1 = '0.09' }
+
+[[question.jeu]]
+valeurs = { v = '0.0004', n = '400', r = '0.4', w1 = '0.16' }
+
+[[question.jeu]]
+valeurs = { v = '0.0025', n = '16', r = '0.2', w1 = '0.04' }
+
+[[question]]
+id = 'QUANT-301.C2.K14'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un arbre volontairement agité, pour garder des nombres ronds : $u = 2$, $d = 0{,}5$, et un euro placé devient 1,25 €. Combien vaut $q$ ?'''
+solution = '''$(1{,}25 - 0{,}5) \div (2 - 0{,}5) = 0{,}5$. Chaque nœud vaut donc $0{,}5 \times$ (haut + bas) ÷ 1,25, soit $0{,}4 \times$ (haut + bas).'''
+
+[[question.choix]]
+texte = '''0,5'''
+correct = true
+
+[[question.choix]]
+texte = '''0,625, soit la moitié de 1,25'''
+erreur = 'notion:risque_neutre'
+retour = '''Quelle est la formule de $q$ ?'''
+
+[[question.choix]]
+texte = '''0,75'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par $u - d$ ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K15'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Même arbre : chaque nœud vaut $0{,}4 \times$ (haut + bas). Une action de 40 € finit, après deux pas, à 160 €, 40 € ou 10 €. Un put **européen** permet de la vendre 50 €.'''
+solution = '''À la fin, le put paie 0 €, 10 € ou 40 €. Ensuite, on remonte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut le put après une **hausse**, en euros ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$0{,}4 \times (0 + 10)$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et après une **baisse**, en euros ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$0{,}4 \times (10 + 40)$.'''
+
+[[question.partie.piege]]
+reponse = '25'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:lecture'
+retour = '''Ce put peut-il être exercé avant la fin ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et aujourd'hui, en euros ?'''
+reponse = '9.6'
+verif = { calcul = '9.6' }
+solution = '''$0{,}4 \times (4 + 20)$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ce pas aussi ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K16'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un arbre de $<<n>>$ pas, avec $q = 0{,}5$. $<<c>>$ chemins contiennent exactement $<<k>>$ hausses. Quelle est la probabilité risque-neutre d'arriver à ce cours ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<c>>/2**<<n>>' }
+indices = [
+  '''Tous les chemins ont la même probabilité quand $q = 0{,}5$.''',
+]
+solution = '''$<<c>> \div 2^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de chemins mènent à ce cours ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', k = '2', c = '6', r = '0.375', w1 = '0.0625' }
+
+[[question.jeu]]
+valeurs = { n = '5', k = '4', c = '5', r = '0.15625', w1 = '0.03125' }
+
+[[question.jeu]]
+valeurs = { n = '6', k = '1', c = '6', r = '0.09375', w1 = '0.015625' }
+
+[[question]]
+id = 'QUANT-301.C2.K17'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un arbre de 4 pas, $q = 0{,}5$. Un call ne gagne que s'il y a **au moins 3** hausses. Quelle est cette probabilité ?'''
+reponse = '0.3125'
+forme = 'probabilite'
+verif = { calcul = '0.3125' }
+indices = [
+  '''Exactement 3 hausses, ou exactement 4.''',
+]
+solution = '''$(4 + 1) \div 16$.'''
+
+[[question.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''Et quatre hausses ?'''
+
+[[question.piege]]
+reponse = '0.0625'
+erreur = 'methode:etape_oubliee'
+retour = '''Et trois hausses ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K18'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''La volatilité double. Le cours et le taux ne changent pas. Que fait le prix d'un **put** ?'''
+solution = '''Les branches s'écartent des deux côtés. Le put profite des cours plus bas, et ne perd rien de plus quand l'action monte très haut.'''
+
+[[question.choix]]
+texte = '''Il augmente'''
+correct = true
+
+[[question.choix]]
+texte = '''Il baisse, car l'action peut maintenant monter beaucoup plus haut'''
+erreur = 'notion:volatilite'
+retour = '''Combien paie le put à 160 € ? Et à 300 € ?'''
+
+[[question.choix]]
+texte = '''Il ne bouge pas, car hausses et baisses se compensent'''
+erreur = 'notion:volatilite'
+retour = '''Le put paie-t-il de la même façon des deux côtés ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K19'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Toujours $u = 2$, $d = 0{,}5$, $R = 1{,}25$. À un nœud, une option vaudra ensuite $<<a>>$ € ou $<<b>>$ €. Que vaut-elle à ce nœud, en euros ?'''
+reponse = '<<r>>'
+verif = { calcul = '0.4*(<<a>>+<<b>>)' }
+indices = [
+  '''$q = 0{,}5$, puis on actualise.''',
+]
+solution = '''$0{,}5 \times (<<a>> + <<b>>) \div 1{,}25$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le cas de la baisse ?'''
+
+[[question.jeu]]
+valeurs = { a = '60', b = '5', r = '26', w1 = '32.5', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '35', b = '10', r = '18', w1 = '22.5', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '85', b = '15', r = '40', w1 = '50', w2 = '34' }
+
+[[question]]
+id = 'QUANT-301.C2.K20'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Le put est maintenant **américain**. Après une baisse, l'action vaut 20 €. Attendre vaut 20 €. Exercer, c'est vendre 50 € une action de 20 €. Que fait-on ?'''
+solution = '''$50 - 20 = 30$, plus que 20. La valeur du nœud devient 30 €.'''
+
+[[question.choix]]
+texte = '''On exerce : le nœud vaut 30 €'''
+correct = true
+
+[[question.choix]]
+texte = '''On attend : l'action peut encore tomber à 10 €, et le put payer 40 €'''
+erreur = 'notion:americaine'
+retour = '''Que vaut aujourd'hui cette attente, une fois la moyenne faite et actualisée ?'''
+
+[[question.choix]]
+texte = '''On additionne : le nœud vaut 50 €'''
+erreur = 'notion:americaine'
+retour = '''Peut-on exercer et garder l'option ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K21'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Le put américain vaut 4 € après une hausse, 30 € après une baisse. Chaque nœud vaut $0{,}4 \times$ (haut + bas). L'action vaut 40 €, le prix d'exercice est de 50 €. Le put **européen** valait 9,60 €.'''
+solution = '''Le droit d'exercer plus tôt a un prix.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut l'**attente** aujourd'hui, en euros ?'''
+reponse = '13.6'
+verif = { calcul = '13.6' }
+solution = '''$0{,}4 \times (4 + 30)$.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu actualisé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien rapporterait l'exercice **immédiat**, en euros ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$50 - 40$ : on attend donc.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:lecture'
+retour = '''Combien reçois-tu, en vendant 50 € une action de 40 € ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut, en euros, le droit d'exercer avant la fin ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$13{,}60 - 9{,}60$.'''
+
+[[question.partie.piege]]
+reponse = '13.6'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien le put américain dépasse-t-il l'européen ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K22'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un call américain sur une action **sans dividende** est très gagnant. L'exercer tout de suite est-il une bonne idée ?'''
+solution = '''Exercer, c'est payer le prix d'exercice plus tôt que nécessaire et jeter la protection contre une chute. Mieux vaut vendre l'option.'''
+
+[[question.choix]]
+texte = '''Non : le vendre rapporte au moins autant'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, car un gain encaissé ne peut plus disparaître si l'action baisse'''
+erreur = 'notion:americaine'
+retour = '''Et si tu vendais l'option, plutôt que de l'exercer ?'''
+
+[[question.choix]]
+texte = '''Oui, comme pour un put très gagnant'''
+erreur = 'notion:americaine'
+retour = '''Le put reçoit de l'argent. Et le call ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K23'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-301:modele_crr']
+enonce = '''Un put américain a un prix d'exercice de $<<K>>$ €. À ce nœud, l'action vaut $<<S>>$ €, et attendre vaut $<<c>>$ €. Combien vaut l'option, en euros ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<v>>' }
+indices = [
+  '''Compare $<<K>> - <<S>>$ et $<<c>>$.''',
+]
+solution = '''Exercer rapporte $<<e>>$ €, attendre vaut $<<c>>$ € : on garde le plus grand.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:operation'
+retour = '''Peut-on exercer **et** attendre ?'''
+
+[[question.jeu]]
+valeurs = { K = '50', S = '38', c = '9', v = '12', e = '12', r = '12', w1 = '21' }
+
+[[question.jeu]]
+valeurs = { K = '80', S = '75', c = '8', v = '8', e = '5', r = '8', w1 = '13' }
+
+[[question.jeu]]
+valeurs = { K = '60', S = '41', c = '17', v = '19', e = '19', r = '19', w1 = '36' }
+
+[[question]]
+id = 'QUANT-301.C2.K24'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-301:modele_crr']
+enonce = '''Une action va verser demain un **gros** dividende. Quel call américain peut-il valoir la peine d'exercer aujourd'hui ?'''
+solution = '''Le cours baisse d'environ le montant du dividende, que seul le détenteur de l'action reçoit. On compare, à ce nœud, le dividende gagné à la valeur de l'attente.'''
+
+[[question.choix]]
+texte = '''Un call très gagnant, juste avant le versement'''
+correct = true
+
+[[question.choix]]
+texte = '''Un call perdant, pour récupérer au moins le dividende'''
+erreur = 'notion:americaine'
+retour = '''Combien paierais-tu l'action, avec un call perdant ?'''
+
+[[question.choix]]
+texte = '''N'importe quel call, une fois le dividende versé'''
+erreur = 'notion:americaine'
+retour = '''Qui reçoit alors le dividende ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K25'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Tu valorises un call avec 50 pas : 10,41 €. Puis avec 51 : 10,49 €. Puis avec 52 : 10,41 €. Que fais-tu ?'''
+solution = '''Le prix **oscille** autour de sa limite, selon la place du prix d'exercice entre deux branches. La moyenne de deux arbres voisins efface l'essentiel.'''
+
+[[question.choix]]
+texte = '''Je prends la moyenne de deux résultats voisins'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde 10,49 €, le résultat le plus élevé, par prudence'''
+erreur = 'notion:convergence'
+retour = '''Que donnerait un arbre de 53 pas ?'''
+
+[[question.choix]]
+texte = '''Je conclus que l'arbre est faux'''
+erreur = 'notion:convergence'
+retour = '''Les résultats s'éloignent-ils de plus en plus ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K26'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''L'erreur de l'arbre diminue comme $1/n$. Avec $<<n>>$ pas, elle vaut $<<e>>$ €. Combien vaut-elle environ avec $<<m>>$ pas, en euros ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Par combien le nombre de pas est-il multiplié ?''',
+]
+solution = '''$<<e>> \times <<n>> \div <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Plus de pas : l'erreur grandit-elle ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', m = '400', e = '0.04', r = '0.01', w1 = '0.16' }
+
+[[question.jeu]]
+valeurs = { n = '50', m = '150', e = '0.09', r = '0.03', w1 = '0.27' }
+
+[[question.jeu]]
+valeurs = { n = '100', m = '500', e = '0.08', r = '0.016', w1 = '0.4' }
+
+[[question]]
+id = 'QUANT-301.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Tu doubles le nombre de pas de ton arbre. Que devient le temps de calcul ?'''
+solution = '''Un arbre de $n$ pas a environ $n^2/2$ nœuds. L'erreur, elle, n'est divisée que par deux.'''
+
+[[question.choix]]
+texte = '''Il est multiplié par quatre environ'''
+correct = true
+
+[[question.choix]]
+texte = '''Il double, car il y a deux fois plus de pas à calculer'''
+erreur = 'notion:complexite'
+retour = '''Les derniers pas ont-ils autant de nœuds que les premiers ?'''
+
+[[question.choix]]
+texte = '''Il est mis au carré, comme le nombre de chemins'''
+erreur = 'notion:complexite'
+retour = '''Calcule-t-on chaque chemin, ou chaque nœud ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K28'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''L'action vaut 40 € ; elle passera à 80 € ou 20 €. L'arbre donne, pour ton option, $<<a>>$ € puis $<<b>>$ € à ces deux nœuds. Combien d'actions faut-il pour la copier aujourd'hui ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<b>>)/60' }
+indices = [
+  '''L'écart des valeurs, divisé par l'écart des cours.''',
+]
+solution = '''$(<<a>> - <<b>>) \div (80 - 20)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien les deux cours s'écartent-ils ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''L'écart des cours vaut-il 40 € ?'''
+
+[[question.jeu]]
+valeurs = { a = '36', b = '6', r = '0.5', w1 = '30', w2 = '0.75' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '18', r = '-0.25', w1 = '-15', w2 = '-0.375' }
+
+[[question.jeu]]
+valeurs = { a = '45', b = '3', r = '0.7', w1 = '42', w2 = '1.05' }
+
+[[question]]
+id = 'QUANT-301.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''En entretien : « De quoi avez-vous besoin pour construire un arbre de Cox-Ross-Rubinstein ? »'''
+solution = '''Le cours fixe le départ, $\sigma$ écarte les branches, $r$ donne $q$, la durée et les pas donnent $\Delta t$.'''
+
+[[question.choix]]
+texte = '''Du cours, de la volatilité, du taux, de la durée et du nombre de pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Du cours, du rendement attendu de l'action, et de la probabilité de hausse'''
+erreur = 'notion:risque_neutre'
+retour = '''Où entre le rendement attendu ?'''
+
+[[question.choix]]
+texte = '''De l'historique complet des cours'''
+erreur = 'notion:volatilite'
+retour = '''Que retient-on de cet historique, s'il sert ?'''
+
+[[question]]
+id = 'QUANT-301.C2.K30'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-301:modele_crr']
+enonce = '''Le chapitre 4 donne une **formule** pour les options européennes. Pourquoi garder les arbres ?'''
+solution = '''À chaque nœud, l'arbre compare attendre et exercer. La formule ne sait pas le faire.'''
+
+[[question.choix]]
+texte = '''Pour les options américaines'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour les options européennes, que l'arbre valorise plus précisément que la formule'''
+erreur = 'notion:convergence'
+retour = '''Vers quoi va le prix de l'arbre, avec beaucoup de pas ?'''
+
+[[question.choix]]
+texte = '''Parce qu'ils sont plus rapides à calculer'''
+erreur = 'notion:complexite'
+retour = '''Combien de nœuds pour 1 000 pas ?'''
