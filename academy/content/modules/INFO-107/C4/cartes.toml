@@ -1,0 +1,1390 @@
+# Parcours en cartes de INFO-107.C4. assert, cas limites, erreurs attendues, chasse méthodique. Données fictives.
+
+[[notion]]
+id = 'INFO-107.C4:verifier'
+titre = '''Un test qui dit oui ou non'''
+competence = 'INFO-107:tests_simples'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'INFO-107.C4:limites'
+titre = '''Les cas qui font mal'''
+competence = 'INFO-107:tests_simples'
+questions = ['P2', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K29', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'INFO-107.C4:refuser'
+titre = '''Tester une erreur'''
+competence = 'INFO-107:tests_simples'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K30', 'K31', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'INFO-107.C4:chasser'
+titre = '''Trouver la panne'''
+competence = 'INFO-107:tests_simples'
+questions = ['P4', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'INFO-107.C4.P1'
+indices = [
+  '''Un test qui échoue n'arrête pas les autres : pytest les lance tous.''',
+]
+solution = '''$12 - 3 = 9$.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'enonce:lecture'
+retour = '''La question porte-t-elle sur les tests qui réussissent, ou qui échouent ?'''
+
+[[point]]
+id = 'INFO-107.C4.P2'
+indices = [
+  '''Avant, sur chaque bord, entre les deux, après.''',
+]
+solution = '''Juste sous la borne basse, sur elle, au milieu, sur la borne haute, juste au-dessus : 5 cas.'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'notion:cas_limites'
+retour = '''As-tu essayé les bornes elles-mêmes ?'''
+
+[[point]]
+id = 'INFO-107.C4.P3'
+indices = [
+  '''La fonction doit refuser : que doit faire le test, si elle accepte ?''',
+]
+solution = '''Le test échoue : l'erreur attendue n'est pas venue.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'notion:test_erreur'
+retour = '''Une fonction qui accepte tout devrait-elle passer ce test ?'''
+
+[[point]]
+id = 'INFO-107.C4.P4'
+indices = [
+  '''À chaque essai, il reste la moitié des lignes.''',
+]
+solution = '''$64, 32, 16, 8, 4, 2, 1$ : 6 essais.'''
+
+[[point.piege]]
+reponse = '32'
+erreur = 'notion:dichotomie'
+retour = '''Que reste-t-il après deux essais ?'''
+
+[[point.piege]]
+reponse = '64'
+erreur = 'notion:dichotomie'
+retour = '''Faut-il lire toutes les lignes ?'''
+
+[[question]]
+id = 'INFO-107.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Tu modifies une fonction utilisée à 14 endroits. Tu lances le programme une fois, il affiche un nombre plausible. Que sais-tu ?'''
+solution = '''Un nombre plausible n'est pas un nombre juste. Il faut des cas dont tu connais **déjà** la réponse.'''
+
+[[question.choix]]
+texte = '''Presque rien : un seul cas a tourné, et sa réponse n'a pas été vérifiée'''
+correct = true
+
+[[question.choix]]
+texte = '''Que la fonction est juste, puisque le programme est allé jusqu'au bout'''
+erreur = 'notion:test'
+retour = '''Un programme faux peut-il aller jusqu'au bout ?'''
+
+[[question.choix]]
+texte = '''Que les 14 endroits marchent'''
+erreur = 'notion:test'
+retour = '''Combien d'endroits ont tourné ?'''
+
+[[question]]
+id = 'INFO-107.C4.K02'
+type = 'texte'
+forme = 'sortie'
+niveau = 1
+competences = ['INFO-107:tests_simples']
+enonce = '''`assert` vérifie une affirmation. Vraie : rien ne se passe. Fausse : le programme s'arrête. Que va afficher celui-ci ?'''
+affiche = '''
+def double(x):
+    return 2 * x
+
+assert double(3) == 6
+print('a')
+assert double(0) == 0
+print('b')
+'''
+acceptees = ['''a
+b''']
+solution = '''Un test réussi est silencieux.'''
+
+[[question.piege]]
+reponse = '''a'''
+erreur = 'notion:test'
+retour = '''La seconde affirmation est-elle fausse ?'''
+
+[[question.piege]]
+reponse = '''True
+a
+True
+b'''
+erreur = 'notion:test'
+retour = '''`assert` affiche-t-il quelque chose, quand tout va bien ?'''
+
+[[question]]
+id = 'INFO-107.C4.K03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une fonction `remise(p)` enlève 10 %. Que vaut chacun de ces tests ?'''
+solution = '''Un bon test compare à une réponse obtenue **autrement** que par la fonction.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`assert remise(50) == 45`'''
+solution = '''45, calculé de tête.'''
+
+[[question.partie.choix]]
+texte = '''Un vrai test'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il réussit toujours'''
+erreur = 'notion:test'
+retour = '''Que se passe-t-il, si la fonction rend 40 ?'''
+
+[[question.partie.choix]]
+texte = '''Il échoue toujours'''
+erreur = 'notion:test'
+retour = '''Combien font 50 € moins 10 % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`assert remise(50) == remise(50)`'''
+solution = '''La fonction est comparée à elle-même.'''
+
+[[question.partie.choix]]
+texte = '''Il réussit toujours'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un vrai test'''
+erreur = 'notion:test'
+retour = '''Échouerait-il, si la fonction était fausse ?'''
+
+[[question.partie.choix]]
+texte = '''Il échoue toujours'''
+erreur = 'notion:test'
+retour = '''Les deux côtés sont-ils différents ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`assert remise(50) < 50`'''
+solution = '''Une vérification utile, mais 49 passerait aussi.'''
+
+[[question.partie.choix]]
+texte = '''Un test trop large'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il réussit toujours'''
+erreur = 'notion:test'
+retour = '''Et si la fonction ajoutait 10 % ?'''
+
+[[question.partie.choix]]
+texte = '''Il échoue toujours'''
+erreur = 'notion:test'
+retour = '''Combien font 50 € moins 10 % ?'''
+
+[[question]]
+id = 'INFO-107.C4.K04'
+type = 'code'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Écris le test **manquant** : la fonction `controle` reçoit une fonction `f` et rend `True` seulement si `f` double vraiment 7 et 0.'''
+corrige = '''
+def bonne(x):
+    return 2 * x
+
+def carre(x):
+    return x * x
+
+def plus7(x):
+    return x + 7
+
+def controle(f):
+    if f(7) != 14:
+        return False
+    if f(0) != 0:
+        return False
+    return True
+
+def essai():
+    a = controle(bonne)
+    b = controle(carre)
+    c = controle(plus7)
+    return [a, b, c]
+'''
+depart = '''
+def bonne(x):
+    return 2 * x
+
+def carre(x):
+    return x * x
+
+def plus7(x):
+    return x + 7
+
+def controle(f):
+    if f(7) != 14:
+        return False
+    ___
+    return True
+
+def essai():
+    a = controle(bonne)
+    b = controle(carre)
+    c = controle(plus7)
+    return [a, b, c]
+'''
+indices = [
+  '''Que doit rendre le double de 0 ?''',
+]
+solution = '''Un seul cas ne suffit pas : `x + 7` et `2 * x` sont d'accord pour 7.'''
+
+[[question.test]]
+appel = '''essai()'''
+attendu = '''[True, False, False]'''
+message = '''La fonction `plus7` rend bien 14 pour 7 : ton test la démasque-t-il ?'''
+
+[[question.test]]
+appel = '''[controle(abs), controle(bonne)]'''
+cache = true
+attendu = '''[False, True]'''
+message = '''Et avec une autre fonction fausse ?'''
+
+[[question.piege]]
+programme = '''
+def bonne(x):
+    return 2 * x
+
+def carre(x):
+    return x * x
+
+def plus7(x):
+    return x + 7
+
+def controle(f):
+    if f(7) != 14:
+        return False
+    if f(0) == 0:
+        return False
+    return True
+
+def essai():
+    a = controle(bonne)
+    b = controle(carre)
+    c = controle(plus7)
+    return [a, b, c]
+'''
+erreur = 'logique:contraire'
+retour = '''Refuses-tu quand le résultat est juste, ou faux ?'''
+
+[[question.piege]]
+programme = '''
+def bonne(x):
+    return 2 * x
+
+def carre(x):
+    return x * x
+
+def plus7(x):
+    return x + 7
+
+def controle(f):
+    if f(7) != 14:
+        return False
+    pass
+    return True
+
+def essai():
+    a = controle(bonne)
+    b = controle(carre)
+    c = controle(plus7)
+    return [a, b, c]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''`plus7` est-elle démasquée ?'''
+
+[[question]]
+id = 'INFO-107.C4.K05'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''pytest lance toutes les fonctions dont le nom commence par `test_`. Tu nommes la tienne `verifie_prix`. Que se passe-t-il ?'''
+solution = '''Rien ne la signale. Regarde toujours **combien** de tests ont tourné.'''
+
+[[question.choix]]
+texte = '''Elle n'est jamais lancée'''
+correct = true
+
+[[question.choix]]
+texte = '''pytest te signale qu'une fonction de test porte un mauvais nom'''
+erreur = 'notion:test'
+retour = '''Comment pytest saurait-il que c'est un test ?'''
+
+[[question.choix]]
+texte = '''Elle est lancée en dernier'''
+erreur = 'notion:test'
+retour = '''Quel mot pytest cherche-t-il ?'''
+
+[[question]]
+id = 'INFO-107.C4.K06'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-107:tests_simples']
+enonce = '''pytest affiche : « $<<f>>$ failed, $<<p>>$ passed ». Combien de tests ont été lancés ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<f>>+<<p>>' }
+indices = [
+  '''Ceux qui échouent ont tourné aussi.''',
+]
+solution = '''$<<f>> + <<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:lecture'
+retour = '''Les tests qui échouent ont-ils été lancés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:operation'
+retour = '''Un échec annule-t-il une réussite ?'''
+
+[[question.jeu]]
+valeurs = { f = '3', p = '21', r = '24', w1 = '21', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { f = '2', p = '36', r = '38', w1 = '36', w2 = '34' }
+
+[[question.jeu]]
+valeurs = { f = '5', p = '17', r = '22', w1 = '17', w2 = '12' }
+
+[[question]]
+id = 'INFO-107.C4.K07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''`assert total(x) == 60` échoue dans un module de 30 tests. Quelle écriture t'aidera le plus ?'''
+solution = '''Un test court, un seul sujet, un nom qui dit ce qui est attendu : le nom suffit à comprendre.'''
+
+[[question.choix]]
+texte = '''`def test_total_quantites():`, avec ce seul `assert`'''
+correct = true
+
+[[question.choix]]
+texte = '''`def test_tout():`, avec les trente vérifications les unes après les autres'''
+erreur = 'notion:test'
+retour = '''Que se passe-t-il après le premier échec ?'''
+
+[[question.choix]]
+texte = '''`def test_1():`'''
+erreur = 'notion:test'
+retour = '''Dans six mois, que t'apprendra ce nom ?'''
+
+[[question]]
+id = 'INFO-107.C4.K08'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une moyenne, sur une liste **vide**. Que va afficher ce programme ?'''
+affiche = '''
+def moyenne(x):
+    return sum(x) / len(x)
+
+try:
+    print(moyenne([4, 6]))
+    print(moyenne([]))
+except ZeroDivisionError:
+    print('oups')
+'''
+acceptees = ['''5.0
+oups''']
+solution = '''Le cas ordinaire marche. Le cas vide casse tout.'''
+
+[[question.piege]]
+reponse = '''5.0
+0.0'''
+erreur = 'notion:cas_limites'
+retour = '''Combien vaut `len([])` ?'''
+
+[[question.piege]]
+reponse = '''oups'''
+erreur = 'notion:cas_limites'
+retour = '''La première moyenne a-t-elle été affichée ?'''
+
+[[question]]
+id = 'INFO-107.C4.K09'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Un tarif réduit s'applique **jusqu'à 25 ans inclus**. Quel âge révèle quelle faute ?'''
+solution = '''Les fautes se cachent sur la frontière.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''On a écrit `age < 25` à la place de `age <= 25`.'''
+solution = '''25 ans devrait être réduit, et ne l'est pas.'''
+
+[[question.partie.choix]]
+texte = '''25'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''24'''
+erreur = 'notion:cas_limites'
+retour = '''Les deux écritures sont-elles d'accord pour 24 ?'''
+
+[[question.partie.choix]]
+texte = '''40'''
+erreur = 'notion:cas_limites'
+retour = '''Les deux écritures sont-elles d'accord pour 40 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On a écrit `age <= 26`.'''
+solution = '''26 ans ne devrait pas être réduit.'''
+
+[[question.partie.choix]]
+texte = '''26'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''25'''
+erreur = 'notion:cas_limites'
+retour = '''Les deux écritures sont-elles d'accord pour 25 ?'''
+
+[[question.partie.choix]]
+texte = '''12'''
+erreur = 'notion:cas_limites'
+retour = '''Les deux écritures sont-elles d'accord pour 12 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On a écrit `age >= 25`.'''
+solution = '''Tout est à l'envers : un âge ordinaire suffit.'''
+
+[[question.partie.choix]]
+texte = '''12'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''25'''
+erreur = 'notion:cas_limites'
+retour = '''Les deux écritures sont-elles d'accord pour 25 ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun'''
+erreur = 'notion:cas_limites'
+retour = '''Un enfant de 12 ans a-t-il droit au tarif ?'''
+
+[[question]]
+id = 'INFO-107.C4.K10'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Rends cette fonction solide : la plus forte baisse d'une liste de prix, **0 s'il n'y a pas deux prix**.'''
+corrige = '''
+def baisse(p):
+    if len(p) < 2:
+        return 0
+    b = 0
+    for i in range(1, len(p)):
+        d = p[i-1] - p[i]
+        b = max(b, d)
+    return b
+
+def essai(x):
+    r = []
+    for p in x:
+        r.append(baisse(p))
+    return r
+'''
+depart = '''
+def baisse(p):
+    if len(p) < 2:
+        return 0
+    b = 0
+    for i in range(1, len(p)):
+        ___
+    return b
+
+def essai(x):
+    r = []
+    for p in x:
+        r.append(baisse(p))
+    return r
+'''
+indices = [
+  '''Garde la plus grande valeur vue jusqu'ici.''',
+]
+solution = '''Quatre cas à essayer : vide, un seul prix, une hausse seule, un mélange.'''
+
+[[question.test]]
+appel = '''essai([[], [5], [9, 4, 6, 3]])'''
+attendu = '''[0, 0, 5]'''
+message = '''De 9 à 4, puis de 6 à 3 : quelle est la plus forte baisse ?'''
+
+[[question.test]]
+appel = '''essai([[1, 2, 3], [8, 1]])'''
+cache = true
+attendu = '''[0, 7]'''
+message = '''Et si les prix ne font que monter ?'''
+
+[[question.piege]]
+programme = '''
+def baisse(p):
+    if len(p) < 2:
+        return 0
+    b = 0
+    for i in range(1, len(p)):
+        d = p[i] - p[i-1]
+        b = max(b, d)
+    return b
+
+def essai(x):
+    r = []
+    for p in x:
+        r.append(baisse(p))
+    return r
+'''
+erreur = 'signe:sens'
+retour = '''Une baisse, est-ce hier moins aujourd'hui ?'''
+
+[[question.piege]]
+programme = '''
+def baisse(p):
+    if len(p) < 2:
+        return 0
+    b = 0
+    for i in range(1, len(p)):
+        d = p[i-1] - p[i]
+        b = d
+    return b
+
+def essai(x):
+    r = []
+    for p in x:
+        r.append(baisse(p))
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Gardes-tu la plus forte, ou la dernière ?'''
+
+[[question]]
+id = 'INFO-107.C4.K11'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''`assert 0.1 + 0.2 == 0.3` échoue. Que fais-tu ?'''
+solution = '''`math.isclose(a, b)`, ou `pytest.approx(0.3)`, acceptent un écart minuscule.'''
+
+[[question.choix]]
+texte = '''Comparer avec une petite tolérance'''
+correct = true
+
+[[question.choix]]
+texte = '''Arrondir tous les nombres du programme à deux décimales, pour ne plus avoir ce souci'''
+erreur = 'notion:flottants'
+retour = '''Que deviendrait un taux de 0,004 ?'''
+
+[[question.choix]]
+texte = '''Supprimer ce test'''
+erreur = 'notion:test'
+retour = '''Que saurais-tu de plus ?'''
+
+[[question]]
+id = 'INFO-107.C4.K12'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Un barème d'impôt fictif change de taux à $<<k>>$ montants différents, éloignés les uns des autres. Pour chacun, tu essaies juste avant, exactement dessus, et juste après. Combien de cas ?'''
+reponse = '<<r>>'
+verif = { calcul = '3*<<k>>' }
+indices = [
+  '''Combien d'essais autour d'une seule borne ?''',
+]
+solution = '''$3 \times <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:cas_limites'
+retour = '''As-tu essayé le montant exact ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les voisins de chaque borne ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:compte'
+retour = '''Combien d'essais pour deux bornes ?'''
+
+[[question.jeu]]
+valeurs = { k = '4', r = '12', w1 = '8', w2 = '4', w3 = '7' }
+
+[[question.jeu]]
+valeurs = { k = '6', r = '18', w1 = '12', w2 = '6', w3 = '9' }
+
+[[question.jeu]]
+valeurs = { k = '7', r = '21', w1 = '14', w2 = '7', w3 = '10' }
+
+[[question]]
+id = 'INFO-107.C4.K13'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Pour quelle liste la fonction `mediane` a-t-elle le plus de chances de se tromper ?'''
+solution = '''Un nombre pair de valeurs, non triées, avec un doublon : trois pièges d'un coup.'''
+
+[[question.choix]]
+texte = '''`[7, 1, 7, 4]`'''
+correct = true
+
+[[question.choix]]
+texte = '''`[1, 2, 3]`, parce qu'elle est courte et que toutes ses valeurs sont différentes'''
+erreur = 'notion:cas_limites'
+retour = '''La liste est-elle triée ? Y a-t-il une valeur au milieu ?'''
+
+[[question.choix]]
+texte = '''`[5, 5, 5]`'''
+erreur = 'notion:cas_limites'
+retour = '''Quelle valeur fausse pourrait-on rendre ?'''
+
+[[question]]
+id = 'INFO-107.C4.K14'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une fonction qui **refuse**, et un test qui l'attend. Que va afficher ce programme ?'''
+affiche = '''
+def racine(x):
+    if x < 0:
+        raise ValueError
+    return x ** 0.5
+
+try:
+    racine(-4)
+    print('raté')
+except ValueError:
+    print('ok')
+'''
+acceptees = ['''ok''']
+solution = '''Si la fonction avait accepté -4, le test aurait affiché « raté ».'''
+
+[[question.piege]]
+reponse = '''raté'''
+erreur = 'notion:test_erreur'
+retour = '''La ligne après `racine(-4)` est-elle atteinte ?'''
+
+[[question.piege]]
+reponse = '''raté
+ok'''
+erreur = 'notion:test_erreur'
+retour = '''Que se passe-t-il, dès que l'erreur est levée ?'''
+
+[[question]]
+id = 'INFO-107.C4.K15'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Écris l'outil qui vérifie un refus : `refuse(f, x)` rend `True` si `f(x)` lève une `ValueError`, `False` sinon.'''
+corrige = '''
+def prix(p):
+    if p <= 0:
+        raise ValueError
+    return p
+
+def refuse(f, x):
+    try:
+        f(x)
+    except ValueError:
+        return True
+    return False
+
+def essai(x):
+    r = []
+    for a in x:
+        k = refuse(prix, a)
+        r.append(k)
+    return r
+'''
+depart = '''
+def prix(p):
+    if p <= 0:
+        raise ValueError
+    return p
+
+def refuse(f, x):
+    ___
+
+def essai(x):
+    r = []
+    for a in x:
+        k = refuse(prix, a)
+        r.append(k)
+    return r
+'''
+indices = [
+  '''Trois morceaux : essayer, attraper, et le cas où rien n'est venu.''',
+]
+solution = '''pytest fait la même chose : `with pytest.raises(ValueError):`.'''
+
+[[question.test]]
+appel = '''essai([-1, 0, 5])'''
+attendu = '''[True, True, False]'''
+message = '''Zéro doit être refusé, 5 accepté : est-ce ce que tu obtiens ?'''
+
+[[question.test]]
+appel = '''essai([3, -8])'''
+cache = true
+attendu = '''[False, True]'''
+message = '''Et dans l'autre ordre ?'''
+
+[[question.piege]]
+programme = '''
+def prix(p):
+    if p <= 0:
+        raise ValueError
+    return p
+
+def refuse(f, x):
+    try:
+        f(x)
+    except ValueError:
+        return False
+    return True
+
+def essai(x):
+    r = []
+    for a in x:
+        k = refuse(prix, a)
+        r.append(k)
+    return r
+'''
+erreur = 'logique:contraire'
+retour = '''Que rends-tu quand l'erreur arrive ?'''
+
+[[question.piege]]
+programme = '''
+def prix(p):
+    if p <= 0:
+        raise ValueError
+    return p
+
+def refuse(f, x):
+    try:
+        f(x)
+    except ValueError:
+        return True
+    return True
+
+def essai(x):
+    r = []
+    for a in x:
+        k = refuse(prix, a)
+        r.append(k)
+    return r
+'''
+erreur = 'notion:test_erreur'
+retour = '''Que rends-tu quand la fonction accepte ?'''
+
+[[question]]
+id = 'INFO-107.C4.K16'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Dans un test, tu écris `except Exception:` à la place de `except ValueError:`. Quel est le danger ?'''
+solution = '''Une faute de frappe dans la fonction lève aussi une erreur. Le test dirait « ok » pour une mauvaise raison.'''
+
+[[question.choix]]
+texte = '''N'importe quelle erreur fait réussir le test'''
+correct = true
+
+[[question.choix]]
+texte = '''Le test devient plus lent, car il doit reconnaître toutes les erreurs'''
+erreur = 'notion:test_erreur'
+retour = '''Est-ce une question de vitesse ?'''
+
+[[question.choix]]
+texte = '''Le test ne réussira plus jamais'''
+erreur = 'notion:test_erreur'
+retour = '''Une `ValueError` est-elle une exception ?'''
+
+[[question]]
+id = 'INFO-107.C4.K17'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Que doit faire la fonction `prix_moyen(liste)` ?'''
+solution = '''Une erreur claire vaut mieux qu'un nombre inventé.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La liste est vide.'''
+solution = '''Aucune moyenne n'existe.'''
+
+[[question.partie.choix]]
+texte = '''Lever une erreur claire'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rendre 0'''
+erreur = 'notion:test_erreur'
+retour = '''Un prix moyen de 0 € serait-il vrai ?'''
+
+[[question.partie.choix]]
+texte = '''Rendre la moyenne'''
+erreur = 'notion:cas_limites'
+retour = '''De quels nombres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La liste contient un seul prix.'''
+solution = '''La moyenne est ce prix.'''
+
+[[question.partie.choix]]
+texte = '''Rendre la moyenne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Lever une erreur claire'''
+erreur = 'notion:cas_limites'
+retour = '''La moyenne d'un seul nombre existe-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Rendre 0'''
+erreur = 'notion:cas_limites'
+retour = '''Quel est ce prix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La liste contient un prix négatif, impossible ici.'''
+solution = '''La donnée est fausse : on le dit.'''
+
+[[question.partie.choix]]
+texte = '''Lever une erreur claire'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rendre la moyenne'''
+erreur = 'notion:test_erreur'
+retour = '''Que vaudrait une moyenne faite avec un prix impossible ?'''
+
+[[question.partie.choix]]
+texte = '''Rendre 0'''
+erreur = 'notion:test_erreur'
+retour = '''Qui remarquerait le problème ?'''
+
+[[question]]
+id = 'INFO-107.C4.K18'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''`verse` refuse les montants nuls ou négatifs, et **ne change rien** en cas de refus. Complète la condition.'''
+corrige = '''
+class Compte:
+    def __init__(self, s):
+        self.s = s
+
+    def verse(self, m):
+        if m <= 0:
+            raise ValueError
+        self.s += m
+
+def essai(s, x):
+    c = Compte(s)
+    n = 0
+    for m in x:
+        try:
+            c.verse(m)
+        except ValueError:
+            n += 1
+    return [c.s, n]
+'''
+depart = '''
+class Compte:
+    def __init__(self, s):
+        self.s = s
+
+    def verse(self, m):
+        ___
+            raise ValueError
+        self.s += m
+
+def essai(s, x):
+    c = Compte(s)
+    n = 0
+    for m in x:
+        try:
+            c.verse(m)
+        except ValueError:
+            n += 1
+    return [c.s, n]
+'''
+indices = [
+  '''Zéro doit être refusé aussi.''',
+]
+solution = '''On teste deux choses : l'erreur, **et** le solde inchangé.'''
+
+[[question.test]]
+appel = '''essai(10, [5, 0, -3, 2])'''
+attendu = '''[17, 2]'''
+message = '''Deux versements passent, deux sont refusés : quel solde ?'''
+
+[[question.test]]
+appel = '''essai(0, [0, 0, 7])'''
+cache = true
+attendu = '''[7, 2]'''
+message = '''Et avec deux versements nuls ?'''
+
+[[question.piege]]
+programme = '''
+class Compte:
+    def __init__(self, s):
+        self.s = s
+
+    def verse(self, m):
+        if m < 0:
+            raise ValueError
+        self.s += m
+
+def essai(s, x):
+    c = Compte(s)
+    n = 0
+    for m in x:
+        try:
+            c.verse(m)
+        except ValueError:
+            n += 1
+    return [c.s, n]
+'''
+erreur = 'inegalite:stricte'
+retour = '''Un versement de 0 € est-il refusé ?'''
+
+[[question.piege]]
+programme = '''
+class Compte:
+    def __init__(self, s):
+        self.s = s
+
+    def verse(self, m):
+        if m >= 0:
+            raise ValueError
+        self.s += m
+
+def essai(s, x):
+    c = Compte(s)
+    n = 0
+    for m in x:
+        try:
+            c.verse(m)
+        except ValueError:
+            n += 1
+    return [c.s, n]
+'''
+erreur = 'inegalite:sens'
+retour = '''Refuses-tu les montants positifs ?'''
+
+[[question]]
+id = 'INFO-107.C4.K19'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Le résultat est faux. Quelle est ta **première** action ?'''
+solution = '''Sans un petit cas qui échoue à coup sûr, tu ne sauras pas si tu as réparé.'''
+
+[[question.choix]]
+texte = '''Trouver le plus petit exemple qui donne un résultat faux'''
+correct = true
+
+[[question.choix]]
+texte = '''Modifier la ligne la plus suspecte, puis relancer tout le programme'''
+erreur = 'notion:debogage'
+retour = '''Comment sauras-tu que c'est réparé ?'''
+
+[[question.choix]]
+texte = '''Tout réécrire'''
+erreur = 'notion:debogage'
+retour = '''La nouvelle version sera-t-elle sans faute ?'''
+
+[[question]]
+id = 'INFO-107.C4.K20'
+type = 'ordre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Remets la chasse dans l'ordre.'''
+elements = [
+  '''Reproduire la panne sur un petit exemple''',
+  '''Écrire un test qui échoue à cause d'elle''',
+  '''Chercher où la valeur devient fausse''',
+  '''Corriger une seule chose''',
+  '''Relancer tous les tests''',
+]
+solution = '''Le test écrit à l'étape 2 reste : la même panne ne reviendra pas en silence.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre'
+retour = '''Peut-on corriger avant d'avoir trouvé ?'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre'
+retour = '''Que mettrais-tu dans ce test ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre'
+retour = '''Qu'est-ce qui aurait changé depuis la dernière fois ?'''
+
+[[question]]
+id = 'INFO-107.C4.K21'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Un message d'erreur de douze lignes se termine par `KeyError: 'Cobalt'`. Que s'est-il passé ?'''
+solution = '''La **dernière** ligne dit ce qui s'est passé. Les lignes au-dessus disent où.'''
+
+[[question.choix]]
+texte = '''Un dictionnaire n'a pas de clé `'Cobalt'`'''
+correct = true
+
+[[question.choix]]
+texte = '''Le fichier « Cobalt » est introuvable, ou son nom contient une faute de frappe'''
+erreur = 'notion:debogage'
+retour = '''Que veut dire *key* ?'''
+
+[[question.choix]]
+texte = '''Le prix de Cobalt vaut zéro'''
+erreur = 'notion:debogage'
+retour = '''Un prix nul lève-t-il une erreur ?'''
+
+[[question]]
+id = 'INFO-107.C4.K22'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Un calcul a $<<n>>$ étapes, l'une d'elles est fausse. Tu regardes la valeur au milieu : juste ou fausse, tu élimines la moitié. Combien de regards suffisent pour trouver l'étape ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Divise par deux, jusqu'à 1.''',
+]
+solution = '''$2^{<<k>>} = <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:dichotomie'
+retour = '''Regardes-tu les étapes une par une ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:dichotomie'
+retour = '''Que se passe-t-il au deuxième regard ?'''
+
+[[question.jeu]]
+valeurs = { n = '16', k = '4', r = '4', w1 = '16', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '32', k = '5', r = '5', w1 = '32', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '256', k = '8', r = '8', w1 = '256', w2 = '128' }
+
+[[question]]
+id = 'INFO-107.C4.K23'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Tu changes trois lignes à la fois, et le programme remarche. Quel est le problème ?'''
+solution = '''Une correction à la fois : sinon, tu gardes peut-être deux nouvelles fautes.'''
+
+[[question.choix]]
+texte = '''Tu ne sais pas laquelle était la bonne'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : le programme remarche, et c'est la seule chose qui compte au bout du compte'''
+erreur = 'notion:debogage'
+retour = '''Les deux autres changements sont-ils sans effet ?'''
+
+[[question.choix]]
+texte = '''Python n'accepte qu'un changement à la fois'''
+erreur = 'notion:debogage'
+retour = '''Python voit-il tes changements ?'''
+
+[[question]]
+id = 'INFO-107.C4.K24'
+type = 'code'
+niveau = 4
+competences = ['INFO-107:tests_simples']
+enonce = '''Cette fonction compte les jours de hausse, mais elle en **oublie** un. Le premier test échoue : trouve la borne fautive et corrige-la.'''
+corrige = '''
+def hausses(p):
+    n = 0
+    for i in range(1, len(p)):
+        if p[i] > p[i-1]:
+            n += 1
+    return n
+'''
+depart = '''
+def hausses(p):
+    n = 0
+    for i in ___:
+        if p[i] > p[i-1]:
+            n += 1
+    return n
+'''
+indices = [
+  '''Écris les valeurs de `i` pour une liste de trois prix.''',
+]
+solution = '''Pour trois prix, `i` doit valoir 1, puis 2.'''
+
+[[question.test]]
+appel = '''hausses([1, 2, 3])'''
+attendu = '''2'''
+message = '''De 1 à 2, puis de 2 à 3 : combien de hausses ?'''
+
+[[question.test]]
+appel = '''hausses([5, 6, 4, 4])'''
+cache = true
+attendu = '''1'''
+message = '''Et si le prix reste égal ?'''
+
+[[question.piege]]
+programme = '''
+def hausses(p):
+    n = 0
+    for i in range(2, len(p)):
+        if p[i] > p[i-1]:
+            n += 1
+    return n
+'''
+erreur = 'notion:borne'
+retour = '''La première hausse est-elle comptée ?'''
+
+[[question.piege]]
+programme = '''
+def hausses(p):
+    n = 0
+    for i in range(1, len(p) - 1):
+        if p[i] > p[i-1]:
+            n += 1
+    return n
+'''
+erreur = 'notion:borne'
+retour = '''La dernière hausse est-elle comptée ?'''
+
+[[question]]
+id = 'INFO-107.C4.K25'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Ton simulateur annonce un gain énorme. Lequel de ces contrôles est le plus parlant ?'''
+solution = '''Sur des prix tirés au hasard, aucune stratégie ne doit gagner régulièrement. Si elle gagne, le programme triche quelque part.'''
+
+[[question.choix]]
+texte = '''Le lancer sur des prix au hasard, où il ne devrait rien gagner'''
+correct = true
+
+[[question.choix]]
+texte = '''Le relancer sur les mêmes prix, pour voir s'il annonce encore le même gain'''
+erreur = 'notion:debogage'
+retour = '''Une erreur donnerait-elle un autre résultat la deuxième fois ?'''
+
+[[question.choix]]
+texte = '''Allonger la période, pour obtenir un gain plus grand'''
+erreur = 'notion:debogage'
+retour = '''Cela dit-il si le calcul est juste ?'''
+
+[[question]]
+id = 'INFO-107.C4.K26'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Un programme a $<<t>>$ tests de $<<s>>$ secondes chacun. Tu le modifies $<<n>>$ fois dans la journée, et tu lances tout à chaque fois. Combien de **minutes** en tout ?'''
+reponse = '<<r>>'
+unite = 'min'
+verif = { calcul = '<<t>>*<<s>>*<<n>>/60' }
+indices = [
+  '''D'abord un passage complet, en secondes.''',
+]
+solution = '''$<<t>> \times <<s>> \times <<n>> \div 60$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Est-ce en minutes, ou en secondes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois les lances-tu ?'''
+
+[[question.jeu]]
+valeurs = { t = '30', s = '2', n = '12', r = '12', w1 = '720', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { t = '40', s = '3', n = '10', r = '20', w1 = '1200', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { t = '24', s = '5', n = '8', r = '16', w1 = '960', w2 = '2' }
+
+[[question]]
+id = 'INFO-107.C4.K27'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-107:tests_simples']
+enonce = '''Un test réussit neuf fois sur dix, sans que tu changes rien. D'où cela peut-il venir ?'''
+solution = '''On fixe la graine (`random.seed(1)`), ou l'on teste une fourchette. Un test capricieux finit par être ignoré, et c'est le plus dangereux.'''
+
+[[question.choix]]
+texte = '''Du hasard, de l'heure, ou d'un état laissé par un autre test'''
+correct = true
+
+[[question.choix]]
+texte = '''D'une erreur d'arrondi, puisque les ordinateurs ne calculent jamais deux fois de la même façon'''
+erreur = 'notion:test'
+retour = '''Un même calcul donne-t-il deux résultats différents ?'''
+
+[[question.choix]]
+texte = '''De pytest, qui choisit les tests au hasard'''
+erreur = 'notion:test'
+retour = '''Que fait pytest des fonctions `test_` ?'''
+
+[[question]]
+id = 'INFO-107.C4.K28'
+type = 'qcm'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Tu as corrigé une panne. Pourquoi **garder** le petit test qui l'avait montrée ?'''
+solution = '''On l'appelle un test de non-régression.'''
+
+[[question.choix]]
+texte = '''Pour être prévenu si elle revient'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour prouver à tes collègues que la panne n'était pas de ta faute'''
+erreur = 'notion:test'
+retour = '''À quoi servira-t-il dans six mois ?'''
+
+[[question.choix]]
+texte = '''Il ne sert plus, on l'efface'''
+erreur = 'notion:test'
+retour = '''Quelqu'un pourrait-il défaire ta correction ?'''
+
+[[question]]
+id = 'INFO-107.C4.K29'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une fonction a deux conditions indépendantes, `if a:` puis `if b:`. Tu ajoutes $<<k>>$ autres conditions du même genre. Combien de combinaisons vrai/faux en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '2**(<<k>>+2)' }
+indices = [
+  '''Chaque condition double le nombre de cas.''',
+]
+solution = '''$2^{<<k>> + 2}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:denombrement'
+retour = '''Ajoute-t-on, ou multiplie-t-on par 2 à chaque condition ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les deux premières conditions ?'''
+
+[[question.jeu]]
+valeurs = { k = '3', r = '32', w1 = '10', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { k = '1', r = '8', w1 = '6', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { k = '4', r = '64', w1 = '12', w2 = '16' }
+
+[[question]]
+id = 'INFO-107.C4.K30'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''La fonction doit lever une erreur, mais le test réussit **aussi** quand elle n'en lève pas. Que manque-t-il au test ?'''
+solution = '''Sans cette ligne, un refus oublié passe inaperçu.'''
+
+[[question.choix]]
+texte = '''Une ligne qui le fait échouer si aucune erreur ne vient'''
+correct = true
+
+[[question.choix]]
+texte = '''Un second `except`, pour attraper les erreurs que l'on n'avait pas prévues'''
+erreur = 'notion:test_erreur'
+retour = '''Que se passe-t-il quand rien n'est levé ?'''
+
+[[question.choix]]
+texte = '''Un message plus précis dans la fonction'''
+erreur = 'notion:test_erreur'
+retour = '''Le test lit-il le message ?'''
+
+[[question]]
+id = 'INFO-107.C4.K31'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une fonction refuse les montants nuls ou négatifs. Tu lui envoies $<<n>>$ montants : $<<g>>$ négatifs, $<<z>>$ nuls, les autres positifs. Combien d'erreurs dois-tu attendre ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<g>>+<<z>>' }
+indices = [
+  '''Le zéro fait-il partie des refus ?''',
+]
+solution = '''$<<g>> + <<z>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:stricte'
+retour = '''Un montant nul est-il accepté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les refus, ou les montants acceptés ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:lecture'
+retour = '''Les montants positifs sont-ils refusés ?'''
+
+[[question.jeu]]
+valeurs = { n = '30', g = '4', z = '3', r = '7', w1 = '4', w2 = '23', w3 = '30' }
+
+[[question.jeu]]
+valeurs = { n = '25', g = '6', z = '2', r = '8', w1 = '6', w2 = '17', w3 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '40', g = '9', z = '5', r = '14', w1 = '9', w2 = '26', w3 = '40' }

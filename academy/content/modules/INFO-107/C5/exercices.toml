@@ -1,0 +1,435 @@
+
+
+[[question]]
+id = 'INFO-107.C5.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-107:projet_structure']
+enonce = '''Tu organises une fête. Quel découpage rappelle « un fichier, un rôle » ?'''
+indices = [
+  '''Chacun sait ce qu'il a à faire.''',
+]
+solution = '''Si la musique change, la cuisine continue.'''
+
+[[question.choix]]
+texte = '''Une personne pour la musique, une pour la cuisine, une pour les invitations'''
+correct = true
+
+[[question.choix]]
+texte = '''Trois personnes qui font chacune un peu de tout, selon l'humeur du moment'''
+erreur = 'notion:projet'
+retour = '''Qui prévenir, si la musique s'arrête ?'''
+
+[[question.choix]]
+texte = '''Une seule personne pour tout'''
+erreur = 'notion:projet'
+retour = '''Que se passe-t-il, si elle est absente ?'''
+
+[[question]]
+id = 'INFO-107.C5.E02'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-107:projet_structure']
+enonce = '''Un album photo : $<<n>>$ fichiers de calcul, chacun testé dans son propre fichier, un lancement et un `README`. Combien de fichiers en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<n>>+2' }
+indices = [
+  '''Deux par calcul, et deux de plus.''',
+]
+solution = '''$2 \times <<n>> + 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le `README` ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les tests ?'''
+
+[[question.jeu]]
+valeurs = { n = '3', r = '8', w1 = '7', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { n = '7', r = '16', w1 = '15', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { n = '5', r = '12', w1 = '11', w2 = '7' }
+
+[[question]]
+id = 'INFO-107.C5.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-107:projet_structure']
+enonce = '''Un sac à dos **contient** des objets. Complète son poids total.'''
+corrige = '''
+class Sac:
+    def __init__(self):
+        self.x = []
+
+    def ajoute(self, nom, kg):
+        a = (nom, kg)
+        self.x.append(a)
+
+    def poids(self):
+        t = 0
+        for nom, kg in self.x:
+            t += kg
+        return t
+
+def essai(x):
+    s = Sac()
+    for nom, kg in x:
+        s.ajoute(nom, kg)
+    return s.poids()
+'''
+depart = '''
+class Sac:
+    def __init__(self):
+        self.x = []
+
+    def ajoute(self, nom, kg):
+        a = (nom, kg)
+        self.x.append(a)
+
+    def poids(self):
+        t = 0
+        for nom, kg in self.x:
+            ___
+        return t
+
+def essai(x):
+    s = Sac()
+    for nom, kg in x:
+        s.ajoute(nom, kg)
+    return s.poids()
+'''
+indices = [
+  '''Ajoute chaque poids au total.''',
+]
+solution = '''Le sac garde les objets, et sait répondre à une question.'''
+
+[[question.test]]
+appel = '''essai([['tente', 3], ['eau', 2]])'''
+attendu = '''5'''
+message = '''3 kg et 2 kg : combien porte-t-on ?'''
+
+[[question.test]]
+appel = '''essai([['gourde', 1], ['corde', 4], ['pain', 1]])'''
+cache = true
+attendu = '''6'''
+message = '''Et avec trois objets ?'''
+
+[[question.piege]]
+programme = '''
+class Sac:
+    def __init__(self):
+        self.x = []
+
+    def ajoute(self, nom, kg):
+        a = (nom, kg)
+        self.x.append(a)
+
+    def poids(self):
+        t = 0
+        for nom, kg in self.x:
+            t = kg
+        return t
+
+def essai(x):
+    s = Sac()
+    for nom, kg in x:
+        s.ajoute(nom, kg)
+    return s.poids()
+'''
+erreur = 'notion:etat'
+retour = '''Additionnes-tu, ou gardes-tu le dernier ?'''
+
+[[question.piege]]
+programme = '''
+class Sac:
+    def __init__(self):
+        self.x = []
+
+    def ajoute(self, nom, kg):
+        a = (nom, kg)
+        self.x.append(a)
+
+    def poids(self):
+        t = 0
+        for nom, kg in self.x:
+            t += 1
+        return t
+
+def essai(x):
+    s = Sac()
+    for nom, kg in x:
+        s.ajoute(nom, kg)
+    return s.poids()
+'''
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les kilos, ou les objets ?'''
+
+[[question]]
+id = 'INFO-107.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:projet_structure']
+enonce = '''Une playlist ne dépasse jamais `m` minutes. `ajoute` refuse le morceau qui la ferait déborder. Complète la condition.'''
+corrige = '''
+class Liste:
+    def __init__(self, m):
+        self.m = m
+        self.x = []
+
+    def ajoute(self, d):
+        t = sum(self.x) + d
+        if t > self.m:
+            return False
+        self.x.append(d)
+        return True
+
+def essai(m, x):
+    a = Liste(m)
+    r = []
+    for d in x:
+        r.append(a.ajoute(d))
+    return r + [sum(a.x)]
+'''
+depart = '''
+class Liste:
+    def __init__(self, m):
+        self.m = m
+        self.x = []
+
+    def ajoute(self, d):
+        t = sum(self.x) + d
+        ___
+            return False
+        self.x.append(d)
+        return True
+
+def essai(m, x):
+    a = Liste(m)
+    r = []
+    for d in x:
+        r.append(a.ajoute(d))
+    return r + [sum(a.x)]
+'''
+indices = [
+  '''« Déborder », c'est dépasser strictement.''',
+]
+solution = '''Après un refus, un morceau plus court peut encore entrer.'''
+
+[[question.test]]
+appel = '''essai(10, [4, 5, 3, 1])'''
+attendu = '''[True, True, False, True, 10]'''
+message = '''4, puis 5 : 3 de plus déborde. Et 1 de plus ?'''
+
+[[question.test]]
+appel = '''essai(6, [6, 1])'''
+cache = true
+attendu = '''[True, False, 6]'''
+message = '''Et si l'on remplit exactement ?'''
+
+[[question.piege]]
+programme = '''
+class Liste:
+    def __init__(self, m):
+        self.m = m
+        self.x = []
+
+    def ajoute(self, d):
+        t = sum(self.x) + d
+        if t >= self.m:
+            return False
+        self.x.append(d)
+        return True
+
+def essai(m, x):
+    a = Liste(m)
+    r = []
+    for d in x:
+        r.append(a.ajoute(d))
+    return r + [sum(a.x)]
+'''
+erreur = 'inegalite:stricte'
+retour = '''Une liste exactement pleine est-elle permise ?'''
+
+[[question.piege]]
+programme = '''
+class Liste:
+    def __init__(self, m):
+        self.m = m
+        self.x = []
+
+    def ajoute(self, d):
+        t = sum(self.x) + d
+        if d > self.m:
+            return False
+        self.x.append(d)
+        return True
+
+def essai(m, x):
+    a = Liste(m)
+    r = []
+    for d in x:
+        r.append(a.ajoute(d))
+    return r + [sum(a.x)]
+'''
+erreur = 'enonce:lecture'
+retour = '''Compares-tu le morceau seul, ou le total ?'''
+
+[[question]]
+id = 'INFO-107.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:projet_structure']
+enonce = '''Une liste de courses en texte : `article:quantité`, une ligne par article. Le même article peut revenir. Complète le total par article.'''
+corrige = '''
+def lire(texte):
+    d = {}
+    t = texte.split('\n')
+    for k in t:
+        nom, q = k.split(':')
+        n = d.get(nom, 0)
+        d[nom] = n + int(q)
+    return d
+'''
+depart = '''
+def lire(texte):
+    d = {}
+    t = texte.split('\n')
+    for k in t:
+        nom, q = k.split(':')
+        n = d.get(nom, 0)
+        d[nom] = ___
+    return d
+'''
+indices = [
+  '''Ce qui est déjà compté, plus la nouvelle quantité.''',
+]
+solution = '''`get(nom, 0)` évite l'erreur au premier passage.'''
+
+[[question.test]]
+appel = '''lire('pain:2\nlait:1\npain:3')'''
+attendu = '''{'pain': 5, 'lait': 1}'''
+message = '''Combien de pains en tout ?'''
+
+[[question.test]]
+appel = '''lire('riz:4')'''
+cache = true
+attendu = '''{'riz': 4}'''
+message = '''Et avec un seul article ?'''
+
+[[question.piege]]
+programme = '''
+def lire(texte):
+    d = {}
+    t = texte.split('\n')
+    for k in t:
+        nom, q = k.split(':')
+        n = d.get(nom, 0)
+        d[nom] = int(q)
+    return d
+'''
+erreur = 'notion:etat'
+retour = '''Que devient la première ligne de pain ?'''
+
+[[question.piege]]
+programme = '''
+def lire(texte):
+    d = {}
+    t = texte.split('\n')
+    for k in t:
+        nom, q = k.split(':')
+        n = d.get(nom, 0)
+        d[nom] = n + 1
+    return d
+'''
+erreur = 'enonce:lecture'
+retour = '''Comptes-tu les lignes, ou les quantités ?'''
+
+[[question]]
+id = 'INFO-107.C5.E06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:projet_structure']
+enonce = '''Tu importes un fichier de recettes pour utiliser une seule fonction, et tout un menu s'affiche. Que manque-t-il dans ce fichier ?'''
+indices = [
+  '''Importer, c'est exécuter.''',
+]
+solution = '''Le menu ne s'affichera plus qu'au lancement direct.'''
+
+[[question.choix]]
+texte = '''`if __name__ == '__main__':` avant le menu'''
+correct = true
+
+[[question.choix]]
+texte = '''Un `return` à la fin du fichier, pour qu'il rende la main à temps'''
+erreur = 'notion:module'
+retour = '''Peut-on écrire `return` hors d'une fonction ?'''
+
+[[question.choix]]
+texte = '''Un autre `import`'''
+erreur = 'notion:module'
+retour = '''Qui affiche le menu ?'''
+
+[[question]]
+id = 'INFO-107.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:projet_structure']
+enonce = '''Peindre une pièce t'a pris $<<k>>$ fois le temps prévu, à chaque fois. Tu estimes la prochaine à $<<h>>$ heures. Combien prévois-tu vraiment ?'''
+reponse = '<<r>>'
+unite = 'h'
+verif = { calcul = '<<h>>*<<k>>' }
+indices = [
+  '''Fais confiance au passé.''',
+]
+solution = '''$<<h>> \times <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:projet'
+retour = '''Cette pièce sera-t-elle différente des autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:operation'
+retour = '''« Fois », est-ce une addition ?'''
+
+[[question.jeu]]
+valeurs = { h = '5', k = '3', r = '15', w1 = '5', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { h = '6', k = '4', r = '24', w1 = '6', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { h = '9', k = '2', r = '18', w1 = '9', w2 = '11' }
+
+[[question]]
+id = 'INFO-107.C5.E08'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:projet_structure']
+enonce = '''Tu envoies une recette à un ami à l'étranger. Quelle ligne oublie-t-on le plus souvent ?'''
+indices = [
+  '''Ce qui est évident chez toi l'est-il chez lui ?''',
+]
+solution = '''Comme une bibliothèque absente, ou un chemin qui n'existe que chez toi.'''
+
+[[question.choix]]
+texte = '''Ce qui va de soi chez toi : la taille du verre, la puissance du four'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nom de la recette, écrit en grand en haut de la page'''
+erreur = 'notion:projet'
+retour = '''L'oublie-t-on vraiment ?'''
+
+[[question.choix]]
+texte = '''« Bon appétit »'''
+erreur = 'notion:projet'
+retour = '''Cela empêche-t-il de cuisiner ?'''

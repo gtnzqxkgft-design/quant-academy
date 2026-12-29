@@ -1,0 +1,416 @@
+
+
+[[question]]
+id = 'INFO-107.C1.E01'
+type = 'code'
+niveau = 2
+competences = ['INFO-107:classes']
+enonce = '''Un film dure `h` heures et `m` minutes. Complète : l'objet retient sa durée en **minutes**.'''
+corrige = '''
+class Film:
+    def __init__(self, h, m):
+        self.min = 60 * h + m
+
+def soiree(x):
+    t = 0
+    for h, m in x:
+        t += Film(h, m).min
+    return t
+'''
+depart = '''
+class Film:
+    def __init__(self, h, m):
+        self.min = ___
+
+def soiree(x):
+    t = 0
+    for h, m in x:
+        t += Film(h, m).min
+    return t
+'''
+indices = [
+  '''Convertis les heures, garde les minutes.''',
+]
+solution = '''Le calcul est fait une fois, à la création.'''
+
+[[question.test]]
+appel = '''soiree([[1, 30], [2, 5]])'''
+attendu = '''215'''
+message = '''1 h 30, puis 2 h 05 : combien de minutes ?'''
+
+[[question.test]]
+appel = '''soiree([[0, 45], [3, 0]])'''
+cache = true
+attendu = '''225'''
+message = '''Et avec un film de trois heures ?'''
+
+[[question.piege]]
+programme = '''
+class Film:
+    def __init__(self, h, m):
+        self.min = h + m
+
+def soiree(x):
+    t = 0
+    for h, m in x:
+        t += Film(h, m).min
+    return t
+'''
+erreur = 'unite:conversion'
+retour = '''Combien de minutes dans une heure ?'''
+
+[[question.piege]]
+programme = '''
+class Film:
+    def __init__(self, h, m):
+        self.min = 60 * (h + m)
+
+def soiree(x):
+    t = 0
+    for h, m in x:
+        t += Film(h, m).min
+    return t
+'''
+erreur = 'priorite:parentheses'
+retour = '''Faut-il multiplier aussi les minutes ?'''
+
+[[question]]
+id = 'INFO-107.C1.E02'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-107:classes']
+enonce = '''Tu écris la classe `Robot`, tu lances le programme, et rien ne se passe. Pourquoi ?'''
+indices = [
+  '''Combien de robots as-tu fabriqués ?''',
+]
+solution = '''Écrire un moule ne fabrique rien : il manque `r = Robot()`.'''
+
+[[question.choix]]
+texte = '''Aucun robot n'a encore été fabriqué'''
+correct = true
+
+[[question.choix]]
+texte = '''La classe contient sûrement une erreur, que Python a choisi de ne pas afficher'''
+erreur = 'notion:objet'
+retour = '''Python cache-t-il ses erreurs ?'''
+
+[[question.choix]]
+texte = '''Il faut écrire la classe deux fois'''
+erreur = 'notion:objet'
+retour = '''Qu'ajouterait une copie du moule ?'''
+
+[[question]]
+id = 'INFO-107.C1.E03'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:classes']
+enonce = '''Une montre compte les pas du jour. À minuit, elle garde le **record** et repart de zéro. Complète.'''
+corrige = '''
+class Montre:
+    def __init__(self):
+        self.pas = 0
+        self.top = 0
+
+    def minuit(self):
+        a = self.top
+        b = self.pas
+        self.top = max(a, b)
+        self.pas = 0
+
+def essai(jours):
+    m = Montre()
+    for n in jours:
+        m.pas += n
+        m.minuit()
+    return m.top
+'''
+depart = '''
+class Montre:
+    def __init__(self):
+        self.pas = 0
+        self.top = 0
+
+    def minuit(self):
+        a = self.top
+        b = self.pas
+        ___
+
+def essai(jours):
+    m = Montre()
+    for n in jours:
+        m.pas += n
+        m.minuit()
+    return m.top
+'''
+indices = [
+  '''Deux lignes : garder le record, puis remettre les pas à zéro.''',
+]
+solution = '''L'ordre compte : une fois les pas effacés, le record serait perdu.'''
+
+[[question.test]]
+appel = '''essai([400, 900, 300])'''
+attendu = '''900'''
+message = '''Quel jour a eu le plus de pas ?'''
+
+[[question.test]]
+appel = '''essai([70, 20, 60, 50])'''
+cache = true
+attendu = '''70'''
+message = '''Et si le record est le premier jour ?'''
+
+[[question.piege]]
+programme = '''
+class Montre:
+    def __init__(self):
+        self.pas = 0
+        self.top = 0
+
+    def minuit(self):
+        a = self.top
+        b = self.pas
+        self.top = max(a, b)
+
+def essai(jours):
+    m = Montre()
+    for n in jours:
+        m.pas += n
+        m.minuit()
+    return m.top
+'''
+erreur = 'notion:etat'
+retour = '''Le compteur repart-il vraiment de zéro ?'''
+
+[[question.piege]]
+programme = '''
+class Montre:
+    def __init__(self):
+        self.pas = 0
+        self.top = 0
+
+    def minuit(self):
+        a = self.top
+        b = self.pas
+        self.top = b
+        self.pas = 0
+
+def essai(jours):
+    m = Montre()
+    for n in jours:
+        m.pas += n
+        m.minuit()
+    return m.top
+'''
+erreur = 'enonce:lecture'
+retour = '''Le record, ou le dernier jour ?'''
+
+[[question]]
+id = 'INFO-107.C1.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:classes']
+enonce = '''Une voiture a $<<a>>$ litres. Sa méthode `roule(km)` retire $<<c>>$ litres pour 100 km. On appelle `v.roule(<<k>>)` deux fois. Combien de litres reste-t-il ?'''
+reponse = '<<r>>'
+unite = 'L'
+verif = { calcul = '<<a>>-2*<<c>>*<<k>>/100' }
+indices = [
+  '''Combien de litres pour un seul trajet ?''',
+]
+solution = '''$<<a>> - 2 \times <<c>> \times <<k>> \div 100$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:etat'
+retour = '''Combien de trajets ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', c = '6', k = '150', r = '32', w1 = '41' }
+
+[[question.jeu]]
+valeurs = { a = '40', c = '5', k = '200', r = '20', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '60', c = '8', k = '125', r = '40', w1 = '50' }
+
+[[question]]
+id = 'INFO-107.C1.E05'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['INFO-107:classes']
+enonce = '''Trois noms, combien de sacs ? Que va afficher ce programme ?'''
+affiche = '''
+class Sac:
+    def __init__(self):
+        self.x = []
+
+a = Sac()
+b = Sac()
+c = a
+a.x.append(1)
+b.x.append(2)
+c.x.append(3)
+print(a.x)
+'''
+acceptees = ['''[1, 3]''']
+indices = [
+  '''Compte les appels de `Sac()`.''',
+]
+solution = '''Deux sacs : `a` et `c` désignent le premier.'''
+
+[[question.piege]]
+reponse = '''[1]'''
+erreur = 'notion:alias'
+retour = '''`c = a` fabrique-t-il un nouveau sac ?'''
+
+[[question.piege]]
+reponse = '''[1, 2, 3]'''
+erreur = 'notion:alias'
+retour = '''`a` et `b` ont-ils la même liste ?'''
+
+[[question]]
+id = 'INFO-107.C1.E06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:classes']
+enonce = '''Deux colocataires ont chacun un double de la clé du **même** appartement. L'un repeint la cuisine en bleu. Quelle ligne Python ressemble à cette situation ?'''
+indices = [
+  '''Combien d'appartements ?''',
+]
+solution = '''Deux noms, un seul objet.'''
+
+[[question.choix]]
+texte = '''`b = a`'''
+correct = true
+
+[[question.choix]]
+texte = '''`b = Appartement()`, avec les mêmes valeurs que pour `a`'''
+erreur = 'notion:alias'
+retour = '''Combien d'appartements cette ligne donne-t-elle ?'''
+
+[[question.choix]]
+texte = '''`b = a.couleur`'''
+erreur = 'notion:alias'
+retour = '''A-t-on la clé, ou seulement le nom d'une couleur ?'''
+
+[[question]]
+id = 'INFO-107.C1.E07'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:classes']
+enonce = '''Une recette contient des quantités, un nombre de personnes, et une règle pour tout adapter à huit invités. Quel outil ?'''
+indices = [
+  '''Y a-t-il seulement des données ?''',
+]
+solution = '''Des données et une règle qui les tient ensemble.'''
+
+[[question.choix]]
+texte = '''Une classe `Recette`, avec une méthode `adapte`'''
+correct = true
+
+[[question.choix]]
+texte = '''Un tuple, puisque les quantités d'une recette ne changent pas'''
+erreur = 'notion:choix_structure'
+retour = '''Que fait-on pour huit invités ?'''
+
+[[question.choix]]
+texte = '''Trois listes séparées'''
+erreur = 'notion:choix_structure'
+retour = '''Que se passe-t-il si l'on oublie d'en changer une ?'''
+
+[[question]]
+id = 'INFO-107.C1.E08'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:classes']
+enonce = '''Une salle vend des places. Si l'on en demande trop, elle vend ce qu'il **reste**. Complète.'''
+corrige = '''
+class Salle:
+    def __init__(self, n):
+        self.reste = n
+        self.vendus = 0
+
+    def vend(self, n):
+        n = min(n, self.reste)
+        self.reste -= n
+        self.vendus += n
+
+def essai(places, x):
+    s = Salle(places)
+    for n in x:
+        s.vend(n)
+    return [s.reste, s.vendus]
+'''
+depart = '''
+class Salle:
+    def __init__(self, n):
+        self.reste = n
+        self.vendus = 0
+
+    def vend(self, n):
+        n = ___
+        self.reste -= n
+        self.vendus += n
+
+def essai(places, x):
+    s = Salle(places)
+    for n in x:
+        s.vend(n)
+    return [s.reste, s.vendus]
+'''
+indices = [
+  '''Le plus petit des deux nombres.''',
+]
+solution = '''Places reste et places vendues : leur somme ne change jamais.'''
+
+[[question.test]]
+appel = '''essai(10, [4, 8])'''
+attendu = '''[0, 10]'''
+message = '''Après 4 places, il en reste 6 : combien pour qui en demande 8 ?'''
+
+[[question.test]]
+appel = '''essai(5, [2, 2, 2, 2])'''
+cache = true
+attendu = '''[0, 5]'''
+message = '''Et quand la salle est pleine ?'''
+
+[[question.piege]]
+programme = '''
+class Salle:
+    def __init__(self, n):
+        self.reste = n
+        self.vendus = 0
+
+    def vend(self, n):
+        n = n
+        self.reste -= n
+        self.vendus += n
+
+def essai(places, x):
+    s = Salle(places)
+    for n in x:
+        s.vend(n)
+    return [s.reste, s.vendus]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on vendre plus que ce qu'il reste ?'''
+
+[[question.piege]]
+programme = '''
+class Salle:
+    def __init__(self, n):
+        self.reste = n
+        self.vendus = 0
+
+    def vend(self, n):
+        n = max(n, self.reste)
+        self.reste -= n
+        self.vendus += n
+
+def essai(places, x):
+    s = Salle(places)
+    for n in x:
+        s.vend(n)
+    return [s.reste, s.vendus]
+'''
+erreur = 'inegalite:sens'
+retour = '''Le plus petit des deux, ou le plus grand ?'''

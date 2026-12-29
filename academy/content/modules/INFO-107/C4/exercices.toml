@@ -1,0 +1,460 @@
+
+
+[[question]]
+id = 'INFO-107.C4.E01'
+type = 'qcm'
+niveau = 1
+competences = ['INFO-107:tests_simples']
+enonce = '''Tu écris un test pour une fonction qui convertit des kilomètres en mètres. Quel test est le bon ?'''
+indices = [
+  '''La réponse doit être connue d'avance.''',
+]
+solution = '''3 km, 3 000 m : tu le sais sans la fonction.'''
+
+[[question.choix]]
+texte = '''`assert metres(3) == 3000`'''
+correct = true
+
+[[question.choix]]
+texte = '''`assert metres(3) == metres(3)`, qui marche pour toutes les distances'''
+erreur = 'notion:test'
+retour = '''Peut-il échouer ?'''
+
+[[question.choix]]
+texte = '''`assert metres(3)`'''
+erreur = 'notion:test'
+retour = '''Que vérifie-t-il, à part « pas zéro » ?'''
+
+[[question]]
+id = 'INFO-107.C4.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Un fichier contient $<<a>>$ fonctions `test_…` et $<<b>>$ fonctions `verifie_…`. Combien pytest en lance-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>' }
+indices = [
+  '''Quel début de nom cherche-t-il ?''',
+]
+solution = '''Seulement celles qui commencent par `test_`.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:test'
+retour = '''Les noms commencent-ils tous par `test_` ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:test'
+retour = '''Quel début de nom pytest cherche-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '4', r = '9', w1 = '13', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '14', b = '3', r = '14', w1 = '17', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '8', r = '6', w1 = '14', w2 = '8' }
+
+[[question]]
+id = 'INFO-107.C4.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une salle ouvre de 8 h à 20 h. À 20 h pile, elle est **fermée**. Complète.'''
+corrige = '''
+def ouvert(h):
+    return 8 <= h < 20
+
+def essai(x):
+    r = []
+    for h in x:
+        r.append(ouvert(h))
+    return r
+'''
+depart = '''
+def ouvert(h):
+    return ___
+
+def essai(x):
+    r = []
+    for h in x:
+        r.append(ouvert(h))
+    return r
+'''
+indices = [
+  '''Regarde les deux bornes, l'une après l'autre.''',
+]
+solution = '''Cinq heures suffisent à vérifier toute la règle.'''
+
+[[question.test]]
+appel = '''essai([7, 8, 12, 19, 20])'''
+attendu = '''[False, True, True, True, False]'''
+message = '''À 8 h pile, est-ce ouvert ? Et à 20 h pile ?'''
+
+[[question.test]]
+appel = '''essai([20, 8, 21])'''
+cache = true
+attendu = '''[False, True, False]'''
+message = '''Et dans un autre ordre ?'''
+
+[[question.piege]]
+programme = '''
+def ouvert(h):
+    return 8 <= h <= 20
+
+def essai(x):
+    r = []
+    for h in x:
+        r.append(ouvert(h))
+    return r
+'''
+erreur = 'inegalite:stricte'
+retour = '''À 20 h pile, est-ce ouvert ?'''
+
+[[question.piege]]
+programme = '''
+def ouvert(h):
+    return 8 < h < 20
+
+def essai(x):
+    r = []
+    for h in x:
+        r.append(ouvert(h))
+    return r
+'''
+erreur = 'inegalite:stricte'
+retour = '''À 8 h pile, est-ce fermé ?'''
+
+[[question]]
+id = 'INFO-107.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Découper un gâteau : `parts(g, n)` rend la part entière de chacun et le reste. Avec **zéro** invité, tout reste. Complète.'''
+corrige = '''
+def parts(g, n):
+    if n == 0:
+        return [0, g]
+    return [g // n, g % n]
+
+def essai(g, x):
+    r = []
+    for n in x:
+        r.append(parts(g, n))
+    return r
+'''
+depart = '''
+def parts(g, n):
+    ___
+    return [g // n, g % n]
+
+def essai(g, x):
+    r = []
+    for n in x:
+        r.append(parts(g, n))
+    return r
+'''
+indices = [
+  '''Le cas à traiter avant la division.''',
+]
+solution = '''Le cas limite passe en premier, puis le calcul ordinaire.'''
+
+[[question.test]]
+appel = '''essai(10, [3, 0, 5])'''
+attendu = '''[[3, 1], [0, 10], [2, 0]]'''
+message = '''Sans invité, combien de parts restent ?'''
+
+[[question.test]]
+appel = '''essai(7, [0, 7])'''
+cache = true
+attendu = '''[[0, 7], [1, 0]]'''
+message = '''Et avec sept parts ?'''
+
+[[question.piege]]
+programme = '''
+def parts(g, n):
+    if n == 0:
+        return [0, 0]
+    return [g // n, g % n]
+
+def essai(g, x):
+    r = []
+    for n in x:
+        r.append(parts(g, n))
+    return r
+'''
+erreur = 'enonce:lecture'
+retour = '''Sans invité, que reste-t-il ?'''
+
+[[question.piege]]
+programme = '''
+def parts(g, n):
+    if n == 0:
+        return [g, 0]
+    return [g // n, g % n]
+
+def essai(g, x):
+    r = []
+    for n in x:
+        r.append(parts(g, n))
+    return r
+'''
+erreur = 'enonce:lecture'
+retour = '''Sans invité, qui reçoit une part ?'''
+
+[[question]]
+id = 'INFO-107.C4.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-107:tests_simples']
+enonce = '''Un mot de passe doit avoir **au moins 8 signes** et contenir un chiffre. Sinon, `ValueError`. Complète la seconde vérification.'''
+corrige = '''
+def valide(m):
+    if len(m) < 8:
+        raise ValueError
+    n = 0
+    for c in m:
+        if c.isdigit():
+            n += 1
+    if n == 0:
+        raise ValueError
+    return n
+
+def essai(x):
+    r = []
+    for m in x:
+        try:
+            n = valide(m)
+            r.append(n)
+        except ValueError:
+            r.append('refus')
+    return r
+'''
+depart = '''
+def valide(m):
+    if len(m) < 8:
+        raise ValueError
+    n = 0
+    for c in m:
+        if c.isdigit():
+            n += 1
+    ___
+    return n
+
+def essai(x):
+    r = []
+    for m in x:
+        try:
+            n = valide(m)
+            r.append(n)
+        except ValueError:
+            r.append('refus')
+    return r
+'''
+indices = [
+  '''Combien de chiffres as-tu comptés ?''',
+]
+solution = '''Trois tests : trop court, sans chiffre, correct.'''
+
+[[question.test]]
+appel = '''essai(['court1', 'bienlong', 'bienlong42'])'''
+attendu = '''['refus', 'refus', 2]'''
+message = '''Le deuxième n'a aucun chiffre : est-il refusé ?'''
+
+[[question.test]]
+appel = '''essai(['abcdefg7', 'motdepasse'])'''
+cache = true
+attendu = '''[1, 'refus']'''
+message = '''Et avec exactement 8 signes ?'''
+
+[[question.piege]]
+programme = '''
+def valide(m):
+    if len(m) < 8:
+        raise ValueError
+    n = 0
+    for c in m:
+        if c.isdigit():
+            n += 1
+    pass
+    return n
+
+def essai(x):
+    r = []
+    for m in x:
+        try:
+            n = valide(m)
+            r.append(n)
+        except ValueError:
+            r.append('refus')
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le mot sans chiffre est-il refusé ?'''
+
+[[question.piege]]
+programme = '''
+def valide(m):
+    if len(m) < 8:
+        raise ValueError
+    n = 0
+    for c in m:
+        if c.isdigit():
+            n += 1
+    if n <= 1:
+        raise ValueError
+    return n
+
+def essai(x):
+    r = []
+    for m in x:
+        try:
+            n = valide(m)
+            r.append(n)
+        except ValueError:
+            r.append('refus')
+    return r
+'''
+erreur = 'enonce:lecture'
+retour = '''Un seul chiffre suffit-il ?'''
+
+[[question]]
+id = 'INFO-107.C4.E06'
+type = 'qcm'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Un distributeur refuse les pièces étrangères. Que dois-tu vérifier, **en plus** du refus ?'''
+indices = [
+  '''Que devient la pièce ? Que devient le crédit ?''',
+]
+solution = '''Un refus ne doit rien laisser derrière lui.'''
+
+[[question.choix]]
+texte = '''Que le crédit affiché n'a pas changé'''
+correct = true
+
+[[question.choix]]
+texte = '''Que le distributeur accepte aussi les pièces étrangères de temps en temps'''
+erreur = 'enonce:lecture'
+retour = '''Que dit la règle ?'''
+
+[[question.choix]]
+texte = '''Que la machine s'éteint'''
+erreur = 'notion:test_erreur'
+retour = '''Un refus doit-il tout arrêter ?'''
+
+[[question]]
+id = 'INFO-107.C4.E07'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-107:tests_simples']
+enonce = '''Une guirlande de $<<n>>$ lampes en ligne : une seule est grillée. Un testeur dit si la panne est dans une moitié ou dans l'autre. Combien d'essais au plus ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>' }
+indices = [
+  '''Coupe en deux, encore et encore.''',
+]
+solution = '''$2^{<<k>>} = <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:dichotomie'
+retour = '''Essaies-tu les lampes une par une ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:dichotomie'
+retour = '''Et après le premier essai ?'''
+
+[[question.jeu]]
+valeurs = { n = '64', k = '6', r = '6', w1 = '64', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { n = '128', k = '7', r = '7', w1 = '128', w2 = '64' }
+
+[[question.jeu]]
+valeurs = { n = '8', k = '3', r = '3', w1 = '8', w2 = '4' }
+
+[[question]]
+id = 'INFO-107.C4.E08'
+type = 'code'
+niveau = 4
+competences = ['INFO-107:tests_simples']
+enonce = '''Cette recette double les quantités, et abîme la recette de départ. Corrige : la fonction doit rendre une **nouvelle** recette.'''
+corrige = '''
+def double(r):
+    s = {}
+    for k in r:
+        s[k] = 2 * r[k]
+    return s
+
+def essai(r):
+    a = dict(r)
+    b = double(a)
+    v = sorted(b.values())
+    return [a == r, v]
+'''
+depart = '''
+def double(r):
+    ___
+    for k in r:
+        s[k] = 2 * r[k]
+    return s
+
+def essai(r):
+    a = dict(r)
+    b = double(a)
+    v = sorted(b.values())
+    return [a == r, v]
+'''
+indices = [
+  '''Un dictionnaire neuf.''',
+]
+solution = '''Le test vérifie deux choses : le résultat, et la recette de départ.'''
+
+[[question.test]]
+appel = '''essai({'farine': 200, 'œufs': 3})'''
+attendu = '''[True, [6, 400]]'''
+message = '''La recette de départ est-elle restée la même ?'''
+
+[[question.test]]
+appel = '''essai({'riz': 80})'''
+cache = true
+attendu = '''[True, [160]]'''
+message = '''Et avec un seul ingrédient ?'''
+
+[[question.piege]]
+programme = '''
+def double(r):
+    s = r
+    for k in r:
+        s[k] = 2 * r[k]
+    return s
+
+def essai(r):
+    a = dict(r)
+    b = double(a)
+    v = sorted(b.values())
+    return [a == r, v]
+'''
+erreur = 'notion:alias'
+retour = '''`s` est-elle une nouvelle recette ?'''
+
+[[question.piege]]
+programme = '''
+def double(r):
+    s = {'eau': 0}
+    for k in r:
+        s[k] = 2 * r[k]
+    return s
+
+def essai(r):
+    a = dict(r)
+    b = double(a)
+    v = sorted(b.values())
+    return [a == r, v]
+'''
+erreur = 'notion:etat'
+retour = '''Que contient `s` au départ ?'''
