@@ -8,7 +8,7 @@ import { axisTitle, isHidden, isOut } from '../../../engine/manip/analyseFigure'
 import { slider, val, type Axes } from '../../../engine/manip/base';
 import type { Vec } from '../../../engine/manip/motion';
 import { frComputed, frNumber } from '../../../engine/manip/scale';
-import { Dot, Frame, gutter, margin, scaler, Svg, textWidth, type Box, type FigureProps } from './frame';
+import { Bubble, bubbleId, bubbleText, Dot, footOf, Frame, gutter, margin, pulled, Pulls, scaler, Svg, textWidth, valueAt, type Box, type FigureProps, type Pull } from './frame';
 import { Legend, path } from './mathsFigures';
 import { Arrow, Ground, Handle, placeNames, plane, settingsAt, VecName } from './vectors';
 
@@ -34,9 +34,9 @@ function nearTo(y: Scale, box: Box): Scale {
 // ---- secante --------------------------------------------------------------------------------------------------
 
 export function SecantFigure(props: Props) {
-  const { spec, values, width, height, open, axes } = props;
+  const { spec, values, width, height, open, axes, set } = props;
   const s = secant(spec, values);
-  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: 48, bottom: height - 40 };
+  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: 44, bottom: height - footOf(axisTitle(spec, 'x')) };
   const [x, y] = [scaler(axes.x, box.left, box.right), scaler(axes.y, box.bottom, box.top)];
   const near = nearTo(y, box);
   const tall = axes.y.max - axes.y.min;
@@ -76,8 +76,15 @@ export function SecantFigure(props: Props) {
         <text key={line} className="qm-slope-text" x={mx + side * 8} y={(my + ay) / 2 + 4 + 15 * (k - (rise.length - 1) / 2)} textAnchor={side > 0 ? 'start' : 'end'}>{line}</text>
       ))}
       {gap && <circle className="qm-mark" cx={mx} cy={y(s.line)} r={4.5} />}
-      <Dot x={mx} y={my} tone="b" />
-      <Dot x={ax} y={ay} tone="a" />
+      <Pulls spec={spec} values={values} box={box} set={set} list={[
+        { name: 'a', at: { x: ax, y: near(s.start) }, tone: 'a', way: 'x', r: 10, to: (p) => valueAt(axes.x, box.left, box.right, p.x) },
+        { name: 'h', at: { x: mx, y: near(s.end) }, tone: 'b', way: 'x', r: 10, to: (p) => valueAt(axes.x, box.left, box.right, p.x) - s.a },
+      ]}>
+        {!pulled(spec, 'h') && <Dot x={mx} y={my} tone="b" />}
+        {!pulled(spec, 'a') && <Dot x={ax} y={ay} tone="a" />}
+        <Bubble at={{ x: mx, y: Math.min(box.bottom, Math.max(box.top, my)) }} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height}
+          away={wide < 60 ? [ay] : []} />
+      </Pulls>
       <text className="qm-name" x={turned ? ax + 7 : ax - side * 5} y={box.bottom - (turned ? 9 : 6)} textAnchor={side > 0 && !turned ? 'end' : 'start'}>a</text>
       <text className="qm-name" x={turned ? Math.max(mx + 5, ax + 24) : mx + side * 5} y={box.bottom - (turned ? 9 : 6)} textAnchor={side > 0 ? 'start' : 'end'}>a + h</text>
     </Svg>
@@ -102,8 +109,8 @@ function runs(pieces: readonly Vec[][], out: (x: number) => boolean): { out: boo
 }
 
 export function LimitFigure(props: Props) {
-  const { spec, values, width, height, open, axes } = props;
-  const box: Box = { left: gutter([axes.y]), right: width - Math.max(18, margin(axes.x)), top: 38, bottom: height - 40 };
+  const { spec, values, width, height, open, axes, set } = props;
+  const box: Box = { left: gutter([axes.y]), right: width - Math.max(18, margin(axes.x)), top: 38, bottom: height - footOf(axisTitle(spec, 'x')) };
   const [x, y] = [scaler(axes.x, box.left, box.right), scaler(axes.y, box.bottom, box.top)];
   const near = nearTo(y, box);
   const [limit, epsilon] = [val(values, 'limite'), val(values, 'epsilon')];
@@ -133,6 +140,16 @@ export function LimitFigure(props: Props) {
   const name = exit === null ? '' : spec.suite ? `n = ${exit}` : `${spec.lettre} ${frComputed(exit).exact ? '=' : '≈'} ${frComputed(exit).text}`;
   const half = textWidth(name) / 2;
   const over = exit !== null && f(spec, exit) > limit ? where!.y - 11 > box.top + 8 : where !== null && where.y + 18 > box.bottom - 4;
+  // What can be pulled: the edge of the zone on its axis, and the band by its upper edge or by its middle.
+  const right = point === null || around.includes(1);
+  const across = (p: Vec) => valueAt(axes.x, box.left, box.right, p.x);
+  const up = (p: Vec) => valueAt(axes.y, box.bottom, box.top, p.y);
+  const pulls: Pull[] = [
+    { name: 'rang', at: { x: from, y: box.bottom - 15 }, tone: 'a', way: 'x', r: 11, to: across },
+    { name: 'delta', at: { x: right ? to : from, y: box.bottom - 15 }, tone: 'a', way: 'x', r: 11, to: (p) => Math.abs(across(p) - (point ?? 0)) },
+    { name: 'epsilon', at: { x: box.right - 14, y: top }, tone: 'neutre', way: 'y', r: 9, to: (p) => Math.abs(up(p) - limit) },
+    { name: 'limite', at: { x: box.right - 14, y: Math.min(box.bottom, Math.max(box.top, y(limit))) }, tone: 'neutre', way: 'y', r: 9, to: up },
+  ];
   const edge = (at: number, text: string, anchor: 'start' | 'end') => (
     <g>
       <line className="qm-wall" x1={at} x2={at} y1={box.top} y2={box.bottom} />
@@ -142,7 +159,7 @@ export function LimitFigure(props: Props) {
   return (
     <Svg {...props}>
       <text className="qm-title" x={0} y={12}>{axisTitle(spec, 'y')}</text>
-      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX={axisTitle(spec, 'x')} titleY="" />
+      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX={axisTitle(spec, 'x')} titleY="" zones={false} />
       <Inside id="qm-clip-l" box={box}>
         <rect className="qm-band" x={box.left} y={top} width={box.right - box.left} height={Math.max(0, bottom - top)} />
         <rect className="qm-zone" x={from} y={box.top} width={Math.max(0, to - from)} height={box.bottom - box.top} />
@@ -173,6 +190,7 @@ export function LimitFigure(props: Props) {
           <text className="qm-name" data-tone="b" x={Math.min(box.right - half, Math.max(box.left + half + 3, where.x))} y={over ? where.y - 14 : where.y + 23} textAnchor="middle">{name}</text>
         </g>
       )}
+      <Pulls spec={spec} values={values} box={box} list={pulls} set={set} />
     </Svg>
   );
 }
@@ -280,6 +298,9 @@ export function MatrixFigure(props: Props) {
       </Inside>
       <circle className="qm-origin" cx={o.x} cy={o.y} r={3} />
       {[...names].map(([id, p]) => <VecName key={id} x={p.x} y={p.y} text={id} tone="somme" />)}
+      {set && v && (slider(spec, 'vx') || slider(spec, 'vy')) && (
+        <Handle at={at(v)} tone="somme" onPull={(px, py) => set(settingsAt({ box, axes }, slider(spec, 'vx'), slider(spec, 'vy'), px, py))} />
+      )}
       {set && tips.map(({ tone, p, across, up }) => (slider(spec, across) || slider(spec, up)
         ? <Handle key={tone} at={image(p)} tone={tone} onPull={(px, py) => set(settingsAt({ box, axes }, slider(spec, across), slider(spec, up), px, py))} /> : null))}
     </Svg>

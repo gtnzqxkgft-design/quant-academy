@@ -10,6 +10,8 @@ import type { Dit } from '../../engine/langues/phrases';
 import { ActionBar } from '../../ui/ActionBar';
 import { longDate } from '../../ui/format';
 import { Html } from '../../ui/Html';
+import { inkOf } from '../library/Cover';
+import '../../ui/library.css';
 import { Icon } from '../../ui/icons';
 
 type PictoName = 'jouer' | 'arret' | 'voix' | 'oreille' | 'langue' | 'lent' | 'mots';
@@ -171,7 +173,7 @@ export function Cadre({ tag, picto, titre, corps, carte, kind, children }:
   { tag: string; picto: PictoName | 'text' | 'eye' | 'rewind' | 'check'; titre?: string | null; corps?: string | null; carte?: string; kind: string; children?: ReactNode }) {
   return (
     <article className="qa-card qa-enter" data-kind={kind} data-card={carte}>
-      <span className="qa-tag">{picto in PICTOS ? <Picto name={picto as PictoName} size={18} /> : <Icon name={picto as 'text'} size={17} strokeWidth={2} />}{tag}</span>
+      <div className="qa-tete-carte lg-tete" style={inkOf('langues')}><span className="qa-tag">{picto in PICTOS ? <Picto name={picto as PictoName} size={18} /> : <Icon name={picto as 'text'} size={17} strokeWidth={2} />}{tag}</span></div>
       {titre && <Html as="h1" html={titre} className="qa-card-title" />}
       {corps && <Html html={corps} className="qa-prose qa-card-body" />}
       {children}

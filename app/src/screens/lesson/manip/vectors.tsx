@@ -1,12 +1,12 @@
 // The arrows of the « manipuler » figures and the plane they are drawn in: the same scale both ways, so that lengths,
 // angles and areas can be compared.
 
-import type { PointerEvent } from 'react';
+import { useState, type PointerEvent } from 'react';
 import type { ManipSlider } from '../../../content/types';
 import { snap, type Axes } from '../../../engine/manip/base';
 import type { Vec } from '../../../engine/manip/motion';
 import { frNumber, ticks, type Axis } from '../../../engine/manip/scale';
-import { gutter, scaler, type Box } from './frame';
+import { gutter, holdPage, scaler, type Box } from './frame';
 
 export interface Plane {
   box: Box;
@@ -81,13 +81,17 @@ export function placeNames(o: Vec, arrows: readonly { id: string; tip: Vec; half
 /** The grid, the two axes and their numbers. */
 export function Ground({ axes, plane: { box, x, y, lines } }: { axes: Axes; plane: Plane }) {
   const [ox, oy] = [x(0), y(0)];
+  // A narrow plane: one number out of two or three, so that they do not touch.
+  const every = Math.max(1, Math.ceil(17 / Math.abs(x(axes.x.step) - ox)));
+  const across = ticks(axes.x).filter((k) => Math.round(k / axes.x.step) % every === 0);
   return (
     <g>
+      <rect className="qm-plan" x={box.left} y={box.top} width={box.right - box.left} height={box.bottom - box.top} rx={8} />
       {lines(axes.x).map((k) => <line key={`v${k}`} className="qm-grid" x1={x(k)} x2={x(k)} y1={box.top} y2={box.bottom} />)}
       {lines(axes.y).map((k) => <line key={`h${k}`} className="qm-grid" x1={box.left} x2={box.right} y1={y(k)} y2={y(k)} />)}
       <line className="qm-axis" x1={box.left} x2={box.right} y1={oy} y2={oy} />
       <line className="qm-axis" x1={ox} x2={ox} y1={box.top} y2={box.bottom} />
-      {ticks(axes.x).map((k) => <text key={k} className="qm-tick" x={x(k)} y={box.bottom + 16} textAnchor="middle">{frNumber(k)}</text>)}
+      {across.map((k) => <text key={k} className="qm-tick" x={x(k)} y={box.bottom + 16} textAnchor="middle">{frNumber(k)}</text>)}
       {ticks(axes.y).map((k) => <text key={k} className="qm-tick" x={box.left - 7} y={y(k) + 4} textAnchor="end">{frNumber(k)}</text>)}
       <text className="qm-title" x={box.right + 12} y={oy - 6} textAnchor="end">x</text>
       <text className="qm-title" x={ox + 7} y={box.top - 6}>y</text>
@@ -95,25 +99,24 @@ export function Ground({ axes, plane: { box, x, y, lines } }: { axes: Axes; plan
   );
 }
 
-/** A finger on the tip of an arrow pulls the arrow, not the page (touch-action is not read inside an SVG). */
-function holdPage(element: SVGCircleElement | null): (() => void) | undefined {
-  if (!element) return undefined;
-  const hold = (event: Event) => event.preventDefault();
-  element.addEventListener('touchstart', hold, { passive: false });
-  return () => element.removeEventListener('touchstart', hold);
-}
-
 /** The tip of an arrow that can be pulled: `onPull` receives the place of the finger in the drawing. */
 export function Handle({ at, tone, onPull }: { at: Vec; tone: string; onPull: (px: number, py: number) => void }) {
+  const [used, setUsed] = useState(false);
   const drag = (event: PointerEvent<SVGCircleElement>) => {
     if (event.type === 'pointermove' && !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    if (event.type === 'pointerdown') event.currentTarget.setPointerCapture(event.pointerId);
+    if (event.type === 'pointerdown') {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setUsed(true);
+    }
     const frame = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
     if (frame) onPull(event.clientX - frame.left, event.clientY - frame.top);
   };
   return (
     <g>
-      <circle className="qm-grip" data-tone={tone} cx={at.x} cy={at.y} r={12} />
+      <g className="qm-prise" data-tone={tone} data-used={used ? 'true' : undefined} transform={`translate(${at.x} ${at.y})`}>
+        <circle className="qm-halo" r={20} />
+        <circle className="qm-grip" r={14} />
+      </g>
       <circle className="qm-hit" ref={holdPage} cx={at.x} cy={at.y} r={22} onPointerDown={drag} onPointerMove={drag} />
     </g>
   );

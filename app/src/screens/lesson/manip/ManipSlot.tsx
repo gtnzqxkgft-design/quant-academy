@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import type { ChapterContent } from '../../../content/types';
 import { roomFor } from '../../../engine/manip/heights';
 import type { ManipProps } from './Manip';
+import './carte.css';
 
 let loaded: ComponentType<ManipProps> | null = null;
 

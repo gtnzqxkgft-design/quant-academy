@@ -9,7 +9,7 @@ import {
 } from '../../../engine/manip/figure';
 import { accelerated, add, norm, simulate, turningPoint, uniform, type Vec } from '../../../engine/manip/motion';
 import { frComputed, frNumber, ticks, withUnit, type Axis } from '../../../engine/manip/scale';
-import { clampTo, Dot, Frame, gutter, scaler, Svg, type Box, type FigureProps } from './frame';
+import { Bubble, bubbleId, bubbleText, clampTo, Dot, footOf, Frame, gutter, pulled, Pulls, scaler, Svg, valueAt, type Box, type FigureProps } from './frame';
 import { CombinationFigure, LimitFigure, MatrixFigure, SecantFigure } from './analyseFigures';
 import { DrawFigure, FunctionFigure, LawFigure } from './mathsFigures';
 import { Arrow, Ground, Handle, placeNames, plane, settingsAt, VecName } from './vectors';
@@ -71,7 +71,7 @@ function placeMobileNames(lines: readonly { from: Vec; now: Vec; to: Vec; half: 
 }
 
 export function PositionFigure(props: FigureProps & { axes: Axes }) {
-  const { spec, values, width, height, axes, open } = props;
+  const { spec, values, width, height, axes, open, set } = props;
   const hidden = (name: string) => !open && spec.masquer.includes(name);
   const second = hasSecond(spec);
   const letter = spec.lettre;
@@ -79,7 +79,8 @@ export function PositionFigure(props: FigureProps & { axes: Axes }) {
   // While the student moves the time to answer, the lines stop at the instant shown: the rest would be the answer.
   const drawnTo = ahead(spec, open) ? timeEnd(spec) : t;
   const left = gutter([axes.x]);
-  const box: Box = { left, right: width - 12, top: second ? 126 : 110, bottom: height - 40 };
+  const titleX = pulled(spec, 't') ? '' : `t (${spec.unites['t']})`;
+  const box: Box = { left, right: width - 12, top: second ? 126 : 110, bottom: height - footOf(titleX) };
   const x = scaler(axes.t, box.left, box.right);
   const y = scaler(axes.x, box.bottom, box.top);
   // The track: the axis of the positions, laid flat, with the ship on it.
@@ -108,6 +109,7 @@ export function PositionFigure(props: FigureProps & { axes: Axes }) {
     const point = (instant: number): Vec => ({ x: x(instant), y: y(clampTo(axes.x, uniform(o.x0, o.v, instant))) });
     return { from: point(0), now: point(t), to: point(drawnTo), half: (objectName(spec, o.tone as 'a' | 'b').length * 7.2) / 2 };
   }), box) : [];
+  const first = { x: x(t), y: y(clampTo(axes.x, uniform(x1, v1, t))) };
   const slopeText = `${v1 > 0 ? '+' : ''}${withUnit(frComputed(p2 - p1).text, spec.unites['x'])} en ${withUnit(frNumber(run), spec.unites['t'])}`;
   return (
     <Svg {...props}>
@@ -140,7 +142,7 @@ export function PositionFigure(props: FigureProps & { axes: Axes }) {
         );
       })}
 
-      <Frame box={box} tx={axes.t} ty={axes.x} x={x} y={y} titleX={`t (${spec.unites['t']})`} titleY={`${letter}(t) en ${spec.unites['x']}`} />
+      <Frame box={box} tx={axes.t} ty={axes.x} x={x} y={y} titleX={titleX} titleY={`${letter}(t) en ${spec.unites['x']}`} />
       <clipPath id="qm-clip-x"><rect x={box.left} y={box.top - 3} width={box.right - box.left + 4} height={box.bottom - box.top + 6} /></clipPath>
       <g clipPath="url(#qm-clip-x)">
         {slope && (
@@ -169,6 +171,10 @@ export function PositionFigure(props: FigureProps & { axes: Axes }) {
         const tone = objects[k]!.tone;
         return <text key={tone} className="qm-name" data-tone={tone} x={at.x} y={at.y + 4.5} textAnchor="middle">{objectName(spec, tone as 'a' | 'b')}</text>;
       })}
+      <Pulls spec={spec} values={values} box={box} set={set}
+        list={[{ name: 't', at: first, tone: 'a', way: 'x', to: (p) => valueAt(axes.t, box.left, box.right, p.x) }]}>
+        <Bubble at={first} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height} />
+      </Pulls>
     </Svg>
   );
 }
@@ -230,14 +236,15 @@ function parabola(x0: number, v0: number, a: number, from: number, to: number): 
 }
 
 export function AccelerationFigure(props: FigureProps & { axes: Axes }) {
-  const { spec, values, width, height, axes, open } = props;
+  const { spec, values, width, height, axes, open, set } = props;
   const end = timeEnd(spec);
   const t = val(values, 't');
   const further = ahead(spec, open);
   const [x0, v0, a] = [val(values, 'x0'), val(values, 'v0'), val(values, 'a')];
   const left = gutter([axes.x, axes.y]);
-  const up: Box = { left, right: width - 12, top: 24, bottom: 24 + Math.round((height - 102) * 0.477) };
-  const down: Box = { left, right: width - 12, top: up.bottom + 38, bottom: height - 40 };
+  const titleX = pulled(spec, 't') ? '' : `t (${spec.unites['t']})`;
+  const up: Box = { left, right: width - 12, top: 24, bottom: 24 + Math.round((height - 62 - footOf(titleX)) * 0.44) };
+  const down: Box = { left, right: width - 12, top: up.bottom + 38, bottom: height - footOf(titleX) };
   const x = scaler(axes.t, left, width - 12);
   const yv = scaler(axes.y, up.bottom, up.top);
   const yx = scaler(axes.x, down.bottom, down.top);
@@ -250,6 +257,7 @@ export function AccelerationFigure(props: FigureProps & { axes: Axes }) {
       ? <path className="qm-area" data-tone={v1 + v2 < 0 ? 'b' : 'a'} d={`M${x(from)} ${yv(0)}V${yv(v1)}L${x(to)} ${yv(v2)}V${yv(0)}Z`} /> : null;
   };
   const seen = now.x >= axes.x.min && now.x <= axes.x.max;
+  const point = { x: x(t), y: yx(clampTo(axes.x, now.x)) };
   return (
     <Svg {...props}>
       <defs>
@@ -262,7 +270,7 @@ export function AccelerationFigure(props: FigureProps & { axes: Axes }) {
         {further && <line className="qm-line-soft" data-tone="a" x1={x(0)} y1={yv(v0)} x2={x(end)} y2={yv(v0 + a * end)} />}
         <line className="qm-line" data-tone="a" x1={x(0)} y1={yv(v0)} x2={x(t)} y2={yv(now.v)} />
       </g>
-      <Frame box={down} tx={axes.t} ty={axes.x} x={x} y={yx} titleX={`t (${spec.unites['t']})`} titleY={`${spec.lettre}(t) en ${spec.unites['x']}`} />
+      <Frame box={down} tx={axes.t} ty={axes.x} x={x} y={yx} titleX={titleX} titleY={`${spec.lettre}(t) en ${spec.unites['x']}`} />
       <g clipPath="url(#qm-clip-p)">
         {further && <path className="qm-line-soft" data-tone="a" d={curve(parabola(x0, v0, a, 0, end), x, yx)} />}
         <path className="qm-line" data-tone="a" d={curve(parabola(x0, v0, a, 0, t), x, yx)} />
@@ -272,6 +280,9 @@ export function AccelerationFigure(props: FigureProps & { axes: Axes }) {
       <line className="qm-now" x1={x(t)} x2={x(t)} y1={up.top} y2={down.bottom} />
       <Dot x={x(t)} y={yv(clampTo(axes.y, now.v))} tone="a" />
       {seen && <Dot x={x(t)} y={yx(now.x)} tone="a" />}
+      <Pulls spec={spec} values={values} box={{ ...up, bottom: down.bottom }} set={set} list={[{ name: 't', at: point, tone: 'a', way: 'x', to: (p) => valueAt(axes.t, left, width - 12, p.x) }]}>
+        <Bubble at={point} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={down} width={width} height={height} />
+      </Pulls>
     </Svg>
   );
 }

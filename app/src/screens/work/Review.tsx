@@ -19,6 +19,7 @@ import { useLearner, useNow } from '../../store/useLearner';
 import { ActionBar } from '../../ui/ActionBar';
 import { DomainChip, domainLabel } from '../../ui/bits';
 import { hoursText, plural } from '../../ui/format';
+import { Nuit } from '../../ui/Nuit';
 import { Icon } from '../../ui/icons';
 import { PauseOffer } from '../../ui/Pause';
 import { useShellFocus } from '../../ui/Shell';
@@ -177,6 +178,9 @@ function Summary({ results, session, learner, manifest, now }:
   );
 }
 
+const SHORT_DAY = new Intl.DateTimeFormat('fr', { weekday: 'short' });
+const LONG_DAY = new Intl.DateTimeFormat('fr', { weekday: 'long' });
+
 function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Manifest; now: Date }) {
   const catalog = catalogOf(manifest);
   const upcoming = [...learner.notions.values()]
@@ -185,26 +189,34 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
     .sort((a, b) => a.getTime() - b.getTime());
   const next = upcoming[0];
   const sameDay = next ? upcoming.filter((d) => dayKey(d) === dayKey(next)).length : 0;
+  const week = Array.from({ length: 7 }, (_, k) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k + 1, 12);
+    return { day, count: upcoming.filter((d) => dayKey(d) === dayKey(day)).length };
+  });
   return (
     <div className="qa-page">
       <h1 className="qa-h1 mt-2 md:mt-0">Réviser</h1>
-      <section className="qa-card mt-6 qa-rise">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface-2"><Icon name="review" size={24} /></span>
-        {next ? (
-          <>
-            <p className="mt-5 text-[17px] font-semibold">Rien à réviser aujourd'hui.</p>
-            <p className="mt-2">Prochaine révision{' '}: {whenText(next, now)}, {plural(sameDay, 'notion')}.</p>
-          </>
-        ) : (
-          <>
-            <p className="mt-5 text-[17px] font-semibold">Pas encore de révision.</p>
-            <p className="mt-2" style={{ maxWidth: '34em' }}>
-              Chaque notion vue dans une leçon arrive ici le lendemain, puis revient à des intervalles calculés sur tes réponses, toutes matières mélangées.
-            </p>
-          </>
+      <Nuit graine="revision" className="qa-rest mt-6 qa-rise">
+        <h2 className="qa-nuit-titre">{next ? 'Rien à réviser aujourd\'hui.' : 'Pas encore de révision.'}</h2>
+        <p className="qa-nuit-texte mt-3" style={{ maxWidth: '34em' }}>
+          {next
+            ? <>Prochaine révision{'\u202f'}: {whenText(next, now)}, {plural(sameDay, 'notion')}.</>
+            : 'Chaque notion vue dans une leçon arrive ici le lendemain, puis revient à des intervalles calculés sur tes réponses, toutes matières mélangées.'}
+        </p>
+        {next && (
+          <ol className="qa-semaine-ciel mt-6" aria-label="Notions à revoir, les sept prochains jours">
+            {week.map(({ day, count }) => (
+              <li key={dayKey(day)} data-vide={count === 0 ? 'true' : undefined}>
+                <span className="qa-num" aria-hidden="true">{count || ''}</span>
+                <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10L2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" transform={`scale(${count === 0 ? 0.3 : Math.min(1.1, 0.6 + count / 20)})`} /></svg>
+                <span aria-hidden="true">{SHORT_DAY.format(day)}</span>
+                <span className="sr-only">{LONG_DAY.format(day)}{'\u202f'}: {plural(count, 'notion')}</span>
+              </li>
+            ))}
+          </ol>
         )}
         <Link href="/" className="qa-btn qa-btn-secondary mt-6"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
-      </section>
+      </Nuit>
     </div>
   );
 }

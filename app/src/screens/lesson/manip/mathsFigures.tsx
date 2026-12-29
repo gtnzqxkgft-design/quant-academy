@@ -8,7 +8,7 @@ import { counted, deviation, drawn, image, lawOf, limit, mean, sample, solve, to
 import { axisTitle, curveName, drawnTo, mainCurve, marks, otherCurve } from '../../../engine/manip/mathsFigure';
 import type { Vec } from '../../../engine/manip/motion';
 import { clean, frComputed, frNumber, ticks } from '../../../engine/manip/scale';
-import { clampTo, Dot, Frame, gutter, margin, scaler, Svg, textWidth, type Box, type FigureProps } from './frame';
+import { Bubble, bubbleId, bubbleText, clampTo, crosses, Dot, footOf, Frame, gutter, margin, pulled, Pulls, scaler, Svg, textWidth, valueAt, type Box, type FigureProps, type Pull } from './frame';
 
 type Props = FigureProps & { axes: Axes };
 type Scale = (value: number) => number;
@@ -68,12 +68,14 @@ function placeLevel(line: number, box: Box, curves: readonly Fn[], back: (px: nu
 }
 
 export function FunctionFigure(props: Props) {
-  const { spec, values, width, height, open, axes } = props;
+  const { spec, values, width, height, open, axes, set } = props;
   const hidden = (name: string) => !open && spec.masquer.includes(name);
   const f = mainCurve(spec, values);
   const other = otherCurve(spec, open);
   const named = spec.compare !== undefined || spec.noms['a'] !== undefined;
-  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: named ? 48 : 26, bottom: height - 40 };
+  // The slider under the figure says the name of the horizontal axis.
+  const titleX = pulled(spec, 'x') && spec.noms['x'] ? '' : axisTitle(spec, 'x');
+  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: named ? 44 : 22, bottom: height - footOf(titleX) };
   const x = scaler(axes.x, box.left, box.right);
   const y = scaler(axes.y, box.bottom, box.top);
   const end = drawnTo(spec, values, open);
@@ -100,22 +102,33 @@ export function FunctionFigure(props: Props) {
   if (levelAt && Math.abs(slopeAt.y - levelAt.y - 4) < 14 && slopeAt.x < levelAt.x + 24 && slopeAt.x + textWidth(slopeText) > levelAt.x - 24) {
     slopeAt.y = levelAt.y + 4 + (high > low ? 17 : -17);
   }
+  // The dots, and the bubble that says the value of the first one.
+  const spot = (value: number) => Math.min(box.bottom, Math.max(box.top, y(value)));
+  const main = dots.find((dot) => dot.tone === 'a');
+  const pulls: Pull[] = [
+    ...(main && pulled(spec, 'x') ? [{ name: 'x', at: { x: x(at), y: spot(main.y) }, tone: 'a', way: 'x' as const, to: (p: Vec) => valueAt(axes.x, box.left, box.right, p.x) }] : []),
+    ...(level !== null && inside(level) && pulled(spec, 'niveau') ? [{ name: 'niveau', at: { x: box.right - 16, y: y(level) }, tone: 'neutre', way: 'y' as const, r: 11,
+      to: (p: Vec) => valueAt(axes.y, box.bottom, box.top, p.y) }] : []),
+  ];
   const strike = spec.famille === 'option' && !hidden('k') ? val(values, 'k') : null;
   return (
     <Svg {...props}>
       {named && <Legend y={12} items={[{ tone: 'a', text: curveName(spec, 'a'), className: 'qm-line' },
         ...(other ? [{ tone: 'b', text: curveName(spec, 'b'), className: 'qm-line-other' }] : [])]} />}
       <clipPath id="qm-clip-f"><rect x={box.left} y={box.top - 2} width={box.right - box.left + 4} height={box.bottom - box.top + 4} /></clipPath>
+      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX={titleX} titleY={axisTitle(spec, 'y')} />
       {spec.famille === 'option' && (
         <g clipPath="url(#qm-clip-f)">
           {/* What is lost, then what is won: the areas between the line and zero. */}
           {(['b', 'a'] as const).map((tone) => (
-            <path key={tone} className="qm-area" data-tone={tone} d={`${path([{ x: axes.x.min, y: 0 },
+            <path key={tone} className="qm-area" data-gain={tone === 'a' ? 'plus' : 'moins'} d={`${path([{ x: axes.x.min, y: 0 },
               ...pieces(f, axes.x.min, end).map((p) => ({ x: p.x, y: tone === 'a' ? Math.max(0, p.y) : Math.min(0, p.y) })), { x: end, y: 0 }], x, near)}Z`} />
           ))}
         </g>
       )}
-      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX={axisTitle(spec, 'x')} titleY={axisTitle(spec, 'y')} />
+      {!crosses(axes.y) && line.length > 1 && (
+        <path className="qm-sous-courbe" clipPath="url(#qm-clip-f)" d={`${path(line, x, near)}L${x(line[line.length - 1]!.x).toFixed(1)} ${box.bottom}H${x(line[0]!.x).toFixed(1)}Z`} />
+      )}
       {level !== null && inside(level) && <line className="qm-level" x1={box.left} x2={box.right} y1={y(level)} y2={y(level)} />}
       <g clipPath="url(#qm-clip-f)">
         {slope && <path className="qm-slope" d={`M${x(from)} ${y(low)}H${x(from + run)}V${y(high)}`} />}
@@ -136,12 +149,16 @@ export function FunctionFigure(props: Props) {
       {dots.map((dot) => (inside(dot.y) ? (
         <g key={dot.tone}>
           <line className="qm-now" data-tone={dot.tone} x1={box.left} x2={x(at)} y1={y(dot.y)} y2={y(dot.y)} />
-          <Dot x={x(at)} y={y(dot.y)} tone={dot.tone} />
+          {(dot.tone === 'b' || !pulled(spec, 'x') || !set) && <Dot x={x(at)} y={y(dot.y)} tone={dot.tone} />}
         </g>
       ) : (
         <path key={dot.tone} className="qm-point" data-tone={dot.tone}
           d={dot.y > axes.y.max ? `M${x(at)} ${box.top - 1}l6 9h-12Z` : `M${x(at)} ${box.bottom + 1}l6 -9h-12Z`} />
       )))}
+      <Pulls spec={spec} values={values} box={box} list={pulls} set={set}>
+        {main && <Bubble at={{ x: x(at), y: spot(main.y) }} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height}
+          away={dots.filter((dot) => dot !== main).map((dot) => y(dot.y))} />}
+      </Pulls>
     </Svg>
   );
 }
@@ -159,10 +176,11 @@ function wallAt(xs: readonly number[], seuil: number, side: string | undefined, 
 }
 
 export function LawFigure(props: Props) {
-  const { spec, values, width, height, open, axes } = props;
+  const { spec, values, width, height, open, axes, set } = props;
   const hidden = (name: string) => (spec.sans?.includes(name) ?? false) || (!open && spec.masquer.includes(name));
   const law = lawOf(spec, values);
-  const box: Box = { left: gutter([axes.y]), right: width - 10, top: 44, bottom: height - 54 };
+  const titleX = `${spec.noms['x'] ? `${spec.noms['x']} ` : 'valeur de '}X${spec.unites['x'] ? ` (${spec.unites['x']})` : ''}`;
+  const box: Box = { left: gutter([axes.y]), right: width - 4, top: spec.cote ? 62 : 36, bottom: height - (titleX ? 54 : 38) };
   // The room of one bar: the smallest distance between two values.
   const gap = law.reduce((best, c, k) => (k === 0 ? best : Math.min(best, c.x - law[k - 1]!.x)), Infinity);
   const slot = (box.right - box.left) / ((axes.x.max - axes.x.min) / (Number.isFinite(gap) ? gap : 1) + 1);
@@ -178,6 +196,9 @@ export function LawFigure(props: Props) {
   const [m, s] = [mean(law), deviation(law)];
   const spread = !hidden('esperance') && !hidden('ecart_type') && s > 0;
   const foot = box.bottom + 9;
+  // The handle of the threshold, on top of its line.
+  const grip = { x: side === 'egal' ? x(seuil) : wall, y: box.top - 18 };
+  const way = side === 'gauche' ? -1 : 1;
   return (
     <Svg {...props}>
       {ticks(axes.y).map((k) => (
@@ -193,23 +214,29 @@ export function LawFigure(props: Props) {
         return (
           <g key={c.x}>
             <rect className="qm-stick" data-in={cut && counted(c.x, seuil, side) ? 'true' : undefined} x={x(c.x) - thick / 2} y={top} width={thick}
-              height={Math.max(0, box.bottom - top)} rx={thick > 8 ? 2 : 0} />
+              height={Math.max(0, box.bottom - top)} rx={thick > 14 ? 6 : thick > 8 ? 3 : 0} />
             {over && <path className="qm-break" d={`M${x(c.x) - thick / 2 - 3} ${box.top + 15}l${thick + 6} -6`} />}
             {(written || over) && <text className="qm-stick-value" x={x(c.x)} y={top - 5} textAnchor="middle">{frComputed(c.p, 3).text}</text>}
           </g>
         );
       })}
       <line className="qm-axis" x1={box.left} x2={box.right} y1={box.bottom} y2={box.bottom} />
-      {cut && side !== 'egal' && (
+      {cut && (
         <g>
-          <line className="qm-wall" x1={wall} x2={wall} y1={box.top - 22} y2={box.bottom} />
-          <path className="qm-wall-way" d={side === 'droite' ? `M${wall} ${box.top - 22}h15m-4.5 -4l4.5 4l-4.5 4` : `M${wall} ${box.top - 22}h-15m4.5 -4l-4.5 4l4.5 4`} />
+          <line className="qm-wall" x1={grip.x} x2={grip.x} y1={grip.y} y2={box.bottom} />
+          {side !== 'egal' && <path className="qm-wall-way" d={`M${grip.x + way * 15} ${grip.y}h${way * 13}m${way * -4.5} -4l${way * 4.5} 4l${way * -4.5} 4`} />}
         </g>
       )}
       {spread && <path className="qm-spread" d={`M${Math.max(box.left, x(m - s))} ${foot - 4}v8m0 -4H${Math.min(box.right, x(m + s))}m0 -4v8`} />}
       {!hidden('esperance') && <path className="qm-mean" d={`M${x(m)} ${box.bottom + 2}l6.5 12h-13Z`} />}
       {ticks(axes.x).map((k) => <text key={k} className="qm-tick" x={x(k)} y={box.bottom + 32} textAnchor="middle">{frNumber(k)}</text>)}
-      <text className="qm-title" x={width} y={height - 4} textAnchor="end">{`${spec.noms['x'] ? `${spec.noms['x']} ` : 'valeur de '}X${spec.unites['x'] ? ` (${spec.unites['x']})` : ''}`}</text>
+      <text className="qm-title" x={width} y={height - 4} textAnchor="end">{titleX}</text>
+      {cut && (
+        <Pulls spec={spec} values={values} box={box} set={set}
+          list={pulled(spec, 'seuil') ? [{ name: 'seuil', at: grip, tone: 'a', way: 'x', r: 11, to: (p) => valueAt(axes.x, box.left + pad, box.right - pad, p.x) }] : []}>
+          <Bubble at={grip} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height} beside={way} />
+        </Pulls>
+      )}
     </Svg>
   );
 }
@@ -223,12 +250,12 @@ function drawText(issue: ManipIssue, bet: boolean, faces: boolean): string {
 }
 
 export function DrawFigure(props: Props) {
-  const { spec, values, width, height, open, axes } = props;
+  const { spec, values, width, height, open, axes, set } = props;
   const hidden = (name: string) => !open && spec.masquer.includes(name);
   const n = Math.floor(val(values, 'n'));
   const bet = spec.famille === 'pari';
   const sums = totals(spec);
-  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: 62, bottom: height - 40 };
+  const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: 58, bottom: height - footOf('') };
   const x = scaler(axes.x, box.left, box.right);
   const y = scaler(axes.y, box.bottom, box.top);
   const far = box.bottom - box.top;
@@ -241,6 +268,7 @@ export function DrawFigure(props: Props) {
   const now = n > 0 ? sums[n]! / n : null;
   const theory = limit(spec);
   const secret = hidden(bet ? 'esperance' : 'probabilite');
+  const dot = { x: x(n), y: now === null ? y(clampTo(axes.y, 0)) : y(clampTo(axes.y, now)) };
   // The last draws, the newest on the right.
   const texts = spec.issues!.map((issue) => drawText(issue, bet, spec.famille === 'de'));
   const cell = Math.max(21, ...texts.map((text) => textWidth(text) + 9));
@@ -253,18 +281,20 @@ export function DrawFigure(props: Props) {
         const good = bet ? issue.valeur > 0 : issue.favorable === true;
         return (
           <g key={k} className="qm-draw" data-good={good ? 'true' : undefined} transform={`translate(${start + k * (cell + 3)} 0)`}>
-            <rect width={cell} height={21} rx={5} />
+            <rect width={cell} height={21} rx={7} />
             <text x={cell / 2} y={15} textAnchor="middle">{drawText(issue, bet, spec.famille === 'de')}</text>
           </g>
         );
       })}
       <Legend y={43} items={[{ tone: 'a', text: bet ? `gain moyen${spec.unites['x'] ? ` (${spec.unites['x']})` : ''}` : 'fréquence observée', className: 'qm-line' },
         ...(secret ? [] : [{ tone: 'b', text: bet ? 'espérance' : 'probabilité', className: 'qm-line-other' }])]} />
-      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX="répétitions n" titleY="" />
+      <Frame box={box} tx={axes.x} ty={axes.y} x={x} y={y} titleX="" titleY="" />
       <clipPath id="qm-clip-n"><rect x={box.left} y={box.top - 2} width={box.right - box.left + 4} height={box.bottom - box.top + 4} /></clipPath>
       {!secret && <line className="qm-line-other" data-tone="b" x1={box.left} x2={box.right} y1={y(theory)} y2={y(theory)} />}
       <g clipPath="url(#qm-clip-n)"><path className="qm-line-run" data-tone="a" d={path(points, x, near)} /></g>
-      {now !== null && <Dot x={x(n)} y={y(clampTo(axes.y, now))} tone="a" />}
+      <Pulls spec={spec} values={values} box={box} set={set} list={[{ name: 'n', at: dot, tone: 'a', way: 'x', to: (p) => valueAt(axes.x, box.left, box.right, p.x) }]}>
+        <Bubble at={dot} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height} away={secret ? [] : [y(theory)]} />
+      </Pulls>
     </Svg>
   );
 }

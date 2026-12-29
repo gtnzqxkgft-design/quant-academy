@@ -10,11 +10,12 @@ import {
   spokenValues, steps, vectorRows, val, type Label, type Values,
 } from '../../../engine/manip/figure';
 import { coefficient, combinationRows, isHidden, pair } from '../../../engine/manip/analyseFigure';
-import { figureHeight } from '../../../engine/manip/heights';
+import { figureHeight, SCENE_PAD } from '../../../engine/manip/heights';
 import { curveName, formulas } from '../../../engine/manip/mathsFigure';
 import { clean, decimalsOf, frNumber } from '../../../engine/manip/scale';
 import { Html } from '../../../ui/Html';
 import { ManipFigure } from './figures';
+import { bubbleId, pulled } from './frame';
 import './manip.css';
 
 const RUN_MS = 4500;            // « Lancer »: the whole slider of t or n
@@ -46,26 +47,59 @@ function Sign({ label }: { label: Label }) {
   return <i className="qm-sign">{label.sign}{label.sub && <sub>{label.sub}</sub>}</i>;
 }
 
+const HOLD_MS = 420;            // a finger that stays on « + »: the value goes on by itself
+const REPEAT_MS = 75;
+
 function StepButton({ name, sign, disabled, onClick }: { name: string; sign: 1 | -1; disabled: boolean; onClick: () => void }) {
+  const timer = useRef(0);
+  const held = useRef(false);
+  const now = useRef({ disabled, onClick });
+  now.current = { disabled, onClick };
+  const stop = () => window.clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  const start = () => {
+    held.current = false;
+    const again = () => {
+      if (now.current.disabled) return;
+      held.current = true;
+      now.current.onClick();
+      timer.current = window.setTimeout(again, REPEAT_MS);
+    };
+    stop();
+    timer.current = window.setTimeout(again, HOLD_MS);
+  };
   // Out of the tab order: with a keyboard, the arrows on the slider do the same.
   return (
-    <button type="button" className="qm-step" tabIndex={-1} disabled={disabled} onClick={onClick}
-      aria-label={`${sign > 0 ? 'Augmenter' : 'Diminuer'} : ${name}`}>
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d={sign > 0 ? 'M3 8h10M8 3v10' : 'M3 8h10'} />
+    <button type="button" className="qm-step" tabIndex={-1} disabled={disabled} aria-label={`${sign > 0 ? 'Augmenter' : 'Diminuer'} : ${name}`}
+      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(event) => event.preventDefault()}
+      onClick={() => { if (!held.current) onClick(); held.current = false; }}>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <path d={sign > 0 ? 'M4 10h12M10 4v12' : 'M4 10h12'} />
       </svg>
     </button>
   );
 }
 
-function SliderRow({ spec, s, value, hidden, live, onChange, play, bare }: {
+/** '45 jours' -> '45' and 'jours': the number is large, its unit beside it is small. */
+function cutUnit(text: string): [string, string] {
+  const at = text.indexOf('\u00a0');
+  return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 1)];
+}
+
+/** One setting. Alone, it is a large number between « − » and « + », and its slider is on the figure itself when the
+ * figure can be pulled (`onFigure`): the range input is still there, over the number, for a keyboard or a screen reader. */
+function SliderRow({ spec, s, value, hidden, live, onChange, play, bare, solo, onFigure }: {
   spec: ManipSpec; s: ManipSlider; value: number; hidden: boolean; live: boolean; onChange: (value: number) => void;
-  play?: { running: boolean; toggle: () => void }; bare: boolean;
+  play?: { running: boolean; toggle: () => void }; bare: boolean; solo: boolean; onFigure: boolean;
 }) {
   const id = useId();
   const label = labelOf(spec, s.nom);
   const name = labelText(label);
   const text = hidden ? '?' : settingText(spec, s.nom, value);
+  const [number, unit] = cutUnit(text);
+  // « jours gagnés » already says the unit; no letter when no expression of f is written.
+  const told = label.words.toLocaleLowerCase('fr').split(/[\s,]+/).includes(unit.toLocaleLowerCase('fr'));
+  const lettered = !(label.words && s.nom === 'x' && spec.sans?.includes('formule'));
   // A slider given as a list moves from one position to the next, whatever the distance between them.
   const at = (setting: number) => (s.crans ? rank(s, setting) : setting);
   const [low, high] = s.crans ? [0, steps(s)] : [s.min, s.max];
@@ -76,11 +110,13 @@ function SliderRow({ spec, s, value, hidden, live, onChange, play, bare }: {
   // A finger that lands on the slider to scroll the page moves the thumb first, then the browser takes the
   // gesture back (pointercancel): the setting is put back as it was.
   const before = useRef<number | null>(null);
+  const stepper = !play && !bare;
   return (
-    <div className="qm-slider" data-tone={label.tone} data-grandeur={s.nom}>
+    <div className="qm-slider" data-tone={label.tone} data-grandeur={s.nom} data-solo={solo ? 'true' : undefined}
+      data-figure={solo && onFigure && stepper ? 'true' : undefined} data-play={play ? 'true' : undefined}>
       <label htmlFor={id}>
-        <span className="qm-slider-name">{!bare && label.words && <span>{label.words} </span>}<Sign label={label} /></span>
-        <span className="qm-slider-value" aria-hidden="true">{text}</span>
+        <span className="qm-slider-name">{!bare && label.words && <span>{label.words} </span>}{(bare || lettered) && <Sign label={label} />}</span>
+        <span className="qm-slider-value" aria-hidden="true">{number}{unit && !told && <small>{unit === '%' ? '\u202f' : '\u00a0'}{unit}</small>}</span>
       </label>
       {play ? (
         <button type="button" className="qm-play" onClick={play.toggle} data-running={play.running ? 'true' : undefined}>
@@ -90,17 +126,16 @@ function SliderRow({ spec, s, value, hidden, live, onChange, play, bare }: {
           </svg>
           {play.running ? 'Pause' : share >= 1 ? 'Rejouer' : 'Lancer'}
         </button>
-      ) : !bare && <StepButton name={name} sign={-1} disabled={value <= s.min} onClick={() => next(-1)} />}
-      <div className="qm-slider-mid">
+      ) : stepper && <StepButton name={name} sign={-1} disabled={value <= s.min} onClick={() => next(-1)} />}
+      <div className="qm-slider-mid" style={{ ['--from' as string]: `${Math.min(share, zero) * 100}%`, ['--to' as string]: `${Math.max(share, zero) * 100}%` }}>
         <input id={id} className="qm-range" type="range" min={low} max={high} step={live ? 'any' : s.crans ? 1 : s.pas} value={at(value)}
           aria-label={name} aria-valuetext={hidden ? 'valeur à trouver' : text}
-          style={{ ['--from' as string]: `${Math.min(share, zero) * 100}%`, ['--to' as string]: `${Math.max(share, zero) * 100}%` }}
           onPointerDown={() => { before.current = value; }}
           onPointerUp={() => { before.current = null; }}
           onPointerCancel={() => { if (before.current !== null) onChange(snap(s, before.current)); before.current = null; }}
           onChange={(event) => onChange(s.crans ? settingAt(s, Number(event.target.value)) : snap(s, Number(event.target.value)))} />
       </div>
-      {!play && !bare && <StepButton name={name} sign={1} disabled={value >= s.max} onClick={() => next(1)} />}
+      {stepper && <StepButton name={name} sign={1} disabled={value >= s.max} onClick={() => next(1)} />}
     </div>
   );
 }
@@ -199,7 +234,9 @@ function Panel({ spec, values, open }: { spec: ManipSpec; values: Values; open: 
     );
   }
   const fixed = givenTexts(spec, values, open);
-  const shown = readouts(spec, values, open);
+  // The bubble of the figure says its value itself, and what the question asks for is written once it is found.
+  const said = spec.compare || spec.modele === 'loi' ? null : bubbleId(spec);
+  const shown = readouts(spec, values, open).filter((r) => r.text !== null && r.id !== said);
   // The two roots of a parabola, three values with their unit: too long to be side by side on a phone.
   const wide = (spec.famille === 'trinome' && shown.length > 2) || isAnalysis(spec)
     || (isMaths(spec) && shown.length > 2 && Boolean(spec.compare || spec.unites['x'] || spec.unites['y'] || 'niveau' in spec.valeurs));
@@ -241,7 +278,7 @@ export function Manip({ spec, open }: ManipProps) {
   const [spoken, setSpoken] = useState('');
   const [ref, width] = useWidth();
   // Read once: the bars of a phone's browser come and go, the drawing must not change size.
-  const [height] = useState(() => figureHeight(spec.modele, window.innerHeight));
+  const [height] = useState(() => figureHeight(spec.modele, window.innerHeight) - SCENE_PAD);
   const axes = useMemo(() => axesOf(spec), [spec]);
   // What « Lancer » moves: the time, or the number of repetitions (whole numbers, slower at the start: the first
   // results are seen one by one).
@@ -250,6 +287,8 @@ export function Manip({ spec, open }: ManipProps) {
   const counts = moving === 'n';
   // Four numbers on a phone: two by two, without the step buttons (the tips of the arrows can be pulled).
   const dense = (spec.modele === 'vecteurs' || spec.modele === 'matrice') && spec.curseurs.length > 2 && width < 480;
+  // One thing drawn: a line in the colour of the text and a green handle, as on the approved screen.
+  const single = !spec.compare && !hasSecond(spec) && ['fonction', 'position', 'acceleration', 'frequence', 'loi'].includes(spec.modele);
   const now = useRef(0);
   now.current = moving === null ? 0 : val(values, moving);
   const touched = useRef(false);
@@ -317,18 +356,20 @@ export function Manip({ spec, open }: ManipProps) {
   }, [spec, values, open, running]);
 
   return (
-    <section className="qm" data-modele={spec.modele} data-open={open ? 'true' : undefined} aria-label="Figure à manipuler">
-      <div className="qm-figure" ref={ref} style={{ height }}>
-        {width > 0 && <ManipFigure spec={spec} values={values} width={width} height={height} open={open} axes={axes} set={set} />}
+    <section className="qm" data-modele={spec.modele} data-un={single ? 'true' : undefined} data-open={open ? 'true' : undefined} aria-label="Figure à manipuler">
+      <div className="qm-figure">
+        <div ref={ref} style={{ height }}>
+          {width > 0 && <ManipFigure spec={spec} values={values} width={width} height={height} open={open} axes={axes} set={set} />}
+        </div>
       </div>
-      <Panel spec={spec} values={written} open={open} />
       <div className="qm-sliders" data-dense={dense ? 'true' : undefined} data-count={spec.curseurs.length}>
         {spec.curseurs.map((s) => (
           <SliderRow key={s.nom} spec={spec} s={s} value={val(values, s.nom)} live={running && s.nom === moving}
-            bare={dense} hidden={!open && spec.masquer.includes(s.nom)} onChange={(value) => set({ [s.nom]: value })}
+            bare={dense} solo={spec.curseurs.length === 1} onFigure={pulled(spec, s.nom)} hidden={!open && spec.masquer.includes(s.nom)} onChange={(value) => set({ [s.nom]: value })}
             play={s.nom === moving ? { running, toggle } : undefined} />
         ))}
       </div>
+      <Panel spec={spec} values={written} open={open} />
       <p className="sr-only" aria-live="polite">{spoken}</p>
     </section>
   );

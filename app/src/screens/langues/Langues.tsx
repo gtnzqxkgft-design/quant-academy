@@ -10,6 +10,7 @@ import type { LearnerState } from '../../store/learner';
 import { useLearner, useNow } from '../../store/useLearner';
 import { hoursText, plural } from '../../ui/format';
 import { Icon } from '../../ui/icons';
+import { Constellation, Nuit, type Point } from '../../ui/Nuit';
 import { garderPlace, troubleText, useFiche, useLangue, useLangueState, useSemaine, useSemaines, type Fiche } from './donnees';
 import { Picto } from './pieces';
 import { Premieres } from './Premieres';
@@ -49,6 +50,9 @@ function Accueil({ langue, state, learner, fiche, onReponses }: { langue: Langue
   const commencees = useSemaines(semainesCommencees(langue, state));
   const queue = useMemo(() => (commencees.pret ? wordQueue(wordCards(state, [reunir(commencees.weeks)]), state, now) : null), [commencees.pret, commencees.weeks, state, now]);
   const left = daysLeft(state.depart, now);
+  const ciel: Point[] = days.filter((one) => one.semaine === info?.id).map((one) => ({
+    titre: one.titre, etat: done.has(one.n) ? 'fait' : one.id === (today.next ?? day)?.id && today.kind !== 'fini' ? 'ici' : 'a-faire',
+  }));
   const ear = earMinutes(state, now);
   const minutes = langueMinutes(learner.blocks.values());
   const scenes = scenesHeld(state).length;
@@ -62,23 +66,25 @@ function Accueil({ langue, state, learner, fiche, onReponses }: { langue: Langue
       <div className="qa-deux" data-mele>
         <div className="qa-grande">
           <div style={{ order: 1 }}>
-            {day && today.kind !== 'fini' && today.kind !== 'fait' && <AFaire day={day} repris={today.kind === 'repris'} jour={week?.jours.find((one) => one.id === day.id)} fiche={fiche} shorts={shortLeft(state, now)} />}
+            {day && today.kind !== 'fini' && today.kind !== 'fait' && <AFaire day={day} repris={today.kind === 'repris'} jour={week?.jours.find((one) => one.id === day.id)} fiche={fiche} shorts={shortLeft(state, now)} ciel={ciel} />}
             {today.kind === 'fait' && day && (
-              <section className="qa-hero qa-rise" aria-label="Le jour" data-hero={day.id}>
+              <Nuit className="qa-hero lg-nuit qa-rise" graine="chinois" aria-label="Le jour" data-hero={day.id}>
+                <Constellation points={ciel} nom="jour" noms={false} haut={104} graine="semaine" className="lg-ciel" />
                 <span className="qa-tag"><Icon name="check" size={16} strokeWidth={2.4} />C'est fait pour aujourd'hui</span>
                 <h2 className="qa-hero-title mt-3">Jour {day.n}{'\u202f'}: {day.titre}</h2>
                 <p className="mt-3">{today.next ? `Demain, jour ${today.next.n}\u202f: ${today.next.titre}. ${today.next.duree_min} min.` : 'La suite n\'est pas encore écrite. Tes mots et ton oreille continuent.'}</p>
                 <Link href={href(day)} className="qa-btn qa-btn-secondary qa-btn-block mt-6" data-action="revoir">Revoir le jour {day.n}</Link>
                 {today.next && <Link href={href(today.next)} className="qa-btn qa-btn-quiet qa-btn-block mt-2" data-action="avance">Prendre de l'avance{'\u202f'}: jour {today.next.n}</Link>}
-              </section>
+              </Nuit>
             )}
             {today.kind === 'fini' && (
-              <section className="qa-hero qa-rise" aria-label="Le jour" data-hero="fini">
+              <Nuit className="qa-hero lg-nuit qa-rise" graine="chinois" aria-label="Le jour" data-hero="fini">
+                <Constellation points={ciel} nom="jour" noms={false} haut={104} graine="semaine" className="lg-ciel" />
                 <span className="qa-tag"><Icon name="flag-check" size={16} strokeWidth={2} />{plural(done.size, 'jour')} sur {days.length}</span>
                 <h2 className="qa-hero-title mt-3">Tous les jours écrits sont faits</h2>
                 <p className="mt-3">{AFTER_TEXT}</p>
                 <Link href="/langues/zh/mots" className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="continuer">Revoir mes mots</Link>
-              </section>
+              </Nuit>
             )}
             {sons === 'absent' && (
               <p className="qa-notice-neutral qa-notice-row mt-4" role="alert"><span className="flex-1">{week ? 'Les sons ne sont pas là. ' : ''}{troubleText(trouble)}</span>
@@ -144,7 +150,7 @@ function Accueil({ langue, state, learner, fiche, onReponses }: { langue: Langue
 }
 
 /** The day to do: its parts, each one opened where it starts, or where it was left. */
-function AFaire({ day, repris, jour, fiche, shorts }: { day: DayInfo; repris: boolean; jour: Jour | undefined; fiche: Fiche; shorts: number }) {
+function AFaire({ day, repris, jour, fiche, shorts, ciel }: { day: DayInfo; repris: boolean; jour: Jour | undefined; fiche: Fiche; shorts: number; ciel: readonly Point[] }) {
   const [, navigate] = useLocation();
   const place = fiche.places.get(day.id);
   const court = place?.court === true;
@@ -166,7 +172,8 @@ function AFaire({ day, repris, jour, fiche, shorts }: { day: DayInfo; repris: bo
     void keep(other[transposer(slots, at, other)]?.key ?? '', !court);
   };
   return (
-    <section className="qa-hero qa-rise" aria-label="Le jour" data-hero={day.id} data-court={court ? 'true' : undefined}>
+    <Nuit className="qa-hero lg-nuit qa-rise" graine="chinois" aria-label="Le jour" data-hero={day.id} data-court={court ? 'true' : undefined}>
+      <Constellation points={ciel} nom="jour" noms={false} haut={104} graine="semaine" className="lg-ciel" />
       <span className="qa-tag"><Picto name="langue" size={18} />Jour {day.n}{repris ? ', encore' : ''}</span>
       <h2 className="qa-hero-title mt-3">{day.titre}</h2>
       {repris && <p className="qa-hint mt-2">Tes mots résistent depuis trois jours. On refait ce jour, la suite se décale. Rien n'est perdu.</p>}
@@ -198,6 +205,6 @@ function AFaire({ day, repris, jour, fiche, shorts }: { day: DayInfo; repris: bo
         </button>
       )}
       {court && <p className="qa-hint text-center mt-1">Jour court. Rien ne sera à rattraper.</p>}
-    </section>
+    </Nuit>
   );
 }

@@ -42,7 +42,7 @@ export function Ciel({ graine = 'nuit' }: { graine?: string }) {
 /** `bord="haut"`: the first thing of a page. On a phone it runs from edge to edge under the clock, and the bar of the browser
  * takes its colour; from 768 px it is a panel like the others. */
 export function Nuit({ bord = 'panneau', graine, className = '', children, ...data }:
-  { bord?: 'haut' | 'panneau'; graine?: string; className?: string; children: ReactNode; [data: `data-${string}`]: string | undefined }) {
+  { bord?: 'haut' | 'panneau'; graine?: string; className?: string; children: ReactNode; 'aria-label'?: string; [data: `data-${string}`]: string | undefined }) {
   useNightBar(bord === 'haut');
   return (
     <section className={`qa-nuit ${className}`} data-bord={bord} {...data}>
@@ -59,8 +59,8 @@ const court = (titre: string): string => (titre.length > 34 ? `${titre.slice(0, 
 
 /** The chapter drawn: a point by section, joined up to where the student is; the star is the quiz, lit once passed. Drawn at
  * the size of its box, so that the names keep the size of a caption on every screen. */
-export function Constellation({ points, quiz, haut = 132, noms = true, graine = 'chapitre', className = '' }:
-  { points: readonly Point[]; quiz?: Etat; haut?: number; noms?: boolean; graine?: string; className?: string }) {
+export function Constellation({ points, quiz, haut = 132, noms = true, graine = 'chapitre', className = '', nom = 'section' }:
+  { points: readonly Point[]; quiz?: Etat; nom?: 'section' | 'jour'; haut?: number; noms?: boolean; graine?: string; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(350);
   useLayoutEffect(() => {
@@ -85,7 +85,7 @@ export function Constellation({ points, quiz, haut = 132, noms = true, graine = 
   const done = points.filter((point) => point.etat === 'fait').length;
   const where = points.findIndex((point) => point.etat === 'ici');
   const lit = (k: number) => (points[k]?.etat === 'fait' ? 1 : points[k]?.etat === 'ici' ? points[k]!.part ?? 0 : 0);
-  const label = `${done} section${done > 1 ? 's' : ''} sur ${points.length} faite${done > 1 ? 's' : ''}`
+  const label = `${done} ${nom}${done > 1 ? 's' : ''} sur ${points.length} ${nom === 'jour' ? 'fait' : 'faite'}${done > 1 ? 's' : ''}`
     + (where >= 0 ? `, tu en es à « ${points[where]!.titre} »` : '') + (quiz === 'fait' ? ', quiz réussi' : quiz ? ', puis le quiz' : '');
   // Two names at most: where he is, and the quiz. The second gives way when they would touch.
   const half = (text: string) => text.length * 3.7;

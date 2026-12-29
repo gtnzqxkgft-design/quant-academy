@@ -147,7 +147,11 @@ async function goTo(page, card) {
 
 const row = (page, name) => page.locator(`.qm-slider[data-grandeur="${name}"]`);
 const valueOf = async (page, name) => (await row(page, name).locator('.qm-slider-value').textContent())?.replace(/\s/g, ' ');
-const written = async (page, id) => (await page.locator(`.qm [data-valeur="${id}"]`).first().textContent())?.replace(/\s/g, ' ').trim();
+/** What is written for a value, in a tile or in the bubble; nothing when the question asks for it and is not answered yet. */
+const written = async (page, id) => {
+  const at = page.locator(`.qm [data-valeur="${id}"]`).first();
+  return await at.count() ? (await at.textContent())?.replace(/\s/g, ' ').trim() : null;
+};
 
 /** Centre of the thumb when the slider is at `value`, in the page. */
 async function thumbAt(page, name, value) {
@@ -220,7 +224,7 @@ async function measure(page, where) {
       if (r.left < figure.left - 1 || r.right > figure.right + 1 || r.top < figure.top - 1 || r.bottom > figure.bottom + 1) outside.push(`« ${el.textContent} »`);
     }
     // Two labels of the figure on top of each other.
-    const boxes = [...document.querySelectorAll('.qm-svg text')].map((el) => [el.textContent, el.getBoundingClientRect()]);
+    const boxes = [...document.querySelectorAll('.qm-svg text:not([data-sous])')].map((el) => [el.textContent, el.getBoundingClientRect()]);
     const over = [];
     boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => {
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
@@ -288,7 +292,7 @@ async function lesson(browser, chapter, name, scheme) {
   check(await row(page, 'v').locator('input').getAttribute('aria-valuetext') === '3,0\u00a0m/s', 'un lecteur d\'écran lit « 3,0 m/s »');
   check(await page.locator('.qm-svg').getAttribute('aria-label') !== described, 'la description de la figure suit le réglage');
   await setSlider(page, 't', 8, touch);
-  check(await written(page, 'x') === 'position x14 m', 'position à 8 s : 14 m', await written(page, 'x'));
+  check(await written(page, 'x') === '14 m', 'position à 8 s : 14 m', await written(page, 'x'));
   check(await top(page) === place, 'aucun saut : la question n\'a pas bougé');
   await page.clock.runFor(900);
   check(/position x : 14/.test((await page.locator('.qm [aria-live]').textContent()) ?? ''), 'les valeurs sont annoncées une fois le curseur posé');
@@ -355,7 +359,7 @@ async function lesson(browser, chapter, name, scheme) {
   await setSlider(page, 't', 6, touch);
   const said = async () => `${await page.locator('.qm').textContent()} ${await page.locator('.qm-svg').getAttribute('aria-label')}`;
   await page.clock.runFor(900);
-  check(!/54/.test(await said()) && /\?/.test((await written(page, 'x')) ?? ''), 'la distance demandée est cachée avant la réponse');
+  check(!/54/.test(await said()) && /\?|^$/.test((await written(page, 'x')) ?? ''), 'la distance demandée est cachée avant la réponse');
   await measure(page, `${where} accélération`);
   await shoot('acceleration');
   await answerQuestion(page, q(takeoff), touch ? 'sure-wrong-right' : 'right', shoot, 'acceleration');
@@ -399,6 +403,8 @@ async function lesson(browser, chapter, name, scheme) {
 async function scrollFromSlider(page, name) {
   const range = row(page, name).locator('input');
   await range.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 560));
+  // Room under the thumb: a card that nearly fits the screen has little to scroll, or nothing.
+  await page.evaluate(() => { const left = document.documentElement.scrollHeight - innerHeight - scrollY; if (left < 150) window.scrollBy(0, left - 150); });
   await page.waitForTimeout(80);
   const box = await range.boundingBox();
   const before = { value: await range.inputValue(), y: await page.evaluate(() => scrollY) };
@@ -413,7 +419,8 @@ async function scrollFromSlider(page, name) {
   await page.waitForTimeout(150);
   await cdp.detach();
   const after = { value: await range.inputValue(), y: await page.evaluate(() => scrollY) };
-  check(after.y - before.y > 20 && after.value === before.value, 'faire défiler la page depuis un curseur ne change pas le réglage',
+  const room = await page.evaluate((y) => document.documentElement.scrollHeight - innerHeight - y, before.y);
+  check((after.y - before.y > 20 || room < 40) && after.value === before.value, 'faire défiler la page depuis un curseur ne change pas le réglage',
     `${before.value} puis ${after.value}, page défilée de ${Math.round(after.y - before.y)} px`);
   await page.evaluate((y) => window.scrollTo(0, y), before.y);
 }
@@ -511,7 +518,7 @@ async function mathsLesson(browser, chapter, name, scheme) {
   const reveal = async (card, id, secret, shown, what) => {
     await page.clock.runFor(900);
     const text = await all(page);
-    check(!secret.test(text) && /\?/.test((await written(page, id)) ?? ''), `${what} : caché avant la réponse`, text.match(secret)?.[0]);
+    check(!secret.test(text) && /\?|^$/.test((await written(page, id)) ?? ''), `${what} : caché avant la réponse`, text.match(secret)?.[0]);
     await measure(page, `${where} ${what}`);
     await shoot(what.replace(/[^a-zé]+/gi, '-'));
     await answerQuestion(page, q(card), 'right', shoot, what.replace(/[^a-zé]+/gi, '-'));
@@ -525,7 +532,7 @@ async function mathsLesson(browser, chapter, name, scheme) {
   await setSlider(page, 'm', -2, touch);
   check(/f\(x\) = −2x \+ 50/.test(await all(page)), 'f(x) = −2x + 50', (await page.locator('.qm-formulas').textContent()) ?? '');
   await setSlider(page, 'x', 25, touch);
-  check(await written(page, 'image') === 'résultat0 €', 'image de 25 : 0 €', await written(page, 'image'));
+  check(await written(page, 'image') === '0 €', 'image de 25 : 0 €', await written(page, 'image'));
   const cut = await curveEnd(page);
   check(Math.abs(cut.right - cut.dot) < 4, 'la courbe s\'arrête au x montré', JSON.stringify(cut));
   if (touch) await scrollFromSlider(page, 'x');
@@ -534,7 +541,7 @@ async function mathsLesson(browser, chapter, name, scheme) {
   await open1(parabola);
   await setSlider(page, 'b', 6, touch);
   await setSlider(page, 'x', 2, touch);
-  check(await written(page, 'racines') === 'racines?(à trouver)' || /\?/.test(await written(page, 'racines')), 'une racine pas encore tracée n\'est pas écrite', await written(page, 'racines'));
+  check(await written(page, 'racines') === 'racines?(à trouver)' || /\?|^$/.test((await written(page, 'racines')) ?? ''), 'une racine pas encore tracée n\'est pas écrite', await written(page, 'racines'));
   await setSlider(page, 'x', 6, touch);
   check(await written(page, 'racines') === 'racines1 et 5', 'une fois tracées, elles le sont', await written(page, 'racines'));
   await reveal(parabola, 'sommet', /\(3/, /\(3 ; 4\)/, 'sommet');
@@ -548,7 +555,7 @@ async function mathsLesson(browser, chapter, name, scheme) {
   await open1(call);
   await setSlider(page, 'prime', 8, touch);
   await setSlider(page, 'x', 120, touch);
-  check(await written(page, 'image') === 'gain12 €', 'call : gain de 12 € à 120 €', await written(page, 'image'));
+  check(await written(page, 'image') === '12 €', 'call : gain de 12 € à 120 €', await written(page, 'image'));
   await reveal(call, 'seuil', /108/, /108 €/, 'seuil du call');
 
   await open1(put);
@@ -558,7 +565,7 @@ async function mathsLesson(browser, chapter, name, scheme) {
   await open1(binomial);
   check(await written(page, 'esperance') === 'espérance5' && /2,179/.test(await written(page, 'ecart_type')), 'binomiale : espérance 5, écart-type 2,179');
   await setSlider(page, 'seuil', 10, touch);
-  check(/P\(X ≥ 10\)≈ 0,0282/.test((await written(page, 'cumul')) ?? ''), 'P(X ≥ 10) ≈ 0,0282', await written(page, 'cumul'));
+  check(/≈ 0,0282/.test((await written(page, 'cumul')) ?? ''), 'P(X ≥ 10) ≈ 0,0282', await written(page, 'cumul'));
   check(/P\(X ≥ 10\)/.test(await page.locator('.qm-svg').getAttribute('aria-label')), 'la description nomme les bâtons colorés');
   await measure(page, `${where} binomiale`);
   await shoot('binomiale');
@@ -645,7 +652,7 @@ async function analyseLesson(browser, chapter, name, scheme) {
   check(await valueOf(page, 'h') === '0,001', 'h s\'écrit 0,001', await valueOf(page, 'h'));
   await says('taux', /2,001$/, 'taux d\'accroissement pour h = 0,001 : 2,001');
   await page.clock.runFor(900);
-  check(!/tangente/.test(await all(page)) && /\?/.test((await written(page, 'derivee')) ?? ''), 'la tangente et le nombre dérivé sont cachés avant la réponse');
+  check(!/tangente/.test(await all(page)) && /\?|^$/.test((await written(page, 'derivee')) ?? ''), 'la tangente et le nombre dérivé sont cachés avant la réponse');
   await axe(page, `${where} sécante`);
   await answer(tangent, 'secante', touch ? 'wrong-right' : 'right');
   await says('derivee', /2$/, 'le nombre dérivé est écrit après la réponse');

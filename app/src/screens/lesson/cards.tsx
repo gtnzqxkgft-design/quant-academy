@@ -21,6 +21,7 @@ import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { useDarkTheme } from '../../ui/theme';
+import { withQuestion } from '../../ui/demande';
 import { ManipSlot } from './manip/ManipSlot';
 import { useQuestionRun, useReviewable, type TryInfo } from './useQuestionRun';
 
@@ -163,12 +164,14 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
   const why = useMemo(() => whyOf(card.apres_html), [card]);
   const run = useQuestionRun(q, {
     card: refOf(chapter, card), kp: card.kp, confiance: !!card.confiance, closesCard: true,
-    layout: card.kind === 'classer' ? 'sort' : 'default', carte: card.kind, autoFocus: !card.manip,
+    layout: card.kind === 'classer' ? 'sort' : 'default', carte: card.kind, autoFocus: !card.manip, showStatement: !card.manip,
     onLater: () => putOff(chapter, card, onNext), pourquoi: why.text, suite: why.more,
   });
   const reviewable = useReviewable(card.kp);
   const twin = useTwin(chapter, q, run.solutionShown && card.kind !== 'predire');
   const [twinOpen, setTwinOpen] = useState(false);
+  // « manipuler »: what is told and asked, then the figure, then the answer; the card has no text of its own over them.
+  const told = useMemo(() => (card.manip ? { ...card, body_html: undefined } : card), [card]);
   const afterLabel = card.kind === 'predire' ? 'Ce qu\'il fallait voir' : card.kind === 'piege' ? 'Le piège'
     : card.kind === 'manipuler' ? 'Ce que montre la figure' : 'À retenir';
   if (twinOpen && twin) {
@@ -176,9 +179,17 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
   }
   return (
     <>
-      <CardFrame card={card} domains={domains}>
-        {card.manip && <ManipSlot spec={card.manip} open={run.closed} />}
-        <div className={card.manip ? 'qa-manip-question' : card.body_html || card.titre_html ? 'mt-5' : 'mt-3'}>{run.view}</div>
+      <CardFrame card={told} domains={domains}>
+        {card.manip ? (
+          <div className="qa-question-figure qm-carte">
+            <div className="qa-q-lire">
+              <Html html={card.body_html} className="qa-prose qm-intro" />
+              <Html html={withQuestion(q.enonce_html, q.parts.some((part) => part.enonce_html))} className="qa-prose" />
+            </div>
+            <div className="qa-figure-cote"><ManipSlot spec={card.manip} open={run.closed} /></div>
+            <div className="qa-manip-question">{run.view}</div>
+          </div>
+        ) : <div className={card.body_html || card.titre_html ? 'mt-5' : 'mt-3'}>{run.view}</div>}
         {run.closed && !(run.right && why.text && !why.more) && <After label={afterLabel} html={card.apres_html} />}
         {run.closed && card.kind === 'memo' && reviewable && (
           <p className="qa-hint mt-4 flex items-center gap-2"><Icon name="review" size={16} />Cette carte reviendra dans tes révisions.</p>
