@@ -1,0 +1,432 @@
+
+
+[[question]]
+id = 'QUANT-405.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-405:selection_paires']
+enonce = '''Une action passe de $<<a>>$ à $<<b>>$ €. Ramenée à 1 au départ, combien vaut-elle à la fin ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Divise par le premier prix.''',
+]
+solution = '''$<<b>> \div <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Retires-tu, ou divises-tu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Quel est le premier prix ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '50', r = '1.25', w1 = '10', w2 = '0.8' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '22', r = '0.88', w1 = '-3', w2 = '1.1364' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '260', r = '1.3', w1 = '60', w2 = '0.7692' }
+
+[[question]]
+id = 'QUANT-405.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-405:selection_paires']
+enonce = '''Rends l'**écart** entre les deux courbes à chaque date, une fois ramenées à 1.'''
+corrige = '''
+import numpy as np
+
+def ecart(a, b):
+    u = np.array(a) / a[0]
+    v = np.array(b) / b[0]
+    e = u - v
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+depart = '''
+import numpy as np
+
+def ecart(a, b):
+    u = np.array(a) / a[0]
+    v = np.array(b) / b[0]
+    ___
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+indices = [
+  '''La courbe de a, moins celle de b.''',
+]
+solution = '''Cette liste est la matière première de toute la suite du module.'''
+
+[[question.test]]
+appel = '''ecart([50, 55, 60], [200, 210, 240])'''
+attendu = '''[0.0, 0.05, 0.0]'''
+message = '''Un seul écart non nul.'''
+
+[[question.test]]
+appel = '''ecart([10, 9, 12], [4, 5, 4])'''
+cache = true
+attendu = '''[0.0, -0.35, 0.2]'''
+message = '''Et si l'écart change de signe ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(a, b):
+    u = np.array(a) / a[0]
+    v = np.array(b) / b[0]
+    e = v - u
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+erreur = 'signe:sens'
+retour = '''L'écart de a par rapport à b, ou l'inverse ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(a, b):
+    u = np.array(a) / a[0]
+    v = np.array(b) / b[0]
+    e = u / v
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Une différence, ou un rapport ?'''
+
+[[question]]
+id = 'QUANT-405.C1.E03'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:selection_paires']
+enonce = '''2 100 paires testées à 5 %. **100** sont vraiment liées. Le test repère **80 %** des vraies.'''
+indices = [
+  '''Compte séparément les vraies et les fausses.''',
+]
+solution = '''Moins d'une paire validée sur deux est vraie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de **fausses** paires passent ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''5 % de 2 000.'''
+
+[[question.partie.piege]]
+reponse = '105'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''5 % de quelles paires ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de paires passent **en tout** ?'''
+reponse = '180'
+verif = { calcul = '180' }
+solution = '''$80 + 100$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté les vraies ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Part de vraies parmi elles, en % ? Arrondis à l'unité.'''
+reponse = '44'
+unite = '% t=0.5'
+verif = { calcul = '44' }
+solution = '''$80 \div 180$.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la part des vraies repérées, ou des retenues qui sont vraies ?'''
+
+[[question]]
+id = 'QUANT-405.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:selection_paires']
+enonce = '''Rends la part de **vraies** paires parmi celles qui passent. `v` : vraies, `f` : fausses, `r` : part des vraies repérées, `s` : seuil.'''
+corrige = '''
+def part(v, f, r, s):
+    bonnes = v * r
+    ratees = f * s
+    p = bonnes / (bonnes + ratees)
+    return round(p, 3)
+'''
+depart = '''
+def part(v, f, r, s):
+    bonnes = v * r
+    ratees = f * s
+    ___
+    return round(p, 3)
+'''
+indices = [
+  '''Les bonnes, divisées par toutes celles qui passent.''',
+]
+solution = '''Même un seuil à 1 % ne suffit pas quand les vraies paires sont rares.'''
+
+[[question.test]]
+appel = '''part(100, 1000, 0.5, 0.05)'''
+attendu = '''0.5'''
+message = '''Le problème « pile ou face ».'''
+
+[[question.test]]
+appel = '''part(20, 4000, 0.9, 0.01)'''
+cache = true
+attendu = '''0.31'''
+message = '''Et avec un seuil plus sévère ?'''
+
+[[question.piege]]
+programme = '''
+def part(v, f, r, s):
+    bonnes = v * r
+    ratees = f * s
+    p = bonnes / v
+    return round(p, 3)
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Combien de paires passent en tout ?'''
+
+[[question.piege]]
+programme = '''
+def part(v, f, r, s):
+    bonnes = v * r
+    ratees = f * s
+    p = bonnes / ratees
+    return round(p, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Compares-tu aux fausses, ou à toutes les retenues ?'''
+
+[[question]]
+id = 'QUANT-405.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:selection_paires']
+enonce = '''L'écart s'ouvre de $<<e0>>$ % et se referme. Quatre ordres à $<<f0>>$ % chacun, et un emprunt de titres qui coûte $<<c>>$ %. Gain **net**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Frais d'ordres : $<<z>>$ %.''',
+]
+solution = '''Pour vendre une action que l'on n'a pas, on l'emprunte. Cela se paie.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'emprunt des titres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'ordres passes-tu ?'''
+
+[[question.jeu]]
+valeurs = { e0 = '4', f0 = '0.2', c = '0.5', z = '0.8', r = '2.7', w1 = '3.2', w2 = '3.3' }
+
+[[question.jeu]]
+valeurs = { e0 = '2.5', f0 = '0.3', c = '0.4', z = '1.2', r = '0.9', w1 = '1.3', w2 = '1.8' }
+
+[[question.jeu]]
+valeurs = { e0 = '1', f0 = '0.2', c = '0.3', z = '0.8', r = '-0.1', w1 = '0.2', w2 = '0.5' }
+
+[[question]]
+id = 'QUANT-405.C1.E06'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-405:selection_paires']
+enonce = '''120 actions, **6** métiers de 20 actions.'''
+indices = [
+  '''$20 \times 19 \div 2$ par métier.''',
+]
+solution = '''Le tri par métier retire cinq paires sur six.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Paires dans **un** métier ?'''
+reponse = '190'
+verif = { calcul = '190' }
+solution = '''$380 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '380'
+erreur = 'methode:etape_oubliee'
+retour = '''A avec B et B avec A : combien de paires ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Paires du même métier, en tout ?'''
+reponse = '1140'
+verif = { calcul = '1140' }
+solution = '''$6 \times 190$.'''
+
+[[question.partie.piege]]
+reponse = '190'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien y a-t-il de métiers ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Sans ce tri, il y en aurait **7 140**. Que gagne-t-on à trier ?'''
+solution = '''Moins d'essais, donc moins de coups de chance.'''
+
+[[question.partie.choix]]
+texte = '''Beaucoup moins de faux espoirs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Du temps de calcul, et rien d'autre'''
+erreur = 'logique:cause'
+retour = '''Combien de fausses paires passent dans chaque cas ?'''
+
+[[question.partie.choix]]
+texte = '''La certitude de gagner'''
+erreur = 'logique:cause'
+retour = '''Deux cimentiers se suivent-ils toujours ?'''
+
+[[question]]
+id = 'QUANT-405.C1.E07'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:selection_paires']
+enonce = '''Rends, pour chaque tour, le **premier mois négocié**. On choisit sur `a` mois, on négocie `b` mois. Les mois sont numérotés à partir de 1.'''
+corrige = '''
+def debuts(n, a, b):
+    r = []
+    m = a + 1
+    while m + b - 1 <= n:
+        r.append(m)
+        m = m + b
+    return r
+'''
+depart = '''
+def debuts(n, a, b):
+    r = []
+    ___
+    while m + b - 1 <= n:
+        r.append(m)
+        m = m + b
+    return r
+'''
+indices = [
+  '''Juste après les mois du choix.''',
+]
+solution = '''Aucun mois négocié n'a servi à choisir la paire qui le négocie.'''
+
+[[question.test]]
+appel = '''debuts(36, 12, 6)'''
+attendu = '''[13, 19, 25, 31]'''
+message = '''Quatre tours.'''
+
+[[question.test]]
+appel = '''debuts(30, 12, 6)'''
+cache = true
+attendu = '''[13, 19, 25]'''
+message = '''Et avec 30 mois ?'''
+
+[[question.piege]]
+programme = '''
+def debuts(n, a, b):
+    r = []
+    m = a
+    while m + b - 1 <= n:
+        r.append(m)
+        m = m + b
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le mois a sert-il déjà à choisir ?'''
+
+[[question.piege]]
+programme = '''
+def debuts(n, a, b):
+    r = []
+    m = 1
+    while m + b - 1 <= n:
+        r.append(m)
+        m = m + b
+    return r
+'''
+erreur = 'logique:donnees_futures'
+retour = '''As-tu gardé des mois pour choisir ?'''
+
+[[question]]
+id = 'QUANT-405.C1.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:selection_paires']
+enonce = '''Une étude teste **3 000** paires, garde les **20** meilleures sur 2015–2024, et annonce un gain de 11 % par an… sur 2015–2024.'''
+indices = [
+  '''Sur quelles années a-t-on choisi ?''',
+]
+solution = '''Un chiffre exact, qui ne dit rien de l'avenir.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Au seuil de 5 %, combien de paires sans lien passeraient ?'''
+reponse = '150'
+verif = { calcul = '150' }
+solution = '''Bien plus que les 20 gardées.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''5 % de combien de paires ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que demandes-tu en premier ?'''
+solution = '''Le seul juge : des mois que le choix n'a pas vus.'''
+
+[[question.partie.choix]]
+texte = '''Le gain sur 2025, avec ces mêmes paires'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le gain des 20 paires suivantes'''
+erreur = 'logique:cause'
+retour = '''Sur quelles années ont-elles été classées ?'''
+
+[[question.partie.choix]]
+texte = '''Le gain mois par mois sur 2015–2024'''
+erreur = 'logique:cause'
+retour = '''Ces mois ont-ils servi au choix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Ils répondent : « 0,5 % en 2025 ». Que conclus-tu ?'''
+solution = '''Un an ne prouve pas l'inverse non plus : on continue de mesurer.'''
+
+[[question.partie.choix]]
+texte = '''Le passé avait surtout été bien choisi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''2025 était une mauvaise année, on oublie'''
+erreur = 'logique:cause'
+retour = '''Quelle année n'a pas servi au choix ?'''
+
+[[question.partie.choix]]
+texte = '''Il faut garder 40 paires au lieu de 20'''
+erreur = 'logique:cause'
+retour = '''Les suivantes étaient-elles mieux choisies ?'''

@@ -1,0 +1,422 @@
+
+
+[[question]]
+id = 'QUANT-405.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Écart : $A - <<h>> B$. Tu achètes $<<q>>$ A. Combien de B vends-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<h>>$ B pour chaque A.''',
+]
+solution = '''$<<q>> \times <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Multiplies-tu par le ratio, ou divises-tu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le ratio ?'''
+
+[[question.jeu]]
+valeurs = { h = '1.6', q = '250', r = '400', w1 = '156.25', w2 = '250' }
+
+[[question.jeu]]
+valeurs = { h = '0.7', q = '600', r = '420', w1 = '857.14', w2 = '600' }
+
+[[question.jeu]]
+valeurs = { h = '2.5', q = '120', r = '300', w1 = '48', w2 = '120' }
+
+[[question]]
+id = 'QUANT-405.C2.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Rends l'**écart** jour par jour, une fois sa moyenne retirée.'''
+corrige = '''
+import numpy as np
+
+def ecart(a, b, h):
+    e = np.array(a) - h * np.array(b)
+    e = e - e.mean()
+    return [round(float(v), 2) + 0
+            for v in e]
+'''
+depart = '''
+import numpy as np
+
+def ecart(a, b, h):
+    ___
+    e = e - e.mean()
+    return [round(float(v), 2) + 0
+            for v in e]
+'''
+indices = [
+  '''A, moins h fois B.''',
+]
+solution = '''Un écart positif : A est cher par rapport à B.'''
+
+[[question.test]]
+appel = '''ecart([10, 13, 15], [5, 6, 7], 2)'''
+attendu = '''[-0.67, 0.33, 0.33]'''
+message = '''Ratio de 2.'''
+
+[[question.test]]
+appel = '''ecart([4, 5, 9], [10, 12, 18], 0.5)'''
+cache = true
+attendu = '''[-0.33, -0.33, 0.67]'''
+message = '''Et avec un ratio de un demi ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(a, b, h):
+    e = h * np.array(a) - np.array(b)
+    e = e - e.mean()
+    return [round(float(v), 2) + 0
+            for v in e]
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Quelle action le ratio multiplie-t-il ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def ecart(a, b, h):
+    e = np.array(a) + h * np.array(b)
+    e = e - e.mean()
+    return [round(float(v), 2) + 0
+            for v in e]
+'''
+erreur = 'signe:sens'
+retour = '''B est-il acheté, ou vendu ?'''
+
+[[question]]
+id = 'QUANT-405.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Corrélation entre les prix de A et B : **$<<c>>$**. Pente de A sur B : **$<<h>>$**. Pente de B sur A ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le produit des deux pentes vaut la corrélation au carré : $<<z>>$.''',
+]
+solution = '''$<<z>>$ divisé par $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Les points sont-ils tous alignés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:carre_oublie'
+retour = '''As-tu mis la corrélation au carré ?'''
+
+[[question.jeu]]
+valeurs = { c = '0.8', h = '1.6', z = '0.64', r = '0.4', w1 = '0.625', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { c = '0.9', h = '0.75', z = '0.81', r = '1.08', w1 = '1.3333', w2 = '1.2' }
+
+[[question.jeu]]
+valeurs = { c = '0.6', h = '1.2', z = '0.36', r = '0.3', w1 = '0.8333', w2 = '0.5' }
+
+[[question]]
+id = 'QUANT-405.C2.E04'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Variance de A : **9**. Variance de B : **4**. Covariance : **3**.'''
+indices = [
+  '''Covariance divisée par la variance de celle qui explique.''',
+]
+solution = '''Le ratio peut aller de 0,75 à 3 : la paire est trop floue pour être négociée tranquillement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''A expliqué par B ?'''
+reponse = '0.75'
+verif = { calcul = '0.75' }
+solution = '''$3 \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''La variance de quelle action va en bas ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ratio tiré de B expliqué par A, une fois **retourné** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$9 \div 3$.'''
+
+[[question.partie.piege]]
+reponse = '0.33'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retourné la pente ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Corrélation au carré ?'''
+reponse = '0.25'
+verif = { calcul = '0.25' }
+solution = '''$0{,}75 \div 3$, ou $9 \div 36$.'''
+
+[[question.partie.piege]]
+reponse = '2.25'
+erreur = 'calcul:operation'
+retour = '''Le produit des pentes, ou celui des ratios ?'''
+
+[[question]]
+id = 'QUANT-405.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Variance de A : **13**. Variance de B : **5**. Covariance : **3**.'''
+indices = [
+  '''Différence, racine, puis division.''',
+]
+solution = '''Encore entre les deux régressions : 0,6 d'un côté, 4,33 de l'autre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''$D$, la différence des variances ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$13 - 5$.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'calcul:operation'
+retour = '''Une différence, ou une somme ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''$R = \sqrt{D^2 + 4 \times 3^2}$ ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$\sqrt{64 + 36}$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Ratio à égalité ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$18 \div 6$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le 2 en bas ?'''
+
+[[question]]
+id = 'QUANT-405.C2.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Mets A et B **à la même échelle** avant de comparer. Rends le rapport des écarts types : le ratio si le lien était total.'''
+corrige = '''
+import numpy as np
+
+def echelle(a, b):
+    c = np.corrcoef(a, b)[0, 1]
+    s = np.sign(c)
+    h = s * np.std(a) / np.std(b)
+    return round(float(h), 2)
+'''
+depart = '''
+import numpy as np
+
+def echelle(a, b):
+    c = np.corrcoef(a, b)[0, 1]
+    s = np.sign(c)
+    ___
+    return round(float(h), 2)
+'''
+indices = [
+  '''Écart type de A, divisé par celui de B, avec le bon signe.''',
+]
+solution = '''Ce ratio-là s'adapte aux unités, comme la régression, et traite A et B à égalité.'''
+
+[[question.test]]
+appel = '''echelle([1, 2, 6, 7], [1, 3, 2, 4])'''
+attendu = '''2.28'''
+message = '''Entre les deux régressions, lui aussi.'''
+
+[[question.test]]
+appel = '''echelle([5, 3, 1], [1, 2, 3])'''
+cache = true
+attendu = '''-2.0'''
+message = '''Et si l'une descend quand l'autre monte ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def echelle(a, b):
+    c = np.corrcoef(a, b)[0, 1]
+    s = np.sign(c)
+    h = np.std(a) / np.std(b)
+    return round(float(h), 2)
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Vont-elles dans le même sens ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def echelle(a, b):
+    c = np.corrcoef(a, b)[0, 1]
+    s = np.sign(c)
+    h = s * np.std(b) / np.std(a)
+    return round(float(h), 2)
+'''
+erreur = 'calcul:operation'
+retour = '''Quel écart type va en bas ?'''
+
+[[question]]
+id = 'QUANT-405.C2.E07'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Estime le ratio sur les `n` premiers jours, puis rends l'écart des jours **suivants**.'''
+corrige = '''
+import numpy as np
+
+def suite(a, b, n):
+    u, v = a[:n], b[:n]
+    h, k = np.polyfit(v, u, 1)
+    a, b = np.array(a), np.array(b)
+    e = a[n:] - (k + h * b[n:])
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+depart = '''
+import numpy as np
+
+def suite(a, b, n):
+    ___
+    h, k = np.polyfit(v, u, 1)
+    a, b = np.array(a), np.array(b)
+    e = a[n:] - (k + h * b[n:])
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+indices = [
+  '''Les n premiers jours des deux listes.''',
+]
+solution = '''Un ratio appris sur le passé, un écart mesuré sur la suite.'''
+
+[[question.test]]
+appel = '''suite([2, 4, 6, 9, 11], [1, 2, 3, 4, 5], 3)'''
+attendu = '''[1.0, 1.0]'''
+message = '''Ratio de 2, puis A devient cher.'''
+
+[[question.test]]
+appel = '''suite([1, 3, 2, 8], [1, 2, 3, 4], 3)'''
+cache = true
+attendu = '''[5.0]'''
+message = '''Et avec un ratio plus petit ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def suite(a, b, n):
+    u, v = a, b
+    h, k = np.polyfit(v, u, 1)
+    a, b = np.array(a), np.array(b)
+    e = a[n:] - (k + h * b[n:])
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Le ratio connaît-il les jours qu'il va juger ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def suite(a, b, n):
+    u, v = b[:n], a[:n]
+    h, k = np.polyfit(v, u, 1)
+    a, b = np.array(a), np.array(b)
+    e = a[n:] - (k + h * b[n:])
+    return [round(float(x), 2) + 0
+            for x in e]
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Laquelle des deux explique l'autre ?'''
+
+[[question]]
+id = 'QUANT-405.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:ratio_couverture']
+enonce = '''Tu détiens **2 000** A, couverts avec un ratio de **0,9**. Le vrai devient **1,1**. B passe de 50 à **45 €**.'''
+indices = [
+  '''B baisse de 5 €.''',
+]
+solution = '''Et l'écart « vrai » n'a pas bougé d'un centime.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de B as-tu vendus ?'''
+reponse = '1800'
+verif = { calcul = '1800' }
+solution = '''$2\,000 \times 0{,}9$.'''
+
+[[question.partie.piege]]
+reponse = '2200'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Avec quel ratio as-tu couvert ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de B manque-t-il pour être bien couvert ?'''
+reponse = '400'
+verif = { calcul = '400' }
+solution = '''$2\,200 - 1\,800$.'''
+
+[[question.partie.piege]]
+reponse = '2200'
+erreur = 'enonce:mal_lu'
+retour = '''En as-tu déjà vendu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Perte due à ce manque, en € ? Un nombre positif.'''
+reponse = '2000'
+unite = '€'
+verif = { calcul = '2000' }
+solution = '''$400 \times 5$.'''
+
+[[question.partie.piege]]
+reponse = '400'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien d'euros B a-t-il baissé ?'''

@@ -1,0 +1,398 @@
+
+
+[[question]]
+id = 'INFO-201.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Une fenêtre de $<<k0>>$ jours glisse d'un jour à la fois et donne **$<<n>>$ bêtas**. Combien de jours de données avais-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<k0>>-1' }
+indices = [
+  '''La première fenêtre utilise $<<k0>>$ jours.''',
+]
+solution = '''Après la première fenêtre, chaque jour nouveau donne un bêta de plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La première fenêtre donne-t-elle déjà un bêta ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Les fenêtres se chevauchent-elles ?'''
+
+[[question.jeu]]
+valeurs = { k0 = '20', n = '81', r = '100', w1 = '101', w2 = '1620' }
+
+[[question.jeu]]
+valeurs = { k0 = '30', n = '71', r = '100', w1 = '101', w2 = '2130' }
+
+[[question.jeu]]
+valeurs = { k0 = '60', n = '141', r = '200', w1 = '201', w2 = '8460' }
+
+[[question]]
+id = 'INFO-201.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Rends la **moyenne** des `n` derniers rendements, à chaque date.'''
+corrige = '''
+import pandas as pd
+
+def moyenne(r, n):
+    s = pd.Series(r)
+    v = s.rolling(n).mean().dropna()
+    return v.round(2).tolist()
+'''
+depart = '''
+import pandas as pd
+
+def moyenne(r, n):
+    s = pd.Series(r)
+    ___
+    return v.round(2).tolist()
+'''
+indices = [
+  '''rolling(n), puis mean().''',
+]
+solution = '''Le même outil sert pour la moyenne, l'écart type, la corrélation ou le bêta.'''
+
+[[question.test]]
+appel = '''moyenne([1, 2, 3, 6], 2)'''
+attendu = '''[1.5, 2.5, 4.5]'''
+message = '''Trois moyennes de deux nombres.'''
+
+[[question.test]]
+appel = '''moyenne([4, 0, 2, 0, 1], 3)'''
+cache = true
+attendu = '''[2.0, 0.67, 1.0]'''
+message = '''Et avec une fenêtre de trois ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def moyenne(r, n):
+    s = pd.Series(r)
+    v = s.expanding(n).mean().dropna()
+    return v.round(2).tolist()
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Les mois les plus anciens sortent-ils de la fenêtre ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def moyenne(r, n):
+    s = pd.Series(r)
+    v = s.rolling(n).sum().dropna()
+    return v.round(2).tolist()
+'''
+erreur = 'calcul:operation'
+retour = '''Une moyenne, ou une somme ?'''
+
+[[question]]
+id = 'INFO-201.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Fenêtre de **12 mois** : erreur type du bêta 0,6. Tu passes à **48 mois**.'''
+indices = [
+  '''Quatre fois plus de mois.''',
+]
+solution = '''Deux fois plus précis, quatre fois plus lent à voir un changement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Nouvelle erreur type ?'''
+reponse = '0.3'
+verif = { calcul = '0.3' }
+solution = '''$0{,}6 \div \sqrt{4}$.'''
+
+[[question.partie.piege]]
+reponse = '0.15'
+erreur = 'methode:racine_oubliee'
+retour = '''Divises-tu par 4, ou par sa racine ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de mois avant que la fenêtre ne contienne **plus aucun** ancien mois ?'''
+reponse = '48'
+verif = { calcul = '48' }
+solution = '''Toute la largeur de la fenêtre.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Quelle est la largeur de la nouvelle fenêtre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'entreprise change souvent de métier. Quelle fenêtre ?'''
+solution = '''Mieux vaut un nombre tremblant qu'un vieux nombre.'''
+
+[[question.partie.choix]]
+texte = '''12 mois'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''48 mois'''
+erreur = 'logique:cause'
+retour = '''Combien d'époques différentes contient-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Toutes les données disponibles'''
+erreur = 'logique:cause'
+retour = '''Combien d'époques différentes contiennent-elles ?'''
+
+[[question]]
+id = 'INFO-201.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Erreurs types des deux bêtas : **$<<a>>$** avant, **$<<b>>$** après. Erreur type de leur **différence** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Racine de la somme des carrés : $<<z>>$ sous la racine.''',
+]
+solution = '''Les erreurs se combinent comme les côtés d'un triangle rectangle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:carre_oublie'
+retour = '''Ajoutes-tu les erreurs, ou leurs carrés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.06', b = '0.08', z = '0.01', r = '0.1', w1 = '0.14', w2 = '0.01' }
+
+[[question.jeu]]
+valeurs = { a = '0.12', b = '0.05', z = '0.0169', r = '0.13', w1 = '0.17', w2 = '0.0169' }
+
+[[question.jeu]]
+valeurs = { a = '0.15', b = '0.2', z = '0.0625', r = '0.25', w1 = '0.35', w2 = '0.0625' }
+
+[[question]]
+id = 'INFO-201.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Rends le plus grand **écart** entre deux bêtas glissants : le plus haut moins le plus bas.'''
+corrige = '''
+import pandas as pd
+
+def amplitude(a, m, n):
+    a, m = pd.Series(a), pd.Series(m)
+    c = a.rolling(n).cov(m)
+    b = c / m.rolling(n).var()
+    e = b.max() - b.min()
+    return round(float(e), 2) + 0
+'''
+depart = '''
+import pandas as pd
+
+def amplitude(a, m, n):
+    a, m = pd.Series(a), pd.Series(m)
+    c = a.rolling(n).cov(m)
+    b = c / m.rolling(n).var()
+    ___
+    return round(float(e), 2) + 0
+'''
+indices = [
+  '''pandas ignore les premiers trous dans max et min.''',
+]
+solution = '''Une amplitude de 2 : aucun bêta unique ne décrit cette action.'''
+
+[[question.test]]
+appel = '''amplitude([1, -1, 1, -1, 3, -3], [1, -1, 1, -1, 1, -1], 2)'''
+attendu = '''2.0'''
+message = '''De 1 à 3.'''
+
+[[question.test]]
+appel = '''amplitude([2, 4, 6, 5, 3, 1], [1, 2, 3, 1, 2, 4], 3)'''
+cache = true
+attendu = '''3.29'''
+message = '''Et si le bêta monte, puis redescend ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def amplitude(a, m, n):
+    a, m = pd.Series(a), pd.Series(m)
+    c = a.rolling(n).cov(m)
+    b = c / m.rolling(n).var()
+    e = b.iloc[-1] - b.dropna().iloc[0]
+    return round(float(e), 2) + 0
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le dernier bêta est-il toujours le plus haut ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def amplitude(a, m, n):
+    a, m = pd.Series(a), pd.Series(m)
+    c = a.rolling(n).cov(m)
+    b = c / m.rolling(n).var()
+    e = b.max()
+    return round(float(e), 2) + 0
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un écart, ou un niveau ?'''
+
+[[question]]
+id = 'INFO-201.C5.E06'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Portefeuille : **800 k€**. Couvert à 1,1. Le bêta réel devient **1,35**. L'indice chute de **15 %**.'''
+indices = [
+  '''Erreur sur le bêta : 0,25.''',
+]
+solution = '''30 k€ de perte évitable. À comparer aux frais d'un ajustement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Exposition qui reste, en k€ ?'''
+reponse = '200'
+unite = 'k€'
+verif = { calcul = '200' }
+solution = '''$800 \times 0{,}25$.'''
+
+[[question.partie.piege]]
+reponse = '1080'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce toute l'exposition, ou ce qui reste ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte due à cette erreur, en k€ ?'''
+reponse = '30'
+unite = 'k€'
+verif = { calcul = '30' }
+solution = '''15 % de 200.'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''De quel montant prends-tu 15 % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Un ajustement coûte **0,05 %** du montant échangé. Prix pour vendre les 200 k€ manquants, en **euros** ?'''
+reponse = '100'
+unite = '€'
+verif = { calcul = '100' }
+solution = '''$200\,000 \times 0{,}0005$.'''
+
+[[question.partie.piege]]
+reponse = '10000'
+erreur = 'unite:pourcentage_decimal'
+retour = '''0,05 %, est-ce 0,05 ?'''
+
+[[question]]
+id = 'INFO-201.C5.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Le vrai bêta saute de $<<b>>$ à $<<v>>$. Fenêtre de $<<n>>$ mois. Que mesures-tu $<<x>>$ mois plus tard, si le bêta mesuré suit la part de mois nouveaux ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Part de mois nouveaux : $<<z>>$.''',
+]
+solution = '''On part de $<<b>>$, et on fait $<<z>>$ du chemin.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''La fenêtre ne contient-elle que des mois nouveaux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''La moitié de la fenêtre est-elle nouvelle ?'''
+
+[[question.jeu]]
+valeurs = { b = '0.8', v = '1.6', n = '40', x = '10', z = '0.25', r = '1', w1 = '1.6', w2 = '1.2' }
+
+[[question.jeu]]
+valeurs = { b = '1.5', v = '0.5', n = '60', x = '45', z = '0.75', r = '0.75', w1 = '0.5', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { b = '1', v = '1.5', n = '50', x = '10', z = '0.2', r = '1.1', w1 = '1.5', w2 = '1.25' }
+
+[[question]]
+id = 'INFO-201.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:fenetres_glissantes']
+enonce = '''Une banque : bêta **0,8** avant une crise, **1,6** pendant, **1,0** après.'''
+indices = [
+  '''Pendant la crise, elle amplifie l'indice.''',
+]
+solution = '''Le bêta « moyen » est trop haut en temps calme, trop bas quand cela compte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Moyenne simple des trois ? Arrondis au centième.'''
+reponse = '1.13'
+tolerance = '0.01'
+verif = { calcul = '1.13' }
+solution = '''$3{,}4 \div 3$.'''
+
+[[question.partie.piege]]
+reponse = '3.4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par trois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pendant la crise, l'indice perd 30 %. Que perd la banque en moyenne, en % ?'''
+reponse = '48'
+unite = '%'
+verif = { calcul = '48' }
+solution = '''$1{,}6 \times 30$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le bêta de la crise ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu crains une nouvelle crise. Quel bêta pour ta couverture ?'''
+solution = '''On couvre le jour que l'on craint.'''
+
+[[question.partie.choix]]
+texte = '''1,6'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''1,0, le plus récent'''
+erreur = 'logique:cause'
+retour = '''Que valait-il pendant la crise précédente ?'''
+
+[[question.partie.choix]]
+texte = '''La moyenne des trois'''
+erreur = 'logique:cause'
+retour = '''A-t-elle déjà été vraie un seul jour ?'''

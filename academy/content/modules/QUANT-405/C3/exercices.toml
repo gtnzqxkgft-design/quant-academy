@@ -1,0 +1,395 @@
+
+
+[[question]]
+id = 'QUANT-405.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Fenêtre passée : moyenne **$<<m>>$**, écart type **$<<s0>>$**. À partir de quel **écart** le score dépasse-t-il **2** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux écarts types au-dessus.''',
+]
+solution = '''$<<m>> + 2 \times <<s0>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'écarts types faut-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Doubles-tu la moyenne, ou l'écart type ?'''
+
+[[question.jeu]]
+valeurs = { m = '50', s0 = '4', r = '58', w1 = '54', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { m = '12', s0 = '1.5', r = '15', w1 = '13.5', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { m = '-3', s0 = '2.5', r = '2', w1 = '-0.5', w2 = '-6' }
+
+[[question]]
+id = 'QUANT-405.C3.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Le même score avec **pandas**. `shift(1)` décale d'un jour : la fenêtre s'arrête hier.'''
+corrige = '''
+import pandas as pd
+
+def scores(e, n):
+    e = pd.Series(e)
+    f = e.shift(1).rolling(n)
+    m, s = f.mean(), f.std(ddof=0)
+    z = ((e - m) / s).dropna()
+    return z.round(2).tolist()
+'''
+depart = '''
+import pandas as pd
+
+def scores(e, n):
+    e = pd.Series(e)
+    ___
+    m, s = f.mean(), f.std(ddof=0)
+    z = ((e - m) / s).dropna()
+    return z.round(2).tolist()
+'''
+indices = [
+  '''Décaler d'abord, faire glisser ensuite.''',
+]
+solution = '''`shift(1)` : la valeur d'hier apparaît à la date d'aujourd'hui.'''
+
+[[question.test]]
+appel = '''scores([97, 103, 97, 103, 109], 4)'''
+attendu = '''[3.0]'''
+message = '''Le score du chapitre : 3.'''
+
+[[question.test]]
+appel = '''scores([1, 3, 2, 6, 1], 2)'''
+cache = true
+attendu = '''[0.0, 7.0, -1.5]'''
+message = '''Et avec une fenêtre de deux jours ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def scores(e, n):
+    e = pd.Series(e)
+    f = e.rolling(n)
+    m, s = f.mean(), f.std(ddof=0)
+    z = ((e - m) / s).dropna()
+    return z.round(2).tolist()
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Aujourd'hui se trouve-t-il dans sa propre fenêtre ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def scores(e, n):
+    e = pd.Series(e)
+    f = e.shift(-1).rolling(n)
+    m, s = f.mean(), f.std(ddof=0)
+    z = ((e - m) / s).dropna()
+    return z.round(2).tolist()
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Dans quel sens décales-tu ?'''
+
+[[question]]
+id = 'QUANT-405.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Tu **achètes** $<<q>>$ unités d'écart au score **$<<a>>$**, et tu sors au score **$<<b>>$**. Un écart type vaut **$<<s0>>$ €**. Gain avant frais, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le score monte de $<<z>>$.''',
+]
+solution = '''Acheté bas, revendu plus haut.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'euros vaut un écart type ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''L'écart acheté a monté : gagnes-tu ?'''
+
+[[question.jeu]]
+valeurs = { q = '300', a = '-2.2', b = '-0.2', s0 = '2', z = '2', r = '1200', w1 = '600', w2 = '-1200' }
+
+[[question.jeu]]
+valeurs = { q = '150', a = '-2.5', b = '0', s0 = '4', z = '2.5', r = '1500', w1 = '375', w2 = '-1500' }
+
+[[question.jeu]]
+valeurs = { q = '80', a = '-2.1', b = '0.4', s0 = '6', z = '2.5', r = '1200', w1 = '200', w2 = '-1200' }
+
+[[question]]
+id = 'QUANT-405.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Compte les **opérations** : une à chaque fois que la position quitte zéro.'''
+corrige = '''
+def compte(p):
+    n = 0
+    avant = 0
+    for v in p:
+        if avant == 0 and v != 0:
+            n = n + 1
+        avant = v
+    return n
+'''
+depart = '''
+def compte(p):
+    n = 0
+    avant = 0
+    for v in p:
+        ___
+            n = n + 1
+        avant = v
+    return n
+'''
+indices = [
+  '''Hier zéro, aujourd'hui autre chose.''',
+]
+solution = '''Multiplié par les frais d'une opération, ce nombre donne la facture de l'année.'''
+
+[[question.test]]
+appel = '''compte([0, -1, -1, 0, 1, 1])'''
+attendu = '''2'''
+message = '''Une vente, puis un achat.'''
+
+[[question.test]]
+appel = '''compte([1, 0, 0, 1, 1, 1, 0])'''
+cache = true
+attendu = '''2'''
+message = '''Et avec deux achats ?'''
+
+[[question.piege]]
+programme = '''
+def compte(p):
+    n = 0
+    avant = 0
+    for v in p:
+        if v != 0:
+            n = n + 1
+        avant = v
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une position gardée trois soirs compte-t-elle trois fois ?'''
+
+[[question.piege]]
+programme = '''
+def compte(p):
+    n = 0
+    avant = 0
+    for v in p:
+        if avant != 0 and v == 0:
+            n = n + 1
+        avant = v
+    return n
+'''
+erreur = 'signe:sens'
+retour = '''Comptes-tu les entrées, ou les sorties ?'''
+
+[[question]]
+id = 'QUANT-405.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Entrée à 2, sortie à 0, arrêt à **3**. Frais : **0,2** écart type par opération.'''
+indices = [
+  '''Compte le gain net et la perte nette.''',
+]
+solution = '''Un arrêt serré demande moins de réussites. Mais il est touché plus souvent.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Gain **net** d'une réussite, en écarts types ?'''
+reponse = '1.8'
+verif = { calcul = '1.8' }
+solution = '''$2 - 0{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte **nette** d'un arrêt, en écarts types ? Un nombre positif.'''
+reponse = '1.2'
+verif = { calcul = '1.2' }
+solution = '''$1 + 0{,}2$ : les frais s'ajoutent à la perte.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'signe:sens'
+retour = '''Les frais réduisent-ils la perte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Pourcentage de réussites pour ne rien perdre ?'''
+reponse = '40'
+unite = '%'
+verif = { calcul = '40' }
+solution = '''$1{,}2 \div (1{,}8 + 1{,}2)$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle est la part de la perte dans le total ?'''
+
+[[question]]
+id = 'QUANT-405.C3.E06'
+type = 'code'
+niveau = 2
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Rends le pourcentage de **réussites** nécessaire pour ne rien perdre.'''
+corrige = '''
+def minimum(entree, stop, frais):
+    g = entree - frais
+    p = stop - entree + frais
+    m = p / (g + p)
+    return round(100 * m, 1)
+'''
+depart = '''
+def minimum(entree, stop, frais):
+    g = entree - frais
+    p = stop - entree + frais
+    ___
+    return round(100 * m, 1)
+'''
+indices = [
+  '''La perte, divisée par gain plus perte.''',
+]
+solution = '''Compare ce nombre à ton pourcentage mesuré : la marge entre les deux est ta seule protection.'''
+
+[[question.test]]
+appel = '''minimum(2, 5, 0)'''
+attendu = '''60.0'''
+message = '''Les 60 % du calcul à la main.'''
+
+[[question.test]]
+appel = '''minimum(2, 3, 0.2)'''
+cache = true
+attendu = '''40.0'''
+message = '''Et avec un arrêt serré et des frais ?'''
+
+[[question.piege]]
+programme = '''
+def minimum(entree, stop, frais):
+    g = entree - frais
+    p = stop - entree + frais
+    m = g / (g + p)
+    return round(100 * m, 1)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La part de la perte, ou du gain ?'''
+
+[[question.piege]]
+programme = '''
+def minimum(entree, stop, frais):
+    g = entree - frais
+    p = stop - entree + frais
+    m = p / g
+    return round(100 * m, 1)
+'''
+erreur = 'calcul:operation'
+retour = '''Divises-tu par le total ?'''
+
+[[question]]
+id = 'QUANT-405.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Tu acceptes de perdre **$<<c>>$ €**. Chemin de l'entrée à l'arrêt : **$<<d>>$** écarts types de **$<<s0>>$ €**. Mais ta taille est limitée à **$<<m>>$** unités. Combien d'unités prends-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<x>>' }
+indices = [
+  '''Le calcul du risque donne $<<z>>$ unités.''',
+]
+solution = '''On garde le plus petit des deux nombres.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu comparé le calcul et la limite ?'''
+
+[[question.jeu]]
+valeurs = { c = '2000', d = '2', s0 = '5', m = '150', x = '150', z = '200', r = '150', w1 = '200' }
+
+[[question.jeu]]
+valeurs = { c = '3000', d = '3', s0 = '4', m = '400', x = '250', z = '250', r = '250', w1 = '400' }
+
+[[question.jeu]]
+valeurs = { c = '1200', d = '2', s0 = '0.5', m = '500', x = '500', z = '1200', r = '500', w1 = '1200' }
+
+[[question]]
+id = 'QUANT-405.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:signaux_ecart']
+enonce = '''Une paire, 50 opérations en trois ans : **36** retours à **+400 €**, **10** arrêts à **−700 €**, **4** sorties au temps à **−100 €**. Frais : 50 € chacune.'''
+indices = [
+  '''Additionne les trois groupes.''',
+]
+solution = '''90 € par opération : une bonne marge, à vérifier sur des données neuves.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Résultat **avant** frais, en € ?'''
+reponse = '7000'
+unite = '€'
+verif = { calcul = '7000' }
+solution = '''$14\,400 - 7\,000 - 400$.'''
+
+[[question.partie.piege]]
+reponse = '14400'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les arrêts ? Et les sorties au temps ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Résultat **après** frais, en € ?'''
+reponse = '4500'
+unite = '€'
+verif = { calcul = '4500' }
+solution = '''$7\,000 - 50 \times 50$.'''
+
+[[question.partie.piege]]
+reponse = '6950'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois paies-tu les frais ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Gain moyen par opération, en € ?'''
+reponse = '90'
+unite = '€'
+verif = { calcul = '90' }
+solution = '''$4\,500 \div 50$.'''
+
+[[question.partie.piege]]
+reponse = '140'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les frais ?'''

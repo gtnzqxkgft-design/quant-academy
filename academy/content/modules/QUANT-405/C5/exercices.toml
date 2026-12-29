@@ -1,0 +1,399 @@
+
+
+[[question]]
+id = 'QUANT-405.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-405:rupture_relation']
+enonce = '''$<<q>>$ titres vendus à $<<p>>$ €. Offre d'achat à $<<c>>$ €. Perte, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<q>>*(<<c>>-<<p>>)' }
+indices = [
+  '''Par titre : $<<z>>$ €.''',
+]
+solution = '''On rachète plus cher ce que l'on avait vendu.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le montant de la vente, ou la perte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de titres ?'''
+
+[[question.jeu]]
+valeurs = { q = '400', p = '40', c = '55', z = '15', r = '6000', w1 = '16000', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { q = '1500', p = '12', c = '18', z = '6', r = '9000', w1 = '18000', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { q = '250', p = '80', c = '104', z = '24', r = '6000', w1 = '20000', w2 = '24' }
+
+[[question]]
+id = 'QUANT-405.C5.E02'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:rupture_relation']
+enonce = '''Offre d'achat sur B à **60 €**. B cote aussitôt **57 €**. Tu as vendu 500 B à 45 €.'''
+indices = [
+  '''Le marché doute un peu : l'offre peut échouer.''',
+]
+solution = '''Attendre une baisse, c'est parier sur l'échec de l'offre. C'est un autre métier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Perte si tu rachètes maintenant, en € ?'''
+reponse = '6000'
+unite = '€'
+verif = { calcul = '6000' }
+solution = '''$500 \times 12$.'''
+
+[[question.partie.piege]]
+reponse = '7500'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''À quel prix rachètes-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte de plus si l'offre réussit et que tu as attendu, en € ?'''
+reponse = '1500'
+unite = '€'
+verif = { calcul = '1500' }
+solution = '''$500 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '7500'
+erreur = 'enonce:mal_lu'
+retour = '''La perte en plus, ou la perte totale ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi B cote-t-il **57** et non 60 ?'''
+solution = '''Trois euros paient l'attente et le risque.'''
+
+[[question.partie.choix]]
+texte = '''L'offre peut encore échouer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le marché n'a pas encore lu la nouvelle'''
+erreur = 'logique:cause'
+retour = '''De combien B a-t-il déjà monté ?'''
+
+[[question.partie.choix]]
+texte = '''B vaut moins depuis l'annonce'''
+erreur = 'signe:sens'
+retour = '''Combien valait-il avant ?'''
+
+[[question]]
+id = 'QUANT-405.C5.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:rupture_relation']
+enonce = '''Marge : $<<d>>$. Total d'hier : $<<c>>$. Score du jour : $<<v>>$. **Nouveau total**, jamais sous zéro ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<x>>' }
+indices = [
+  '''Total d'hier, plus le score, moins la marge.''',
+]
+solution = '''Si le résultat est négatif, on repart de zéro.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré la marge ?'''
+
+[[question.jeu]]
+valeurs = { d = '0.5', c = '2', v = '1.5', x = '3', r = '3', w1 = '3.5' }
+
+[[question.jeu]]
+valeurs = { d = '0.5', c = '1', v = '-2', x = '0', r = '0', w1 = '-1' }
+
+[[question.jeu]]
+valeurs = { d = '1', c = '4', v = '0.5', x = '3.5', r = '3.5', w1 = '4.5' }
+
+[[question]]
+id = 'QUANT-405.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:rupture_relation']
+enonce = '''Compte la plus longue suite de jours **du même côté** de la moyenne.'''
+corrige = '''
+def suite(z):
+    m, n = 1, 1
+    for i in range(1, len(z)):
+        if z[i] * z[i-1] > 0:
+            n = n + 1
+        else:
+            n = 1
+        m = max(m, n)
+    return m
+'''
+depart = '''
+def suite(z):
+    m, n = 1, 1
+    for i in range(1, len(z)):
+        ___
+            n = n + 1
+        else:
+            n = 1
+        m = max(m, n)
+    return m
+'''
+indices = [
+  '''Deux nombres de même signe ont un produit positif.''',
+]
+solution = '''Compare cette longueur à celle de la période du choix.'''
+
+[[question.test]]
+appel = '''suite([1, 2, -1, -1, -2, 3])'''
+attendu = '''3'''
+message = '''Trois jours sous la moyenne.'''
+
+[[question.test]]
+appel = '''suite([1, 1, 2, 3, -1])'''
+cache = true
+attendu = '''4'''
+message = '''Et quand la suite commence tout de suite ?'''
+
+[[question.test]]
+appel = '''suite([1, 2, 3, 2, 1, -5])'''
+cache = true
+attendu = '''5'''
+message = '''Et si les scores montent, puis redescendent ?'''
+
+[[question.piege]]
+programme = '''
+def suite(z):
+    m, n = 1, 1
+    for i in range(1, len(z)):
+        if z[i] * z[i-1] < 0:
+            n = n + 1
+        else:
+            n = 1
+        m = max(m, n)
+    return m
+'''
+erreur = 'signe:sens'
+retour = '''Même côté : quel est le signe du produit ?'''
+
+[[question.piege]]
+programme = '''
+def suite(z):
+    m, n = 1, 1
+    for i in range(1, len(z)):
+        if z[i] > z[i-1]:
+            n = n + 1
+        else:
+            n = 1
+        m = max(m, n)
+    return m
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le même côté, ou une hausse ?'''
+
+[[question]]
+id = 'QUANT-405.C5.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:rupture_relation']
+enonce = '''$<<q>>$ unités, entrée à $<<a>>$, arrêt à $<<h>>$, un écart type de $<<s0>>$ €. L'écart **saute** à $<<b>>$. Combien perds-tu **de plus** que prévu, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De l'arrêt au prix réel : $<<z>>$ écarts types.''',
+]
+solution = '''Prévu : jusqu'à $<<h>>$. Réel : jusqu'à $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''La perte en plus, ou la perte totale ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''La perte prévue, ou ce qui s'y ajoute ?'''
+
+[[question.jeu]]
+valeurs = { q = '100', a = '2', h = '4', b = '7', s0 = '2', z = '3', r = '600', w1 = '1000', w2 = '400' }
+
+[[question.jeu]]
+valeurs = { q = '300', a = '2', h = '5', b = '6', s0 = '1.5', z = '1', r = '450', w1 = '1800', w2 = '1350' }
+
+[[question.jeu]]
+valeurs = { q = '50', a = '2.5', h = '4', b = '10', s0 = '4', z = '6', r = '1200', w1 = '1500', w2 = '300' }
+
+[[question]]
+id = 'QUANT-405.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:rupture_relation']
+enonce = '''Compare deux règles : la perte avec un arrêt, et sans. Rends les deux, en **écarts types**.'''
+corrige = '''
+def deux(z, stop):
+    sans = z[-1] - z[0]
+    avec = sans
+    for v in z:
+        if v >= stop:
+            avec = v - z[0]
+            break
+    return [round(avec, 1),
+            round(sans, 1)]
+'''
+depart = '''
+def deux(z, stop):
+    sans = z[-1] - z[0]
+    avec = sans
+    for v in z:
+        if v >= stop:
+            ___
+            break
+    return [round(avec, 1),
+            round(sans, 1)]
+'''
+indices = [
+  '''Le score du jour de sortie, moins celui d'entrée.''',
+]
+solution = '''Sur une seule paire, l'arrêt aide ou gêne. C'est la moyenne sur toutes qui décide.'''
+
+[[question.test]]
+appel = '''deux([2, 3, 4.5, 6, 9], 4)'''
+attendu = '''[2.5, 7]'''
+message = '''L'arrêt sauve 4,5 écarts types.'''
+
+[[question.test]]
+appel = '''deux([2, 4.2, 1, 0], 4)'''
+cache = true
+attendu = '''[2.2, -2]'''
+message = '''Et si l'écart revient après l'arrêt ?'''
+
+[[question.piege]]
+programme = '''
+def deux(z, stop):
+    sans = z[-1] - z[0]
+    avec = sans
+    for v in z:
+        if v >= stop:
+            avec = stop - z[0]
+            break
+    return [round(avec, 1),
+            round(sans, 1)]
+'''
+erreur = 'logique:cause'
+retour = '''Es-tu sorti exactement au prix de l'arrêt ?'''
+
+[[question.piege]]
+programme = '''
+def deux(z, stop):
+    sans = z[-1] - z[0]
+    avec = sans
+    for v in z:
+        if v >= stop:
+            avec = v
+            break
+    return [round(avec, 1),
+            round(sans, 1)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''D'où es-tu parti ?'''
+
+[[question]]
+id = 'QUANT-405.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:rupture_relation']
+enonce = '''$<<n>>$ paires égales. **Une** se casse et perd $<<c>>$ % de sa part. Perte du fonds, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque paire pèse $<<z>>$ % du fonds.''',
+]
+solution = '''$<<z>>$ % du fonds, dont $<<c>>$ % sont perdus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''$<<c>>$ % du fonds, ou de la paire ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Perds-tu toute la part de cette paire ?'''
+
+[[question.jeu]]
+valeurs = { n = '25', c = '50', z = '4', r = '2', w1 = '50', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '40', c = '30', z = '2.5', r = '0.75', w1 = '30', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { n = '8', c = '20', z = '12.5', r = '2.5', w1 = '20', w2 = '12.5' }
+
+[[question]]
+id = 'QUANT-405.C5.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:rupture_relation']
+enonce = '''10 paires : **5** de banques, **5** d'énergie. Chaque groupe se casse **en bloc** une année sur dix. Une rupture coûte **30 %** de la part. Compare avec 10 paires **sans lien**, mêmes chances.'''
+indices = [
+  '''Compte la moyenne, puis la mauvaise année.''',
+]
+solution = '''Même coût moyen, mais une mauvaise année cinq fois plus lourde.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Coût moyen par an, en % du fonds, dans les **deux** cas ?'''
+reponse = '3'
+unite = '%'
+verif = { calcul = '3' }
+solution = '''10 % du fonds se casse, dont 30 % perdus.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:mal_lu'
+retour = '''Tout le fonds se casse-t-il chaque année ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte du fonds quand un **groupe** se casse, en % ?'''
+reponse = '15'
+unite = '%'
+verif = { calcul = '15' }
+solution = '''La moitié du fonds, dont 30 % perdus.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:mal_lu'
+retour = '''Combien de paires se cassent à la fois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Comment réduire cette mauvaise année ?'''
+solution = '''Le nombre de paires compte moins que le nombre de **métiers**.'''
+
+[[question.partie.choix]]
+texte = '''Répartir sur plus de métiers'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ajouter dix paires de banques'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il pour elles pendant une crise bancaire ?'''
+
+[[question.partie.choix]]
+texte = '''Serrer l'arrêt de chaque paire'''
+erreur = 'logique:cause'
+retour = '''L'arrêt protège-t-il d'un saut de la nuit ?'''

@@ -1,0 +1,399 @@
+
+
+[[question]]
+id = 'INFO-201.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-201:beta_marche']
+enonce = '''L'indice fait $<<m>>$ %. Une action a un bêta de $<<b>>$ et un alpha nul. Rendement moyen attendu, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<b>>$ fois $<<m>>$.''',
+]
+solution = '''Le bêta multiplie le mouvement de l'indice, dans les deux sens.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'action bouge-t-elle exactement comme l'indice ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:oubli_signe'
+retour = '''Dans quel sens va l'indice ?'''
+
+[[question.jeu]]
+valeurs = { m = '-8', b = '0.75', r = '-6', w1 = '-8', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { m = '6', b = '1.5', r = '9', w1 = '6', w2 = '-9' }
+
+[[question.jeu]]
+valeurs = { m = '-3', b = '1.4', r = '-4.2', w1 = '-3', w2 = '4.2' }
+
+[[question]]
+id = 'INFO-201.C2.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-201:beta_marche']
+enonce = '''L'action n'a pas coté mardi. Mercredi, son rendement couvre **deux jours**. L'indice est passé de $<<a>>$ lundi à $<<b>>$ mardi, puis $<<c>>$ mercredi. Quel rendement d'indice mets-tu en face, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De lundi à mercredi.''',
+]
+solution = '''On compare les deux bouts. Mardi ne compte plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Depuis quel jour l'action n'avait-elle pas coté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:points'
+retour = '''Est-ce une variation en points, ou en % ?'''
+
+[[question.jeu]]
+valeurs = { a = '5000', b = '5100', c = '5250', r = '5', w1 = '2.94', w2 = '250' }
+
+[[question.jeu]]
+valeurs = { a = '4000', b = '3900', c = '3960', r = '-1', w1 = '1.54', w2 = '-40' }
+
+[[question.jeu]]
+valeurs = { a = '8000', b = '8100', c = '7600', r = '-5', w1 = '-6.17', w2 = '-400' }
+
+[[question]]
+id = 'INFO-201.C2.E03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-201:beta_marche']
+enonce = '''Sur un an : fonds **14 %**, indice **8 %**, bêta du fonds **1,5**. Le fonds prend **1 %** de frais, déjà retirés des 14 %.'''
+indices = [
+  '''Combien l'indice expliquait-il ?''',
+]
+solution = '''Le client achète un alpha après frais. C'est le seul qu'il touche.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Part expliquée par l'indice, en % ?'''
+reponse = '12'
+unite = '%'
+verif = { calcul = '12' }
+solution = '''$1{,}5 \times 8$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le bêta ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Alpha **après** frais, en % ?'''
+reponse = '2'
+unite = '%'
+verif = { calcul = '2' }
+solution = '''$14 - 12$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu à l'indice, ou à l'indice multiplié par le bêta ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Alpha **avant** frais, en % ?'''
+reponse = '3'
+unite = '%'
+verif = { calcul = '3' }
+solution = '''$15 - 12$.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'signe:sens'
+retour = '''Les frais ont-ils été ajoutés, ou retirés ?'''
+
+[[question]]
+id = 'INFO-201.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-201:beta_marche']
+enonce = '''Tu reçois deux dictionnaires date → **cours**. Aligne d'abord, puis calcule les rendements.'''
+corrige = '''
+import pandas as pd
+
+def paires(a, m):
+    t = pd.DataFrame({'a': a, 'm': m})
+    t = t.sort_index()
+    t = t.dropna()
+    r = t.pct_change().dropna()
+    r = (100 * r).round(1) + 0
+    return r.values.tolist()
+'''
+depart = '''
+import pandas as pd
+
+def paires(a, m):
+    t = pd.DataFrame({'a': a, 'm': m})
+    t = t.sort_index()
+    ___
+    r = t.pct_change().dropna()
+    r = (100 * r).round(1) + 0
+    return r.values.tolist()
+'''
+indices = [
+  '''Retire les dates incomplètes avant tout calcul.''',
+]
+solution = '''Recopier la veille invente un jour à 0 %, puis un saut.'''
+
+[[question.test]]
+appel = '''paires({'01': 100, '03': 110, '04': 121}, {'01': 50, '02': 60, '03': 55, '04': 66})'''
+attendu = '''[[10.0, 10.0], [10.0, 20.0]]'''
+message = '''L'action n'a pas coté le 02.'''
+
+[[question.test]]
+appel = '''paires({'01': 10, '02': 12, '03': 9}, {'01': 20, '03': 25})'''
+cache = true
+attendu = '''[[-10.0, 25.0]]'''
+message = '''Et si c'est l'indice qui manque un jour ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def paires(a, m):
+    t = pd.DataFrame({'a': a, 'm': m})
+    t = t.sort_index()
+    t = t.ffill()
+    r = t.pct_change().dropna()
+    r = (100 * r).round(1) + 0
+    return r.values.tolist()
+'''
+erreur = 'logique:cause'
+retour = '''L'action a-t-elle vraiment coté ce jour-là ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def paires(a, m):
+    t = pd.DataFrame({'a': a, 'm': m})
+    t = t.sort_index()
+    t = t.bfill()
+    r = t.pct_change().dropna()
+    r = (100 * r).round(1) + 0
+    return r.values.tolist()
+'''
+erreur = 'logique:cause'
+retour = '''Connaissait-on ce cours la veille ?'''
+
+[[question]]
+id = 'INFO-201.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:beta_marche']
+enonce = '''Trois ans de données mensuelles. Alpha : **0,8 %** par mois. Erreur type : **0,5 %**.'''
+indices = [
+  '''Deux erreurs types : 1 %.''',
+]
+solution = '''Un bel alpha affiché, et rien de sûr. Il faudrait plus d'années.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Bas de la fourchette, en % ?'''
+reponse = '-0.2'
+unite = '%'
+verif = { calcul = '-0.2' }
+solution = '''$0{,}8 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '0.3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré deux erreurs types ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Haut de la fourchette, en % ?'''
+reponse = '1.8'
+unite = '%'
+verif = { calcul = '1.8' }
+solution = '''$0{,}8 + 1$.'''
+
+[[question.partie.piege]]
+reponse = '1.3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu ajouté deux erreurs types ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que conclus-tu ?'''
+solution = '''Zéro est dans la fourchette.'''
+
+[[question.partie.choix]]
+texte = '''L'alpha peut venir du hasard'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le gérant a du talent'''
+erreur = 'logique:cause'
+retour = '''Que contient la fourchette ?'''
+
+[[question.partie.choix]]
+texte = '''Le gérant n'a aucun talent'''
+erreur = 'logique:cause'
+retour = '''La fourchette exclut-elle un alpha positif ?'''
+
+[[question]]
+id = 'INFO-201.C2.E06'
+type = 'code'
+niveau = 2
+competences = ['INFO-201:beta_marche']
+enonce = '''Le bêta d'un portefeuille est la **moyenne pondérée** des bêtas. Complète les poids.'''
+corrige = '''
+import numpy as np
+
+def beta_total(montants, betas):
+    p = np.array(montants)
+    w = p / p.sum()
+    b = (w * np.array(betas)).sum()
+    return round(float(b), 2)
+'''
+depart = '''
+import numpy as np
+
+def beta_total(montants, betas):
+    p = np.array(montants)
+    ___
+    b = (w * np.array(betas)).sum()
+    return round(float(b), 2)
+'''
+indices = [
+  '''Chaque montant divisé par le total.''',
+]
+solution = '''On règle ainsi le bêta d'un portefeuille : un peu plus de l'une, un peu moins de l'autre.'''
+
+[[question.test]]
+appel = '''beta_total([6000, 2000, 2000], [0.5, 1, 2])'''
+attendu = '''0.9'''
+message = '''60 %, 20 % et 20 %.'''
+
+[[question.test]]
+appel = '''beta_total([100, 300], [2, 1])'''
+cache = true
+attendu = '''1.25'''
+message = '''Et avec deux lignes ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def beta_total(montants, betas):
+    p = np.array(montants)
+    w = p / p.max()
+    b = (w * np.array(betas)).sum()
+    return round(float(b), 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les poids font-ils 1 au total ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def beta_total(montants, betas):
+    p = np.array(montants)
+    w = np.ones(len(p)) / len(p)
+    b = (w * np.array(betas)).sum()
+    return round(float(b), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Toutes les lignes pèsent-elles autant ?'''
+
+[[question]]
+id = 'INFO-201.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-201:beta_marche']
+enonce = '''Portefeuille : **$<<n>>$ €**, bêta $<<b>>$. Un contrat sur l'indice vaut **$<<c>>$ €**. Combien de contrats **vendre** pour effacer l'exposition à l'indice ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Exposition : $<<z>>$ €.''',
+]
+solution = '''$<<z>>$ divisé par $<<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le bêta ?'''
+
+[[question.jeu]]
+valeurs = { n = '300000', b = '1.2', c = '40000', z = '360000', r = '9', w1 = '7.5' }
+
+[[question.jeu]]
+valeurs = { n = '500000', b = '0.8', c = '50000', z = '400000', r = '8', w1 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '160000', b = '1.5', c = '20000', z = '240000', r = '12', w1 = '8' }
+
+[[question]]
+id = 'INFO-201.C2.E08'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:beta_marche']
+enonce = '''Taux sans risque : **2 %**. Action : **11 %**. Indice : **8 %**. Bêta : **1,5**.'''
+indices = [
+  '''Retire 2 à l'action et à l'indice.''',
+]
+solution = '''Oublier le taux sans risque change même le signe de l'alpha.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Rendement de l'action au-dessus du taux sans risque, en % ?'''
+reponse = '9'
+unite = '%'
+verif = { calcul = '9' }
+solution = '''$11 - 2$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré le taux sans risque ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Part expliquée par l'indice, en % ?'''
+reponse = '9'
+unite = '%'
+verif = { calcul = '9' }
+solution = '''$1{,}5 \times (8 - 2)$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré le taux sans risque à l'indice ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Alpha, en % ?'''
+reponse = '0'
+unite = '%'
+verif = { calcul = '0' }
+solution = '''$9 - 9$.'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté les deux rendements au-dessus du taux sans risque ?'''

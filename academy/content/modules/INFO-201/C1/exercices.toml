@@ -1,0 +1,429 @@
+
+
+[[question]]
+id = 'INFO-201.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-201:regression_numpy']
+enonce = '''Droite : note $= <<a>> + <<b>> \times$ heures de travail. Un élève a travaillé $<<x>>$ heures et obtenu $<<y>>$. **Écart** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Note prévue : $<<z>>$.''',
+]
+solution = '''$<<y>>$ moins $<<z>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Quelle note vient en premier ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la note prévue, ou l'écart ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '0.5', x = '12', y = '14', z = '12', r = '2', w1 = '-2', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '0.4', x = '10', y = '11', z = '12', r = '-1', w1 = '1', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '0.75', x = '8', y = '13', z = '11', r = '2', w1 = '-2', w2 = '11' }
+
+[[question]]
+id = 'INFO-201.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['INFO-201:regression_numpy']
+enonce = '''`c` contient la constante, puis la pente. Rends les **prévisions** pour toutes les surfaces de `x`.'''
+corrige = '''
+import numpy as np
+
+def prevoir(c, x):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    p = X @ c
+    return p.tolist()
+'''
+depart = '''
+import numpy as np
+
+def prevoir(c, x):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    ___
+    return p.tolist()
+'''
+indices = [
+  '''@ multiplie une matrice par un vecteur.''',
+]
+solution = '''Une ligne du tableau, une prévision.'''
+
+[[question.test]]
+appel = '''prevoir([100, 15], [20, 40])'''
+attendu = '''[400.0, 700.0]'''
+message = '''100 + 15 fois la surface.'''
+
+[[question.test]]
+appel = '''prevoir([5, -1], [0, 2, 4])'''
+cache = true
+attendu = '''[5.0, 3.0, 1.0]'''
+message = '''Et si la pente est négative ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def prevoir(c, x):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    p = X * c
+    return p.tolist()
+'''
+erreur = 'notion:produit_matrice'
+retour = '''Veux-tu une prévision par ligne, ou deux nombres ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def prevoir(c, x):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    p = X @ c[::-1]
+    return p.tolist()
+'''
+erreur = 'notion:ordre_colonnes'
+retour = '''Quel coefficient va avec la colonne de 1 ?'''
+
+[[question]]
+id = 'INFO-201.C1.E03'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-201:regression_numpy']
+enonce = '''Trois points : (1 ; 2), (3 ; 8), (5 ; 8). Moyennes : 3 et 6.'''
+indices = [
+  '''Écarts de $x$ : −2, 0, 2. Écarts de $y$ : −4, 2, 2.''',
+]
+solution = '''Droite : $1{,}5 + 1{,}5 x$. Elle passe bien par (3 ; 6).'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des produits des écarts ?'''
+reponse = '12'
+verif = { calcul = '12' }
+solution = '''$8 + 0 + 4$.'''
+
+[[question.partie.piege]]
+reponse = '-4'
+erreur = 'signe:oubli_signe'
+retour = '''Combien font −2 fois −4 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pente ? La somme des carrés des écarts de $x$ vaut 8.'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+solution = '''$12 \div 8$.'''
+
+[[question.partie.piege]]
+reponse = '0.67'
+erreur = 'calcul:operation'
+retour = '''Quel nombre divises-tu par l'autre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Constante ?'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+solution = '''$6 - 1{,}5 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '10.5'
+erreur = 'signe:sens'
+retour = '''Que donne alors la droite pour $x = 3$ ?'''
+
+[[question]]
+id = 'INFO-201.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-201:regression_numpy']
+enonce = '''La pente `b` est déjà calculée. Complète la **constante**.'''
+corrige = '''
+import numpy as np
+
+def constante(x, y):
+    dx = x - np.mean(x)
+    dy = y - np.mean(y)
+    b = (dx * dy).sum()
+    b = b / (dx * dx).sum()
+    a = np.mean(y) - b * np.mean(x)
+    return round(float(a), 2) + 0
+'''
+depart = '''
+import numpy as np
+
+def constante(x, y):
+    dx = x - np.mean(x)
+    dy = y - np.mean(y)
+    b = (dx * dy).sum()
+    b = b / (dx * dx).sum()
+    ___
+    return round(float(a), 2) + 0
+'''
+indices = [
+  '''La droite passe par le point moyen.''',
+]
+solution = '''On calcule toujours la pente d'abord, la constante ensuite.'''
+
+[[question.test]]
+appel = '''constante([1, 3, 5], [2, 8, 8])'''
+attendu = '''1.5'''
+message = '''Les trois points de l'exercice précédent.'''
+
+[[question.test]]
+appel = '''constante([2, 4], [10, 20])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et si la droite part de zéro ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def constante(x, y):
+    dx = x - np.mean(x)
+    dy = y - np.mean(y)
+    b = (dx * dy).sum()
+    b = b / (dx * dx).sum()
+    a = np.mean(y) + b * np.mean(x)
+    return round(float(a), 2) + 0
+'''
+erreur = 'signe:sens'
+retour = '''Que donne la droite au point moyen ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def constante(x, y):
+    dx = x - np.mean(x)
+    dy = y - np.mean(y)
+    b = (dx * dy).sum()
+    b = b / (dx * dx).sum()
+    a = np.mean(y)
+    return round(float(a), 2) + 0
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré la part de x ?'''
+
+[[question]]
+id = 'INFO-201.C1.E05'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-201:regression_numpy']
+enonce = '''Droite des moindres carrés avec constante. La somme des écarts **positifs** vaut $<<a>>$. Il y a $<<n>>$ écarts négatifs, tous **égaux**. Combien vaut chacun ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que vaut la somme de tous les écarts ?''',
+]
+solution = '''Ils doivent effacer $<<a>>$, à $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:oubli_signe'
+retour = '''Un écart négatif peut-il valoir plus que zéro ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien sont-ils à se partager ce total ?'''
+
+[[question.jeu]]
+valeurs = { a = '60', n = '4', r = '-15', w1 = '15', w2 = '-60' }
+
+[[question.jeu]]
+valeurs = { a = '45', n = '3', r = '-15', w1 = '15', w2 = '-45' }
+
+[[question.jeu]]
+valeurs = { a = '70', n = '5', r = '-14', w1 = '14', w2 = '-70' }
+
+[[question]]
+id = 'INFO-201.C1.E06'
+type = 'code'
+niveau = 3
+competences = ['INFO-201:regression_numpy']
+enonce = '''Quel appartement **s'écarte le plus** de la droite, dans un sens ou dans l'autre ? Rends son numéro, en partant de 0.'''
+corrige = '''
+import numpy as np
+from numpy.linalg import lstsq
+
+def suspect(x, y):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    e = y - X @ lstsq(X, y)[0]
+    i = np.argmax(np.abs(e))
+    return int(i)
+'''
+depart = '''
+import numpy as np
+from numpy.linalg import lstsq
+
+def suspect(x, y):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    e = y - X @ lstsq(X, y)[0]
+    ___
+    return int(i)
+'''
+indices = [
+  '''argmax donne la position du plus grand nombre. Pense aux écarts négatifs.''',
+]
+solution = '''C'est le premier point à vérifier : faute de frappe, ou appartement spécial ?'''
+
+[[question.test]]
+appel = '''suspect([1, 2, 3, 4, 5], [1, 2, 0, 4, 6])'''
+attendu = '''2'''
+message = '''Un point est tombé très bas.'''
+
+[[question.test]]
+appel = '''suspect([1, 2, 3, 4, 5], [1, 9, 3, 4, 5])'''
+cache = true
+attendu = '''1'''
+message = '''Et si le point bizarre est trop haut ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+from numpy.linalg import lstsq
+
+def suspect(x, y):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    e = y - X @ lstsq(X, y)[0]
+    i = np.argmax(e)
+    return int(i)
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Un écart très négatif est-il petit ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+from numpy.linalg import lstsq
+
+def suspect(x, y):
+    u = np.ones(len(x))
+    X = np.column_stack([u, x])
+    e = y - X @ lstsq(X, y)[0]
+    i = np.argmin(np.abs(e))
+    return int(i)
+'''
+erreur = 'signe:sens'
+retour = '''Cherches-tu le plus grand écart, ou le plus petit ?'''
+
+[[question]]
+id = 'INFO-201.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:regression_numpy']
+enonce = '''Deux points : (2 ; 10) et (4 ; 14). Droite A : $y = 4 + 3x$. Droite B : $y = 12$, toute plate.'''
+indices = [
+  '''Écarts de A : 0 et −2.''',
+]
+solution = '''A gagne. La meilleure droite, $6 + 2x$, touche les deux points et fait zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des carrés de A ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$0 + 4$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:carre_oublie'
+retour = '''As-tu mis −2 au carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Somme des carrés de B ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$(-2)^2 + 2^2$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:carre_oublie'
+retour = '''Que devient −2 quand on le met au carré ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle **pente** relierait exactement les deux points ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$(14 - 10) \div (4 - 2)$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien $x$ a-t-il avancé ?'''
+
+[[question]]
+id = 'INFO-201.C1.E08'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:regression_numpy']
+enonce = '''Tableau $X$ : lignes (1 ; 1), (1 ; 2), (1 ; 3). Calcule $X^{T} X$, une matrice à deux lignes et deux colonnes.'''
+indices = [
+  '''Multiplie les colonnes de $X$ entre elles.''',
+]
+solution = '''Le nombre de points, la somme des $x$, la somme de leurs carrés : tout ce qu'il faut savoir de $x$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Case en haut à gauche : colonne de 1 fois colonne de 1 ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$1 + 1 + 1$ : le nombre de points.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu additionné les trois lignes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Case en haut à droite : colonne de 1 fois colonne de $x$ ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$1 + 2 + 3$ : la somme des $x$.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'enonce:mal_lu'
+retour = '''Multiplies-tu $x$ par 1, ou par lui-même ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Case en bas à droite : colonne de $x$ fois elle-même ?'''
+reponse = '14'
+verif = { calcul = '14' }
+solution = '''$1 + 4 + 9$.'''
+
+[[question.partie.piege]]
+reponse = '36'
+erreur = 'priorite:somme_des_produits'
+retour = '''Additionnes-tu avant de mettre au carré ?'''

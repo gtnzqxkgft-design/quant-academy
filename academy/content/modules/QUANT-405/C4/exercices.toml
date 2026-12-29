@@ -1,0 +1,432 @@
+
+
+[[question]]
+id = 'QUANT-405.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Hier soir : position de $<<p>>$. L'écart passe de $<<a>>$ à $<<b>>$ €. Résultat, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Mouvement : $<<z>>$ €.''',
+]
+solution = '''Position d'hier, fois mouvement d'aujourd'hui.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Dans quel sens l'écart a-t-il bougé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le niveau, ou le mouvement ?'''
+
+[[question.jeu]]
+valeurs = { p = '-50', a = '7', b = '4', z = '-3', r = '150', w1 = '-150', w2 = '-200' }
+
+[[question.jeu]]
+valeurs = { p = '80', a = '10', b = '11.5', z = '1.5', r = '120', w1 = '-120', w2 = '920' }
+
+[[question.jeu]]
+valeurs = { p = '-120', a = '3', b = '5', z = '2', r = '-240', w1 = '240', w2 = '-600' }
+
+[[question]]
+id = 'QUANT-405.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Décale les positions d'un jour avec **pandas** : la position d'hier apparaît à la date d'aujourd'hui.'''
+corrige = '''
+import pandas as pd
+
+def total(p, e):
+    p, e = pd.Series(p), pd.Series(e)
+    g = p.shift(1) * e.diff()
+    return round(float(g.sum()), 2) + 0
+'''
+depart = '''
+import pandas as pd
+
+def total(p, e):
+    p, e = pd.Series(p), pd.Series(e)
+    ___
+    return round(float(g.sum()), 2) + 0
+'''
+indices = [
+  '''shift(1), comme pour le score.''',
+]
+solution = '''`diff` donne le mouvement du jour. Deux fonctions, un test honnête.'''
+
+[[question.test]]
+appel = '''total([0, -1, -1, 0], [100, 106, 103, 100])'''
+attendu = '''6.0'''
+message = '''Les 6 € du chapitre.'''
+
+[[question.test]]
+appel = '''total([1, 1, 0, -1, 0], [5, 7, 6, 9, 8])'''
+cache = true
+attendu = '''2.0'''
+message = '''Et avec un achat, puis une vente ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def total(p, e):
+    p, e = pd.Series(p), pd.Series(e)
+    g = p * e.diff()
+    return round(float(g.sum()), 2) + 0
+'''
+erreur = 'logique:donnees_futures'
+retour = '''As-tu décalé les positions ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def total(p, e):
+    p, e = pd.Series(p), pd.Series(e)
+    g = p.shift(-1) * e.diff()
+    return round(float(g.sum()), 2) + 0
+'''
+erreur = 'signe:sens'
+retour = '''Dans quel sens décales-tu ?'''
+
+[[question]]
+id = 'QUANT-405.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-405:backtest_paires']
+enonce = '''40 opérations dans l'année. Gain moyen avant frais : **30 €**. 5 000 € de chaque côté, **0,1 %** par ordre. Emprunt : **4 €** par opération.'''
+indices = [
+  '''Frais d'une opération d'abord.''',
+]
+solution = '''Trente euros annoncés, six encaissés.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Frais des ordres pour **une** opération, en € ?'''
+reponse = '20'
+unite = '€'
+verif = { calcul = '20' }
+solution = '''Quatre fois 5 €.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'ordres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Gain **net** d'une opération, en € ?'''
+reponse = '6'
+unite = '€'
+verif = { calcul = '6' }
+solution = '''$30 - 20 - 4$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'emprunt ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Gain net de l'**année**, en € ?'''
+reponse = '240'
+unite = '€'
+verif = { calcul = '240' }
+solution = '''$40 \times 6$.'''
+
+[[question.partie.piege]]
+reponse = '1200'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les frais ?'''
+
+[[question]]
+id = 'QUANT-405.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Rends le coût d'une opération, en euros. `m` : montant de chaque côté. `f` : frais d'un ordre, en %. `t` : taux d'emprunt annuel, en %. `j` : jours.'''
+corrige = '''
+def cout(m, f, t, j):
+    ordres = 4 * m * f / 100
+    pret = m * t / 100 * j / 365
+    c = ordres + pret
+    return round(c, 2)
+'''
+depart = '''
+def cout(m, f, t, j):
+    ordres = 4 * m * f / 100
+    ___
+    c = ordres + pret
+    return round(c, 2)
+'''
+indices = [
+  '''Le taux annuel, pour une partie de l'année.''',
+]
+solution = '''Un titre rare à emprunter peut coûter plus que les quatre ordres.'''
+
+[[question.test]]
+appel = '''cout(20000, 0.05, 3, 73)'''
+attendu = '''160.0'''
+message = '''Les 160 € du calcul à la main.'''
+
+[[question.test]]
+appel = '''cout(10000, 0.1, 8, 30)'''
+cache = true
+attendu = '''105.75'''
+message = '''Et avec un titre rare ?'''
+
+[[question.piege]]
+programme = '''
+def cout(m, f, t, j):
+    ordres = 4 * m * f / 100
+    pret = m * t / 100
+    c = ordres + pret
+    return round(c, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Gardes-tu les titres une année entière ?'''
+
+[[question.piege]]
+programme = '''
+def cout(m, f, t, j):
+    ordres = 4 * m * f / 100
+    pret = m * t * j / 365
+    c = ordres + pret
+    return round(c, 2)
+'''
+erreur = 'unite:pourcentage_decimal'
+retour = '''t est-il en %, ou en nombre décimal ?'''
+
+[[question]]
+id = 'QUANT-405.C4.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Trois tours : $<<a>>$ %, $<<b>>$ %, $<<c>>$ %. Avec **100 €** au départ, combien à la fin, en € ? Arrondis au centime.'''
+reponse = '<<r>>'
+unite = '€ t=0.01'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Après deux tours : $<<z>>$ €.''',
+]
+solution = '''Trois multiplications, l'une après l'autre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:composition'
+retour = '''Chaque tour part-il de 100 € ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '20', c = '-10', z = '132', r = '118.8', w1 = '120' }
+
+[[question.jeu]]
+valeurs = { a = '-20', b = '10', c = '30', z = '88', r = '114.4', w1 = '120' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '-10', c = '20', z = '94.5', r = '113.4', w1 = '115' }
+
+[[question]]
+id = 'QUANT-405.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Assemble : pour chaque tour, une fonction `f` reçoit les données du **choix** et celles de la **suite**. Rends la liste des résultats.'''
+corrige = '''
+def marche(e, n, g):
+    def f(avant, apres):
+        m = sum(avant) / len(avant)
+        p = -1 if apres[0] > m else 1
+        return p * (apres[-1] - apres[0])
+    r = []
+    for d in range(n, len(e) - g + 1, g):
+        r.append(f(e[d-n:d], e[d:d+g]))
+    return r
+'''
+depart = '''
+def marche(e, n, g):
+    def f(avant, apres):
+        m = sum(avant) / len(avant)
+        p = -1 if apres[0] > m else 1
+        return p * (apres[-1] - apres[0])
+    r = []
+    for d in range(n, len(e) - g + 1, g):
+        ___
+    return r
+'''
+indices = [
+  '''D'un côté e[d-n:d], de l'autre e[d:d+g].''',
+]
+solution = '''Tant que `f` ne reçoit que ces deux morceaux, elle ne peut pas tricher.'''
+
+[[question.test]]
+appel = '''marche([4, 6, 9, 7, 5, 8, 2, 4], 2, 2)'''
+attendu = '''[2, 3, 2]'''
+message = '''Trois tours de deux jours.'''
+
+[[question.test]]
+appel = '''marche([0, 0, 2, 10, 1, 5], 2, 2)'''
+cache = true
+attendu = '''[-8, 4]'''
+message = '''Et avec une hausse brutale ?'''
+
+[[question.piege]]
+programme = '''
+def marche(e, n, g):
+    def f(avant, apres):
+        m = sum(avant) / len(avant)
+        p = -1 if apres[0] > m else 1
+        return p * (apres[-1] - apres[0])
+    r = []
+    for d in range(n, len(e) - g + 1, g):
+        r.append(f(e[d-n:d+g], e[d:d+g]))
+    return r
+'''
+erreur = 'logique:donnees_futures'
+retour = '''La moyenne connaît-elle la suite ?'''
+
+[[question.piege]]
+programme = '''
+def marche(e, n, g):
+    def f(avant, apres):
+        m = sum(avant) / len(avant)
+        p = -1 if apres[0] > m else 1
+        return p * (apres[-1] - apres[0])
+    r = []
+    for d in range(n, len(e) - g + 1, g):
+        r.append(f(e[d-n:d], e[d-n:d]))
+    return r
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Sur quels jours gagnes-tu ou perds-tu ?'''
+
+[[question]]
+id = 'QUANT-405.C4.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Tes paires : **+5 %**. **500** tirages au hasard, dans le même métier : moyenne **2 %**, et **60** tirages font au moins +5 %.'''
+indices = [
+  '''60 sur 500.''',
+]
+solution = '''Encourageant, pas concluant. On cherche d'autres années, ou un autre pays.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Ce que ton choix apporte, en points de % ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$5 - 2$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Que gagne le hasard ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Part du hasard qui fait aussi bien, en % ?'''
+reponse = '12'
+unite = '%'
+verif = { calcul = '12' }
+solution = '''$60 \div 500$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'unite:pourcentage'
+retour = '''60 sur combien ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le seuil habituel est de **5 %**. Que dis-tu ?'''
+solution = '''Plus d'un tirage sur dix y arrive sans rien choisir.'''
+
+[[question.partie.choix]]
+texte = '''Le hasard peut encore l'expliquer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Mon choix est prouvé, il apporte 3 %'''
+erreur = 'logique:cause'
+retour = '''Combien de tirages y arrivent aussi ?'''
+
+[[question.partie.choix]]
+texte = '''Mon choix ne vaut rien, c'est prouvé'''
+erreur = 'logique:cause'
+retour = '''12 % prouvent-ils l'absence d'effet ?'''
+
+[[question]]
+id = 'QUANT-405.C4.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-405:backtest_paires']
+enonce = '''Un vendeur te montre un test : +18 % par an, 2 000 paires essayées, journée du signal comptée dans le gain, frais « négligeables », aucune comparaison.'''
+indices = [
+  '''Chaque détail peut gonfler le chiffre.''',
+]
+solution = '''Ce n'est pas forcément un mensonge. C'est un test qui ne prouve rien.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que corriges-tu **en premier** ?'''
+solution = '''Un seul jour de décalage peut tout effacer.'''
+
+[[question.partie.choix]]
+texte = '''Ne compter qu'à partir du lendemain'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Essayer 4 000 paires au lieu de 2 000'''
+erreur = 'signe:sens'
+retour = '''Plus d'essais, est-ce plus de preuve ?'''
+
+[[question.partie.choix]]
+texte = '''Changer la couleur de la courbe'''
+erreur = 'enonce:mal_lu'
+retour = '''Qu'est-ce qui gonfle le gain ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''60 opérations par an, quatre ordres à 0,1 % chacun, sur le même capital. Frais **annuels**, en % ?'''
+reponse = '24'
+unite = '%'
+verif = { calcul = '24' }
+solution = '''$60 \times 0{,}4$. Plus que le gain annoncé !'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'ordres par opération ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que demandes-tu pour le reste ?'''
+solution = '''Le seul point de comparaison qui vaille.'''
+
+[[question.partie.choix]]
+texte = '''Le résultat de paires tirées au hasard, avec la même règle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le résultat des dix meilleures paires seulement'''
+erreur = 'logique:cause'
+retour = '''Quand sait-on lesquelles sont les meilleures ?'''
+
+[[question.partie.choix]]
+texte = '''Une promesse écrite de gain pour l'an prochain'''
+erreur = 'logique:cause'
+retour = '''Quelqu'un peut-il la tenir ?'''

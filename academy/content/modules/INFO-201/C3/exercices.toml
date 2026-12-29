@@ -1,0 +1,398 @@
+
+
+[[question]]
+id = 'INFO-201.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Somme des carrés autour de la moyenne : $<<b>>$. Autour de la droite : $<<a>>$. $R^2$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La droite a effacé $<<z>>$.''',
+]
+solution = '''$<<z>>$ divisé par $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la part expliquée, ou celle qui reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Un $R^2$ peut-il dépasser 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '50', z = '30', r = '0.6', w1 = '0.4', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '45', b = '60', z = '15', r = '0.25', w1 = '0.75', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '80', z = '72', r = '0.9', w1 = '0.1', w2 = '72' }
+
+[[question]]
+id = 'INFO-201.C3.E02'
+type = 'nombre'
+niveau = 2
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Quatre écarts à la droite : $<<a>>$, −$<<a>>$, $<<b>>$, −$<<b>>$. Leur moyenne est nulle. Quelle est leur **variance** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La moyenne des carrés.''',
+]
+solution = '''Quatre carrés, deux par deux égaux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:carre_oublie'
+retour = '''As-tu mis chaque écart au carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le nombre de points ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', r = '5', w1 = '0', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', r = '10', w1 = '0', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '1', r = '13', w1 = '0', w2 = '52' }
+
+[[question]]
+id = 'INFO-201.C3.E03'
+type = 'code'
+niveau = 2
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Pour une seule variable, le $R^2$ est le carré de la corrélation. `np.corrcoef(x, y)` rend un tableau de 2 sur 2.'''
+corrige = '''
+import numpy as np
+
+def r2(x, y):
+    c = np.corrcoef(x, y)
+    r = c[0, 1] ** 2
+    return round(float(r), 3)
+'''
+depart = '''
+import numpy as np
+
+def r2(x, y):
+    c = np.corrcoef(x, y)
+    ___
+    return round(float(r), 3)
+'''
+indices = [
+  '''La corrélation de x et y est hors de la diagonale.''',
+]
+solution = '''Un $R^2$ oublie le signe : il ne dit pas si la droite monte.'''
+
+[[question.test]]
+appel = '''r2([1, 2, 3], [0, 3, 3])'''
+attendu = '''0.75'''
+message = '''Le même résultat que par les carrés.'''
+
+[[question.test]]
+appel = '''r2([1, 2, 3, 4], [9, 7, 2, 1])'''
+cache = true
+attendu = '''0.94'''
+message = '''Et quand la droite descend ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def r2(x, y):
+    c = np.corrcoef(x, y)
+    r = c[0, 1]
+    return round(float(r), 3)
+'''
+erreur = 'methode:carre_oublie'
+retour = '''As-tu mis la corrélation au carré ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def r2(x, y):
+    c = np.corrcoef(x, y)
+    r = c[0, 0] ** 2
+    return round(float(r), 3)
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Que contient la diagonale du tableau ?'''
+
+[[question]]
+id = 'INFO-201.C3.E04'
+type = 'probleme'
+niveau = 2
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Écarts dans l'ordre des dates : **3, 2, 3, −2, −3, −3**.'''
+indices = [
+  '''Regarde les signes, l'un après l'autre.''',
+]
+solution = '''La relation a changé en route. On étudiera cela avec des fenêtres de temps.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des six écarts ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$8 - 8$ : aucun renseignement, c'est toujours vrai.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'signe:oubli_signe'
+retour = '''Trois des écarts sont-ils négatifs ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fois le **signe** change-t-il d'un écart au suivant ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''Une seule fois, au milieu.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:mal_lu'
+retour = '''Comptes-tu les écarts négatifs, ou les changements ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que soupçonnes-tu ?'''
+solution = '''Avec du hasard, le signe changerait plus souvent.'''
+
+[[question.partie.choix]]
+texte = '''La relation a changé avec le temps'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Tout va bien, la somme est nulle'''
+erreur = 'logique:cause'
+retour = '''Cette somme peut-elle être autre chose ?'''
+
+[[question.partie.choix]]
+texte = '''Les erreurs grandissent avec le temps'''
+erreur = 'enonce:mal_lu'
+retour = '''Leur taille change-t-elle ?'''
+
+[[question]]
+id = 'INFO-201.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Bêta avec toutes les données : **1,5**. Sans le mois de krach : **1,2**. Tu détiens 100 000 € de cette action.'''
+indices = [
+  '''Exposition : montant fois bêta.''',
+]
+solution = '''30 000 € d'écart dans la couverture, à cause d'un seul mois.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Exposition à l'indice avec le premier bêta, en milliers d'euros ?'''
+reponse = '150'
+unite = 'k€'
+verif = { calcul = '150' }
+solution = '''$1{,}5 \times 100$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé le bêta ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Différence d'exposition entre les deux bêtas, en milliers d'euros ?'''
+reponse = '30'
+unite = 'k€'
+verif = { calcul = '30' }
+solution = '''$150 - 120$.'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la différence, ou la seconde exposition ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le prochain krach t'inquiète. Quel bêta gardes-tu pour ta couverture ?'''
+solution = '''Le mois de krach est celui qui ressemble le plus à ce que tu crains.'''
+
+[[question.partie.choix]]
+texte = '''1,5, il contient un krach'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''1,2, il est plus régulier'''
+erreur = 'logique:cause'
+retour = '''Ce bêta a-t-il déjà vu un krach ?'''
+
+[[question.partie.choix]]
+texte = '''La moyenne, pour être prudent'''
+erreur = 'logique:cause'
+retour = '''Est-ce plus prudent que 1,5 ?'''
+
+[[question]]
+id = 'INFO-201.C3.E06'
+type = 'code'
+niveau = 2
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Rends la pente **sans** le point numéro `i`.'''
+corrige = '''
+import numpy as np
+
+def pente_sans(x, y, i):
+    a = np.delete(x, i)
+    b = np.delete(y, i)
+    p = np.polyfit(a, b, 1)
+    return round(float(p[0]), 2) + 0
+'''
+depart = '''
+import numpy as np
+
+def pente_sans(x, y, i):
+    a = np.delete(x, i)
+    ___
+    p = np.polyfit(a, b, 1)
+    return round(float(p[0]), 2) + 0
+'''
+indices = [
+  '''Le même numéro dans les deux listes.''',
+]
+solution = '''Retirer un point de `x` sans le retirer de `y` décale toutes les paires.'''
+
+[[question.test]]
+appel = '''pente_sans([0, 1, 2, 3], [0, 2, 4, 9], 3)'''
+attendu = '''2.0'''
+message = '''Sans le point trop haut.'''
+
+[[question.test]]
+appel = '''pente_sans([0, 1, 2, 3], [5, 1, 4, 7], 0)'''
+cache = true
+attendu = '''3.0'''
+message = '''Et sans le premier point ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def pente_sans(x, y, i):
+    a = np.delete(x, i)
+    b = np.delete(y, 1)
+    p = np.polyfit(a, b, 1)
+    return round(float(p[0]), 2) + 0
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Retires-tu le même point des deux listes ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def pente_sans(x, y, i):
+    a = np.delete(x, i)
+    b = np.delete(x, i)
+    p = np.polyfit(a, b, 1)
+    return round(float(p[0]), 2) + 0
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''As-tu retiré un point de y, ou de x ?'''
+
+[[question]]
+id = 'INFO-201.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''$R^2 = <<r0>>$, avec $<<n>>$ points et $<<k0>>$ variables. $R^2$ **ajusté** : $1 - (1 - R^2) \times (n - 1) \div (n - k - 1)$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$n - k - 1 = <<z>>$.''',
+]
+solution = '''$1 - <<y>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu corrigé le nombre de variables ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré ce nombre de 1 ?'''
+
+[[question.jeu]]
+valeurs = { r0 = '0.6', n = '31', k0 = '5', z = '25', y = '0.48', r = '0.52', w1 = '0.6', w2 = '0.48' }
+
+[[question.jeu]]
+valeurs = { r0 = '0.2', n = '31', k0 = '6', z = '24', y = '1', r = '0', w1 = '0.2', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { r0 = '0.7', n = '13', k0 = '2', z = '10', y = '0.36', r = '0.64', w1 = '0.7', w2 = '0.36' }
+
+[[question]]
+id = 'INFO-201.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['INFO-201:qualite_ajustement']
+enonce = '''Modèle A : $R^2$ de **0,80** sur le passé, **−0,10** sur des données neuves. Modèle B : **0,30**, puis **0,25**.'''
+indices = [
+  '''Lequel tient sa promesse ?''',
+]
+solution = '''A a appris le passé par cœur. B a appris quelque chose.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Perte de $R^2$ de A, du passé au neuf ?'''
+reponse = '0.9'
+verif = { calcul = '0.9' }
+solution = '''$0{,}8 - (-0{,}1)$.'''
+
+[[question.partie.piege]]
+reponse = '0.7'
+erreur = 'signe:oubli_signe'
+retour = '''De 0,8 à −0,1, combien descend-on ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte de B ?'''
+reponse = '0.05'
+verif = { calcul = '0.05' }
+solution = '''$0{,}3 - 0{,}25$.'''
+
+[[question.partie.piege]]
+reponse = '0.55'
+erreur = 'calcul:operation'
+retour = '''Ajoutes-tu, ou compares-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Lequel choisis-tu pour prévoir ?'''
+solution = '''On juge sur ce que le modèle n'a jamais vu.'''
+
+[[question.partie.choix]]
+texte = '''B, il tient sur des données neuves'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''A, son meilleur résultat est de 0,80'''
+erreur = 'logique:cause'
+retour = '''Que vaut ce 0,80 pour demain ?'''
+
+[[question.partie.choix]]
+texte = '''A, car il explique mieux le passé'''
+erreur = 'logique:cause'
+retour = '''Veux-tu raconter hier, ou prévoir demain ?'''
