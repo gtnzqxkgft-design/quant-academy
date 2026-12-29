@@ -1,0 +1,290 @@
+
+[quiz]
+duree_min = 25
+n_questions = 8
+
+[[question]]
+id = 'QUANT-402.C1.Q01'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Dans un backtest, quelle étape décide du **nombre de titres** ?'''
+solution = '''Le signal donne le sens. Le portefeuille donne la taille.'''
+
+[[question.choix]]
+texte = '''La construction du portefeuille'''
+correct = true
+
+[[question.choix]]
+texte = '''Le calcul du signal, qui dit d'acheter ou de vendre'''
+erreur = 'notion:etapes'
+retour = '''Le signal dit-il combien ?'''
+
+[[question.choix]]
+texte = '''La tenue des comptes'''
+erreur = 'notion:etapes'
+retour = '''Les comptes décident-ils, ou enregistrent-ils ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q02'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Budget : $<<B>>$ €. Cours : $<<p>>$ €. Combien de titres entiers peux-tu acheter ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<q>>' }
+solution = '''$<<q>> \times <<p>> = <<n1>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Combien coûteraient $<<n2>>$ titres ?'''
+
+[[question.jeu]]
+valeurs = { B = '800', p = '60', q = '13', n1 = '780', n2 = '14', r = '13', w1 = '14' }
+
+[[question.jeu]]
+valeurs = { B = '1500', p = '35', q = '42', n1 = '1470', n2 = '43', r = '42', w1 = '43' }
+
+[[question.jeu]]
+valeurs = { B = '300', p = '22', q = '13', n1 = '286', n2 = '14', r = '13', w1 = '14' }
+
+[[question]]
+id = 'QUANT-402.C1.Q03'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Cours des trois derniers jours : 30, 36 et 33 €. Le signal achète si le dernier cours dépasse la moyenne des trois. Que fait-il ?'''
+solution = '''La moyenne vaut 33 : le dernier cours ne la dépasse pas.'''
+
+[[question.choix]]
+texte = '''Rien : 33 ne dépasse pas 33'''
+correct = true
+
+[[question.choix]]
+texte = '''Il achète, car le cours a monté depuis le premier jour'''
+erreur = 'enonce:mal_lu'
+retour = '''À quoi le signal compare-t-il le dernier cours ?'''
+
+[[question.choix]]
+texte = '''Il achète, car la moyenne vaut 32'''
+erreur = 'calcul:operation'
+retour = '''Combien font $30 + 36 + 33$ ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q04'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Quel test est **réalisable** pour de vrai ?'''
+solution = '''L'ordre part après le signal, à un cours encore inconnu quand on le calcule.'''
+
+[[question.choix]]
+texte = '''Signal calculé le soir, achat le lendemain à l'ouverture'''
+correct = true
+
+[[question.choix]]
+texte = '''Signal calculé avec la clôture, achat à cette même clôture'''
+erreur = 'notion:decalage'
+retour = '''Quand tu connais la clôture, le marché est-il encore ouvert ?'''
+
+[[question.choix]]
+texte = '''Signal calculé avec le plus haut du jour, achat le matin'''
+erreur = 'notion:decalage'
+retour = '''Le matin, connais-tu le plus haut du jour ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Positions choisies trois soirs de suite : 0, 1, 1. Rendements des trois lendemains : $<<a>>$ %, $<<b>>$ %, $<<c>>$ %. Quelle est la somme des rendements de la stratégie, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<b>>+<<c>>' }
+solution = '''$0 \times (<<a>>) + (<<b>>) + (<<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Avais-tu des titres le premier lendemain ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '-2', c = '3', r = '1', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '-4', b = '1', c = '5', r = '6', w1 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '-3', c = '-1', r = '-4', w1 = '-2' }
+
+[[question]]
+id = 'QUANT-402.C1.Q06'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Qu'affiche ce programme ?'''
+affiche = '''
+r = [2, -1, 3]
+pos = [1, 0, 1]
+total = 0
+for t in range(1, 3):
+    total += pos[t-1] * r[t]
+    print(total)
+'''
+acceptees = ['''-1
+-1''']
+solution = '''`pos[0]` vaut 1 et prend le rendement de $-1$. `pos[1]` vaut 0 : le suivant ne compte pas.'''
+
+[[question.piege]]
+reponse = '''0
+3'''
+erreur = 'notion:decalage'
+retour = '''Le programme lit-il `pos[t]`, ou `pos[t-1]` ?'''
+
+[[question.piege]]
+reponse = '''2
+2'''
+erreur = 'calcul:decalage'
+retour = '''Par quelle valeur `t` commence-t-il ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q07'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Compte : $<<c>>$ €. Titres : $<<q>>$, à $<<p>>$ € chacun. Combien vaut le portefeuille, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<c>>+<<q>>*<<p>>' }
+solution = '''$<<c>> + <<q>> \times <<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le compte ?'''
+
+[[question.jeu]]
+valeurs = { c = '900', q = '15', p = '20', r = '1200', w1 = '300' }
+
+[[question.jeu]]
+valeurs = { c = '-250', q = '50', p = '11', r = '300', w1 = '550' }
+
+[[question.jeu]]
+valeurs = { c = '60', q = '8', p = '45', r = '420', w1 = '360' }
+
+[[question]]
+id = 'QUANT-402.C1.Q08'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tu achètes $<<q>>$ titres à $<<a>>$ €, tu les revends à $<<b>>$ €. Chaque ordre coûte $<<f0>>$ €. Quel est ton gain, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+solution = '''Deux ordres : $<<q>> \times (<<b>> - <<a>>) - 2 \times <<f0>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'ordres as-tu passés ?'''
+
+[[question.jeu]]
+valeurs = { q = '30', a = '20', b = '22', f0 = '5', r = '50', w1 = '55' }
+
+[[question.jeu]]
+valeurs = { q = '10', a = '45', b = '44', f0 = '2', r = '-14', w1 = '-12' }
+
+[[question.jeu]]
+valeurs = { q = '200', a = '5', b = '5.2', f0 = '8', r = '24', w1 = '32' }
+
+[[question]]
+id = 'QUANT-402.C1.Q09'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''À la fin du test, tu additionnes les gains de chaque jour. La somme ne donne pas la fortune finale moins la fortune de départ. Que fais-tu ?'''
+solution = '''Ce contrôle attrape les frais oubliés, les titres comptés deux fois et les dates mal alignées.'''
+
+[[question.choix]]
+texte = '''Tu cherches l'erreur avant de lire le résultat'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu gardes la fortune finale, plus fiable que la somme des gains'''
+erreur = 'notion:comptes'
+retour = '''Comment sais-tu laquelle des deux est juste ?'''
+
+[[question.choix]]
+texte = '''Rien : de petits écarts sont normaux dans un long calcul'''
+erreur = 'notion:comptes'
+retour = '''Un titre compté deux fois ferait-il seulement un petit écart ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q10'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''À quoi sert de fixer la **graine** du hasard ?'''
+solution = '''Elle fixe la suite des nombres tirés, rien de plus.'''
+
+[[question.choix]]
+texte = '''À retrouver le même résultat à chaque lancement'''
+correct = true
+
+[[question.choix]]
+texte = '''À supprimer l'effet du hasard sur le résultat'''
+erreur = 'notion:refaire'
+retour = '''Une autre graine donnerait-elle le même résultat ?'''
+
+[[question.choix]]
+texte = '''À rendre la stratégie plus performante'''
+erreur = 'notion:refaire'
+retour = '''La graine change-t-elle le marché ?'''
+
+[[question]]
+id = 'QUANT-402.C1.Q11'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Sans talent, un essai sur 20 semble bon. Ton journal contient $<<n>>$ essais. Combien sembleront bons par hasard, en moyenne ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>/20' }
+solution = '''$<<n>> \div 20$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Un sur 10, ou un sur 20 ?'''
+
+[[question.jeu]]
+valeurs = { n = '80', r = '4', w1 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '300', r = '15', w1 = '30' }
+
+[[question.jeu]]
+valeurs = { n = '140', r = '7', w1 = '14' }
+
+[[question]]
+id = 'QUANT-402.C1.Q12'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Que notes-tu dans un **journal des essais** ?'''
+solution = '''Même les échecs : ce sont eux qui disent combien de fois tu as tenté ta chance.'''
+
+[[question.choix]]
+texte = '''Chaque test lancé, avec ses paramètres et son résultat'''
+correct = true
+
+[[question.choix]]
+texte = '''Seulement les tests qui ont gagné, pour les retrouver vite'''
+erreur = 'notion:refaire'
+retour = '''Comment saura-t-on combien d'essais ont échoué ?'''
+
+[[question.choix]]
+texte = '''Les ordres d'achat et de vente de la meilleure stratégie'''
+erreur = 'notion:refaire'
+retour = '''Un ordre est-il un essai ?'''

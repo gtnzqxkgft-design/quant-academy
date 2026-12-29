@@ -1,0 +1,317 @@
+
+
+[[question]]
+id = 'QUANT-402.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''Volatilité d'un jour : $<<v>>$ %. Les jours sont indépendants. Quelle est la volatilité sur $<<n>>$ jours, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$\sqrt{<<n>>}$.''',
+]
+solution = '''$<<v>> \times \sqrt{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''Le temps, ou sa racine ?'''
+
+[[question.jeu]]
+valeurs = { v = '1.2', n = '9', r = '3.6', w1 = '10.8' }
+
+[[question.jeu]]
+valeurs = { v = '0.8', n = '25', r = '4', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { v = '2', n = '100', r = '20', w1 = '200' }
+
+[[question]]
+id = 'QUANT-402.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''`m` est le gain moyen d'une période, `s` sa volatilité, `n` le nombre de périodes par an. Complète la volatilité annuelle.'''
+corrige = '''
+def annee(m, s, n):
+    g = m * n
+    v = s * n ** 0.5
+    return round(g), round(v)
+'''
+depart = '''
+def annee(m, s, n):
+    g = m * n
+    v = ___
+    return round(g), round(v)
+'''
+indices = [
+  '''La racine carrée est une puissance un demi.''',
+]
+solution = '''Le gain suit le temps, le risque sa racine.'''
+
+[[question.test]]
+appel = '''annee(1, 3, 4)'''
+attendu = '''(4, 6)'''
+message = '''Quatre trimestres : par combien le risque est-il multiplié ?'''
+
+[[question.test]]
+appel = '''annee(0.05, 1, 256)'''
+cache = true
+attendu = '''(13, 16)'''
+message = '''Et avec des jours ?'''
+
+[[question.piege]]
+programme = '''
+def annee(m, s, n):
+    g = m * n
+    v = s * n
+    return round(g), round(v)
+'''
+erreur = 'racine:oubliee'
+retour = '''Le risque grandit-il aussi vite que le gain ?'''
+
+[[question.piege]]
+programme = '''
+def annee(m, s, n):
+    g = m * n
+    v = s / n ** 0.5
+    return round(g), round(v)
+'''
+erreur = 'methode:operation_inverse'
+retour = '''Le risque d'une année est-il plus petit que celui d'un jour ?'''
+
+[[question]]
+id = 'QUANT-402.C4.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''Gain annuel $<<g>>$ %, taux sans risque $<<f0>>$ %, Sharpe $<<S0>>$. Quelle est la volatilité, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Volatilité = gain excédentaire $\div$ Sharpe.''',
+]
+solution = '''$\frac{<<g>> - <<f0>>}{<<S0>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le taux sans risque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:operation_inverse'
+retour = '''Un Sharpe plus grand donne-t-il plus de risque, à gain égal ?'''
+
+[[question.jeu]]
+valeurs = { g = '12', f0 = '2', S0 = '0.5', r = '20', w1 = '24', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { g = '9', f0 = '1', S0 = '1.6', r = '5', w1 = '5.625', w2 = '12.8' }
+
+[[question.jeu]]
+valeurs = { g = '6', f0 = '3', S0 = '0.75', r = '4', w1 = '8', w2 = '2.25' }
+
+[[question]]
+id = 'QUANT-402.C4.E04'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''A gagne 9 %, avec 10 % de volatilité. B gagne 15 %, avec 30 %. Taux sans risque : 3 %, pour placer comme pour emprunter.'''
+indices = [
+  '''Compare les gains à risque égal.''',
+]
+solution = '''Au même risque que B, A gagne 6 points de plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le Sharpe de A ?'''
+reponse = '0.6'
+verif = { calcul = '0.6' }
+solution = '''$\frac{9 - 3}{10}$.'''
+
+[[question.partie.piege]]
+reponse = '0.9'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le taux sans risque ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le Sharpe de B ?'''
+reponse = '0.4'
+verif = { calcul = '0.4' }
+solution = '''$\frac{15 - 3}{30}$.'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le taux sans risque ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec un levier de 3, A atteint 30 % de volatilité. Combien gagne-t-elle alors, en % ?'''
+reponse = '21'
+unite = '%'
+verif = { calcul = '21' }
+solution = '''$3 + 0{,}6 \times 30$.'''
+
+[[question.partie.piege]]
+reponse = '27'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les intérêts des deux tiers empruntés ?'''
+
+[[question]]
+id = 'QUANT-402.C4.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''Le sommet est à $<<a>>$ €, le creux à $<<b>>$ €. Quel gain faut-il, à partir du creux, pour revoir le sommet, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Divise par la valeur d'où tu repars.''',
+]
+solution = '''$\frac{<<a>>}{<<b>>} - 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''C'est la baisse. Et la remontée ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '80', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '140', b = '112', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '36', r = '150', w1 = '60' }
+
+[[question]]
+id = 'QUANT-402.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''La fonction rend la plus longue durée passée **sous** un sommet, en nombre de relevés. Complète le compteur.'''
+corrige = '''
+def duree(v):
+    h, n, p = v[0], 0, 0
+    for x in v:
+        h = max(h, x)
+        b = x < h
+        n = n + 1 if b else 0
+        p = max(p, n)
+    return p
+'''
+depart = '''
+def duree(v):
+    h, n, p = v[0], 0, 0
+    for x in v:
+        h = max(h, x)
+        b = x < h
+        n = ___
+        p = max(p, n)
+    return p
+'''
+indices = [
+  '''Sous le sommet, on ajoute un. Au sommet, on repart de zéro.''',
+]
+solution = '''Une longue baisse use la patience autant qu'une baisse profonde.'''
+
+[[question.test]]
+appel = '''duree([10, 8, 9, 11, 10, 12])'''
+attendu = '''2'''
+message = '''Sous 10, tu passes deux relevés. Et ensuite ?'''
+
+[[question.test]]
+appel = '''duree([5, 4, 5, 4, 3, 2, 6])'''
+cache = true
+attendu = '''3'''
+message = '''Et avec un retour au sommet au milieu ?'''
+
+[[question.piege]]
+programme = '''
+def duree(v):
+    h, n, p = v[0], 0, 0
+    for x in v:
+        h = max(h, x)
+        b = x < h
+        n = n + 1
+        p = max(p, n)
+    return p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le compteur, à un nouveau sommet ?'''
+
+[[question.piege]]
+programme = '''
+def duree(v):
+    h, n, p = v[0], 0, 0
+    for x in v:
+        h = max(h, x)
+        b = x < h
+        n = 1 if b else 0
+        p = max(p, n)
+    return p
+'''
+erreur = 'calcul:operation'
+retour = '''Le compteur avance-t-il à chaque relevé sous le sommet ?'''
+
+[[question]]
+id = 'QUANT-402.C4.E07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''Sharpe mesuré : $<<S0>>$, sur $<<T>>$ années. Quelle est la borne basse, à deux erreurs types ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une erreur type : $\frac{1}{\sqrt{<<T>>}}$.''',
+]
+solution = '''$<<S0>> - \frac{2}{\sqrt{<<T>>}}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'racine:oubliee'
+retour = '''As-tu pris la racine du nombre d'années ?'''
+
+[[question.jeu]]
+valeurs = { S0 = '0.7', T = '25', r = '0.3', w1 = '0.62' }
+
+[[question.jeu]]
+valeurs = { S0 = '0.6', T = '16', r = '0.1', w1 = '0.475' }
+
+[[question.jeu]]
+valeurs = { S0 = '2.5', T = '4', r = '1.5', w1 = '2' }
+
+[[question]]
+id = 'QUANT-402.C4.E08'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-402:statistiques_performance']
+enonce = '''Une stratégie affiche un Sharpe de 0,4 sur 9 ans. Que peux-tu dire ?'''
+indices = [
+  '''Calcule l'erreur type : $1 \div 3$.''',
+]
+solution = '''L'intervalle va d'environ $-0{,}27$ à 1,07 : il contient zéro. Ce n'est pas une preuve d'échec non plus.'''
+
+[[question.choix]]
+texte = '''Le hasard suffit à l'expliquer, sans prouver qu'elle ne vaut rien'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est sans valeur : 0,4 est trop petit'''
+erreur = 'notion:incertitude'
+retour = '''Un vrai Sharpe de 0,8 pourrait-il afficher 0,4 ?'''
+
+[[question.choix]]
+texte = '''Elle marche : le Sharpe est positif, et neuf ans suffisent'''
+erreur = 'notion:incertitude'
+retour = '''Combien d'erreurs types la séparent de zéro ?'''

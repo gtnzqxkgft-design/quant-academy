@@ -1,0 +1,1112 @@
+# Parcours en cartes de QUANT-402.C1. Étapes d'un backtest, décalage entre signal et exécution, comptes, reproductibilité. Cours et résultats fictifs.
+
+[[notion]]
+id = 'QUANT-402.C1:etapes'
+titre = '''Séparer les étapes'''
+competence = 'QUANT-402:architecture_backtest'
+questions = ['P1', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K28', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-402.C1:decalage'
+titre = '''Décaler le signal'''
+competence = 'QUANT-402:architecture_backtest'
+questions = ['P2', 'K01', 'K02', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K26', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-402.C1:comptes'
+titre = '''Tenir les comptes'''
+competence = 'QUANT-402:architecture_backtest'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K27', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-402.C1:refaire'
+titre = '''Rendre un test reproductible'''
+competence = 'QUANT-402:architecture_backtest'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K29', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-402.C1.P1'
+indices = [
+  '''Des titres entiers, sans dépasser le budget.''',
+]
+solution = '''$22 \times 40 = 880$, et un titre de plus coûterait trop cher.'''
+
+[[point.piege]]
+reponse = '23'
+erreur = 'calcul:operation'
+retour = '''Combien coûteraient 23 titres ?'''
+
+[[point]]
+id = 'QUANT-402.C1.P2'
+indices = [
+  '''La position d'hier soir, fois le rendement d'aujourd'hui.''',
+]
+solution = '''$0{,}5 \times 6 = 3$.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Toute ta fortune était-elle investie ?'''
+
+[[point]]
+id = 'QUANT-402.C1.P3'
+indices = [
+  '''L'argent du compte, plus la valeur des titres.''',
+]
+solution = '''$300 + 12 \times 25 = 600$.'''
+
+[[point.piege]]
+reponse = '300'
+erreur = 'methode:etape_oubliee'
+retour = '''Tes titres ne valent-ils rien ?'''
+
+[[point]]
+id = 'QUANT-402.C1.P4'
+indices = [
+  '''Un sur vingt.''',
+]
+solution = '''$100 \div 20 = 5$.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'enonce:mal_lu'
+retour = '''Un sur vingt : et sur cent ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K01'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Un programme teste cette règle : acheter le matin de chaque jour où l'action **finit en hausse**, revendre le soir. Il ne perd jamais. Que s'est-il passé ?'''
+solution = '''Le matin, personne ne connaît le cours du soir. Le programme, si : il lit tout l'historique.'''
+
+[[question.choix]]
+texte = '''Il achète le matin en connaissant déjà le cours du soir'''
+correct = true
+
+[[question.choix]]
+texte = '''La règle fonctionne : une action qui monte continue de monter'''
+erreur = 'notion:decalage'
+retour = '''Le gain compté est-il celui du lendemain, ou celui du jour même ?'''
+
+[[question.choix]]
+texte = '''C'est de la chance : sur plus de jours, il finirait par perdre'''
+erreur = 'notion:decalage'
+retour = '''Sur un jour choisi parce qu'il a monté, peut-il perdre ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K02'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Ton signal est calculé **lundi soir**, avec le cours de clôture de lundi. Quelle hausse peux-tu encore toucher ?'''
+solution = '''Ce qui est passé est passé.'''
+
+[[question.choix]]
+texte = '''Celle de mardi'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle de lundi, puisque le signal porte sur lundi'''
+erreur = 'notion:decalage'
+retour = '''Lundi soir, la hausse de lundi est-elle encore à prendre ?'''
+
+[[question.choix]]
+texte = '''Celles de lundi et de mardi'''
+erreur = 'notion:decalage'
+retour = '''Détenais-tu l'action pendant la journée de lundi ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K03'
+type = 'ordre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Remets les étapes d'un **backtest** dans l'ordre.'''
+elements = [
+  '''Charger des cours datés et vérifiés''',
+  '''Calculer un signal avec les cours déjà connus''',
+  '''Traduire le signal en nombre de titres''',
+  '''Passer les ordres au cours suivant, avec les frais''',
+  '''Tenir les comptes et mesurer le résultat''',
+]
+solution = '''Cinq étapes, cinq morceaux de code. Chacun se teste seul.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'notion:etapes'
+retour = '''Avec quoi calcules-tu un signal ?'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'notion:etapes'
+retour = '''Combien de titres demandes-tu, dans ton ordre ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K04'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''À quelle étape appartient chaque ligne de code ?'''
+solution = '''Une étape, une question : quoi faire, combien, et avec quel effet sur l'argent.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`achat = cours[t] > moyenne`'''
+solution = '''Une comparaison : acheter, ou non.'''
+
+[[question.partie.choix]]
+texte = '''Signal'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Portefeuille'''
+erreur = 'notion:etapes'
+retour = '''Cette ligne dit-elle combien de titres prendre ?'''
+
+[[question.partie.choix]]
+texte = '''Comptes'''
+erreur = 'notion:etapes'
+retour = '''De l'argent bouge-t-il ici ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`titres = budget // cours[t]`'''
+solution = '''La taille de la position.'''
+
+[[question.partie.choix]]
+texte = '''Portefeuille'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Signal'''
+erreur = 'notion:etapes'
+retour = '''Décide-t-elle d'acheter, ou de la quantité ?'''
+
+[[question.partie.choix]]
+texte = '''Comptes'''
+erreur = 'notion:etapes'
+retour = '''De l'argent bouge-t-il déjà ici ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`cash -= titres * prix + frais`'''
+solution = '''L'argent sort du compte.'''
+
+[[question.partie.choix]]
+texte = '''Comptes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Signal'''
+erreur = 'notion:etapes'
+retour = '''Cette ligne prend-elle une décision ?'''
+
+[[question.partie.choix]]
+texte = '''Portefeuille'''
+erreur = 'notion:etapes'
+retour = '''Le nombre de titres est-il encore à choisir ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K05'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Le signal dit d'acheter. Budget : $<<B>>$ €. Cours : $<<p>>$ €. Combien de titres **entiers** achètes-tu ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<q>>' }
+indices = [
+  '''Combien de fois $<<p>>$ tient dans $<<B>>$ ?''',
+]
+solution = '''$<<q>> \times <<p>> = <<n1>>$ €. Il reste $<<n2>>$ € sur le compte.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''As-tu assez d'argent pour le dernier ?'''
+
+[[question.jeu]]
+valeurs = { B = '1000', p = '30', q = '33', n1 = '990', n2 = '10', r = '33', w1 = '34' }
+
+[[question.jeu]]
+valeurs = { B = '500', p = '45', q = '11', n1 = '495', n2 = '5', r = '11', w1 = '12' }
+
+[[question.jeu]]
+valeurs = { B = '2000', p = '70', q = '28', n1 = '1960', n2 = '40', r = '28', w1 = '29' }
+
+[[question]]
+id = 'QUANT-402.C1.K06'
+type = 'code'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''`c` est la liste des cours. Un signal classique : acheter quand le cours dépasse sa moyenne des `n` derniers jours. Complète la ligne qui choisit les cours de la moyenne.'''
+corrige = '''
+def signal(c, n):
+    pos = []
+    for t in range(len(c)):
+        if t < n - 1:
+            pos.append(0)
+            continue
+        vus = c[t-n+1:t+1]
+        m = sum(vus) / n
+        h = c[t] > m
+        pos.append(int(h))
+    return pos
+'''
+depart = '''
+def signal(c, n):
+    pos = []
+    for t in range(len(c)):
+        if t < n - 1:
+            pos.append(0)
+            continue
+        vus = ___
+        m = sum(vus) / n
+        h = c[t] > m
+        pos.append(int(h))
+    return pos
+'''
+indices = [
+  '''Le dernier cours connu est `c[t]`. Une tranche s'arrête juste avant sa borne de droite.''',
+]
+solution = '''`n` cours, jusqu'au jour `t` compris. Rien du futur.'''
+
+[[question.test]]
+appel = '''signal([10, 12, 11, 14], 2)'''
+attendu = '''[0, 1, 0, 1]'''
+message = '''Avec deux jours, combien de jours sans signal au début ?'''
+
+[[question.test]]
+appel = '''signal([9, 8, 7, 10, 12, 6], 3)'''
+cache = true
+attendu = '''[0, 0, 0, 1, 1, 0]'''
+message = '''Et avec trois jours, après une baisse ?'''
+
+[[question.piege]]
+programme = '''
+def signal(c, n):
+    pos = []
+    for t in range(len(c)):
+        if t < n - 1:
+            pos.append(0)
+            continue
+        vus = c[t:t+n]
+        m = sum(vus) / n
+        h = c[t] > m
+        pos.append(int(h))
+    return pos
+'''
+erreur = 'notion:decalage'
+retour = '''Le soir du jour t, connais-tu les cours d'après ?'''
+
+[[question.piege]]
+programme = '''
+def signal(c, n):
+    pos = []
+    for t in range(len(c)):
+        if t < n - 1:
+            pos.append(0)
+            continue
+        vus = c[t-n+1:t]
+        m = sum(vus) / n
+        h = c[t] > m
+        pos.append(int(h))
+    return pos
+'''
+erreur = 'calcul:decalage'
+retour = '''Le cours du jour t est-il dans ta moyenne ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K07'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tout ton backtest tient dans une seule boucle de 300 lignes, et il gagne de l'argent. Quel est le principal danger ?'''
+solution = '''Une erreur de code fait gagner aussi souvent qu'elle fait perdre. Et on ne cherche pas l'erreur quand on gagne.'''
+
+[[question.choix]]
+texte = '''Tu ne peux pas vérifier chaque étape à part'''
+correct = true
+
+[[question.choix]]
+texte = '''Il sera trop lent sur un long historique'''
+erreur = 'notion:etapes'
+retour = '''Un programme lent donne-t-il un résultat faux ?'''
+
+[[question.choix]]
+texte = '''Aucun : un programme faux donnerait de mauvais résultats'''
+erreur = 'notion:etapes'
+retour = '''Une erreur peut-elle ajouter de l'argent au compte ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K08'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Les trois derniers cours sont $<<a>>$, $<<b>>$ et $<<c>>$ €. Quelle est leur moyenne mobile, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>+<<b>>+<<c>>)/3' }
+indices = [
+  '''Une moyenne, qui avance d'un jour à la fois.''',
+]
+solution = '''$\frac{<<a>> + <<b>> + <<c>>}{3}$. Le signal compare ensuite $<<c>>$ à ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le dernier cours. Et la moyenne des trois ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '12', c = '17', r = '13', w1 = '17' }
+
+[[question.jeu]]
+valeurs = { a = '29', b = '26', c = '20', r = '25', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '9', c = '13', r = '10', w1 = '13' }
+
+[[question]]
+id = 'QUANT-402.C1.K09'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Lundi soir, ton signal dit d'acheter. Mardi soir, il dit de tout vendre. Mercredi, l'action perd 10 %. Combien perds-tu mercredi ?'''
+solution = '''La position de mercredi est celle décidée mardi soir : zéro.'''
+
+[[question.choix]]
+texte = '''Rien : tu n'as plus de titres'''
+correct = true
+
+[[question.choix]]
+texte = '''10 % : tu avais acheté lundi'''
+erreur = 'notion:decalage'
+retour = '''Que t'a dit de faire le dernier signal, avant mercredi ?'''
+
+[[question.choix]]
+texte = '''5 %, car tu n'as détenu l'action qu'une partie du temps'''
+erreur = 'notion:decalage'
+retour = '''Combien de titres détiens-tu mercredi matin ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K10'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Hier soir, tu as choisi une position de $<<q>>$ (la part de ta fortune investie). Aujourd'hui, l'action fait $<<v>>$ %. Quel est le rendement de ta stratégie, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La position d'hier, fois le rendement d'aujourd'hui.''',
+]
+solution = '''$<<q>> \times (<<v>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle part de ta fortune était investie ?'''
+
+[[question.jeu]]
+valeurs = { q = '0.5', v = '4', r = '2', w1 = '4' }
+
+[[question.jeu]]
+valeurs = { q = '0.25', v = '-2', r = '-0.5', w1 = '-2' }
+
+[[question.jeu]]
+valeurs = { q = '-1', v = '3', r = '-3', w1 = '3' }
+
+[[question]]
+id = 'QUANT-402.C1.K11'
+type = 'code'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''`c[t]` est le cours du jour `t`, `pos[t]` la position choisie le soir du jour `t`. Complète la ligne qui fait évoluer la fortune.'''
+corrige = '''
+def backtest(c, pos):
+    v = 100
+    for t in range(1, len(c)):
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos[t-1] * r
+    return round(v, 2)
+'''
+depart = '''
+def backtest(c, pos):
+    v = 100
+    for t in range(1, len(c)):
+        r = c[t]/c[t-1] - 1
+        ___
+    return round(v, 2)
+'''
+indices = [
+  '''Quelle position avais-tu en te réveillant le jour `t` ?''',
+]
+solution = '''Un seul indice, `t-1`, sépare un test honnête d'un test qui lit l'avenir.'''
+
+[[question.test]]
+appel = '''backtest([100, 110, 121], [1, 1, 0])'''
+attendu = '''121.0'''
+message = '''Tu détiens l'action les deux jours : combien as-tu à la fin ?'''
+
+[[question.test]]
+appel = '''backtest([100, 110, 99, 108.9], [0, 0, 1, 0])'''
+cache = true
+attendu = '''110.0'''
+message = '''Et si tu n'achètes que le troisième soir ?'''
+
+[[question.piege]]
+programme = '''
+def backtest(c, pos):
+    v = 100
+    for t in range(1, len(c)):
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos[t] * r
+    return round(v, 2)
+'''
+erreur = 'notion:decalage'
+retour = '''Le rendement du jour t était-il déjà passé, quand tu as choisi `pos[t]` ?'''
+
+[[question.piege]]
+programme = '''
+def backtest(c, pos):
+    v = 100
+    for t in range(1, len(c)):
+        r = c[t]/c[t-1] - 1
+        v += 100 * pos[t-1] * r
+    return round(v, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le deuxième jour, sur quelle somme gagnes-tu ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K12'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Cours : 100, 110, 99, puis 108,90 €. Positions choisies le soir des trois premiers jours : 1, 0, 1. Tu pars avec 100 €.'''
+solution = '''121 € contre 108,90 € pour celui qui garde l'action. Ces positions sont inventées : elles évitent justement la baisse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien as-tu après le deuxième cours, en euros ?'''
+reponse = '110'
+verif = { calcul = '110' }
+solution = '''Position 1, et +10 %.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'notion:decalage'
+retour = '''Quelle position avais-tu choisie le premier soir ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et après le troisième ?'''
+reponse = '110'
+verif = { calcul = '110' }
+solution = '''Position 0 : la baisse ne te touche pas.'''
+
+[[question.partie.piege]]
+reponse = '99'
+erreur = 'notion:decalage'
+retour = '''Quelle position avais-tu choisie le deuxième soir ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et à la fin ?'''
+reponse = '121'
+verif = { calcul = '121' }
+solution = '''De 99 à 108,90 €, c'est +10 % : $110 \times 1{,}1$.'''
+
+[[question.partie.piege]]
+reponse = '108.9'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le cours de l'action. As-tu subi la baisse, toi ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K13'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tu oublies le décalage : 45 % de gain par an. Tu décales le signal d'un jour : 3 %. Que conclus-tu ?'''
+solution = '''Une stratégie réelle perd peu quand on la retarde d'un jour. Une chute aussi forte trahit une fuite.'''
+
+[[question.choix]]
+texte = '''Presque tout le gain venait d'une information du futur'''
+correct = true
+
+[[question.choix]]
+texte = '''Le décalage détruit une bonne stratégie : il faut l'enlever'''
+erreur = 'notion:decalage'
+retour = '''Peux-tu passer un ordre hier, avec le cours d'aujourd'hui ?'''
+
+[[question.choix]]
+texte = '''La vérité est entre les deux, vers 24 %'''
+erreur = 'notion:decalage'
+retour = '''Le premier chiffre pouvait-il être obtenu par quelqu'un ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K14'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Positions choisies lundi, mardi et mercredi soir : 1, 1, 0. Rendements de mardi, mercredi et jeudi : $<<a>>$ %, $<<b>>$ % et $<<c>>$ %. Quelle est la **somme** des rendements de ta stratégie, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>+<<b>>' }
+indices = [
+  '''Aligne chaque position avec le rendement du lendemain.''',
+]
+solution = '''$1 \times (<<a>>) + 1 \times (<<b>>) + 0 \times (<<c>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle position avais-tu jeudi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:decalage'
+retour = '''Quelle position avais-tu choisie mardi soir ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '-1', c = '5', r = '1', w1 = '6', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '-2', r = '7', w1 = '5', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '-2', b = '5', c = '1', r = '3', w1 = '4', w2 = '-2' }
+
+[[question]]
+id = 'QUANT-402.C1.K15'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Ton compte contient 1 000 €. Tu achètes 10 titres à 50 €, sans frais. Combien vaut ta **fortune**, juste après ?'''
+solution = '''500 € sur le compte, et 500 € de titres.'''
+
+[[question.choix]]
+texte = '''1 000 €'''
+correct = true
+
+[[question.choix]]
+texte = '''500 €'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que valent les titres que tu viens de recevoir ?'''
+
+[[question.choix]]
+texte = '''1 500 €'''
+erreur = 'signe:sens'
+retour = '''As-tu gardé l'argent dépensé ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K16'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Il y a $<<c>>$ € sur ton compte. Tu détiens $<<q>>$ titres, à $<<p>>$ € chacun. Combien vaut ton portefeuille, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<c>>+<<q>>*<<p>>' }
+indices = [
+  '''Le compte, plus les titres.''',
+]
+solution = '''$<<c>> + <<q>> \times <<p>>$. Un compte négatif est un emprunt.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'argent du compte ?'''
+
+[[question.jeu]]
+valeurs = { c = '500', q = '10', p = '55', r = '1050', w1 = '550' }
+
+[[question.jeu]]
+valeurs = { c = '200', q = '30', p = '12', r = '560', w1 = '360' }
+
+[[question.jeu]]
+valeurs = { c = '-300', q = '20', p = '40', r = '500', w1 = '800' }
+
+[[question]]
+id = 'QUANT-402.C1.K17'
+type = 'code'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''`c[t]` est le cours, `nb[t]` est le nombre de titres voulu le jour `t`. Complète la ligne qui met le compte à jour.'''
+corrige = '''
+def fortune(c, nb):
+    cash = 1000
+    hier = 0
+    for p, q in zip(c, nb):
+        cash -= (q - hier) * p
+        hier = q
+    return cash + hier * p
+'''
+depart = '''
+def fortune(c, nb):
+    cash = 1000
+    hier = 0
+    for p, q in zip(c, nb):
+        ___
+        hier = q
+    return cash + hier * p
+'''
+indices = [
+  '''On ne paie que la différence avec la veille.''',
+]
+solution = '''Une vente donne une différence négative : le compte remonte tout seul.'''
+
+[[question.test]]
+appel = '''fortune([10, 12, 11], [10, 10, 0])'''
+attendu = '''1010'''
+message = '''Tu achètes 10 titres à 10 €, tu les revends à 11 € : que gagnes-tu ?'''
+
+[[question.test]]
+appel = '''fortune([10, 8, 12], [5, 20, 20])'''
+cache = true
+attendu = '''1070'''
+message = '''Et si tu renforces ta position quand le cours baisse ?'''
+
+[[question.piege]]
+programme = '''
+def fortune(c, nb):
+    cash = 1000
+    hier = 0
+    for p, q in zip(c, nb):
+        cash -= q * p
+        hier = q
+    return cash + hier * p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le deuxième jour, combien de titres achètes-tu **en plus** ?'''
+
+[[question.piege]]
+programme = '''
+def fortune(c, nb):
+    cash = 1000
+    hier = 0
+    for p, q in zip(c, nb):
+        cash += (q - hier) * p
+        hier = q
+    return cash + hier * p
+'''
+erreur = 'signe:sens'
+retour = '''Un achat remplit-il ton compte ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K18'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tu pars avec 1 000 €. Lundi, tu achètes 20 titres à 25 €. Mardi, le cours est de 27 €. Mercredi, tu vends tout à 26 €. Chaque ordre coûte 5 €.'''
+solution = '''Le cours a pris 1 € par titre, soit 20 €. Les frais en reprennent la moitié.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien reste-t-il sur le compte lundi soir, en euros ?'''
+reponse = '495'
+verif = { calcul = '495' }
+solution = '''$1\,000 - 20 \times 25 - 5$.'''
+
+[[question.partie.piege]]
+reponse = '500'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le coût de l'ordre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien vaut ton portefeuille mardi soir ?'''
+reponse = '1035'
+verif = { calcul = '1035' }
+solution = '''$495 + 20 \times 27$.'''
+
+[[question.partie.piege]]
+reponse = '540'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'argent du compte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien as-tu mercredi soir ?'''
+reponse = '1010'
+verif = { calcul = '1010' }
+solution = '''$495 + 20 \times 26 - 5$.'''
+
+[[question.partie.piege]]
+reponse = '1015'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'ordres as-tu passés en tout ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K19'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Ton programme achète pour 1 000 000 € d'une petite action. Il ne s'en échange que 200 000 € par jour. Le programme accepte, au cours affiché. Que lui manque-t-il ?'''
+solution = '''Un historique de cours ne dit pas combien de titres étaient à vendre. Le programme doit le vérifier.'''
+
+[[question.choix]]
+texte = '''Une limite liée au volume échangé'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : le cours affiché est celui du marché'''
+erreur = 'notion:comptes'
+retour = '''Qui te vendrait cinq fois ce qui s'échange en un jour ?'''
+
+[[question.choix]]
+texte = '''Un budget plus grand, pour mieux répartir les frais'''
+erreur = 'signe:sens'
+retour = '''Un ordre plus gros serait-il plus facile à passer ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K20'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tu détiens $<<q>>$ titres. Le cours passe de $<<a>>$ à $<<b>>$ €, et tu paies $<<f0>>$ € de frais dans la journée. Quel est ton gain du jour, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le mouvement du cours, fois le nombre de titres. Puis les frais.''',
+]
+solution = '''$<<q>> \times (<<b>> - <<a>>) - <<f0>>$. La somme de ces gains doit retomber sur la fortune finale : c'est le contrôle le plus utile.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.jeu]]
+valeurs = { q = '20', a = '50', b = '53', f0 = '4', r = '56', w1 = '60' }
+
+[[question.jeu]]
+valeurs = { q = '100', a = '12', b = '11.5', f0 = '6', r = '-56', w1 = '-50' }
+
+[[question.jeu]]
+valeurs = { q = '40', a = '8', b = '8.5', f0 = '3', r = '17', w1 = '20' }
+
+[[question]]
+id = 'QUANT-402.C1.K21'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Le mois dernier, ton backtest donnait 12 %. Aujourd'hui, le **même code** donne 9 %, sur la même période. Quelle est la cause la plus probable ?'''
+solution = '''Les fournisseurs corrigent leurs historiques. D'où la règle : garder une copie datée des données.'''
+
+[[question.choix]]
+texte = '''Les données téléchargées ont changé'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est normal : un programme ne donne jamais deux fois le même résultat'''
+erreur = 'notion:refaire'
+retour = '''Sans hasard et avec les mêmes données, pourquoi changerait-il ?'''
+
+[[question.choix]]
+texte = '''Les marchés ont changé depuis'''
+erreur = 'enonce:mal_lu'
+retour = '''La période testée est-elle la même ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K22'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''`Random(7)` crée un générateur de hasard, de **graine** 7. Qu'affiche ce programme ?'''
+affiche = '''
+from random import Random
+a = Random(7).random()
+b = Random(7).random()
+c = Random(8).random()
+print(a == b)
+print(a == c)
+'''
+acceptees = ['''True
+False''']
+solution = '''Même graine, même hasard : ton test redevient exact d'une fois sur l'autre.'''
+
+[[question.piege]]
+reponse = '''False
+False'''
+erreur = 'notion:refaire'
+retour = '''Deux générateurs de même graine partent-ils du même point ?'''
+
+[[question.piege]]
+reponse = '''True
+True'''
+erreur = 'notion:refaire'
+retour = '''Changer la graine change-t-il la suite de nombres ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K23'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Tu as essayé 40 variantes d'une stratégie. Une seule gagne nettement. Qu'écris-tu dans ton rapport ?'''
+solution = '''Le lecteur doit savoir combien de billets de loterie tu as achetés.'''
+
+[[question.choix]]
+texte = '''Son résultat, et le nombre d'essais'''
+correct = true
+
+[[question.choix]]
+texte = '''Son résultat seulement : les autres variantes n'intéressent personne'''
+erreur = 'notion:refaire'
+retour = '''Sur 40 essais au hasard, combien sembleraient bons ?'''
+
+[[question.choix]]
+texte = '''Le résultat moyen des 40 variantes, sans parler de la meilleure'''
+erreur = 'notion:refaire'
+retour = '''Ton lecteur saura-t-il laquelle tu proposes ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K24'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Sans aucun talent, un essai sur 20 semble bon par hasard. Sur $<<n>>$ essais notés dans ton journal, combien sembleront bons, en moyenne ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>/20' }
+indices = [
+  '''Un vingtième de $<<n>>$.''',
+]
+solution = '''$<<n>> \div 20$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Un sur 20 : et sur $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', r = '2', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '200', r = '10', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '60', r = '3', w1 = '1' }
+
+[[question]]
+id = 'QUANT-402.C1.K25'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Un collègue doit retrouver **exactement** ton résultat dans un an. Que gardes-tu ?'''
+solution = '''Le code dit comment, les données disent sur quoi, la graine fixe le hasard.'''
+
+[[question.choix]]
+texte = '''Les données utilisées, le code, les paramètres et la graine'''
+correct = true
+
+[[question.choix]]
+texte = '''Le code et les paramètres : les données se téléchargent de nouveau'''
+erreur = 'notion:refaire'
+retour = '''Les données téléchargées restent-elles les mêmes ?'''
+
+[[question.choix]]
+texte = '''Le graphique final et la description de la stratégie'''
+erreur = 'notion:refaire'
+retour = '''Peut-on relancer un graphique ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K26'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Ton signal sort ce soir, à la clôture : $<<a>>$ €. Demain, l'action ouvre à $<<b>>$ € et finit à $<<c>>$ €. Tu achètes **à l'ouverture**. Quel est ton rendement de demain, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Ton prix d'achat est celui de l'ouverture.''',
+]
+solution = '''$\frac{<<c>>}{<<b>>} - 1$. L'écart de la nuit, de $<<a>>$ à $<<b>>$, n'est pas pour toi.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:decalage'
+retour = '''Pouvais-tu acheter à la clôture qui a servi à calculer le signal ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '104', c = '109.2', r = '5', w1 = '9.2' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '48', c = '49.2', r = '2.5', w1 = '-1.6' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '84', c = '79.8', r = '-5', w1 = '-0.25' }
+
+[[question]]
+id = 'QUANT-402.C1.K27'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Trois ordres, trois prix. Qu'affiche ce programme ?'''
+affiche = '''
+cash, q = 100, 0
+ordres = [(2, 10), (3, 12),
+          (-5, 11)]
+for n, p in ordres:
+    cash -= n * p
+    q += n
+    print(cash + q * p)
+'''
+acceptees = ['''100
+104
+99''']
+solution = '''Après le premier achat, rien n'est gagné. Puis 2 titres prennent 2 €, et 5 titres perdent 1 €.'''
+
+[[question.piege]]
+reponse = '''80
+44
+99'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le programme affiche-t-il le compte seul, ou la fortune ?'''
+
+[[question.piege]]
+reponse = '''140
+216
+101'''
+erreur = 'signe:sens'
+retour = '''Acheter remplit-il le compte ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K28'
+type = 'code'
+niveau = 4
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Un backtest complet : signal, position, compte. La position du jour `t` se décide **la veille au soir**. Complète la ligne qui choisit les cours connus.'''
+corrige = '''
+def tester(c, n):
+    v = 100
+    for t in range(n, len(c)):
+        vus = c[t-n:t]
+        m = sum(vus) / n
+        pos = vus[-1] > m
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos * r
+    return round(v, 2)
+'''
+depart = '''
+def tester(c, n):
+    v = 100
+    for t in range(n, len(c)):
+        vus = ___
+        m = sum(vus) / n
+        pos = vus[-1] > m
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos * r
+    return round(v, 2)
+'''
+indices = [
+  '''La veille du jour `t`, le dernier cours connu est `c[t-1]`.''',
+]
+solution = '''Avec `c[t]` dans la moyenne, le programme évitait la baisse du dernier jour : il l'avait déjà vue.'''
+
+[[question.test]]
+appel = '''tester([100, 110, 121, 110], 2)'''
+attendu = '''100.0'''
+message = '''Après deux hausses, le signal est positif. Que se passe-t-il le dernier jour ?'''
+
+[[question.test]]
+appel = '''tester([100, 110, 121, 133.1], 2)'''
+cache = true
+attendu = '''121.0'''
+message = '''Et si l'action continue de monter ?'''
+
+[[question.piege]]
+programme = '''
+def tester(c, n):
+    v = 100
+    for t in range(n, len(c)):
+        vus = c[t-n+1:t+1]
+        m = sum(vus) / n
+        pos = vus[-1] > m
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos * r
+    return round(v, 2)
+'''
+erreur = 'notion:decalage'
+retour = '''La veille au soir, connais-tu le cours du jour t ?'''
+
+[[question.piege]]
+programme = '''
+def tester(c, n):
+    v = 100
+    for t in range(n, len(c)):
+        vus = [-x for x in c[t-n:t]]
+        m = sum(vus) / n
+        pos = vus[-1] > m
+        r = c[t]/c[t-1] - 1
+        v *= 1 + pos * r
+    return round(v, 2)
+'''
+erreur = 'signe:sens'
+retour = '''Achètes-tu au-dessus de la moyenne, ou en dessous ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K29'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Ta stratégie contient une part de hasard. Avec la graine 7, elle gagne 15 %. Avec les graines 1 à 100, elle gagne 1 % en moyenne. Que retiens-tu ?'''
+solution = '''Fixer la graine rend le test reproductible. Cela ne le rend pas vrai.'''
+
+[[question.choix]]
+texte = '''La moyenne et la dispersion sur les 100 graines'''
+correct = true
+
+[[question.choix]]
+texte = '''15 % : la graine est fixée, donc le résultat est fiable'''
+erreur = 'notion:refaire'
+retour = '''Le même résultat, répété à l'identique, devient-il plus vrai ?'''
+
+[[question.choix]]
+texte = '''La graine qui gagne le plus, à garder pour la suite'''
+erreur = 'notion:refaire'
+retour = '''Cette graine a-t-elle une raison de gagner demain ?'''
+
+[[question]]
+id = 'QUANT-402.C1.K30'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-402:architecture_backtest']
+enonce = '''Vendre **à découvert**, c'est vendre des titres empruntés, puis les racheter. Tu pars avec $<<C>>$ €. Tu vends $<<q>>$ titres à $<<a>>$ €. Le cours passe à $<<b>>$ €. Combien vaut ta fortune, en euros ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<C>>+<<q>>*(<<a>>-<<b>>)' }
+indices = [
+  '''Le compte contient $<<C>> + <<q>> \times <<a>>$ €. Combien coûte le rachat ?''',
+]
+solution = '''$<<C>> + <<q>> \times <<a>> - <<q>> \times <<b>>$. Ta position est de $-<<q>>$ titres.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Racheter plus cher te fait-il gagner ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les titres empruntés sont-ils à toi ?'''
+
+[[question.jeu]]
+valeurs = { C = '1000', q = '10', a = '50', b = '60', r = '900', w1 = '1100', w2 = '1500' }
+
+[[question.jeu]]
+valeurs = { C = '2000', q = '20', a = '40', b = '35', r = '2100', w1 = '1900', w2 = '2800' }
+
+[[question.jeu]]
+valeurs = { C = '500', q = '5', a = '100', b = '120', r = '400', w1 = '600', w2 = '1000' }

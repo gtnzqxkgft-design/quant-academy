@@ -1,0 +1,279 @@
+
+
+[[question]]
+id = 'QUANT-402.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Trois jours : $+<<a>>$ %, $-<<b>>$ %, $+<<c>>$ %. Un programme achète seulement avant les hausses, en trichant. Quelle somme de rendements affiche-t-il, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>+<<c>>' }
+indices = [
+  '''Il reste chez lui les jours de baisse.''',
+]
+solution = '''$<<a>> + <<c>>$, alors que l'action fait $<<n1>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:anticipation'
+retour = '''Subit-il la baisse ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '4', c = '1', n1 = '-1', r = '3', w1 = '-1' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', c = '5', n1 = '7', r = '8', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '6', c = '2', n1 = '-3', r = '3', w1 = '-3' }
+
+[[question]]
+id = 'QUANT-402.C2.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Chaque résultat est noté `(fin, paru, valeur)` : fin de la période, date de publication, chiffre. Complète la condition : la fonction rend les chiffres **connus** au moment `t`.'''
+corrige = '''
+def connus(notes, t):
+    out = []
+    for fin, paru, v in notes:
+        if paru <= t:
+            out.append(v)
+    return out
+'''
+depart = '''
+def connus(notes, t):
+    out = []
+    for fin, paru, v in notes:
+        if ___:
+            out.append(v)
+    return out
+'''
+indices = [
+  '''Deux dates pour chaque chiffre : une seule compte pour toi.''',
+]
+solution = '''La fin d'une période et sa publication sont souvent séparées de plusieurs semaines.'''
+
+[[question.test]]
+appel = '''connus([(3, 5, 10), (6, 8, 20)], 7)'''
+attendu = '''[10]'''
+message = '''Au moment 7, le deuxième chiffre est-il publié ?'''
+
+[[question.test]]
+appel = '''connus([(3, 5, 10), (6, 8, 20)], 8)'''
+cache = true
+attendu = '''[10, 20]'''
+message = '''Et le jour de sa publication ?'''
+
+[[question.piege]]
+programme = '''
+def connus(notes, t):
+    out = []
+    for fin, paru, v in notes:
+        if fin <= t:
+            out.append(v)
+    return out
+'''
+erreur = 'notion:anticipation'
+retour = '''La période est finie. Le chiffre est-il paru ?'''
+
+[[question.piege]]
+programme = '''
+def connus(notes, t):
+    out = []
+    for fin, paru, v in notes:
+        if paru > t:
+            out.append(v)
+    return out
+'''
+erreur = 'signe:sens'
+retour = '''Gardes-tu ce qui est déjà paru, ou ce qui va paraître ?'''
+
+[[question]]
+id = 'QUANT-402.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:biais_backtest']
+enonce = '''$<<a>>$ fonds existent encore et rendent $<<x>>$ % en moyenne. $<<b>>$ ont fermé, avec $-<<y>>$ %. Quel est le rendement moyen de tous, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Additionne tous les rendements, puis divise par le nombre de fonds.''',
+]
+solution = '''$\frac{<<a>> \times <<x>> - <<b>> \times <<y>>}{<<n1>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:survivant'
+retour = '''Et les fonds fermés ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '10', x = '9', y = '3', n1 = '40', r = '6', w1 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '45', b = '5', x = '7', y = '13', n1 = '50', r = '5', w1 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '16', b = '4', x = '10', y = '20', n1 = '20', r = '4', w1 = '10' }
+
+[[question]]
+id = 'QUANT-402.C2.E04'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Un indice compte 50 entreprises. En cinq ans, 10 en sortent, remplacées par 10 nouvelles. Les 40 restées ont gagné 40 %. Les 10 sorties ont perdu 30 %.'''
+indices = [
+  '''Quelles entreprises détenais-tu au début ?''',
+]
+solution = '''L'univers d'aujourd'hui enlève les perdantes et ajoute des gagnantes : deux erreurs dans le même sens.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel est le gain moyen des 50 entreprises **de départ**, en % ?'''
+reponse = '26'
+unite = '%'
+verif = { calcul = '26' }
+solution = '''$\frac{40 \times 40 - 10 \times 30}{50}$.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'notion:survivant'
+retour = '''Et les 10 qui sont sorties ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Les 10 nouvelles avaient gagné 90 % avant d'entrer. Quel gain moyen affiche un test sur les 50 **d'aujourd'hui**, en % ?'''
+reponse = '50'
+unite = '%'
+verif = { calcul = '50' }
+solution = '''$\frac{40 \times 40 + 10 \times 90}{50}$.'''
+
+[[question.partie.piege]]
+reponse = '65'
+erreur = 'methode:formule_autre'
+retour = '''Les deux groupes ont-ils la même taille ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''De combien de points ce test est-il trop beau ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''$50 - 26$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Compares-tu les deux gains moyens ?'''
+
+[[question]]
+id = 'QUANT-402.C2.E05'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Tu testes $<<n>>$ signaux sans valeur, au seuil de $<<p>>$ %. Combien sembleront bons par hasard, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<p>>$ % de $<<n>>$.''',
+]
+solution = '''$<<n>> \times \frac{<<p>>}{100}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''$<<p>>$ %, de combien ?'''
+
+[[question.jeu]]
+valeurs = { n = '160', p = '5', r = '8', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { n = '300', p = '1', r = '3', w1 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '40', p = '10', r = '4', w1 = '10' }
+
+[[question]]
+id = 'QUANT-402.C2.E06'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Un essai sans valeur semble bon avec une chance de $<<p>>$ %. Tu fais $<<n>>$ essais indépendants. Quelle est la chance d'au moins un faux succès, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Commence par la chance qu'ils échouent tous.''',
+]
+solution = '''$1 - \left(1 - \frac{<<p>>}{100}\right)^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Et si tu faisais assez d'essais pour dépasser 100 % ?'''
+
+[[question.jeu]]
+valeurs = { p = '10', n = '2', r = '19', w1 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '20', n = '2', r = '36', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { p = '50', n = '3', r = '87.5', w1 = '150' }
+
+[[question]]
+id = 'QUANT-402.C2.E07'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Un titre cotait $<<p>>$ € avant une division par $<<k0>>$. Le lendemain, il cote $<<b>>$ €. Quel est le vrai rendement du jour, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Ajuste d'abord l'ancien cours.''',
+]
+solution = '''$\frac{<<b>>}{<<n1>>} - 1$, avec $<<n1>> = <<p>> \div <<k0>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:donnees'
+retour = '''Compares-tu un ancien titre et un nouveau ?'''
+
+[[question.jeu]]
+valeurs = { p = '400', k0 = '4', b = '102', n1 = '100', r = '2', w1 = '-74.5' }
+
+[[question.jeu]]
+valeurs = { p = '900', k0 = '3', b = '294', n1 = '300', r = '-2', w1 = '-67.333333' }
+
+[[question.jeu]]
+valeurs = { p = '500', k0 = '10', b = '52', n1 = '50', r = '4', w1 = '-89.6' }
+
+[[question]]
+id = 'QUANT-402.C2.E08'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-402:biais_backtest']
+enonce = '''Tu veux tester une stratégie qui lit les bénéfices des entreprises. Quelle base choisis-tu ?'''
+indices = [
+  '''Cherche ce que tu aurais lu, à chaque date.''',
+]
+solution = '''On parle de données **d'époque**, ou « point-in-time ».'''
+
+[[question.choix]]
+texte = '''Celle qui garde chaque chiffre tel qu'il a été publié, avec sa date'''
+correct = true
+
+[[question.choix]]
+texte = '''Celle qui contient les chiffres les plus récents, tous corrigés'''
+erreur = 'notion:donnees'
+retour = '''Les corrections étaient-elles connues à l'époque ?'''
+
+[[question.choix]]
+texte = '''Celle qui range les bénéfices à la fin de chaque trimestre'''
+erreur = 'notion:donnees'
+retour = '''Le chiffre est-il connu le dernier jour du trimestre ?'''
