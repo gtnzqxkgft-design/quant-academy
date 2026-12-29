@@ -7,6 +7,8 @@ const SHORT = 110;            // a statement alone and that short is what is ask
 
 const letters = (html: string): string => html.replace(/<span class="katex-mathml">[\s\S]*?<\/math><\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
+const QUOTED = /^(\s*»)\s+\S/;
+
 /** Where the last sentence starts in the inside of a paragraph, out of every tag and formula; -1 when there is only one. */
 function lastSentence(inside: string): number {
   let depth = 0;
@@ -19,6 +21,9 @@ function lastSentence(inside: string): number {
       if (tag.startsWith('</')) depth -= 1;
       else if (!tag.endsWith('/>') && !/^<(br|img|hr|wbr)\b/.test(tag)) depth += 1;
       k = end;
+    } else if (depth === 0 && /[.!?]/.test(inside[k]!) && QUOTED.test(inside.slice(k + 1))) {
+      k += QUOTED.exec(inside.slice(k + 1))![1]!.length;      // « … 11 %. » Quel est le problème ? : the quote closes its own sentence
+      at = k + 1;
     } else if (depth === 0 && /[.!:]/.test(inside[k]!) && /^\s+\S/.test(inside.slice(k + 1)) && !/(^|\s)\p{Lu}$/u.test(inside.slice(0, k))) {
       if (inside[k] !== ':') at = k + 1;
     }

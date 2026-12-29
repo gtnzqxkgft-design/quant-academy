@@ -13,6 +13,12 @@ describe('the question of a statement', () => {
     expect(withQuestion('Calcule 15 - 5 + 3. Donne un entier.')).toBe('<p class="qa-demande">Calcule 15 - 5 + 3. Donne un entier.</p>');
     expect(withQuestion('Une année dure 365,25 jours.', true)).toBe('Une année dure 365,25 jours.');
   });
+  it('leaves a closing quotation mark with the sentence it closes', () => {
+    expect(withQuestion('<p>«\u202fLa prime est de 11\u202f%.\u202f» Quel est le problème\u202f?</p>'))
+      .toBe('<p>«\u202fLa prime est de 11\u202f%.\u202f»</p><p class="qa-demande">Quel est le problème\u202f?</p>');
+    expect(withQuestion('<p>«\u202fPourquoi vous\u202f?\u202f» Que réponds-tu\u202f?</p>'))
+      .toBe('<p>«\u202fPourquoi vous\u202f?\u202f»</p><p class="qa-demande">Que réponds-tu\u202f?</p>');
+  });
   it('never cuts inside a formula or a tag', () => {
     const formula = '<span class="katex">a. b</span>';
     expect(withQuestion(`<p>Que vaut ${formula} ici\u202f?</p>`)).toBe(`<p class="qa-demande">Que vaut ${formula} ici\u202f?</p>`);
