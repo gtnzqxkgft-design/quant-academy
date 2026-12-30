@@ -1,0 +1,1169 @@
+# Parcours en cartes de IA-102.C2. Lire un différentiel, repérer l'imprévu, prévoir l'effet, décider. Codes et chiffres inventés.
+
+[[notion]]
+id = 'IA-102.C2:lecture'
+titre = '''Lire un différentiel'''
+competence = 'IA-102:relire_code'
+questions = ['P1', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-102.C2:perimetre'
+titre = '''Repérer ce que tu n'as pas demandé'''
+competence = 'IA-102:relire_code'
+questions = ['P2', 'K01', 'K09', 'K10', 'K11', 'K12', 'K13', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-102.C2:effet'
+titre = '''Prévoir ce qui change pour de vrai'''
+competence = 'IA-102:relire_code'
+questions = ['P3', 'K02', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K27', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-102.C2:decision'
+titre = '''Accepter, refuser, revenir'''
+competence = 'IA-102:relire_code'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K29', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-102.C2.P1'
+indices = [
+  '''Lis la ligne qui commence par `+`.''',
+]
+solution = '''$500 \times 0{,}03$.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle ligne reste après le changement ?'''
+
+[[point]]
+id = 'IA-102.C2.P2'
+indices = [
+  '''Toutes les lignes changées, moins celles que tu attendais.''',
+]
+solution = '''$9 - 2$.'''
+
+[[point.piege]]
+reponse = '11'
+erreur = 'calcul:operation'
+retour = '''Ajoutes-tu les lignes demandées, ou les retires-tu ?'''
+
+[[point]]
+id = 'IA-102.C2.P3'
+indices = [
+  '''Fais les deux calculs, dans l'ordre écrit.''',
+]
+solution = '''Avant : $(10 + 5) \times 2 = 30$. Après : $10 \times 2 + 5 = 25$.'''
+
+[[point.piege]]
+reponse = '25'
+erreur = 'enonce:mal_lu'
+retour = '''Le nouveau résultat, ou la différence ?'''
+
+[[point]]
+id = 'IA-102.C2.P4'
+indices = [
+  '''Une seule erreur, dans le dernier morceau accepté.''',
+]
+solution = '''Les deux premiers changements ont été essayés : il reste les 10 lignes du troisième.'''
+
+[[point.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''Que t'ont appris les deux premiers essais ?'''
+
+[[question]]
+id = 'IA-102.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''Tu demandes une remise au-dessus de 100 €. L'IA te rend ceci :
+
+```text
+  def total(l):
+-     return sum(l)
++     s = sum(l)
++     if s > 100:
++         s = s * 0.9
++     return round(s)
+```
+
+Un petit panier de 12,40 € ne vaut **plus 12,40 €**. Quelle ligne en est la cause ?'''
+solution = '''`round(s)` arrondit à l'euro. Personne ne l'avait demandé, et tous les clients sont touchés.'''
+
+[[question.choix]]
+texte = '''`return round(s)`'''
+correct = true
+
+[[question.choix]]
+texte = '''`if s > 100:`'''
+erreur = 'logique:cause'
+retour = '''12,40 dépasse-t-il 100 ?'''
+
+[[question.choix]]
+texte = '''`s = sum(l)`'''
+erreur = 'logique:cause'
+retour = '''La somme a-t-elle changé ?'''
+
+[[question]]
+id = 'IA-102.C2.K02'
+type = 'qcm'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''Un seul caractère a été ajouté :
+
+```text
+- if age > 18:
++ if age >= 18:
+```
+
+Pour **qui** le programme change-t-il ?'''
+solution = '''Partout ailleurs, les deux lignes répondent la même chose.'''
+
+[[question.choix]]
+texte = '''Ceux qui ont exactement 18 ans'''
+correct = true
+
+[[question.choix]]
+texte = '''Tous ceux de plus de 18 ans'''
+erreur = 'inegalite:borne'
+retour = '''La première ligne les acceptait-elle déjà ?'''
+
+[[question.choix]]
+texte = '''Personne'''
+erreur = 'inegalite:borne'
+retour = '''Que répond `18 > 18` ?'''
+
+[[question]]
+id = 'IA-102.C2.K03'
+type = 'probleme'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''Un **différentiel** montre un changement, ligne par ligne :
+
+```text
+  def frais(p):
+-     return p * 0.02
++     return p * 0.05
+```'''
+solution = '''Une ligne modifiée apparaît deux fois : l'ancienne part, la nouvelle arrive.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''La ligne qui commence par **`-`** ?'''
+solution = '''Elle était dans l'ancienne version.'''
+
+[[question.partie.choix]]
+texte = '''Elle disparaît'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle vaut un nombre négatif'''
+erreur = 'enonce:mal_lu'
+retour = '''Le signe fait-il partie du programme ?'''
+
+[[question.partie.choix]]
+texte = '''Elle est ajoutée'''
+erreur = 'signe:sens'
+retour = '''Quel signe marque un ajout ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La ligne qui commence par **`+`** ?'''
+solution = '''Elle sera dans la nouvelle version.'''
+
+[[question.partie.choix]]
+texte = '''Elle arrive'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle disparaît'''
+erreur = 'signe:sens'
+retour = '''Quel signe marque un retrait ?'''
+
+[[question.partie.choix]]
+texte = '''Elle fait une addition'''
+erreur = 'enonce:mal_lu'
+retour = '''Le signe fait-il partie du programme ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec la **nouvelle** version, `frais(100)` ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$100 \times 0{,}05$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle ligne reste ?'''
+
+[[question]]
+id = 'IA-102.C2.K04'
+type = 'nombre'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''```text
+  def prime(v):
+-     return v * 0.10
++     return v * 0.15
+```
+
+Après ce changement, que renvoie `prime(<<a>>)` ?'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { calcul = '<<a>>*0.15' }
+indices = [
+  '''Efface dans ta tête la ligne qui commence par `-`.''',
+]
+solution = '''Seule la ligne `+` compte désormais.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle ligne reste après le changement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Les deux lignes s'additionnent-elles ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', r = '30', w1 = '20', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '600', r = '90', w1 = '60', w2 = '150' }
+
+[[question.jeu]]
+valeurs = { a = '1000', r = '150', w1 = '100', w2 = '250' }
+
+[[question]]
+id = 'IA-102.C2.K05'
+type = 'qcm'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''Dans un différentiel, à quoi servent les lignes **sans signe** ?'''
+solution = '''Elles n'ont pas bougé. Elles te disent dans quelle fonction tu es.'''
+
+[[question.choix]]
+texte = '''À situer le changement'''
+correct = true
+
+[[question.choix]]
+texte = '''À montrer des lignes supprimées'''
+erreur = 'signe:sens'
+retour = '''Quel signe marque un retrait ?'''
+
+[[question.choix]]
+texte = '''À signaler une erreur'''
+erreur = 'logique:cause'
+retour = '''Un différentiel juge-t-il le code ?'''
+
+[[question]]
+id = 'IA-102.C2.K06'
+type = 'code'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Applique ce changement :
+
+```text
+  def net(b):
+-     t = 0.25
++     t = 0.2
+      return b - b * t
+```'''
+corrige = '''
+def net(b):
+    t = 0.2
+    return b - b * t
+'''
+depart = '''
+def net(b):
+    ___
+    return b - b * t
+'''
+indices = [
+  '''Prends les lignes sans signe et celles qui commencent par `+`.''',
+]
+solution = '''La nouvelle version : tout, sauf les lignes `-`. Et on ne recopie jamais les signes.'''
+
+[[question.test]]
+appel = '''net(100)'''
+attendu = '''80.0'''
+message = '''Cent euros bruts.'''
+
+[[question.test]]
+appel = '''net(50)'''
+cache = true
+attendu = '''40.0'''
+message = '''Et cinquante ?'''
+
+[[question.test]]
+appel = '''net(0)'''
+cache = true
+attendu = '''0.0'''
+message = '''Et zéro ?'''
+
+[[question.piege]]
+programme = '''
+def net(b):
+    t = 0.25
+    return b - b * t
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelle ligne disparaît ?'''
+
+[[question.piege]]
+programme = '''
+def net(b):
+    t = -0.2
+    return b - b * t
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Le signe devant la ligne fait-il partie du programme ?'''
+
+[[question]]
+id = 'IA-102.C2.K07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Un programme de **$<<n>>$ lignes**. Le différentiel compte **$<<a>>$ lignes `+`** et **$<<m>>$ lignes `-`**. Combien de lignes à la fin ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<a>>-<<m>>' }
+indices = [
+  '''Certaines arrivent, d'autres partent.''',
+]
+solution = '''Ajoute les arrivées, retire les départs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les lignes qui partent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Les lignes `-` s'ajoutent-elles ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', a = '12', m = '5', r = '47', w1 = '52', w2 = '57' }
+
+[[question.jeu]]
+valeurs = { n = '25', a = '6', m = '9', r = '22', w1 = '31', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '60', a = '8', m = '3', r = '65', w1 = '68', w2 = '71' }
+
+[[question]]
+id = 'IA-102.C2.K08'
+type = 'qcm'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''L'IA écrit : « J'ai **seulement** corrigé la faute de frappe. » Le différentiel montre **14 lignes changées**. Qui dit vrai ?'''
+solution = '''Le résumé raconte une intention. Le différentiel montre le fichier.'''
+
+[[question.choix]]
+texte = '''Le différentiel'''
+correct = true
+
+[[question.choix]]
+texte = '''L'IA, elle sait ce qu'elle a fait'''
+erreur = 'logique:cause'
+retour = '''Sur quoi s'appuie sa phrase ?'''
+
+[[question.choix]]
+texte = '''Les deux, à leur façon'''
+erreur = 'logique:cause'
+retour = '''Une faute de frappe prend-elle 14 lignes ?'''
+
+[[question]]
+id = 'IA-102.C2.K09'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Tu demandes : « **passe la taxe de 20 % à 10 %** ». Voici trois changements reçus.'''
+solution = '''Le deuxième est inoffensif, le troisième change les prix. Tous les deux demandent une explication.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`t = 0.2` devient `t = 0.1`'''
+solution = '''Exactement ta demande.'''
+
+[[question.partie.choix]]
+texte = '''Demandé'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''En trop, sans effet'''
+erreur = 'enonce:mal_lu'
+retour = '''Que disait ta phrase ?'''
+
+[[question.partie.choix]]
+texte = '''En trop, avec effet'''
+erreur = 'enonce:mal_lu'
+retour = '''Que disait ta phrase ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''La variable `prix` s'appelle maintenant `montant_ht`, partout.'''
+solution = '''Le calcul est le même. Mais dix lignes de plus à relire.'''
+
+[[question.partie.choix]]
+texte = '''En trop, sans effet'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Demandé'''
+erreur = 'enonce:mal_lu'
+retour = '''As-tu parlé des noms ?'''
+
+[[question.partie.choix]]
+texte = '''En trop, avec effet'''
+erreur = 'logique:cause'
+retour = '''Un nom change-t-il un calcul ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`return p` devient `return round(p, 1)`'''
+solution = '''Les centimes disparaissent.'''
+
+[[question.partie.choix]]
+texte = '''En trop, avec effet'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''En trop, sans effet'''
+erreur = 'logique:cause'
+retour = '''Que devient 12,34 ?'''
+
+[[question.partie.choix]]
+texte = '''Demandé'''
+erreur = 'enonce:mal_lu'
+retour = '''As-tu parlé d'arrondi ?'''
+
+[[question]]
+id = 'IA-102.C2.K10'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Tu demandes : « **ajoute 5 € de livraison** ». Tu reçois :
+
+```text
+-     return s
++     return int(s) + 5
+```
+
+`int(s)` coupe les centimes. Le panier vaut **12,40 €**.'''
+solution = '''Quarante centimes par commande : invisibles à l'essai avec 12 €, bien réels à la fin du mois.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Ce que tu **attends** ?'''
+reponse = '17.4'
+verif = { calcul = '17.4' }
+solution = '''$12{,}40 + 5$.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'enonce:mal_lu'
+retour = '''Avais-tu demandé de couper les centimes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ce que le code **renvoie** ?'''
+reponse = '17'
+verif = { calcul = '17' }
+solution = '''$12 + 5$.'''
+
+[[question.partie.piege]]
+reponse = '17.4'
+erreur = 'methode:etape_oubliee'
+retour = '''Que fait `int` avant l'addition ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Perte sur **1 000 commandes** comme celle-ci, en € ?'''
+reponse = '400'
+verif = { calcul = '400' }
+solution = '''$1000 \times 0{,}40$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'methode:etape_oubliee'
+retour = '''Une commande, ou mille ?'''
+
+[[question]]
+id = 'IA-102.C2.K11'
+type = 'nombre'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Ta demande devait toucher **$<<x>>$ lignes**. Le différentiel en change **$<<y>>$**. Il te faut **$<<c>>$ minutes** pour comprendre chaque ligne imprévue. Combien de minutes de plus ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<y>>-<<x>>)*<<c>>' }
+indices = [
+  '''Il y a $<<z>>$ lignes imprévues.''',
+]
+solution = '''Ce que tu n'as pas demandé se paie en relecture.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les lignes demandées sont-elles imprévues ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Des lignes, ou des minutes ?'''
+
+[[question.jeu]]
+valeurs = { x = '3', y = '15', c = '2', z = '12', r = '24', w1 = '30', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { x = '4', y = '24', c = '3', z = '20', r = '60', w1 = '72', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { x = '2', y = '10', c = '5', z = '8', r = '40', w1 = '50', w2 = '8' }
+
+[[question]]
+id = 'IA-102.C2.K12'
+type = 'qcm'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Le différentiel contient ta demande, et **vingt lignes en plus**. Que réponds-tu à l'IA ?'''
+solution = '''Une phrase suffit, et le prochain différentiel tient sur l'écran.'''
+
+[[question.choix]]
+texte = '''« Refais-le, avec ce changement seulement »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Merci », et tu acceptes'''
+erreur = 'logique:cause'
+retour = '''Sais-tu ce que font les vingt autres lignes ?'''
+
+[[question.choix]]
+texte = '''« Explique-moi pourquoi ton code est meilleur »'''
+erreur = 'logique:cause'
+retour = '''Est-ce la question du moment ?'''
+
+[[question]]
+id = 'IA-102.C2.K13'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Parmi les lignes en trop, une **vraie amélioration** : le calcul est deux fois plus rapide. Que fais-tu ?'''
+solution = '''Un changement, une raison. Si un problème arrive, tu sauras lequel annuler.'''
+
+[[question.choix]]
+texte = '''Tu la demandes à part, après la première'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu acceptes tout ensemble'''
+erreur = 'logique:cause'
+retour = '''Si le total devient faux, lequel accuses-tu ?'''
+
+[[question.choix]]
+texte = '''Tu la refuses pour toujours'''
+erreur = 'logique:cause'
+retour = '''N'est-elle pas utile ?'''
+
+[[question]]
+id = 'IA-102.C2.K14'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''10 € de remise si le panier **dépasse 100 €**. L'IA écrit `p >= 100` à la place de `p > 100`.'''
+solution = '''Un seul prix a changé. C'est lui qu'il faut essayer.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Avant**, que paie un panier de 101 € ?'''
+reponse = '91'
+verif = { calcul = '91' }
+solution = '''$101 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '101'
+erreur = 'enonce:mal_lu'
+retour = '''101 dépasse-t-il 100 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Avant**, que paie un panier de 100 € ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''100 ne dépasse pas 100.'''
+
+[[question.partie.piege]]
+reponse = '90'
+erreur = 'inegalite:borne'
+retour = '''`100 > 100`, est-ce vrai ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Après**, que paie-t-il ?'''
+reponse = '90'
+verif = { calcul = '90' }
+solution = '''`100 >= 100` est vrai.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'inegalite:borne'
+retour = '''L'égalité suffit-elle maintenant ?'''
+
+[[question]]
+id = 'IA-102.C2.K15'
+type = 'code'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Ne lis plus : **compare**. Renvoie les paniers pour lesquels les deux versions **diffèrent**.'''
+corrige = '''
+def avant(p):
+    return p - 10 * (p > 100)
+
+def apres(p):
+    return p - 10 * (p >= 100)
+
+def ecarts(l):
+    s = []
+    for p in l:
+        if avant(p) != apres(p):
+            s.append(p)
+    return s
+'''
+depart = '''
+def avant(p):
+    return p - 10 * (p > 100)
+
+def apres(p):
+    return p - 10 * (p >= 100)
+
+def ecarts(l):
+    s = []
+    for p in l:
+        if ___:
+            s.append(p)
+    return s
+'''
+indices = [
+  '''« Différent » s'écrit `!=`.''',
+]
+solution = '''Six lignes, et la machine relit mille cas à ta place. Garde ce geste pour chaque changement.'''
+
+[[question.test]]
+appel = '''ecarts([99, 100, 101])'''
+attendu = '''[100]'''
+message = '''Autour du seuil.'''
+
+[[question.test]]
+appel = '''ecarts([20, 300])'''
+cache = true
+attendu = '''[]'''
+message = '''Et loin du seuil ?'''
+
+[[question.test]]
+appel = '''ecarts([100, 5, 100])'''
+cache = true
+attendu = '''[100, 100]'''
+message = '''Et deux fois 100 ?'''
+
+[[question.piege]]
+programme = '''
+def avant(p):
+    return p - 10 * (p > 100)
+
+def apres(p):
+    return p - 10 * (p >= 100)
+
+def ecarts(l):
+    s = []
+    for p in l:
+        if avant(p) == apres(p):
+            s.append(p)
+    return s
+'''
+erreur = 'logique:cause'
+retour = '''Cherches-tu les paniers semblables ?'''
+
+[[question.piege]]
+programme = '''
+def avant(p):
+    return p - 10 * (p > 100)
+
+def apres(p):
+    return p - 10 * (p >= 100)
+
+def ecarts(l):
+    s = []
+    for p in l:
+        if avant(p) != apres(p):
+            s.append(apres(p))
+    return s
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Faut-il renvoyer le panier, ou son nouveau prix ?'''
+
+[[question]]
+id = 'IA-102.C2.K16'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Deux lignes ont été **échangées**. Voici l'ancienne version, puis la nouvelle. Que voit-on ?'''
+affiche = '''
+def avant(x):
+    x = x + 4
+    x = x * 3
+    return x
+
+def apres(x):
+    x = x * 3
+    x = x + 4
+    return x
+
+print(avant(2))
+print(apres(2))
+'''
+acceptees = ['''18
+10''']
+solution = '''Aucune ligne n'a été modifiée, et le résultat change : l'ordre compte.'''
+
+[[question.piege]]
+reponse = '''18
+18'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Dans la nouvelle version, que fait la première ligne ?'''
+
+[[question.piege]]
+reponse = '''10
+18'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Quelle fonction est affichée en premier ?'''
+
+[[question]]
+id = 'IA-102.C2.K17'
+type = 'nombre'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''**Avant** : on ajoute $<<b>>$, puis on multiplie par $<<c>>$. **Après** : on multiplie par $<<c>>$, puis on ajoute $<<b>>$. On part de **$<<a>>$**. De combien le résultat **baisse**-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>*<<c>>-<<b>>' }
+indices = [
+  '''Avant : $<<u>>$. Après : $<<v>>$.''',
+]
+solution = '''Avant, le nombre ajouté était multiplié aussi. Plus maintenant.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le nouveau résultat, ou la baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le nombre ajouté a-t-il complètement disparu ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', c = '3', u = '48', v = '36', r = '12', w1 = '36', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', c = '4', u = '100', v = '85', r = '15', w1 = '85', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '8', c = '2', u = '30', v = '22', r = '8', w1 = '22', w2 = '16' }
+
+[[question]]
+id = 'IA-102.C2.K18'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Après le changement, **tous tes anciens essais passent**. Qu'as-tu prouvé ?'''
+solution = '''Les anciens essais protègent l'ancien. Le nouveau a besoin des siens.'''
+
+[[question.choix]]
+texte = '''Que l'ancien comportement tient encore'''
+correct = true
+
+[[question.choix]]
+texte = '''Que le nouveau comportement est juste'''
+erreur = 'logique:donnees_futures'
+retour = '''Un ancien essai peut-il connaître la nouveauté ?'''
+
+[[question.choix]]
+texte = '''Que le code est sans erreur'''
+erreur = 'logique:donnees_futures'
+retour = '''As-tu essayé tous les cas ?'''
+
+[[question]]
+id = 'IA-102.C2.K19'
+type = 'nombre'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''**Avant** : 5 € par envoi. **Après** : 30 € fixes, puis 2 € par envoi. Le trait montre ce que le client **gagne** avec la nouvelle version. À combien d'envois les deux versions donnent-elles **le même prix** ?'''
+reponse = '10'
+verif = { calcul = '10' }
+indices = [
+  '''Le gain est nul là où le trait coupe l'axe.''',
+]
+solution = '''Dix envois : 50 € des deux côtés. En dessous, tes petits clients paient plus cher qu'hier.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'enonce:mal_lu'
+retour = '''Des euros fixes, ou un nombre d'envois ?'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'calcul:operation'
+retour = '''Combien gagne-t-on à chaque envoi ?'''
+
+[[question]]
+id = 'IA-102.C2.K20'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Trois changements de **10 lignes** chacun. Le **deuxième** contient une erreur.'''
+solution = '''Le même code, la même erreur, trois fois moins de lignes à fouiller.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Tout accepté **d'un bloc**, puis essayé : combien de lignes suspectes ?'''
+reponse = '30'
+verif = { calcul = '30' }
+solution = '''Les trois changements.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Sais-tu déjà lequel est faux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Essayé **après chaque changement** : combien de lignes suspectes quand l'essai échoue ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''Le premier est déjà sûr, le troisième n'existe pas encore.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier changement n'a-t-il pas été essayé ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que retiens-tu ?'''
+solution = '''Petit se relit, et petit s'annule.'''
+
+[[question.partie.choix]]
+texte = '''Un essai après chaque changement'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un essai à la fin, plus complet'''
+erreur = 'logique:cause'
+retour = '''Combien de lignes suspectes ce jour-là ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun essai si le changement est petit'''
+erreur = 'logique:cause'
+retour = '''Un seul caractère peut-il changer un prix ?'''
+
+[[question]]
+id = 'IA-102.C2.K21'
+type = 'ordre'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Range les gestes pour **accepter un changement**.'''
+elements = [
+  '''Enregistrer la version qui marche''',
+  '''Demander un seul changement''',
+  '''Lire le différentiel en entier''',
+  '''Lancer les essais, anciens et nouveaux''',
+  '''Accepter, ou revenir en arrière''',
+]
+solution = '''La première étape semble inutile. Elle rend toutes les autres sans danger.'''
+
+[[question.piege]]
+reponse = '2 avant 1'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Où reviendras-tu si tout casse ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Sur quoi fondes-tu ta décision ?'''
+
+[[question]]
+id = 'IA-102.C2.K22'
+type = 'qcm'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Le changement accepté **casse tout**. L'IA propose un correctif, puis un correctif du correctif. Que fais-tu ?'''
+solution = '''Trois couches de réparations cachent la première erreur. Repars d'un endroit sûr.'''
+
+[[question.choix]]
+texte = '''Tu reviens à la version qui marchait'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu demandes un troisième correctif'''
+erreur = 'logique:cause'
+retour = '''Sais-tu encore ce qui a changé ?'''
+
+[[question.choix]]
+texte = '''Tu effaces le projet'''
+erreur = 'logique:cause'
+retour = '''Rien ne marchait-il hier ?'''
+
+[[question]]
+id = 'IA-102.C2.K23'
+type = 'nombre'
+niveau = 1
+competences = ['IA-102:relire_code']
+enonce = '''Dernière version enregistrée à **14 h $<<a>>$**. Panne à **14 h $<<b>>$**. Combien de minutes de travail perds-tu en revenant en arrière ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>-<<a>>' }
+indices = [
+  '''Entre les deux heures.''',
+]
+solution = '''Enregistre à chaque essai réussi : revenir ne coûtera que quelques minutes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le travail d'avant $<<a>>$ est-il perdu ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '22', r = '12', w1 = '22' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '40', r = '15', w1 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '35', r = '30', w1 = '35' }
+
+[[question]]
+id = 'IA-102.C2.K24'
+type = 'code'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''`l` contient le résultat de chaque essai. N'accepte que si **tous** passent. **Sans aucun essai, refuse.**'''
+corrige = '''
+def accepter(l):
+    if len(l) == 0:
+        return False
+    return all(l)
+'''
+depart = '''
+def accepter(l):
+    if len(l) == 0:
+        return False
+    return ___
+'''
+indices = [
+  '''`all(l)` est vrai quand tout est vrai.''',
+]
+solution = '''Attention : `all([])` vaut `True`. Sans la première ligne, zéro essai passerait pour une réussite.'''
+
+[[question.test]]
+appel = '''accepter([True, True])'''
+attendu = '''True'''
+message = '''Deux essais réussis.'''
+
+[[question.test]]
+appel = '''accepter([True, False])'''
+cache = true
+attendu = '''False'''
+message = '''Et un échec ?'''
+
+[[question.test]]
+appel = '''accepter([])'''
+cache = true
+attendu = '''False'''
+message = '''Et aucun essai ?'''
+
+[[question.piege]]
+programme = '''
+def accepter(l):
+    if len(l) == 0:
+        return False
+    return any(l)
+'''
+erreur = 'logique:cause'
+retour = '''Un seul essai réussi suffit-il ?'''
+
+[[question.piege]]
+programme = '''
+def accepter(l):
+    if len(l) == 0:
+        return True
+    return all(l)
+'''
+erreur = 'logique:cause'
+retour = '''Zéro essai, est-ce une preuve ?'''
+
+[[question]]
+id = 'IA-102.C2.K25'
+type = 'qcm'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Il est tard. Le différentiel fait **400 lignes**. « Ça a l'air bien. » Que fais-tu ?'''
+solution = '''Personne ne relit 400 lignes le soir. Demander moins prend dix secondes.'''
+
+[[question.choix]]
+texte = '''Tu demandes le même travail en petits morceaux'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu acceptes, tu regarderas demain'''
+erreur = 'logique:cause'
+retour = '''Que construiras-tu dessus d'ici là ?'''
+
+[[question.choix]]
+texte = '''Tu lis les dix premières et les dix dernières'''
+erreur = 'logique:cause'
+retour = '''Où se cache une erreur, en général ?'''
+
+[[question]]
+id = 'IA-102.C2.K26'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''« Comment **relisez-vous** le code d'une IA ? » Quelle réponse choisis-tu ?'''
+solution = '''Une méthode en trois temps, que l'on peut te voir appliquer.'''
+
+[[question.choix]]
+texte = '''« Petit changement, différentiel, essais »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je lis tout très attentivement »'''
+erreur = 'logique:cause'
+retour = '''Comment prouves-tu l'attention ?'''
+
+[[question.choix]]
+texte = '''« Je demande à une deuxième IA si le code est bon »'''
+erreur = 'logique:cause'
+retour = '''Qui répond, si elles se trompent toutes les deux ?'''
+
+[[question]]
+id = 'IA-102.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''On te montre ce changement, dans un site de vente :
+
+```text
+- if stock > 0:
++ if stock >= 0:
+      vendre()
+```
+
+Que va-t-il se passer ?'''
+solution = '''Zéro article, et la vente passe. Le client paie un produit absent.'''
+
+[[question.choix]]
+texte = '''On vend quand il ne reste rien'''
+correct = true
+
+[[question.choix]]
+texte = '''On ne vend plus le dernier article'''
+erreur = 'inegalite:borne'
+retour = '''Que vaut `1 >= 0` ?'''
+
+[[question.choix]]
+texte = '''Rien ne change'''
+erreur = 'inegalite:borne'
+retour = '''Que vaut `0 >= 0` ?'''
+
+[[question]]
+id = 'IA-102.C2.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Un collègue propose, **dans le même changement**, une correction et 200 variables renommées. Que demandes-tu ?'''
+solution = '''La correction tient en trois lignes. Noyée dans 200, personne ne la verra.'''
+
+[[question.choix]]
+texte = '''Deux changements séparés'''
+correct = true
+
+[[question.choix]]
+texte = '''D'abandonner les nouveaux noms'''
+erreur = 'logique:cause'
+retour = '''Sont-ils mauvais, ou mal placés ?'''
+
+[[question.choix]]
+texte = '''Un résumé écrit du changement'''
+erreur = 'logique:cause'
+retour = '''Le résumé montre-t-il les lignes ?'''
+
+[[question]]
+id = 'IA-102.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''« L'erreur vient de l'IA, vous l'avez **acceptée**. Qui est **responsable** ? » Que réponds-tu ?'''
+solution = '''Accepter, c'est signer. Le dire calmement rassure plus qu'une excuse.'''
+
+[[question.choix]]
+texte = '''« Moi : j'ai relu et accepté »'''
+correct = true
+
+[[question.choix]]
+texte = '''« L'IA, c'est elle qui l'a écrit »'''
+erreur = 'logique:cause'
+retour = '''Qui a décidé de la mettre en service ?'''
+
+[[question.choix]]
+texte = '''« Personne, c'est un outil récent »'''
+erreur = 'logique:cause'
+retour = '''Que répondra le client ?'''
+
+[[question]]
+id = 'IA-102.C2.K30'
+type = 'nombre'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''La remise de **5 %** commençait à 200 €. Après le changement, elle commence à **100 €**. **$<<n>>$ clients** par jour achètent entre les deux, **$<<m>>$ €** en moyenne. Combien ce caractère coûte-t-il par jour, en € ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<m>>*5/100' }
+indices = [
+  '''Ces clients dépensent $<<z>>$ € en tout.''',
+]
+solution = '''Traduis un changement en argent : tout le monde comprend pourquoi tu relis.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les 5 % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un client, ou tous ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', m = '150', z = '6000', r = '300', w1 = '6000', w2 = '7.5' }
+
+[[question.jeu]]
+valeurs = { n = '25', m = '120', z = '3000', r = '150', w1 = '3000', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { n = '60', m = '140', z = '8400', r = '420', w1 = '8400', w2 = '7' }

@@ -1,0 +1,351 @@
+
+
+[[question]]
+id = 'IA-102.C5.E01'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:securite_code']
+enonce = '''```text
+1  adresse = 'https://exemple.fr'
+2  jeton = 'f93k-20aa-77'
+3  essais = 3
+```
+
+Ce code a été envoyé dans un dépôt public.'''
+indices = [
+  '''Cherche ce qui permet d'agir à ta place.''',
+]
+solution = '''Un secret publié est un secret mort : on le remplace, on ne le cache pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle **ligne** contient un secret ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''Un jeton ouvre un accès.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'logique:cause'
+retour = '''Une adresse publique est-elle un secret ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que mets-tu **à la place** ?'''
+solution = '''Le code garde le nom du réglage, jamais sa valeur.'''
+
+[[question.partie.choix]]
+texte = '''La lecture d'un réglage de la machine'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le même jeton, écrit à l'envers'''
+erreur = 'logique:cause'
+retour = '''Combien de temps pour le retourner ?'''
+
+[[question.partie.choix]]
+texte = '''Une ligne vide'''
+erreur = 'logique:cause'
+retour = '''Comment le programme s'identifiera-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Et le jeton déjà publié ?'''
+solution = '''Il est dans l'historique, et peut-être ailleurs.'''
+
+[[question.partie.choix]]
+texte = '''Tu le désactives'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Tu le gardes, il n'est plus dans le code'''
+erreur = 'logique:cause'
+retour = '''Où est-il encore visible ?'''
+
+[[question.partie.choix]]
+texte = '''Tu supprimes le dépôt, puis tu continues avec lui'''
+erreur = 'logique:cause'
+retour = '''Et si quelqu'un l'a déjà copié ?'''
+
+[[question]]
+id = 'IA-102.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-102:securite_code']
+enonce = '''Un journal ne doit jamais montrer une clé entière. Remplace tout par des **étoiles**, sauf les **4 derniers** caractères.'''
+corrige = '''
+def masque(t):
+    return '*' * (len(t) - 4) + t[-4:]
+'''
+depart = '''
+def masque(t):
+    return '*' * (len(t) - 4) + ___
+'''
+indices = [
+  '''`t[-4:]` donne la fin du texte.''',
+]
+solution = '''Quatre caractères suffisent pour reconnaître une clé, pas pour s'en servir.'''
+
+[[question.test]]
+appel = '''masque('12345678')'''
+attendu = ''''****5678''''
+message = '''Huit caractères.'''
+
+[[question.test]]
+appel = '''masque('abcdef')'''
+cache = true
+attendu = ''''**cdef''''
+message = '''Et six ?'''
+
+[[question.test]]
+appel = '''masque('wxyz')'''
+cache = true
+attendu = ''''wxyz''''
+message = '''Et quatre ?'''
+
+[[question.piege]]
+programme = '''
+def masque(t):
+    return '*' * (len(t) - 4) + t[:4]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Les quatre premiers, ou les quatre derniers ?'''
+
+[[question.piege]]
+programme = '''
+def masque(t):
+    return '*' * len(t) + t[-4:]
+'''
+erreur = 'calcul:operation'
+retour = '''Combien d'étoiles, si quatre caractères restent visibles ?'''
+
+[[question]]
+id = 'IA-102.C5.E03'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:securite_code']
+enonce = '''Le visiteur choisit la **colonne de tri**. Un `?` ne peut pas remplacer un nom de colonne. Que fais-tu ?'''
+indices = [
+  '''Combien de colonnes sont possibles ?''',
+]
+solution = '''Trois colonnes permises, et tout le reste est refusé. La saisie ne touche jamais la commande.'''
+
+[[question.choix]]
+texte = '''Tu compares à une liste de colonnes permises'''
+correct = true
+
+[[question.choix]]
+texte = '''Tu colles sa saisie, il n'y a pas le choix'''
+erreur = 'logique:cause'
+retour = '''Que peut-il écrire à la place d'une colonne ?'''
+
+[[question.choix]]
+texte = '''Tu enlèves les espaces de sa saisie'''
+erreur = 'logique:cause'
+retour = '''Toutes les attaques ont-elles un espace ?'''
+
+[[question]]
+id = 'IA-102.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-102:securite_code']
+enonce = '''Applique cette idée : renvoie la colonne demandée si elle est **permise**, sinon `'nom'`.'''
+corrige = '''
+def colonne(c):
+    permises = ['nom', 'prix']
+    if c in permises:
+        return c
+    return 'nom'
+'''
+depart = '''
+def colonne(c):
+    permises = ['nom', 'prix']
+    if ___:
+        return c
+    return 'nom'
+'''
+indices = [
+  '''La réponse finale vient toujours de ta liste.''',
+]
+solution = '''Le visiteur choisit, mais c'est toi qui écris le menu.'''
+
+[[question.test]]
+appel = '''colonne('prix')'''
+attendu = ''''prix''''
+message = '''Une colonne permise.'''
+
+[[question.test]]
+appel = '''colonne('x; DROP TABLE c')'''
+cache = true
+attendu = ''''nom''''
+message = '''Et une saisie piégée ?'''
+
+[[question.test]]
+appel = '''colonne('')'''
+cache = true
+attendu = ''''nom''''
+message = '''Et une saisie vide ?'''
+
+[[question.piege]]
+programme = '''
+def colonne(c):
+    permises = ['nom', 'prix']
+    if c != '':
+        return c
+    return 'nom'
+'''
+erreur = 'logique:cause'
+retour = '''Suffit-il que la saisie ne soit pas vide ?'''
+
+[[question.piege]]
+programme = '''
+def colonne(c):
+    permises = ['nom', 'prix']
+    if c not in permises:
+        return c
+    return 'nom'
+'''
+erreur = 'signe:sens'
+retour = '''Quand renvoies-tu la demande du visiteur ?'''
+
+[[question]]
+id = 'IA-102.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-102:securite_code']
+enonce = '''Pour mettre une date en français, l'IA propose une bibliothèque. Elle en installe **5** autres, qui en installent **2** chacune. L'autre choix : **6 lignes** à écrire toi-même.'''
+indices = [
+  '''Compte étage par étage.''',
+]
+solution = '''Une bibliothèque se justifie pour ce que tu ne saurais pas écrire : le chiffrement, les grands calculs, les dates du monde entier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de bibliothèques en tout ?'''
+reponse = '16'
+verif = { calcul = '16' }
+solution = '''$1 + 5 + 10$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les deux premiers étages ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Chacune change **3 fois par an**. Combien de changements à surveiller chaque année ?'''
+reponse = '48'
+verif = { calcul = '48' }
+solution = '''$16 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Une bibliothèque, ou toutes ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que choisis-tu ici ?'''
+solution = '''Six lignes se relisent en une minute, et ne changent pas dans ton dos.'''
+
+[[question.partie.choix]]
+texte = '''Les six lignes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La bibliothèque, c'est plus professionnel'''
+erreur = 'logique:cause'
+retour = '''Que gagnes-tu contre 48 changements par an ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux, par sécurité'''
+erreur = 'logique:cause'
+retour = '''La deuxième enlève-t-elle le risque de la première ?'''
+
+[[question]]
+id = 'IA-102.C5.E06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-102:securite_code']
+enonce = '''Tu vérifies une bibliothèque proposée par une IA. Que regardes-tu **en premier** ?'''
+indices = [
+  '''Une seule question peut rendre toutes les autres inutiles.''',
+]
+solution = '''Si elle n'existe pas, le reste n'a aucun sens.'''
+
+[[question.choix]]
+texte = '''Sa page officielle, pour savoir si elle existe'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nombre de lignes de son code, pour juger sa qualité'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Et si elle n'existe pas ?'''
+
+[[question.choix]]
+texte = '''La beauté de son logo'''
+erreur = 'logique:cause'
+retour = '''Qu'apprends-tu sur son code ?'''
+
+[[question]]
+id = 'IA-102.C5.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-102:securite_code']
+enonce = '''Chaque mois, **une chance sur $<<d>>$** d'une fuite à **$<<c>>$ €**. Une protection la supprime, pour **$<<f0>>$ € par an**. Combien **gagnes-tu en moyenne par an**, en € ?'''
+reponse = '<<r>>'
+verif = { calcul = '12*<<c>>/<<d>>-<<f0>>' }
+indices = [
+  '''Sans protection, la fuite coûte $<<z>>$ € par an en moyenne.''',
+]
+solution = '''Positif : tu protèges. Et la moyenne oublie la honte d'écrire aux clients.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La protection est-elle gratuite ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Compares-tu un mois et une année ?'''
+
+[[question.jeu]]
+valeurs = { d = '100', c = '5000', f0 = '200', z = '600', r = '400', w1 = '600', w2 = '-150' }
+
+[[question.jeu]]
+valeurs = { d = '60', c = '3000', f0 = '150', z = '600', r = '450', w1 = '600', w2 = '-100' }
+
+[[question.jeu]]
+valeurs = { d = '200', c = '10000', f0 = '100', z = '600', r = '500', w1 = '600', w2 = '-50' }
+
+[[question]]
+id = 'IA-102.C5.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:securite_code']
+enonce = '''Un programme envoie le **total des ventes** chaque lundi, toujours à la même adresse. Quels droits ?'''
+indices = [
+  '''Donne le minimum qui lui permet de finir son travail.''',
+]
+solution = '''Lire, et une seule destination. Même détourné, il ne peut écrire à personne d'autre.'''
+
+[[question.choix]]
+texte = '''Lire les ventes, écrire à cette adresse seulement'''
+correct = true
+
+[[question.choix]]
+texte = '''Lire les ventes, écrire à toutes les adresses de l'entreprise'''
+erreur = 'logique:cause'
+retour = '''À combien d'adresses écrit-il ?'''
+
+[[question.choix]]
+texte = '''Modifier les ventes, au cas où'''
+erreur = 'logique:cause'
+retour = '''Que doit-il modifier ?'''

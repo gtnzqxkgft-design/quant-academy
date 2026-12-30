@@ -1,0 +1,345 @@
+
+
+[[question]]
+id = 'IA-102.C4.E01'
+type = 'probleme'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''```text
+line 14
+  afficher('vis')
+line 6
+  return stock[nom]
+KeyError: 'vis'
+```
+
+`stock` est un dictionnaire.'''
+indices = [
+  '''Commence par la dernière ligne.''',
+]
+solution = '''Le message montre l'endroit de l'arrêt. La cause est plus haut : un nom mal écrit, ou un stock mal rempli.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''À quelle ligne Python s'arrête-t-il ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''La dernière ligne citée.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Laquelle est lancée en dernier ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que veut dire l'erreur ?'''
+solution = '''« Key » : la clé du dictionnaire.'''
+
+[[question.partie.choix]]
+texte = '''`'vis'` n'est pas dans le stock'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il reste zéro vis'''
+erreur = 'logique:cause'
+retour = '''Un stock à zéro provoque-t-il une erreur ?'''
+
+[[question.partie.choix]]
+texte = '''`stock` n'existe pas'''
+erreur = 'enonce:mal_lu'
+retour = '''Serait-ce alors un `NameError` ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Où cherches-tu la **cause** ?'''
+solution = '''La ligne 6 est juste : elle a reçu un nom qu'elle ne connaît pas.'''
+
+[[question.partie.choix]]
+texte = '''Là où le stock est rempli'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ligne 6, elle est fausse'''
+erreur = 'logique:cause'
+retour = '''Marche-t-elle avec un nom connu ?'''
+
+[[question.partie.choix]]
+texte = '''Dans la liste des erreurs de Python'''
+erreur = 'logique:cause'
+retour = '''Le mot est-il incompris ?'''
+
+[[question]]
+id = 'IA-102.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Trouve le **premier texte** que Python ne sait pas lire comme un nombre. Aucun : renvoie `''`.'''
+corrige = '''
+def coupable(l):
+    for t in l:
+        try:
+            float(t)
+        except ValueError:
+            return t
+    return ''
+'''
+depart = '''
+def coupable(l):
+    for t in l:
+        try:
+            ___
+        except ValueError:
+            return t
+    return ''
+'''
+indices = [
+  '''Essaie de convertir chaque texte.''',
+]
+solution = '''Un message d'erreur qui cite la valeur fautive fait gagner une heure.'''
+
+[[question.test]]
+appel = '''coupable(['3', '4,5', '7'])'''
+attendu = ''''4,5''''
+message = '''Une virgule de trop.'''
+
+[[question.test]]
+appel = '''coupable(['2.5', 'x'])'''
+cache = true
+attendu = ''''x''''
+message = '''Et un nombre à point ?'''
+
+[[question.test]]
+appel = '''coupable([])'''
+cache = true
+attendu = ''''''''
+message = '''Et une liste vide ?'''
+
+[[question.piege]]
+programme = '''
+def coupable(l):
+    for t in l:
+        try:
+            int(t)
+        except ValueError:
+            return t
+    return ''
+'''
+erreur = 'logique:cause'
+retour = '''Un nombre avec un point est-il illisible ?'''
+
+[[question.piege]]
+programme = '''
+def coupable(l):
+    for t in l:
+        try:
+            float(t)
+        except ValueError:
+            return l[0]
+    return ''
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le premier texte, ou le premier texte fautif ?'''
+
+[[question]]
+id = 'IA-102.C4.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-102:relire_code']
+enonce = '''Un fichier de **$<<n>>$ lignes**, une seule fautive. Lire une ligne prend **1 seconde**. Une coupe en deux, avec son essai, prend **30 secondes**. Combien de secondes gagnes-tu à couper, si la ligne fautive est **la dernière** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-30*<<a>>' }
+indices = [
+  '''Il faut $<<a>>$ coupes.''',
+]
+solution = '''Couper coûte cher au début, et presque rien ensuite.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une seule coupe suffit-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le temps des coupes, ou le temps gagné ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', n = '512', r = '242', w1 = '482', w2 = '270' }
+
+[[question.jeu]]
+valeurs = { a = '10', n = '1024', r = '724', w1 = '994', w2 = '300' }
+
+[[question.jeu]]
+valeurs = { a = '11', n = '2048', r = '1718', w1 = '2018', w2 = '330' }
+
+[[question]]
+id = 'IA-102.C4.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Un tri échoue sur un fichier de clients. Quel **cas réduit** gardes-tu ?'''
+indices = [
+  '''Le plus petit qui échoue encore.''',
+]
+solution = '''Trois mots suffisent à montrer le problème des accents, sans aucun nom de client.'''
+
+[[question.choix]]
+texte = '''`['b', 'é', 'a']`'''
+correct = true
+
+[[question.choix]]
+texte = '''Les cent premiers clients du fichier'''
+erreur = 'logique:cause'
+retour = '''Peux-tu tout lire d'un coup d'œil ?'''
+
+[[question.choix]]
+texte = '''`['a', 'b']`, qui se range bien'''
+erreur = 'logique:cause'
+retour = '''Ce cas montre-t-il le bogue ?'''
+
+[[question]]
+id = 'IA-102.C4.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Prix 100 €, remise 10 %, puis taxe 20 % : tu attends 108 €. Le programme affiche **110 €**. Deux pistes :
+
+**A** : les pourcentages sont additionnés, $+20 - 10 = +10$ %.
+
+**B** : la remise est de 10 **€**, retirés après la taxe.'''
+indices = [
+  '''Fais les trois calculs avec 200 €.''',
+]
+solution = '''Si l'écran montre 230, c'est B. Un seul essai, et l'une des deux pistes disparaît.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec **200 €**, quelle est la bonne réponse ?'''
+reponse = '216'
+verif = { calcul = '216' }
+solution = '''$200 \times 0{,}9 \times 1{,}2$.'''
+
+[[question.partie.piege]]
+reponse = '220'
+erreur = 'unite:pourcentage'
+retour = '''La taxe se calcule-t-elle avant, ou après la remise ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec 200 €, que donne la piste **A** ?'''
+reponse = '220'
+verif = { calcul = '220' }
+solution = '''10 % de plus.'''
+
+[[question.partie.piege]]
+reponse = '210'
+erreur = 'unite:pourcentage'
+retour = '''10 € ou 10 % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec 200 €, que donne la piste **B** ?'''
+reponse = '230'
+verif = { calcul = '230' }
+solution = '''$200 \times 1{,}2 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '220'
+erreur = 'unite:pourcentage'
+retour = '''Dans la piste B, retires-tu des euros ou des % ?'''
+
+[[question]]
+id = 'IA-102.C4.E06'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''On attendait **6**. Que voit-on ?'''
+affiche = '''
+for l in [[1, 2], [3]]:
+    s = 0
+    for x in l:
+        s = s + x
+print(s)
+'''
+acceptees = ['''3''']
+indices = [
+  '''À chaque nouvelle liste, que devient `s` ?''',
+]
+solution = '''`s = 0` est au mauvais endroit : le total repart de zéro à chaque liste.'''
+
+[[question.piege]]
+reponse = '''6'''
+erreur = 'logique:cause'
+retour = '''Combien de fois lit-on la ligne `s = 0` ?'''
+
+[[question.piege]]
+reponse = '''3
+3'''
+erreur = 'enonce:mal_lu'
+retour = '''Le print est-il dans la boucle ?'''
+
+[[question]]
+id = 'IA-102.C4.E07'
+type = 'qcm'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''Quel message donne à l'IA la **meilleure chance** de trouver ?'''
+indices = [
+  '''Cherche l'entrée, l'attendu et l'obtenu.''',
+]
+solution = '''Court, complet, et sans correctif demandé trop tôt.'''
+
+[[question.choix]]
+texte = '''« `tri([2, 10])` rend `[10, 2]`. J'attends `[2, 10]`. Causes possibles ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Mon tri est bizarre, tu peux regarder tout le projet et le réparer vite ? »'''
+erreur = 'logique:cause'
+retour = '''Que doit-elle observer ?'''
+
+[[question.choix]]
+texte = '''« Réécris la fonction de tri proprement »'''
+erreur = 'logique:cause'
+retour = '''Saura-t-elle ce qui n'allait pas ?'''
+
+[[question]]
+id = 'IA-102.C4.E08'
+type = 'nombre'
+niveau = 3
+competences = ['IA-102:relire_code']
+enonce = '''À chaque proposition, l'IA donne la bonne cause dans **$<<p>>$ %** des cas. Tu lui demandes **deux** causes, supposées indépendantes. Quelle est la chance qu'**au moins une** soit la bonne, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100-(100-<<p>>)*(100-<<p>>)/100' }
+indices = [
+  '''Les deux sont fausses $<<z>>$ fois sur 100.''',
+]
+solution = '''Demander plusieurs causes coûte dix secondes. Encore faut-il un essai pour choisir.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Une chance peut-elle dépasser 100 % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Les deux fausses, ou au moins une juste ?'''
+
+[[question.jeu]]
+valeurs = { p = '60', z = '16', r = '84', w1 = '120', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { p = '55', z = '20.25', r = '79.75', w1 = '110', w2 = '20.25' }
+
+[[question.jeu]]
+valeurs = { p = '70', z = '9', r = '91', w1 = '140', w2 = '9' }
