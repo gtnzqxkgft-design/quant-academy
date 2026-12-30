@@ -259,8 +259,8 @@ async function sky(browser, device, scheme, manifest) {
   if (facts.lit !== 0) fail(`${where} : ${facts.lit} étoile(s) allumée(s) au départ`);
   else ok('aucune étoile allumée au départ');
   if (facts.written !== written) fail(`${where} : ${facts.written} étoiles « leçons prêtes » pour ${written} modules rédigés`);
-  if (facts.background !== 'rgb(11, 13, 20)') fail(`${where} : fond du ciel ${facts.background} (attendu #0B0D14)`);
-  else ok('panneau du ciel #0B0D14');
+  if (facts.background !== 'rgb(19, 32, 47)') fail(`${where} : fond du ciel ${facts.background} (attendu #13202F)`);
+  else ok('panneau du ciel #13202F');
   if (facts.words !== manifest.modules.length) fail(`${where} : ${facts.words} étoiles dans la liste en mots`);
   if (!facts.goals.some((g) => /^\d+ cartes? avant de finir « .+ »$/.test(g.replace(/ /g, ' ')))) fail(`${where} : pas de but proche en cartes (${facts.goals.join(' | ')})`);
   else ok(`buts proches : ${facts.goals.map((g) => g.replace(/ /g, ' ')).join(' ; ')}`);
@@ -486,13 +486,18 @@ async function installable(browser, served, manifest) {
   // Every course is kept on the device, the one opened before the service worker took control included (horsligne.mjs).
   const lesson = manifest.modules.flatMap((m) => m.chapitres).find((c) => c.n_cards > 0).id;
   const { fichiers, classeurs, moteur } = readJson(path.join(DIST, 'content', 'fichiers.json'));   // Python's slices are kept in the same store
-  const listed = Object.keys({ ...fichiers, ...classeurs, ...moteur?.fichiers }).length;
+  const listed = Object.keys({ ...fichiers, ...classeurs, ...moteur?.fichiers, ...moteur?.outils?.fichiers }).length;
   let kept = 0;
   for (let k = 0; k < 200 && kept < listed; k += 1) {
     await page.waitForTimeout(300);
     kept = await page.evaluate(async () => (await (await caches.open('qa-cours')).keys()).filter((r) => r.url.includes('?e=')).length);
   }
-  if (kept !== listed) fail(`${where} : ${kept} fichiers de cours gardés sur ${listed}`);
+  if (kept !== listed) {
+    const known = Object.keys({ ...fichiers, ...classeurs, ...moteur?.fichiers, ...moteur?.outils?.fichiers });
+    const urls = await page.evaluate(async () => (await (await caches.open('qa-cours')).keys()).filter((r) => r.url.includes('?e=')).map((r) => r.url));
+    const more = urls.filter((url) => !known.some((one) => decodeURI(url).includes(`/${one}?e=`)));
+    fail(`${where} : ${kept} fichiers de cours gardés sur ${listed} ; en trop : ${more.slice(0, 5).join(' ')} ; doubles : ${urls.length - new Set(urls.map((url) => url.split('?')[0])).size}`);
+  }
   else ok(`les ${listed} fichiers des cours gardés pour le hors-ligne, sans les ouvrir`);
 
   await page.evaluate((id) => { location.hash = `#/lecon/${id}`; }, lesson);

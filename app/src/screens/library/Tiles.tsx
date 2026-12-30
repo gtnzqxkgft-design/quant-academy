@@ -6,7 +6,8 @@ import type { Manifest } from '../../content/types';
 import type { LangueInfo } from '../../content/langues';
 import { plural } from '../../ui/format';
 import '../../ui/library.css';
-import { Drawing, inkOf } from './Cover';
+import { Couverture } from '../../ui/Couverture';
+import { inkOf } from './Cover';
 import { shelves } from './library';
 
 /** A short name for a tile: the whole one is the title of the page it opens. */
@@ -19,7 +20,7 @@ const ORDER = ['maths', 'finance', 'physique', 'ia', 'info', 'pro'];
 const place = (id: string): number => { const k = ORDER.indexOf(id); return k < 0 ? ORDER.length : k; };
 
 /** The workshop is not a subject, but it is reached from here: a phone has no tab for it. */
-const STUDIO = { ['--qa-cover' as string]: 'linear-gradient(160deg, #3A3F7A, #171A35)', ['--qa-trait' as string]: 'var(--qa-violet)' };
+const STUDIO = { ['--qa-cover' as string]: 'var(--qa-marine)' };
 
 /** `serre`: the name alone, three by three (Aujourd'hui). */
 export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest; langue: LangueInfo | null | undefined; serre?: boolean }) {
@@ -30,7 +31,7 @@ export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest;
         <Fragment key={id}>
         <li data-id={id}>
           <Link href={`/cours/matiere/${id}`} className="qa-tile" style={inkOf(id)} data-domain={id}>
-            <Drawing names={[id]} className="qa-tile-art" />
+            <span className="qa-tile-art"><Couverture matiere={id} /></span>
             <span className="qa-tile-name">{(serre ? TIGHT[id] : undefined) ?? SHORT[id] ?? label}</span>
             {!serre && <span className="qa-tile-meta">{modules.length > 0 ? plural(modules.length, 'module prêt', 'modules prêts') : 'En préparation'}</span>}
           </Link>
@@ -38,7 +39,7 @@ export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest;
         {id === 'info' && (
           <li data-id="studio">
             <Link href="/studio" className="qa-tile" style={STUDIO} data-domain="studio">
-              <Drawing names={['studio']} className="qa-tile-art" />
+              <span className="qa-tile-art"><Couverture matiere="studio" /></span>
               <span className="qa-tile-name">Studio</span>
               {!serre && <span className="qa-tile-meta">Programmes à modifier</span>}
             </Link>
@@ -49,7 +50,7 @@ export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest;
       {langue && (
         <li data-id="langues">
           <Link href="/langues" className="qa-tile" style={inkOf('langues')} data-domain="langues">
-            <span className="qa-tile-art qa-tile-sign" lang="zh-Hans" aria-hidden="true">文</span>
+            <span className="qa-tile-art"><Couverture matiere="langues" /></span>
             <span className="qa-tile-name">Langues</span>
             {!serre && <span className="qa-tile-meta">{langue.titre}, {plural(langue.semaines.length, 'semaine')}</span>}
           </Link>

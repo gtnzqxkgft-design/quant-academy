@@ -55,14 +55,28 @@ async function covers(page, where) {
     return [...el.querySelectorAll('.qa-cover-title, .qa-tile-name, .qa-tile-meta')].some((t) => { const r = t.getBoundingClientRect(); return t.scrollWidth > t.clientWidth + 1 || r.top < box.top || r.bottom > box.bottom || r.right > box.right; });
   }).map((el) => el.textContent.trim().slice(0, 60)));
   check(cut.length === 0, `${where} : aucun titre coupé`, cut.join(' | '));
-  const over = await page.locator('.qa-tile:visible, .qa-cover:visible').evaluateAll((els) => els.filter((el) => {
-    const art = el.querySelector('.qa-tile-art, .qa-cover-art, .qa-cover-sign')?.getBoundingClientRect();
-    if (!art) return false;
-    return [...el.querySelectorAll('.qa-cover-title, .qa-tile-name, .qa-tile-meta')].some((t) => {
-      const range = document.createRange(); range.selectNodeContents(t);
-      return [...range.getClientRects()].some((r) => r.right > art.left + 2 && r.left < art.right - 2 && r.bottom > art.top + 4 && r.top < art.bottom - 4);
-    });
-  }).map((el) => el.textContent.trim().slice(0, 60)));
+  // The drawing fills its tile: what counts is what it paints, looked for under the letters every few pixels.
+  const over = await page.locator('.qa-tile:visible, .qa-cover:visible').evaluateAll((els) => {
+    const ART = '.qa-tile-art, .qa-cover-art, .qa-cover-sign, .qa-scene';
+    const paint = document.createElement('style');
+    paint.textContent = `:is(${ART}), :is(${ART}) * { pointer-events: visiblePainted !important; }`;
+    document.head.append(paint);
+    const from = [scrollX, scrollY];
+    const found = els.filter((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return [...el.querySelectorAll('.qa-cover-title, .qa-tile-name, .qa-tile-meta')].some((t) => {
+        const range = document.createRange(); range.selectNodeContents(t);
+        return [...range.getClientRects()].some((r) => {
+          for (let y = r.top + 4; y < r.bottom - 3; y += 5) for (let x = r.left + 1; x < r.right; x += 6) {
+            if (document.elementsFromPoint(x, y).some((one) => one instanceof SVGGeometryElement && one.closest(ART) && el.contains(one))) return true;
+          }
+          return false;
+        });
+      });
+    }).map((el) => el.textContent.trim().slice(0, 60));
+    paint.remove(); scrollTo(from[0], from[1]);
+    return found;
+  });
   check(over.length === 0, `${where} : aucun dessin sous un titre`, over.join(' | '));
 }
 

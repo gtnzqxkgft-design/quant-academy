@@ -83,7 +83,7 @@ function Try({ onDone }: { onDone: () => void }) {
   const over = step === 3;
   useEffect(() => { if (over) result.current?.focus({ preventScroll: true }); }, [over]);
   return (
-    <Nuit bord="haut" graine="premiere" className="qa-first-nuit qa-rise" data-etape={String(step)}>
+    <Nuit bord="haut" className="qa-first-nuit qa-rise" data-etape={String(step)}>
       <div className="qa-essai">
         <div className="qa-essai-dire">
           <p className="qa-nuit-matiere">Essaie d'abord. Une minute.</p>

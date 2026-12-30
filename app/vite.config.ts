@@ -93,8 +93,8 @@ const pwa = VitePWA({
     scope: './',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#F1F2F7',
-    theme_color: '#F1F2F7',
+    background_color: '#F4F2ED',
+    theme_color: '#F4F2ED',
     categories: ['education'],
     icons: [
       { src: 'icons/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -109,7 +109,7 @@ const pwa = VitePWA({
       'assets/*.{js,css}',
       'assets/inter-latin-*.woff2',
       'assets/inter-greek-wght-*.woff2',              // Δ, π, θ in the sentences of the lessons
-      'assets/bricolage-grotesque-latin-wght-*.woff2',  // the titles, one variable file
+      'assets/instrument-sans-latin-wght-*.woff2',  // the titles, one variable file
       'assets/KaTeX_*.woff2',
       'content/manifest.json',
       'content/fichiers.json',

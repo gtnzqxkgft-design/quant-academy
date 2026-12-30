@@ -620,12 +620,12 @@ def theme_svg(text: str, *, dark: bool) -> str:
 # The hue of a subject in its figures: (a line or a dot, the flat of an area), for the light and the dark theme. The
 # lines pass 4.5:1 on the ground of a figure. One hue only: light and dark areas keep their meaning without it.
 FIGURE_INKS: Mapping[str, tuple[tuple[str, str], tuple[str, str]]] = {
-    'maths': (('#3F46C8', '#7C86F5'), ('#A5B4FC', '#818CF8')),
-    'physique': (('#0B6A94', '#38BDF8'), ('#7DD3FC', '#38BDF8')),
-    'info': (('#7430CF', '#B98CFB'), ('#D8B4FE', '#A855F7')),
-    'ia': (('#0F766E', '#2DD4BF'), ('#5EEAD4', '#2DD4BF')),
-    'finance': (('#875800', '#F2B01E'), ('#FCD34D', '#F2B01E')),
-    'pro': (('#3D4F6B', '#8FA3C2'), ('#CBD5E1', '#94A3B8')),
+    'maths': (('#2F6391', '#7FA6CC'), ('#9DC1E2', '#6FA0CC')),
+    'physique': (('#4A5AA0', '#93A0D6'), ('#B9BFE6', '#8A97D0')),
+    'info': (('#1F6B73', '#6FB3B8'), ('#86CDD0', '#58A5AB')),
+    'ia': (('#9A4A33', '#DB937A'), ('#EFA48A', '#CF7B5F')),
+    'finance': (('#2B6B52', '#7DB898'), ('#9ED3B9', '#62A585')),
+    'pro': (('#7A6033', '#C6A96F'), ('#DCC69C', '#B7995C')),
 }
 _SHAPE_RE = re.compile(r'<(?:path|rect|circle|ellipse|line|polyline|polygon|g)\b[^>]*currentColor[^>]*>')
 _ATTRIBUTE_RE = re.compile(r'(?<![\w-])(fill|stroke|fill-opacity|stroke-width)="([^"]*)"')

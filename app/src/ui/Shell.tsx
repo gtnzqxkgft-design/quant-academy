@@ -114,9 +114,10 @@ function Tabs({ due, wide = false }: { due: number; wide?: boolean }) {
 export function Mark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="var(--qa-mark, var(--qa-sky))" />
-      <path d="M16 6.5l2.2 6.3 6.3 2.2-6.3 2.2L16 23.5l-2.2-6.3L7.5 15l6.3-2.2z" fill="var(--qa-nuit-encre)" />
-      <circle cx="23.5" cy="23" r="1.6" fill="var(--qa-nuit-action)" />
+      <rect width="32" height="32" rx="9" fill="#1F3A57" />
+      <path d="M5 24.5C12.5 24.5 20 20 26.5 6.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M11.5 27L27 14" stroke="#E5B871" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="19.6" cy="17.8" r="2.6" fill="#E5B871" stroke="#1F3A57" strokeWidth="1.2" />
     </svg>
   );
 }

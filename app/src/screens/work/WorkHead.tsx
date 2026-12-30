@@ -3,6 +3,7 @@
 import { Link } from 'wouter';
 import type { ReactNode } from 'react';
 import type { ChapterInfo, ModuleInfo } from '../../content/types';
+import { Couverture } from '../../ui/Couverture';
 import { Drawing, inkOf } from '../library/Cover';
 import '../../ui/library.css';
 
@@ -10,6 +11,7 @@ export function WorkHead({ title, info, children }: { title: string; info: { mod
   const { module, chapter } = info;
   return (
     <header className="qa-modhead qa-workhead mb-5" style={inkOf(module.domain)}>
+      <Couverture matiere={module.domain} trame />
       <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
       <p className="qa-workhead-module">{module.titre}</p>
       <h1 className="qa-modhead-title">{title}</h1>

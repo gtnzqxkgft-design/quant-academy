@@ -10,7 +10,7 @@ import { daysOf, dayOf, splitWeek, weekMinutes, type LangueState } from '../../s
 import type { LearnerState } from '../../store/learner';
 import { capitalize, hoursText } from '../../ui/format';
 import { Icon } from '../../ui/icons';
-import { Constellation, Nuit } from '../../ui/Nuit';
+import { Etapes, Nuit } from '../../ui/Nuit';
 import { garder, type Fiche } from './donnees';
 
 const OBJECTIF = 27;
@@ -125,9 +125,8 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
         </header>
         <div className="qa-deux">
           <div className="qa-grande">
-            <Nuit className="qa-hero lg-nuit qa-rise" graine="chinois" aria-label="Le premier jour">
-              <Constellation points={days.filter((one) => one.semaine === un.semaine).map((one) => ({ titre: one.titre, etat: one.id === un.id ? 'ici' : 'a-faire' }))}
-                nom="jour" noms={false} haut={104} graine="semaine" className="lg-ciel" />
+            <Nuit className="qa-hero lg-nuit qa-rise" matiere="langues" aria-label="Le premier jour">
+              <Etapes points={days.filter((one) => one.semaine === un.semaine).map((one) => ({ titre: one.titre, etat: one.id === un.id ? 'ici' : 'a-faire' }))} nom="jour" className="lg-ciel" />
               <p className="qa-nuit-texte mt-3 font-medium">Jour 1</p>
               <h2 className="qa-hero-title mt-1">{un.titre}</h2>
               <p className="mt-3">{un.duree_min}{'\u00a0'}min. Tu écoutes d'abord, tu parles ensuite.</p>

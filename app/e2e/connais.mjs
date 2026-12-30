@@ -632,7 +632,7 @@ async function parcours(browser, name) {
   check(JSON.stringify(shown) === JSON.stringify(written), `modules du parcours affichés ${shown}`, `modules rédigés dans l'ordre : ${shown.join(', ')}`);
   const coming = (await page.locator('[data-coming] li').allTextContents()).map(flat);
   const next = PATH.modules.map(moduleOf).filter((m) => !m.chapitres.some((c) => c.n_cards > 0)).slice(0, 3);
-  check(coming.length === 3 && next.every((m, k) => coming[k].includes(flat(m.titre)) && coming[k].includes('Pas encore rédigé')), `à venir ${JSON.stringify(coming)}`, `à venir : ${next.map((m) => m.titre).join(' ; ')}`);
+  check(coming.length === next.length && next.every((m, k) => coming[k].includes(flat(m.titre)) && coming[k].includes('Pas encore rédigé')), `à venir ${JSON.stringify(coming)}`, `à venir : ${next.map((m) => m.titre).join(' ; ')}`);
   // Every domain with a written module outside the path, folded, in the order of the domains.
   const outside = manifest.modules.filter((m) => !PATH.modules.includes(m.id) && m.chapitres.some((c) => c.n_cards > 0));
   const domains = manifest.domains.map((d) => d.id).filter((id) => outside.some((m) => m.domain === id));

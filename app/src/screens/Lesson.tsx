@@ -433,7 +433,7 @@ export function Lesson({ id }: { id: string }) {
             title="Lecture continue (L)"><Icon name="book" size={21} /></Link>
         </div>
         <div className="qa-lesson-sub">
-          <span>{sub}</span>
+          <span>{sub !== chapter.titre && <span className="qa-fil">{chapter.titre}</span>}{sub}</span>
           <span className="qa-lesson-sub-end">
             {previous !== null && !test && !asideNow && !below && (
               <button type="button" className="qa-back" onClick={back} title="Carte précédente (flèche gauche)">

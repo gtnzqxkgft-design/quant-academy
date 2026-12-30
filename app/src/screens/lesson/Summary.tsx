@@ -16,7 +16,7 @@ import { PauseOffer } from '../../ui/Pause';
 import { Html } from '../../ui/Html';
 import { Icon } from '../../ui/icons';
 import { plural } from '../../ui/format';
-import { Ciel, Constellation, Nuit } from '../../ui/Nuit';
+import { Constellation, Nuit } from '../../ui/Nuit';
 import { useNightBar } from '../../ui/theme';
 import { pointsOf } from './points';
 import { ReviewableContext } from './useQuestionRun';
@@ -138,7 +138,7 @@ export function SectionEnd({ chapter, entry, section, quiz, progress, onNext, on
   useNightBar(true);
   return (
     <>
-      <div className="qa-fin-fond" aria-hidden="true"><Ciel graine={chapter.id} /></div>
+      <div className="qa-fin-fond" aria-hidden="true" />
       <article className="qa-card qa-enter qa-fin" data-kind="fin-section">
         <Constellation points={pointsOf(chapter, progress, section)} quiz={quiz ? 'a-faire' : undefined} graine={chapter.id} haut={190} className="qa-fin-ciel" />
         <h2 className="qa-fin-titre">Section {section + 1} reliée</h2>
@@ -221,7 +221,7 @@ export function ChapterEnd({ chapter, progress, next, entry, onRestart, onOpen }
   return (
     <>
       <article className="qa-card qa-enter" data-kind="fin-chapitre">
-        <Nuit graine={chapter.id} className="qa-fin-bande">
+        <Nuit className="qa-fin-bande">
           <Constellation points={pointsOf(chapter, progress, null)} quiz={quiz ? 'a-faire' : undefined} graine={chapter.id} haut={132} className="qa-fin-ciel" />
           <p className="qa-nuit-matiere">Fin du chapitre</p>
           <h2 className="qa-card-hero-title">{chapter.titre}</h2>

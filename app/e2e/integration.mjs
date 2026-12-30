@@ -126,7 +126,7 @@ async function inspect(page, where) {
       + `${Math.round(rect.left)}→${Math.round(rect.right)} « ${(el.textContent ?? '').trim().slice(0, 40)} »`;
     for (const el of document.body.querySelectorAll('*')) {
       const inMath = el.parentElement?.closest('.katex');
-      if (inMath || el.closest('.qa-ciel')) continue;                    // the drawn sky runs past its band on purpose
+      if (inMath || el.closest('.qa-nuit-dessin, .qa-couverture, .qa-nappe')) continue;   // a drawing runs past its band on purpose
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) continue;
       let clipper = null;
@@ -528,7 +528,7 @@ async function wholeChapter(browser, name) {
   await page.goto(BASE + '#/');
   await page.waitForSelector('.qa-goal');             // first opening: the weekly goal, asked once
   await page.locator('.qa-goal', { hasText: '20 h' }).click();
-  await page.waitForSelector('.qa-hero .qa-constellation');
+  await page.waitForSelector('.qa-hero .qa-troncons');
   await settle(page);
   await shoot('accueil');
   await inspect(page, `${name} accueil`);
@@ -624,7 +624,7 @@ async function wholeChapter(browser, name) {
 
   // The home screen now offers the next chapter.
   await page.goto(BASE + '#/');
-  await page.waitForSelector('.qa-hero .qa-constellation');
+  await page.waitForSelector('.qa-hero .qa-troncons');
   await settle(page);
   await shoot('accueil-apres-chapitre');
   await inspect(page, `${name} accueil après le chapitre`);
@@ -646,13 +646,20 @@ async function autoChapters(browser, name) {
   const page = await context.newPage();
   watch(page, `${name} auto`);
   const keyboard = name === 'desktop';
+  // Only a chapter still converted: a rewritten one asks for programs, played by the tests of the lessons (e2e/journee.mjs, e2e/connais.mjs).
+  const rewritten = new Set(readJson(path.join(CONTENT, 'manifest.json')).modules.flatMap((m) => m.chapitres).filter((c) => c.hand_written).map((c) => c.id));
   for (const [id, count, plans] of AUTO) {
+    if (rewritten.has(id)) { note(`${name} : ${id} est réécrit à la main, plus rien à essayer ici`); continue; }
     const chapter = readJson(path.join(CONTENT, 'chapters', `${id}.json`));
     const shoot = shooter(page, `${name}-auto-${id.replace('.', '-')}`);
     await page.goto(BASE + `#/lecon/${id}`);
     // A card of this chapter: the last screen of the previous one stays for an instant (same page, hash route).
     await page.waitForSelector(`.qa-stage article[data-card^="${id}."]`);
     let here = await current(page);
+    if (here.slot === 'mission') {
+      await playCard(page, chapter, here, plans, shoot, keyboard);
+      here = await waitForChange(page, here);
+    }
     let played = 0;
     for (; played < count && here.slot === 'card'; played += 1) {
       const before = here;
@@ -670,7 +677,7 @@ async function autoChapters(browser, name) {
         const open = indexedDB.open('quant-academy-v2');
         await new Promise((resolve) => { open.onsuccess = resolve; });
         const tx = open.result.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put({ key: `pos:${chapterId}`, value: { key: cardId, section: 0, index: 0, sections: 1, cards: 1, section_title: '', ts: '' } });
+        tx.objectStore('kv').put({ key: `pos:${chapterId}`, value: { key: cardId, section: 0, index: 0, sections: 1, cards: 1, section_title: '', ts: new Date().toISOString() } });
         await new Promise((resolve) => { tx.oncomplete = resolve; });
         open.result.close();
       }, [id, target.id]);

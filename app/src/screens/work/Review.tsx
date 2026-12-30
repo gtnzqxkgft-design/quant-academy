@@ -224,7 +224,7 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
   return (
     <div className="qa-page">
       <h1 className="qa-h1 mt-2 md:mt-0">Réviser</h1>
-      <Nuit graine="revision" className="qa-rest mt-5 qa-rise">
+      <Nuit className="qa-rest mt-5 qa-rise">
         <h2 className="qa-nuit-titre">{next ? 'Rien à réviser aujourd\'hui.' : 'Pas encore de révision.'}</h2>
         <p className="qa-nuit-texte mt-3" style={{ maxWidth: '34em' }}>
           {next

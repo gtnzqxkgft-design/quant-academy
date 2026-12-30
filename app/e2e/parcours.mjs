@@ -500,7 +500,7 @@ async function scenarioReal(browser, name, scheme, manifest) {
   await page.waitForSelector('.qa-goal');
   await shoot('premiere-ouverture');
   await page.locator('.qa-goal', { hasText: '20 h' }).click();
-  await page.waitForSelector('.qa-hero .qa-constellation');
+  await page.waitForSelector('.qa-hero .qa-troncons');
   await settle(page);
   await shoot('accueil');
   await auditText(page, `${where} accueil`);
@@ -599,7 +599,7 @@ async function scenarioReal(browser, name, scheme, manifest) {
   await page.waitForSelector('.qa-stage article.qa-card');
 
   await page.goto(BASE + '#/');
-  await page.waitForSelector('.qa-hero .qa-constellation');
+  await page.waitForSelector('.qa-hero .qa-troncons');
   await settle(page);
   await shoot('accueil-reprise');
   const resume = (await page.locator('.qa-hero [data-action="continuer"]').textContent())?.trim();
@@ -607,7 +607,7 @@ async function scenarioReal(browser, name, scheme, manifest) {
 
   for (const tab of [['Carte', 'carte'], ['Réviser', 'reviser'], ['Moi', 'moi']]) {
     await page.locator(name === 'phone' ? '.qa-tabbar a' : '.qa-rail a', { hasText: tab[0] }).click();
-    await page.waitForSelector('.qa-page h1');
+    await page.waitForSelector('main h1');
     await settle(page);
     await shoot(`onglet-${tab[1]}`);
     await auditText(page, `${where} ${tab[1]}`);

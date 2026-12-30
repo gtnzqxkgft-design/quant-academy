@@ -8,6 +8,7 @@ import { useDrafts } from '../../store/moduleTest';
 import { useNow } from '../../store/useLearner';
 import { DomainChip, domainLabel } from '../../ui/bits';
 import { aboutDuration, namedModules, plural, shortTitle } from '../../ui/format';
+import { Couverture } from '../../ui/Couverture';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { NotFound } from '../Soon';
@@ -69,6 +70,7 @@ export function ModulePage({ id }: { id: string }) {
       {asked !== null ? <Back href="/cours">Résultats pour « {asked} »</Back>
         : <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>}
       <header className="qa-modhead mt-4" style={inkOf(module.domain)}>
+        <Couverture matiere={module.domain} trame />
         <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
         <h1 className="qa-modhead-title">{name}</h1>
         {more && <p className="qa-modhead-more">{more.charAt(0).toLocaleUpperCase('fr') + more.slice(1)}</p>}

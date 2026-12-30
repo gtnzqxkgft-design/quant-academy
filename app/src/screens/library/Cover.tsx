@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { Domain, ModuleInfo } from '../../content/types';
 import { namedModules, plural, shortTitle } from '../../ui/format';
+import { Couverture } from '../../ui/Couverture';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { MODULE_DRAWINGS } from './drawings';
@@ -89,6 +90,7 @@ export function BookCover({ book }: { book: Book }) {
   return (
     <Link href={`/cours/${module.id}`} className="qa-book" data-module={module.id} data-state={state}>
       <span className="qa-cover" style={inkOf(module.domain)}>
+        <Couverture matiere={module.domain} trame />
         <Drawing names={[module.id, module.departement, module.domain]} className="qa-cover-art" />
         <span className="qa-cover-title">{shortTitle(module.titre)}</span>
         {state === 'cours' && <span className="qa-cover-bar" aria-hidden="true"><i style={{ width: `${Math.max(4, percent)}%` }} /></span>}
@@ -133,6 +135,7 @@ export function WeekCover({ titre, days, minutes, signe, n }: { titre: string; d
   return (
     <Link href="/langues" className="qa-book" data-semaine={n}>
       <span className="qa-cover" style={inkOf('langues')}>
+        <Couverture matiere="langues" trame />
         <span className="qa-cover-sign" lang="zh-Hans" aria-hidden="true">{signe}</span>
         <span className="qa-cover-title">{titre}</span>
       </span>

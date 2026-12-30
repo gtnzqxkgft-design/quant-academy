@@ -102,8 +102,10 @@ Ils ne sont pas copiés dans ce dépôt : `npm` les installe d'après `app/packa
 | Workbox (Google LLC) | MIT |
 | pypdf (Mathieu Fenniak et les auteurs de pypdf), lecture des PDF ; sa licence est dans `app/python/pypdf.zip` | BSD à 3 clauses |
 | Tailwind CSS (styles), Vite (petit chargeur) | MIT |
-| Inter (The Inter Project Authors) | SIL Open Font License 1.1 |
-| Space Grotesk (The Space Grotesk Project Authors) | SIL Open Font License 1.1 |
+| Gabarito (The Gabarito Project Authors) | SIL Open Font License 1.1 |
+| Figtree (The Figtree Project Authors) | SIL Open Font License 1.1 |
+| Kalam (Indian Type Foundry) | SIL Open Font License 1.1 |
+| Inter (The Inter Project Authors), pour les lettres accentuées du pinyin | SIL Open Font License 1.1 |
 
 Les autres outils de construction et de test (Vitest, TypeScript, etc.) ne sont pas dans l'app construite.
 

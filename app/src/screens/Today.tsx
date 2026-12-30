@@ -1,4 +1,4 @@
-// #/ — Aujourd'hui, in four parts: the night with the chapter drawn as a constellation and ONE main action, two gestures
+// #/ — Aujourd'hui, in four parts: the band with the chapter as a line of steps and ONE main action, two gestures
 // (Réviser, Chinois), the subjects, the week. The path, its chapters and the blocks of the day are in « Mon parcours »
 // (library/Parcours.tsx). No identifier on screen. The first opening asks one question: the weekly goal.
 
@@ -22,7 +22,7 @@ import { aboutDuration, daysAgo, hoursText, longDate, plural, shortTitle } from 
 import { ProgressBar } from '../ui/bits';
 import { Icon } from '../ui/icons';
 import { chapterChoices, Known, useFocusNext, type KnownChoice } from '../ui/Known';
-import { Constellation, Nuit, type Point } from '../ui/Nuit';
+import { Etapes, Nuit, type Point } from '../ui/Nuit';
 import { PauseOffer } from '../ui/Pause';
 import '../ui/accueil.css';
 import type { Position } from './Lesson';
@@ -104,12 +104,11 @@ function Hero({ entry, mode, chapter, progress, position, known, detour, passed,
   const begun = share > 0 || resume;
   const what = rewritten ? 'reecrit' : begun ? 'suite' : mode === 'next' ? 'suivant' : 'premier';
   return (
-    <Nuit bord="haut" graine={entry.chapter.id} className="qa-hero qa-rise" data-hero={entry.chapter.id} data-mode={what}>
+    <Nuit bord="haut" matiere={entry.module.domain} className="qa-hero qa-rise" data-hero={entry.chapter.id} data-mode={what}>
       {day}
-      <Constellation points={points} quiz={entry.chapter.has_quiz ? (passed ? 'fait' : 'a-faire') : undefined} graine={entry.chapter.id} haut={138} />
       <p className="qa-nuit-matiere">{shortTitle(entry.module.titre)}</p>
       <h1 className="qa-hero-title">{entry.chapter.titre}</h1>
-      <p className="qa-hint mt-2">{count > 0 ? `Section ${at + 1} sur ${count}` : aboutDuration(entry.chapter.duree_min)}</p>
+      <p className="qa-hint mt-2">{count > 0 ? `Section ${at + 1} sur ${count}${title ? `\u202f: ${title.charAt(0).toLocaleLowerCase('fr') + title.slice(1)}` : ''}` : aboutDuration(entry.chapter.duree_min)}</p>
       {rewritten && (
         <p className="qa-hint mt-2">Chapitre réécrit{'\u202f'}: ses cartes sont nouvelles, tu repars de la première. Tes notions, tes révisions et tes quiz sont gardés.</p>
       )}
@@ -118,6 +117,7 @@ function Hero({ entry, mode, chapter, progress, position, known, detour, passed,
         <Icon name="arrow-right" size={20} strokeWidth={2.2} />
       </Link>
       {left > 0 && <p className="qa-nuit-but">{begun ? 'Encore ' : ''}{plural(left, 'carte')} avant le point suivant, {hoursText(minutes)}</p>}
+      {points.length > 0 && <Etapes points={points} quiz={entry.chapter.has_quiz ? (passed ? 'fait' : 'a-faire') : undefined} className="mt-5" />}
       <Known key={entry.chapter.id} label="Je connais déjà" action="connais-chapitre" className="mt-1" choices={known} />
       {detour && (
         <p className="qa-hint mt-2">
@@ -142,7 +142,7 @@ function AllDone({ work, due, now, day }: { work: Work; due: number; now: Date; 
     work.path ? { key: 'autres', label: 'Voir les autres domaines', href: '/cours/parcours?autres' } : { key: 'carte', label: 'Voir la carte', href: '/carte' },
   ].slice(0, 2);
   return (
-    <Nuit bord="haut" className="qa-hero qa-rise" data-done="true">
+    <Nuit bord="haut" matiere="maths" className="qa-hero qa-rise" data-done="true">
       {day}
       <p className="qa-nuit-matiere mt-8">{work.path ? work.path.titre : 'Tout le programme'}</p>
       <h1 className="qa-hero-title">Aucune leçon rédigée ne t'attend</h1>

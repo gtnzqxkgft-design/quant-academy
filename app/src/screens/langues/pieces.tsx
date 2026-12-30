@@ -1,6 +1,7 @@
 // The parts every language screen is made of: the round button that plays, the small one in a line, the text that comes after
 // the sound, what is known of its proofreading.
 
+import { sentenceCase } from '../../ui/bits';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { LangueInfo, Semaine, SemaineInfo } from '../../content/langues';
@@ -173,7 +174,7 @@ export function Cadre({ tag, picto, titre, corps, carte, kind, children }:
   { tag: string; picto: PictoName | 'text' | 'eye' | 'rewind' | 'check'; titre?: string | null; corps?: string | null; carte?: string; kind: string; children?: ReactNode }) {
   return (
     <article className="qa-card qa-enter" data-kind={kind} data-card={carte}>
-      <div className="qa-tete-carte lg-tete" style={inkOf('langues')}><span className="qa-tag">{picto in PICTOS ? <Picto name={picto as PictoName} size={18} /> : <Icon name={picto as 'text'} size={17} strokeWidth={2} />}{tag}</span></div>
+      <div className="qa-tete-carte lg-tete" style={inkOf('langues')}><span className="qa-tag">{picto in PICTOS ? <Picto name={picto as PictoName} size={18} /> : <Icon name={picto as 'text'} size={17} strokeWidth={2} />}{sentenceCase(tag)}</span></div>
       {titre && <Html as="h1" html={titre} className="qa-card-title" />}
       {corps && <Html html={corps} className="qa-prose qa-card-body" />}
       {children}
