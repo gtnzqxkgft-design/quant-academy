@@ -46,7 +46,7 @@ export function Parcours() {
       {work.path && (
         <Link href={`/cours/parcours/${work.path.id}`} className="qa-btn qa-btn-quiet mt-3" data-action="presentation"><Icon name="flag" size={18} />Où mène le parcours {work.path.titre}</Link>
       )}
-      <div className="qa-deux mt-6">
+      <div className="qa-deux mt-5">
         <div className="qa-grande"><div><Chapters work={work} goalH={goalH} drafts={drafts} now={now} here={current?.module.id ?? null} /></div></div>
         <aside className="qa-cote" aria-label="Ta journée">
           <div>
@@ -57,7 +57,7 @@ export function Parcours() {
           </div>
         </aside>
       </div>
-      <section className="mt-12" aria-labelledby="qa-other-paths"><h2 className="qa-h2 mb-4" id="qa-other-paths">Les autres parcours</h2><PathCards work={work} but={work.path?.id} /></section>
+      <section className="mt-13" aria-labelledby="qa-other-paths"><h2 className="qa-h2 mb-4" id="qa-other-paths">Les autres parcours</h2><PathCards work={work} but={work.path?.id} /></section>
     </div>
   );
 }

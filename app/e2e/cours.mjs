@@ -124,6 +124,23 @@ async function run(browser, name) {
   check((await page.locator('[data-found]').first().innerText()).toLocaleLowerCase('fr').includes('dérivée'), '« derivee » trouve les dérivées, sans accent');
   await audit(page, 'recherche');
   await shoot('recherche');
+  // What is not written yet waits behind one tap; a course opened from here offers the way back to its results.
+  await field.fill('gestion');
+  await page.locator('[data-found]').first().waitFor();
+  const choice = page.getByRole('group', { name: 'Résultats à montrer' }).getByRole('button');
+  if (await choice.count() === 2) {
+    const few = await page.locator('[data-found]').count();
+    check(!(await page.locator('.qa-lib').innerText()).includes('pas encore rédigé'), 'la recherche montre d\'abord ce qui est disponible');
+    await choice.nth(1).click();
+    check(await page.locator('[data-found]').count() > few, '« Tout » ajoute ce qui n\'est pas encore rédigé');
+    await choice.nth(0).click();
+  } else check(false, 'le filtre « Disponibles maintenant » est proposé');
+  await field.fill('derivee');
+  await page.locator('[data-found]:not([data-found*="."])').first().click();
+  await page.locator('.qa-lib-module').waitFor();
+  await page.locator('.qa-back', { hasText: 'Résultats pour « derivee »' }).click();
+  await page.locator('[data-found]').first().waitFor();
+  check(await field.inputValue() === 'derivee', 'le retour rend les résultats de la recherche');
   await field.fill('zzzz');
   check(await page.locator('.qa-lib .qa-notice-neutral').innerText().then((text) => text.includes('zzzz')), 'un mot introuvable est dit');
   await page.locator('.qa-search button').click();

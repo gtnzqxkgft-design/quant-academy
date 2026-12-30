@@ -142,10 +142,10 @@ export function Cloture() {
     return (
       <div className="qa-page">
         <h1 className="qa-h1 mt-2 md:mt-0">Clôture</h1>
-        <section className="qa-card mt-6 qa-rise">
+        <section className="qa-card mt-5 qa-rise">
           <p className="text-[17px] font-semibold">Aucune notion travaillée aujourd'hui.</p>
           <p className="mt-2">La clôture pose trois questions sur ce que tu as fait dans la journée, sans le cours. Elle sera prête après une leçon, une pratique ou des révisions.</p>
-          <Link href="/" className="qa-btn qa-btn-secondary mt-6"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
+          <Link href="/" className="qa-btn qa-btn-secondary mt-5"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
         </section>
       </div>
     );

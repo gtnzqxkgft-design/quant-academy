@@ -9,7 +9,7 @@ import '../../ui/library.css';
 export function WorkHead({ title, info, children }: { title: string; info: { module: ModuleInfo; chapter: ChapterInfo }; children?: ReactNode }) {
   const { module, chapter } = info;
   return (
-    <header className="qa-modhead qa-workhead mb-6" style={inkOf(module.domain)}>
+    <header className="qa-modhead qa-workhead mb-5" style={inkOf(module.domain)}>
       <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
       <p className="qa-workhead-module">{module.titre}</p>
       <h1 className="qa-modhead-title">{title}</h1>

@@ -16,13 +16,14 @@ import { ModuleList } from '../today/Chapters';
 import { Drawing, inkOf } from './Cover';
 import { Back, useWork, Waiting } from './Library';
 import { bookOf, opensTo } from './library';
+import { searchOf } from './retour';
 
 const AFTER = 4;
 
 function Near({ title, modules, ready }: { title: string; modules: ModuleInfo[]; ready: (module: ModuleInfo) => boolean }) {
   if (modules.length === 0) return null;
   return (
-    <section className="mt-10" aria-label={title}>
+    <section className="mt-8" aria-label={title}>
       <h2 className="qa-h2">{title}</h2>
       <ul className="qa-list mt-3">
         {modules.map((module) => (
@@ -53,9 +54,10 @@ export function ModulePage({ id }: { id: string }) {
   const before = module.prerequis.map((code) => manifest.modules.find((one) => one.id === code)).filter((one): one is ModuleInfo => one !== undefined);
   const after = opensTo(manifest, id);
   const ready = (one: ModuleInfo) => bookOf(work, one).state !== 'fiche';
+  const asked = searchOf(id);
   const [name, more] = module.titre.split(/\s:\s/);
   const goals = module.objectifs.length > 0 && (
-        <section className="mt-10" aria-labelledby="qa-mod-goals">
+        <section className="mt-8" aria-labelledby="qa-mod-goals">
           <h2 className="qa-h2" id="qa-mod-goals">Ce que tu sauras faire</h2>
           <ul className="qa-goals mt-3">
             {module.objectifs.map((goal, k) => <li key={k}><Icon name="check" size={18} /><span><MathText text={namedModules(goal, manifest.modules)} /></span></li>)}
@@ -64,7 +66,8 @@ export function ModulePage({ id }: { id: string }) {
       );
   return (
     <div className="qa-page qa-lib qa-lib-module" data-module={module.id} data-state={book.state}>
-      <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>
+      {asked !== null ? <Back href="/cours">Résultats pour « {asked} »</Back>
+        : <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>}
       <header className="qa-modhead mt-4" style={inkOf(module.domain)}>
         <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
         <h1 className="qa-modhead-title">{name}</h1>
@@ -79,7 +82,7 @@ export function ModulePage({ id }: { id: string }) {
         <div className="qa-grande">
           <div style={{ order: 2 }}>
       {book.chapters.length > 0 && (
-        <section className="mt-9" aria-labelledby="qa-mod-ch">
+        <section className="mt-8" aria-labelledby="qa-mod-ch">
           <h2 className="qa-h2 mb-3" id="qa-mod-ch">Les chapitres</h2>
           <ModuleList work={work} module={module} draft={drafts?.find((one) => one.module === module.id)} now={now} ways />
           {waiting.length > 0 && <p className="qa-hint mt-3">Encore à écrire{'\u202f'}: {waiting.map((chapter) => chapter.titre).join(' ; ')}.</p>}

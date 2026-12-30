@@ -7,10 +7,12 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Router, Switch, useLocation } from 'wouter';
 import { useHashLocation } from 'wouter/use-hash-location';
 import { Broken } from './ui/Broken';
+import { passage } from './ui/passage';
 import { Shell } from './ui/Shell';
 import { Today } from './screens/Today';
 import { NotFound } from './screens/Soon';
 import { Me } from './screens/Me';
+import { ModulePage } from './screens/library/page';
 
 const Lesson = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
 const Reading = lazy(() => import('./screens/Reading').then((m) => ({ default: m.Reading })));
@@ -29,7 +31,6 @@ const Library = lazy(() => import('./screens/library/Library').then((m) => ({ de
 const Parcours = lazy(async () => ({ default: (await import('./screens/library/Parcours')).Parcours }));
 const PathPage = lazy(() => import('./screens/library/PathPage').then((m) => ({ default: m.PathPage })));
 const Shelf = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Shelf })));
-const ModulePage = lazy(() => import('./screens/library/ModulePage').then((m) => ({ default: m.ModulePage })));
 const Studio = lazy(() => import('./screens/studio/Studio').then((m) => ({ default: m.Studio })));
 const Sky = lazy(() => import('./screens/Sky').then((m) => ({ default: m.Sky })));
 
@@ -45,7 +46,7 @@ function Pending() {
 
 export function App() {
   return (
-    <Router hook={useHashLocation}>
+    <Router hook={useHashLocation} aroundNav={passage}>
       <Screens><Switch>
         <Route path="/lecon/:chapitre/texte">
           {(params) => (

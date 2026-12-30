@@ -1,0 +1,237 @@
+
+
+[[question]]
+id = 'IA-304.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''**$<<n>>$ paiements**, **$<<a>>$ pour mille** de fraudes. Le détecteur trouve **$<<p>>$ %** des fraudes et sonne sur **$<<q>>$ %** de **tous les paiements** en tout. Quelle part des alertes sont de **vraies fraudes**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<n>>*<<a>>/1000*<<p>>/100/(<<n>>*<<q>>/100)*100' }
+indices = [
+  '''Les fraudes trouvées, sur toutes les alertes.''',
+]
+solution = '''$<<g>>$ fraudes trouvées, $<<h>>$ alertes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Sur les fraudes, ou sur les alertes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Trouve-t-il toutes les fraudes ?'''
+
+[[question.jeu]]
+valeurs = { n = '100000', a = '1', p = '80', q = '1', g = '80', h = '1000', r = '8', w1 = '80', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '200000', a = '2', p = '75', q = '2', g = '300', h = '4000', r = '7.5', w1 = '75', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '50000', a = '4', p = '90', q = '1.5', g = '180', h = '750', r = '24', w1 = '90', w2 = '26.6666666667' }
+
+[[question]]
+id = 'IA-304.C3.E02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-304:seuil_fraude']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+vrais = [0] * 998 + [1, 1]
+jamais = [0] * 1000
+bons = sum(a == b for a, b in zip(vrais, jamais))
+print(bons / 10, '%')
+print(sum(vrais), 'fraudes manquées')
+'''
+acceptees = ['''99.8 %
+2 fraudes manquées''']
+indices = [
+  '''998 fois la même réponse.''',
+]
+solution = '''99,8 % de bonnes réponses, et aucune fraude trouvée.'''
+
+[[question.piege]]
+reponse = '''0.2 %
+2 fraudes manquées'''
+erreur = 'logique:cause'
+retour = '''Un outil qui dit toujours « non » a-t-il souvent tort ?'''
+
+[[question.piege]]
+reponse = '''99.8 %
+0 fraudes manquées'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien de 1 dans `vrais` ?'''
+
+[[question]]
+id = 'IA-304.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Passer d'un seuil à l'autre ajoute **$<<n>>$ alertes** et **$<<a>>$ fraudes trouvées**. Une alerte coûte **$<<c>>$ €**, une fraude évitée rapporte **$<<b>>$ €**. Combien **gagne-t-on** à changer ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<a>>*<<b>>-<<n>>*<<c>>' }
+indices = [
+  '''Ce que l'on évite, moins ce que l'on dépense.''',
+]
+solution = '''On évite $<<g>>$ €, on dépense $<<h>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les alertes de plus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Le gain, ou la perte ?'''
+
+[[question.jeu]]
+valeurs = { n = '600', a = '20', c = '4', b = '300', g = '6000', h = '2400', r = '3600', w1 = '6000', w2 = '-3600' }
+
+[[question.jeu]]
+valeurs = { n = '900', a = '15', c = '5', b = '400', g = '6000', h = '4500', r = '1500', w1 = '6000', w2 = '-1500' }
+
+[[question.jeu]]
+valeurs = { n = '400', a = '18', c = '6', b = '250', g = '4500', h = '2400', r = '2100', w1 = '4500', w2 = '-2100' }
+
+[[question]]
+id = 'IA-304.C3.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Deux détecteurs trouvent **80 %** des fraudes. **A** lance **1 000 alertes**, **B** en lance **400**. Que conclus-tu ?'''
+indices = [
+  '''Que voit-on pour le même nombre de fraudes ?''',
+]
+solution = '''À rappel égal, moins d'alertes, c'est mieux.'''
+
+[[question.choix]]
+texte = '''B est meilleur : autant de fraudes trouvées, et moins de gens dérangés'''
+correct = true
+
+[[question.choix]]
+texte = '''A est meilleur : il est plus prudent, puisqu'il sonne beaucoup plus souvent'''
+erreur = 'logique:cause'
+retour = '''Trouve-t-il plus de fraudes ?'''
+
+[[question.choix]]
+texte = '''On ne peut rien dire : il manque la note de bonnes réponses de chacun'''
+erreur = 'logique:cause'
+retour = '''Que t'apprendrait-elle de plus ?'''
+
+[[question]]
+id = 'IA-304.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Seuil **haut** : **$<<a>>$ manquées**, **$<<n>>$ alertes**. Seuil **bas** : **$<<d>>$ manquées**, **$<<m>>$ alertes**. Fraude : **$<<b>>$ €**. Alerte : **$<<c>>$ €**. Combien **économise-t-on** avec le seuil bas ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '(<<a>>*<<b>>+<<n>>*<<c>>)-(<<d>>*<<b>>+<<m>>*<<c>>)' }
+indices = [
+  '''Deux coûts, puis la différence.''',
+]
+solution = '''Haut : $<<g>>$ €. Bas : $<<h>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les alertes de plus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Un coût, ou une économie ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', n = '200', d = '10', m = '1000', b = '200', c = '5', g = '9000', h = '7000', r = '2000', w1 = '6000', w2 = '7000' }
+
+[[question.jeu]]
+valeurs = { a = '30', n = '300', d = '12', m = '900', b = '250', c = '4', g = '8700', h = '6600', r = '2100', w1 = '4500', w2 = '6600' }
+
+[[question.jeu]]
+valeurs = { a = '25', n = '150', d = '5', m = '950', b = '300', c = '6', g = '8400', h = '7200', r = '1200', w1 = '6000', w2 = '7200' }
+
+[[question]]
+id = 'IA-304.C3.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Le prix d'une fraude **double** : 200 €, puis 400 €. Que devient le **meilleur seuil** ?'''
+indices = [
+  '''Quelle erreur est devenue plus chère ?''',
+]
+solution = '''On accepte plus d'alertes pour manquer moins de fraudes.'''
+
+[[question.choix]]
+texte = '''Il descend : on sonne plus souvent'''
+correct = true
+
+[[question.choix]]
+texte = '''Il monte, car il faut être plus sûr avant de sonner quand c'est grave'''
+erreur = 'signe:sens'
+retour = '''Un seuil plus haut manque-t-il moins de fraudes ?'''
+
+[[question.choix]]
+texte = '''Il ne bouge pas : le seuil dépend du modèle, pas du prix d'une fraude'''
+erreur = 'logique:cause'
+retour = '''D'où venait le premier seuil ?'''
+
+[[question]]
+id = 'IA-304.C3.E07'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+capacite = 3
+alertes = [(0.9, 50), (0.4, 2000), (0.8, 600), (0.7, 100), (0.6, 30)]
+risque = sorted((s * m for s, m in alertes), reverse=True)
+print(round(sum(risque[:capacite])), round(sum(risque[capacite:])))
+'''
+acceptees = ['''1350 63''']
+indices = [
+  '''800, 480, 70, 45, 18.''',
+]
+solution = '''Trois vérifications couvrent presque tout le risque.'''
+
+[[question.piege]]
+reponse = '''1413 0'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'alertes peut-on traiter ?'''
+
+[[question.piege]]
+reponse = '''1325 88'''
+erreur = 'enonce:mal_lu'
+retour = '''Prend-on les trois premières de la liste, ou les trois plus grandes ?'''
+
+[[question]]
+id = 'IA-304.C3.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:seuil_fraude']
+enonce = '''Tu vérifies **200 paiements au hasard**, sans alerte. Tu y trouves **2 fraudes**. La banque croyait n'en manquer **presque aucune**. Que conclus-tu ?'''
+indices = [
+  '''Que représentent 2 sur 200 ?''',
+]
+solution = '''1 % des paiements sans alerte : le détecteur était aveugle à quelque chose.'''
+
+[[question.choix]]
+texte = '''On en manque sans doute beaucoup : j'agrandis l'échantillon, et je regarde ces deux-là'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est le hasard : 2 fraudes sur 200, c'est trop peu pour s'inquiéter de quoi que ce soit'''
+erreur = 'logique:cause'
+retour = '''Combien en attendait-on, avec une sur mille ?'''
+
+[[question.choix]]
+texte = '''Il faut baisser le seuil à zéro dès demain, pour ne plus jamais en manquer une seule'''
+erreur = 'logique:cause'
+retour = '''Combien d'alertes cela ferait-il ?'''

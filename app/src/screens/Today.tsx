@@ -10,7 +10,7 @@ import { pathStatus } from '../engine/path';
 import { addDays, dayKey, daysBetween, startOfWeek, weekday, WEEKDAYS } from '../engine/time/calendar';
 import { minutesByDay, minutesByWeek, weeklyStreak } from '../engine/time/week';
 import { chapterShare, type ChapterProgress } from '../store/derive';
-import { appendAll, append, changeSettings, chapterResumed, chapterSetAside } from '../store/events';
+import { appendAll, append, chapterResumed, chapterSetAside } from '../store/events';
 import { quizOpensAt, understood, type LearnerState } from '../store/learner';
 import { passModule, useDrafts } from '../store/moduleTest';
 import { keptOffline, leftOf, nextOf, practiceTarget, toVerify, type ContinueMode, type Work } from '../store/next';
@@ -28,8 +28,9 @@ import '../ui/accueil.css';
 import type { Position } from './Lesson';
 import { pointsOf, seen } from './lesson/points';
 import { moduleChoices, openChapters } from './today/Chapters';
+import { FirstOpen } from './today/Premiere';
 import { LangueGeste, useLangueDuJour } from './langues/LangueBloc';
-import { AccountHint, AlreadyHere } from '../account/AccountHint';
+import { AccountHint } from '../account/AccountHint';
 import { useLangue } from './langues/donnees';
 import { Tiles } from './library/Tiles';
 import { WorksRow } from './me/WorksRow';
@@ -147,7 +148,7 @@ function AllDone({ work, due, now, day }: { work: Work; due: number; now: Date; 
       <h1 className="qa-hero-title">Aucune leçon rédigée ne t'attend</h1>
       <p className="qa-nuit-texte mt-2">La suite n'est pas encore rédigée.{aside > 0 ? ` ${plural(aside, 'chapitre')} ${aside > 1 ? 'sont mis' : 'est mis'} de côté sans être ${aside > 1 ? 'vérifiés' : 'vérifié'}${'\u202f'}: un test dit ce qui est su et ce qui reste à voir.` : ''}</p>
       {options.map(({ key, label, href }, k) => {
-        const look = `qa-btn ${k === 0 ? 'qa-btn-primary mt-6' : 'qa-btn-secondary mt-2'} qa-btn-block`;
+        const look = `qa-btn ${k === 0 ? 'qa-btn-primary mt-5' : 'qa-btn-secondary mt-2'} qa-btn-block`;
         return <Link key={key} href={href} className={look} data-action={k === 0 ? 'continuer' : 'ensuite'} data-target={key}>{label}{k === 0 && arrow}</Link>;
       })}
     </Nuit>
@@ -236,35 +237,6 @@ function lateText(now: Date, end: string): string | null {
   const late = nowMin >= endMin || (endMin >= 18 * 60 && nowMin < 5 * 60);
   if (!late) return null;
   return `Il est ${now.getHours()} h ${String(now.getMinutes()).padStart(2, '0')}, après ta fin de journée (${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}). Le sommeil consolide ce que tu as appris aujourd'hui${' '}: la suite peut attendre demain.`;
-}
-
-const GOALS = [15, 20, 25, 30];
-
-/** A sky with nothing lit but where he stands: what a chapter looks like before its first card. */
-const FIRST_SKY: readonly Point[] = [{ etat: 'ici', titre: '' }, ...Array.from({ length: 4 }, () => ({ etat: 'a-faire' as const, titre: '' }))];
-
-/** First opening: one question, the weekly goal (changed later in Moi, from 10 to 30 h). */
-function FirstOpen() {
-  const [busy, setBusy] = useState(false);
-  return (
-    <div className="qa-page qa-first">
-      <Nuit bord="haut" graine="premiere" className="qa-first-nuit qa-rise">
-        <Constellation points={FIRST_SKY} quiz="a-faire" noms={false} haut={150} graine="premiere" />
-        <h1 className="qa-nuit-titre" id="qa-first-q">Combien d'heures <span className="whitespace-nowrap">veux-tu</span> travailler par semaine{' '}?</h1>
-        <p className="qa-nuit-texte mt-3">Les blocs de chaque jour sont calculés à partir de ce nombre. Tu pourras le changer dans Moi, de 10 à 30 h.</p>
-        <div className="qa-goal-grid mt-8">
-          {GOALS.map((h) => (
-            <button key={h} type="button" className="qa-goal" disabled={busy}
-              onClick={() => { setBusy(true); void changeSettings({ objectif_h: h, premier: true }); }}>
-              <span className="qa-goal-n qa-num">{h} h</span>
-              <span className="qa-hint">{hoursText((h * 60) / 6)} par jour sur 6 jours</span>
-            </button>
-          ))}
-        </div>
-      </Nuit>
-      <AlreadyHere />
-    </div>
-  );
 }
 
 export function Today() {

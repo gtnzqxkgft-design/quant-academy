@@ -73,7 +73,7 @@ function ChapterList({ module, learner, testId, delaysH, now, left = [] }:
 
 function Head({ module, title }: { module: ModuleInfo; title: string }) {
   return (
-    <header className="mb-6">
+    <header className="mb-5">
       <h1 className="qa-h1 mt-1">{title}</h1>
       <p className="mt-2"><DomainChip domain={module.domain} label={module.titre} /></p>
     </header>
@@ -131,7 +131,7 @@ function Intro({ module, learner, draft, closed, live, delaysH, now, onStart }: 
         <section className="qa-card">
           <p className="text-[17px] font-semibold">Tous les chapitres de ce module sont compris.</p>
           <p className="mt-2">Rien à tester. Les leçons restent ouvertes dans la liste des chapitres.</p>
-          <Link href="/" className="qa-btn qa-btn-secondary mt-6"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
+          <Link href="/" className="qa-btn qa-btn-secondary mt-5"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
         </section>
       </div>
     );
@@ -169,7 +169,7 @@ function Verdict({ graded, chapter, learner, seuil, last, onNext }: {
       <article className="qa-card qa-enter" data-kind="verdict-chapitre" data-passed={passed ? 'true' : 'false'} data-chapter={chapter.id}>
         <span className="qa-tag"><Icon name="flag-check" size={17} strokeWidth={2} />{passed ? 'Chapitre compris' : 'Chapitre à faire'}</span>
         <h2 className="qa-card-title">{chapter.titre}</h2>
-        <div className="mt-6 qa-stat">
+        <div className="mt-5 qa-stat">
           <span className="qa-stat-n">{right}<span className="text-ink-2"> / {graded.length}</span></span>
           <span className="qa-stat-l">{right > 1 ? 'justes' : 'juste'} · il en faut {needed(graded.length, seuil)}</span>
         </div>
@@ -211,7 +211,7 @@ function Summary({ module, learner, testId, delaysH, now }:
         {!firstMissed ? 'Leurs leçons ne sont plus proposées.' : verdicts.length - passed > 1 ? 'Les autres restent à faire.' : verdicts.length > 1 ? 'L\'autre reste à faire.' : 'Il reste à faire.'}
       </p>
       <ChapterList module={module} learner={learner} testId={testId} delaysH={delaysH} now={now} />
-      <Link href="/" className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="continuer">Aujourd'hui<Icon name="arrow-right" size={18} strokeWidth={2} /></Link>
+      <Link href="/" className="qa-btn qa-btn-primary qa-btn-block mt-5" data-action="continuer">Aujourd'hui<Icon name="arrow-right" size={18} strokeWidth={2} /></Link>
     </div>
   );
 }

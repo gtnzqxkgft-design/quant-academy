@@ -49,7 +49,7 @@ function Result({ quiz, graded, prediction, info, reviewable, learner, now }: {
       <article className="qa-card qa-enter" data-kind="resultat-quiz" data-passed={passed ? 'true' : 'false'}>
         <span className="qa-tag"><Icon name="flag-check" size={17} strokeWidth={2} />Résultat du quiz</span>
         <h2 className="qa-card-hero-title">{passed ? 'Quiz réussi' : 'Seuil non atteint'}</h2>
-        <div className="mt-6 qa-stat">
+        <div className="mt-5 qa-stat">
           <span className="qa-stat-n">{Math.round(pct * 100)}{' '}%</span>
           <span className="qa-stat-l">{right} sur {plural(graded.length, 'question')} justes · seuil {Math.round(quiz.seuil * 100)}{' '}%</span>
         </div>
@@ -149,12 +149,12 @@ function Intro({ quiz, info, learner, now, elsewhere, onStart }: {
         )}
       </section>
       {toLearn.length > 0 && (
-        <Link href={`/lecon/${info.chapter.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-6" data-action="lecon">
+        <Link href={`/lecon/${info.chapter.id}`} className="qa-btn qa-btn-primary qa-btn-block mt-5" data-action="lecon">
           Faire la leçon<Icon name="arrow-right" size={18} strokeWidth={2} />
         </Link>
       )}
       {!opens && (
-        <button type="button" className="qa-btn qa-btn-primary qa-btn-block mt-6" disabled={prediction === null}
+        <button type="button" className="qa-btn qa-btn-primary qa-btn-block mt-5" disabled={prediction === null}
           onClick={() => onStart(prediction)}>
           Commencer le quiz<Icon name="arrow-right" size={18} strokeWidth={2} />
         </button>

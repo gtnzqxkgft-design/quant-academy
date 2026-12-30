@@ -10,7 +10,7 @@ function Placeholder({ icon, title, text, children, sky = false }:
   return (
     <div className="qa-page">
       <h1 className="qa-h1 mt-2 md:mt-0">{title}</h1>
-      <section className={(sky ? 'qa-sky ' : 'qa-card ') + 'mt-6 p-6 md:p-8 qa-rise'}>
+      <section className={(sky ? 'qa-sky ' : 'qa-card ') + 'mt-5 p-6 md:p-8 qa-rise'}>
         {sky && <Stars />}
         <div className="relative">
           <span className={'grid h-12 w-12 place-items-center rounded-2xl ' + (sky ? 'bg-white/10' : 'bg-surface-2')}>
@@ -58,7 +58,7 @@ export function PracticeSoon({ id }: { id: string }) {
   return (
     <Placeholder icon="pencil" title="Pratique et quiz"
       text="Les exercices et le quiz de ce chapitre arrivent bientôt dans cette version.">
-      <Link href={`/lecon/${id}`} className="qa-btn qa-btn-secondary mt-6"><Icon name="arrow-left" size={18} />Retour à la leçon</Link>
+      <Link href={`/lecon/${id}`} className="qa-btn qa-btn-secondary mt-5"><Icon name="arrow-left" size={18} />Retour à la leçon</Link>
     </Placeholder>
   );
 }
@@ -79,7 +79,7 @@ export function Me() {
   return (
     <div className="qa-page">
       <h1 className="qa-h1 mt-2 md:mt-0">Moi</h1>
-      <section className="qa-card mt-6 qa-rise">
+      <section className="qa-card mt-5 qa-rise">
         <h2 className="qa-h2">Apparence</h2>
         <p className="qa-hint mt-1">Par défaut, l'app suit le réglage de ton appareil.</p>
         <div className="qa-seg-control mt-4" role="group" aria-label="Thème">
@@ -104,7 +104,7 @@ export function Me() {
 export function NotFound() {
   return (
     <div className="qa-page">
-      <div className="qa-card mt-12 text-center">
+      <div className="qa-card mt-13 text-center">
         <p className="font-semibold">Cette page n'existe pas.</p>
         <Link href="/" className="qa-btn qa-btn-secondary mt-5">Aller à l'accueil</Link>
       </div>

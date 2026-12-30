@@ -18,18 +18,23 @@ import { NotFound } from '../Soon';
 import { LoadError, useManifest } from '../Today';
 import { BookCover, CourseCard, inkOf, NIVEAUX, WeekCover } from './Cover';
 import { bookOf, entriesOf, foundBy, search, shelves, written, type BookState, type Entry } from './library';
+import { fetchModulePage } from './page';
 import { PathCards } from './PathPage';
 import { Reprises } from './Reprises';
+import { forgetSearch, openedFrom } from './retour';
 import { Tiles } from './Tiles';
 import '../../ui/accueil.css';
 
 /** What was typed and how far the page was: found again when he comes back from a module, for this visit. */
-const kept = { asked: '', y: 0, niveaux: new Map<string, Niveau>() };
+const kept = { asked: '', y: 0, tout: false, niveaux: new Map<string, Niveau>() };
 type Niveau = keyof typeof NIVEAUX;
 
 /** How many covers a shelf shows before « Tout voir »; a computer shows one line of them (library.css). */
 const ON_A_SHELF = 8;
 const FIRST: Record<BookState, number> = { cours: 0, neuf: 1, fiche: 2, fini: 3 };
+
+/** Offline before it was ever fetched: the page says so when he opens it, not here. */
+const useModulePage = () => { useEffect(() => { fetchModulePage().catch(() => {}); }, []); };
 
 export function useWork(): { work: Work | null; manifest: Manifest | null; error: string | null; retry: () => void } {
   const { manifest, error, retry } = useManifest();
@@ -39,7 +44,7 @@ export function useWork(): { work: Work | null; manifest: Manifest | null; error
 }
 
 export function Waiting() {
-  return <div className="qa-page qa-lib" aria-busy="true"><div className="qa-skeleton h-9 w-40 mt-2" /><div className="qa-skeleton h-12 mt-6" /><div className="qa-skeleton h-72 mt-6" /></div>;
+  return <div className="qa-page qa-lib" aria-busy="true"><div className="qa-skeleton h-9 w-40 mt-2" /><div className="qa-skeleton h-12 mt-5" /><div className="qa-skeleton h-72 mt-5" /></div>;
 }
 
 /** The sign on the cover of each week of Chinese: the word it turns around. */
@@ -59,17 +64,29 @@ function Row({ title, count, href, children }: { title: string; count: string; h
 
 const KIND: Record<Entry['kind'], string> = { module: 'Module', chapitre: 'Chapitre', jour: 'Jour de chinois' };
 
-function Results({ found, asked }: { found: Entry[]; asked: string }) {
+function Results({ found: all, asked }: { found: Entry[]; asked: string }) {
+  const [tout, setTout] = useState(kept.tout);
+  const choose = (value: boolean) => { kept.tout = value; setTout(value); };
+  const open = all.filter((entry) => entry.ready);
+  const mixed = open.length > 0 && open.length < all.length;   // otherwise there is nothing to choose
+  const found = mixed && !tout ? open : all;
   if (found.length === 0) {
-    return <p className="qa-notice-neutral mt-6"><Icon name="search" size={18} /><span>Rien pour « {asked.trim()} ». Essaie un mot plus court, comme « dérivée », « bilan » ou « métro ».</span></p>;
+    return <p className="qa-notice-neutral mt-5"><Icon name="search" size={18} /><span>Rien pour « {asked.trim()} ». Essaie un mot plus court, comme « dérivée », « bilan » ou « métro ».</span></p>;
   }
   return (
+    <>
+    {mixed && (
+      <div className="qa-niveaux" role="group" aria-label="Résultats à montrer">
+        <button type="button" aria-pressed={!tout} onClick={() => choose(false)}>Disponibles maintenant <small>{open.length}</small></button>
+        <button type="button" aria-pressed={tout} onClick={() => choose(true)}>Tout <small>{all.length}</small></button>
+      </div>
+    )}
     <ul className="qa-list mt-5">
       {found.map((entry) => {
         const by = entry.kind === 'chapitre' ? foundBy(entry, asked) : null;
         return (
           <li key={`${entry.kind}-${entry.id}`}>
-            <Link href={entry.href} className="qa-row" data-found={entry.id}>
+            <Link href={entry.href} className="qa-row" data-found={entry.id} onClick={() => openedFrom(asked.trim(), entry.id)}>
               <span className="qa-found-mark" style={inkOf(entry.domain)} aria-hidden="true" />
               <span className="flex-1 min-w-0">
                 <span className="qa-row-title block">{entry.titre}</span>
@@ -82,6 +99,7 @@ function Results({ found, asked }: { found: Entry[]; asked: string }) {
         );
       })}
     </ul>
+    </>
   );
 }
 
@@ -96,6 +114,7 @@ export function Bascule({ vue }: { vue: 'matieres' | 'parcours' }) {
 }
 
 export function Library() {
+  useModulePage();
   const { work, manifest, error, retry } = useWork();
   const langue = useLangue();
   const [asked, setAsked] = useState(kept.asked);
@@ -118,7 +137,7 @@ export function Library() {
   const modules = rows.flatMap((row) => row.modules);
   const begun = modules.map((module) => bookOf(work, module)).filter((book) => book.state === 'cours');
   const chapters = modules.reduce((sum, module) => sum + written(module).length, 0);
-  const type = (text: string) => { kept.asked = text; setAsked(text); };
+  const type = (text: string) => { kept.asked = text; setAsked(text); if (text.trim() === '') forgetSearch(); };
   return (
     <div className="qa-ordi qa-lib" data-modules={modules.length}>
       <header className="qa-tete"><h1 className="qa-h1">Cours</h1><p className="qa-hint">{plural(modules.length, 'module')}, {plural(chapters, 'chapitre')}</p></header>
@@ -133,8 +152,8 @@ export function Library() {
       {asked.trim() ? <Results found={found} asked={asked} /> : (
         <>
           {begun.length > 0 && <section className="mt-5" aria-label="Commencés" data-shelf="commences"><Reprises books={begun.slice(0, 4)} work={work} /></section>}
-          <section className="mt-6" aria-label="Les matières"><Tiles manifest={manifest} langue={langue} /></section>
-          <section className="mt-10" aria-labelledby="qa-lib-paths"><h2 className="qa-h2 mb-4" id="qa-lib-paths">Les parcours</h2><PathCards work={work} /></section>
+          <section className="mt-5" aria-label="Les matières"><Tiles manifest={manifest} langue={langue} /></section>
+          <section className="mt-8" aria-labelledby="qa-lib-paths"><h2 className="qa-h2 mb-4" id="qa-lib-paths">Les parcours</h2><PathCards work={work} /></section>
           {rows.filter((row) => row.modules.length > 0).map((row) => (
             <Row key={row.id} title={row.label} count={`Tout voir (${row.modules.length})`} href={`/cours/matiere/${row.id}`}>
               {row.modules.map((module) => bookOf(work, module)).sort((a, b) => FIRST[a.state] - FIRST[b.state]).slice(0, ON_A_SHELF)
@@ -161,6 +180,7 @@ function Weeks({ langue }: { langue: LangueInfo }) {
 
 /** One subject alone: its courses by theme, by level if he wants, then those not written yet. */
 export function Shelf({ id }: { id: string }) {
+  useModulePage();
   const { work, manifest, error, retry } = useWork();
   const [niveau, setNiveau] = useState<Niveau | null>(kept.niveaux.get(id) ?? null);
   useEffect(() => { window.scrollTo({ top: 0 }); setNiveau(kept.niveaux.get(id) ?? null); }, [id]);
@@ -193,7 +213,7 @@ export function Shelf({ id }: { id: string }) {
         </section>
       ))}
       {coming.length > 0 && (
-        <section className="mt-12" aria-labelledby="qa-coming-all">
+        <section className="mt-13" aria-labelledby="qa-coming-all">
           <h2 className="qa-h2" id="qa-coming-all">En préparation</h2>
           <p className="qa-hint mt-1 mb-4">Pas encore rédigés. Tu peux déjà lire ce que chacun t'apprendra.</p>
           <div className="flex flex-col gap-3">{coming.map((one) => <Coming key={one.id} label={one.label} modules={one.modules} />)}</div>

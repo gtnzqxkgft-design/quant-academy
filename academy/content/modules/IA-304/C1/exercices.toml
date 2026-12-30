@@ -1,0 +1,243 @@
+
+
+[[question]]
+id = 'IA-304.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Société **A** : ventes de **$<<a>>$ k€**. Société **B** : ventes de **$<<b>>$ M€**. Combien de **millions d'euros** A vend-elle **de plus** que B ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<a>>/1000-<<b>>' }
+indices = [
+  '''Mets les deux dans la même unité.''',
+]
+solution = '''A vend $<<g>>$ M€.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Compares-tu des milliers et des millions ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''De plus que, ou en tout ?'''
+
+[[question.jeu]]
+valeurs = { a = '48200', b = '35', g = '48.2', r = '13.2', w1 = '48165', w2 = '83.2' }
+
+[[question.jeu]]
+valeurs = { a = '126500', b = '98', g = '126.5', r = '28.5', w1 = '126402', w2 = '224.5' }
+
+[[question.jeu]]
+valeurs = { a = '9400', b = '6.1', g = '9.4', r = '3.3', w1 = '9393.9', w2 = '15.5' }
+
+[[question]]
+id = 'IA-304.C1.E02'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-304:extraction_comptes']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+lus = [('ventes', 2025, 'M€'), ('dettes', None, 'M€'), ('stock', 2025, None)]
+for nom, annee, unite in lus:
+    if annee and unite:
+        print(nom)
+    else:
+        print(nom, '?')
+'''
+acceptees = ['''ventes
+dettes ?
+stock ?''']
+indices = [
+  '''`None` compte comme faux.''',
+]
+solution = '''Il faut l'année et l'unité, toutes les deux.'''
+
+[[question.piege]]
+reponse = '''ventes
+dettes
+stock'''
+erreur = 'logique:forme'
+retour = '''Les deux ensemble, ou un seul suffit ?'''
+
+[[question.piege]]
+reponse = '''ventes
+dettes ?
+stock'''
+erreur = 'enonce:mal_lu'
+retour = '''Que manque-t-il à « stock » ?'''
+
+[[question]]
+id = 'IA-304.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Un tableau, en M€ : **ventes $<<a>>$**, **achats ($<<b>>$)**, **salaires ($<<c>>$)**, **autres produits $<<d>>$**, **impôt -**. Quel est le **résultat** ?'''
+reponse = '<<r>>'
+unite = 'M€'
+verif = { calcul = '<<a>>-<<b>>-<<c>>+<<d>>' }
+indices = [
+  '''Les parenthèses se retirent, le tiret vaut zéro.''',
+]
+solution = '''Les charges font $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''« Autres produits » a-t-il des parenthèses ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les autres produits ?'''
+
+[[question.jeu]]
+valeurs = { a = '640', b = '310', c = '205', d = '12', g = '515', r = '137', w1 = '113', w2 = '125' }
+
+[[question.jeu]]
+valeurs = { a = '450', b = '198', c = '176', d = '9', g = '374', r = '85', w1 = '67', w2 = '76' }
+
+[[question.jeu]]
+valeurs = { a = '1120', b = '615', c = '402', d = '25', g = '1017', r = '128', w1 = '78', w2 = '103' }
+
+[[question]]
+id = 'IA-304.C1.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Un rapport anglais écrit **1,250.5**. Un rapport français écrit **1 250,5**. Ton programme lit le premier comme **1,25**. Que changes-tu ?'''
+indices = [
+  '''Que veut dire la virgule, dans chaque pays ?''',
+]
+solution = '''La virgule sépare les milliers chez l'un, les décimales chez l'autre.'''
+
+[[question.choix]]
+texte = '''J'indique la langue du document avant de lire les nombres'''
+correct = true
+
+[[question.choix]]
+texte = '''Je supprime toutes les virgules, dans tous les documents, quels qu'ils soient'''
+erreur = 'logique:cause'
+retour = '''Que devient 1 250,5 sans sa virgule ?'''
+
+[[question.choix]]
+texte = '''Je demande au modèle de convertir, et je ne garde pas le texte d'origine'''
+erreur = 'logique:cause'
+retour = '''Comment vérifieras-tu ?'''
+
+[[question]]
+id = 'IA-304.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Le modèle a lu : trésorerie **début $<<a>>$**, exploitation **$<<b>>$**, investissement **($<<c>>$)**, financement **($<<d>>$)**, **fin $<<e>>$**. De combien la fin **annoncée** dépasse-t-elle la fin **calculée** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<e>>-(<<a>>+<<b>>-<<c>>-<<d>>)' }
+indices = [
+  '''Pars du début, ajoute ce qui entre, retire ce qui sort.''',
+]
+solution = '''Fin calculée : $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''La fin calculée, ou l'écart ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:oubli_signe'
+retour = '''Que veulent dire les parenthèses ?'''
+
+[[question.jeu]]
+valeurs = { a = '120', b = '85', c = '60', d = '20', e = '134', g = '125', r = '9', w1 = '125', w2 = '-151' }
+
+[[question.jeu]]
+valeurs = { a = '75', b = '110', c = '48', d = '35', e = '120', g = '102', r = '18', w1 = '102', w2 = '-148' }
+
+[[question.jeu]]
+valeurs = { a = '210', b = '64', c = '90', d = '15', e = '196', g = '169', r = '27', w1 = '169', w2 = '-183' }
+
+[[question]]
+id = 'IA-304.C1.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Tous tes contrôles passent. Un collègue remarque que **tous** tes chiffres sont ceux de **2025**, alors qu'on demandait **2026**. Quel contrôle ajoutes-tu ?'''
+indices = [
+  '''Quelle étiquette n'est contrôlée par aucune égalité ?''',
+]
+solution = '''L'égalité est vraie dans chaque colonne. Il faut contrôler la colonne elle-même.'''
+
+[[question.choix]]
+texte = '''L'année lue dans l'en-tête doit être l'année demandée'''
+correct = true
+
+[[question.choix]]
+texte = '''Une égalité comptable de plus, encore plus précise que les autres'''
+erreur = 'logique:cause'
+retour = '''Serait-elle fausse en 2025 ?'''
+
+[[question.choix]]
+texte = '''Une seconde lecture par le même modèle, avec la même consigne'''
+erreur = 'logique:cause'
+retour = '''Lira-t-il une autre colonne ?'''
+
+[[question]]
+id = 'IA-304.C1.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Le bilan devrait tomber juste. Le modèle a lu un **actif de $<<a>>$**, des **dettes de $<<c>>$**, et des capitaux propres de **$<<b>>$**. Une relecture montre que seuls les **capitaux propres** sont faux. Quelle est leur **vraie valeur** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<c>>' }
+indices = [
+  '''Actif = capitaux propres + dettes.''',
+]
+solution = '''L'actif moins les dettes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''N'est-ce pas la valeur fausse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Les dettes paient-elles une partie de l'actif ?'''
+
+[[question.jeu]]
+valeurs = { a = '1250', b = '403', c = '820', r = '430', w1 = '403', w2 = '2070' }
+
+[[question.jeu]]
+valeurs = { a = '860', b = '312', c = '539', r = '321', w1 = '312', w2 = '1399' }
+
+[[question.jeu]]
+valeurs = { a = '1975', b = '745', c = '1221', r = '754', w1 = '745', w2 = '3196' }
+
+[[question]]
+id = 'IA-304.C1.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:extraction_comptes']
+enonce = '''Trois personnes corrigent les extractions, **chacune dans son tableur**. Six mois après, les mêmes erreurs reviennent. Que changes-tu ?'''
+indices = [
+  '''Où devrait aller une correction ?''',
+]
+solution = '''Une correction qui reste dans un tableur ne sert qu'une fois.'''
+
+[[question.choix]]
+texte = '''Chaque correction va dans un seul fichier, qui sert de jeu de test'''
+correct = true
+
+[[question.choix]]
+texte = '''On prend une quatrième personne, car trois ne suffisent pas à tout corriger'''
+erreur = 'logique:cause'
+retour = '''Pourquoi les erreurs reviennent-elles ?'''
+
+[[question.choix]]
+texte = '''On change de modèle, puisque celui-ci n'apprend rien des corrections passées'''
+erreur = 'logique:cause'
+retour = '''Lui a-t-on montré ces corrections ?'''

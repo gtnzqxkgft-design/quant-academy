@@ -94,7 +94,7 @@ function Overview({ practice, learner, info, onOpen }:
         })}
       </div>
       {firstTodo >= 0 && (
-        <button type="button" className="qa-btn qa-btn-primary qa-btn-block mt-6" onClick={() => onOpen(firstTodo)}>
+        <button type="button" className="qa-btn qa-btn-primary qa-btn-block mt-5" onClick={() => onOpen(firstTodo)}>
           {done > 0 ? 'Continuer' : 'Commencer'}<Icon name="arrow-right" size={18} strokeWidth={2} />
         </button>
       )}

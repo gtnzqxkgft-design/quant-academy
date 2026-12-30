@@ -151,7 +151,7 @@ function Summary({ results, session, learner, manifest, now }:
       <article className="qa-card qa-enter" data-kind="bilan-revision">
         <span className="qa-tag"><Icon name="flag-check" size={17} strokeWidth={2} />Révisions terminées</span>
         <h2 className="qa-card-hero-title">{plural(results.length, 'notion')} {results.length > 1 ? 'revues' : 'revue'}</h2>
-        <div className="mt-6">
+        <div className="mt-5">
           <div className="qa-stat">
             <span className="qa-stat-n">{first}<span className="text-ink-2"> / {results.length}</span></span>
             <span className="qa-stat-l">{first > 1 ? 'justes du premier coup' : 'juste du premier coup'}</span>
@@ -196,7 +196,7 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
   return (
     <div className="qa-page">
       <h1 className="qa-h1 mt-2 md:mt-0">Réviser</h1>
-      <Nuit graine="revision" className="qa-rest mt-6 qa-rise">
+      <Nuit graine="revision" className="qa-rest mt-5 qa-rise">
         <h2 className="qa-nuit-titre">{next ? 'Rien à réviser aujourd\'hui.' : 'Pas encore de révision.'}</h2>
         <p className="qa-nuit-texte mt-3" style={{ maxWidth: '34em' }}>
           {next
@@ -204,7 +204,7 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
             : 'Chaque notion vue dans une leçon arrive ici le lendemain, puis revient à des intervalles calculés sur tes réponses, toutes matières mélangées.'}
         </p>
         {next && (
-          <ol className="qa-semaine-ciel mt-6" aria-label="Notions à revoir, les sept prochains jours">
+          <ol className="qa-semaine-ciel mt-5" aria-label="Notions à revoir, les sept prochains jours">
             {week.map(({ day, count }) => (
               <li key={dayKey(day)} data-vide={count === 0 ? 'true' : undefined}>
                 <span className="qa-num" aria-hidden="true">{count || ''}</span>
@@ -215,7 +215,7 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
             ))}
           </ol>
         )}
-        <Link href="/" className="qa-btn qa-btn-secondary mt-6"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
+        <Link href="/" className="qa-btn qa-btn-secondary mt-5"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
       </Nuit>
     </div>
   );

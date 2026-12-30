@@ -119,7 +119,7 @@ export function ReviewsNote({ graded, chapter, learner, passed, className = '' }
 /** « À voir dans la leçon » : notions missed that no lesson has shown yet, with the way to it. */
 export function MissedNotions({ notions, chapter, passed }: { notions: readonly NotionInfo[]; chapter: ChapterInfo; passed: boolean }) {
   return (
-    <div className="mt-6" data-missed={notions.length}>
+    <div className="mt-5" data-missed={notions.length}>
       <p className="qa-section-label flex items-center gap-2"><Icon name="cards" size={16} />À voir dans la leçon</p>
       <ul className="mt-2 flex flex-col gap-1.5">
         {notions.map((notion) => (

@@ -106,7 +106,16 @@ async function phoneDay(browser) {
   await page.waitForSelector('.qa-goal');
   await shoot('premiere-ouverture');
   await auditText(page, `${where} première ouverture`);
-  const asked = await page.locator('.qa-first h1').textContent();
+  const block = page.locator('.qa-first-nuit');
+  await block.locator('.qa-range').fill('80');
+  await block.locator('[data-action="essayer"]').click();
+  await block.locator('h2').waitFor();
+  const told = await block.innerText();
+  if (!told.includes('Tu as dit 80') || !told.includes('environ 9')) fail(`${where} : la première question ne donne pas sa réponse (${told.slice(0, 200)})`);
+  await auditText(page, `${where} première question, réponse`);
+  await shoot('premiere-reponse');
+  await block.locator('[data-action="rythme"]').click();
+  const asked = await page.locator('.qa-first #qa-first-q').textContent();
   if (!asked?.includes('Combien d\'heures veux-tu travailler par semaine')) fail(`${where} : question d'ouverture « ${asked} »`);
   const choices = await page.locator('.qa-goal .qa-goal-n').allTextContents();
   if (choices.join(',') !== '15 h,20 h,25 h,30 h') fail(`${where} : choix d'objectif ${choices.join(', ')}`);

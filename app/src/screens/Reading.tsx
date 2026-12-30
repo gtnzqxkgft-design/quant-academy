@@ -100,11 +100,11 @@ export function Reading({ id }: { id: string }) {
             {entry && <p className="qa-eyebrow">{entry.module.titre}</p>}
             <h1 className="qa-h1 mt-2">{chapter.titre}</h1>
           </header>
-          <details ref={tocRef} className="qa-list mt-6 px-4 py-1 lg:hidden">
+          <details ref={tocRef} className="qa-list mt-5 px-4 py-1 lg:hidden">
             <summary className="flex h-11 cursor-pointer items-center gap-2 font-semibold"><Icon name="list" size={18} />Sommaire</summary>
             <div className="pb-2"><Toc chapter={chapter} current={current} onPick={pick} /></div>
           </details>
-          <div className="mt-10">
+          <div className="mt-8">
             {chapter.reading.map((section) => (
               <section key={section.id} className="qa-reading-section" data-section={section.id}
                 ref={(el) => { refs.current[section.id] = el; }} aria-labelledby={`h-${section.id}`}>
@@ -119,7 +119,7 @@ export function Reading({ id }: { id: string }) {
               <Html html={chapter.references_html} className="qa-prose" />
             </section>
           )}
-          <div className="mt-12">
+          <div className="mt-13">
             <Link href={`/lecon/${chapter.id}`} className="qa-btn qa-btn-primary">Retour aux cartes<Icon name="arrow-right" size={18} /></Link>
           </div>
         </article>

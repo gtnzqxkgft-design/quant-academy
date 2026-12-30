@@ -30,6 +30,7 @@ import { MissionReturnCard, type NextInfo } from './lesson/cards';
 import '../ui/library.css';
 import { BackContext } from '../ui/ActionBar';
 import { inkOf } from './library/Cover';
+import { searchOf } from './library/retour';
 import { preloadManip } from './lesson/manip/ManipSlot';
 import { ReviewableContext } from './lesson/useQuestionRun';
 import { openCards, SectionTest, SectionTestedElsewhere, type SectionPaper } from './lesson/SectionTest';
@@ -353,6 +354,7 @@ export function Lesson({ id }: { id: string }) {
 
   const section = chapter.sections[slot.section];
   const entry = findChapter(manifest, chapter.id);
+  const fromSearch = searchOf(chapter.id) !== null;
   const meta = entry ? `${plural(entry.chapter.n_cards, 'carte')} · ${aboutDuration(chapter.duree_min)}` : undefined;
   const sectionDone = (s: number) => {
     if (s < slot.section || slot.kind === 'chapter_end') return true;
@@ -424,7 +426,7 @@ export function Lesson({ id }: { id: string }) {
     <div className="qa-lesson" data-slot={slot.kind} style={entry ? inkOf(entry.module.domain) : undefined}>
       <div className="qa-lessonbar" ref={topBar} data-scrolled={scrolled ? 'true' : undefined}>
         <div className="qa-lessonbar-inner">
-          <Link href="/" className="qa-icon-btn" aria-label="Fermer la leçon"><Icon name="close" size={22} /></Link>
+          <Link href={fromSearch ? '/cours' : '/'} className="qa-icon-btn" aria-label={fromSearch ? 'Fermer la leçon et revenir aux résultats' : 'Fermer la leçon'}><Icon name="close" size={22} /></Link>
           <Segments chapter={chapter} slot={slot} />
           {counter && <span className="qa-lesson-compte qa-num" aria-hidden="true">{counter}</span>}
           <Link href={`/lecon/${chapter.id}/texte`} className="qa-icon-btn" aria-label="Lire le cours en continu (L)"

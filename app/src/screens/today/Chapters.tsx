@@ -234,7 +234,7 @@ export function Chapters({ work, goalH, drafts, now, here }: { work: Work; goalH
               gardé. <Link href="/moi" className="underline underline-offset-2">Choisir un parcours</Link></span>
           </p>
         )}
-        <p className="qa-hint mb-6">Chaque chapitre se fait en cartes{'\u202f'}: une idée, une action. Puis pratique et quiz.</p>
+        <p className="qa-hint mb-5">Chaque chapitre se fait en cartes{'\u202f'}: une idée, une action. Puis pratique et quiz.</p>
         <div className="flex flex-col gap-10">
           {others.map(({ domain, modules }) => (
             <section key={domain.id} aria-label={domain.label}>
@@ -253,7 +253,7 @@ export function Chapters({ work, goalH, drafts, now, here }: { work: Work; goalH
   return (
     <>
       <PathHead path={path} status={status} goalH={goalH} />
-      <div className="qa-etapes mt-7">
+      <div className="qa-etapes mt-8">
         {status.written.map((module) => <ModuleBlock key={module.id} work={work} module={module} draft={draftOf(module)} now={now} rank={rank(module)} here={module.id === here} />)}
       </div>
       {status.coming.length > 0 && (
@@ -274,7 +274,7 @@ export function Chapters({ work, goalH, drafts, now, here }: { work: Work; goalH
         </section>
       )}
       {others.length > 0 && (
-        <section className="mt-12" aria-labelledby="qa-others">
+        <section className="mt-13" aria-labelledby="qa-others">
           <h2 className="qa-h2" id="qa-others" tabIndex={-1}>Les autres domaines</h2>
           <p className="qa-hint mt-1 mb-4">Hors du parcours{'\u202f'}: rien n'y est proposé d'office, tout reste ouvert.</p>
           <div className="flex flex-col gap-3">

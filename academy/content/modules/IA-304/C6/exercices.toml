@@ -1,0 +1,229 @@
+
+
+[[question]]
+id = 'IA-304.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''**$<<n>>$ phrases**. **$<<a>>$** ont une page. Tu ouvres ces pages : **$<<p>>$ %** prouvent vraiment la phrase. Quelle part de **toute la note** est appuyée, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>*<<p>>/100/<<n>>*100' }
+indices = [
+  '''Combien de phrases vraiment prouvées ?''',
+]
+solution = '''$<<g>>$ phrases prouvées.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Toutes les pages prouvent-elles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Sur les phrases avec page, ou sur toute la note ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', a = '40', p = '90', g = '36', r = '72', w1 = '80', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { n = '80', a = '60', p = '80', g = '48', r = '60', w1 = '75', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { n = '40', a = '32', p = '75', g = '24', r = '60', w1 = '80', w2 = '75' }
+
+[[question]]
+id = 'IA-304.C6.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''« Les ventes ont progressé de **8 %** grâce à l'**export** [p. 41]. » Page 41 : « 500 M€, contre 463 M€. » **Rien** sur l'export. Comment réécris-tu ?'''
+indices = [
+  '''Que prouve la page, et que ne prouve-t-elle pas ?''',
+]
+solution = '''On garde le fait. La cause attend sa page.'''
+
+[[question.choix]]
+texte = '''« Les ventes progressent de 8 % [p. 41]. » L'export attend une source'''
+correct = true
+
+[[question.choix]]
+texte = '''« Les ventes ont progressé, en grande partie grâce à l'export [p. 41]. »'''
+erreur = 'logique:cause'
+retour = '''La page 41 parle-t-elle de l'export ?'''
+
+[[question.choix]]
+texte = '''« Les ventes ont sans doute progressé de 8 % grâce à l'export [p. 41]. »'''
+erreur = 'logique:cause'
+retour = '''« Sans doute » est-il une source ?'''
+
+[[question]]
+id = 'IA-304.C6.E03'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Laquelle de ces phrases est la plus **dangereuse** dans une note ?'''
+indices = [
+  '''Laquelle personne ne pensera à vérifier ?''',
+]
+solution = '''Elle sonne vrai, elle rassure, et rien ne la porte.'''
+
+[[question.choix]]
+texte = '''« L'endettement reste maîtrisé, conformément aux pratiques du secteur. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« La dette vaut 900 M€ [p. 61] », alors que la page 61 indique 90 M€'''
+erreur = 'logique:cause'
+retour = '''L'erreur se voit-elle en ouvrant la page ?'''
+
+[[question.choix]]
+texte = '''« À COMPLÉTER : ajouter ici un paragraphe sur les litiges en cours »'''
+erreur = 'logique:cause'
+retour = '''Quelqu'un peut-il la croire ?'''
+
+[[question]]
+id = 'IA-304.C6.E04'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+import re
+
+phrase = 'Ventes de 540 M€, marge de 12 %.'
+page = 'Ventes : 450. Marge : 12.'
+manque = [n for n in re.findall(r'\d+', phrase) if n not in re.findall(r'\d+', page)]
+print(manque)
+'''
+acceptees = ['''['540']''']
+indices = [
+  '''Compare chaque nombre de la phrase avec ceux de la page.''',
+]
+solution = '''540 au lieu de 450 : deux chiffres échangés, vus en une seconde.'''
+
+[[question.piege]]
+reponse = '''['12']'''
+erreur = 'signe:sens'
+retour = '''Ceux qui manquent, ou ceux qui y sont ?'''
+
+[[question.piege]]
+reponse = '''[]'''
+erreur = 'enonce:mal_lu'
+retour = '''540 est-il dans la page ?'''
+
+[[question]]
+id = 'IA-304.C6.E05'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Le modèle a oublié de citer un **procès en cours**, raconté page 210. La note dit que « les risques juridiques sont limités ». Le prêt est accordé. **Qui** doit répondre ?'''
+indices = [
+  '''Qui a mis son nom ?''',
+]
+solution = '''Et l'on ajoute « litiges » à la liste des recherches obligatoires.'''
+
+[[question.choix]]
+texte = '''L'analyste qui a signé, puis toute la méthode qui n'a pas cherché les procès'''
+correct = true
+
+[[question.choix]]
+texte = '''Personne : l'information était cachée page 210, au milieu d'un très long rapport'''
+erreur = 'logique:cause'
+retour = '''Qui avait promis de lire ce rapport ?'''
+
+[[question.choix]]
+texte = '''L'éditeur de l'outil, puisque c'est son modèle qui n'a pas vu la page 210'''
+erreur = 'logique:cause'
+retour = '''L'éditeur a-t-il signé la note ?'''
+
+[[question]]
+id = 'IA-304.C6.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Avant : **$<<a>>$ heures** par note. Avec l'IA : **$<<b>>$ h** de préparation et **$<<c>>$ h** de relecture. Pour **$<<n>>$ notes** par mois, combien d'heures **gagne-t-on** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<b>>-<<c>>)*<<n>>' }
+indices = [
+  '''Le gain par note, puis par mois.''',
+]
+solution = '''$<<g>>$ h gagnées par note.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la relecture ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour une note, ou pour le mois ?'''
+
+[[question.jeu]]
+valeurs = { a = '14', b = '3', c = '4', n = '6', g = '7', r = '42', w1 = '66', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '2', c = '3', n = '8', g = '5', r = '40', w1 = '64', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '16', b = '4', c = '5', n = '5', g = '7', r = '35', w1 = '60', w2 = '7' }
+
+[[question]]
+id = 'IA-304.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Tu tires **$<<n>>$ phrases** au hasard : **$<<d>>$** ne sont pas prouvées. La note en contient **$<<m>>$**. Combien de phrases sans appui **estimes-tu** en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>/<<n>>*<<m>>' }
+indices = [
+  '''Quelle part, dans l'échantillon ?''',
+]
+solution = '''$<<g>>$ % de l'échantillon.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Dans l'échantillon, ou dans la note ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Que cherche-t-on à compter ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', d = '3', m = '80', g = '15', r = '12', w1 = '3', w2 = '77' }
+
+[[question.jeu]]
+valeurs = { n = '25', d = '2', m = '100', g = '8', r = '8', w1 = '2', w2 = '98' }
+
+[[question.jeu]]
+valeurs = { n = '10', d = '1', m = '60', g = '10', r = '6', w1 = '1', w2 = '59' }
+
+[[question]]
+id = 'IA-304.C6.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-304:note_assistee']
+enonce = '''Il reste **une heure** avant le comité. La note compte **70 phrases**, dont **12** portent la conclusion. Vérifier une phrase prend **3 minutes**. Que fais-tu ?'''
+indices = [
+  '''Combien de phrases en une heure ?''',
+]
+solution = '''36 minutes pour les phrases clés, 24 pour les autres.'''
+
+[[question.choix]]
+texte = '''Les 12 phrases clés, 8 autres au hasard, et je dis au comité ce qui n'est pas vérifié'''
+correct = true
+
+[[question.choix]]
+texte = '''Les 20 premières phrases, dans l'ordre, puis j'envoie la note sans rien ajouter'''
+erreur = 'logique:cause'
+retour = '''Les phrases clés sont-elles au début ?'''
+
+[[question.choix]]
+texte = '''Je demande au modèle de vérifier les 70 phrases lui-même, ce qui prend une minute'''
+erreur = 'logique:cause'
+retour = '''Qui répondra devant le comité ?'''
