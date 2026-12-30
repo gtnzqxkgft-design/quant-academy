@@ -1,0 +1,328 @@
+
+
+[[question]]
+id = 'IA-202.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-202:fusion_classements']
+enonce = '''Tu donnes **$<<p>>$ %** du poids aux mots, le reste au sens. Un passage a **$<<u>>$** par mots et **$<<v>>$** par le sens, déjà ramenés entre 0 et 1. Quelle est sa note commune ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le reste, c'est 100 % moins les mots.''',
+]
+solution = '''$<<p>>$ % de $<<u>>$, plus $<<g>>$ % de $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé les poids ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quel poids va avec quelle note ?'''
+
+[[question.jeu]]
+valeurs = { p = '30', u = '0.5', v = '1', g = '70', r = '0.85', w1 = '1.5', w2 = '0.65' }
+
+[[question.jeu]]
+valeurs = { p = '40', u = '1', v = '0.25', g = '60', r = '0.55', w1 = '1.25', w2 = '0.7' }
+
+[[question.jeu]]
+valeurs = { p = '20', u = '0.5', v = '0.75', g = '80', r = '0.7', w1 = '1.25', w2 = '0.55' }
+
+[[question]]
+id = 'IA-202.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-202:fusion_classements']
+enonce = '''Mélange deux notes : le poids `w` pour les mots, **le reste** pour le sens.'''
+corrige = '''
+def melange(m, s, w):
+    r = {}
+    for p in m:
+        x = w * m[p]
+        x += (1 - w) * s[p]
+        r[p] = round(x, 2)
+    return r
+'''
+depart = '''
+def melange(m, s, w):
+    r = {}
+    for p in m:
+        x = w * m[p]
+        x += ___
+        r[p] = round(x, 2)
+    return r
+'''
+indices = [
+  '''Les deux poids font 1.''',
+]
+solution = '''Règle `w` sur des questions connues, jamais au jugé.'''
+
+[[question.test]]
+appel = '''melange({'A': 1}, {'A': 0.5}, 0.4)'''
+attendu = '''{'A': 0.7}'''
+message = '''0,4 d'un côté, 0,3 de l'autre.'''
+
+[[question.test]]
+appel = '''melange({'A': 0, 'B': 1}, {'A': 1, 'B': 0}, 0.3)'''
+cache = true
+attendu = '''{'A': 0.7, 'B': 0.3}'''
+message = '''Et deux passages opposés ?'''
+
+[[question.piege]]
+programme = '''
+def melange(m, s, w):
+    r = {}
+    for p in m:
+        x = w * m[p]
+        x += w * s[p]
+        r[p] = round(x, 2)
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quel poids reste-t-il pour le sens ?'''
+
+[[question.piege]]
+programme = '''
+def melange(m, s, w):
+    r = {}
+    for p in m:
+        x = w * m[p]
+        x += s[p]
+        r[p] = round(x, 2)
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le total des poids fait-il 1 ?'''
+
+[[question]]
+id = 'IA-202.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-202:fusion_classements']
+enonce = '''Règle : $\dfrac{1}{4 + r}$. A est **$<<a>>$er** et **$<<b>>$e**. B est **$<<c>>$e** et **$<<d>>$e**. De combien A **dépasse**-t-il B ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux totaux, puis une différence.''',
+]
+solution = '''$<<u>> - <<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le second classement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré le total de B ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '16', c = '4', d = '6', u = '0.25', v = '0.225', r = '0.025', w1 = '0.075', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', c = '6', d = '16', u = '0.325', v = '0.15', r = '0.175', w1 = '0.1', w2 = '0.325' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '6', c = '4', d = '16', u = '0.3', v = '0.175', r = '0.125', w1 = '0.075', w2 = '0.3' }
+
+[[question]]
+id = 'IA-202.C5.E04'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-202:fusion_classements']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+s = {}
+for l in [['X', 'Y'], ['Y', 'Z']]:
+    for r, p in enumerate(l):
+        s.setdefault(p, 0)
+        s[p] += 1 / (r + 1)
+print(s['Y'], s['Z'])
+'''
+acceptees = ['''1.5 0.5''']
+indices = [
+  '''Y est deuxième, puis premier.''',
+]
+solution = '''Une moitié, puis un entier.'''
+
+[[question.piege]]
+reponse = '''1.0 0.5'''
+erreur = 'methode:etape_oubliee'
+retour = '''Y est-il aussi dans la première liste ?'''
+
+[[question.piege]]
+reponse = '''2.0 1.0'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut un deuxième rang ?'''
+
+[[question]]
+id = 'IA-202.C5.E05'
+type = 'nombre'
+niveau = 2
+competences = ['IA-202:fusion_classements']
+enonce = '''La recherche prend **$<<b>>$ ms**. Tu relis **$<<n>>$ passages**, à **$<<m>>$ ms** chacun. Quel temps **total**, en ms ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+<<n>>*<<m>>' }
+indices = [
+  '''La relecture, puis la recherche.''',
+]
+solution = '''$<<b>> + <<n>> \times <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le temps de la recherche ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Chaque passage prend-il du temps ?'''
+
+[[question.jeu]]
+valeurs = { b = '80', n = '50', m = '4', r = '280', w1 = '200', w2 = '134' }
+
+[[question.jeu]]
+valeurs = { b = '60', n = '40', m = '5', r = '260', w1 = '200', w2 = '105' }
+
+[[question.jeu]]
+valeurs = { b = '120', n = '60', m = '3', r = '300', w1 = '180', w2 = '183' }
+
+[[question]]
+id = 'IA-202.C5.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-202:fusion_classements']
+enonce = '''Sur 100 questions, la relecture en **répare 9** et en **casse 2**. Que fais-tu ?'''
+indices = [
+  '''Quel est le bilan, et que peux-tu apprendre des deux cassées ?''',
+]
+solution = '''Un gain net de sept, et deux cas à comprendre.'''
+
+[[question.choix]]
+texte = '''Je la garde, et je lis les deux questions cassées'''
+correct = true
+
+[[question.choix]]
+texte = '''Je la retire : une brique ne doit jamais rien casser'''
+erreur = 'logique:cause'
+retour = '''Quel est le bilan sur cent questions ?'''
+
+[[question.choix]]
+texte = '''Je la garde, sans regarder les deux échecs, trop rares'''
+erreur = 'logique:cause'
+retour = '''Et si ces deux questions étaient les plus fréquentes ?'''
+
+[[question]]
+id = 'IA-202.C5.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-202:fusion_classements']
+enonce = '''**$<<q>>$ questions** par jour, **$<<n>>$ passages** de **$<<t>>$ jetons** chacun, à **$<<c>>$ €** le million de jetons (prix inventé). Quel coût par jour pour les passages ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<q>>*<<n>>*<<t>>*<<c>>/1000000' }
+indices = [
+  '''Combien de millions de jetons par jour ?''',
+]
+solution = '''$<<g>>$ million(s) de jetons, à $<<c>>$ € le million.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de passages par question ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Le prix est-il pour mille, ou pour un million ?'''
+
+[[question.jeu]]
+valeurs = { q = '1000', n = '5', t = '400', c = '3', g = '2', r = '6', w1 = '1.2', w2 = '6000' }
+
+[[question.jeu]]
+valeurs = { q = '2000', n = '3', t = '500', c = '2', g = '3', r = '6', w1 = '2', w2 = '6000' }
+
+[[question.jeu]]
+valeurs = { q = '500', n = '8', t = '300', c = '4', g = '1.2', r = '4.8', w1 = '0.6', w2 = '4800' }
+
+[[question]]
+id = 'IA-202.C5.E08'
+type = 'code'
+niveau = 3
+competences = ['IA-202:fusion_classements']
+enonce = '''Remplis la demande : ajoute chaque passage **qui tient encore**.'''
+corrige = '''
+def remplit(passages, place):
+    r = []
+    for p in passages:
+        n = len(p.split())
+        if n <= place:
+            r.append(p)
+            place -= n
+    return r
+'''
+depart = '''
+def remplit(passages, place):
+    r = []
+    for p in passages:
+        n = len(p.split())
+        if n <= place:
+            r.append(p)
+            ___
+    return r
+'''
+indices = [
+  '''Ce que tu ajoutes, tu le retires de la place.''',
+]
+solution = '''Les passages arrivent déjà triés : le meilleur entre en premier.'''
+
+[[question.test]]
+appel = '''remplit(['a b', 'c d', 'e'], 3)'''
+attendu = '''['a b', 'e']'''
+message = '''« c d » ne tient plus, « e » oui.'''
+
+[[question.test]]
+appel = '''remplit(['a b c', 'd'], 2)'''
+cache = true
+attendu = '''['d']'''
+message = '''Et si le premier est trop grand ?'''
+
+[[question.test]]
+appel = '''remplit(['a', 'b c'], 2)'''
+cache = true
+attendu = '''['a']'''
+message = '''Et un court suivi d'un plus long ?'''
+
+[[question.piege]]
+programme = '''
+def remplit(passages, place):
+    r = []
+    for p in passages:
+        n = len(p.split())
+        if n <= place:
+            r.append(p)
+            pass
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La place diminue-t-elle ?'''
+
+[[question.piege]]
+programme = '''
+def remplit(passages, place):
+    r = []
+    for p in passages:
+        n = len(p.split())
+        if n <= place:
+            r.append(p)
+            place -= 1
+    return r
+'''
+erreur = 'calcul:operation'
+retour = '''Combien de mots viens-tu d'ajouter ?'''

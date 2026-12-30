@@ -9,7 +9,7 @@ export type ThemeChoice = 'systeme' | 'clair' | 'sombre';
 const KEY = 'qa-theme';
 
 /** Colour of the browser's own bar: the ground of the page (--qa-bg), or the top of the night band (--qa-nuit). */
-const BAR = { light: '#ECEEF4', dark: '#0B0D14', night: '#171D38' } as const;
+const BAR = { light: '#F1F2F7', dark: '#0B0D14', night: '#171D38' } as const;
 let nights = 0;                                     // screens on show whose top is the night
 
 export function storedTheme(): ThemeChoice {

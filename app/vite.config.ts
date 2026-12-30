@@ -93,8 +93,8 @@ const pwa = VitePWA({
     scope: './',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#ECEEF4',
-    theme_color: '#ECEEF4',
+    background_color: '#F1F2F7',
+    theme_color: '#F1F2F7',
     categories: ['education'],
     icons: [
       { src: 'icons/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

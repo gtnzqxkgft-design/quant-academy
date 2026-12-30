@@ -1,0 +1,272 @@
+
+
+[[question]]
+id = 'IA-203.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:incertitude_mesure']
+enonce = '''Score **$<<p>>$** sur **$<<n>>$ questions**. Quel est le **bas** de l'intervalle, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La marge d'abord : $2\sqrt{\frac{p(1-p)}{n}}$.''',
+]
+solution = '''La marge vaut $<<g>>$ points.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Le bas, ou le haut ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu multiplié par deux ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.9', n = '100', g = '6', r = '84', w1 = '96', w2 = '87' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', n = '400', g = '4', r = '76', w1 = '84', w2 = '78' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '100', g = '10', r = '40', w1 = '60', w2 = '45' }
+
+[[question]]
+id = 'IA-203.C4.E02'
+type = 'nombre'
+niveau = 2
+competences = ['IA-203:incertitude_mesure']
+enonce = '''Avec **$<<n>>$ questions**, ta marge est de **$<<m>>$ points**. Combien de questions pour une marge de **$<<h>>$ points** ?'''
+reponse = '<<r>>'
+verif = { calcul = '4*<<n>>' }
+indices = [
+  '''La marge suit la racine du nombre de questions.''',
+]
+solution = '''Deux fois plus précis : $4 \times <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:racine'
+retour = '''Que devient une racine quand on double le nombre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Faut-il plus de questions, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { n = '120', m = '8', h = '4', r = '480', w1 = '240', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '50', m = '12', h = '6', r = '200', w1 = '100', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '150', m = '6', h = '3', r = '600', w1 = '300', w2 = '75' }
+
+[[question]]
+id = 'IA-203.C4.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-203:incertitude_mesure']
+enonce = '''L'intervalle va de **$<<a>>$ %** à **$<<b>>$ %**. Quelle est la **marge**, en points ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<b>>-<<a>>)/2' }
+indices = [
+  '''Du milieu jusqu'au bord.''',
+]
+solution = '''$(<<b>> - <<a>>) \div 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La largeur, ou la moitié ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le milieu, ou la marge ?'''
+
+[[question.jeu]]
+valeurs = { a = '74', b = '90', r = '8', w1 = '16', w2 = '82' }
+
+[[question.jeu]]
+valeurs = { a = '66', b = '86', r = '10', w1 = '20', w2 = '76' }
+
+[[question.jeu]]
+valeurs = { a = '81', b = '93', r = '6', w1 = '12', w2 = '87' }
+
+[[question]]
+id = 'IA-203.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-203:incertitude_mesure']
+enonce = '''Trie les scores, puis garde la part `c` **du milieu** : rends ses deux bords.'''
+corrige = '''
+def bords(scores, c):
+    s = sorted(scores)
+    k = round(len(s) * (1 - c) / 2)
+    return [s[k], s[-k - 1]]
+'''
+depart = '''
+def bords(scores, c):
+    s = sorted(scores)
+    k = round(len(s) * (1 - c) / 2)
+    return [___]
+'''
+indices = [
+  '''`k` scores à enlever au début, autant à la fin.''',
+]
+solution = '''Un tri et deux lectures.'''
+
+[[question.test]]
+appel = '''bords([5, 1, 4, 2, 3, 6, 9, 7, 8, 10], 0.8)'''
+attendu = '''[2, 9]'''
+message = '''On enlève un score de chaque côté.'''
+
+[[question.test]]
+appel = '''bords([3, 1, 2], 1)'''
+cache = true
+attendu = '''[1, 3]'''
+message = '''Et si on garde tout ?'''
+
+[[question.piege]]
+programme = '''
+def bords(scores, c):
+    s = sorted(scores)
+    k = round(len(s) * (1 - c) / 2)
+    return [s[0], s[-1]]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu enlevé les extrêmes ?'''
+
+[[question.piege]]
+programme = '''
+def bords(scores, c):
+    s = scores
+    k = round(len(s) * (1 - c) / 2)
+    return [s[k], s[-k - 1]]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les scores sont-ils rangés ?'''
+
+[[question]]
+id = 'IA-203.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:incertitude_mesure']
+enonce = '''A fait **$<<s0>>$ %** sur **$<<n>>$ questions**. B en gagne **$<<b>>$** et en perd **$<<a>>$**. Quel score pour **B**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<s0>>+100*(<<b>>-<<a>>)/<<n>>' }
+indices = [
+  '''L'écart d'abord, en points.''',
+]
+solution = '''$<<s0>> + <<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''B gagne-t-elle plus qu'elle ne perd ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Les perdues s'ajoutent-elles aux gagnées ?'''
+
+[[question.jeu]]
+valeurs = { s0 = '80', n = '100', b = '9', a = '4', g = '5', r = '85', w1 = '75', w2 = '93' }
+
+[[question.jeu]]
+valeurs = { s0 = '75', n = '200', b = '20', a = '6', g = '7', r = '82', w1 = '68', w2 = '88' }
+
+[[question.jeu]]
+valeurs = { s0 = '70', n = '50', b = '8', a = '3', g = '10', r = '80', w1 = '60', w2 = '92' }
+
+[[question]]
+id = 'IA-203.C4.E06'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-203:incertitude_mesure']
+enonce = '''`a` et `b` sont les notes des deux versions. Que voit-on à l'écran ?'''
+affiche = '''
+a = [1, 0, 1, 1]
+b = [1, 1, 0, 1]
+print([y - x
+       for x, y in zip(a, b)])
+'''
+acceptees = ['''[0, 1, -1, 0]''']
+indices = [
+  '''`x` vient de `a`, `y` vient de `b`.''',
+]
+solution = '''Une gagnée, une perdue, deux égalités.'''
+
+[[question.piege]]
+reponse = '''[0, -1, 1, 0]'''
+erreur = 'signe:sens'
+retour = '''Est-ce `y - x`, ou `x - y` ?'''
+
+[[question.piege]]
+reponse = '''[2, 1, 1, 2]'''
+erreur = 'calcul:operation'
+retour = '''Une différence, ou une somme ?'''
+
+[[question]]
+id = 'IA-203.C4.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:incertitude_mesure']
+enonce = '''B coûte **$<<d>>$ € de plus** par question, et fait **$<<g>>$ points** de mieux. **$<<n>>$ questions** par mois. Combien coûte **chaque réponse juste en plus**, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le surcoût, puis le nombre de réponses gagnées.''',
+]
+solution = '''$<<h>>$ € pour $<<k0>>$ réponses.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour combien de réponses gagnées ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Un prix, ou un nombre de réponses ?'''
+
+[[question.jeu]]
+valeurs = { d = '0.04', g = '2', n = '5000', h = '200', k0 = '100', r = '2', w1 = '200', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { d = '0.03', g = '1', n = '10000', h = '300', k0 = '100', r = '3', w1 = '300', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { d = '0.05', g = '2', n = '20000', h = '1000', k0 = '400', r = '2.5', w1 = '1000', w2 = '400' }
+
+[[question]]
+id = 'IA-203.C4.E08'
+type = 'qcm'
+niveau = 2
+competences = ['IA-203:incertitude_mesure']
+enonce = '''A et B sont **impossibles à départager**. B est plus lente et plus chère. Que fais-tu ?'''
+indices = [
+  '''Qui doit apporter la preuve ?''',
+]
+solution = '''La nouveauté doit prouver son intérêt, pas l'ancienne.'''
+
+[[question.choix]]
+texte = '''Je garde A'''
+correct = true
+
+[[question.choix]]
+texte = '''Je passe à B, elle est plus récente'''
+erreur = 'logique:cause'
+retour = '''Que gagnes-tu pour ce prix ?'''
+
+[[question.choix]]
+texte = '''Je relance le test jusqu'à ce que B gagne'''
+erreur = 'logique:cause'
+retour = '''Que finira par faire le hasard ?'''

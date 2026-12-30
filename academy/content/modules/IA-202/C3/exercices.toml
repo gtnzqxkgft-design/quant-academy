@@ -1,0 +1,305 @@
+
+
+[[question]]
+id = 'IA-202.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['IA-202:recherche_mots']
+enonce = '''Dans un passage de **$<<n>>$ mots**, « taux » a une fréquence de **$<<p>>$ %**. Combien de fois y est-il écrit ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<p>>/100' }
+indices = [
+  '''Prends le pourcentage du nombre de mots.''',
+]
+solution = '''$<<p>>$ % de $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par 100 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Une part, ou un nombre de fois ?'''
+
+[[question.jeu]]
+valeurs = { n = '400', p = '2.5', r = '10', w1 = '1000', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { n = '600', p = '1.5', r = '9', w1 = '900', w2 = '1.5' }
+
+[[question.jeu]]
+valeurs = { n = '250', p = '2', r = '5', w1 = '500', w2 = '2' }
+
+[[question]]
+id = 'IA-202.C3.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-202:recherche_mots']
+enonce = '''Additionne les **notes plafonnées** de plusieurs mots : $\frac{2n}{n+1}$ pour chacun.'''
+corrige = '''
+def total(comptes):
+    s = 0
+    for n in comptes:
+        s += 2 * n / (n + 1)
+    return s
+'''
+depart = '''
+def total(comptes):
+    s = 0
+    for n in comptes:
+        s += ___
+    return s
+'''
+indices = [
+  '''Les parenthèses protègent le bas de la fraction.''',
+]
+solution = '''Neuf fois le même mot vaut 1,8. Deux mots différents, vus une fois chacun, valent 2.'''
+
+[[question.test]]
+appel = '''total([1, 3])'''
+attendu = '''2.5'''
+message = '''1 pour le premier, 1,5 pour le second.'''
+
+[[question.test]]
+appel = '''total([9])'''
+cache = true
+attendu = '''1.8'''
+message = '''Et un mot vu neuf fois ?'''
+
+[[question.piege]]
+programme = '''
+def total(comptes):
+    s = 0
+    for n in comptes:
+        s += 2 * n
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où est le plafond ?'''
+
+[[question.piege]]
+programme = '''
+def total(comptes):
+    s = 0
+    for n in comptes:
+        s += 2 * n / n + 1
+    return s
+'''
+erreur = 'priorite:multiplication_avant'
+retour = '''Que divise-t-on exactement ?'''
+
+[[question]]
+id = 'IA-202.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-202:recherche_mots']
+enonce = '''Un mot est dans **$<<d>>$ passages** sur **$<<n>>$** : sa rareté vaut **$<<a>>$**. Ton index **double**, et le mot reste dans $<<d>>$ passages. Quelle est sa nouvelle rareté ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+1' }
+indices = [
+  '''Combien de doublements de plus ?''',
+]
+solution = '''$<<m>>$ passages au total : un doublement de plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le total a-t-il changé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Doubler le total, est-ce doubler le nombre de doublements ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', a = '5', n = '128', m = '256', r = '6', w1 = '5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { d = '8', a = '4', n = '128', m = '256', r = '5', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { d = '2', a = '9', n = '1024', m = '2048', r = '10', w1 = '9', w2 = '18' }
+
+[[question]]
+id = 'IA-202.C3.E04'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-202:recherche_mots']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+from math import log2
+for d in [1, 8, 64]:
+    print(log2(64 / d))
+'''
+acceptees = ['''6.0
+3.0
+0.0''']
+indices = [
+  '''Pour chaque `d`, calcule d'abord 64 divisé par `d`.''',
+]
+solution = '''Plus un mot est répandu, plus sa rareté tombe.'''
+
+[[question.piege]]
+reponse = '''0.0
+3.0
+6.0'''
+erreur = 'signe:sens'
+retour = '''Le mot le plus rare a-t-il la plus petite rareté ?'''
+
+[[question.piege]]
+reponse = '''64.0
+8.0
+1.0'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que fait `log2` ?'''
+
+[[question]]
+id = 'IA-202.C3.E05'
+type = 'nombre'
+niveau = 2
+competences = ['IA-202:recherche_mots']
+enonce = '''Trois mots : « swap », rareté **4** ; « taux », rareté **2** ; « le », rareté **0**. Un passage les contient **$<<a>>$**, **$<<b>>$** et **$<<c>>$ fois**. Quelle est sa note ?'''
+reponse = '<<r>>'
+verif = { calcul = '4*<<a>>+2*<<b>>' }
+indices = [
+  '''Combien vaut un mot de rareté 0 ?''',
+]
+solution = '''$<<a>> \times 4 + <<b>> \times 2 + 0$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les trois mots valent-ils pareil ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Que vaut « le » ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', c = '8', r = '14', w1 = '13', w2 = '22' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', c = '20', r = '12', w1 = '25', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', c = '15', r = '16', w1 = '20', w2 = '31' }
+
+[[question]]
+id = 'IA-202.C3.E06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-202:recherche_mots']
+enonce = '''Deux passages ont la **même note brute**. L'un fait 100 mots, l'autre 1 000. Lequel mets-tu devant ?'''
+indices = [
+  '''Où les mots cherchés sont-ils les plus concentrés ?''',
+]
+solution = '''À note égale, le court va droit au sujet.'''
+
+[[question.choix]]
+texte = '''Celui de 100 mots'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui de 1 000 mots, plus complet'''
+erreur = 'logique:cause'
+retour = '''Quelle part de ce passage parle du sujet ?'''
+
+[[question.choix]]
+texte = '''N'importe lequel, puisque les notes sont égales'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu tenu compte de la longueur ?'''
+
+[[question]]
+id = 'IA-202.C3.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-202:recherche_mots']
+enonce = '''Construis l'index inversé. Un passage est noté **une seule fois** par mot.'''
+corrige = '''
+def index(passages):
+    idx = {}
+    for n, p in enumerate(passages):
+        for m in sorted(set(p.split())):
+            idx.setdefault(m, [])
+            idx[m].append(n)
+    return idx
+'''
+depart = '''
+def index(passages):
+    idx = {}
+    for n, p in enumerate(passages):
+        for m in sorted(___):
+            idx.setdefault(m, [])
+            idx[m].append(n)
+    return idx
+'''
+indices = [
+  '''Un ensemble retire les doublons.''',
+]
+solution = '''Cet index se construit une fois. Ensuite, chaque question ne lit que quelques listes.'''
+
+[[question.test]]
+appel = '''index(['a b', 'a a'])'''
+attendu = '''{'a': [0, 1], 'b': [0]}'''
+message = '''« a » est dans les deux passages.'''
+
+[[question.test]]
+appel = '''index(['x'])'''
+cache = true
+attendu = '''{'x': [0]}'''
+message = '''Et un seul passage ?'''
+
+[[question.piege]]
+programme = '''
+def index(passages):
+    idx = {}
+    for n, p in enumerate(passages):
+        for m in sorted(p.split()):
+            idx.setdefault(m, [])
+            idx[m].append(n)
+    return idx
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le même passage doit-il être noté deux fois ?'''
+
+[[question.piege]]
+programme = '''
+def index(passages):
+    idx = {}
+    for n, p in enumerate(passages):
+        for m in sorted(set(p)):
+            idx.setdefault(m, [])
+            idx[m].append(n)
+    return idx
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Range-t-on des mots, ou des lettres ?'''
+
+[[question]]
+id = 'IA-202.C3.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-202:recherche_mots']
+enonce = '''Sur vingt questions, la recherche par mots en rate **six**. Dans **cinq** cas, le document emploie un **synonyme**. Que fais-tu ?'''
+indices = [
+  '''Quelle est la cause la plus fréquente ?''',
+]
+solution = '''Tu répares la cause que tu as mesurée.'''
+
+[[question.choix]]
+texte = '''J'ajoute une recherche par le sens'''
+correct = true
+
+[[question.choix]]
+texte = '''J'envoie deux fois plus de passages au modèle'''
+erreur = 'logique:cause'
+retour = '''Un passage à 0 sera-t-il envoyé ?'''
+
+[[question.choix]]
+texte = '''Je prends un modèle plus fort pour écrire la réponse'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Le modèle verra-t-il le bon passage ?'''

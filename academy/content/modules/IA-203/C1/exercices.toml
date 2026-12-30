@@ -1,0 +1,276 @@
+
+
+[[question]]
+id = 'IA-203.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:jeu_de_test']
+enonce = '''**$<<w>>$ %** des questions sont simples : l'assistant en réussit **$<<a>>$ %**. Les autres sont difficiles : il en réussit **$<<b>>$ %**. Quel score **général**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<w>>*<<a>>+(100-<<w>>)*<<b>>)/100' }
+indices = [
+  '''Chaque famille compte selon sa taille.''',
+]
+solution = '''$<<w>>$ % de $<<a>>$, plus $<<g>>$ % de $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux familles ont-elles la même taille ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les questions difficiles ?'''
+
+[[question.jeu]]
+valeurs = { w = '70', a = '90', b = '60', g = '30', r = '81', w1 = '75', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { w = '80', a = '85', b = '55', g = '20', r = '79', w1 = '70', w2 = '85' }
+
+[[question.jeu]]
+valeurs = { w = '60', a = '95', b = '70', g = '40', r = '85', w1 = '82.5', w2 = '95' }
+
+[[question]]
+id = 'IA-203.C1.E02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-203:jeu_de_test']
+enonce = '''Une vraie question du journal contient un **nom**, une **adresse** et une **maladie**. Tu veux la mettre dans ton test. Que fais-tu ?'''
+indices = [
+  '''De quoi le test a-t-il vraiment besoin ?''',
+]
+solution = '''La difficulté de la question reste. La personne disparaît.'''
+
+[[question.choix]]
+texte = '''Je remplace les détails par des détails inventés'''
+correct = true
+
+[[question.choix]]
+texte = '''Je la garde telle quelle, pour rester fidèle'''
+erreur = 'logique:cause'
+retour = '''Qui lira ce fichier de test ?'''
+
+[[question.choix]]
+texte = '''Je la jette'''
+erreur = 'logique:cause'
+retour = '''Perds-tu un cas intéressant ?'''
+
+[[question]]
+id = 'IA-203.C1.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-203:jeu_de_test']
+enonce = '''Calcule le score **de chaque famille**.'''
+corrige = '''
+def par_famille(cas):
+    r = {}
+    for f, ok in cas:
+        r.setdefault(f, [])
+        r[f].append(ok)
+    for f in r:
+        r[f] = sum(r[f]) / len(r[f])
+    return r
+'''
+depart = '''
+def par_famille(cas):
+    r = {}
+    for f, ok in cas:
+        r.setdefault(f, [])
+        r[f].append(ok)
+    for f in r:
+        r[f] = ___
+    return r
+'''
+indices = [
+  '''Les réussites de la famille, sur la taille de la famille.''',
+]
+solution = '''Un score par famille montre où travailler.'''
+
+[[question.test]]
+appel = '''par_famille([('facile', 1), ('facile', 1), ('dur', 0), ('dur', 1)])'''
+attendu = '''{'facile': 1.0, 'dur': 0.5}'''
+message = '''Deux familles, deux scores.'''
+
+[[question.test]]
+appel = '''par_famille([('a', 1), ('b', 0), ('b', 0)])'''
+cache = true
+attendu = '''{'a': 1.0, 'b': 0.0}'''
+message = '''Et une famille ratée ?'''
+
+[[question.piege]]
+programme = '''
+def par_famille(cas):
+    r = {}
+    for f, ok in cas:
+        r.setdefault(f, [])
+        r[f].append(ok)
+    for f in r:
+        r[f] = sum(r[f])
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un nombre de réussites, ou une part ?'''
+
+[[question.piege]]
+programme = '''
+def par_famille(cas):
+    r = {}
+    for f, ok in cas:
+        r.setdefault(f, [])
+        r[f].append(ok)
+    for f in r:
+        r[f] = sum(r[f]) / len(cas)
+    return r
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Sur toute la liste, ou sur cette famille ?'''
+
+[[question]]
+id = 'IA-203.C1.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:jeu_de_test']
+enonce = '''**$<<n>>$ questions**, **$<<t>>$ réussies** en tout. Parmi elles, **$<<m>>$ faciles**, dont **$<<a>>$ réussies**. Quel score sur les **difficiles**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100*(<<t>>-<<a>>)/(<<n>>-<<m>>)' }
+indices = [
+  '''Combien de difficiles, et combien de réussies parmi elles ?''',
+]
+solution = '''$<<g>> \div <<h>>$, en pourcentage.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Sur toutes, ou sur les difficiles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Sur combien ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', t = '42', m = '40', a = '38', g = '4', h = '10', r = '40', w1 = '84', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '80', t = '66', m = '60', a = '57', g = '9', h = '20', r = '45', w1 = '82.5', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { n = '100', t = '85', m = '80', a = '74', g = '11', h = '20', r = '55', w1 = '85', w2 = '11' }
+
+[[question]]
+id = 'IA-203.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-203:jeu_de_test']
+enonce = '''Tu annonces **$<<a>>$ %**, ton score de réglage. Le vrai score est **$<<b>>$ %**. Sur **$<<m>>$ questions**, combien de réponses fausses **de plus que promis** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<b>>)*<<m>>/100' }
+indices = [
+  '''D'abord l'écart, en points.''',
+]
+solution = '''$<<g>>$ % de $<<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Des points, ou des réponses ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Toutes les fausses, ou celles en plus ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '82', m = '500', g = '8', r = '40', w1 = '8', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { a = '94', b = '85', m = '200', g = '9', r = '18', w1 = '9', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '88', b = '80', m = '250', g = '8', r = '20', w1 = '8', w2 = '50' }
+
+[[question]]
+id = 'IA-203.C1.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-203:jeu_de_test']
+enonce = '''Ta consigne contient **cinq exemples** de questions avec leur réponse. Ces cinq exemples viennent **du paquet de test**. Que dois-tu faire ?'''
+indices = [
+  '''Le système a-t-il déjà vu ces réponses ?''',
+]
+solution = '''La fuite est minuscule, et elle suffit à fausser la comparaison.'''
+
+[[question.choix]]
+texte = '''Les retirer du paquet de test'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : cinq questions, cela ne change presque rien'''
+erreur = 'logique:cause'
+retour = '''Sais-tu déjà si elles seront réussies ?'''
+
+[[question.choix]]
+texte = '''Ajouter d'autres exemples du paquet de test'''
+erreur = 'signe:sens'
+retour = '''La fuite va-t-elle grandir, ou diminuer ?'''
+
+[[question]]
+id = 'IA-203.C1.E07'
+type = 'qcm'
+niveau = 2
+competences = ['IA-203:jeu_de_test']
+enonce = '''Le corrigé attend « **trois mois** ». L'assistant répond « **90 jours** ». Que faut-il au corrigé ?'''
+indices = [
+  '''Deux correcteurs noteraient-ils pareil ?''',
+]
+solution = '''Décide avant de noter, et écris-le.'''
+
+[[question.choix]]
+texte = '''Une règle écrite : ce qui est accepté, et ce qui ne l'est pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : ce n'est pas mot pour mot, donc c'est faux'''
+erreur = 'logique:cause'
+retour = '''Le client serait-il mal renseigné ?'''
+
+[[question.choix]]
+texte = '''Rien : le correcteur décidera au cas par cas'''
+erreur = 'logique:cause'
+retour = '''Un autre correcteur décidera-t-il pareil ?'''
+
+[[question]]
+id = 'IA-203.C1.E08'
+type = 'nombre'
+niveau = 2
+competences = ['IA-203:jeu_de_test']
+enonce = '''Tu corriges **$<<n>>$ réponses**, à **$<<m>>$ minutes** chacune. Un collègue en recorrige **$<<d>>$**. Combien d'**heures** de travail en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>+<<d>>)*<<m>>/60' }
+indices = [
+  '''Combien de corrections, puis combien de minutes ?''',
+]
+solution = '''$<<g>> \times <<m>>$ minutes, divisées par 60.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le travail du collègue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Des minutes, ou des heures ?'''
+
+[[question.jeu]]
+valeurs = { n = '90', m = '4', d = '30', g = '120', r = '8', w1 = '6', w2 = '480' }
+
+[[question.jeu]]
+valeurs = { n = '100', m = '3', d = '20', g = '120', r = '6', w1 = '5', w2 = '360' }
+
+[[question.jeu]]
+valeurs = { n = '60', m = '5', d = '12', g = '72', r = '6', w1 = '5', w2 = '360' }

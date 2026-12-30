@@ -79,8 +79,21 @@ export function reminderOf(chapter: ChapterContent, slot: Slot): Card | null {
   return passed.filter((card) => card.kind === 'explication' && card.kp === slot.card!.kp && card.body_html).at(-1) ?? null;
 }
 
-function Outline({ chapter, slot, done, onGo }: { chapter: ChapterContent; slot: Slot; done: (s: number) => boolean; onGo: ((s: number) => void) | null }) {
+/** « Revoir la règle »: beside the plan on a wide screen, under the card elsewhere (`below`). Closed again at each card. */
+function Reminder({ chapter, slot, below = false }: { chapter: ChapterContent; slot: Slot; below?: boolean }) {
   const reminder = reminderOf(chapter, slot);
+  if (!reminder) return null;
+  return (
+    <details key={slot.key} className={below ? 'qa-rappel qa-rappel-dessous' : 'qa-rappel'}
+      onToggle={(event) => { if (below && event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }}>
+      <summary>Revoir la règle<Icon name="chevron-down" size={16} /></summary>
+      {reminder.titre_html && <p className="qa-rappel-titre" dangerouslySetInnerHTML={{ __html: reminder.titre_html }} />}
+      <div className="qa-prose" dangerouslySetInnerHTML={{ __html: reminder.body_html! }} />
+    </details>
+  );
+}
+
+function Outline({ chapter, slot, done, onGo }: { chapter: ChapterContent; slot: Slot; done: (s: number) => boolean; onGo: ((s: number) => void) | null }) {
   return (
     <aside className="qa-outline" aria-label="Plan du chapitre">
       <p className="qa-section-label">Plan du chapitre</p>
@@ -95,13 +108,7 @@ function Outline({ chapter, slot, done, onGo }: { chapter: ChapterContent; slot:
           </li>
         ))}
       </ol>
-      {reminder && (
-        <details key={slot.key} className="qa-rappel">
-          <summary>Revoir la règle<Icon name="chevron-down" size={16} /></summary>
-          {reminder.titre_html && <p className="qa-rappel-titre" dangerouslySetInnerHTML={{ __html: reminder.titre_html }} />}
-          <div className="qa-prose" dangerouslySetInnerHTML={{ __html: reminder.body_html! }} />
-        </details>
-      )}
+      <Reminder chapter={chapter} slot={slot} />
       <dl className="qa-touches" aria-label="Au clavier">
         <div><dt><kbd>Entrée</kbd></dt><dd>valider, continuer</dd></div>
         <div><dt><kbd>←</kbd></dt><dd>carte précédente</dd></div>
@@ -451,6 +458,7 @@ export function Lesson({ id }: { id: string }) {
                 onSection={sectionTest ? () => setTest(sectionTest) : null} reserve={sectionStart !== null && awaited.current === slot.key} missed={missedHere()} />
             )}
             {body}
+            {!test && !asideNow && <Reminder chapter={chapter} slot={slot} below />}
           </div>
         </BackContext.Provider>
         </ReviewableContext.Provider>
