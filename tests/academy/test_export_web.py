@@ -1022,7 +1022,7 @@ def test_the_manipuler_examples_of_the_documentation_compile(hand: dict[str, Any
             assert found == [] and card is not None, (name, line, [str(problem) for problem in found])
             seen.append(' '.join(card['manip'][key] for key in ('modele', 'famille') if key in card['manip']))
     families = {f'{modele} {famille}' for modele, all_ in manip_maths.FAMILIES.items() for famille in all_}
-    assert set(seen) == set(manip.MODELS) | set(manip.ANALYSIS_MODELS) | families and len(seen) == 36
+    assert set(seen) == set(manip.MODELS) | set(manip.ANALYSIS_MODELS) | families and len(seen) == 37
 
 
 def test_manipuler_needs_a_question_a_model_and_an_instruction(hand: dict[str, Any]) -> None:
