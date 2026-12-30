@@ -165,7 +165,7 @@ async function phoneDay(browser) {
   else ok('fin de section : notions annoncées pour la révision du lendemain');
 
   // 2b. The first section of a lesson in another domain, so that tomorrow's queue mixes domains.
-  const plain = (id) => chapterFile(id).sections[0].cards.every((card) => !['estompe', 'python', 'travail'].includes(card.kind) && !(card.ref && chapterFile(id).questions[card.ref].parts.some((part) => part.type === 'code')));
+  const plain = (id) => chapterFile(id).sections[0].cards.every((card) => !['estompe', 'python', 'travail'].includes(card.kind) && !(card.ref && chapterFile(id).questions[card.ref].parts.some((part) => (part.type === 'code' || part.forme === 'sortie'))));
   const other = manifest.modules.filter((m) => m.domain !== 'maths').flatMap((m) => m.chapitres).find((c) => c.n_cards > 0 && plain(c.id)).id;
   await page.goto(BASE + `#/lecon/${other}`);
   await page.waitForSelector(`.qa-stage article.qa-card[data-card^="${other}"]`);
@@ -319,7 +319,8 @@ async function phoneDay(browser) {
 
   // 9. Export, then import twice (a new device, then the same device).
   await page.goto(BASE + '#/moi');
-  await page.waitForSelector('[data-action="exporter"]');
+  await page.waitForSelector('[data-action="exporter"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   await settle(page);
   await shoot('moi', { full: true });
   await auditText(page, `${where} moi`);
@@ -470,6 +471,7 @@ async function desktop(browser, file, scheme) {
   const where = `ordinateur ${scheme}`;
   await page.goto(BASE + '#/moi');
   await page.waitForSelector('input[type="file"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   await page.locator('input[type="file"]').setInputFiles(file);
   await page.waitForSelector('.qa-report');
   const report = await page.locator('.qa-report').textContent();
@@ -514,6 +516,7 @@ async function phoneDark(browser, file) {
   const shoot = shooter(page, 'tel-sombre');
   await page.goto(BASE + '#/moi');
   await page.waitForSelector('input[type="file"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   await page.locator('input[type="file"]').setInputFiles(file);
   await page.waitForSelector('.qa-report');
   await settle(page);

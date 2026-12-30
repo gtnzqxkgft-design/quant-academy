@@ -4,13 +4,16 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { Domain, ModuleInfo } from '../../content/types';
-import { plural, shortTitle } from '../../ui/format';
+import { namedModules, plural, shortTitle } from '../../ui/format';
 import { Icon } from '../../ui/icons';
+import { MathText } from '../../ui/katex';
+import { MODULE_DRAWINGS } from './drawings';
 import type { Book } from './library';
 
 const DOT = { fill: 'currentColor', stroke: 'none' } as const;
 
 const DRAWINGS: Record<string, ReactNode> = {
+  ...MODULE_DRAWINGS,
   // modules
   'MATH-101': <><path d="M50 24v56M32 80h36M20 34h60" /><path d="M20 34L8 60h24zM80 34L68 60h24z" /><circle cx="50" cy="24" r="4" {...DOT} /></>,
   'MATH-102': <><path d="M16 12v72h72" /><path d="M22 82C26 46 44 30 88 24" /></>,
@@ -70,6 +73,9 @@ export function Plaque({ module, grande = false }: { module: ModuleInfo; grande?
   );
 }
 
+/** The words for the level a module is written at (module.toml, `niveau`). */
+export const NIVEAUX = { fondamental: 'Bases', intermediaire: 'Intermédiaire', avance: 'Avancé' } as const;
+
 /** « 1 h 50 », without « environ »: a cover has no room for it. */
 export function short(minutes: number): string {
   const near = Math.max(5, Math.round(minutes / 5) * 5);
@@ -92,6 +98,32 @@ export function BookCover({ book }: { book: Book }) {
         {plural(chapters.length, 'chapitre')} · {short(book.minutes)}
         {state === 'cours' && <span className="block">Commencé, {percent}{'\u00a0'}%</span>}
         {state === 'fini' && <span className="block">Terminé</span>}
+      </span>
+    </Link>
+  );
+}
+
+/** A course as a card: what it teaches, its level, its length, how far he is. The whole card is the link. */
+export function CourseCard({ book, modules }: { book: Book; modules: readonly ModuleInfo[] }) {
+  const { module, chapters, state, share } = book;
+  const percent = Math.max(1, Math.round(share * 100));
+  const but = namedModules(module.objectifs[0] ?? '', modules);
+  return (
+    <Link href={`/cours/${module.id}`} className="qa-fiche" data-module={module.id} data-state={state}>
+      <Plaque module={module} />
+      <span className="qa-fiche-corps">
+        <span className="qa-fiche-titre">{shortTitle(module.titre)}</span>
+        {/* KaTeX is fetched only for the few aims that hold a formula */}
+        {but && (but.includes('$') ? <MathText className="qa-fiche-but" text={but} /> : <span className="qa-fiche-but">{but.replace(/`/g, '')}</span>)}
+        <span className="qa-fiche-meta">
+          {module.niveau && <span className="qa-fiche-niveau" data-niveau={module.niveau}>{NIVEAUX[module.niveau]}</span>}
+          <span>{plural(chapters.length, 'chapitre')}</span>
+          <span>{short(book.minutes)}</span>
+          {state === 'fini' && <span className="qa-fiche-fini"><Icon name="check" size={14} strokeWidth={2.6} />Terminé</span>}
+        </span>
+        {state === 'cours' && (
+          <span className="qa-fiche-avance"><span className="qa-fiche-barre" aria-hidden="true"><i style={{ width: `${Math.max(3, percent)}%` }} /></span>{percent}{'\u00a0'}%<span className="sr-only"> fait</span></span>
+        )}
       </span>
     </Link>
   );

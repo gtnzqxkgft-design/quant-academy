@@ -100,7 +100,8 @@ async function device(browser, name, log, { serviceWorkers = 'block', alter = nu
   page.on('console', (m) => { if (m.type() === 'error' && !(cut && /net::ERR_(FAILED|INTERNET_DISCONNECTED)/.test(m.text()))) fail(`${name} : console « ${m.text()} »`); });
   page.on('pageerror', (e) => fail(`${name} : erreur JavaScript « ${e.message} »`));
   await page.goto(BASE + '#/moi');
-  await page.waitForSelector('[data-action="exporter"]');
+  await page.waitForSelector('[data-action="exporter"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   const file = path.join(OUT, `journal-${name}-${serial}.json`);
   fs.writeFileSync(file, JSON.stringify({ format: 'quant-academy-v2-progression', exporte_le: NOW.toISOString(), events: log }));
   await page.locator('input[type="file"]').setInputFiles(file);

@@ -93,13 +93,25 @@ async function run(browser, name) {
   await covers(page, 'accueil');
   await shoot('accueil', true);
 
-  await page.locator(`${nav} a`, { hasText: 'Cours' }).click();
+  await page.locator(`${nav} a`, { hasText: /^Cours$/ }).click();
   await page.locator('.qa-lib[data-modules]').waitFor();
   check(await page.locator(`${nav} a[aria-current="page"]`).textContent() === 'Cours', 'l\'onglet Cours est allumé');
-  const shown = await page.locator('.qa-shelf:not([data-shelf]) [data-module]').evaluateAll((els) => els.map((el) => el.dataset.module));
-  check(shown.length === READY.length && READY.every((module) => shown.includes(module.id)), `les ${READY.length} modules rédigés sont sur les rayons`, shown.join(' '));
+  // A shelf shows its first covers, and « Tout voir » opens the whole subject: every written module is on one of these pages.
+  const shelves = await page.locator('.qa-shelf:not([data-shelf])').evaluateAll((all) => all.map((one) => one.querySelectorAll('[data-module], [data-semaine]').length));
+  check(shelves.length > 0 && shelves.every((n) => n > 0 && n <= 8), 'chaque rayon montre ses premiers cours, huit au plus', shelves.join(' '));
   const weeks = LANGUES.langues[0].semaines.length;
-  check(await page.locator('[data-semaine]').count() === weeks, `les ${weeks} semaines de chinois aussi`);
+  check(await page.locator('[data-semaine]').count() === Math.min(8, weeks) && await page.locator('.qa-lib a[href$="/langues"]', { hasText: `Tout voir (${weeks})` }).count() === 1, `les ${weeks} semaines de chinois aussi`);
+  const subjects = await page.locator('.qa-lib a[href*="/cours/matiere/"]').evaluateAll((all) => [...new Set(all.map((one) => one.getAttribute('href')))]);
+  const shown = [];
+  for (const href of subjects) {
+    await page.goto(BASE + href);
+    await page.locator(`.qa-lib[data-domain="${href.split('/').pop()}"] [data-module]`).first().waitFor();
+    shown.push(...await page.locator('.qa-lib [data-module]').evaluateAll((els) => els.map((el) => el.dataset.module)));
+  }
+  const missing = READY.filter((module) => !shown.includes(module.id)).map((module) => module.id);
+  check(missing.length === 0, `les ${READY.length} modules rédigés sont dans les ${subjects.length} matières`, missing.join(' '));
+  await page.goto(BASE + '#/cours');
+  await page.locator('.qa-lib[data-modules]').waitFor();
   await audit(page, 'bibliothèque');
   await covers(page, 'bibliothèque');
   await thumbs(page, 'bibliothèque');

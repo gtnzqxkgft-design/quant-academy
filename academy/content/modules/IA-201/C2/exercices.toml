@@ -1,0 +1,414 @@
+
+
+[[question]]
+id = 'IA-201.C2.E01'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Un hôtel lit des messages de clients. Il veut savoir si le client est **mécontent**, et de **quoi**.'''
+indices = [
+  '''Imagine la ligne de programme qui utilisera le champ.''',
+]
+solution = '''Un bon champ se lit sans réfléchir, par un programme comme par une personne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quel type pour `mecontent` ?'''
+solution = '''Deux réponses possibles, pas plus.'''
+
+[[question.partie.choix]]
+texte = '''Vrai ou faux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un texte libre'''
+erreur = 'logique:cause'
+retour = '''Comment compteras-tu les mécontents ?'''
+
+[[question.partie.choix]]
+texte = '''Une note de 0 à 100'''
+erreur = 'logique:cause'
+retour = '''À partir de combien est-on mécontent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Quel type pour `sujet` ?'''
+solution = '''Avec une case « autre », pour ne pas forcer un mauvais choix.'''
+
+[[question.partie.choix]]
+texte = '''Une valeur parmi : chambre, repas, accueil, autre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un texte libre, pour ne rien perdre'''
+erreur = 'logique:cause'
+retour = '''Comment regrouperas-tu les réponses ?'''
+
+[[question.partie.choix]]
+texte = '''Vrai ou faux'''
+erreur = 'logique:cause'
+retour = '''Combien de sujets existe-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Le modèle lit **500 messages**. **6 %** des fiches ont un sujet hors de ta liste. Combien en refuses-tu ?'''
+reponse = '30'
+verif = { calcul = '30' }
+solution = '''$500 \times 6 \div 100$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'unite:pourcentage'
+retour = '''Une part, ou un nombre de fiches ?'''
+
+[[question.partie.piege]]
+reponse = '470'
+erreur = 'enonce:mal_lu'
+retour = '''Les acceptées, ou les refusées ?'''
+
+[[question]]
+id = 'IA-201.C2.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le modèle écrit les prix à la française : `'1 234,50'`. Transforme ce texte en **nombre**.'''
+corrige = '''
+def prix(t):
+    t = t.replace(' ', '')
+    t = t.replace(',', '.')
+    return float(t)
+'''
+depart = '''
+def prix(t):
+    t = t.replace(' ', '')
+    t = ___
+    return float(t)
+'''
+indices = [
+  '''Python écrit les nombres avec un point.''',
+]
+solution = '''Mieux encore : demande un nombre dans le JSON, et ce problème disparaît.'''
+
+[[question.test]]
+appel = '''prix('12,5')'''
+attendu = '''12.5'''
+message = '''Un petit prix.'''
+
+[[question.test]]
+appel = '''prix('1 234,50')'''
+cache = true
+attendu = '''1234.5'''
+message = '''Et avec un espace ?'''
+
+[[question.test]]
+appel = '''prix('0,99')'''
+cache = true
+attendu = '''0.99'''
+message = '''Et moins d'un euro ?'''
+
+[[question.piege]]
+programme = '''
+def prix(t):
+    t = t.replace(' ', '')
+    t = t.replace(',', '')
+    return float(t)
+'''
+erreur = 'logique:forme'
+retour = '''Que devient `12,5` sans sa virgule ?'''
+
+[[question.piege]]
+programme = '''
+def prix(t):
+    t = t.replace(' ', '')
+    t = t.replace(',', '.')
+    return float(int(float(t)))
+'''
+erreur = 'calcul:operation'
+retour = '''Veux-tu garder les centimes ?'''
+
+[[question]]
+id = 'IA-201.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''**$<<n>>$ fiches** lisibles. **$<<a>>$** ont un champ absent, **$<<b>>$** une valeur hors bornes, et **$<<c>>$** ont **les deux** défauts (déjà comptées dans les deux). Combien de fiches sont **valides** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-(<<a>>+<<b>>-<<c>>)' }
+indices = [
+  '''Ne retire pas deux fois la même fiche.''',
+]
+solution = '''Compte les fiches, pas les défauts.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Certaines fiches sont-elles comptées deux fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Les fiches communes sont-elles en plus, ou déjà dedans ?'''
+
+[[question.jeu]]
+valeurs = { n = '300', a = '20', b = '15', c = '5', r = '270', w1 = '265', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { n = '120', a = '12', b = '8', c = '3', r = '103', w1 = '100', w2 = '97' }
+
+[[question.jeu]]
+valeurs = { n = '800', a = '60', b = '40', c = '25', r = '725', w1 = '700', w2 = '675' }
+
+[[question]]
+id = 'IA-201.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Contrôle le champ `niveau`. Renvoie `'ok'`, `'absent'` ou `'inconnu'`.'''
+corrige = '''
+def controle(d):
+    if 'niveau' not in d:
+        return 'absent'
+    if d['niveau'] not in ['facile', 'moyen']:
+        return 'inconnu'
+    return 'ok'
+'''
+depart = '''
+def controle(d):
+    if 'niveau' not in d:
+        return 'absent'
+    if ___:
+        return 'inconnu'
+    return 'ok'
+'''
+indices = [
+  '''Compare à la liste des valeurs permises.''',
+]
+solution = '''Une raison précise aide deux fois : le modèle se corrige, et tu comptes tes problèmes.'''
+
+[[question.test]]
+appel = '''controle({'niveau': 'moyen'})'''
+attendu = ''''ok''''
+message = '''Une valeur permise.'''
+
+[[question.test]]
+appel = '''controle({'niveau': 'dur'})'''
+cache = true
+attendu = ''''inconnu''''
+message = '''Et une valeur imprévue ?'''
+
+[[question.test]]
+appel = '''controle({'niveau': ''})'''
+cache = true
+attendu = ''''inconnu''''
+message = '''Et une valeur vide ?'''
+
+[[question.test]]
+appel = '''controle({})'''
+cache = true
+attendu = ''''absent''''
+message = '''Et rien du tout ?'''
+
+[[question.piege]]
+programme = '''
+def controle(d):
+    if 'niveau' not in d:
+        return 'absent'
+    if d['niveau'] == 'dur':
+        return 'inconnu'
+    return 'ok'
+'''
+erreur = 'logique:cause'
+retour = '''Suffit-il de connaître les mauvaises valeurs ?'''
+
+[[question.piege]]
+programme = '''
+def controle(d):
+    if 'niveau' not in d:
+        return 'absent'
+    if d['niveau'] == '':
+        return 'inconnu'
+    return 'ok'
+'''
+erreur = 'logique:cause'
+retour = '''Toute valeur non vide est-elle permise ?'''
+
+[[question]]
+id = 'IA-201.C2.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''**600 documents**. **8 %** des premières réponses sont refusées. Au deuxième essai, **la moitié** de celles-là passent. Le reste va à une personne.'''
+indices = [
+  '''Suis les documents, étape par étape.''',
+]
+solution = '''Annonce les trois nombres ensemble : le résultat, le coût, le travail humain.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de documents passent au deuxième essai ou plus loin ?'''
+reponse = '48'
+verif = { calcul = '48' }
+solution = '''$600 \times 8 \div 100$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'unite:pourcentage'
+retour = '''Une part, ou un nombre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'**appels** en tout ?'''
+reponse = '648'
+verif = { calcul = '648' }
+solution = '''$600 + 48$.'''
+
+[[question.partie.piege]]
+reponse = '1200'
+erreur = 'enonce:mal_lu'
+retour = '''Redemandes-tu tous les documents ?'''
+
+[[question.partie.piege]]
+reponse = '48'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les premiers appels ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À **3 minutes** par document, combien de **minutes** de travail humain ?'''
+reponse = '72'
+verif = { calcul = '72' }
+solution = '''$24 \times 3$.'''
+
+[[question.partie.piege]]
+reponse = '144'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien passent au deuxième essai ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'methode:etape_oubliee'
+retour = '''Des documents, ou des minutes ?'''
+
+[[question]]
+id = 'IA-201.C2.E06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le même document échoue **deux fois**, avec la même erreur : « date absente ». Que fais-tu ?'''
+indices = [
+  '''Qui est en cause, le modèle ou le document ?''',
+]
+solution = '''Deux échecs identiques parlent du document, pas du hasard.'''
+
+[[question.choix]]
+texte = '''J'ouvre le document : la date y est-elle ?'''
+correct = true
+
+[[question.choix]]
+texte = '''Je relance dix fois, le hasard finira par aider'''
+erreur = 'logique:cause'
+retour = '''Le hasard peut-il trouver une date qui n'existe pas ?'''
+
+[[question.choix]]
+texte = '''Je mets la date du jour à la place'''
+erreur = 'logique:cause'
+retour = '''Qui saura que cette date est fausse ?'''
+
+[[question]]
+id = 'IA-201.C2.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''`f(i)` renvoie la fiche de l'essai `i`, ou `None` si elle est refusée. Essaie **`n` fois au plus**, puis renvoie `'humain'`.'''
+corrige = '''
+def essaie(f, n):
+    for i in range(n):
+        r = f(i)
+        if r is not None:
+            return r
+    return 'humain'
+'''
+depart = '''
+def essaie(f, n):
+    for i in ___:
+        r = f(i)
+        if r is not None:
+            return r
+    return 'humain'
+'''
+indices = [
+  '''`range(n)` donne `n` tours, de 0 à $n - 1$.''',
+]
+solution = '''Une boucle bornée et une sortie de secours. Le prochain chapitre ajoute l'attente.'''
+
+[[question.test]]
+appel = '''essaie(lambda i: 'ok' if i == 1 else None, 2)'''
+attendu = ''''ok''''
+message = '''Le deuxième essai réussit.'''
+
+[[question.test]]
+appel = '''essaie(lambda i: 'ok' if i == 2 else None, 2)'''
+cache = true
+attendu = ''''humain''''
+message = '''Et si le troisième aurait réussi ?'''
+
+[[question.test]]
+appel = '''essaie(lambda i: 'ok', 3)'''
+cache = true
+attendu = ''''ok''''
+message = '''Et si tout marche du premier coup ?'''
+
+[[question.piege]]
+programme = '''
+def essaie(f, n):
+    for i in range(n + 1):
+        r = f(i)
+        if r is not None:
+            return r
+    return 'humain'
+'''
+erreur = 'inegalite:borne'
+retour = '''Combien d'essais as-tu le droit de faire ?'''
+
+[[question.piege]]
+programme = '''
+def essaie(f, n):
+    for i in range(1):
+        r = f(i)
+        if r is not None:
+            return r
+    return 'humain'
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient un refus au premier essai ?'''
+
+[[question]]
+id = 'IA-201.C2.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le modèle doit relever le **prix** dans une annonce. Certaines annonces n'en donnent pas. Quelle consigne écris-tu ?'''
+indices = [
+  '''Que doit-il faire quand l'information n'existe pas ?''',
+]
+solution = '''Le vide permis, et la preuve demandée. La citation se vérifie en cherchant le texte dans l'annonce.'''
+
+[[question.choix]]
+texte = '''« `prix` : nombre, ou `null` si l'annonce n'en donne pas ; `extrait` : la phrase où tu l'as lu »'''
+correct = true
+
+[[question.choix]]
+texte = '''« `prix` : nombre, obligatoire, sans aucune exception »'''
+erreur = 'logique:cause'
+retour = '''Que fera-t-il d'une annonce sans prix ?'''
+
+[[question.choix]]
+texte = '''« `prix` : nombre, estime-le si besoin »'''
+erreur = 'logique:cause'
+retour = '''Comment distingueras-tu un prix lu d'un prix deviné ?'''

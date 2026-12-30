@@ -16,15 +16,20 @@ import '../../ui/library.css';
 import { useLangue } from '../langues/donnees';
 import { NotFound } from '../Soon';
 import { LoadError, useManifest } from '../Today';
-import { BookCover, inkOf, WeekCover } from './Cover';
-import { bookOf, entriesOf, foundBy, search, shelves, written, type Entry } from './library';
+import { BookCover, CourseCard, inkOf, NIVEAUX, WeekCover } from './Cover';
+import { bookOf, entriesOf, foundBy, search, shelves, written, type BookState, type Entry } from './library';
 import { PathCards } from './PathPage';
 import { Reprises } from './Reprises';
 import { Tiles } from './Tiles';
 import '../../ui/accueil.css';
 
 /** What was typed and how far the page was: found again when he comes back from a module, for this visit. */
-const kept = { asked: '', y: 0 };
+const kept = { asked: '', y: 0, niveaux: new Map<string, Niveau>() };
+type Niveau = keyof typeof NIVEAUX;
+
+/** How many covers a shelf shows before « Tout voir »; a computer shows one line of them (library.css). */
+const ON_A_SHELF = 8;
+const FIRST: Record<BookState, number> = { cours: 0, neuf: 1, fiche: 2, fini: 3 };
 
 export function useWork(): { work: Work | null; manifest: Manifest | null; error: string | null; retry: () => void } {
   const { manifest, error, retry } = useManifest();
@@ -115,7 +120,7 @@ export function Library() {
   const chapters = modules.reduce((sum, module) => sum + written(module).length, 0);
   const type = (text: string) => { kept.asked = text; setAsked(text); };
   return (
-    <div className="qa-page qa-lib" data-modules={modules.length}>
+    <div className="qa-ordi qa-lib" data-modules={modules.length}>
       <header className="qa-tete"><h1 className="qa-h1">Cours</h1><p className="qa-hint">{plural(modules.length, 'module')}, {plural(chapters, 'chapitre')}</p></header>
       <Bascule vue="matieres" />
       <div className="qa-search mt-3" role="search">
@@ -131,8 +136,9 @@ export function Library() {
           <section className="mt-6" aria-label="Les matières"><Tiles manifest={manifest} langue={langue} /></section>
           <section className="mt-10" aria-labelledby="qa-lib-paths"><h2 className="qa-h2 mb-4" id="qa-lib-paths">Les parcours</h2><PathCards work={work} /></section>
           {rows.filter((row) => row.modules.length > 0).map((row) => (
-            <Row key={row.id} title={row.label} count="Tout voir" href={`/cours/matiere/${row.id}`}>
-              {row.modules.map((module) => <li key={module.id}><BookCover book={bookOf(work, module)} /></li>)}
+            <Row key={row.id} title={row.label} count={`Tout voir (${row.modules.length})`} href={`/cours/matiere/${row.id}`}>
+              {row.modules.map((module) => bookOf(work, module)).sort((a, b) => FIRST[a.state] - FIRST[b.state]).slice(0, ON_A_SHELF)
+                .map((book) => <li key={book.module.id}><BookCover book={book} /></li>)}
             </Row>
           ))}
           {langue && <Weeks langue={langue} />}
@@ -144,8 +150,8 @@ export function Library() {
 
 function Weeks({ langue }: { langue: LangueInfo }) {
   return (
-    <Row title={`Langues\u202f: ${langue.titre.toLocaleLowerCase('fr')}`} count="Tout voir" href="/langues">
-      {langue.semaines.map((semaine, k) => (
+    <Row title={`Langues\u202f: ${langue.titre.toLocaleLowerCase('fr')}`} count={`Tout voir (${langue.semaines.length})`} href="/langues">
+      {langue.semaines.slice(0, ON_A_SHELF).map((semaine, k) => (
         <li key={semaine.id}><WeekCover n={k + 1} titre={semaine.titre} days={semaine.jours.length} signe={SIGNS[k] ?? '文'}
           minutes={semaine.jours.reduce((sum, jour) => sum + jour.duree_min, 0)} /></li>
       ))}
@@ -153,22 +159,39 @@ function Weeks({ langue }: { langue: LangueInfo }) {
   );
 }
 
-/** One subject alone: its modules, then those not written yet, by theme. */
+/** One subject alone: its courses by theme, by level if he wants, then those not written yet. */
 export function Shelf({ id }: { id: string }) {
   const { work, manifest, error, retry } = useWork();
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [id]);
+  const [niveau, setNiveau] = useState<Niveau | null>(kept.niveaux.get(id) ?? null);
+  useEffect(() => { window.scrollTo({ top: 0 }); setNiveau(kept.niveaux.get(id) ?? null); }, [id]);
   if (error) return <LoadError message={error} onRetry={retry} />;
   if (!work || !manifest) return <Waiting />;
   const row = shelves(manifest).find((one) => one.id === id);
   if (!row) return <NotFound />;
   const coming = manifest.departments.filter((one) => one.domain === row.id).sort((a, b) => a.order - b.order)
     .map((one) => ({ ...one, modules: manifest.modules.filter((module) => module.departement === one.id && !hasLessons(module)) })).filter((one) => one.modules.length > 0);
+  const levels = (Object.keys(NIVEAUX) as Niveau[]).map((one) => ({ one, n: row.modules.filter((module) => module.niveau === one).length })).filter(({ n }) => n > 0);
+  const shown = niveau && levels.some(({ one }) => one === niveau) ? row.modules.filter((module) => module.niveau === niveau) : row.modules;
+  const themes = manifest.departments.filter((one) => one.domain === row.id).sort((a, b) => a.order - b.order)
+    .map((one) => ({ ...one, modules: shown.filter((module) => module.departement === one.id) })).filter((one) => one.modules.length > 0);
+  const choose = (one: Niveau | null) => { if (one) kept.niveaux.set(id, one); else kept.niveaux.delete(id); setNiveau(one); };
   return (
-    <div className="qa-page qa-lib" data-domain={row.id}>
+    <div className="qa-ordi qa-lib" data-domain={row.id}>
       <Back href="/cours">Cours</Back>
       <h1 className="qa-h1 mt-3">{row.label}</h1>
       <p className="qa-hint mt-2">{row.modules.length > 0 ? plural(row.modules.length, 'module prêt', 'modules prêts') : 'Aucun module prêt pour l\'instant'}{row.coming > 0 ? `, ${row.coming} en préparation` : ''}.</p>
-      {row.modules.length > 0 && <ul className="qa-books qa-books-all mt-6">{row.modules.map((module) => <li key={module.id}><BookCover book={bookOf(work, module)} /></li>)}</ul>}
+      {levels.length > 1 && row.modules.length > 6 && (
+        <div className="qa-niveaux" role="group" aria-label="Niveau">
+          <button type="button" aria-pressed={shown === row.modules} onClick={() => choose(null)}>Tous</button>
+          {levels.map(({ one, n }) => <button key={one} type="button" aria-pressed={shown !== row.modules && niveau === one} onClick={() => choose(one)}>{NIVEAUX[one]} <small>{n}</small></button>)}
+        </div>
+      )}
+      {themes.map((one) => (
+        <section key={one.id} className="qa-theme" aria-label={one.label}>
+          {themes.length > 1 && <h2 className="qa-h2">{one.label}</h2>}
+          <ul className="qa-fiches">{one.modules.map((module) => <li key={module.id}><CourseCard book={bookOf(work, module)} modules={manifest.modules} /></li>)}</ul>
+        </section>
+      ))}
       {coming.length > 0 && (
         <section className="mt-12" aria-labelledby="qa-coming-all">
           <h2 className="qa-h2" id="qa-coming-all">En préparation</h2>

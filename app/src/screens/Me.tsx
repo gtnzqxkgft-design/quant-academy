@@ -1,9 +1,9 @@
-// #/moi — settings and data (V2.md §6 and §8): the account (when the app has one, account/config.ts) and the courses kept
-// on this device first, then weekly goal (10 to 30 h), learning path, day off, end of the day, theme, weekly streak (shown
-// or hidden), export and import of the progress, state of the backup, the former version (exams, Python labs), sources and
-// credits. Every change is a settings_changed event.
+// #/moi — settings and data (V2.md §6 and §8): the account (when the app has one, account/config.ts), what he retains, his
+// path, the courses kept on this device; then three folded groups for what is set once: goal and rhythm (10 to 30 h, day
+// off, end of the day, weekly streak), theme and backup (export, import), sources and former version (exams, Python labs).
+// Every change is a settings_changed event.
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { WEEKDAYS } from '../engine/time/calendar';
 import { minutesByWeek, weeklyStreak } from '../engine/time/week';
 import { backupFileName, exportEvents, importEvents, type ImportReport } from '../store/backup';
@@ -306,17 +306,50 @@ export function Me() {
     <div className="qa-ordi">
       <h1 className="qa-h1 mt-2 md:mt-0">Moi</h1>
       <div className="qa-moi">
-      {AccountCard && <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><AccountCard /></Suspense>}
-      <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><CoursesCard /></Suspense>
-      <Suspense fallback={null}><LanguesCard /></Suspense>
-      <Retention events={events} learner={learner} />
-      <Goal settings={settings} />
-      <Path settings={settings} />
-      <WorksRow className="mt-4" always />
-      <Rhythm settings={settings} />
-      <Streak settings={settings} />
-      <Appearance />
-      <Backup count={events.length} />
+        <div>
+          {AccountCard && <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><AccountCard /></Suspense>}
+          <Retention events={events} learner={learner} />
+          <Path settings={settings} />
+          <WorksRow className="mt-4" always />
+        </div>
+        <div>
+          <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><CoursesCard /></Suspense>
+          <Suspense fallback={null}><LanguesCard /></Suspense>
+          <Group name="Objectif et rythme" holds={`${settings.objectif_h ?? 20}\u00a0h par semaine, ${settings.repos === null ? 'sans jour de repos' : `repos le ${WEEKDAYS[settings.repos]}`}`}>
+            <Goal settings={settings} />
+            <Rhythm settings={settings} />
+            <Streak settings={settings} />
+          </Group>
+          <Group name="Apparence et sauvegarde" holds="Thème, export et import de ta progression">
+            <Appearance />
+            <Backup count={events.length} />
+          </Group>
+          <Group name="À propos" holds="Sources, licences et ancienne version">
+            <About />
+          </Group>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** What is set once and rarely looked at again: one line, which says what it holds. */
+function Group({ name, holds, children }: { name: string; holds: string; children: ReactNode }) {
+  return (
+    <details className="qa-groupe mt-4">
+      <summary>
+        <span className="qa-groupe-nom">{name}</span>
+        <span className="qa-hint">{holds}</span>
+        <Icon name="chevron-right" size={18} className="qa-disclosure-mark" />
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+function About() {
+  return (
+    <>
       <section className="qa-card mt-4" aria-labelledby="qa-v1">
         <h2 className="qa-h2" id="qa-v1">Ancienne version</h2>
         <p className="mt-2 text-[15px] leading-relaxed">
@@ -342,7 +375,6 @@ export function Me() {
           <li>Contenu des cours{' '}: rédigé pour ce projet{' '}; les références de chaque chapitre sont à la fin de sa leçon. Le cours de chinois reprend aussi des mots, des phrases et des sons d'autres auteurs, cités dans {'«\u00a0Sources et licences\u00a0»'}, sur sa carte.</li>
         </ul>
       </section>
-      </div>
-    </div>
+    </>
   );
 }

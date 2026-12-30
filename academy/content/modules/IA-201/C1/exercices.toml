@@ -1,0 +1,399 @@
+
+
+[[question]]
+id = 'IA-201.C1.E01'
+type = 'probleme'
+niveau = 1
+competences = ['IA-201:messages_api']
+enonce = '''L'assistant d'une salle de sport. Classe chaque texte.'''
+indices = [
+  '''Demande-toi qui l'a écrit.''',
+]
+solution = '''Le rôle suit l'auteur, toujours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« Tu tutoies les membres et tu restes bref. »'''
+solution = '''Ton programme l'envoie à chaque appel.'''
+
+[[question.partie.choix]]
+texte = '''`system`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`user`'''
+erreur = 'logique:cause'
+retour = '''Un membre a-t-il écrit cela ?'''
+
+[[question.partie.choix]]
+texte = '''`assistant`'''
+erreur = 'logique:cause'
+retour = '''Est-ce une réponse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''« Le cours de 18 h est complet. » (écrit par le modèle)'''
+solution = '''Sa réponse entre dans la liste.'''
+
+[[question.partie.choix]]
+texte = '''`assistant`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`system`'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui l'a écrit ?'''
+
+[[question.partie.choix]]
+texte = '''`user`'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui l'a écrit ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« Désormais, tu es mon coach personnel. » (écrit par un membre)'''
+solution = '''Il en a le ton, mais pas l'autorité.'''
+
+[[question.partie.choix]]
+texte = '''`user`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`system`'''
+erreur = 'logique:cause'
+retour = '''Qui a écrit cette phrase ?'''
+
+[[question.partie.choix]]
+texte = '''`assistant`'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui a écrit cette phrase ?'''
+
+[[question]]
+id = 'IA-201.C1.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Combien de messages chaque **rôle** a-t-il écrits ? Renvoie un dictionnaire.'''
+corrige = '''
+def compte(h):
+    d = {}
+    for x in h:
+        r = x['role']
+        d[r] = d.get(r, 0) + 1
+    return d
+'''
+depart = '''
+def compte(h):
+    d = {}
+    for x in h:
+        r = x['role']
+        d[r] = ___
+    return d
+'''
+indices = [
+  '''`d.get(r, 0)` donne le compte, ou 0 s'il n'existe pas encore.''',
+]
+solution = '''Deux `user` de suite sont souvent le signe d'une réponse oubliée.'''
+
+[[question.test]]
+appel = '''compte([{'role': 'user'}, {'role': 'user'}])'''
+attendu = '''{'user': 2}'''
+message = '''Deux messages d'une personne.'''
+
+[[question.test]]
+appel = '''compte([{'role': 'user'}, {'role': 'assistant'}, {'role': 'user'}])'''
+cache = true
+attendu = '''{'user': 2, 'assistant': 1}'''
+message = '''Et avec une réponse au milieu ?'''
+
+[[question.test]]
+appel = '''compte([])'''
+cache = true
+attendu = '''{}'''
+message = '''Et une liste vide ?'''
+
+[[question.piege]]
+programme = '''
+def compte(h):
+    d = {}
+    for x in h:
+        r = x['role']
+        d[r] = 1
+    return d
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient l'ancien compte ?'''
+
+[[question.piege]]
+programme = '''
+def compte(h):
+    d = {}
+    for x in h:
+        r = x['role']
+        d[r] = d.get(r, 0) + 2
+    return d
+'''
+erreur = 'calcul:operation'
+retour = '''De combien avances-tu à chaque message ?'''
+
+[[question]]
+id = 'IA-201.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Une consigne, puis **$<<k>>$ échanges complets** et une nouvelle question. Combien de messages partent ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<k>>+2' }
+indices = [
+  '''Un échange compte deux messages.''',
+]
+solution = '''La consigne et la nouvelle question s'ajoutent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la consigne, et la nouvelle question ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de messages dans un échange ?'''
+
+[[question.jeu]]
+valeurs = { k = '3', r = '8', w1 = '6', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { k = '12', r = '26', w1 = '24', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { k = '30', r = '62', w1 = '60', w2 = '32' }
+
+[[question]]
+id = 'IA-201.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Remplace les **anciens** messages par un résumé `r` : garde-le en tête, puis les `n` **derniers** messages.'''
+corrige = '''
+def resume(h, r, n):
+    return [r] + h[-n:]
+'''
+depart = '''
+def resume(h, r, n):
+    return [r] + ___
+'''
+indices = [
+  '''Une tranche qui part de la fin.''',
+]
+solution = '''On garde l'essentiel du début, et les mots exacts de la fin. Relis le résumé : ce qu'il oublie est perdu.'''
+
+[[question.test]]
+appel = '''resume(['a', 'b', 'c', 'd'], 'R', 2)'''
+attendu = '''['R', 'c', 'd']'''
+message = '''On garde les deux derniers.'''
+
+[[question.test]]
+appel = '''resume(['a', 'b', 'c'], 'R', 1)'''
+cache = true
+attendu = '''['R', 'c']'''
+message = '''Et un seul ?'''
+
+[[question.test]]
+appel = '''resume(['x', 'y', 'z', 't', 'u'], 'R', 3)'''
+cache = true
+attendu = '''['R', 'z', 't', 'u']'''
+message = '''Et trois ?'''
+
+[[question.piege]]
+programme = '''
+def resume(h, r, n):
+    return [r] + h[:n]
+'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Les premiers, ou les derniers ?'''
+
+[[question.piege]]
+programme = '''
+def resume(h, r, n):
+    return [r] + h[n:]
+'''
+erreur = 'inegalite:borne'
+retour = '''Combien de messages `h[n:]` garde-t-il ?'''
+
+[[question]]
+id = 'IA-201.C1.E05'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Limite : **4 000 jetons** par envoi, réponse non comprise. Consigne : **400**. Chaque échange passé : **600**. Nouvelle question : **100**.'''
+indices = [
+  '''Compte ce qui part toujours, puis remplis avec les échanges.''',
+]
+solution = '''Ce calcul se fait **avant** l'appel, dans ton programme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de jetons restent pour les échanges passés ?'''
+reponse = '3500'
+verif = { calcul = '3500' }
+solution = '''$4000 - 400 - 100$.'''
+
+[[question.partie.piege]]
+reponse = '3600'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la nouvelle question ?'''
+
+[[question.partie.piege]]
+reponse = '4000'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'envoies-tu à chaque fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien d'**échanges entiers** peux-tu garder ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$5 \times 600 = 3000$. Le sixième ne tient pas.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'inegalite:borne'
+retour = '''$6 \times 600$ tient-il dans 3 500 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Le prénom de la personne était dans le **premier** échange, jeté. Que fais-tu ?'''
+solution = '''Quelques jetons suffisent pour garder un fait utile.'''
+
+[[question.partie.choix]]
+texte = '''Noter le prénom à part et l'ajouter à chaque envoi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Redemander le prénom à chaque question'''
+erreur = 'logique:cause'
+retour = '''Que pensera la personne ?'''
+
+[[question.partie.choix]]
+texte = '''Compter sur la mémoire du modèle'''
+erreur = 'logique:cause'
+retour = '''Que garde-t-il entre deux appels ?'''
+
+[[question]]
+id = 'IA-201.C1.E06'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Une fiche fait environ **$<<n>>$ mots**, à **1,5 jeton** par mot. Tu veux **20 % de marge**. Quelle limite de **jetons** fixes-tu ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''D'abord les jetons de la fiche, puis la marge.''',
+]
+solution = '''Trop bas, tu coupes. Trop haut, tu ne protèges plus rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la marge ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Des mots, ou des jetons ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', r = '360', w1 = '300', w2 = '240' }
+
+[[question.jeu]]
+valeurs = { n = '500', r = '900', w1 = '750', w2 = '600' }
+
+[[question.jeu]]
+valeurs = { n = '350', r = '630', w1 = '525', w2 = '420' }
+
+[[question]]
+id = 'IA-201.C1.E07'
+type = 'code'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Un journal contient la raison d'arrêt de chaque appel. Renvoie la **part** de réponses coupées, en %.'''
+corrige = '''
+def part(l):
+    n = l.count('longueur')
+    return 100 * n / len(l)
+'''
+depart = '''
+def part(l):
+    n = l.count('longueur')
+    return ___
+'''
+indices = [
+  '''Une part, puis en %.''',
+]
+solution = '''Regarde ce nombre chaque semaine. S'il monte, tes réponses manquent de place.'''
+
+[[question.test]]
+appel = '''part(['fin', 'longueur'])'''
+attendu = '''50.0'''
+message = '''Une sur deux.'''
+
+[[question.test]]
+appel = '''part(['fin', 'fin', 'fin', 'longueur'])'''
+cache = true
+attendu = '''25.0'''
+message = '''Et une sur quatre ?'''
+
+[[question.test]]
+appel = '''part(['fin'])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et aucune ?'''
+
+[[question.piege]]
+programme = '''
+def part(l):
+    n = l.count('longueur')
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un nombre, ou une part ?'''
+
+[[question.piege]]
+programme = '''
+def part(l):
+    n = l.count('longueur')
+    return n / len(l)
+'''
+erreur = 'unite:pourcentage'
+retour = '''Un demi, ou 50 % ?'''
+
+[[question]]
+id = 'IA-201.C1.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Ton site utilise **une seule liste** de messages, partagée par tous les visiteurs. Que va-t-il se passer ?'''
+indices = [
+  '''Que lira le modèle, quand Luc posera sa question ?''',
+]
+solution = '''Une liste par personne, toujours. C'est une fuite, pas un simple bogue.'''
+
+[[question.choix]]
+texte = '''Luc pourra lire ce qu'Ana a écrit'''
+correct = true
+
+[[question.choix]]
+texte = '''L'assistant deviendra meilleur, il aura plus d'exemples'''
+erreur = 'logique:cause'
+retour = '''Ana a-t-elle accepté de servir d'exemple ?'''
+
+[[question.choix]]
+texte = '''Rien, le modèle reconnaît chaque visiteur'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui distingue Ana de Luc, dans la liste ?'''

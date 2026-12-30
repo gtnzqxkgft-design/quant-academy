@@ -1,0 +1,422 @@
+
+
+[[question]]
+id = 'IA-201.C3.E01'
+type = 'probleme'
+niveau = 1
+competences = ['IA-201:robustesse_appel']
+enonce = '''Quel **code** correspond à chaque situation ? (`400` demande mal formée, `429` trop de demandes, `503` service indisponible)'''
+indices = [
+  '''4 : ta demande. 5 : le service. Et une exception à connaître.''',
+]
+solution = '''429 commence par 4, et il est passager : c'est ton rythme qui est en cause, pas ton texte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le service est en maintenance.'''
+solution = '''Un code en 500 : le service.'''
+
+[[question.partie.choix]]
+texte = '''`503`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`400`'''
+erreur = 'logique:cause'
+retour = '''Ta demande est-elle en cause ?'''
+
+[[question.partie.choix]]
+texte = '''`429`'''
+erreur = 'logique:cause'
+retour = '''As-tu demandé trop vite ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Tu as oublié le champ `messages`.'''
+solution = '''La même demande échouera toujours.'''
+
+[[question.partie.choix]]
+texte = '''`400`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`503`'''
+erreur = 'logique:cause'
+retour = '''Le service marche-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''`429`'''
+erreur = 'logique:cause'
+retour = '''As-tu demandé trop vite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu as envoyé mille demandes en dix secondes.'''
+solution = '''Ralentis, puis reviens.'''
+
+[[question.partie.choix]]
+texte = '''`429`'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''`400`'''
+erreur = 'logique:cause'
+retour = '''Chaque demande est-elle bien écrite ?'''
+
+[[question.partie.choix]]
+texte = '''`503`'''
+erreur = 'logique:cause'
+retour = '''Le service marche-t-il ?'''
+
+[[question]]
+id = 'IA-201.C3.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-201:robustesse_appel']
+enonce = '''Range les erreurs du journal : renvoie **`[passagères, définitives]`**.'''
+corrige = '''
+def range_(codes):
+    p, d = 0, 0
+    for c in codes:
+        if c == 429 or c >= 500:
+            p += 1
+        else:
+            d += 1
+    return [p, d]
+'''
+depart = '''
+def range_(codes):
+    p, d = 0, 0
+    for c in codes:
+        if ___:
+            p += 1
+        else:
+            d += 1
+    return [p, d]
+'''
+indices = [
+  '''Reprends la règle du tri.''',
+]
+solution = '''Suis la deuxième valeur : au-dessus de zéro, quelqu'un doit regarder.'''
+
+[[question.test]]
+appel = '''range_([429, 401, 503])'''
+attendu = '''[2, 1]'''
+message = '''Deux passagères, une définitive.'''
+
+[[question.test]]
+appel = '''range_([400, 401])'''
+cache = true
+attendu = '''[0, 2]'''
+message = '''Et rien de passager ?'''
+
+[[question.test]]
+appel = '''range_([500, 500, 429, 404])'''
+cache = true
+attendu = '''[3, 1]'''
+message = '''Et surtout des pannes ?'''
+
+[[question.piege]]
+programme = '''
+def range_(codes):
+    p, d = 0, 0
+    for c in codes:
+        if c == 429 or c > 500:
+            p += 1
+        else:
+            d += 1
+    return [p, d]
+'''
+erreur = 'inegalite:borne'
+retour = '''500 tout rond est-il une panne ?'''
+
+[[question.piege]]
+programme = '''
+def range_(codes):
+    p, d = 0, 0
+    for c in codes:
+        if c == 429 and c >= 500:
+            p += 1
+        else:
+            d += 1
+    return [p, d]
+'''
+erreur = 'logique:cause'
+retour = '''Faut-il être les deux à la fois ?'''
+
+[[question]]
+id = 'IA-201.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:robustesse_appel']
+enonce = '''Attentes doublées à partir de **1 s**, avec un **plafond de $<<m>>$ s**. Combien de secondes en tout pour **$<<n>>$ attentes**, quand les **$<<k>>$ premières** seulement restent sous le plafond ?'''
+reponse = '<<r>>'
+verif = { calcul = '(2**<<k>>-1)+(<<n>>-<<k>>)*<<m>>' }
+indices = [
+  '''D'abord les attentes qui doublent, puis celles au plafond.''',
+]
+solution = '''Avec un plafond, l'attente grandit tranquillement au lieu d'exploser.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le plafond ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les premières attentes sont-elles déjà au plafond ?'''
+
+[[question.jeu]]
+valeurs = { m = '10', n = '6', k = '4', r = '35', w1 = '63', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { m = '5', n = '5', k = '3', r = '17', w1 = '31', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { m = '20', n = '7', k = '5', r = '71', w1 = '127', w2 = '140' }
+
+[[question]]
+id = 'IA-201.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-201:robustesse_appel']
+enonce = '''Attente avant l'essai suivant : `2**i` secondes, **sauf** si le service demande plus (`r`, ou `0` s'il ne dit rien).'''
+corrige = '''
+def attente(i, r):
+    return max(2**i, r)
+'''
+depart = '''
+def attente(i, r):
+    return ___
+'''
+indices = [
+  '''La plus longue des deux attentes.''',
+]
+solution = '''Dans la vraie version, on ajoute le hasard **par-dessus** le délai demandé, jamais en dessous.'''
+
+[[question.test]]
+appel = '''attente(1, 0)'''
+attendu = '''2'''
+message = '''Le service ne dit rien.'''
+
+[[question.test]]
+appel = '''attente(1, 20)'''
+cache = true
+attendu = '''20'''
+message = '''Et s'il demande 20 secondes ?'''
+
+[[question.test]]
+appel = '''attente(4, 3)'''
+cache = true
+attendu = '''16'''
+message = '''Et s'il demande moins que ta règle ?'''
+
+[[question.piege]]
+programme = '''
+def attente(i, r):
+    return min(2**i, r)
+'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il, si tu reviens trop tôt ?'''
+
+[[question.piege]]
+programme = '''
+def attente(i, r):
+    return 2**i
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu écouté le service ?'''
+
+[[question]]
+id = 'IA-201.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-201:robustesse_appel']
+enonce = '''Un traitement de nuit : **3 000 documents**, **50 demandes par minute**, **4 %** des appels à refaire une fois.'''
+indices = [
+  '''Compte d'abord tous les appels.''',
+]
+solution = '''La nuit, personne n'attend : on peut être patient. Le jour, les mêmes réglages seraient absurdes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'**appels** en tout ?'''
+reponse = '3120'
+verif = { calcul = '3120' }
+solution = '''$3000 + 120$.'''
+
+[[question.partie.piege]]
+reponse = '3000'
+erreur = 'methode:etape_oubliee'
+retour = '''Et ceux qu'il faut refaire ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de **minutes** au minimum ?'''
+reponse = '62.4'
+verif = { calcul = '62.4' }
+solution = '''$3120 \div 50$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les appels refaits ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu as **quatre heures**. Quel réglage choisis-tu pour les pannes ?'''
+solution = '''Du temps devant toi : attends davantage, et tout finit par passer.'''
+
+[[question.partie.choix]]
+texte = '''Six essais, avec des attentes plafonnées à une minute'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un seul essai, pour finir plus vite'''
+erreur = 'logique:cause'
+retour = '''Combien de temps te reste-t-il ?'''
+
+[[question.partie.choix]]
+texte = '''Des essais sans limite, puisqu'il fait nuit'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que se passe-t-il avec un document impossible ?'''
+
+[[question]]
+id = 'IA-201.C3.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:robustesse_appel']
+enonce = '''Une demande de paiement reste sans réponse. Comment **redemander** sans risquer de payer deux fois ?'''
+indices = [
+  '''Comment le service peut-il reconnaître la même demande ?''',
+]
+solution = '''Le service voit le même numéro et ne paie qu'une fois. Beaucoup de services de paiement offrent ce mécanisme.'''
+
+[[question.choix]]
+texte = '''En joignant le même numéro de demande unique'''
+correct = true
+
+[[question.choix]]
+texte = '''En attendant une heure, pour être tout à fait sûr'''
+erreur = 'logique:cause'
+retour = '''Le service saura-t-il que c'est la même demande ?'''
+
+[[question.choix]]
+texte = '''En changeant le montant d'un centime'''
+erreur = 'logique:cause'
+retour = '''Combien de paiements y aura-t-il ?'''
+
+[[question]]
+id = 'IA-201.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-201:robustesse_appel']
+enonce = '''Un service échoue **$<<p>>$ %** du temps, le second **$<<q>>$ %**, sans lien. Tu as **$<<n>>$ demandes par jour**. Combien restent sans réponse **sur 30 jours** ?'''
+reponse = '<<r>>'
+verif = { calcul = '30*<<n>>*<<p>>*<<q>>/10000' }
+indices = [
+  '''Un jour d'abord : il faut que les deux échouent.''',
+]
+solution = '''« Sans lien » est l'hypothèse fragile : si les deux dépendent du même réseau, ils tombent ensemble.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Un jour, ou trente ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second service ne rattrape-t-il personne ?'''
+
+[[question.jeu]]
+valeurs = { n = '4000', p = '1', q = '5', r = '60', w1 = '2', w2 = '1200' }
+
+[[question.jeu]]
+valeurs = { n = '2000', p = '2', q = '3', r = '36', w1 = '1.2', w2 = '1200' }
+
+[[question.jeu]]
+valeurs = { n = '10000', p = '1', q = '2', r = '60', w1 = '2', w2 = '3000' }
+
+[[question]]
+id = 'IA-201.C3.E08'
+type = 'code'
+niveau = 3
+competences = ['IA-201:robustesse_appel']
+enonce = '''`t` donne la durée de chaque essai (attente comprise). Combien d'essais **tiennent** dans `b` secondes, dans l'ordre ?'''
+corrige = '''
+def combien(t, b):
+    s, n = 0, 0
+    for x in t:
+        if s + x > b:
+            break
+        s += x
+        n += 1
+    return n
+'''
+depart = '''
+def combien(t, b):
+    s, n = 0, 0
+    for x in t:
+        if ___:
+            break
+        s += x
+        n += 1
+    return n
+'''
+indices = [
+  '''Le temps déjà passé compte.''',
+]
+solution = '''Vérifie **avant** de lancer l'essai, pas après.'''
+
+[[question.test]]
+appel = '''combien([8, 9, 10], 20)'''
+attendu = '''2'''
+message = '''Le troisième dépasse.'''
+
+[[question.test]]
+appel = '''combien([5, 5], 10)'''
+cache = true
+attendu = '''2'''
+message = '''Et si ça tombe juste ?'''
+
+[[question.test]]
+appel = '''combien([30, 1], 20)'''
+cache = true
+attendu = '''0'''
+message = '''Et si le premier est déjà trop long ?'''
+
+[[question.piege]]
+programme = '''
+def combien(t, b):
+    s, n = 0, 0
+    for x in t:
+        if s + x >= b:
+            break
+        s += x
+        n += 1
+    return n
+'''
+erreur = 'inegalite:borne'
+retour = '''10 secondes tiennent-elles dans 10 secondes ?'''
+
+[[question.piege]]
+programme = '''
+def combien(t, b):
+    s, n = 0, 0
+    for x in t:
+        if x > b:
+            break
+        s += x
+        n += 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le temps déjà passé ?'''

@@ -1,0 +1,1201 @@
+# Parcours en cartes de IA-201.C2. Demander un JSON, le lire, valider chaque champ, refuser. Réponses et taux inventés ; aucun appel réel.
+
+[[notion]]
+id = 'IA-201.C2:demander'
+titre = '''Demander un format précis'''
+competence = 'IA-201:sortie_structuree'
+questions = ['P1', 'K01', 'K06', 'K07', 'K22', 'K23', 'K24', 'K26', 'K30', 'E01', 'E08', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-201.C2:lire'
+titre = '''Lire la réponse sans planter'''
+competence = 'IA-201:sortie_structuree'
+questions = ['P2', 'K03', 'K04', 'K11', 'K14', 'K20', 'K29', 'E02', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-201.C2:valider'
+titre = '''Vérifier chaque champ'''
+competence = 'IA-201:sortie_structuree'
+questions = ['P3', 'K02', 'K08', 'K09', 'K10', 'K12', 'K19', 'K25', 'K27', 'E03', 'E04', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-201.C2:refuser'
+titre = '''Réessayer, puis refuser'''
+competence = 'IA-201:sortie_structuree'
+questions = ['P4', 'K05', 'K13', 'K15', 'K16', 'K17', 'K18', 'K21', 'K28', 'E05', 'E06', 'E07', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-201.C2.P1'
+indices = [
+  '''Un champ, c'est un nom et sa valeur.''',
+]
+solution = '''`titre`, `pages`, `relu`.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'enonce:mal_lu'
+retour = '''Comptes-tu les noms et les valeurs séparément ?'''
+
+[[point]]
+id = 'IA-201.C2.P2'
+indices = [
+  '''Python compte à partir de 0.''',
+]
+solution = '''Le deuxième élément.'''
+
+[[point.piege]]
+reponse = '4'
+erreur = 'inegalite:borne'
+retour = '''Quel est le numéro du premier élément ?'''
+
+[[point]]
+id = 'IA-201.C2.P3'
+indices = [
+  '''Une fiche refusée l'est une seule fois.''',
+]
+solution = '''$50 - 4 - 3$.'''
+
+[[point.piege]]
+reponse = '46'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les 3 fiches au mauvais type ?'''
+
+[[point]]
+id = 'IA-201.C2.P4'
+indices = [
+  '''Une sur dix, puis encore une sur dix.''',
+]
+solution = '''$1000 \times 0.1 \times 0.1$.'''
+
+[[point.piege]]
+reponse = '100'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien échouent aussi la deuxième fois ?'''
+
+[[question]]
+id = 'IA-201.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Tu demandes la note d'un film. Le modèle répond, trois fois de suite :
+
+```text
+8
+Huit sur dix.
+Je dirais 8/10 !
+```
+
+Ton programme fait `int(reponse)`. Combien de fois **plante-t-il** ?'''
+solution = '''Un humain comprend les trois. `int` ne lit que la première.'''
+
+[[question.choix]]
+texte = '''Deux fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Jamais, la note est toujours 8'''
+erreur = 'logique:cause'
+retour = '''Que fait `int('Huit sur dix.')` ?'''
+
+[[question.choix]]
+texte = '''Trois fois'''
+erreur = 'enonce:mal_lu'
+retour = '''Que fait `int('8')` ?'''
+
+[[question]]
+id = 'IA-201.C2.K02'
+type = 'qcm'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le modèle renvoie, dans un format impeccable :
+
+```text
+{"nom": "Ana", "age": 230}
+```
+
+Peux-tu l'enregistrer ?'''
+solution = '''Le format dit que c'est lisible. Il ne dit pas que c'est vrai, ni même possible.'''
+
+[[question.choix]]
+texte = '''Non, cet âge est impossible'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, le format est correct du début à la fin'''
+erreur = 'logique:cause'
+retour = '''Que vaut un âge de 230 ans ?'''
+
+[[question.choix]]
+texte = '''Oui, si le nom est bon'''
+erreur = 'logique:cause'
+retour = '''Un champ juste rend-il l'autre possible ?'''
+
+[[question]]
+id = 'IA-201.C2.K03'
+type = 'probleme'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le JSON est un format de texte que les programmes savent lire : des noms entre **guillemets doubles**, des valeurs. Que vaut chaque réponse ?'''
+solution = '''Trois cas, trois traitements : lire, nettoyer, refuser.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`{"pages": 12}`'''
+solution = '''Guillemets doubles, accolades, rien autour.'''
+
+[[question.partie.choix]]
+texte = '''Lisible tel quel'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Du JSON entouré de texte'''
+erreur = 'enonce:mal_lu'
+retour = '''Y a-t-il des mots hors des accolades ?'''
+
+[[question.partie.choix]]
+texte = '''Pas du JSON'''
+erreur = 'logique:forme'
+retour = '''Que manque-t-il ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`Voici : {"pages": 12}`'''
+solution = '''Le modèle a voulu être poli.'''
+
+[[question.partie.choix]]
+texte = '''Du JSON entouré de texte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Lisible tel quel'''
+erreur = 'logique:forme'
+retour = '''Que fera le programme du mot « Voici » ?'''
+
+[[question.partie.choix]]
+texte = '''Pas du JSON'''
+erreur = 'enonce:mal_lu'
+retour = '''Que vois-tu entre les accolades ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`Il y a douze pages.`'''
+solution = '''Une phrase juste, inutilisable par un programme.'''
+
+[[question.partie.choix]]
+texte = '''Pas du JSON'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Lisible tel quel'''
+erreur = 'logique:forme'
+retour = '''Où sont les noms et les valeurs ?'''
+
+[[question.partie.choix]]
+texte = '''Du JSON entouré de texte'''
+erreur = 'enonce:mal_lu'
+retour = '''Où sont les accolades ?'''
+
+[[question]]
+id = 'IA-201.C2.K04'
+type = 'code'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''`json.loads` transforme un texte JSON en dictionnaire, et **plante** si le texte est mauvais. Renvoie le dictionnaire, ou `'illisible'`.'''
+corrige = '''
+import json
+
+def lire(t):
+    try:
+        return json.loads(t)
+    except ValueError:
+        return 'illisible'
+'''
+depart = '''
+import json
+
+def lire(t):
+    try:
+        ___
+    except ValueError:
+        return 'illisible'
+'''
+indices = [
+  '''`json.loads(t)` renvoie déjà le dictionnaire.''',
+]
+solution = '''Une réponse illisible devient une information, au lieu d'arrêter tout le programme.'''
+
+[[question.test]]
+appel = '''lire('{"a": 1}')'''
+attendu = '''{'a': 1}'''
+message = '''Un JSON correct.'''
+
+[[question.test]]
+appel = '''lire('Bonjour !')'''
+cache = true
+attendu = ''''illisible''''
+message = '''Et une simple phrase ?'''
+
+[[question.test]]
+appel = '''lire('{"a": 1')'''
+cache = true
+attendu = ''''illisible''''
+message = '''Et une réponse coupée ?'''
+
+[[question.piege]]
+programme = '''
+import json
+
+def lire(t):
+    try:
+        json.loads(t)
+        return t
+    except ValueError:
+        return 'illisible'
+'''
+erreur = 'logique:forme'
+retour = '''Renvoies-tu un texte, ou un dictionnaire ?'''
+
+[[question.piege]]
+programme = '''
+import json
+
+def lire(t):
+    try:
+        return json.loads(t)
+    except ValueError:
+        return {}
+'''
+erreur = 'logique:cause'
+retour = '''Comment saura-t-on que la lecture a raté ?'''
+
+[[question]]
+id = 'IA-201.C2.K05'
+type = 'ordre'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Range les étapes entre le modèle et ta base de données.'''
+elements = [
+  '''Demander un format précis''',
+  '''Lire le JSON''',
+  '''Vérifier chaque champ''',
+  '''Enregistrer''',
+]
+solution = '''Chaque étape protège la suivante.'''
+
+[[question.piege]]
+reponse = '4 avant 3'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Que contiendra ta base, si tu enregistres d'abord ?'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Peux-tu vérifier un champ avant de l'avoir lu ?'''
+
+[[question]]
+id = 'IA-201.C2.K06'
+type = 'qcm'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Quelle demande donne le plus souvent un résultat **utilisable par un programme** ?'''
+solution = '''Le format, les champs, le type de chacun. Rien à deviner.'''
+
+[[question.choix]]
+texte = '''« Réponds seulement par un JSON : `titre` (texte), `pages` (entier) »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Donne-moi les informations du livre, bien rangées et faciles à lire pour tout le monde »'''
+erreur = 'logique:cause'
+retour = '''« Bien rangées » veut dire quoi, pour un programme ?'''
+
+[[question.choix]]
+texte = '''« Réponds comme un ordinateur »'''
+erreur = 'logique:cause'
+retour = '''Quels champs attends-tu ?'''
+
+[[question]]
+id = 'IA-201.C2.K07'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''« J'ai **demandé** du JSON, donc je **reçois** du JSON. » Vrai ?'''
+solution = '''La plupart du temps, oui. Ton programme doit survivre aux autres fois.'''
+
+[[question.choix]]
+texte = '''Pas toujours : il faut lire avec prudence'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, une consigne claire suffit, on peut lire sans filet'''
+erreur = 'logique:cause'
+retour = '''Une consigne garantit-elle ?'''
+
+[[question.choix]]
+texte = '''Oui, sauf avec un petit modèle'''
+erreur = 'logique:cause'
+retour = '''La taille supprime-t-elle le tirage des mots ?'''
+
+[[question]]
+id = 'IA-201.C2.K08'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Sur **$<<n>>$ réponses**, **$<<a>>$ %** sont illisibles. Parmi les autres, **$<<b>>$** ont un champ refusé. Combien de fiches **enregistres-tu** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(100-<<a>>)/100-<<b>>' }
+indices = [
+  '''Il y a $<<z>>$ réponses lisibles.''',
+]
+solution = '''Deux filtres, l'un après l'autre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le deuxième filtre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''Le premier nombre est-il un nombre de réponses ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', a = '5', b = '10', z = '190', r = '180', w1 = '190', w2 = '185' }
+
+[[question.jeu]]
+valeurs = { n = '500', a = '4', b = '30', z = '480', r = '450', w1 = '480', w2 = '466' }
+
+[[question.jeu]]
+valeurs = { n = '1000', a = '2', b = '80', z = '980', r = '900', w1 = '980', w2 = '918' }
+
+[[question]]
+id = 'IA-201.C2.K09'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Tes règles : `titre` non vide, `pages` **entier**, `note` **entre 0 et 5**. La fiche reçue :
+
+```text
+{"titre": "", "pages": "12", "note": 7}
+```'''
+solution = '''Vide, mauvais type, hors bornes : les trois refus les plus fréquents.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Pourquoi refuser `titre` ?'''
+solution = '''Le champ existe, mais il ne dit rien.'''
+
+[[question.partie.choix]]
+texte = '''Il est vide'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il manque'''
+erreur = 'enonce:mal_lu'
+retour = '''Le nom `titre` est-il dans la fiche ?'''
+
+[[question.partie.choix]]
+texte = '''Il est du mauvais type'''
+erreur = 'logique:forme'
+retour = '''`""` est-il un texte ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Pourquoi refuser `pages` ?'''
+solution = '''Les guillemets en font un texte. `"12" + 1` planterait plus loin.'''
+
+[[question.partie.choix]]
+texte = '''C'est un texte, pas un entier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''12 est trop petit'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelle règle as-tu fixée pour `pages` ?'''
+
+[[question.partie.choix]]
+texte = '''Il est vide'''
+erreur = 'enonce:mal_lu'
+retour = '''Que vois-tu entre les guillemets ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi refuser `note` ?'''
+solution = '''Bon type, valeur impossible.'''
+
+[[question.partie.choix]]
+texte = '''Elle dépasse 5'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''C'est un texte'''
+erreur = 'enonce:mal_lu'
+retour = '''Y a-t-il des guillemets ?'''
+
+[[question.partie.choix]]
+texte = '''Elle manque'''
+erreur = 'enonce:mal_lu'
+retour = '''Que vaut `note` ?'''
+
+[[question]]
+id = 'IA-201.C2.K10'
+type = 'code'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Accepte la fiche seulement si `pages` est un **entier** et s'il est **positif**.'''
+corrige = '''
+def valide(d):
+    p = d.get('pages')
+    return type(p) == int and p > 0
+'''
+depart = '''
+def valide(d):
+    p = d.get('pages')
+    return ___
+'''
+indices = [
+  '''Deux conditions, dans cet ordre : le type, puis la valeur.''',
+]
+solution = '''Le type d'abord : comparer un texte à 0 planterait.'''
+
+[[question.test]]
+appel = '''valide({'pages': 12})'''
+attendu = '''True'''
+message = '''Une fiche correcte.'''
+
+[[question.test]]
+appel = '''valide({'pages': '12'})'''
+cache = true
+attendu = '''False'''
+message = '''Et un texte ?'''
+
+[[question.test]]
+appel = '''valide({'pages': -3})'''
+cache = true
+attendu = '''False'''
+message = '''Et un nombre négatif ?'''
+
+[[question.test]]
+appel = '''valide({})'''
+cache = true
+attendu = '''False'''
+message = '''Et un champ absent ?'''
+
+[[question.piege]]
+programme = '''
+def valide(d):
+    p = d.get('pages')
+    return type(p) == int
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un livre peut-il avoir −3 pages ?'''
+
+[[question.piege]]
+programme = '''
+def valide(d):
+    p = d.get('pages')
+    return p is not None
+'''
+erreur = 'logique:forme'
+retour = '''`'12'` est-il un entier ?'''
+
+[[question]]
+id = 'IA-201.C2.K11'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le JSON est correct, mais le modèle écrit « Voici la fiche demandée : » devant. Que fais-tu ?'''
+solution = '''Le nettoyage coûte une ligne. Un nouvel appel coûte du temps et des jetons.'''
+
+[[question.choix]]
+texte = '''Je garde ce qui va de la première `{` à la dernière `}`'''
+correct = true
+
+[[question.choix]]
+texte = '''Je refuse la réponse et je rappelle le modèle à chaque fois'''
+erreur = 'logique:cause'
+retour = '''L'information est-elle déjà là ?'''
+
+[[question.choix]]
+texte = '''J'enlève les 27 premiers caractères'''
+erreur = 'logique:donnees_futures'
+retour = '''Écrira-t-il toujours la même phrase ?'''
+
+[[question]]
+id = 'IA-201.C2.K12'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Trois défauts. **Qui** peut les voir ?'''
+solution = '''La forme, puis la valeur, puis la vérité. Chaque niveau est plus cher à vérifier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Il manque un guillemet.'''
+solution = '''Le texte n'est plus du JSON.'''
+
+[[question.partie.choix]]
+texte = '''La lecture du JSON'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le contrôle des champs'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Peux-tu contrôler un champ que tu n'as pas pu lire ?'''
+
+[[question.partie.choix]]
+texte = '''Seule la source'''
+erreur = 'logique:cause'
+retour = '''Faut-il relire le livre pour voir un guillemet manquant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`pages` vaut −4.'''
+solution = '''Lisible, et absurde.'''
+
+[[question.partie.choix]]
+texte = '''Le contrôle des champs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La lecture du JSON'''
+erreur = 'logique:forme'
+retour = '''−4 est-il un nombre lisible ?'''
+
+[[question.partie.choix]]
+texte = '''Seule la source'''
+erreur = 'logique:cause'
+retour = '''Faut-il ouvrir le livre pour savoir que −4 est faux ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`pages` vaut 210. Le livre en a **310**.'''
+solution = '''Lisible, possible, faux. Seul le livre le sait.'''
+
+[[question.partie.choix]]
+texte = '''Seule la source'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le contrôle des champs'''
+erreur = 'logique:cause'
+retour = '''210 respecte-t-il toutes tes règles ?'''
+
+[[question.partie.choix]]
+texte = '''La lecture du JSON'''
+erreur = 'logique:cause'
+retour = '''Le format est-il en cause ?'''
+
+[[question]]
+id = 'IA-201.C2.K13'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Tu traites **$<<n>>$ documents**. **$<<p>>$ %** des premières réponses sont refusées, et tu les redemandes **une fois**. Combien d'**appels** en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>+<<n>>*<<p>>/100' }
+indices = [
+  '''Combien de documents repassent ?''',
+]
+solution = '''Chaque refus se paie. Une meilleure demande coûte souvent moins cher.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les premiers appels ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Redemandes-tu tout, ou seulement les refus ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', p = '10', r = '1100', w1 = '100', w2 = '2000' }
+
+[[question.jeu]]
+valeurs = { n = '400', p = '5', r = '420', w1 = '20', w2 = '800' }
+
+[[question.jeu]]
+valeurs = { n = '2500', p = '4', r = '2600', w1 = '100', w2 = '5000' }
+
+[[question]]
+id = 'IA-201.C2.K14'
+type = 'code'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Récupère le JSON au milieu du texte : de la **première** `{` à la **dernière** `}`.'''
+corrige = '''
+def extrait(t):
+    a = t.find('{')
+    b = t.rfind('}')
+    return t[a:b + 1]
+'''
+depart = '''
+def extrait(t):
+    a = t.find('{')
+    ___
+'''
+indices = [
+  '''`find` cherche depuis le début, `rfind` depuis la fin.''',
+]
+solution = '''Il reste à lire le résultat, avec prudence : le texte extrait peut encore être mauvais.'''
+
+[[question.test]]
+appel = '''extrait('Voici : {"a": 1} Merci')'''
+attendu = ''''{"a": 1}''''
+message = '''Du texte des deux côtés.'''
+
+[[question.test]]
+appel = '''extrait('{"a": {"b": 2}}')'''
+cache = true
+attendu = ''''{"a": {"b": 2}}''''
+message = '''Et un objet dans un objet ?'''
+
+[[question.test]]
+appel = '''extrait('{"a": 1}')'''
+cache = true
+attendu = ''''{"a": 1}''''
+message = '''Et rien autour ?'''
+
+[[question.piege]]
+programme = '''
+def extrait(t):
+    a = t.find('{')
+    b = t.rfind('}')
+    return t[a:b]
+'''
+erreur = 'inegalite:borne'
+retour = '''Une tranche contient-elle sa borne de fin ?'''
+
+[[question.piege]]
+programme = '''
+def extrait(t):
+    a = t.find('{')
+    b = t.find('}')
+    return t[a:b + 1]
+'''
+erreur = 'logique:cause'
+retour = '''Quelle accolade ferme l'objet entier ?'''
+
+[[question]]
+id = 'IA-201.C2.K15'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Ton programme accepte **deux essais** au plus par document. Que fait-il ?'''
+solution = '''Toujours une sortie : enregistrer, réessayer ou confier à quelqu'un.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Premier essai : JSON illisible.'''
+solution = '''Un tirage malchanceux arrive. Un deuxième essai suffit souvent.'''
+
+[[question.partie.choix]]
+texte = '''Il redemande'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il enregistre une fiche vide'''
+erreur = 'logique:cause'
+retour = '''Qui saura que cette fiche est fausse ?'''
+
+[[question.partie.choix]]
+texte = '''Il arrête tout le traitement'''
+erreur = 'logique:cause'
+retour = '''Les autres documents sont-ils en cause ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Deuxième essai : `note` vaut 7 sur 5.'''
+solution = '''Deux échecs : ce document est peut-être vraiment difficile.'''
+
+[[question.partie.choix]]
+texte = '''Il met le document de côté pour une personne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il remplace 7 par 5'''
+erreur = 'logique:cause'
+retour = '''Sais-tu ce que valait la vraie note ?'''
+
+[[question.partie.choix]]
+texte = '''Il redemande encore, jusqu'à réussir'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'essais as-tu autorisés ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Deuxième essai : tout est valide.'''
+solution = '''Le chemin normal.'''
+
+[[question.partie.choix]]
+texte = '''Il enregistre la fiche'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il redemande une troisième fois, pour comparer'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'essais as-tu autorisés ?'''
+
+[[question.partie.choix]]
+texte = '''Il la met de côté'''
+erreur = 'enonce:mal_lu'
+retour = '''Quel champ est refusé ?'''
+
+[[question]]
+id = 'IA-201.C2.K16'
+type = 'nombre'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Un essai échoue avec une chance de **$<<p>>$ %**, sans lien avec les autres. Tu autorises **$<<n>>$ essais**. Sur **$<<d>>$ documents**, combien échouent **à chaque fois**, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Multiplie la probabilité par elle-même, une fois par essai.''',
+]
+solution = '''Attention : un document illisible échouera toujours. En vrai, les échecs sont souvent liés.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien échouent aussi à l'essai suivant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''Plus d'essais donnent-ils plus d'échecs définitifs ?'''
+
+[[question.jeu]]
+valeurs = { d = '1000', p = '10', n = '2', r = '10', w1 = '100', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { d = '8000', p = '5', n = '2', r = '20', w1 = '400', w2 = '800' }
+
+[[question.jeu]]
+valeurs = { d = '10000', p = '10', n = '3', r = '10', w1 = '1000', w2 = '3000' }
+
+[[question]]
+id = 'IA-201.C2.K17'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Tu redemandes. Qu'ajoutes-tu à la **deuxième** demande ?'''
+solution = '''Le modèle lit son erreur et la corrige. Sinon, tu relances les mêmes dés.'''
+
+[[question.choix]]
+texte = '''L'erreur exacte : « `pages` doit être un entier »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Fais mieux, c'est très important pour moi »'''
+erreur = 'logique:cause'
+retour = '''Que doit-il changer ?'''
+
+[[question.choix]]
+texte = '''Rien, la même demande suffit toujours'''
+erreur = 'logique:cause'
+retour = '''Que sait-il de son erreur ?'''
+
+[[question]]
+id = 'IA-201.C2.K18'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''« Je redemande **jusqu'à ce que ça marche**. » Quel est le risque ?'''
+solution = '''Un document vide ne donnera jamais de titre. La boucle paie pour rien, toute la nuit.'''
+
+[[question.choix]]
+texte = '''Un document impossible fait tourner la boucle sans fin'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun, le modèle finit toujours par y arriver, avec de la patience'''
+erreur = 'logique:cause'
+retour = '''Et si l'information n'est pas dans le document ?'''
+
+[[question.choix]]
+texte = '''Le modèle se lasse et répond plus mal'''
+erreur = 'logique:cause'
+retour = '''Garde-t-il quelque chose entre deux appels ?'''
+
+[[question]]
+id = 'IA-201.C2.K19'
+type = 'code'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Quels champs demandés sont **absents** de la fiche ? Un champ qui vaut `0` est **présent**.'''
+corrige = '''
+def absents(d, champs):
+    s = []
+    for c in champs:
+        if c not in d:
+            s.append(c)
+    return s
+'''
+depart = '''
+def absents(d, champs):
+    s = []
+    for c in champs:
+        if ___:
+            s.append(c)
+    return s
+'''
+indices = [
+  '''`in` regarde les noms, pas les valeurs.''',
+]
+solution = '''Confondre « zéro » et « absent » est l'un des bogues les plus coûteux en données.'''
+
+[[question.test]]
+appel = '''absents({'titre': 'A'}, ['titre', 'note'])'''
+attendu = '''['note']'''
+message = '''La note manque.'''
+
+[[question.test]]
+appel = '''absents({'note': 0}, ['note', 'titre'])'''
+cache = true
+attendu = '''['titre']'''
+message = '''Et une note de zéro ?'''
+
+[[question.test]]
+appel = '''absents({'a': 1, 'b': 2}, ['a', 'b'])'''
+cache = true
+attendu = '''[]'''
+message = '''Et rien d'absent ?'''
+
+[[question.piege]]
+programme = '''
+def absents(d, champs):
+    s = []
+    for c in champs:
+        if not d.get(c):
+            s.append(c)
+    return s
+'''
+erreur = 'logique:cause'
+retour = '''Zéro veut-il dire absent ?'''
+
+[[question.piege]]
+programme = '''
+def absents(d, champs):
+    s = []
+    for c in champs:
+        if c in d:
+            s.append(c)
+    return s
+'''
+erreur = 'signe:sens'
+retour = '''Les présents, ou les absents ?'''
+
+[[question]]
+id = 'IA-201.C2.K20'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+import json
+d = json.loads('{"n": "12"}')
+print(d['n'] + '3')
+'''
+acceptees = ['''123''']
+solution = '''Deux textes se collent. Aucune erreur, et un résultat faux : le pire des bogues.'''
+
+[[question.piege]]
+reponse = '''15'''
+erreur = 'logique:forme'
+retour = '''`"12"` est-il un nombre, ou un texte ?'''
+
+[[question.piege]]
+reponse = '''n3'''
+erreur = 'enonce:mal_lu'
+retour = '''La clé, ou sa valeur ?'''
+
+[[question]]
+id = 'IA-201.C2.K21'
+type = 'nombre'
+niveau = 1
+competences = ['IA-201:sortie_structuree']
+enonce = '''Une personne relit **12 fiches refusées par heure**. Avance : combien d'**heures** pour en relire **90** ?'''
+reponse = '7.5'
+verif = { calcul = '7.5' }
+indices = [
+  '''Cherche où la droite touche le trait.''',
+]
+solution = '''Une journée entière. Baisser le taux de refus vaut donc de l'argent.'''
+
+[[question.piege]]
+reponse = '1080'
+erreur = 'calcul:operation'
+retour = '''Multiplies-tu, ou divises-tu ?'''
+
+[[question.piege]]
+reponse = '78'
+erreur = 'calcul:operation'
+retour = '''Soustrais-tu des heures à des fiches ?'''
+
+[[question]]
+id = 'IA-201.C2.K22'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Tu transformes un cours en fiche. Quel **type** pour chaque champ ?'''
+solution = '''Choisis le type le plus étroit qui convient. Il fait la moitié du contrôle.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''`titre`'''
+solution = '''Des mots.'''
+
+[[question.partie.choix]]
+texte = '''Un texte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un nombre entier'''
+erreur = 'logique:forme'
+retour = '''« Les taux » est-il un nombre ?'''
+
+[[question.partie.choix]]
+texte = '''Une liste de textes'''
+erreur = 'logique:cause'
+retour = '''Un cours a-t-il plusieurs titres ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''`notions`'''
+solution = '''Plusieurs éléments, chacun court.'''
+
+[[question.partie.choix]]
+texte = '''Une liste de textes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un seul texte, avec des virgules'''
+erreur = 'logique:forme'
+retour = '''Et si une notion contient une virgule ?'''
+
+[[question.partie.choix]]
+texte = '''Un nombre entier'''
+erreur = 'enonce:mal_lu'
+retour = '''Veux-tu les notions, ou leur nombre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''`minutes`'''
+solution = '''Tu pourras additionner les durées.'''
+
+[[question.partie.choix]]
+texte = '''Un nombre entier'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un texte, comme « 1 h 30 »'''
+erreur = 'logique:forme'
+retour = '''Comment additionneras-tu deux durées ?'''
+
+[[question.partie.choix]]
+texte = '''Une liste de textes'''
+erreur = 'logique:cause'
+retour = '''Combien de durées a un cours ?'''
+
+[[question]]
+id = 'IA-201.C2.K23'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Une fiche a **$<<k>>$ champs**. Le nom d'un champ pèse **4 jetons**, sa valeur **$<<v>>$**. Combien de **jetons** pèse la fiche ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>*(4+<<v>>)' }
+indices = [
+  '''Un champ entier, puis tous les champs.''',
+]
+solution = '''Les noms se paient aussi, à chaque fiche. Des noms courts, mais clairs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les noms des champs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'priorite:multiplication_avant'
+retour = '''Combien de noms la fiche contient-elle ?'''
+
+[[question.jeu]]
+valeurs = { k = '5', v = '16', r = '100', w1 = '80', w2 = '84' }
+
+[[question.jeu]]
+valeurs = { k = '8', v = '21', r = '200', w1 = '168', w2 = '172' }
+
+[[question.jeu]]
+valeurs = { k = '3', v = '36', r = '120', w1 = '108', w2 = '112' }
+
+[[question]]
+id = 'IA-201.C2.K24'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Le champ `date` est obligatoire. Certains documents **n'ont pas de date**. Que va faire le modèle ?'''
+solution = '''Un champ obligatoire pousse à inventer. Autorise une valeur vide, et dis quand l'utiliser.'''
+
+[[question.choix]]
+texte = '''Il risque d'en inventer une'''
+correct = true
+
+[[question.choix]]
+texte = '''Il laissera toujours le champ vide'''
+erreur = 'logique:cause'
+retour = '''As-tu autorisé le vide ?'''
+
+[[question.choix]]
+texte = '''Il cherchera la date dans un autre document'''
+erreur = 'logique:cause'
+retour = '''Que peut-il lire, à part ton envoi ?'''
+
+[[question]]
+id = 'IA-201.C2.K25'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''« Tous les champs sont **valides**, donc la fiche est **juste**. » Vrai ?'''
+solution = '''Valide veut dire possible. Pour savoir si c'est juste, compare un échantillon aux documents.'''
+
+[[question.choix]]
+texte = '''Non, une valeur possible peut être fausse'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, le contrôle a vérifié tous les champs un par un'''
+erreur = 'logique:cause'
+retour = '''Que sait ton contrôle du document ?'''
+
+[[question.choix]]
+texte = '''Oui, s'il y a assez de règles'''
+erreur = 'logique:cause'
+retour = '''Une règle peut-elle savoir que le livre a 310 pages ?'''
+
+[[question]]
+id = 'IA-201.C2.K26'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:sortie_structuree']
+enonce = '''Champ `niveau`. Quelle consigne évite d'avoir « moyen », « intermédiaire » **et** « pas trop dur » ?'''
+solution = '''Trois valeurs, un contrôle en une ligne, et des fiches qu'on peut trier.'''
+
+[[question.choix]]
+texte = '''« Une de ces trois valeurs : facile, moyen, difficile »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Décris le niveau avec tes mots, en étant le plus précis possible »'''
+erreur = 'logique:cause'
+retour = '''Pourras-tu trier ces réponses ?'''
+
+[[question.choix]]
+texte = '''« Le niveau, en un mot »'''
+erreur = 'logique:cause'
+retour = '''Combien de mots différents sont possibles ?'''
+
+[[question]]
+id = 'IA-201.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''« Comment branchez-vous un modèle sur une **base de données** ? »'''
+solution = '''Le modèle propose, le programme dispose.'''
+
+[[question.choix]]
+texte = '''« Rien n'entre sans être lu et contrôlé par mon programme »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je laisse le modèle écrire dans la base, il connaît le format »'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il à la première erreur ?'''
+
+[[question.choix]]
+texte = '''« Je relis moi-même chaque fiche avant l'enregistrement »'''
+erreur = 'logique:cause'
+retour = '''Et avec dix mille fiches ?'''
+
+[[question]]
+id = 'IA-201.C2.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''« Que deviennent les réponses **refusées** ? »'''
+solution = '''Le tas des refus est une mine : il montre quoi améliorer.'''
+
+[[question.choix]]
+texte = '''« Une personne les traite, et je compte les raisons »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je les supprime, il y en a trop peu pour que cela compte »'''
+erreur = 'logique:cause'
+retour = '''Qui saura que ces documents manquent ?'''
+
+[[question.choix]]
+texte = '''« Je les enregistre quand même, avec une étoile »'''
+erreur = 'logique:donnees_futures'
+retour = '''Dans un an, qui saura ce que veut dire l'étoile ?'''
+
+[[question]]
+id = 'IA-201.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''Une réponse ressemble à du Python. Un collègue propose `eval(reponse)` pour la lire. Que dis-tu ?'''
+solution = '''Un texte venu d'ailleurs ne doit jamais devenir une commande.'''
+
+[[question.choix]]
+texte = '''« Non : `eval` exécuterait ce que le modèle a écrit »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui, c'est plus souple que le JSON, et ça tient en une ligne »'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il si le texte contient une commande ?'''
+
+[[question.choix]]
+texte = '''« Oui, le modèle ne veut pas de mal »'''
+erreur = 'logique:cause'
+retour = '''Qui a écrit le document qu'il a lu ?'''
+
+[[question]]
+id = 'IA-201.C2.K30'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:sortie_structuree']
+enonce = '''« Demandons **vingt-cinq champs**, on verra plus tard lesquels servent. » Que réponds-tu ?'''
+solution = '''Chaque champ se paie, se contrôle et peut faire refuser la fiche.'''
+
+[[question.choix]]
+texte = '''« Seulement les champs dont on se sert »'''
+correct = true
+
+[[question.choix]]
+texte = '''« D'accord, plus on demande, plus on en sait »'''
+erreur = 'logique:cause'
+retour = '''Qui vérifiera les vingt-cinq ?'''
+
+[[question.choix]]
+texte = '''« D'accord, les champs en trop sont gratuits »'''
+erreur = 'logique:cause'
+retour = '''Que compte la facture ?'''

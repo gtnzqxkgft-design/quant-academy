@@ -1,0 +1,342 @@
+
+
+[[question]]
+id = 'IA-201.C5.E01'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:cout_latence']
+enonce = '''Un journal de **8 000 questions** : **5 000** sont apparues pour la première fois, **3 000** étaient des répétitions. **6 €** les mille appels.'''
+indices = [
+  '''Seules les premières fois se paient.''',
+]
+solution = '''Une heure de calcul sur le journal vaut mieux qu'une semaine de construction au hasard.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle **part** viendrait de la réserve, en % ?'''
+reponse = '37.5'
+verif = { calcul = '37.5' }
+solution = '''$3\,000 \div 8\,000$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'fraction:inverse'
+retour = '''3 000 sur 5 000, ou sur 8 000 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien paierais-tu, avec la réserve, en € ?'''
+reponse = '30'
+verif = { calcul = '30' }
+solution = '''5 000 appels, à 6 € les mille.'''
+
+[[question.partie.piege]]
+reponse = '48'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les répétitions ?'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'enonce:mal_lu'
+retour = '''L'économie, ou le prix ?'''
+
+[[question]]
+id = 'IA-201.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:cout_latence']
+enonce = '''Construire et surveiller une réserve coûte **$<<a>>$ €** par mois. Chaque question servie par elle évite **$<<c>>$ centimes**. À partir de combien de questions servies devient-elle **gratuite** ?'''
+reponse = '<<r>>'
+verif = { calcul = '100*<<a>>/<<c>>' }
+indices = [
+  '''$<<a>>$ € font $<<z>>$ centimes.''',
+]
+solution = '''En dessous de ce nombre, elle te coûte de l'argent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Des euros, ou des centimes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Multiplies-tu, ou divises-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', c = '2', z = '1000', r = '500', w1 = '5', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '15', c = '3', z = '1500', r = '500', w1 = '5', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '24', c = '4', z = '2400', r = '600', w1 = '6', w2 = '96' }
+
+[[question]]
+id = 'IA-201.C5.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-201:cout_latence']
+enonce = '''Deux textes sont la même demande s'ils ont les **mêmes mots**, sans compter majuscules et espaces en trop.'''
+corrige = '''
+def meme(a, b):
+    x = a.lower().split()
+    y = b.lower().split()
+    return x == y
+'''
+depart = '''
+def meme(a, b):
+    x = a.lower().split()
+    y = b.lower().split()
+    return ___
+'''
+indices = [
+  '''`split()` enlève tous les espaces en trop.''',
+]
+solution = '''Compare les listes, et l'ordre compte tout seul.'''
+
+[[question.test]]
+appel = '''meme('Vos  horaires ?', 'vos horaires ?')'''
+attendu = '''True'''
+message = '''Un espace en trop.'''
+
+[[question.test]]
+appel = '''meme('prix du pain', 'pain du prix')'''
+cache = true
+attendu = '''False'''
+message = '''Et les mêmes mots dans un autre ordre ?'''
+
+[[question.test]]
+appel = '''meme('prix', 'prix du pain')'''
+cache = true
+attendu = '''False'''
+message = '''Et un texte plus long ?'''
+
+[[question.piege]]
+programme = '''
+def meme(a, b):
+    x = a.lower().split()
+    y = b.lower().split()
+    return sorted(x) == sorted(y)
+'''
+erreur = 'logique:forme'
+retour = '''L'ordre des mots change-t-il le sens ?'''
+
+[[question.piege]]
+programme = '''
+def meme(a, b):
+    x = a.lower().split()
+    y = b.lower().split()
+    return x[0] == y[0]
+'''
+erreur = 'logique:forme'
+retour = '''Le premier mot suffit-il ?'''
+
+[[question]]
+id = 'IA-201.C5.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:cout_latence']
+enonce = '''Tu ajoutes la **date du jour** tout au début de ta longue consigne. Ton fournisseur facture moins cher les débuts identiques. Que se passe-t-il **chaque matin** ?'''
+indices = [
+  '''Quel est le premier mot de l'envoi ?''',
+]
+solution = '''Place ce qui change à la fin. Le début reste reconnu.'''
+
+[[question.choix]]
+texte = '''Plus aucun début n'est reconnu, tout est au prix fort'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien de grave, une date ne pèse que quelques jetons'''
+erreur = 'logique:cause'
+retour = '''Que faut-il pour qu'un début soit reconnu ?'''
+
+[[question.choix]]
+texte = '''La date est ignorée, elle est trop courte'''
+erreur = 'logique:cause'
+retour = '''Le modèle ne la lit-il pas ?'''
+
+[[question]]
+id = 'IA-201.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-201:cout_latence']
+enonce = '''Une question arrive **200 fois par jour**, régulièrement. Un appel coûte **1 centime**. La réponse change **une fois par mois**, sans prévenir.'''
+indices = [
+  '''Compte les appels payés par jour, dans les deux cas.''',
+]
+solution = '''Moins de vingt-cinq centimes par jour encore à gagner, contre des semaines d'erreur possibles : le calcul est vite fait.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Gardée **une heure** : combien d'appels par jour ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''Un par heure.'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la réserve ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de **centimes** par jour, au lieu de 200 ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''Un centime par appel.'''
+
+[[question.partie.piege]]
+reponse = '176'
+erreur = 'enonce:mal_lu'
+retour = '''Ce que tu paies, ou ce que tu évites ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un collègue veut garder **un mois**, pour descendre encore. Ton avis ?'''
+solution = '''Le gros de l'économie est déjà fait avec une heure.'''
+
+[[question.partie.choix]]
+texte = '''Non : on gagne quelques centimes, on risque un mois d'erreurs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui, chaque centime compte'''
+erreur = 'logique:cause'
+retour = '''Combien de temps l'assistant peut-il se tromper ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, puisque la réponse change une fois par mois'''
+erreur = 'logique:cause'
+retour = '''Sais-tu quel jour elle change ?'''
+
+[[question]]
+id = 'IA-201.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['IA-201:cout_latence']
+enonce = '''`r` associe à chaque clé l'heure de rangement. **Compte** celles qui ont expiré à l'heure `t`, après `d` minutes ou plus.'''
+corrige = '''
+def expirees(r, d, t):
+    n = 0
+    for k in r:
+        if t - r[k] >= d:
+            n += 1
+    return n
+'''
+depart = '''
+def expirees(r, d, t):
+    n = 0
+    for k in r:
+        if ___:
+            n += 1
+    return n
+'''
+indices = [
+  '''`r[k]` est l'heure de rangement.''',
+]
+solution = '''Un ménage régulier évite aussi que la réserve grossisse sans fin.'''
+
+[[question.test]]
+appel = '''expirees({'a': 0, 'b': 50}, 30, 60)'''
+attendu = '''1'''
+message = '''Une seule est trop vieille.'''
+
+[[question.test]]
+appel = '''expirees({'a': 30}, 30, 60)'''
+cache = true
+attendu = '''1'''
+message = '''Et à la fin exacte ?'''
+
+[[question.test]]
+appel = '''expirees({'a': 55, 'b': 59}, 30, 60)'''
+cache = true
+attendu = '''0'''
+message = '''Et si tout est frais ?'''
+
+[[question.piege]]
+programme = '''
+def expirees(r, d, t):
+    n = 0
+    for k in r:
+        if t - r[k] > d:
+            n += 1
+    return n
+'''
+erreur = 'inegalite:borne'
+retour = '''Que dit l'énoncé pour 30 minutes tout rond ?'''
+
+[[question.piege]]
+programme = '''
+def expirees(r, d, t):
+    n = 0
+    for k in r:
+        if t - r[k] < d:
+            n += 1
+    return n
+'''
+erreur = 'signe:sens'
+retour = '''Les vieilles, ou les fraîches ?'''
+
+[[question]]
+id = 'IA-201.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-201:cout_latence']
+enonce = '''Une réponse fausse est servie **$<<n>>$ fois par jour**. On la garde **$<<d>>$ jours**, et personne ne la signale. Répondre à chaque réclamation coûte **$<<c>>$ €**, et **une personne sur dix** réclame. Coût total, en € ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<d>>*<<c>>/10' }
+indices = [
+  '''Combien de personnes la reçoivent en tout ?''',
+]
+solution = '''Contrôler la réponse avant de la ranger aurait coûté quelques secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tout le monde réclame-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un jour, ou plusieurs ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', d = '5', c = '3', r = '60', w1 = '600', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { n = '100', d = '3', c = '2', r = '60', w1 = '600', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '20', d = '7', c = '5', r = '70', w1 = '700', w2 = '10' }
+
+[[question]]
+id = 'IA-201.C5.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-201:cout_latence']
+enonce = '''Un assistant médical garde les questions des patients **avec leur nom**, « pour aller plus vite ». Que corriges-tu **en premier** ?'''
+indices = [
+  '''Qu'est-ce qui serait grave, si la réserve était lue par quelqu'un ?''',
+]
+solution = '''Une réserve est aussi un fichier. Ce qui n'y entre pas ne peut pas en sortir.'''
+
+[[question.choix]]
+texte = '''Ne pas ranger ces questions personnelles'''
+correct = true
+
+[[question.choix]]
+texte = '''Ranger moins longtemps, une semaine au lieu d'un an'''
+erreur = 'logique:cause'
+retour = '''Que peut-on lire pendant cette semaine ?'''
+
+[[question.choix]]
+texte = '''Ranger dans un fichier au nom compliqué'''
+erreur = 'logique:cause'
+retour = '''Un nom de fichier protège-t-il ce qu'il contient ?'''

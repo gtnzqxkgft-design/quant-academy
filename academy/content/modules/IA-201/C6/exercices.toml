@@ -1,0 +1,424 @@
+
+
+[[question]]
+id = 'IA-201.C6.E01'
+type = 'probleme'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Un assistant de boutique. Pour chaque morceau : **application**, ou **derrière la porte** ?'''
+indices = [
+  '''Demande-toi : est-ce encore vrai avec un autre modèle ?''',
+]
+solution = '''Si la réponse est oui, c'est du métier. Sinon, c'est de la plomberie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« On ne rembourse plus après 30 jours. »'''
+solution = '''Vrai avec tous les modèles.'''
+
+[[question.partie.choix]]
+texte = '''Application'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Derrière la porte'''
+erreur = 'logique:cause'
+retour = '''La règle change-t-elle avec le modèle ?'''
+
+[[question.partie.choix]]
+texte = '''Dans le faux modèle'''
+erreur = 'logique:cause'
+retour = '''Le faux modèle sert-il aux vrais clients ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Attendre puis redemander quand le service déborde.'''
+solution = '''Chaque appel en a besoin, une seule écriture suffit.'''
+
+[[question.partie.choix]]
+texte = '''Derrière la porte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Application'''
+erreur = 'logique:cause'
+retour = '''Combien de fois l'écrirais-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Dans la consigne du modèle'''
+erreur = 'logique:cause'
+retour = '''Un modèle débordé peut-il s'attendre lui-même ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Compter les jetons de chaque appel.'''
+solution = '''Le compteur est au seul endroit par où tout passe.'''
+
+[[question.partie.choix]]
+texte = '''Derrière la porte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Application'''
+erreur = 'logique:cause'
+retour = '''Peux-tu en oublier un, si c'est partout ?'''
+
+[[question.partie.choix]]
+texte = '''Dans la consigne du modèle'''
+erreur = 'logique:cause'
+retour = '''Le modèle tient-il ta comptabilité ?'''
+
+[[question]]
+id = 'IA-201.C6.E02'
+type = 'code'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''A répond `{'texte': …}`, B répond `{'contenu': …}`. Renvoie toujours **le texte seul**.'''
+corrige = '''
+def lire(rep):
+    if 'texte' in rep:
+        return rep['texte']
+    return rep['contenu']
+'''
+depart = '''
+def lire(rep):
+    ___
+    return rep['contenu']
+'''
+indices = [
+  '''Quelle clé est présente ?''',
+]
+solution = '''Le reste du programme ne verra plus jamais la différence.'''
+
+[[question.test]]
+appel = '''lire({'texte': 'oui'})'''
+attendu = ''''oui''''
+message = '''Le format de A.'''
+
+[[question.test]]
+appel = '''lire({'contenu': 'non'})'''
+cache = true
+attendu = ''''non''''
+message = '''Et celui de B ?'''
+
+[[question.test]]
+appel = '''lire({'texte': 'A', 'contenu': 'B'})'''
+cache = true
+attendu = ''''A''''
+message = '''Et si les deux sont là ? On garde `texte`.'''
+
+[[question.piege]]
+programme = '''
+def lire(rep):
+    if 'texte' in rep:
+        return rep
+    return rep['contenu']
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le texte seul, ou toute la réponse ?'''
+
+[[question.piege]]
+programme = '''
+def lire(rep):
+    if 'texte' in rep:
+        return 'texte'
+    return rep['contenu']
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que renvoies-tu, quand `texte` est présent ?'''
+
+[[question]]
+id = 'IA-201.C6.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Combien de fois un programme appelle-t-il le modèle ? Donne-lui un **faux** qui note chaque appel.'''
+corrige = '''
+def nb_appels(prog):
+    vus = []
+    def faux(q):
+        vus.append(q)
+        return 'ok'
+    prog(faux)
+    return len(vus)
+'''
+depart = '''
+def nb_appels(prog):
+    vus = []
+    def faux(q):
+        ___
+        return 'ok'
+    prog(faux)
+    return len(vus)
+'''
+indices = [
+  '''Le faux répond, et il écrit dans une liste.''',
+]
+solution = '''Un tel faux s'appelle un **espion**. Il prouve, par exemple, que ta réserve évite vraiment le deuxième appel.'''
+
+[[question.test]]
+appel = '''nb_appels(lambda f: f('a'))'''
+attendu = '''1'''
+message = '''Un seul appel.'''
+
+[[question.test]]
+appel = '''nb_appels(lambda f: [f('a'), f('b')])'''
+cache = true
+attendu = '''2'''
+message = '''Et deux ?'''
+
+[[question.test]]
+appel = '''nb_appels(lambda f: 0)'''
+cache = true
+attendu = '''0'''
+message = '''Et un programme qui n'appelle jamais ?'''
+
+[[question.piege]]
+programme = '''
+def nb_appels(prog):
+    vus = []
+    def faux(q):
+        vus[:] = [q]
+        return 'ok'
+    prog(faux)
+    return len(vus)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le faux se souvient-il de tous les appels ?'''
+
+[[question.piege]]
+programme = '''
+def nb_appels(prog):
+    vus = []
+    def faux(q):
+        pass
+        return 'ok'
+    prog(faux)
+    return len(vus)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le faux note-t-il quelque chose ?'''
+
+[[question]]
+id = 'IA-201.C6.E04'
+type = 'qcm'
+niveau = 2
+competences = ['IA-201:messages_api']
+enonce = '''Un essai avec le vrai modèle échoue **une fois sur dix**, sans que le code change. Que se passe-t-il dans l'équipe, au bout d'un mois ?'''
+indices = [
+  '''Que fait-on d'une alarme qui sonne pour rien ?''',
+]
+solution = '''Une alarme qui se trompe finit débranchée. Garde pour les essais automatiques ce qui donne toujours le même résultat.'''
+
+[[question.choix]]
+texte = '''Plus personne ne croit les essais qui échouent'''
+correct = true
+
+[[question.choix]]
+texte = '''Le modèle s'améliore à force d'être essayé'''
+erreur = 'logique:cause'
+retour = '''Apprend-il de tes essais ?'''
+
+[[question.choix]]
+texte = '''Les essais deviennent plus rapides'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui les accélérerait ?'''
+
+[[question]]
+id = 'IA-201.C6.E05'
+type = 'probleme'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Mêmes **200 cas**. A en réussit **150**, B **170**. Parmi eux, **140** sont réussis par les deux.'''
+indices = [
+  '''Pars de ce que chacun réussit, et retire ce qu'ils ont en commun.''',
+]
+solution = '''B gagne au total. Mais dix clients verront moins bien qu'avant : va lire ces dix-là avant de décider.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de cas **B réussit et A rate** ?'''
+reponse = '30'
+verif = { calcul = '30' }
+solution = '''$170 - 140$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''L'écart des totaux, ou les cas que A rate ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de cas **A réussit et B rate** ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$150 - 140$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'logique:cause'
+retour = '''B réussit-il tout ce que A réussit ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de cas sont **ratés par les deux** ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$200 - 140 - 30 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré ce que A seul réussit ?'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les cas réussis par un seul ?'''
+
+[[question]]
+id = 'IA-201.C6.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Sur 1 000 réponses, A fait **$<<a>>$ erreurs** et coûte **$<<c>>$ €**. B fait **$<<b>>$ erreurs** et coûte **$<<d>>$ €**. Chaque erreur coûte **$<<h>>$ €** à réparer. Combien **économise-t-on** avec B, en € ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>+<<a>>*<<h>>)-(<<d>>+<<b>>*<<h>>)' }
+indices = [
+  '''Calcule le vrai coût de chacun, réparations comprises.''',
+]
+solution = '''Le plus cher des deux modèles est souvent le moins cher des deux solutions.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix des modèles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Et les réparations ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', c = '2', b = '25', d = '9', h = '1', r = '8', w1 = '15', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '30', c = '3', b = '20', d = '10', h = '2', r = '13', w1 = '20', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '50', c = '1', b = '20', d = '6', h = '0.5', r = '10', w1 = '15', w2 = '5' }
+
+[[question]]
+id = 'IA-201.C6.E07'
+type = 'probleme'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Tu fais passer le nouveau modèle de **1 %** à **10 %**, puis **50 %**, puis **100 %** des **6 000 demandes** par jour, en restant **un jour** à chaque palier.'''
+indices = [
+  '''Compte les demandes touchées à chaque palier.''',
+]
+solution = '''Le premier palier attrape les gros problèmes, avec presque personne touché. Les suivants attrapent les plus rares.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de demandes au **premier** palier ?'''
+reponse = '60'
+verif = { calcul = '60' }
+solution = '''1 % de 6 000.'''
+
+[[question.partie.piege]]
+reponse = '600'
+erreur = 'unite:pourcentage'
+retour = '''1 %, ou 10 % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien au **deuxième** ?'''
+reponse = '600'
+verif = { calcul = '600' }
+solution = '''10 % de 6 000.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'enonce:mal_lu'
+retour = '''Quel palier ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un défaut touche **une demande sur mille**. À quel palier le verras-tu sans doute ?'''
+solution = '''Au premier palier, il faudrait beaucoup de chance. Au troisième, il en apparaît trois en moyenne.'''
+
+[[question.partie.choix]]
+texte = '''Au troisième, avec 3 000 demandes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Au premier, avec 60 demandes'''
+erreur = 'logique:cause'
+retour = '''Combien de cas attends-tu sur 60 demandes ?'''
+
+[[question.partie.choix]]
+texte = '''À aucun, il est trop rare'''
+erreur = 'logique:cause'
+retour = '''Combien de cas attends-tu sur 3 000 demandes ?'''
+
+[[question]]
+id = 'IA-201.C6.E08'
+type = 'code'
+niveau = 3
+competences = ['IA-201:messages_api']
+enonce = '''Faut-il **revenir en arrière** ? Oui si on a vu au moins `m` demandes **et** si le taux d'échecs dépasse `s` %. `n` : demandes vues, `r` : échecs.'''
+corrige = '''
+def reculer(n, r, m, s):
+    return n >= m and 100 * r / n > s
+'''
+depart = '''
+def reculer(n, r, m, s):
+    return ___
+'''
+indices = [
+  '''Deux conditions, reliées par `and`.''',
+]
+solution = '''Écris cette règle **avant** de basculer. Après, on trouve toujours une bonne raison de continuer.'''
+
+[[question.test]]
+appel = '''reculer(200, 8, 100, 3)'''
+attendu = '''True'''
+message = '''4 % d'échecs, assez de demandes.'''
+
+[[question.test]]
+appel = '''reculer(50, 10, 100, 3)'''
+cache = true
+attendu = '''False'''
+message = '''Et avec trop peu de demandes ?'''
+
+[[question.test]]
+appel = '''reculer(200, 4, 100, 3)'''
+cache = true
+attendu = '''False'''
+message = '''Et 2 % d'échecs ?'''
+
+[[question.piege]]
+programme = '''
+def reculer(n, r, m, s):
+    return 100 * r / n > s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu vu assez de demandes ?'''
+
+[[question.piege]]
+programme = '''
+def reculer(n, r, m, s):
+    return n >= m and r > s
+'''
+erreur = 'unite:pourcentage'
+retour = '''Un nombre d'échecs, ou un taux ?'''

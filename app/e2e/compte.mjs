@@ -362,6 +362,7 @@ async function horsLigne() {
   // A setting: the most recent wins.
   await toMe(phone);
   const rest = (page) => page.locator('.qa-field-row', { hasText: 'Jour de repos' }).locator('select');
+  await phone.locator('.qa-groupe').first().evaluate((one) => { one.open = true; });   // « Objectif et rythme »
   const chosen = await rest(phone).inputValue() === '3' ? '2' : '3';
   await rest(phone).selectOption(chosen);
   await wait(300);

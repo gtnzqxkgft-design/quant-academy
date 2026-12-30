@@ -125,7 +125,8 @@ async function device(browser, name, log, serviceWorkers = 'block', before = nul
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) fail(`${name} : console « ${m.text()} »`); });      // the network cut by « horsligne »
   page.on('pageerror', (e) => fail(`${name} : erreur JavaScript « ${e.message} »`));
   await page.goto(BASE + '#/moi');
-  await page.waitForSelector('[data-action="exporter"]');
+  await page.waitForSelector('[data-action="exporter"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   if (log.length) {
     const file = path.join(OUT, `journal-${name}-${serial}.json`);
     fs.writeFileSync(file, JSON.stringify({ format: 'quant-academy-v2-progression', exporte_le: NOW.toISOString(), events: log }));
@@ -770,6 +771,8 @@ async function journal(browser, name) {
   await expectHero(page, 'MATH-101.C3', 'chapitre commencé puis mis de côté');
   const before = { hero: await heroTitle(page), due: await due(page), rows: await chemin(page) ?? await page.locator('.qa-row[data-chapter]').allTextContents() };
   await page.goto(BASE + '#/moi');
+  await page.waitForSelector('[data-action="exporter"]', { state: 'attached' });
+  await page.locator('.qa-groupe').evaluateAll((all) => all.forEach((one) => { one.open = true; }));
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="exporter"]').click()]);
   const file = path.join(OUT, `export-${name}.json`);
   await download.saveAs(file);

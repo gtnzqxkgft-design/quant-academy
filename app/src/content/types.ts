@@ -65,6 +65,7 @@ export interface ModuleInfo {
   departement: string;
   domain: Domain;
   phase: number;              // hundreds digit of the id
+  niveau?: 'fondamental' | 'intermediaire' | 'avance';   // absent from a manifest kept from before December 2026
   heures: number;
   statut: 'fiche' | 'brouillon' | 'redige';
   optionnel: boolean;
