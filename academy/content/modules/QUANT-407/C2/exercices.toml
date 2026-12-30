@@ -1,0 +1,338 @@
+
+
+[[question]]
+id = 'QUANT-407.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:tests_multiples']
+enonce = '''Ta meilleure p-valeur vaut **$<<p>>$ %**. Tu veux un risque de famille de **$<<a>>$ %** au plus. **Combien d'essais** as-tu le droit d'avoir faits ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La p-valeur, fois le nombre d'essais, ne doit pas dépasser le risque.''',
+]
+solution = '''$<<a>> / <<p>>$. Au-delà, le résultat s'efface.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Vérifie : que vaut la p-valeur, fois ta réponse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''Une p-valeur très petite ne laisse-t-elle aucune marge ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.1', a = '5', r = '50', w1 = '0.5', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { p = '0.25', a = '5', r = '20', w1 = '1.25', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { p = '0.04', a = '1', r = '25', w1 = '0.04', w2 = '1' }
+
+[[question]]
+id = 'QUANT-407.C2.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:tests_multiples']
+enonce = '''Rends les p-valeurs **corrigées** par Bonferroni. Aucune ne doit dépasser 1.'''
+corrige = '''
+def corriger(ps):
+    n = len(ps)
+    return [round(min(1, p * n), 4)
+            for p in ps]
+'''
+depart = '''
+def corriger(ps):
+    n = len(ps)
+    return [round(___, 4)
+            for p in ps]
+'''
+indices = [
+  '''Multiplie, puis plafonne.''',
+]
+solution = '''Donne toujours les deux colonnes : brute et corrigée.'''
+
+[[question.test]]
+appel = '''corriger([0.01, 0.2, 0.5])'''
+attendu = '''[0.03, 0.6, 1]'''
+message = '''Trois essais.'''
+
+[[question.test]]
+appel = '''corriger([0.01, 0.02])'''
+cache = true
+attendu = '''[0.02, 0.04]'''
+message = '''Et deux ?'''
+
+[[question.piege]]
+programme = '''
+def corriger(ps):
+    n = len(ps)
+    return [round(p * n, 4)
+            for p in ps]
+'''
+erreur = 'inegalite:borne'
+retour = '''Une chance peut-elle dépasser 1 ?'''
+
+[[question.piege]]
+programme = '''
+def corriger(ps):
+    n = len(ps)
+    return [round(min(1, p / n), 4)
+            for p in ps]
+'''
+erreur = 'signe:sens'
+retour = '''La correction augmente-t-elle la p-valeur, ou la réduit-elle ?'''
+
+[[question]]
+id = 'QUANT-407.C2.E03'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''Une p-valeur de **$<<p>>$ %** est au **rang $<<k0>>$** sur **$<<n>>$**. Que vaut-elle, **corrigée par Holm** ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Multiplie par le nombre d'idées qui restent, celle-ci comprise.''',
+]
+solution = '''$<<g>> \times <<p>>$. On compare directement ce nombre au risque de famille.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est Bonferroni. Combien d'idées reste-t-il à ce rang ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Multiplie-t-on par le rang, ou par ce qui reste ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.4', n = '10', k0 = '3', g = '8', r = '3.2', w1 = '4', w2 = '1.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '20', k0 = '11', g = '10', r = '5', w1 = '10', w2 = '5.5' }
+
+[[question.jeu]]
+valeurs = { p = '2', n = '8', k0 = '6', g = '3', r = '6', w1 = '16', w2 = '12' }
+
+[[question]]
+id = 'QUANT-407.C2.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''**Holm**, avec les noms : rends la liste des idées gardées, de la plus sûre à la moins sûre.'''
+corrige = '''
+def garder(ps, a):
+    out = []
+    for nom in sorted(ps, key=ps.get):
+        reste = len(ps) - len(out)
+        if ps[nom] * reste > a:
+            break
+        out.append(nom)
+    return out
+'''
+depart = '''
+def garder(ps, a):
+    out = []
+    for nom in sorted(ps, key=ps.get):
+        reste = ___
+        if ps[nom] * reste > a:
+            break
+        out.append(nom)
+    return out
+'''
+indices = [
+  '''Le total, moins celles que l'on a déjà gardées.''',
+]
+solution = '''Les noms sortent dans l'ordre des preuves : commence ta réunion par le premier.'''
+
+[[question.test]]
+appel = '''garder({'a': 0.01, 'b': 0.02, 'c': 0.2}, 0.05)'''
+attendu = '''['a', 'b']'''
+message = '''Trois idées.'''
+
+[[question.test]]
+appel = '''garder({'x': 0.03, 'y': 0.04}, 0.05)'''
+cache = true
+attendu = '''[]'''
+message = '''Et deux idées un peu faibles ?'''
+
+[[question.piege]]
+programme = '''
+def garder(ps, a):
+    out = []
+    for nom in sorted(ps, key=ps.get):
+        reste = len(ps)
+        if ps[nom] * reste > a:
+            break
+        out.append(nom)
+    return out
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le nombre d'idées à juger reste-t-il le même ?'''
+
+[[question.piege]]
+programme = '''
+def garder(ps, a):
+    out = []
+    for nom in sorted(ps, key=ps.get):
+        reste = len(out) + 1
+        if ps[nom] * reste > a:
+            break
+        out.append(nom)
+    return out
+'''
+erreur = 'signe:sens'
+retour = '''Ce nombre monte-t-il, ou descend-il ?'''
+
+[[question]]
+id = 'QUANT-407.C2.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''**$<<n>>$ signaux**, **$<<a>>$ %** de fausses découvertes acceptées. Un signal a une p-valeur de **$<<p>>$ %**. À partir de **quel rang** peut-il être gardé ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le seuil du rang $k$ vaut $k \times <<a>> / <<n>>$.''',
+]
+solution = '''$<<p>> \times <<n>> / <<a>>$. Le même signal passe dans une liste riche, et échoue dans une liste pauvre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour une p-valeur de 1 %. Et ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la tolérance ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', a = '10', p = '2', r = '20', w1 = '10', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { n = '50', a = '20', p = '2', r = '5', w1 = '2.5', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '400', a = '5', p = '0.5', r = '40', w1 = '80', w2 = '200' }
+
+[[question]]
+id = 'QUANT-407.C2.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''Rends la **plus grande p-valeur acceptée** par Benjamini-Hochberg, ou 0 si aucune ne l'est.'''
+corrige = '''
+def limite(ps, a):
+    p, n = sorted(ps), len(ps)
+    bons = [p[k] for k in range(n)
+            if p[k] <= (k + 1) * a / n]
+    return max(bons, default=0)
+'''
+depart = '''
+def limite(ps, a):
+    p, n = sorted(ps), len(ps)
+    bons = [p[k] for k in range(n)
+            if p[k] <= ___]
+    return max(bons, default=0)
+'''
+indices = [
+  '''Python compte à partir de zéro, les rangs à partir de un.''',
+]
+solution = '''Tout signal dont la p-valeur ne dépasse pas cette limite est gardé.'''
+
+[[question.test]]
+appel = '''limite([0.02, 0.04, 0.5, 0.03], 0.1)'''
+attendu = '''0.04'''
+message = '''Quatre signaux.'''
+
+[[question.test]]
+appel = '''limite([0.02, 0.3], 0.1)'''
+cache = true
+attendu = '''0.02'''
+message = '''Et deux signaux ?'''
+
+[[question.piege]]
+programme = '''
+def limite(ps, a):
+    p, n = sorted(ps), len(ps)
+    bons = [p[k] for k in range(n)
+            if p[k] <= k * a / n]
+    return max(bons, default=0)
+'''
+erreur = 'inegalite:borne'
+retour = '''Quel est le rang de la première p-valeur ?'''
+
+[[question.piege]]
+programme = '''
+def limite(ps, a):
+    p, n = sorted(ps), len(ps)
+    bons = [p[k] for k in range(n)
+            if p[k] <= a / n]
+    return max(bons, default=0)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le seuil est-il le même à chaque rang ?'''
+
+[[question]]
+id = 'QUANT-407.C2.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''**1 000 signaux**, dont **$<<q>>$ vrais**. Le test repère **$<<h>>$ %** des vrais et laisse passer **$<<b>>$ %** des faux. Quelle **part de la liste retenue** est fausse ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compte d'abord les faux retenus, puis les vrais retenus.''',
+]
+solution = '''$<<f0>>$ faux et $<<v>>$ vrais : $<<f0>> / <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''C'est la part des faux qui passent. Et la part de faux dans la liste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Divises-tu par tous les signaux, ou par ceux que tu gardes ?'''
+
+[[question.jeu]]
+valeurs = { q = '200', h = '80', b = '5', f0 = '40', v = '160', c = '200', r = '20', w1 = '5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { q = '100', h = '90', b = '10', f0 = '90', v = '90', c = '180', r = '50', w1 = '10', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { q = '500', h = '76', b = '4', f0 = '20', v = '380', c = '400', r = '5', w1 = '4', w2 = '2' }
+
+[[question]]
+id = 'QUANT-407.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:tests_multiples']
+enonce = '''**1 000 signaux**, **dix ans** de données. À la fin, tu veux lancer **deux ou trois** signaux avec de l'argent. Quel plan choisis-tu ?'''
+indices = [
+  '''Deux questions différentes, deux corrections, deux périodes.''',
+]
+solution = '''Le tri généreux d'abord, la vérification sévère ensuite, sur des années neuves.'''
+
+[[question.choix]]
+texte = '''Trier sur six ans avec les fausses découvertes, puis juger les retenus sur les quatre autres, avec Holm'''
+correct = true
+
+[[question.choix]]
+texte = '''Appliquer Holm aux 1 000 signaux sur les dix années, pour avoir à la fois le plus de données et la plus grande sévérité possible'''
+erreur = 'logique:cause'
+retour = '''Combien de vrais signaux survivraient à une division par mille ?'''
+
+[[question.choix]]
+texte = '''Garder les trois meilleurs sur dix ans'''
+erreur = 'notion:surapprentissage'
+retour = '''Avec quelles données les vérifierais-tu ?'''

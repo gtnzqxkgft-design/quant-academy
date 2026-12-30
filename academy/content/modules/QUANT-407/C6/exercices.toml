@@ -1,0 +1,317 @@
+
+
+[[question]]
+id = 'QUANT-407.C6.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Tu as **$<<m>>$ ans** de données. Tu en gardes **$<<h>>$ %** pour l'examen final. Si le vrai Sharpe est de **$<<a>>$**, à combien de **marges** espères-tu arriver à l'examen ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien d'années reste-t-il pour l'examen ?''',
+]
+solution = '''$<<g>>$ ans : $<<a>> \times \sqrt{<<g>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'examen utilise-t-il toutes les années ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''Multiplie-t-on par les années, ou par leur racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.6', m = '40', h = '40', g = '16', r = '2.4', w1 = '3.795', w2 = '9.6' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', m = '30', h = '30', g = '9', r = '2.4', w1 = '4.382', w2 = '7.2' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', m = '50', h = '50', g = '25', r = '2.5', w1 = '3.536', w2 = '12.5' }
+
+[[question]]
+id = 'QUANT-407.C6.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Le plan contient un seuil pour lancer, et un seuil pour arrêter. **Applique-le**, sans discuter.'''
+corrige = '''
+def appliquer(plan, sr):
+    if sr >= plan['lancer']:
+        return 'lancer'
+    return 'arrêter' if sr < plan['arreter'] else 'attendre'
+'''
+depart = '''
+def appliquer(plan, sr):
+    if sr >= plan['lancer']:
+        return 'lancer'
+    return 'arrêter' if ___ else 'attendre'
+'''
+indices = [
+  '''Trois cas : assez haut, trop bas, entre les deux.''',
+]
+solution = '''Le cas du milieu existe aussi : écris dans le plan combien de temps tu attends.'''
+
+[[question.test]]
+appel = '''appliquer({'lancer': 0.8, 'arreter': 0.3}, 0.1)'''
+attendu = ''''arrêter''''
+message = '''Un résultat faible.'''
+
+[[question.test]]
+appel = '''appliquer({'lancer': 0.8, 'arreter': 0.3}, 0.5)'''
+cache = true
+attendu = ''''attendre''''
+message = '''Et un résultat moyen ?'''
+
+[[question.piege]]
+programme = '''
+def appliquer(plan, sr):
+    if sr >= plan['lancer']:
+        return 'lancer'
+    return 'arrêter' if sr > plan['arreter'] else 'attendre'
+'''
+erreur = 'signe:sens'
+retour = '''Arrête-t-on quand le résultat est faible, ou quand il est fort ?'''
+
+[[question.piege]]
+programme = '''
+def appliquer(plan, sr):
+    if sr >= plan['lancer']:
+        return 'lancer'
+    return 'arrêter' if sr < plan['lancer'] else 'attendre'
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quel seuil fait arrêter ?'''
+
+[[question]]
+id = 'QUANT-407.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Trois chercheurs travaillent sur les mêmes données. Leurs journaux : **$<<a>>$**, **$<<b>>$** et **$<<c>>$ essais**. **$<<d>>$ combinaisons** sont dans deux journaux à la fois. Combien d'**essais différents** pour l'équipe ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>+<<c>>-<<d>>' }
+indices = [
+  '''Ne compte qu'une fois ce qui apparaît deux fois.''',
+]
+solution = '''$<<g>> - <<d>>$. Un seul journal, partagé, aurait évité ce calcul.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les combinaisons présentes deux fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois faut-il garder une combinaison partagée ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '35', c = '15', d = '10', g = '70', r = '60', w1 = '70', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '40', c = '30', d = '12', g = '120', r = '108', w1 = '120', w2 = '96' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '8', c = '25', d = '5', g = '45', r = '40', w1 = '45', w2 = '35' }
+
+[[question]]
+id = 'QUANT-407.C6.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Chaque ligne du journal est un dictionnaire. Rends les **numéros des lignes incomplètes** : il y manque une des informations attendues.'''
+corrige = '''
+def incompletes(journal, attendu):
+    return [e['num'] for e in journal
+            if any(k not in e for k in attendu)]
+'''
+depart = '''
+def incompletes(journal, attendu):
+    return [e['num'] for e in journal
+            if ___]
+'''
+indices = [
+  '''Une seule absence rend la ligne incomplète.''',
+]
+solution = '''Lance ce contrôle chaque soir : une information manquante se retrouve le jour même, pas six mois après.'''
+
+[[question.test]]
+appel = '''incompletes([{'num': 1, 'sr': 0.5, 'date': 'lundi'}, {'num': 2, 'sr': 0.9}], ['sr', 'date'])'''
+attendu = '''[2]'''
+message = '''Une ligne sans date.'''
+
+[[question.test]]
+appel = '''incompletes([{'num': 1}, {'num': 2, 'sr': 0, 'date': 'mardi'}], ['sr', 'date'])'''
+cache = true
+attendu = '''[1]'''
+message = '''Et un Sharpe de zéro ?'''
+
+[[question.piege]]
+programme = '''
+def incompletes(journal, attendu):
+    return [e['num'] for e in journal
+            if all(k not in e for k in attendu)]
+'''
+erreur = 'logique:forme'
+retour = '''Une seule information manquante suffit-elle ?'''
+
+[[question.piege]]
+programme = '''
+def incompletes(journal, attendu):
+    return [e['num'] for e in journal
+            if all(k in e for k in attendu)]
+'''
+erreur = 'signe:sens'
+retour = '''Cherche-t-on les lignes complètes, ou les autres ?'''
+
+[[question]]
+id = 'QUANT-407.C6.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Tu suis **$<<a>>$ variantes**, et tu regardes chacune **$<<b>>$ fois** en cours de route, prêt à t'arrêter. Tu partages un seuil de 5 % entre tous ces regards. Quel seuil pour **chacun** ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compte tous les regards.''',
+]
+solution = '''$<<g>>$ regards : $5 / <<g>>$. C'est sévère, car deux regards voisins se ressemblent. Prévoir moins de regards coûte moins cher.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les regards en cours de route ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Chaque variante est-elle regardée plusieurs fois ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '4', g = '20', r = '0.25', w1 = '1', w2 = '0.556' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', g = '10', r = '0.5', w1 = '2.5', w2 = '0.714' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '10', g = '100', r = '0.05', w1 = '0.5', w2 = '0.25' }
+
+[[question]]
+id = 'QUANT-407.C6.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Une étude donne une p-valeur **à chaque date**. Le chercheur s'arrête à la première sous `seuil`. Rends la date où il s'arrête, ou −1.'''
+corrige = '''
+def arret(ps, seuil):
+    for i, p in enumerate(ps):
+        if p < seuil:
+            return i
+    return -1
+'''
+depart = '''
+def arret(ps, seuil):
+    for i, p in enumerate(ps):
+        if ___:
+            return i
+    return -1
+'''
+indices = [
+  '''La première fois que la condition est vraie.''',
+]
+solution = '''À la fin, la p-valeur valait 0,6. Personne ne l'aurait su, sans le journal.'''
+
+[[question.test]]
+appel = '''arret([0.4, 0.03, 0.2, 0.6], 0.05)'''
+attendu = '''1'''
+message = '''Il s'arrête à temps, pour lui.'''
+
+[[question.test]]
+appel = '''arret([0.4, 0.03, 0.2, 0.6], 0.0125)'''
+cache = true
+attendu = '''-1'''
+message = '''Et si le seuil est partagé entre les quatre dates ?'''
+
+[[question.piege]]
+programme = '''
+def arret(ps, seuil):
+    for i, p in enumerate(ps):
+        if i == len(ps) - 1:
+            return i
+    return -1
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Attend-il la fin, ou s'arrête-t-il en route ?'''
+
+[[question.piege]]
+programme = '''
+def arret(ps, seuil):
+    for i, p in enumerate(ps):
+        if p > seuil:
+            return i
+    return -1
+'''
+erreur = 'signe:sens'
+retour = '''Une petite p-valeur est-elle un bon résultat pour lui ?'''
+
+[[question]]
+id = 'QUANT-407.C6.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Deux équipes annoncent **le même nombre de succès : $<<k0>>$**, au seuil de 5 %. La première a fait **$<<a>>$ essais**, la seconde **$<<b>>$**. Combien de succès **de plus que le hasard** la première a-t-elle, par rapport à la seconde ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de faux succès attends-tu dans chaque équipe ?''',
+]
+solution = '''Le hasard en donne $<<g>>$ à la première, et $<<h>>$ à la seconde.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le même nombre de succès, mais pour combien d'essais ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est l'avance de la première équipe sur le hasard. Et sur la seconde équipe ?'''
+
+[[question.jeu]]
+valeurs = { k0 = '9', a = '20', b = '160', g = '1', h = '8', r = '7', w1 = '0', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { k0 = '6', a = '40', b = '100', g = '2', h = '5', r = '3', w1 = '0', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { k0 = '12', a = '60', b = '200', g = '3', h = '10', r = '7', w1 = '0', w2 = '9' }
+
+[[question]]
+id = 'QUANT-407.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:journal_recherche']
+enonce = '''Le rapport : question conforme au plan ; dix ans de données ; **un seul essai prévu, réussi** (p-valeur de 2 %). En annexe, le journal montre **quinze essais faits après**, tous ratés. Que penses-tu du résultat ?'''
+indices = [
+  '''Les quinze essais ont-ils pu influencer le premier ?''',
+]
+solution = '''Ils viennent après, et ils sont déclarés. Tout est visible.'''
+
+[[question.choix]]
+texte = '''Il tient : l'essai prévu compte pour un, et les autres sont déclarés'''
+correct = true
+
+[[question.choix]]
+texte = '''Il ne tient pas : avec seize essais en tout, la p-valeur corrigée monte à 32 %, bien au-dessus du seuil'''
+erreur = 'logique:cause'
+retour = '''L'essai prévu a-t-il été choisi parmi les seize ?'''
+
+[[question.choix]]
+texte = '''Il faut retirer l'annexe, qui inquiète pour rien'''
+erreur = 'logique:cause'
+retour = '''Que penserait le lecteur en découvrant le journal plus tard ?'''

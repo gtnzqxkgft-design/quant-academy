@@ -1,0 +1,319 @@
+
+
+[[question]]
+id = 'QUANT-407.C5.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Pendant l'apprentissage, le champion fait **$<<a>>$**, et le réglage moyen **$<<b>>$**. Après, le champion fait **$<<c>>$**, et le réglage moyen **$<<d>>$**. Quelle **part de son avance** a-t-il gardée ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Son avance après, divisée par son avance pendant.''',
+]
+solution = '''$(<<c>> - <<d>>) / (<<a>> - <<b>>)$. On retire ainsi ce qui a changé pour tout le monde.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la part de son Sharpe. Et celle de son avance sur les autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est son avance après. Et celle de pendant ?'''
+
+[[question.jeu]]
+valeurs = { a = '1.7', b = '0.5', c = '0.5', d = '0.2', r = '25', w1 = '29.4', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '1.5', b = '0.3', c = '0.6', d = '0.3', r = '25', w1 = '40', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '2.3', b = '0.3', c = '0.5', d = '0.3', r = '10', w1 = '21.7', w2 = '20' }
+
+[[question]]
+id = 'QUANT-407.C5.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Prends les `k` **meilleurs réglages** de l'apprentissage. Rends leur Sharpe moyen **après**.'''
+corrige = '''
+def suite(app, test, k):
+    ordre = sorted(range(len(app)),
+                   key=lambda i: -app[i])
+    s = sum(test[i] for i in ordre[:k])
+    return round(s / k, 3)
+'''
+depart = '''
+def suite(app, test, k):
+    ordre = sorted(range(len(app)),
+                   key=lambda i: ___)
+    s = sum(test[i] for i in ordre[:k])
+    return round(s / k, 3)
+'''
+indices = [
+  '''Le tri range du plus petit au plus grand.''',
+]
+solution = '''Dix bons réglages valent souvent mieux qu'un champion : leur moyenne oublie une partie de la chance.'''
+
+[[question.test]]
+appel = '''suite([0.1, 0.9, 0.5, 0.3], [0.2, 0.4, 0.1, 0.8], 2)'''
+attendu = '''0.25'''
+message = '''Les deux premiers de l'apprentissage.'''
+
+[[question.test]]
+appel = '''suite([1, 2], [5, 7], 1)'''
+cache = true
+attendu = '''7.0'''
+message = '''Et le premier seulement ?'''
+
+[[question.piege]]
+programme = '''
+def suite(app, test, k):
+    ordre = sorted(range(len(app)),
+                   key=lambda i: -test[i])
+    s = sum(test[i] for i in ordre[:k])
+    return round(s / k, 3)
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Peux-tu choisir d'après des résultats que tu ne connais pas encore ?'''
+
+[[question.piege]]
+programme = '''
+def suite(app, test, k):
+    ordre = sorted(range(len(app)),
+                   key=lambda i: app[i])
+    s = sum(test[i] for i in ordre[:k])
+    return round(s / k, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Le tri met-il les meilleurs au début ?'''
+
+[[question]]
+id = 'QUANT-407.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Un choix qui ne vaut rien a **une chance sur deux** de finir dans la bonne moitié du classement. Tu fais **$<<n>>$ examens sans lien** entre eux. Quelle est la chance qu'il y arrive **à chaque fois** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '0.5**<<n>>' }
+indices = [
+  '''Des pièces de monnaie, l'une après l'autre.''',
+]
+solution = '''$0{,}5^{<<n>>}$. Mais attention : des partages qui utilisent les mêmes blocs ne sont pas sans lien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''C'est pour un examen. Et pour $<<n>>$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la chance d'échouer au moins une fois. Et de réussir partout ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', r = '0.0625', w1 = '0.5', w2 = '0.9375' }
+
+[[question.jeu]]
+valeurs = { n = '5', r = '0.03125', w1 = '0.5', w2 = '0.96875' }
+
+[[question.jeu]]
+valeurs = { n = '3', r = '0.125', w1 = '0.5', w2 = '0.875' }
+
+[[question]]
+id = 'QUANT-407.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''`rangs` contient la place du champion à chaque partage, sur `n` réglages. Calcule la **probabilité de surapprentissage**.'''
+corrige = '''
+def proba(rangs, n):
+    k = sum(1 for r in rangs if r > n / 2)
+    return round(k / len(rangs), 3)
+'''
+depart = '''
+def proba(rangs, n):
+    k = sum(1 for r in rangs if ___)
+    return round(k / len(rangs), 3)
+'''
+indices = [
+  '''Le rang 1 est le meilleur.''',
+]
+solution = '''On compte les déceptions, pas les victoires.'''
+
+[[question.test]]
+appel = '''proba([1, 30, 60, 20], 100)'''
+attendu = '''0.25'''
+message = '''Quatre partages, cent réglages.'''
+
+[[question.test]]
+appel = '''proba([1, 1, 80], 100)'''
+cache = true
+attendu = '''0.333'''
+message = '''Et trois partages ?'''
+
+[[question.piege]]
+programme = '''
+def proba(rangs, n):
+    k = sum(1 for r in rangs if r < n / 2)
+    return round(k / len(rangs), 3)
+'''
+erreur = 'signe:sens'
+retour = '''Le premier du classement a-t-il un grand rang, ou un petit ?'''
+
+[[question.piege]]
+programme = '''
+def proba(rangs, n):
+    k = sum(1 for r in rangs if r > 1)
+    return round(k / len(rangs), 3)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Faut-il finir premier, ou dans la bonne moitié ?'''
+
+[[question]]
+id = 'QUANT-407.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Sharpe complet : **$<<a>>$**. Sans la règle principale : **$<<b>>$**. Quelle **part du Sharpe** cette règle porte-t-elle ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Ce qui disparaît, divisé par le total.''',
+]
+solution = '''$(<<a>> - <<b>>) / <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est ce qui reste sans elle. Et ce qu'elle porte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart, en centièmes. Et la part du total ?'''
+
+[[question.jeu]]
+valeurs = { a = '1.2', b = '0.3', r = '75', w1 = '25', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { a = '1.6', b = '1.2', r = '25', w1 = '75', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '0.8', r = '60', w1 = '40', w2 = '120' }
+
+[[question]]
+id = 'QUANT-407.C5.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Cherche le réglage **le mieux abrité** : celui dont le pire résultat, avec ses deux voisins, est le plus haut.'''
+corrige = '''
+def abri(g):
+    pire = [min(g[i - 1:i + 2])
+            for i in range(1, len(g) - 1)]
+    return 1 + pire.index(max(pire))
+'''
+depart = '''
+def abri(g):
+    pire = [___
+            for i in range(1, len(g) - 1)]
+    return 1 + pire.index(max(pire))
+'''
+indices = [
+  '''Trois cases : la précédente, celle-ci, la suivante.''',
+]
+solution = '''Le 9 perd contre le 5. C'est voulu.'''
+
+[[question.test]]
+appel = '''abri([0, 9, 0, 4, 5, 4])'''
+attendu = '''4'''
+message = '''Un pic isolé, puis un plateau.'''
+
+[[question.test]]
+appel = '''abri([3, 4, 3, 0, 9, 0])'''
+cache = true
+attendu = '''1'''
+message = '''Et dans l'autre sens ?'''
+
+[[question.piege]]
+programme = '''
+def abri(g):
+    pire = [g[i]
+            for i in range(1, len(g) - 1)]
+    return 1 + pire.index(max(pire))
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les voisins ?'''
+
+[[question.piege]]
+programme = '''
+def abri(g):
+    pire = [max(g[i - 1:i + 2])
+            for i in range(1, len(g) - 1)]
+    return 1 + pire.index(max(pire))
+'''
+erreur = 'signe:sens'
+retour = '''Regarde-t-on le meilleur des trois, ou le pire ?'''
+
+[[question]]
+id = 'QUANT-407.C5.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Gain brut : **$<<a>>$ % par an**. Volatilité : **$<<v>>$ %**. **$<<n>>$ opérations** par an, à **$<<c>>$ %** chacune. Taux sans risque nul. Quel est le Sharpe **net** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Retire d'abord les frais de l'année.''',
+]
+solution = '''Il reste $<<g>>$ %, divisés par $<<v>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le gain net. Et divisé par le risque ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', v = '8', n = '50', c = '0.04', g = '8', r = '1', w1 = '1.25', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '9', v = '10', n = '100', c = '0.05', g = '4', r = '0.4', w1 = '0.9', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '12', v = '8', n = '60', c = '0.1', g = '6', r = '0.75', w1 = '1.5', w2 = '6' }
+
+[[question]]
+id = 'QUANT-407.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:diagnostic_surapprentissage']
+enonce = '''Le dossier : Sharpe de **1,4**, puis **1,0**. Probabilité de surapprentissage : **15 %**. Voisins : **85 %** du Sharpe. Coût d'équilibre : **0,06 %** par opération, pour des frais réels de **0,05 %**. Que conclus-tu ?'''
+indices = [
+  '''Regarde chaque chiffre, puis cherche le plus faible.''',
+]
+solution = '''Le choix est bon. L'exécution décidera de tout.'''
+
+[[question.choix]]
+texte = '''Fragile : une petite hausse des frais efface le gain'''
+correct = true
+
+[[question.choix]]
+texte = '''Robuste : elle tient après l'apprentissage, elle tient avec ses voisins, et elle gagne encore après les frais'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que reste-t-il, si les frais montent d'un centième de pour cent ?'''
+
+[[question.choix]]
+texte = '''Surapprise'''
+erreur = 'enonce:mal_lu'
+retour = '''Que reste-t-il après l'apprentissage ?'''

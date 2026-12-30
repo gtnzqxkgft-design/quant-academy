@@ -1,0 +1,309 @@
+
+
+[[question]]
+id = 'QUANT-407.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''Une stratégie sans valeur a **0,1** de chance de dépasser un Sharpe de 1. Tu en essaies **$<<n>>$**, sans lien entre elles. Quelle est la chance que **la meilleure** dépasse 1 ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle est la chance qu'aucune ne dépasse 1 ?''',
+]
+solution = '''$1 - 0{,}9^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Compte-t-on plusieurs fois le cas où deux dépassent 1 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la chance qu'elles dépassent toutes 1. Et une au moins ?'''
+
+[[question.jeu]]
+valeurs = { n = '2', r = '0.19', w1 = '0.2', w2 = '0.01' }
+
+[[question.jeu]]
+valeurs = { n = '3', r = '0.271', w1 = '0.3', w2 = '0.001' }
+
+[[question.jeu]]
+valeurs = { n = '4', r = '0.3439', w1 = '0.4', w2 = '0.0001' }
+
+[[question]]
+id = 'QUANT-407.C3.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''Après chaque essai, note le **meilleur Sharpe trouvé jusque-là**.'''
+corrige = '''
+def records(sr):
+    return [max(sr[:i + 1])
+            for i in range(len(sr))]
+'''
+depart = '''
+def records(sr):
+    return [___
+            for i in range(len(sr))]
+'''
+indices = [
+  '''Tous les essais, du premier jusqu'à celui-ci.''',
+]
+solution = '''Trace cette liste : elle monte toujours, même quand il n'y a rien à trouver.'''
+
+[[question.test]]
+appel = '''records([0.2, -0.1, 0.9, 0.4])'''
+attendu = '''[0.2, 0.2, 0.9, 0.9]'''
+message = '''Quatre essais, dans l'ordre.'''
+
+[[question.test]]
+appel = '''records([1, 2])'''
+cache = true
+attendu = '''[1, 2]'''
+message = '''Et deux essais ?'''
+
+[[question.piege]]
+programme = '''
+def records(sr):
+    return [sr[i]
+            for i in range(len(sr))]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un record peut-il baisser ?'''
+
+[[question.piege]]
+programme = '''
+def records(sr):
+    return [max(sr)
+            for i in range(len(sr))]
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Connaît-on déjà les essais suivants ?'''
+
+[[question]]
+id = 'QUANT-407.C3.E03'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''Le meilleur hasard vaut **$<<c>>$ marges**. Tu veux le dépasser de **2 marges**, avec **$<<m>>$ ans** de données. Quel **Sharpe** te faut-il ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Additionne les marges, puis change d'unité.''',
+]
+solution = '''$(<<c>> + 2) / \sqrt{<<m>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le meilleur hasard. Et deux marges au-dessus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est avec un seul essai. Et avec tous les tiens ?'''
+
+[[question.jeu]]
+valeurs = { c = '2.5', m = '9', r = '1.5', w1 = '0.833', w2 = '0.667' }
+
+[[question.jeu]]
+valeurs = { c = '1.5', m = '4', r = '1.75', w1 = '0.75', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { c = '3.2', m = '16', r = '1.3', w1 = '0.8', w2 = '0.5' }
+
+[[question]]
+id = 'QUANT-407.C3.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''La **vraie marge** d'un Sharpe dépend de l'asymétrie et de l'épaisseur des queues : on multiplie $\frac{1}{n}$ par $1 - \text{asym} \times \text{sr} + \frac{\text{queue} - 1}{4} \text{sr}^2$, puis on prend la racine.'''
+corrige = '''
+def marge(sr, asym, queue, n):
+    a = 1 - asym * sr
+    b = (queue - 1) / 4 * sr * sr
+    return round(((a + b) / n) ** 0.5, 4)
+'''
+depart = '''
+def marge(sr, asym, queue, n):
+    a = ___
+    b = (queue - 1) / 4 * sr * sr
+    return round(((a + b) / n) ** 0.5, 4)
+'''
+indices = [
+  '''Une asymétrie négative doit élargir la marge.''',
+]
+solution = '''Dans le premier exemple, la marge passe de 0,1 à 0,16 : la preuve fond de plus d'un tiers.'''
+
+[[question.test]]
+appel = '''marge(0.5, -2, 9, 100)'''
+attendu = '''0.1581'''
+message = '''Une stratégie qui perd rarement, mais beaucoup.'''
+
+[[question.test]]
+appel = '''marge(0.2, 1, 3, 64)'''
+cache = true
+attendu = '''0.1132'''
+message = '''Et une stratégie aux belles surprises ?'''
+
+[[question.piege]]
+programme = '''
+def marge(sr, asym, queue, n):
+    a = 1 + asym * sr
+    b = (queue - 1) / 4 * sr * sr
+    return round(((a + b) / n) ** 0.5, 4)
+'''
+erreur = 'signe:sens'
+retour = '''De grosses pertes rares rendent-elles le Sharpe plus sûr ?'''
+
+[[question.piege]]
+programme = '''
+def marge(sr, asym, queue, n):
+    a = 1
+    b = (queue - 1) / 4 * sr * sr
+    return round(((a + b) / n) ** 0.5, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'asymétrie ?'''
+
+[[question]]
+id = 'QUANT-407.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''**$<<k0>>$ familles** de signaux. Dans chacune, **$<<m>>$ réglages** corrélés à **$<<b>>$**. Une famille vaut $<<b>> + (1 - <<b>>) \times <<m>>$ essais. Combien d'essais différents en tout ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une famille d'abord, puis toutes.''',
+]
+solution = '''$<<k0>> \times <<g>>$. Les familles, elles, n'ont presque aucun lien entre elles.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les réglages d'une même famille sont-ils différents ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les réglages d'une même famille sont-ils des copies exactes ?'''
+
+[[question.jeu]]
+valeurs = { k0 = '5', m = '21', b = '0.9', g = '3', r = '15', w1 = '105', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { k0 = '4', m = '11', b = '0.8', g = '3', r = '12', w1 = '44', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { k0 = '10', m = '6', b = '0.6', g = '3', r = '30', w1 = '60', w2 = '10' }
+
+[[question]]
+id = 'QUANT-407.C3.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''Un journal contient des lignes `(signal, réglage, sharpe)`. Relancer **la même combinaison** n'est pas un nouvel essai. Compte les essais.'''
+corrige = '''
+def compter(journal):
+    return len({(e[0], e[1])
+                for e in journal})
+'''
+depart = '''
+def compter(journal):
+    return len({___
+                for e in journal})
+'''
+indices = [
+  '''Un ensemble ne garde chaque élément qu'une fois.''',
+]
+solution = '''Le journal fait le compte à ta place, sans trou de mémoire.'''
+
+[[question.test]]
+appel = '''compter([('m', 20, 0.5), ('m', 20, 0.6), ('m', 50, 0.1), ('v', 20, 0.2)])'''
+attendu = '''3'''
+message = '''Une combinaison a été relancée après une correction.'''
+
+[[question.test]]
+appel = '''compter([('a', 1, 0), ('a', 2, 0)])'''
+cache = true
+attendu = '''2'''
+message = '''Et deux réglages d'un même signal ?'''
+
+[[question.piege]]
+programme = '''
+def compter(journal):
+    return len({e[0]
+                for e in journal})
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Deux réglages d'un même signal comptent-ils pour un ?'''
+
+[[question.piege]]
+programme = '''
+def compter(journal):
+    return len({e
+                for e in journal})
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Une combinaison relancée compte-t-elle deux fois ?'''
+
+[[question]]
+id = 'QUANT-407.C3.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''Le meilleur hasard vaut **$<<c>>$ marges**. Le vrai Sharpe de ta stratégie est de **$<<a>>$**. Au bout de combien d'**années** peux-tu espérer le dépasser de **2 marges** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Il faut que le Sharpe, fois la racine des années, atteigne $<<c>> + 2$.''',
+]
+solution = '''$((<<c>> + 2) / <<a>>)^2$. Voilà pourquoi si peu de stratégies sont vraiment prouvées.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour égaler le hasard. Et pour le dépasser de 2 marges ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''C'est la racine du nombre d'années. Et ce nombre ?'''
+
+[[question.jeu]]
+valeurs = { c = '2.5', a = '0.9', r = '25', w1 = '7.716', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { c = '1.5', a = '0.5', r = '49', w1 = '9', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { c = '3.2', a = '1.3', r = '16', w1 = '6.059', w2 = '4' }
+
+[[question]]
+id = 'QUANT-407.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:sharpe_selection']
+enonce = '''**A** : Sharpe de 2,0 sur **trois ans**, meilleure de **5 000** essais (meilleur hasard : 3,7 marges). **B** : Sharpe de 0,9 sur **vingt ans**, meilleure de **trois** essais (0,8 marge). Laquelle choisis-tu ?'''
+indices = [
+  '''Traduis chaque hasard en Sharpe, puis compare.''',
+]
+solution = '''Pour A, le hasard fait 2,1. Pour B, 0,2.'''
+
+[[question.choix]]
+texte = '''B'''
+correct = true
+
+[[question.choix]]
+texte = '''A : même en tenant compte des essais, un Sharpe de 2,0 est plus de deux fois supérieur à celui de B'''
+erreur = 'calcul:operation'
+retour = '''Que vaut 3,7 marges, sur trois ans, en Sharpe ?'''
+
+[[question.choix]]
+texte = '''Aucune des deux'''
+erreur = 'calcul:operation'
+retour = '''De combien de marges B dépasse-t-elle son hasard ?'''

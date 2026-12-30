@@ -1,0 +1,309 @@
+
+
+[[question]]
+id = 'QUANT-407.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''Tu as **$<<n>>$ jours**. Tu en tires $<<n>>$, un par un, en les remettant. Combien de **suites différentes** peux-tu obtenir ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>**<<n>>' }
+indices = [
+  '''Combien de choix au premier tirage ? Et au deuxième ?''',
+]
+solution = '''$<<n>>^{<<n>>}$. Avec 250 jours, le nombre dépasse tout ce que l'on peut écrire : on en tire quelques milliers.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''C'est pour deux tirages. Et pour $<<n>>$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un seul tirage. Et pour $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '3', r = '27', w1 = '9', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { n = '4', r = '256', w1 = '16', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '5', r = '3125', w1 = '25', w2 = '5' }
+
+[[question]]
+id = 'QUANT-407.C4.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''Applique une mesure `f` à **chaque tirage** : moyenne, maximum, pire baisse… `tirages` contient des listes de positions.'''
+corrige = '''
+def mesures(x, tirages, f):
+    return [f([x[p] for p in pos])
+            for pos in tirages]
+'''
+depart = '''
+def mesures(x, tirages, f):
+    return [___
+            for pos in tirages]
+'''
+indices = [
+  '''Fabrique d'abord la liste tirée.''',
+]
+solution = '''Toute la force du bootstrap est là : `f` peut être n'importe quoi.'''
+
+[[question.test]]
+appel = '''mesures([1, 4, 7], [[0, 0, 2], [1, 1, 1]], max)'''
+attendu = '''[7, 4]'''
+message = '''Le maximum de deux tirages.'''
+
+[[question.test]]
+appel = '''mesures([3, 9], [[1, 1]], sum)'''
+cache = true
+attendu = '''[18]'''
+message = '''Et la somme d'un tirage ?'''
+
+[[question.piege]]
+programme = '''
+def mesures(x, tirages, f):
+    return [f(x)
+            for pos in tirages]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le tirage ?'''
+
+[[question.piege]]
+programme = '''
+def mesures(x, tirages, f):
+    return [f(pos)
+            for pos in tirages]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Mesure-t-on les positions, ou les rendements ?'''
+
+[[question]]
+id = 'QUANT-407.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''Dans la série de départ, deux jours se suivent. Avec des blocs de **$<<b>>$ jours**, on prend un jour au hasard dans la série refaite. Quelle est la chance qu'il soit encore suivi de **son vrai lendemain** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(<<b>>-1)/<<b>>' }
+indices = [
+  '''Dans un bloc, un seul jour perd son lendemain. Lequel ?''',
+]
+solution = '''$<<g>> / <<b>>$. Seul le dernier jour du bloc est coupé du suivant.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la chance d'être coupé. Et celle de ne pas l'être ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que se passe-t-il à la frontière de deux blocs ?'''
+
+[[question.jeu]]
+valeurs = { b = '5', g = '4', r = '0.8', w1 = '0.2', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { b = '10', g = '9', r = '0.9', w1 = '0.1', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { b = '20', g = '19', r = '0.95', w1 = '0.05', w2 = '1' }
+
+[[question]]
+id = 'QUANT-407.C4.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''**Bootstrap circulaire** : un bloc de `b` jours commence en `d`. S'il dépasse la fin, il continue au début de la série.'''
+corrige = '''
+def cercle(d, b, n):
+    return [(d + j) % n for j in range(b)]
+'''
+depart = '''
+def cercle(d, b, n):
+    return [___ for j in range(b)]
+'''
+indices = [
+  '''Le reste de la division par `n` ramène au début.''',
+]
+solution = '''Chaque jour apparaît maintenant dans autant de blocs que les autres.'''
+
+[[question.test]]
+appel = '''cercle(8, 4, 10)'''
+attendu = '''[8, 9, 0, 1]'''
+message = '''Le bloc dépasse la fin.'''
+
+[[question.test]]
+appel = '''cercle(2, 3, 10)'''
+cache = true
+attendu = '''[2, 3, 4]'''
+message = '''Et un bloc du milieu ?'''
+
+[[question.piege]]
+programme = '''
+def cercle(d, b, n):
+    return [d + j for j in range(b)]
+'''
+erreur = 'inegalite:borne'
+retour = '''La position 11 existe-t-elle, dans une série de dix jours ?'''
+
+[[question.piege]]
+programme = '''
+def cercle(d, b, n):
+    return [min(d + j, n - 1) for j in range(b)]
+'''
+erreur = 'methode:notion'
+retour = '''Reste-t-on bloqué sur le dernier jour ?'''
+
+[[question]]
+id = 'QUANT-407.C4.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''En supposant les jours sans lien, tu trouves une marge de **$<<a>>$**. En vérité, chaque jour ressemble à la veille : corrélation de **$<<b>>$**. La vraie marge se multiplie par $\sqrt{\frac{1 + <<b>>}{1 - <<b>>}}$. Combien vaut-elle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La fraction, puis la racine, puis le produit.''',
+]
+solution = '''La fraction vaut $<<g>>$, et sa racine $<<h>>$ : $<<a>> \times <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les jours apportent-ils chacun une information nouvelle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''Et la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.1', b = '0.6', g = '4', h = '2', r = '0.2', w1 = '0.1', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.8', g = '9', h = '3', r = '0.6', w1 = '0.2', w2 = '1.8' }
+
+[[question.jeu]]
+valeurs = { a = '0.15', b = '0.6', g = '4', h = '2', r = '0.3', w1 = '0.15', w2 = '0.6' }
+
+[[question]]
+id = 'QUANT-407.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''`m` contient la marge trouvée avec des blocs **de plus en plus longs**. Rends la première position à partir de laquelle elle **ne monte presque plus** : de `tol` au plus.'''
+corrige = '''
+def stable(m, tol):
+    for i in range(len(m) - 1):
+        if m[i + 1] - m[i] <= tol:
+            return i
+    return len(m) - 1
+'''
+depart = '''
+def stable(m, tol):
+    for i in range(len(m) - 1):
+        if ___:
+            return i
+    return len(m) - 1
+'''
+indices = [
+  '''Compare chaque marge à la suivante.''',
+]
+solution = '''Quand la marge se stabilise, les blocs sont assez longs pour contenir la mémoire.'''
+
+[[question.test]]
+appel = '''stable([0.2, 0.35, 0.42, 0.43], 0.02)'''
+attendu = '''2'''
+message = '''Quatre longueurs.'''
+
+[[question.test]]
+appel = '''stable([0.3, 0.31], 0.02)'''
+cache = true
+attendu = '''0'''
+message = '''Et deux longueurs ?'''
+
+[[question.piege]]
+programme = '''
+def stable(m, tol):
+    for i in range(len(m) - 1):
+        if m[i] <= tol:
+            return i
+    return len(m) - 1
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Regarde-t-on la marge, ou sa hausse ?'''
+
+[[question.piege]]
+programme = '''
+def stable(m, tol):
+    for i in range(len(m) - 1):
+        if m[i + 1] - m[i] >= tol:
+            return i
+    return len(m) - 1
+'''
+erreur = 'signe:sens'
+retour = '''Cherche-t-on une forte hausse, ou une hausse presque nulle ?'''
+
+[[question]]
+id = 'QUANT-407.C4.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''Avec tes données, l'intervalle du Sharpe va de **$<<a>>$** à **$<<b>>$**. Avec **$<<k0>>$ fois plus d'années**, quelle serait à peu près sa **largeur** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule la largeur actuelle. La marge diminue comme la racine du nombre d'années.''',
+]
+solution = '''La largeur actuelle vaut $<<g>>$ : $<<g>> / \sqrt{<<k0>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la largeur actuelle. Et avec plus d'années ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''Divise-t-on par $<<k0>>$, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '-0.2', b = '1.4', k0 = '4', g = '1.6', r = '0.8', w1 = '1.6', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '0', b = '1.8', k0 = '9', g = '1.8', r = '0.6', w1 = '1.8', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { a = '-0.5', b = '1.5', k0 = '16', g = '2', r = '0.5', w1 = '2', w2 = '0.125' }
+
+[[question]]
+id = 'QUANT-407.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:bootstrap_blocs']
+enonce = '''Tu cherches la **pire baisse** que tu pourrais subir. Tirage jour par jour : entre **8 et 15 %**. Tirage par blocs de vingt jours : entre **12 et 30 %**. Que dis-tu au client ?'''
+indices = [
+  '''Comment naît une grosse baisse : en un jour, ou en plusieurs semaines ?''',
+]
+solution = '''Le premier calcul a dispersé les mauvaises semaines.'''
+
+[[question.choix]]
+texte = '''« Jusqu'à 30 % : les mauvais jours arrivent groupés »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Entre 8 et 15 % : les deux calculs partent des mêmes données, et le premier est le plus précis des deux »'''
+erreur = 'logique:cause'
+retour = '''Que devient une mauvaise semaine, dans un tirage jour par jour ?'''
+
+[[question.choix]]
+texte = '''« Environ 16 %, la moyenne des deux »'''
+erreur = 'methode:notion'
+retour = '''Lequel des deux garde les périodes ?'''

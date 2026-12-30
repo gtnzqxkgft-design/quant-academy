@@ -1,0 +1,308 @@
+
+
+[[question]]
+id = 'QUANT-407.C1.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''**$<<n>>$ jours**. À chaque étape : **$<<a>>$ jours** pour apprendre, **$<<h>>$ jours** vides, **$<<b>>$ jours** pour tester. Puis tout avance de $<<b>>$ jours. **Combien de tests** peux-tu faire ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>-<<a>>-<<h>>)/<<b>>' }
+indices = [
+  '''Combien de jours reste-t-il pour les tests, une fois le départ installé ?''',
+]
+solution = '''$(<<n>> - <<a>> - <<h>>) / <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours vides ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on tester sans avoir appris ?'''
+
+[[question.jeu]]
+valeurs = { n = '2000', a = '480', h = '20', b = '250', r = '6', w1 = '6.08', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { n = '1300', a = '250', h = '50', b = '100', r = '10', w1 = '10.5', w2 = '13' }
+
+[[question.jeu]]
+valeurs = { n = '900', a = '230', h = '20', b = '130', r = '5', w1 = '5.154', w2 = '6.923' }
+
+[[question]]
+id = 'QUANT-407.C1.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Coupe `n` jours en `k` blocs **presque égaux**, sans perdre un seul jour. Rends le début et la fin de chacun.'''
+corrige = '''
+def blocs(n, k):
+    return [(i * n // k, (i + 1) * n // k)
+            for i in range(k)]
+'''
+depart = '''
+def blocs(n, k):
+    return [(i * n // k, ___)
+            for i in range(k)]
+'''
+indices = [
+  '''La fin d'un bloc est le début du suivant.''',
+]
+solution = '''La multiplication avant la division : les jours en trop se répartissent tout seuls.'''
+
+[[question.test]]
+appel = '''blocs(10, 3)'''
+attendu = '''[(0, 3), (3, 6), (6, 10)]'''
+message = '''Dix jours en trois blocs.'''
+
+[[question.test]]
+appel = '''blocs(7, 2)'''
+cache = true
+attendu = '''[(0, 3), (3, 7)]'''
+message = '''Et sept jours en deux ?'''
+
+[[question.piege]]
+programme = '''
+def blocs(n, k):
+    return [(i * n // k, i * n // k + n // k)
+            for i in range(k)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le jour qui reste ?'''
+
+[[question.piege]]
+programme = '''
+def blocs(n, k):
+    return [(i * n // k, n)
+            for i in range(k)]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un bloc va-t-il toujours jusqu'à la fin ?'''
+
+[[question]]
+id = 'QUANT-407.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Horizon de **$<<h>>$ jours**. Un jour d'apprentissage précède de **$<<d>>$ jours** le premier jour du test. Quelle **part** de sa réponse partage-t-il avec celle du test, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les jours communs, divisés par l'horizon.''',
+]
+solution = '''$<<g>> / <<h>>$. Voilà ce qu'une purge retire.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la part qui n'est pas commune. Et l'autre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''C'est le nombre de jours communs. Et la part ?'''
+
+[[question.jeu]]
+valeurs = { h = '20', d = '2', g = '18', r = '90', w1 = '10', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { h = '60', d = '15', g = '45', r = '75', w1 = '25', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { h = '5', d = '1', g = '4', r = '80', w1 = '20', w2 = '4' }
+
+[[question]]
+id = 'QUANT-407.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Les réponses des jours `t` et `u` durent `h` jours. Rends le **nombre de jours communs**, dans n'importe quel ordre.'''
+corrige = '''
+def communs(t, u, h):
+    return max(0, h - abs(t - u))
+'''
+depart = '''
+def communs(t, u, h):
+    return ___
+'''
+indices = [
+  '''L'écart se compte sans signe, et le résultat ne descend pas sous zéro.''',
+]
+solution = '''C'est le test le plus sûr : deux jours à zéro jour commun sont séparés pour de bon.'''
+
+[[question.test]]
+appel = '''communs(10, 13, 5)'''
+attendu = '''2'''
+message = '''Trois jours d'écart.'''
+
+[[question.test]]
+appel = '''communs(10, 40, 5)'''
+cache = true
+attendu = '''0'''
+message = '''Et deux jours très éloignés ?'''
+
+[[question.piege]]
+programme = '''
+def communs(t, u, h):
+    return h - abs(t - u)
+'''
+erreur = 'inegalite:borne'
+retour = '''Peut-on avoir moins de zéro jour en commun ?'''
+
+[[question.piege]]
+programme = '''
+def communs(t, u, h):
+    return max(0, h - (t - u))
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Et si `t` vient avant `u` ?'''
+
+[[question]]
+id = 'QUANT-407.C1.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Le test finit au jour **$<<b>>$**, et ses réponses se lisent jusqu'à **$<<h>>$ jours** plus tard. Une colonne utilise **les $<<m>>$ derniers jours**, jour courant compris. Quel est le premier jour où elle ne contient **plus rien** du test, ni de ses réponses ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+<<h>>+<<m>>' }
+indices = [
+  '''Le plus vieux jour de la colonne doit venir juste après la dernière réponse lue.''',
+]
+solution = '''Le dernier jour à éviter est $<<g>>$. La colonne du jour $<<c>>$ commence au lendemain.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les réponses du test ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que contient la colonne, ce jour-là ?'''
+
+[[question.jeu]]
+valeurs = { b = '400', h = '20', m = '60', g = '420', c = '480', r = '480', w1 = '460', w2 = '421' }
+
+[[question.jeu]]
+valeurs = { b = '250', h = '5', m = '20', g = '255', c = '275', r = '275', w1 = '270', w2 = '256' }
+
+[[question.jeu]]
+valeurs = { b = '1000', h = '10', m = '250', g = '1010', c = '1260', r = '1260', w1 = '1250', w2 = '1011' }
+
+[[question]]
+id = 'QUANT-407.C1.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''`rho[k]` dit à quel point une colonne ressemble à **elle-même, `k` jours plus tôt**. Rends la première attente où cette ressemblance passe sous `s`, dans un sens ou dans l'autre.'''
+corrige = '''
+def attente(rho, s):
+    for k, r in enumerate(rho):
+        if abs(r) < s:
+            return k
+    return len(rho)
+'''
+depart = '''
+def attente(rho, s):
+    for k, r in enumerate(rho):
+        if ___:
+            return k
+    return len(rho)
+'''
+indices = [
+  '''Ressembler à l'envers, c'est encore ressembler.''',
+]
+solution = '''Une façon de choisir l'embargo à partir des données, et non d'une habitude.'''
+
+[[question.test]]
+appel = '''attente([1, 0.6, -0.5, 0.05], 0.1)'''
+attendu = '''3'''
+message = '''Une ressemblance qui change de signe.'''
+
+[[question.test]]
+appel = '''attente([1, 0.4, 0.02, 0], 0.1)'''
+cache = true
+attendu = '''2'''
+message = '''Et une ressemblance qui s'éteint ?'''
+
+[[question.piege]]
+programme = '''
+def attente(rho, s):
+    for k, r in enumerate(rho):
+        if r < s:
+            return k
+    return len(rho)
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Une ressemblance de −0,5 est-elle faible ?'''
+
+[[question.piege]]
+programme = '''
+def attente(rho, s):
+    for k, r in enumerate(rho):
+        if r == 0:
+            return k
+    return len(rho)
+'''
+erreur = 'methode:notion'
+retour = '''Faut-il attendre zéro exactement ?'''
+
+[[question]]
+id = 'QUANT-407.C1.E07'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Deux plis de tailles différentes. Le premier : **$<<a>>$ jours**, note **$<<x>>$**. Le second : **$<<b>>$ jours**, note **$<<y>>$**. Quelle est la note moyenne, **pondérée** par le nombre de jours ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un pli long compte davantage.''',
+]
+solution = '''$(<<a>> \times <<x>> + <<b>> \times <<y>>) / <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux plis comptent-ils autant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le second pli ?'''
+
+[[question.jeu]]
+valeurs = { a = '250', x = '0.06', b = '50', y = '0', c = '300', r = '0.05', w1 = '0.03', w2 = '0.06' }
+
+[[question.jeu]]
+valeurs = { a = '100', x = '0.02', b = '300', y = '0.1', c = '400', r = '0.08', w1 = '0.06', w2 = '0.02' }
+
+[[question.jeu]]
+valeurs = { a = '400', x = '0.01', b = '100', y = '0.06', c = '500', r = '0.02', w1 = '0.035', w2 = '0.01' }
+
+[[question]]
+id = 'QUANT-407.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-407:validation_croisee_temporelle']
+enonce = '''Les notes de deux modèles varient de **−0,05 à 0,12** selon les plis. Mais A fait mieux que B dans **neuf plis sur dix**, toujours d'environ **0,01**. Que conclus-tu ?'''
+indices = [
+  '''Un pli difficile est difficile pour les deux.''',
+]
+solution = '''La différence, pli par pli, est petite et régulière.'''
+
+[[question.choix]]
+texte = '''Je compare pli par pli : A est un peu meilleur'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : l'écart moyen de 0,01 est minuscule à côté des variations, qui vont de −0,05 jusqu'à 0,12'''
+erreur = 'methode:notion'
+retour = '''Que devient la variation, quand on regarde A moins B dans chaque pli ?'''
+
+[[question.choix]]
+texte = '''A gagnera de l'argent'''
+erreur = 'logique:cause'
+retour = '''Être meilleur que B, est-ce être bon ?'''

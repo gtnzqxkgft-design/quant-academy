@@ -103,6 +103,34 @@ function ReviewItem({ entry, meta, question, learner, domains, onDone }: {
   );
 }
 
+/** Under the card, on a tablet or a computer: one mark per question of the day, and what is left by subject. */
+function Pile({ entries, results, index, catalog, domains }: {
+  entries: readonly QueueEntry[]; results: readonly Result[]; index: number; catalog: Map<string, NotionMeta>; domains: readonly DomainInfo[];
+}) {
+  const answered = new Map(results.map((r) => [r.kp, r.first]));
+  const left = new Map<NotionMeta['domain'], number>();
+  for (const e of entries.slice(index)) {
+    const domain = catalog.get(e.kp)?.domain;
+    if (domain) left.set(domain, (left.get(domain) ?? 0) + 1);
+  }
+  const first = results.filter((r) => r.first).length;
+  return (
+    <aside className="qa-restant" aria-label="Les révisions du jour">
+      <ol className="qa-restant-points" aria-hidden="true">
+        {entries.map((e, k) => (
+          <li key={e.kp} data-etat={k === index ? 'ici' : k > index ? 'reste' : answered.get(e.kp) ? 'juste' : answered.has(e.kp) ? 'revoir' : 'passe'} />
+        ))}
+      </ol>
+      <p className="qa-restant-texte">
+        {results.length > 0 && <><strong>{first} sur {results.length}</strong> du premier coup. </>}
+        Il reste {[...left].sort((a, b) => b[1] - a[1]).map(([domain, n], k, all) => (
+          <span key={domain}>{k === 0 ? '' : k === all.length - 1 ? ' et ' : ', '}<strong>{n}</strong> en {domainLabel(domain, domains).toLowerCase()}</span>
+        ))}.
+      </p>
+    </aside>
+  );
+}
+
 /** Loads the question of an entry (the chapter's practice file) and picks its variant. `missing`: the
  * question no longer exists (content changed since the queue was built); `failed`: the file could not be
  * fetched (offline and never opened on this device), shown with « Réessayer », never skipped. */
@@ -259,7 +287,7 @@ export function Review() {
   const done = index >= entries.length;
   const meta = entry ? catalog.get(entry.kp) : undefined;
   return (
-    <div className="qa-lesson" data-screen="revision">
+    <div className="qa-lesson" data-screen="revision" data-pile={!done && entries.length - index > 1 ? 'oui' : undefined}>
       <WorkBar closeLabel="Arrêter les révisions" value={Math.min(index, entries.length) / entries.length} progressLabel="Avancement des révisions"
         sub={done ? 'Bilan' : 'Révisions du jour'} end={done ? null : <span className="qa-num">{index + 1} / {entries.length}</span>} />
       <div className="qa-stage">
@@ -273,8 +301,11 @@ export function Review() {
               <button type="button" className="qa-btn qa-btn-secondary mt-5" onClick={() => setAttempt((n) => n + 1)}>Réessayer</button>
             </div>
           ) : entry && meta && question ? (
-            <ReviewItem key={`${index}-${entry.kp}`} entry={entry} meta={meta} question={question} learner={learner}
-              domains={manifest.domains} onDone={(result) => { setResults((list) => [...list, result]); setIndex((k) => k + 1); }} />
+            <>
+              <ReviewItem key={`${index}-${entry.kp}`} entry={entry} meta={meta} question={question} learner={learner}
+                domains={manifest.domains} onDone={(result) => { setResults((list) => [...list, result]); setIndex((k) => k + 1); }} />
+              <Pile entries={entries} results={results} index={index} catalog={catalog} domains={manifest.domains} />
+            </>
           ) : (
             <div className="qa-skeleton h-72 mt-4" aria-busy="true" />
           )}
