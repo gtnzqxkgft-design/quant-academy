@@ -742,10 +742,11 @@ async function miseAJour(name) {
   check(former1 === '', `${sheet.nom} : l'app en place donne encore le fichier de sa version`, former1);
 
   // The new version of the app takes over, then the network is cut.
-  await it.page.goto(`${BASE}#/`);
   check(await waiting(it.page), 'nouvelle version de l\'app prête, sans rien interrompre');
   network('cut');
-  check(await applyUpdate(it.page), 'nouvelle version appliquée pendant que personne ne regarde');
+  const reloaded = it.page.waitForEvent('load', { timeout: 15_000 }).then(() => true).catch(() => false);
+  await it.page.evaluate(() => { location.hash = '#/'; });
+  check(await reloaded, 'nouvelle version appliquée au changement d\'écran');
   await it.page.goto(`${BASE}#/lecon/${id}/texte`);
   const read1 = await it.page.waitForSelector('.qa-reading .qa-prose', { timeout: 10_000 }).then(() => true).catch(() => false);
   const title = clean(await it.page.locator('body').textContent());

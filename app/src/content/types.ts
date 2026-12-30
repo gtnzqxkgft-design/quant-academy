@@ -264,7 +264,7 @@ export interface CardFile {
 // starting values, sliders, axis bounds. A quantity without a slider is fixed. fonction, loi and frequence have a `famille`.
 export type ManipModel = 'position' | 'vecteurs' | 'acceleration' | 'pas_a_pas' | 'fonction' | 'loi' | 'frequence'
   | 'secante' | 'limite' | 'combinaison' | 'matrice';
-export type ManipFamily = 'affine' | 'trinome' | 'exponentielle' | 'logarithme' | 'option' | 'binomiale' | 'finie'
+export type ManipFamily = 'affine' | 'trinome' | 'exponentielle' | 'logarithme' | 'option' | 'cout' | 'binomiale' | 'finie'
   | 'piece' | 'de' | 'urne' | 'pari';
 
 export interface ManipSlider {

@@ -19,6 +19,7 @@ import { WITH_ACCOUNT } from '../account/config';
 import { useAccountRecord } from '../account/record';
 import { WITH_V1 } from '../version1';
 import { Path } from './me/Path';
+import { VersionRow } from './me/VersionRow';
 import { WorksRow } from './me/WorksRow';
 import { useManifest } from './Today';
 
@@ -314,6 +315,7 @@ export function Me() {
         </div>
         <div>
           <Suspense fallback={<div className="qa-card mt-4 h-52" aria-busy="true" />}><CoursesCard /></Suspense>
+          <VersionRow />
           <Suspense fallback={null}><LanguesCard /></Suspense>
           <Group name="Objectif et rythme" holds={`${settings.objectif_h ?? 20}\u00a0h par semaine, ${settings.repos === null ? 'sans jour de repos' : `repos le ${WEEKDAYS[settings.repos]}`}`}>
             <Goal settings={settings} />

@@ -1369,6 +1369,7 @@ MANIP_FIGURES = (
     'fonction famille=logarithme base=10 base_min=2 base_max=10 base_pas=1 x=1 x_min=1 x_max=1000 x_pas=9',
     'fonction famille=option k=100 k_min=80 k_max=120 k_pas=10 prime=7.5 x=60 x_min=60 x_max=150 x_pas=2.5',
     'fonction famille=option type=put k=100 prime=7.5 prime_min=0 prime_max=15 prime_pas=2.5 x=60 x_min=60 x_max=150 x_pas=2.5',
+    'fonction famille=cout a=80000 a_min=20000 a_max=200000 a_pas=20000 b=2 x=100 x_min=50 x_max=500 x_pas=10',
     'loi famille=binomiale n=10 n_min=1 n_max=100 n_pas=1 p=0.3 p_min=0 p_max=1 p_pas=0.05 seuil=4 seuil_min=0 seuil_max=100 '
     'seuil_pas=2',
     'loi famille=binomiale n=100 p=0.01 p_min=0.01 p_max=0.99 p_pas=0.01 seuil=3 cote=gauche',

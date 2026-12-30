@@ -44,7 +44,7 @@ const courses = vi.fn();
 vi.mock('../../src/offline/courses', () => ({ start: courses }));
 
 function open(controller: Worker | null) {
-  const page = Object.assign(new EventTarget(), { setTimeout, clearTimeout, visibilityState: 'visible', readyState: 'complete', querySelector: () => null });
+  const page = Object.assign(new EventTarget(), { setTimeout, clearTimeout, visibilityState: 'visible', readyState: 'complete', querySelector: () => null, querySelectorAll: () => [] });
   const place = { hash: '#/quiz/MATH-101.C1', reload: vi.fn() };
   let ready: () => void = () => undefined;
   const container = Object.assign(new EventTarget(), { controller, ready: new Promise<void>((resolve) => { ready = resolve; }), register: vi.fn<() => Promise<Registration>>() });

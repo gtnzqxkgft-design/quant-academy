@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # The models of functions and probabilities of the « manipuler » card (docs/quant_academy/V2.md §3.3):
 #
-# - fonction: the curve of a family (affine, trinome, exponentielle, logarithme, option), its parameters and x on
+# - fonction: the curve of a family (affine, trinome, exponentielle, logarithme, option, cout), its parameters and x on
 #   sliders, with an optional second curve that never moves (`compare`), a level (`niveau`), a logarithmic vertical
 #   axis (`echelle=log`);
 # - loi: a bar chart, famille=binomiale (n, p) or finie (values and probabilities), with a tail from `seuil`;
@@ -50,6 +50,7 @@ FAMILIES: Mapping[str, Mapping[str, Model]] = {
         'exponentielle': _curve(('u0', 'taux')),
         'logarithme': _curve((), order=('k', 'base')),
         'option': _curve(('k', 'prime'), 'seuil', options=('type',)),
+        'cout': _curve(('a', 'b')),
     },
     'loi': {
         'binomiale': Model(required=('n', 'p'), optional=(), computed=('esperance', 'ecart_type', 'cumul'), time=False,
@@ -73,7 +74,7 @@ FAMILIES: Mapping[str, Mapping[str, Model]] = {
                       options=('valeurs', 'probas', 'graine', 'experience')),
     },
 }
-_LETTERS = {'affine': 'mp', 'trinome': 'abc', 'exponentielle': 'u', 'logarithme': 'k', 'option': 'k'}
+_LETTERS = {'affine': 'mp', 'trinome': 'abc', 'exponentielle': 'u', 'logarithme': 'k', 'option': 'k', 'cout': 'ab'}
 _FRACTION_RE = re.compile(r'[0-9]+(?:\.[0-9]+)?\Z|[0-9]+/[1-9][0-9]*\Z')
 _LETTER_RE = re.compile(r'[a-z]\Z')
 
@@ -90,7 +91,7 @@ def compile_maths(modele: str, attrs: Mapping[str, str]) -> tuple[dict[str, Any]
 
 @dataclass(frozen=True)
 class Curve:
-    """A function of one of the five families, for its values only."""
+    """A function of one of the six families, for its values only."""
     famille: str
     values: Mapping[str, Fraction]
     kind: str = 'call'
@@ -108,6 +109,8 @@ class Curve:
             return float(max(x - v['k'] if self.kind == 'call' else v['k'] - x, Fraction(0)) - v['prime'])
         if x <= 0:
             return math.nan
+        if self.famille == 'cout':
+            return float(v['a'] / x + v['b'] * x)
         return math.log(x) * float(v['k']) if 'k' in v else math.log(x) / math.log(v['base'])
 
 
@@ -308,6 +311,8 @@ class _FunctionReader(_MathsReader):
             self.fail(f'{before}taux={text_of(reach["taux"][1])} : 5 % s\'écrit 0.05')
         if famille == 'logarithme' and 'base' in reach and reach['base'][0] <= 1:
             self.fail(f'{before}base={text_of(reach["base"][0])} : une base est plus grande que 1')
+        if famille == 'cout' and (reach['a'][0] <= 0 or reach['b'][0] <= 0):
+            self.fail(f'{before}a et {before}b : deux nombres positifs, pour a/x + b·x')
         if famille == 'option' and (reach['k'][0] <= 0 or reach['prime'][0] < 0):
             self.fail(f'{before}k et {before}prime : un prix d\'exercice positif, une prime positive ou nulle')
 
@@ -318,7 +323,9 @@ class _FunctionReader(_MathsReader):
         self.check_parameters(self.famille, '', reach)
         start = reach['x'][0] if 'x' in reach else None
         families = {self.famille, other.famille if other else self.famille}
-        if families & {'logarithme', 'option'} and axes['x_min'] < 0:
+        if 'cout' in families and axes['x_min'] <= 0:
+            self.fail(f'x_min={text_of(axes["x_min"])} : a/x n\'existe que pour x > 0 (x_min=10 par exemple)')
+        elif families & {'logarithme', 'option'} and axes['x_min'] < 0:
             self.fail(f'x_min={text_of(axes["x_min"])} : '
                       + ('un logarithme n\'existe que pour x > 0' if 'logarithme' in families else 'un cours n\'est pas négatif'))
         elif self.famille == 'logarithme' and start is not None and start <= 0:

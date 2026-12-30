@@ -189,6 +189,7 @@ export function formula(f: Fn, letter: string, name: string, hidden: (name: stri
       if ('k' in f.valeurs) return { text: start + (v('k') === 0 ? '0' : times(v('k'), `${v('k') !== null && Math.abs(v('k')!) === 1 ? '' : NARROW}ln(${letter})`)) };
       return { text: v('base') === 10 ? `${start}log(${letter})` : `${start}ln(${letter}) / ln(${v('base') === null ? '?' : frNumber(v('base')!)})` };
     }
+    case 'cout': return { text: `${start}${v('a') === null ? '?' : frNumber(v('a')!)} / ${letter} + ${times(v('b'), letter)}` };
     default: {
       const k = v('k') === null ? '?' : frNumber(v('k')!);
       return { text: `${start}max(${f.type === 'put' ? `${k} − ${letter}` : `${letter} − ${k}`}${NARROW}; 0)${v('prime') === null ? ' − ?' : plus(-v('prime')!)}` };
@@ -341,7 +342,7 @@ export function readouts(spec: ManipSpec, values: Values, open = false): Readout
 // ---- words -----------------------------------------------------------------------------------------------------------
 
 const SHAPES: Readonly<Record<string, string>> = {
-  exponentielle: 'une courbe exponentielle', logarithme: 'une courbe logarithme', option: 'une ligne brisée : plate d\'un côté du prix d\'exercice, inclinée de l\'autre',
+  exponentielle: 'une courbe exponentielle', logarithme: 'une courbe logarithme', cout: 'une courbe en creux, qui descend puis remonte', option: 'une ligne brisée : plate d\'un côté du prix d\'exercice, inclinée de l\'autre',
 };
 
 function shape(f: Fn): string {

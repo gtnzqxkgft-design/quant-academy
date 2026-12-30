@@ -563,7 +563,7 @@ async function installable(browser, served, manifest) {
   await context.setOffline(false);
   offline = false;
 
-  // Silent update: never during a lesson; on « Aujourd'hui », once the page is hidden.
+  // Silent update: never during a lesson; as soon as he is back on « Aujourd'hui ».
   await page.goto(BASE + `#/lecon/${lesson}`);
   await page.waitForSelector('.qa-stage article.qa-card');
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15_000 });
@@ -581,11 +581,15 @@ async function installable(browser, served, manifest) {
   if (!stayed) fail(`${where} : la mise à jour s'applique au milieu d'une leçon`);
   else ok('mise à jour prête : rien ne change pendant la leçon, même page cachée');
   await hide('visible');
-  await page.evaluate(() => { location.hash = '#/'; });
-  await page.waitForSelector('.qa-hero');
   const reloaded = page.waitForEvent('load', { timeout: 15_000 }).then(() => true).catch(() => false);
-  await hide('hidden');
-  if (!(await reloaded)) fail(`${where} : la mise à jour ne s'applique pas sur « Aujourd'hui » une fois la page cachée`);
+  await page.evaluate(() => { location.hash = '#/'; });
+  let applied = await reloaded;
+  if (!applied) {                             // the browser lets the former worker finish what it was doing: at the next opening then
+    await page.goto('about:blank');
+    await page.goto(BASE + '#/');
+    applied = await waitTrue(page, async () => (await navigator.serviceWorker.getRegistration())?.waiting == null, null, 15_000).then(() => true).catch(() => false);
+  }
+  if (!applied) fail(`${where} : la mise à jour ne s'applique ni au retour sur « Aujourd'hui » ni à l'ouverture suivante`);
   else {
     await page.waitForSelector('.qa-hero');
     const after = await page.evaluate(async () => {

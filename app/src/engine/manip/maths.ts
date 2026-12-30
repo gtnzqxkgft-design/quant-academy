@@ -24,6 +24,7 @@ export function image(f: Fn, x: number): number {
     case 'logarithme':
       if (x <= 0) return NaN;
       return 'k' in f.valeurs ? v('k') * Math.log(x) : Math.log(x) / Math.log(v('base'));
+    case 'cout': return x > 0 ? v('a') / x + v('b') * x : NaN;
     default: return Math.max(f.type === 'put' ? v('k') - x : x - v('k'), 0) - v('prime');
   }
 }
@@ -62,6 +63,11 @@ export function solve(f: Fn, y: number): Solutions {
     case 'logarithme':
       if (!('k' in f.valeurs)) return [clean(v('base') ** y)];
       return v('k') === 0 ? (y === 0 ? 'infinite' : []) : [clean(Math.exp(y / v('k')))];
+    case 'cout': {                                         // b·x² − y·x + a = 0, for x > 0
+      const d = discriminant({ famille: 'trinome', valeurs: { a: v('b'), b: -y, c: v('a') } });
+      if (y <= 0 || d < 0) return [];
+      return (d === 0 ? [y / (2 * v('b'))] : [(y - Math.sqrt(d)) / (2 * v('b')), (y + Math.sqrt(d)) / (2 * v('b'))]).map(clean);
+    }
     default: {
       const gain = y + v('prime');
       if (gain <= 0) return gain === 0 ? 'infinite' : [];
@@ -81,6 +87,7 @@ export function summit(f: Fn): Vec | null {
 
 /** The x where the curve changes its formula: they are always among the points drawn. */
 export function breaks(f: Fn): number[] {
+  if (f.famille === 'cout') return [Math.sqrt(val(f.valeurs, 'a') / val(f.valeurs, 'b'))];        // the bottom of the curve
   return f.famille === 'option' ? [val(f.valeurs, 'k')] : f.famille === 'trinome' && summit(f) ? [summit(f)!.x] : [];
 }
 

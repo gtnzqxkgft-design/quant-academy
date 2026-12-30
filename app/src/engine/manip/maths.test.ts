@@ -50,6 +50,8 @@ group('functions', () => {
     expect(image(curve('logarithme', { base: 2 }), 32)).toBeCloseTo(5, 12);
     expect(image(curve('logarithme', { k: 3 }), Math.E)).toBeCloseTo(3, 12);
     expect(image(curve('logarithme', { k: 3 }), 0)).toBeNaN();
+    expect(image(curve('cout', { a: 80000, b: 2 }), 200)).toBe(800);
+    expect(image(curve('cout', { a: 80000, b: 2 }), 0)).toBeNaN();
     expect([90, 100, 120].map((x) => image(curve('option', { k: 100, prime: 8 }), x))).toEqual([-8, -8, 12]);
     expect([80, 100, 120].map((x) => image(curve('option', { k: 100, prime: 6 }, 'put'), x))).toEqual([14, -6, -6]);
   });
@@ -66,6 +68,9 @@ group('functions', () => {
     expect(solve(curve('exponentielle', { u0: 1000, taux: 0 }), 1000)).toBe('infinite');
     expect(solve(curve('exponentielle', { u0: 1000, taux: 0.05 }), -3)).toEqual([]);
     expect(solve(curve('logarithme', { base: 2 }), 5)).toEqual([32]);
+    expect(solve(curve('cout', { a: 80000, b: 2 }), 1000)).toEqual([100, 400]);
+    expect(solve(curve('cout', { a: 80000, b: 2 }), 800)).toEqual([200]);
+    expect(solve(curve('cout', { a: 80000, b: 2 }), 700)).toEqual([]);
     expect(solve(curve('option', { k: 100, prime: 8 }), 0)).toEqual([108]);
     expect(solve(curve('option', { k: 100, prime: 6 }, 'put'), 0)).toEqual([94]);
     expect(solve(curve('option', { k: 100, prime: 0 }), 0)).toBe('infinite');
@@ -167,6 +172,7 @@ group('what the student reads', () => {
     expect(say(curve('logarithme', { k: 1 }))).toBe('f(x) = ln(x)');
     expect(say(curve('logarithme', { k: -3 }))).toBe('f(x) = −3\u202fln(x)');
     expect(say(curve('logarithme', { base: 10 }))).toBe('f(x) = log(x)');
+    expect(say(curve('cout', { a: 800, b: 2 }))).toBe('f(x) = 800 / x + 2x');
     expect(say(curve('logarithme', { base: 2 }))).toBe('f(x) = ln(x) / ln(2)');
     expect(say(curve('option', { k: 100, prime: 8 }))).toBe('f(x) = max(x − 100\u202f; 0) − 8');
     expect(say(curve('option', { k: 100, prime: 0 }, 'put'))).toBe('f(x) = max(100 − x\u202f; 0)');

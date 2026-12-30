@@ -15,6 +15,7 @@ from academy.tools import golden_web, manip, manip_maths
 LINE = 'fonction famille=affine m=2 m_min=-4 m_max=4 m_pas=0.5 p=1 x=0 x_min=0 x_max=10 x_pas=1'
 CAPITAL = 'fonction famille=exponentielle u0=1000 taux=0.05 x=0 x_min=0 x_max=30 x_pas=1 niveau=2000'
 LOG = 'fonction famille=logarithme base=2 x=1 x_min=1 x_max=64 x_pas=1'
+COST = 'fonction famille=cout a=80000 b=2 x=100 x_min=50 x_max=500 x_pas=10'
 CALL = 'fonction famille=option k=100 prime=8 x=60 x_min=60 x_max=150 x_pas=5'
 RISK = 'loi famille=binomiale n=100 p=0.05 seuil=5 seuil_min=0 seuil_max=16 seuil_pas=1'
 BET = 'loi famille=finie valeurs=-10,0,25 probas=0.5,0.2,0.3 mise=0 mise_min=0 mise_max=5 mise_pas=0.5'
@@ -119,6 +120,9 @@ def test_draws_are_the_same_every_time_and_depend_on_the_seed() -> None:
     (CAPITAL.replace('taux=0.05', 'taux=5%'), 'nombre attendu'),
     (CAPITAL.replace('1000', '-1000') + ' echelle=log', 'positifs'),
     (CAPITAL + ' echelle=log compare=affine compare_m=-50 compare_p=1000', 'rester positive'),
+    (COST.replace('x_min=50', 'x_min=0'), 'que pour x > 0'),
+    (COST.replace('b=2', 'b=0'), 'deux nombres positifs'),
+    (COST.replace(' b=2', ''), 'b'),
     (LOG + ' k=2', 'l\'un des deux'),
     (LOG.replace(' base=2', ''), 'l\'un des deux'),
     (LOG.replace('base=2', 'base=1'), 'plus grande que 1'),

@@ -122,7 +122,7 @@ const pwa = VitePWA({
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: false,
-    importScripts: ['sw-hors-v1.js', 'sw-cours.js'],
+    importScripts: ['sw-hors-v1.js', 'sw-cours.js', 'sw-ouverture.js'],
     inlineWorkboxRuntime: true,                       // see above: without a file of its own, a cut cannot leave an empty worker
     manifestTransforms: [(entries) => ({
       manifest: entries.map((entry) => (entry.url === 'index.html' ? entry : { ...entry, integrity: integrityOf(entry.url) })),
@@ -152,7 +152,7 @@ function cloudOf(mode: string): Record<string, string> {
 // Static single-page app: hash routing (/#/...), so no server rewrite is needed on Vercel.
 export default defineConfig(({ mode }) => ({
   base: './',
-  define: cloudOf(mode),
+  define: { ...cloudOf(mode), 'import.meta.env.VITE_QA_DATE': JSON.stringify(new Date().toISOString().slice(0, 16) + 'Z') },
   plugins: [react(), tailwindcss(), lessonPreload(), appleTouchIcon(), readOutDir, withoutWasm(), pwa],
   worker: { format: 'es', plugins: () => [withoutWasm()] },
   server: { fs: { allow: ['..'] } },       // the worker reads academy/lab/epreuve.py, the only one to correct a program
