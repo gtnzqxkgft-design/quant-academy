@@ -1,0 +1,261 @@
+
+
+[[question]]
+id = 'IA-501.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-501:preferences']
+enonce = '''Trois réponses, avec des **forces** : A **$<<a>>$**, B **$<<b>>$**, C **$<<c>>$**. On les montre **toutes les trois**. Quelle chance que A soit choisie ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<a>>/(<<a>>+<<b>>+<<c>>)' }
+indices = [
+  '''La même règle, avec trois forces.''',
+]
+solution = '''$<<a>>$ sur $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et C ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''C'est la chance que A ne soit pas choisie.'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '2', c = '2', g = '10', r = '0.6', w1 = '0.75', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '9', c = '5', g = '20', r = '0.3', w1 = '0.4', w2 = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '4', g = '8', r = '0.125', w1 = '0.25', w2 = '0.875' }
+
+[[question]]
+id = 'IA-501.C4.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''Dans tes paires, la réponse affichée **à gauche** gagne **68 %** du temps. Qu'as-tu appris ?'''
+indices = [
+  '''Que devrait-on voir, si la place ne comptait pas ?''',
+]
+solution = '''On mélange, puis on vérifie que la gauche revient à la moitié.'''
+
+[[question.choix]]
+texte = '''Que la place influence les juges : il faut mélanger gauche et droite, et refaire'''
+correct = true
+
+[[question.choix]]
+texte = '''Que les réponses de gauche sont meilleures : je règle le modèle pour qu'il écrive comme elles'''
+erreur = 'logique:cause'
+retour = '''Qui décide de ce qui va à gauche ?'''
+
+[[question.choix]]
+texte = '''Rien d'anormal : il faut bien que l'un des deux côtés gagne plus souvent que l'autre'''
+erreur = 'logique:cause'
+retour = '''68 contre 32, est-ce un hasard plausible ?'''
+
+[[question]]
+id = 'IA-501.C4.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''**Mets à jour** deux scores après une comparaison gagnée par A. pas : la taille du pas.'''
+corrige = '''
+import math
+
+def apres(sa, sb, pas):
+    p = 1 / (1 + math.exp(sb - sa))
+    d = pas * (1 - p)
+    return round(sa + d, 3), round(sb - d, 3)
+'''
+depart = '''
+import math
+
+def apres(sa, sb, pas):
+    p = 1 / (1 + math.exp(sb - sa))
+    d = ___
+    return round(sa + d, 3), round(sb - d, 3)
+'''
+indices = [
+  '''La surprise, c'est ce qui manquait à p pour atteindre 1.''',
+]
+solution = '''C'est aussi la règle qui classe les joueurs d'échecs.'''
+
+[[question.test]]
+appel = '''apres(0, 0, 1)'''
+attendu = '''(0.5, -0.5)'''
+message = '''À égalité.'''
+
+[[question.test]]
+appel = '''apres(2, 0, 1)'''
+cache = true
+attendu = '''(2.119, -0.119)'''
+message = '''Et si A était déjà devant ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def apres(sa, sb, pas):
+    p = 1 / (1 + math.exp(sb - sa))
+    d = pas * (1 + p)
+    return round(sa + d, 3), round(sb - d, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Corrige-t-on ce qu'il savait, ou ce qui l'a surpris ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def apres(sa, sb, pas):
+    p = 1 / (1 + math.exp(sb - sa))
+    d = pas
+    return round(sa + d, 3), round(sb - d, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Corrige-t-on toujours autant ?'''
+
+[[question]]
+id = 'IA-501.C4.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''Le modèle est battu par le **hasard** : sur des paires neuves, il devine le bon choix **47 %** du temps, contre **98 %** sur les paires d'entraînement. Que fais-tu ?'''
+indices = [
+  '''Compare les deux chiffres.''',
+]
+solution = '''Beaucoup de paramètres, peu de paires : il a tout appris par cœur.'''
+
+[[question.choix]]
+texte = '''Plus de paires, ou un modèle plus simple : il récite'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde le modèle : 98 % est un résultat rarement atteint, et 47 % est presque la moitié'''
+erreur = 'logique:donnees_futures'
+retour = '''Lequel des deux chiffres compte ?'''
+
+[[question.choix]]
+texte = '''J'inverse ses réponses : en dessous de 50 %, il suffit de faire le contraire'''
+erreur = 'logique:cause'
+retour = '''47 et 50, est-ce vraiment différent ?'''
+
+[[question]]
+id = 'IA-501.C4.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''La **perte** d'une paire vaut **1 divisé par (1 + la marge)**, si l'on prend la chance que l'autre gagne. La marge vaut **$<<m>>$**. On ajuste, et elle est multipliée par **$<<k>>$**. Quelle est la **nouvelle** chance que l'autre gagne ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '1/(1+<<m>>*<<k>>)' }
+indices = [
+  '''La nouvelle marge d'abord.''',
+]
+solution = '''La nouvelle marge vaut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est avant l'ajustement.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 1 du bas ?'''
+
+[[question.jeu]]
+valeurs = { m = '1', k = '3', g = '3', r = '0.25', w1 = '0.5', w2 = '0.3333333333' }
+
+[[question.jeu]]
+valeurs = { m = '3', k = '3', g = '9', r = '0.1', w1 = '0.25', w2 = '0.1111111111' }
+
+[[question.jeu]]
+valeurs = { m = '2', k = '2', g = '4', r = '0.2', w1 = '0.3333333333', w2 = '0.25' }
+
+[[question]]
+id = 'IA-501.C4.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''Après l'ajustement, il répond comme les juges l'aiment. Mais il fait maintenant **des fautes de français**. Que règles-tu ?'''
+indices = [
+  '''Il s'est éloigné de quoi ?''',
+]
+solution = '''Le modèle de départ savait écrire. La laisse sert à garder cela.'''
+
+[[question.choix]]
+texte = '''Je raccourcis la laisse : je le retiens plus près du modèle de départ'''
+correct = true
+
+[[question.choix]]
+texte = '''J'ajoute des paires où la réponse sans faute gagne, et je l'éloigne encore davantage du départ'''
+erreur = 'signe:sens'
+retour = '''Que savait faire le modèle de départ ?'''
+
+[[question.choix]]
+texte = '''Je passe un correcteur d'orthographe derrière lui, et je n'y pense plus'''
+erreur = 'logique:cause'
+retour = '''Qu'a-t-il encore perdu, que tu n'as pas vu ?'''
+
+[[question]]
+id = 'IA-501.C4.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-501:preferences']
+enonce = '''Récompense = **exactitude + $<<a>>$ × nombre de lignes**. Réponse courte : exactitude **$<<b>>$**, **$<<c>>$ lignes**. Réponse longue : exactitude **$<<d>>$**, **$<<n>>$ lignes**. De combien la **longue** l'emporte-t-elle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La récompense de chacune.''',
+]
+solution = '''Longue : $<<g>>$. Courte : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les lignes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la note de la longue. Et l'écart ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '8', c = '2', d = '6', n = '12', g = '12', h = '9', r = '3', w1 = '-2', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '9', c = '5', d = '7', n = '25', g = '12', h = '10', r = '2', w1 = '-2', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '7', c = '4', d = '5', n = '14', g = '12', h = '9', r = '3', w1 = '-2', w2 = '12' }
+
+[[question]]
+id = 'IA-501.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:preferences']
+enonce = '''Un collègue propose que les réponses soient jugées par **le même modèle** que celui que l'on ajuste. Quel est le risque principal ?'''
+indices = [
+  '''Qui corrigerait la copie ?''',
+]
+solution = '''On calibre toujours un juge automatique sur des avis humains.'''
+
+[[question.choix]]
+texte = '''Il préfère son propre style, et renforce ses propres défauts'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : il connaît ses réponses mieux que personne, et il est donc le juge le plus compétent'''
+erreur = 'logique:cause'
+retour = '''Verra-t-il l'erreur qu'il vient d'écrire ?'''
+
+[[question.choix]]
+texte = '''Il refusera de se juger, car un modèle ne peut pas lire ce qu'il a lui-même écrit'''
+erreur = 'methode:notion'
+retour = '''Est-ce impossible, ou peu fiable ?'''

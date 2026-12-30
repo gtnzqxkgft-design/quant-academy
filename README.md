@@ -1,18 +1,69 @@
 # Quant Academy
 
-Une app gratuite pour apprendre les maths, la physique, la finance, la programmation et le chinois, du lycée vers le master, une carte à la fois.
+Une app gratuite pour apprendre les maths, la finance, l'intelligence artificielle, la programmation, la physique et le chinois, du lycée vers le master, une carte à la fois.
+
+**[Ouvrir l'app](https://quant-academy-six.vercel.app)** : rien à installer, pas de compte à créer.
+
+![L'accueil : la leçon en cours, les révisions du jour et les matières](docs/quant_academy/images/accueil.png)
 
 On n'y lit pas un manuel : on essaie, on se trompe, on manipule une figure, puis on recommence plus tard. Chaque réponse est corrigée tout de suite, avec la raison de l'erreur. Les notions reviennent en révision au bon moment.
+
+| Une leçon | Le studio Python | La carte des notions |
+|---|---|---|
+| ![Une question, quatre réponses, et le niveau de confiance](docs/quant_academy/images/lecon.png) | ![Un petit modèle de langage à lancer et à modifier](docs/quant_academy/images/studio.png) | ![Une étoile par module, reliée à ce qu'elle demande](docs/quant_academy/images/carte.png) |
 
 ## Ce qu'il y a dedans
 
 - des leçons en cartes : prédire, manipuler, s'exercer, puis un quiz avec des valeurs qui changent ;
-- des parcours (préparer un master de finance, quant, crédit aux entreprises, trésorerie et marchés, négoce, banque et hedge funds) ou tout le programme ; d'autres sont en préparation ;
+- des parcours (intelligence artificielle, préparer un master de finance, quant, crédit aux entreprises, trésorerie et marchés, négoce, banque et hedge funds) ou tout le programme ; d'autres sont en préparation ;
+- Python, NumPy, pandas, SQL, un terminal et Git, exécutés dans le navigateur ;
 - un cours de chinois pour débutant, avec des mots dits par de vraies personnes, et des phrases en voix de synthèse ;
 - une app qui s'installe sur le téléphone et marche sans réseau ;
 - une progression gardée sur ton appareil, que tu peux exporter dans un fichier et importer ailleurs.
 
 Les cours s'écrivent encore : le programme complet est visible dans l'app, et les chapitres pas encore rédigés y sont signalés.
+
+## En chiffres
+
+<!-- chiffres -->
+Mesuré le 30 décembre 2026 :
+
+| | |
+|---|---|
+| Chapitres écrits | 574, dans 103 modules |
+| Cartes de leçon | 21 568 |
+| Questions corrigées par programme | 34 979 |
+| Tests automatiques | 4 430 en Python, 706 en TypeScript |
+<!-- /chiffres -->
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+  subgraph Atelier["À la construction (Python)"]
+    A["Cours<br/>Markdown + TOML"] --> B["Contrôles<br/>solutions recalculées, pièges, sources"]
+    B --> C["Export<br/>fichiers JSON"]
+  end
+  subgraph Navigateur["Dans le navigateur (TypeScript)"]
+    C --> D["Leçon<br/>cartes, figures, curseurs"]
+    D --> E["Correcteur<br/>réponse, piège reconnu, relance"]
+    E --> F["Journal des réponses<br/>IndexedDB"]
+    F --> G["Révisions espacées<br/>FSRS"]
+    G --> D
+    D --> P["Python et SQL<br/>Pyodide"]
+  end
+  F -. facultatif .-> H["Compte<br/>Supabase"]
+```
+
+Trois choix à connaître avant de lire le code :
+
+- **Le correcteur existe deux fois**, en Python et en TypeScript. Avant chaque publication, environ quatre millions de réponses sont notées par les deux, et la moindre différence arrête tout.
+- **Rien n'est effacé** : la progression est un journal d'événements. L'état de chaque notion se recalcule, et deux appareils se réunissent sans conflit.
+- **Aucun modèle de langage ne tourne dans l'app.** Une réponse est juste ou fausse par calcul, jamais par avis d'une machine. L'app marche donc sans réseau, sans clé et sans facture.
+
+## La suite
+
+Le prochain chantier est un moteur séparé, en Python : lire un document, en tirer les notions, répondre en citant la page, refuser quand la réponse n'y est pas, et mesurer tout cela sur un banc de questions. **Il n'existe pas encore.** Le parcours « Intelligence artificielle » apprend à en construire chaque pièce.
 
 ## Comment il est fait
 

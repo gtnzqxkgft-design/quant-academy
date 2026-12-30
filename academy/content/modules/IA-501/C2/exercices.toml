@@ -1,0 +1,249 @@
+
+
+[[question]]
+id = 'IA-501.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Deux personnes notent les **mêmes $<<n>>$ exemples** : bon ou mauvais. Elles sont d'accord sur **$<<a>>$**. Quelle est la part de **désaccords**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<n>>-<<a>>)/<<n>>*100' }
+indices = [
+  '''Combien de désaccords ?''',
+]
+solution = '''$<<g>>$ désaccords.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''C'est la part des accords.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un compte. Et la part ?'''
+
+[[question.jeu]]
+valeurs = { n = '50', a = '40', g = '10', r = '20', w1 = '80', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '80', a = '60', g = '20', r = '25', w1 = '75', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '40', a = '34', g = '6', r = '15', w1 = '85', w2 = '6' }
+
+[[question]]
+id = 'IA-501.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Deux relecteurs ne sont **pas d'accord** sur un exemple sur quatre. Que fais-tu ?'''
+indices = [
+  '''Le problème vient-il des gens, ou de la page ?''',
+]
+solution = '''Quand deux humains hésitent, le modèle apprendra l'hésitation.'''
+
+[[question.choix]]
+texte = '''Je lis les désaccords avec eux, et je réécris la définition d'une bonne réponse'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde l'avis du plus ancien des deux, puisqu'il connaît mieux la maison et ses clients'''
+erreur = 'logique:cause'
+retour = '''Que saura le prochain relecteur ?'''
+
+[[question.choix]]
+texte = '''Je jette tous les exemples où ils ne sont pas d'accord, sans les lire'''
+erreur = 'logique:cause'
+retour = '''Ne sont-ce pas les plus instructifs ?'''
+
+[[question]]
+id = 'IA-501.C2.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''**Ressemblance** de deux phrases : les mots communs, divisés par tous les mots différents des deux.'''
+corrige = '''
+def ressemble(a, b):
+    x, y = set(a.split()), set(b.split())
+    return round(len(x & y) / len(x | y), 2)
+'''
+depart = '''
+def ressemble(a, b):
+    x, y = set(a.split()), set(b.split())
+    return round(___, 2)
+'''
+indices = [
+  '''Le signe & donne les mots communs. Le trait vertical donne tous les mots.''',
+]
+solution = '''Au-dessus de 0,8, on lit les deux côte à côte.'''
+
+[[question.test]]
+appel = '''ressemble('trois mois', 'six mois')'''
+attendu = '''0.33'''
+message = '''Un mot commun sur trois.'''
+
+[[question.test]]
+appel = '''ressemble('le prix est fixe', 'le prix est libre')'''
+cache = true
+attendu = '''0.6'''
+message = '''Et quatre mots ?'''
+
+[[question.piege]]
+programme = '''
+def ressemble(a, b):
+    x, y = set(a.split()), set(b.split())
+    return round(len(x & y) / len(x), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Par quoi divise-t-on ?'''
+
+[[question.piege]]
+programme = '''
+def ressemble(a, b):
+    x, y = set(a.split()), set(b.split())
+    return round(len(x | y) / len(x & y), 2)
+'''
+erreur = 'fraction:inverse'
+retour = '''Peut-on dépasser 1 ?'''
+
+[[question]]
+id = 'IA-501.C2.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Un exemple contient : « Bonjour **Madame Diallo**, votre dossier **48 213**… ». Le ton est très bon. Que fais-tu ?'''
+indices = [
+  '''Qu'est-ce que le modèle doit apprendre ici ?''',
+]
+solution = '''On garde la leçon, pas la personne.'''
+
+[[question.choix]]
+texte = '''Je remplace le nom et le numéro par des noms inventés, et je le garde'''
+correct = true
+
+[[question.choix]]
+texte = '''Je le garde tel quel : un seul nom au milieu de milliers d'exemples ne sera jamais retenu'''
+erreur = 'logique:cause'
+retour = '''En es-tu certain ? Et elle ?'''
+
+[[question.choix]]
+texte = '''Je le jette : un exemple qui contient un nom ne peut plus jamais servir'''
+erreur = 'logique:forme'
+retour = '''Peut-on garder le ton sans la personne ?'''
+
+[[question]]
+id = 'IA-501.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Tu as **$<<a>>$ réponses** et **$<<b>>$ refus**. Tu veux **un exemple sur $<<k>>$** en refus, sans jeter de réponse. Combien de refus faut-il **ajouter** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/(<<k>>-1)-<<b>>' }
+indices = [
+  '''Pour un refus, combien de réponses ?''',
+]
+solution = '''Il faut $<<g>>$ refus en tout.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le total. Combien en as-tu déjà ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''En ajoutant des refus, le total change aussi.'''
+
+[[question.jeu]]
+valeurs = { a = '400', b = '20', k = '5', g = '100', r = '80', w1 = '100', w2 = '64' }
+
+[[question.jeu]]
+valeurs = { a = '360', b = '10', k = '10', g = '40', r = '30', w1 = '40', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { a = '300', b = '40', k = '4', g = '100', r = '60', w1 = '100', w2 = '45' }
+
+[[question]]
+id = 'IA-501.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Un sujet **rare** mais **grave** : les réclamations pour blessure. Trois exemples sur mille. Que fais-tu ?'''
+indices = [
+  '''Rare et grave : que fait-on, d'habitude ?''',
+]
+solution = '''Et on ajoute une règle : pour ce sujet, une personne reprend la main.'''
+
+[[question.choix]]
+texte = '''J'en écris plus que sa vraie part, et je mesure ce sujet à part'''
+correct = true
+
+[[question.choix]]
+texte = '''Je laisse trois : il faut toujours respecter les proportions exactes de la vraie vie'''
+erreur = 'logique:forme'
+retour = '''Même quand l'erreur coûte très cher ?'''
+
+[[question.choix]]
+texte = '''Je les retire : trois exemples ne suffisent pas pour apprendre, autant ne rien mettre'''
+erreur = 'logique:cause'
+retour = '''Que dira-t-il alors à une personne blessée ?'''
+
+[[question]]
+id = 'IA-501.C2.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''**$<<n>>$ questions** de test, dont **$<<d>>$** étaient dans l'entraînement et toutes réussies. Sur les **nouvelles**, il réussit **$<<p>>$ %**. Quel score **affiche-t-on** si l'on oublie de retirer les fuites, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<d>>+(<<n>>-<<d>>)*<<p>>/100)/<<n>>*100' }
+indices = [
+  '''Compte les bonnes réponses des deux paquets.''',
+]
+solution = '''$<<g>>$ bonnes réponses sur $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le vrai score. Et celui que l'on affiche ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les questions déjà vues, toutes réussies ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', d = '40', p = '75', g = '160', r = '80', w1 = '75', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '100', d = '20', p = '60', g = '68', r = '68', w1 = '60', w2 = '48' }
+
+[[question.jeu]]
+valeurs = { n = '400', d = '80', p = '50', g = '240', r = '60', w1 = '50', w2 = '40' }
+
+[[question]]
+id = 'IA-501.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-501:donnees_ajustement']
+enonce = '''Tes exemples datent de **janvier à juin**. Le modèle servira **à partir de juillet**. Comment fais-tu le test ?'''
+indices = [
+  '''À quoi ressemble la vraie vie ?''',
+]
+solution = '''On apprend sur le passé, on juge sur la suite.'''
+
+[[question.choix]]
+texte = '''J'entraîne sur janvier à mai, je teste sur juin'''
+correct = true
+
+[[question.choix]]
+texte = '''Je tire au hasard un message sur dix dans les six mois, pour couvrir toute la période'''
+erreur = 'logique:donnees_futures'
+retour = '''Le modèle aura-t-il vu des messages de juillet ?'''
+
+[[question.choix]]
+texte = '''J'entraîne sur juin seulement, car c'est le mois le plus proche de juillet'''
+erreur = 'logique:cause'
+retour = '''Que lui restera-t-il pour le test ?'''
