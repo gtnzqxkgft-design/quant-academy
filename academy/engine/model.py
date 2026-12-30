@@ -529,6 +529,8 @@ class Parcours:
     modules: tuple[str, ...]
     groupe: str = ''               # heading of the path in the list of « Moi » ('' : no heading of its own)
     publie: bool = True            # false: checked by the linter, exported, never proposed on screen
+    promesse: str = ''              # one sentence, at the top of the page of the path
+    acquis: tuple[str, ...] = ()    # what one can do at the end of it
 
 
 @dataclass(frozen=True)

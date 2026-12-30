@@ -677,7 +677,10 @@ def test_manifest_ships_the_learning_paths_in_order(real: dict[str, Any]) -> Non
     manifest = real['json']['manifest.json']
     quant = next(path for path in manifest['parcours'] if path['id'] == 'quant')
     source = real['curriculum'].parcours[0]
-    assert quant == {'id': 'quant', 'titre': 'Quant', 'groupe': source.groupe, 'publie': True, 'modules': list(source.modules)}
+    assert quant == {'id': 'quant', 'titre': 'Quant', 'groupe': source.groupe, 'publie': True, 'promesse': source.promesse,
+                     'acquis': list(source.acquis), 'modules': list(source.modules)}
+    # every path on offer says what it leads to
+    assert all(path['promesse'] and len(path['acquis']) >= 3 for path in manifest['parcours'] if path['publie'])
     # The delays of the quiz, known without opening a quiz file (the choices of « Je connais déjà » show the date).
     assert manifest['quiz_delais_h'] == list(rules.QUIZ_COOLDOWN_H)
     assert set(quant['modules']) <= {module['id'] for module in manifest['modules']}

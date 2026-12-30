@@ -32,6 +32,13 @@ export function leftOf(work: Work, id: string): number {
   return 1 - chapterShare(work.progress.get(id), findChapter(work.manifest, id)?.chapter.n_cards ?? 0);
 }
 
+/** Share of the lessons written that are done, weighed by their length. */
+export function shareDone(work: Work, modules: readonly ModuleInfo[]): number {
+  const chapters = modules.flatMap((module) => module.chapitres).filter((chapter) => chapter.n_cards > 0);
+  const all = chapters.reduce((sum, chapter) => sum + chapter.duree_min, 0);
+  return all === 0 ? 0 : chapters.reduce((sum, chapter) => sum + chapter.duree_min * (1 - leftOf(work, chapter.id)), 0) / all;
+}
+
 /** The next chapter to study after `id` (null: from the start). */
 export function nextOf(work: Work, id: string | null): ChapterEntry | null {
   return nextToStudy(work.manifest, id, (chapter) => isClosed(work, chapter), work.path);

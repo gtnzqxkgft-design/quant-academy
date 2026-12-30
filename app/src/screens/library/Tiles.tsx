@@ -1,5 +1,6 @@
 // The subjects, one tile each: at the top of the library, and on « Aujourd'hui ».
 
+import { Fragment } from 'react';
 import { Link } from 'wouter';
 import type { Manifest } from '../../content/types';
 import type { LangueInfo } from '../../content/langues';
@@ -17,18 +18,33 @@ const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info', ia: 'IA' }
 const ORDER = ['maths', 'finance', 'physique', 'ia', 'info', 'pro'];
 const place = (id: string): number => { const k = ORDER.indexOf(id); return k < 0 ? ORDER.length : k; };
 
+/** The workshop is not a subject, but it is reached from here: a phone has no tab for it. */
+const STUDIO = { ['--qa-cover' as string]: 'linear-gradient(160deg, #3A3F7A, #171A35)', ['--qa-trait' as string]: 'var(--qa-violet)' };
+
 /** `serre`: the name alone, three by three (Aujourd'hui). */
 export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest; langue: LangueInfo | null | undefined; serre?: boolean }) {
+  const subjects = shelves(manifest).sort((a, b) => place(a.id) - place(b.id));
   return (
     <ul className="qa-tiles" data-serre={serre || undefined}>
-      {shelves(manifest).sort((a, b) => place(a.id) - place(b.id)).map(({ id, label, modules }) => (
-        <li key={id} data-id={id}>
+      {subjects.map(({ id, label, modules }) => (
+        <Fragment key={id}>
+        <li data-id={id}>
           <Link href={`/cours/matiere/${id}`} className="qa-tile" style={inkOf(id)} data-domain={id}>
             <Drawing names={[id]} className="qa-tile-art" />
             <span className="qa-tile-name">{(serre ? TIGHT[id] : undefined) ?? SHORT[id] ?? label}</span>
             {!serre && <span className="qa-tile-meta">{modules.length > 0 ? plural(modules.length, 'module prêt', 'modules prêts') : 'En préparation'}</span>}
           </Link>
         </li>
+        {id === 'info' && (
+          <li data-id="studio">
+            <Link href="/studio" className="qa-tile" style={STUDIO} data-domain="studio">
+              <Drawing names={['studio']} className="qa-tile-art" />
+              <span className="qa-tile-name">Studio</span>
+              {!serre && <span className="qa-tile-meta">Programmes à modifier</span>}
+            </Link>
+          </li>
+        )}
+        </Fragment>
       ))}
       {langue && (
         <li data-id="langues">

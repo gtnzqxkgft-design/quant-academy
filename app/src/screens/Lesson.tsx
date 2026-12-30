@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import type { ChapterContent, ChapterPractice, Manifest } from '../content/types';
+import type { Card, ChapterContent, ChapterPractice, Manifest } from '../content/types';
 import { openFiles } from '../content/files';
 import { findChapter, keepChapters, loadChapter, loadManifest, loadPractice } from '../content/loader';
 import { PER_SECTION } from '../engine/known/counts';
@@ -71,7 +71,16 @@ function Segments({ chapter, slot }: { chapter: ChapterContent; slot: Slot }) {
   );
 }
 
-function Outline({ chapter, slot, done }: { chapter: ChapterContent; slot: Slot; done: (s: number) => boolean }) {
+/** What was explained earlier on the notion of the card on screen: the last explanation already passed. Nothing on a card
+ * that asks from memory (recap), nor before the notion was explained. */
+export function reminderOf(chapter: ChapterContent, slot: Slot): Card | null {
+  if (slot.kind !== 'card' || !slot.card?.ref || slot.card.kind === 'recap') return null;
+  const passed = chapter.sections.slice(0, slot.section + 1).flatMap((section, s) => (s < slot.section ? section.cards : section.cards.slice(0, slot.index)));
+  return passed.filter((card) => card.kind === 'explication' && card.kp === slot.card!.kp && card.body_html).at(-1) ?? null;
+}
+
+function Outline({ chapter, slot, done, onGo }: { chapter: ChapterContent; slot: Slot; done: (s: number) => boolean; onGo: ((s: number) => void) | null }) {
+  const reminder = reminderOf(chapter, slot);
   return (
     <aside className="qa-outline" aria-label="Plan du chapitre">
       <p className="qa-section-label">Plan du chapitre</p>
@@ -80,10 +89,24 @@ function Outline({ chapter, slot, done }: { chapter: ChapterContent; slot: Slot;
           <li key={section.id} data-current={s === slot.section && slot.kind !== 'chapter_end' ? 'true' : undefined}
             data-done={done(s) ? 'true' : undefined}>
             <span className="qa-outline-mark" aria-hidden="true">{done(s) && <Icon name="check" size={12} strokeWidth={3} />}</span>
-            <span>{section.titre}</span>
+            {onGo && done(s) && s !== slot.section
+              ? <button type="button" onClick={() => onGo(s)} title="Revenir à cette section">{section.titre}</button>
+              : <span>{section.titre}</span>}
           </li>
         ))}
       </ol>
+      {reminder && (
+        <details key={slot.key} className="qa-rappel">
+          <summary>Revoir la règle<Icon name="chevron-down" size={16} /></summary>
+          {reminder.titre_html && <p className="qa-rappel-titre" dangerouslySetInnerHTML={{ __html: reminder.titre_html }} />}
+          <div className="qa-prose" dangerouslySetInnerHTML={{ __html: reminder.body_html! }} />
+        </details>
+      )}
+      <dl className="qa-touches" aria-label="Au clavier">
+        <div><dt><kbd>Entrée</kbd></dt><dd>valider, continuer</dd></div>
+        <div><dt><kbd>←</kbd></dt><dd>carte précédente</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>le cours en texte</dd></div>
+      </dl>
     </aside>
   );
 }
@@ -431,7 +454,8 @@ export function Lesson({ id }: { id: string }) {
           </div>
         </BackContext.Provider>
         </ReviewableContext.Provider>
-        <Outline chapter={chapter} slot={slot} done={sectionDone} />
+        <Outline chapter={chapter} slot={slot} done={sectionDone}
+          onGo={test || asideNow ? null : (s) => setCursor(slots.findIndex((candidate) => candidate.kind === 'card' && candidate.section === s))} />
       </div>
     </div>
   );

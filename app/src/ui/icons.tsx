@@ -8,7 +8,7 @@ export type IconName =
   | 'chevron-right' | 'compass' | 'text' | 'bookmark' | 'diamond' | 'steps' | 'pin' | 'trend' | 'alert'
   | 'pencil' | 'proof' | 'help' | 'code' | 'rewind' | 'flag' | 'eye' | 'layers' | 'columns' | 'bolt' | 'link'
   | 'play' | 'flag-check' | 'sun' | 'moon' | 'monitor' | 'list' | 'cards' | 'sparkle' | 'dot' | 'expand'
-  | 'library' | 'search' | 'sliders' | 'grip' | 'chevron-up' | 'chevron-down' | 'table' | 'download' | 'share' | 'copy' | 'checklist';
+  | 'library' | 'search' | 'sliders' | 'grip' | 'chevron-up' | 'chevron-down' | 'chevron-left' | 'table' | 'download' | 'share' | 'copy' | 'checklist';
 
 const PATHS: Record<IconName, ReactNode> = {
   today: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /><path d="M8 14h3" /></>,
@@ -24,6 +24,7 @@ const PATHS: Record<IconName, ReactNode> = {
   'arrow-right': <path d="M5 12h14M13 6l6 6-6 6" />,
   'arrow-left': <path d="M19 12H5M11 6l-6 6 6 6" />,
   'chevron-right': <path d="M9.5 6l6 6-6 6" />,
+  'chevron-left': <path d="M14.5 6l-6 6 6 6" />,
   'chevron-up': <path d="M6 14.5l6-6 6 6" />,
   'chevron-down': <path d="M6 9.5l6 6 6-6" />,
   grip: <path d="M9 7h.1M15 7h.1M9 12h.1M15 12h.1M9 17h.1M15 17h.1" strokeWidth={2.6} />,

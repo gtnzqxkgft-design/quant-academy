@@ -1644,12 +1644,14 @@ def _calendar_entry(entry: Mapping[str, Any], ctx: _Ctx, kind: str) -> CalendarE
 
 
 def _parcours(entry: Mapping[str, Any], ctx: _Ctx) -> Parcours:
-    _check_keys(entry, ('id', 'titre', 'groupe', 'publie', 'modules'), ctx, table='[[parcours]]')
+    _check_keys(entry, ('id', 'titre', 'groupe', 'publie', 'promesse', 'acquis', 'modules'), ctx, table='[[parcours]]')
     return Parcours(id=_get(entry, 'id', ctx, 'str', required=True, pattern='parcours'),
                     titre=_get(entry, 'titre', ctx, 'str', required=True, nonempty=True),
                     modules=_get(entry, 'modules', ctx, 'str_list', required=True, nonempty=True, pattern='module'),
                     groupe=_get(entry, 'groupe', ctx, 'str', default='', nonempty=True),
-                    publie=_get(entry, 'publie', ctx, 'bool', default=True))
+                    publie=_get(entry, 'publie', ctx, 'bool', default=True),
+                    promesse=_get(entry, 'promesse', ctx, 'str', default='', nonempty=True),
+                    acquis=_get(entry, 'acquis', ctx, 'str_list', default=(), nonempty=True))
 
 
 _PROJECT_KEYS = frozenset({'id', 'titre', 'type', 'statut', 'mois_debut', 'mois_fin', 'heures', 'modules',

@@ -47,6 +47,7 @@ DRAWINGS['physique'] = DRAWINGS['PHYS'];
 DRAWINGS['finance'] = DRAWINGS['FIN-101'];
 DRAWINGS['pro'] = DRAWINGS['PRO'];
 DRAWINGS['ia'] = DRAWINGS['IA'];
+DRAWINGS['studio'] = <><path d="M30 32L12 50l18 18M70 32l18 18-18 18" /><path d="M43 36v28l22-14z" /></>;
 
 /** `names`: the drawing asked first, then those that take its place. */
 export function Drawing({ names, className }: { names: readonly string[]; className?: string }) {

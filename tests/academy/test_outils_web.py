@@ -376,7 +376,7 @@ def test_the_order_examples_of_the_documentation_compile(tree: Path, tmp_path: P
 def test_the_path_example_and_the_csv_recipe_of_the_documentation() -> None:
     text = dict(DOCS)['V2.md']
     block = next(b for b in re.findall(r'^```toml\n(.*?)^```$', text, flags=re.M | re.S) if '[[parcours]]' in b)
-    assert set(tomllib.loads(block)['parcours'][0]) == {'id', 'titre', 'groupe', 'publie', 'modules'}
+    assert set(tomllib.loads(block)['parcours'][0]) == {'id', 'titre', 'groupe', 'publie', 'promesse', 'acquis', 'modules'}
     recipe = next(b for b in re.findall(r'^```python\n(.*?)^```$', text, flags=re.M | re.S) if 'utf-8-sig' in b)
     written = io.BytesIO()
 

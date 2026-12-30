@@ -6,9 +6,12 @@ import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState
 import { Link, useLocation } from 'wouter';
 import { loadManifest } from '../content/loader';
 import type { Manifest } from '../content/types';
+import { shareDone } from '../store/next';
 import { todayQueue } from '../store/review';
 import { useLearner, useNow } from '../store/useLearner';
+import { useNext } from '../store/useNext';
 import { useTitreGeneral } from './annonce';
+import { ProgressBar } from './bits';
 import { useRaccourcis } from './clavier';
 import { versLeHaut } from './defilement';
 import { useHauteur } from './ecran';
@@ -21,6 +24,7 @@ interface Tab {
   label: string;
   icon: IconName;
   match: (path: string) => boolean;
+  wide?: true;                 // only in the rail: a phone keeps five tabs, and reaches this one from « Cours » and « Moi »
 }
 
 const TABS: Tab[] = [
@@ -28,13 +32,14 @@ const TABS: Tab[] = [
   { href: '/cours', label: 'Cours', icon: 'library', match: (p) => p.startsWith('/cours') || p.startsWith('/langues') },
   { href: '/revision', label: 'Réviser', icon: 'review', match: (p) => p.startsWith('/revision') },
   { href: '/carte', label: 'Carte', icon: 'sky', match: (p) => p.startsWith('/carte') },
+  { href: '/studio', label: 'Studio', icon: 'code', match: (p) => p.startsWith('/studio'), wide: true },
   { href: '/moi', label: 'Moi', icon: 'me', match: (p) => p.startsWith('/moi') || p.startsWith('/travaux') },
 ];
 
 /** Title of the page until the screen gives its own (useTitre, ui/annonce.ts). */
 const TITLES: [string, string][] = [
   ['/lecon', 'Leçon'], ['/pratique', 'Exercices'], ['/quiz', 'Quiz'], ['/test', 'Test'], ['/cours', 'Cours'], ['/langues', 'Langues'],
-  ['/revision', 'Réviser'], ['/carte', 'Carte'], ['/cloture', 'Fin de la journée'], ['/travaux', 'Travaux'], ['/moi', 'Moi'],
+  ['/revision', 'Réviser'], ['/carte', 'Carte'], ['/cloture', 'Fin de la journée'], ['/travaux', 'Travaux'], ['/studio', 'Studio'], ['/moi', 'Moi'],
 ];
 const titleOf = (path: string): string => (path === '/' ? 'Aujourd\'hui' : TITLES.find(([start]) => path.startsWith(start))?.[1] ?? '');
 
@@ -56,20 +61,27 @@ export function useShellFocus(on: boolean): void {
   }, [on, set]);
 }
 
-/** Reviews of today's queue (the number shown on the « Réviser » tab). */
-function useDueCount(): number {
+/** What the navigation says of the student: reviews of today's queue (the number on the « Réviser » tab), and the path he follows. */
+function useStanding(): { due: number; path: { id: string; titre: string; share: number } | null } {
   const [manifest, setManifest] = useState<Manifest | null>(null);
-  const { learner } = useLearner();
+  const { events, learner } = useLearner();
   const now = useNow();
   useEffect(() => {
     let alive = true;
     loadManifest().then((m) => { if (alive) setManifest(m); }).catch(() => undefined);
     return () => { alive = false; };
   }, []);
-  return useMemo(() => (manifest && learner ? todayQueue(manifest, learner, now).entries.length : 0), [manifest, learner, now]);
+  const due = useMemo(() => (manifest && learner ? todayQueue(manifest, learner, now).entries.length : 0), [manifest, learner, now]);
+  const { work } = useNext(manifest, events, learner);
+  const path = useMemo(() => {
+    if (!work?.path) return null;
+    const ids = new Set(work.path.modules);
+    return { id: work.path.id, titre: work.path.titre, share: shareDone(work, work.manifest.modules.filter((module) => ids.has(module.id))) };
+  }, [work]);
+  return { due, path };
 }
 
-function Tabs({ due }: { due: number }) {
+function Tabs({ due, wide = false }: { due: number; wide?: boolean }) {
   const [path] = useLocation();
   /** The screen of the tab itself is on show: back to its top. From a page inside it, the tab opens its first screen. */
   const again = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -80,7 +92,7 @@ function Tabs({ due }: { due: number }) {
   };
   return (
     <>
-      {TABS.map((tab) => {
+      {TABS.filter((tab) => wide || !tab.wide).map((tab) => {
         const current = tab.match(path);
         const badge = tab.href === '/revision' && due > 0 ? due : null;
         return (
@@ -102,7 +114,7 @@ function Tabs({ due }: { due: number }) {
 export function Mark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="var(--qa-sky)" />
+      <rect width="32" height="32" rx="9" fill="var(--qa-mark, var(--qa-sky))" />
       <path d="M16 6.5l2.2 6.3 6.3 2.2-6.3 2.2L16 23.5l-2.2-6.3L7.5 15l6.3-2.2z" fill="var(--qa-nuit-encre)" />
       <circle cx="23.5" cy="23" r="1.6" fill="var(--qa-nuit-action)" />
     </svg>
@@ -113,7 +125,14 @@ export function Shell({ children, focus = false }: { children: ReactNode; focus?
   const [working, setWorking] = useState(false);
   const [help, setHelp] = useState(false);
   const [path, navigate] = useLocation();
-  const due = useDueCount();
+  const { due, path: followed } = useStanding();
+  const [narrow, setNarrow] = useState(() => document.documentElement.dataset.rail === 'etroit');
+  const fold = () => {
+    const next = !narrow;
+    setNarrow(next);
+    if (next) document.documentElement.dataset.rail = 'etroit'; else delete document.documentElement.dataset.rail;
+    try { localStorage.setItem('qa-rail', next ? 'etroit' : 'large'); } catch { /* private window: for this visit */ }
+  };
   const bar = useHauteur('--qa-bas');
   const hidden = focus || working;
   useTitreGeneral(titleOf(path), path);
@@ -126,7 +145,17 @@ export function Shell({ children, focus = false }: { children: ReactNode; focus?
     <div className="qa-shell" data-focus={hidden ? 'true' : 'false'}>
       <nav className="qa-rail" aria-label="Navigation principale">
         <Link href="/" className="qa-rail-mark" aria-label="Quant Academy, accueil"><Mark /><span className="qa-rail-name" aria-hidden="true">Quant Academy</span></Link>
-        <Tabs due={due} />
+        <Tabs due={due} wide />
+        {followed && (
+          <Link href={`/cours/parcours/${followed.id}`} className="qa-rail-path" aria-current={path === `/cours/parcours/${followed.id}` ? 'page' : undefined}>
+            <span>Mon parcours</span>
+            <strong>{followed.titre}</strong>
+            <ProgressBar value={followed.share} label={`${Math.floor(100 * followed.share)}\u202f% des leçons prêtes sont faites`} />
+          </Link>
+        )}
+        <button type="button" className="qa-rail-fold" onClick={fold} aria-pressed={narrow} aria-label="Réduire le menu" title={narrow ? 'Agrandir le menu' : 'Réduire le menu'}>
+          <Icon name={narrow ? 'chevron-right' : 'chevron-left'} size={20} /><span>Réduire</span>
+        </button>
       </nav>
       <FocusSetter.Provider value={setWorking}>
         <main className="qa-main">{children}</main>

@@ -8,6 +8,7 @@ import { practiceTarget, readyMinutes, toVerify } from '../../store/next';
 import { useLearner, useNow } from '../../store/useLearner';
 import { useNext } from '../../store/useNext';
 import { hoursText } from '../../ui/format';
+import { Icon } from '../../ui/icons';
 import '../../ui/library.css';
 import { useLangueDuJour } from '../langues/LangueBloc';
 import { LoadError, useManifest } from '../Today';
@@ -15,6 +16,7 @@ import { Blocks } from '../today/Blocks';
 import { Chapters } from '../today/Chapters';
 import { weekday } from '../../engine/time/calendar';
 import { Bascule, Waiting } from './Library';
+import { PathCards } from './PathPage';
 
 export function Parcours() {
   const { manifest, error, retry } = useManifest();
@@ -41,6 +43,9 @@ export function Parcours() {
     <div className="qa-ordi qa-lib" data-parcours>
       <header><h1 className="qa-h1">Cours</h1></header>
       <Bascule vue="parcours" />
+      {work.path && (
+        <Link href={`/cours/parcours/${work.path.id}`} className="qa-btn qa-btn-quiet mt-3" data-action="presentation"><Icon name="flag" size={18} />Où mène le parcours {work.path.titre}</Link>
+      )}
       <div className="qa-deux mt-6">
         <div className="qa-grande"><div><Chapters work={work} goalH={goalH} drafts={drafts} now={now} here={current?.module.id ?? null} /></div></div>
         <aside className="qa-cote" aria-label="Ta journée">
@@ -52,6 +57,7 @@ export function Parcours() {
           </div>
         </aside>
       </div>
+      <section className="mt-12" aria-labelledby="qa-other-paths"><h2 className="qa-h2 mb-4" id="qa-other-paths">Les autres parcours</h2><PathCards work={work} but={work.path?.id} /></section>
     </div>
   );
 }

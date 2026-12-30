@@ -18,6 +18,7 @@ import { NotFound } from '../Soon';
 import { LoadError, useManifest } from '../Today';
 import { BookCover, inkOf, WeekCover } from './Cover';
 import { bookOf, entriesOf, foundBy, search, shelves, written, type Entry } from './library';
+import { PathCards } from './PathPage';
 import { Reprises } from './Reprises';
 import { Tiles } from './Tiles';
 import '../../ui/accueil.css';
@@ -128,6 +129,7 @@ export function Library() {
         <>
           {begun.length > 0 && <section className="mt-5" aria-label="Commencés" data-shelf="commences"><Reprises books={begun.slice(0, 4)} work={work} /></section>}
           <section className="mt-6" aria-label="Les matières"><Tiles manifest={manifest} langue={langue} /></section>
+          <section className="mt-10" aria-labelledby="qa-lib-paths"><h2 className="qa-h2 mb-4" id="qa-lib-paths">Les parcours</h2><PathCards work={work} /></section>
           {rows.filter((row) => row.modules.length > 0).map((row) => (
             <Row key={row.id} title={row.label} count="Tout voir" href={`/cours/matiere/${row.id}`}>
               {row.modules.map((module) => <li key={module.id}><BookCover book={bookOf(work, module)} /></li>)}

@@ -684,7 +684,7 @@ def _parcours(curriculum: Curriculum) -> list[dict[str, Any]]:
     if problems:
         raise ExportError(problems)
     return [{'id': path.id, 'titre': path.titre, 'groupe': path.groupe, 'publie': path.publie,
-             'modules': list(path.modules)} for path in curriculum.parcours]
+             'promesse': path.promesse, 'acquis': list(path.acquis), 'modules': list(path.modules)} for path in curriculum.parcours]
 
 
 # --- Compilation -------------------------------------------------------------------------------------------------

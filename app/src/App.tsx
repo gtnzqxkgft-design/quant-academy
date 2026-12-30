@@ -27,8 +27,10 @@ const Oreille = lazy(() => import('./screens/langues/Oreille').then((m) => ({ de
 const MesMots = lazy(() => import('./screens/langues/MesMots').then((m) => ({ default: m.MesMots })));
 const Library = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Library })));
 const Parcours = lazy(async () => ({ default: (await import('./screens/library/Parcours')).Parcours }));
+const PathPage = lazy(() => import('./screens/library/PathPage').then((m) => ({ default: m.PathPage })));
 const Shelf = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Shelf })));
 const ModulePage = lazy(() => import('./screens/library/ModulePage').then((m) => ({ default: m.ModulePage })));
+const Studio = lazy(() => import('./screens/studio/Studio').then((m) => ({ default: m.Studio })));
 const Sky = lazy(() => import('./screens/Sky').then((m) => ({ default: m.Sky })));
 
 /** A screen that breaks says so, and the others still open. */
@@ -71,6 +73,9 @@ export function App() {
           {(params) => <Shell><Suspense fallback={<Pending />}><Shelf key={params.domaine} id={decodeURIComponent(params.domaine)} /></Suspense></Shell>}
         </Route>
         <Route path="/cours/parcours"><Shell><Suspense fallback={<Pending />}><Parcours /></Suspense></Shell></Route>
+        <Route path="/cours/parcours/:id">
+          {(params) => <Shell><Suspense fallback={<Pending />}><PathPage key={params.id} id={decodeURIComponent(params.id)} /></Suspense></Shell>}
+        </Route>
         <Route path="/cours/:module">
           {(params) => <Shell><Suspense fallback={<Pending />}><ModulePage key={params.module} id={decodeURIComponent(params.module)} /></Suspense></Shell>}
         </Route>
@@ -90,6 +95,10 @@ export function App() {
           {(params) => <Shell focus><Suspense fallback={<Pending />}><Seance key={params.jour} jour={decodeURIComponent(params.jour)} /></Suspense></Shell>}
         </Route>
         <Route path="/langues"><Shell><Suspense fallback={<Pending />}><Langues /></Suspense></Shell></Route>
+        <Route path="/studio/:experience">
+          {(params) => <Shell><Suspense fallback={<Pending />}><Studio experience={params.experience} /></Suspense></Shell>}
+        </Route>
+        <Route path="/studio"><Shell><Suspense fallback={<Pending />}><Studio /></Suspense></Shell></Route>
         <Route path="/moi"><Shell><Me /></Shell></Route>
         <Route path="/"><Shell><Today /></Shell></Route>
         <Route><Shell><NotFound /></Shell></Route>

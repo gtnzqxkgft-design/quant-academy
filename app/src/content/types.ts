@@ -42,6 +42,8 @@ export interface ParcoursInfo {
   titre: string;              // 'Quant'
   groupe?: string;            // heading of the path in the list of « Moi » ('' or absent: none)
   publie?: boolean;           // false: not proposed on screen (absent, in a file of an older build: true)
+  promesse?: string;          // one sentence, at the top of its page ('' or absent: none)
+  acquis?: string[];          // what one can do at the end of it
   modules: string[];          // module ids
 }
 
