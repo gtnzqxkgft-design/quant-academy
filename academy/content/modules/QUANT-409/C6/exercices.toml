@@ -1,0 +1,441 @@
+
+
+[[question]]
+id = 'QUANT-409.C6.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Acheteur le plus offrant : $<<a>>$ €. Vendeur le moins cher : $<<b>>$ €. **Milieu**, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La somme vaut $<<z>>$.''',
+]
+solution = '''Un repère pratique, mais personne n'échange à ce prix.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le bord du carnet, ou le milieu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''L'écart, ou le milieu ?'''
+
+[[question.jeu]]
+valeurs = { a = '49.8', b = '50.2', z = '100', r = '50', w1 = '49.8', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '12.3', b = '12.5', z = '24.8', r = '12.4', w1 = '12.3', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { a = '101', b = '102', z = '203', r = '101.5', w1 = '101', w2 = '1' }
+
+[[question]]
+id = 'QUANT-409.C6.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Mesure le **déséquilibre** du carnet : 1 s'il n'y a que des acheteurs, −1 s'il n'y a que des vendeurs.'''
+corrige = '''
+def desequilibre(achats, ventes):
+    a, v = sum(achats), sum(ventes)
+    d = (a - v) / (a + v)
+    return round(d, 2)
+'''
+depart = '''
+def desequilibre(achats, ventes):
+    a, v = sum(achats), sum(ventes)
+    ___
+    return round(d, 2)
+'''
+indices = [
+  '''La différence, divisée par le total.''',
+]
+solution = '''Un carnet penché annonce souvent le prochain petit mouvement. Pour quelques secondes seulement.'''
+
+[[question.test]]
+appel = '''desequilibre([300, 200], [100])'''
+attendu = '''0.67'''
+message = '''Cinq acheteurs pour un vendeur.'''
+
+[[question.test]]
+appel = '''desequilibre([50], [50])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et à égalité ?'''
+
+[[question.piege]]
+programme = '''
+def desequilibre(achats, ventes):
+    a, v = sum(achats), sum(ventes)
+    d = a / (a + v)
+    return round(d, 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Une part, ou une différence ?'''
+
+[[question.piege]]
+programme = '''
+def desequilibre(achats, ventes):
+    a, v = sum(achats), sum(ventes)
+    d = (v - a) / (a + v)
+    return round(d, 2)
+'''
+erreur = 'signe:sens'
+retour = '''Le signe est-il positif quand les acheteurs dominent ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Tu achètes **500 actions** : **200 à 15 €**, **200 à 15,10 €** et **100 à 15,30 €**.'''
+indices = [
+  '''Trois étages du carnet.''',
+]
+solution = '''50 € de plus que le prix affiché. Sur cent ordres, c'est un salaire.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Montant **total**, en € ?'''
+reponse = '7550'
+unite = '€'
+verif = { calcul = '7550' }
+solution = '''$3\,000 + 3\,020 + 1\,530$.'''
+
+[[question.partie.piege]]
+reponse = '7500'
+erreur = 'methode:etape_oubliee'
+retour = '''Toutes les actions sont-elles à 15 € ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Prix **moyen**, en € ?'''
+reponse = '15.1'
+unite = '€'
+verif = { calcul = '15.1' }
+solution = '''$7\,550 \div 500$.'''
+
+[[question.partie.piege]]
+reponse = '15.13'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il autant d'actions à chaque prix ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Surcoût** par rapport au premier prix, en € ?'''
+reponse = '50'
+unite = '€'
+verif = { calcul = '50' }
+solution = '''$500 \times 0{,}10$.'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour une action, ou pour 500 ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Avec un ordre à **cours limité**, combien d'actions peux-tu obtenir tout de suite ?'''
+corrige = '''
+def servies(ventes, limite):
+    t = 0
+    for p, n in ventes:
+        if p <= limite:
+            t = t + n
+    return t
+'''
+depart = '''
+def servies(ventes, limite):
+    t = 0
+    for p, n in ventes:
+        ___
+            t = t + n
+    return t
+'''
+indices = [
+  '''Au plus ce prix, limite comprise.''',
+]
+solution = '''Le reste de l'ordre attend dans le carnet, et devient une offre visible par tous.'''
+
+[[question.test]]
+appel = '''servies([[10, 100], [10.1, 200], [10.2, 300]], 10.1)'''
+attendu = '''300'''
+message = '''Deux étages sur trois.'''
+
+[[question.test]]
+appel = '''servies([[10, 100], [10.1, 200]], 9.9)'''
+cache = true
+attendu = '''0'''
+message = '''Et si la limite est trop basse ?'''
+
+[[question.piege]]
+programme = '''
+def servies(ventes, limite):
+    t = 0
+    for p, n in ventes:
+        if p < limite:
+            t = t + n
+    return t
+'''
+erreur = 'inegalite:borne'
+retour = '''Pile à la limite, l'accepte-t-on ?'''
+
+[[question.piege]]
+programme = '''
+def servies(ventes, limite):
+    t = 0
+    for p, n in ventes:
+        if p >= limite:
+            t = t + n
+    return t
+'''
+erreur = 'signe:sens'
+retour = '''Acceptes-tu les prix plus hauts, ou plus bas ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E05'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Capital : **50 000 €**. Perte maximale par jour : **1 %**. Tu as déjà perdu **320 €**. Ton prochain pari peut perdre **2 €** par action.'''
+indices = [
+  '''La limite, puis le reste, puis la division.''',
+]
+solution = '''La taille d'un ordre se déduit de ce que l'on accepte de perdre, pas de l'envie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Limite du jour, en € ?'''
+reponse = '500'
+unite = '€'
+verif = { calcul = '500' }
+solution = '''1 % de 50 000 €.'''
+
+[[question.partie.piege]]
+reponse = '5000'
+erreur = 'unite:pourcentage'
+retour = '''1 %, ou 10 % ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ce qu'il reste à risquer, en € ?'''
+reponse = '180'
+unite = '€'
+verif = { calcul = '180' }
+solution = '''$500 - 320$.'''
+
+[[question.partie.piege]]
+reponse = '320'
+erreur = 'enonce:mal_lu'
+retour = '''Ce qui est perdu, ou ce qui reste ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien d'**actions**, au maximum ?'''
+reponse = '90'
+verif = { calcul = '90' }
+solution = '''$180 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '250'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré la perte déjà subie ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:execution_ordres']
+enonce = '''L'**arrêt automatique** : rends le numéro de l'opération où la perte cumulée atteint `stop`, ou −1.'''
+corrige = '''
+def arret(gains, stop):
+    c = 0
+    for i, g in enumerate(gains):
+        c = c + g
+        if c <= -stop:
+            return i
+    return -1
+'''
+depart = '''
+def arret(gains, stop):
+    c = 0
+    for i, g in enumerate(gains):
+        c = c + g
+        ___
+            return i
+    return -1
+'''
+indices = [
+  '''La perte cumulée est un nombre négatif.''',
+]
+solution = '''Aucune de ces pertes n'était grave, seule. C'est ainsi que l'on se ruine sans s'en rendre compte.'''
+
+[[question.test]]
+appel = '''arret([-50, -80, -70, 20], 200)'''
+attendu = '''2'''
+message = '''Trois petites pertes font une grosse.'''
+
+[[question.test]]
+appel = '''arret([-10, -30, -5], 40)'''
+cache = true
+attendu = '''1'''
+message = '''Et pile à la limite ?'''
+
+[[question.piege]]
+programme = '''
+def arret(gains, stop):
+    c = 0
+    for i, g in enumerate(gains):
+        c = c + g
+        if g <= -stop:
+            return i
+    return -1
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une seule perte, ou leur somme ?'''
+
+[[question.piege]]
+programme = '''
+def arret(gains, stop):
+    c = 0
+    for i, g in enumerate(gains):
+        c = c + g
+        if c < -stop:
+            return i
+    return -1
+'''
+erreur = 'inegalite:borne'
+retour = '''Pile à la limite, s'arrête-t-on ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Une panne d'une seconde. Ton robot renvoie **5 fois** l'ordre d'acheter **100 actions**. Tu en voulais 100. Puis l'action perd **0,50 €**.'''
+indices = [
+  '''Compte les actions en trop.''',
+]
+solution = '''Une ligne de code aurait suffi : refuser un numéro déjà vu.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Actions **en trop** ?'''
+reponse = '400'
+verif = { calcul = '400' }
+solution = '''$500 - 100$.'''
+
+[[question.partie.piege]]
+reponse = '500'
+erreur = 'enonce:mal_lu'
+retour = '''Le total, ou l'excédent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Perte due aux actions **en trop**, en € ?'''
+reponse = '200'
+unite = '€'
+verif = { calcul = '200' }
+solution = '''$400 \times 0{,}50$.'''
+
+[[question.partie.piege]]
+reponse = '250'
+erreur = 'enonce:mal_lu'
+retour = '''Toutes les actions, ou seulement celles en trop ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle protection aurait **évité** cela ?'''
+solution = '''Le courtier, ou ton robot, reconnaît le doublon et le refuse.'''
+
+[[question.partie.choix]]
+texte = '''Un numéro unique par ordre'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une connexion qui ne coupe jamais'''
+erreur = 'logique:cause'
+retour = '''Existe-t-elle ?'''
+
+[[question.partie.choix]]
+texte = '''Un signal de meilleure qualité'''
+erreur = 'logique:cause'
+retour = '''Le signal avait-il tort ?'''
+
+[[question]]
+id = 'QUANT-409.C6.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:execution_ordres']
+enonce = '''Mesure le **glissement** moyen, en %. Chaque ordre : prix prévu, prix obtenu, sens (1 ou −1).'''
+corrige = '''
+def glissement(ordres):
+    t = []
+    for p, b, s in ordres:
+        g = s * (b - p) / p
+        t.append(100 * g)
+    return round(sum(t) / len(t), 2)
+'''
+depart = '''
+def glissement(ordres):
+    t = []
+    for p, b, s in ordres:
+        ___
+        t.append(100 * g)
+    return round(sum(t) / len(t), 2)
+'''
+indices = [
+  '''Le sens change le signe de l'écart.''',
+]
+solution = '''Compare ce nombre à celui de ton moteur de test. S'il est plus grand, ton test était trop optimiste.'''
+
+[[question.test]]
+appel = '''glissement([[100, 100.2, 1], [50, 49.9, -1]])'''
+attendu = '''0.2'''
+message = '''Un achat trop cher, une vente trop basse.'''
+
+[[question.test]]
+appel = '''glissement([[20, 20.1, 1]])'''
+cache = true
+attendu = '''0.5'''
+message = '''Et pour un seul achat ?'''
+
+[[question.piege]]
+programme = '''
+def glissement(ordres):
+    t = []
+    for p, b, s in ordres:
+        g = (b - p) / p
+        t.append(100 * g)
+    return round(sum(t) / len(t), 2)
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Vendre moins cher que prévu, est-ce une bonne nouvelle ?'''
+
+[[question.piege]]
+programme = '''
+def glissement(ordres):
+    t = []
+    for p, b, s in ordres:
+        g = s * (b - p)
+        t.append(100 * g)
+    return round(sum(t) / len(t), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Des euros, ou une part du prix ?'''

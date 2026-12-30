@@ -712,7 +712,7 @@ def test_parcours_bad_fields_use_the_loader_codes(tree: Path) -> None:
 def test_real_content_quant_path() -> None:
     curriculum = content.load_curriculum(strict=True)
     quant = next(path for path in curriculum.parcours if path.id == 'quant')
-    assert quant.titre == 'Quant' and len(quant.modules) == 61 and quant.modules[0] == 'MATH-101'
+    assert quant.titre == 'Quant' and len(quant.modules) == 62 and quant.modules[0] == 'MATH-101'
     # The whole prerequisite closure of the path is in the path; physics is not.
     assert not [m for module_id in quant.modules for m in curriculum.prerequisite_closure(module_id)
                 if m not in quant.modules]

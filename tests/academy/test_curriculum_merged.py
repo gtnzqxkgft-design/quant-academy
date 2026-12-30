@@ -26,8 +26,9 @@ def curriculum() -> model.Curriculum:
 
 def test_catalogue_size_and_departments():
     c = curriculum()
-    # 126 of the merged curriculum, 27 of « Diriger », 10 of the banking paths, 7 of the audit of 2026-12-23
-    assert len(c.modules) == 126 + 27 + 10 + 7 and len(c.projects) == 24
+    # 126 of the merged curriculum, 27 of « Diriger », 10 of the banking paths, 7 of the audit of 2026-12-23,
+    # 1 for the six projects (QUANT-409)
+    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 and len(c.projects) == 24
     per_department = defaultdict(int)
     for module in c.modules.values():
         per_department[module.departement] += 1
@@ -48,11 +49,11 @@ def test_hours_of_the_merged_curriculum():
     for module in c.modules.values():
         if not module.optionnel:
             hours[module.departement] += module.heures
-    assert dict(hours) == {'MATH': 1005, 'PROB': 600, 'INFO': 757, 'FIN': 312, 'QUANT': 430, 'PORT': 255, 'HF': 208,
+    assert dict(hours) == {'MATH': 1005, 'PROB': 600, 'INFO': 757, 'FIN': 312, 'QUANT': 454, 'PORT': 255, 'HF': 208,
                            'PRO': 330, 'PHYS': 2040, 'REC': 120}
     assert sum(p.heures for p in c.projects.values()) == 693
     optional = {m.id: m.heures for m in c.modules.values() if m.optionnel}
-    assert sum(hours.values()) == 6057
+    assert sum(hours.values()) == 6081
     assert {i: h for i, h in optional.items() if not i.startswith(('PRO-', 'FIN-', 'REC-'))} == {
         'INFO-601': 60, 'PHYS-501': 150, 'PHYS-502': 170, 'MATH-108': 35, 'MATH-206': 45, 'PROB-204': 28}
     # the 27 modules of « Diriger », PRO-104 cut in two (24 h + 11 h for PRO-114)
@@ -338,7 +339,7 @@ def test_diriger_paths():
     paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (MASTER_PATH,) + BANKING_PATHS + SCIENCE_PATHS}
     assert tuple(paths_by_id) == ('quant',) + DIRIGER_PATHS
     hours = {path_id: sum(c.modules[m].heures for m in modules) for path_id, modules in paths_by_id.items()}
-    assert hours['quant'] == 2644 and len(paths_by_id['quant']) == 61
+    assert hours['quant'] == 2668 and len(paths_by_id['quant']) == 62
     assert hours['diriger'] == 825 and len(paths_by_id['diriger']) == 35
     assert sum(c.modules[m].heures for m in DIRIGER_ENTRY) == 315
     for path_id, modules in paths_by_id.items():

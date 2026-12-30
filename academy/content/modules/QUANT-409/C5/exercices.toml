@@ -1,0 +1,427 @@
+
+
+[[question]]
+id = 'QUANT-409.C5.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Prix il y a un an : $<<a>>$ €. Il y a un mois : $<<b>>$ €. Aujourd'hui : $<<c>>$ €. **Score** sur un an, **sans** le dernier mois, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De $<<a>>$ à $<<b>>$ €.''',
+]
+solution = '''Le prix d'aujourd'hui sert à acheter, pas à choisir.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Le dernier mois compte-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Des euros, ou des pour cent ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '50', c = '46', r = '25', w1 = '15', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '72', c = '76', r = '-10', w1 = '-5', w2 = '-8' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '28', c = '30', r = '12', w1 = '20', w2 = '3' }
+
+[[question]]
+id = 'QUANT-409.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Calcule les **rangs** toi-même : 1 pour la plus petite valeur.'''
+corrige = '''
+def rangs(x):
+    t = []
+    for v in x:
+        n = sum(y < v for y in x) + 1
+        t.append(n)
+    return t
+'''
+depart = '''
+def rangs(x):
+    t = []
+    for v in x:
+        ___
+        t.append(n)
+    return t
+'''
+indices = [
+  '''Combien de valeurs sont plus petites ?''',
+]
+solution = '''pandas partage le rang en cas d'égalité. Ici, on fait simple.'''
+
+[[question.test]]
+appel = '''rangs([30, 10, 20])'''
+attendu = '''[3, 1, 2]'''
+message = '''La plus grande reçoit le rang 3.'''
+
+[[question.test]]
+appel = '''rangs([5, 8, 1, 6])'''
+cache = true
+attendu = '''[2, 4, 1, 3]'''
+message = '''Et avec quatre valeurs ?'''
+
+[[question.piege]]
+programme = '''
+def rangs(x):
+    t = []
+    for v in x:
+        n = sum(y < v for y in x)
+        t.append(n)
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier rang est-il 0, ou 1 ?'''
+
+[[question.piege]]
+programme = '''
+def rangs(x):
+    t = []
+    for v in x:
+        n = sum(y > v for y in x) + 1
+        t.append(n)
+    return t
+'''
+erreur = 'signe:sens'
+retour = '''Comptes-tu les plus petites, ou les plus grandes ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Cinq actions, classées **1, 2, 3, 4, 5** par le score. À l'arrivée : **3, 1, 2, 5, 4**.'''
+indices = [
+  '''Écarts : 2, 1, 1, 1, 1.''',
+]
+solution = '''Beaucoup de petites erreurs, et un lien encore net.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des écarts de rang au **carré** ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$4 + 1 + 1 + 1 + 1$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'puissance:exposant'
+retour = '''As-tu mis le 2 au carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Corrélation des rangs** ? Le bas de la formule vaut 120.'''
+reponse = '0.6'
+verif = { calcul = '0.6' }
+solution = '''$1 - 48 \div 120$.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré cette part de 1 ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Donne le **numéro de groupe** d'une action, d'après son rang parmi `n`, avec `k` groupes égaux. Le premier groupe porte le numéro 1.'''
+corrige = '''
+def groupe(rang, n, k):
+    g = (rang - 1) * k // n + 1
+    return g
+'''
+depart = '''
+def groupe(rang, n, k):
+    ___
+    return g
+'''
+indices = [
+  '''Commence à compter à zéro, puis ajoute 1 à la fin.''',
+]
+solution = '''Une action mal rangée à la frontière fausse deux groupes à la fois.'''
+
+[[question.test]]
+appel = '''groupe(20, 100, 5)'''
+attendu = '''1'''
+message = '''La vingtième est encore dans le premier groupe.'''
+
+[[question.test]]
+appel = '''groupe(21, 100, 5)'''
+cache = true
+attendu = '''2'''
+message = '''Et la suivante ?'''
+
+[[question.piege]]
+programme = '''
+def groupe(rang, n, k):
+    g = rang * k // n + 1
+    return g
+'''
+erreur = 'inegalite:borne'
+retour = '''La vingtième change-t-elle déjà de groupe ?'''
+
+[[question.piege]]
+programme = '''
+def groupe(rang, n, k):
+    g = (rang - 1) * k // n
+    return g
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier groupe porte-t-il le numéro 0 ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:recherche_signal']
+enonce = '''**100 mois**. Écart moyen entre le haut et le bas : **0,6 %** par mois. Écart type : **3 %**.'''
+indices = [
+  '''Racine de 100 : 10.''',
+]
+solution = '''Un signal réel, puis presque plus rien après les frais. C'est l'histoire la plus banale du métier.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Force** du signal ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$0{,}6 \div 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:etape_oubliee'
+retour = '''L'erreur d'un mois, ou celle de la moyenne ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Les frais prennent **0,4 %** par mois. Écart **net**, en % par mois ?'''
+reponse = '0.2'
+unite = '%'
+verif = { calcul = '0.2' }
+solution = '''$0{,}6 - 0{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '0.6'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Force** après les frais ? Au centième.'''
+reponse = '0.67'
+tolerance = '0.01'
+verif = { calcul = '0.67' }
+solution = '''$0{,}2 \div 0{,}3$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart moyen a-t-il changé ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Tu as testé plusieurs idées. `p` : la probabilité que le hasard fasse aussi bien, pour chacune. Rends les idées qui passent un seuil **partagé** entre toutes.'''
+corrige = '''
+def retenues(p, seuil):
+    s = seuil / len(p)
+    t = []
+    for i, x in enumerate(p):
+        if x < s:
+            t.append(i)
+    return t
+'''
+depart = '''
+def retenues(p, seuil):
+    ___
+    t = []
+    for i, x in enumerate(p):
+        if x < s:
+            t.append(i)
+    return t
+'''
+indices = [
+  '''Divise le seuil par le nombre d'essais.''',
+]
+solution = '''Une règle sévère et simple, qui porte le nom de Bonferroni.'''
+
+[[question.test]]
+appel = '''retenues([0.001, 0.03, 0.1, 0.04], 0.05)'''
+attendu = '''[0]'''
+message = '''Quatre idées, une seule survit.'''
+
+[[question.test]]
+appel = '''retenues([0.02, 0.3], 0.05)'''
+cache = true
+attendu = '''[0]'''
+message = '''Et avec deux idées seulement ?'''
+
+[[question.piege]]
+programme = '''
+def retenues(p, seuil):
+    s = seuil
+    t = []
+    for i, x in enumerate(p):
+        if x < s:
+            t.append(i)
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'idées as-tu essayées ?'''
+
+[[question.piege]]
+programme = '''
+def retenues(p, seuil):
+    s = seuil * len(p)
+    t = []
+    for i, x in enumerate(p):
+        if x < s:
+            t.append(i)
+    return t
+'''
+erreur = 'calcul:operation'
+retour = '''Plus d'essais : faut-il être plus sévère, ou plus indulgent ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Un rapport : « Score testé sur les 30 plus grandes entreprises **actuelles**, sur 12 mois. Le meilleur de nos **50 essais** gagne 2 % par mois. »'''
+indices = [
+  '''La liste, la durée, les essais.''',
+]
+solution = '''Trois défauts en deux phrases. Tu sais maintenant les entendre.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que reproches-tu à la **liste** ?'''
+solution = '''On a choisi des gagnantes, puis constaté qu'elles gagnent.'''
+
+[[question.partie.choix]]
+texte = '''Elle a été choisie en connaissant la fin'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Trente entreprises, c'est beaucoup trop'''
+erreur = 'logique:cause'
+retour = '''Plus d'actions rendent-elles la mesure moins sûre ?'''
+
+[[question.partie.choix]]
+texte = '''Rien, ce sont les plus solides du marché'''
+erreur = 'logique:donnees_futures'
+retour = '''Étaient-elles déjà les plus grandes au départ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''50 idées **fausses**, seuil de 5 %. Combien passeraient par hasard, en moyenne ?'''
+reponse = '2.5'
+verif = { calcul = '2.5' }
+solution = '''$50 \times 0{,}05$.'''
+
+[[question.partie.piege]]
+reponse = '0.05'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour une idée, ou pour cinquante ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que demandes-tu **d'abord** ?'''
+solution = '''La seule réponse qui compte.'''
+
+[[question.partie.choix]]
+texte = '''Le même score sur d'autres années'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un graphique plus lisible'''
+erreur = 'logique:cause'
+retour = '''Changerait-il ce qui a été mesuré ?'''
+
+[[question.partie.choix]]
+texte = '''La liste complète des 50 idées, pour en essayer 50 autres ensuite'''
+erreur = 'logique:cause'
+retour = '''Aurait-on moins de fausses découvertes ?'''
+
+[[question]]
+id = 'QUANT-409.C5.E08'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:recherche_signal']
+enonce = '''Rends le résultat **moyen** de chaque groupe, avec pandas.'''
+corrige = '''
+import pandas as pd
+
+def par_groupe(g, r):
+    t = pd.DataFrame({'g': g, 'r': r})
+    m = t.groupby('g')['r'].mean()
+    return m.round(2).tolist()
+'''
+depart = '''
+import pandas as pd
+
+def par_groupe(g, r):
+    t = pd.DataFrame({'g': g, 'r': r})
+    ___
+    return m.round(2).tolist()
+'''
+indices = [
+  '''Regroupe selon `g`, puis prends la moyenne.''',
+]
+solution = '''Trace ces moyennes en barres : l'escalier, ou son absence, se voit d'un coup d'œil.'''
+
+[[question.test]]
+appel = '''par_groupe([1, 1, 2], [2, 4, 5])'''
+attendu = '''[3.0, 5.0]'''
+message = '''Deux actions d'un côté, une de l'autre.'''
+
+[[question.test]]
+appel = '''par_groupe([2, 1, 2, 1], [0, -3, 6, 1])'''
+cache = true
+attendu = '''[-1.0, 3.0]'''
+message = '''Et si les groupes sont mélangés ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def par_groupe(g, r):
+    t = pd.DataFrame({'g': g, 'r': r})
+    m = t.groupby('g')['r'].sum()
+    return m.round(2).tolist()
+'''
+erreur = 'calcul:operation'
+retour = '''Un groupe plus nombreux doit-il peser plus lourd ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def par_groupe(g, r):
+    t = pd.DataFrame({'g': g, 'r': r})
+    m = t.groupby('g')['r'].max()
+    return m.round(2).tolist()
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La meilleure action, ou le groupe ?'''

@@ -45,6 +45,18 @@ Dans `academy/content/modules/<MODULE>/<Cn>/` : `lecon.md`, `cartes.md`, `cartes
 15. **Le même plan recopié d'un chapitre à l'autre.** Chaque chapitre part de sa propre décision, et ses cartes viennent de ce qu'il faut comprendre, pas d'un gabarit.
 16. **Le quiz reprend les nombres des exercices.** Une question de quiz qui a les mêmes jeux de valeurs qu'un exercice ou qu'une carte mesure la mémoire, pas la méthode. Chaque banque a ses propres nombres, et des résultats différents.
 
+### Ce que le contrôle refuse souvent
+
+- `:::exemple` a toujours un `ref`. `lire=` ne va que sur une `:::carte`, et vise un bloc de la leçon qui a un `id`.
+- Une `fraction` n'accepte que des nombres fixes, jamais un jeu de valeurs.
+- La réponse d'un `:::point` de probabilité, et ses pièges, s'écrivent avec un point : `0.25`.
+- `h_crans` va en croissant. Une droite avec `niveau` demande `sans=formule,racines`.
+- Une référence a toujours ses `auteurs`.
+- Un écart toléré (`t=`) s'écrit sur la réponse, jamais sur un piège.
+- Deux pièges ne donnent jamais le même nombre, dans aucun jeu de valeurs, et aucun ne vaut la bonne réponse divisée par 100.
+- Un piège de code doit échouer à un test, et un test doit le séparer des autres pièges. Fuis les égalités : le navigateur et l'ordinateur ne les départagent pas toujours pareil.
+- Dans un programme dessiné, lis `plt.gca()` avant `plt.show()`, et donne au moins 4 points au test visible.
+
 Français simple, tutoiement, aucun compliment, aucun émoji. Aucune information personnelle, aucun chemin de ton ordinateur, aucun nom d'outil d'écriture dans les fichiers.
 
 ## 6. Contrôler, puis envoyer

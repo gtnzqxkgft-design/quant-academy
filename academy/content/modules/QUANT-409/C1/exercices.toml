@@ -1,0 +1,443 @@
+
+
+[[question]]
+id = 'QUANT-409.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Tu as $<<q>>$ titres. Chacun est coupé en $<<n>>$. Combien de titres as-tu maintenant ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<q>>*<<n>>' }
+indices = [
+  '''$<<n>>$ nouveaux pour un ancien.''',
+]
+solution = '''Plus de titres, chacun moins cher : même valeur.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient chaque titre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''En as-tu plus, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { q = '30', n = '4', r = '120', w1 = '30', w2 = '7.5' }
+
+[[question.jeu]]
+valeurs = { q = '12', n = '5', r = '60', w1 = '12', w2 = '2.4' }
+
+[[question.jeu]]
+valeurs = { q = '250', n = '2', r = '500', w1 = '250', w2 = '125' }
+
+[[question]]
+id = 'QUANT-409.C1.E02'
+type = 'code'
+niveau = 1
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Un jour sans prix vaut `None`. Mets à la place le **dernier prix connu**.'''
+corrige = '''
+def comble(p):
+    r = []
+    for v in p:
+        if v is None:
+            v = r[-1]
+        r.append(v)
+    return r
+'''
+depart = '''
+def comble(p):
+    r = []
+    for v in p:
+        if v is None:
+            ___
+        r.append(v)
+    return r
+'''
+indices = [
+  '''Le dernier élément déjà rangé.''',
+]
+solution = '''Pandas fait la même chose avec `ffill()`. Maintenant, tu sais ce qui se cache dedans.'''
+
+[[question.test]]
+appel = '''comble([10, None, None, 12, None])'''
+attendu = '''[10, 10, 10, 12, 12]'''
+message = '''Deux trous, puis un.'''
+
+[[question.test]]
+appel = '''comble([5, 7, None])'''
+cache = true
+attendu = '''[5, 7, 7]'''
+message = '''Et si le trou est à la fin ?'''
+
+[[question.piege]]
+programme = '''
+def comble(p):
+    r = []
+    for v in p:
+        if v is None:
+            v = 0
+        r.append(v)
+    return r
+'''
+erreur = 'logique:cause'
+retour = '''Une action sans échange vaut-elle zéro ?'''
+
+[[question.piege]]
+programme = '''
+def comble(p):
+    r = []
+    for v in p:
+        if v is None:
+            v = r[0]
+        r.append(v)
+    return r
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le dernier prix, ou le premier ?'''
+
+[[question]]
+id = 'QUANT-409.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''L'action a gagné $<<a>>$ % en **deux ans**. Combien par an, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<x>>' }
+indices = [
+  '''Cherche $<<y>> \times <<y>>$.''',
+]
+solution = '''$<<x>>$ %, deux fois de suite.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:composition'
+retour = '''La seconde année part-elle du même montant ?'''
+
+[[question.jeu]]
+valeurs = { a = '44', x = '20', y = '1.2', r = '20', w1 = '22' }
+
+[[question.jeu]]
+valeurs = { a = '69', x = '30', y = '1.3', r = '30', w1 = '34.5' }
+
+[[question.jeu]]
+valeurs = { a = '-19', x = '-10', y = '0.9', r = '-10', w1 = '-9.5' }
+
+[[question]]
+id = 'QUANT-409.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Ajuste le passé : tous les prix **avant** le jour de la coupe sont divisés par `n`.'''
+corrige = '''
+def ajuste(p, jour, n):
+    r = []
+    for i, v in enumerate(p):
+        if i < jour:
+            v = v / n
+        r.append(v)
+    return r
+'''
+depart = '''
+def ajuste(p, jour, n):
+    r = []
+    for i, v in enumerate(p):
+        ___
+            v = v / n
+        r.append(v)
+    return r
+'''
+indices = [
+  '''Strictement avant.''',
+]
+solution = '''On touche au passé, jamais au prix affiché aujourd'hui.'''
+
+[[question.test]]
+appel = '''ajuste([100, 104, 26, 27], 2, 4)'''
+attendu = '''[25.0, 26.0, 26, 27]'''
+message = '''La chute de 75 % disparaît.'''
+
+[[question.test]]
+appel = '''ajuste([60, 20, 21], 1, 3)'''
+cache = true
+attendu = '''[20.0, 20, 21]'''
+message = '''Et si la coupe arrive dès le deuxième jour ?'''
+
+[[question.piege]]
+programme = '''
+def ajuste(p, jour, n):
+    r = []
+    for i, v in enumerate(p):
+        if i <= jour:
+            v = v / n
+        r.append(v)
+    return r
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le jour de la coupe est-il déjà au nouveau prix ?'''
+
+[[question.piege]]
+programme = '''
+def ajuste(p, jour, n):
+    r = []
+    for i, v in enumerate(p):
+        if i >= jour:
+            v = v / n
+        r.append(v)
+    return r
+'''
+erreur = 'signe:sens'
+retour = '''Corriges-tu le passé, ou la suite ?'''
+
+[[question]]
+id = 'QUANT-409.C1.E05'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''En un an, Lumo passe de **40 à 46 €** et verse **1 €** de dividende. L'indice gagne **10 %**.'''
+indices = [
+  '''Commence par le prix seul.''',
+]
+solution = '''Écris toujours à quoi tu compares.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Rendement du **prix**, en % ?'''
+reponse = '15'
+unite = '%'
+verif = { calcul = '15' }
+solution = '''$6 \div 40$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'unite:euros'
+retour = '''Des euros, ou une proportion ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Rendement avec le **dividende**, en % ?'''
+reponse = '17.5'
+unite = '%'
+verif = { calcul = '17.5' }
+solution = '''$7 \div 40$.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'unite:pourcentage'
+retour = '''1 € sur 40, combien de % ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avance sur l'indice, en **points** de % ?'''
+reponse = '7.5'
+verif = { calcul = '7.5' }
+solution = '''$17{,}5 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Avec ou sans le dividende ?'''
+
+[[question]]
+id = 'QUANT-409.C1.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Rends la plus longue **attente** : le nombre de jours passés sous le dernier sommet.'''
+corrige = '''
+def attente(p):
+    haut, n, pire = p[0], 0, 0
+    for v in p:
+        if v >= haut:
+            haut, n = v, 0
+        else:
+            n = n + 1
+        pire = max(pire, n)
+    return pire
+'''
+depart = '''
+def attente(p):
+    haut, n, pire = p[0], 0, 0
+    for v in p:
+        if v >= haut:
+            ___
+        else:
+            n = n + 1
+        pire = max(pire, n)
+    return pire
+'''
+indices = [
+  '''Un nouveau sommet, et un compteur remis à zéro.''',
+]
+solution = '''La profondeur fait peur. La durée, elle, use la patience.'''
+
+[[question.test]]
+appel = '''attente([10, 12, 11, 10, 13, 12])'''
+attendu = '''2'''
+message = '''Deux jours sous 12.'''
+
+[[question.test]]
+appel = '''attente([5, 4, 3, 2, 6, 5])'''
+cache = true
+attendu = '''3'''
+message = '''Et avec une longue descente ?'''
+
+[[question.piege]]
+programme = '''
+def attente(p):
+    haut, n, pire = p[0], 0, 0
+    for v in p:
+        if v >= haut:
+            n = 0
+        else:
+            n = n + 1
+        pire = max(pire, n)
+    return pire
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quel est le nouveau sommet ?'''
+
+[[question.piege]]
+programme = '''
+def attente(p):
+    haut, n, pire = p[0], 0, 0
+    for v in p:
+        if v >= haut:
+            haut = v
+        else:
+            n = n + 1
+        pire = max(pire, n)
+    return pire
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le compteur repart-il ?'''
+
+[[question]]
+id = 'QUANT-409.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Une action bouge de **1,25 %** par jour. Une année compte 256 jours, un mois **16** jours environ.'''
+indices = [
+  '''Les racines de 256 et de 16.''',
+]
+solution = '''Un même danger, trois durées.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Volatilité **annuelle**, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''$1{,}25 \times 16$.'''
+
+[[question.partie.piege]]
+reponse = '320'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine du nombre de jours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Volatilité **mensuelle**, en % ?'''
+reponse = '5'
+unite = '%'
+verif = { calcul = '5' }
+solution = '''$1{,}25 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '1.67'
+erreur = 'methode:composition'
+retour = '''Un douzième de l'année, ou une racine ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pourquoi une **racine** ?'''
+solution = '''Des pas au hasard s'éloignent lentement.'''
+
+[[question.partie.choix]]
+texte = '''Les jours de hausse et de baisse se compensent en partie'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Les jours de Bourse sont moins nombreux que ceux du calendrier'''
+erreur = 'enonce:mal_lu'
+retour = '''N'as-tu pas déjà compté 256 jours ?'''
+
+[[question.partie.choix]]
+texte = '''Les prix finissent toujours par revenir à leur départ'''
+erreur = 'logique:cause'
+retour = '''Une action finit-elle toujours l'année où elle l'a commencée ?'''
+
+[[question]]
+id = 'QUANT-409.C1.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:analyse_donnees']
+enonce = '''Un camarade te montre son rapport : « Lumo a gagné 150 % en cinq ans. Aucun risque : elle n'a jamais perdu plus de 4 % en un jour. »'''
+indices = [
+  '''Un jour n'est pas une année.''',
+]
+solution = '''Trois questions simples, et le rapport change de visage.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que manque-t-il à « aucun risque » ?'''
+solution = '''Vingt jours à −3 % ne battent aucun record quotidien.'''
+
+[[question.partie.choix]]
+texte = '''La pire baisse, sur plusieurs mois'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le plus grand gain en un jour'''
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce une mesure de danger ?'''
+
+[[question.partie.choix]]
+texte = '''Le nombre de lignes du fichier'''
+erreur = 'enonce:mal_lu'
+retour = '''Cela mesure-t-il un danger ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''1 000 € placés au début : combien à la fin, en € ?'''
+reponse = '2500'
+unite = '€'
+verif = { calcul = '2500' }
+solution = '''$1\,000 + 1\,500$.'''
+
+[[question.partie.piege]]
+reponse = '1500'
+erreur = 'methode:etape_oubliee'
+retour = '''Le gain, ou le total ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'indice a gagné **160 %** sur la même durée. Que devient sa conclusion ?'''
+solution = '''Sans comparaison, un gros chiffre ne veut rien dire.'''
+
+[[question.partie.choix]]
+texte = '''Lumo a fait un peu moins bien que le marché'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rien ne change, 150 % reste un gros gain'''
+erreur = 'logique:cause'
+retour = '''Qu'aurait gagné quelqu'un sans rien choisir ?'''
+
+[[question.partie.choix]]
+texte = '''Lumo est mieux, car son risque est nul'''
+erreur = 'logique:cause'
+retour = '''Ce risque a-t-il été mesuré ?'''

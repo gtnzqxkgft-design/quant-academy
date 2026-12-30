@@ -1,0 +1,441 @@
+
+
+[[question]]
+id = 'QUANT-409.C3.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Tu places **$<<p>>$ %** dans une action de volatilité **$<<s0>>$ %**. Le reste dort sur un compte. Volatilité de l'**ensemble**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le compte ne bouge pas.''',
+]
+solution = '''$<<p>>$ % de $<<s0>>$ %. Garder du liquide est la façon la plus simple de se calmer.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tout l'argent est-il dans l'action ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''Une volatilité, ou une variance ?'''
+
+[[question.jeu]]
+valeurs = { p = '50', s0 = '20', r = '10', w1 = '20', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { p = '30', s0 = '15', r = '4.5', w1 = '15', w2 = '1.35' }
+
+[[question.jeu]]
+valeurs = { p = '80', s0 = '25', r = '20', w1 = '25', w2 = '16' }
+
+[[question]]
+id = 'QUANT-409.C3.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Construis la matrice des **covariances** à partir des volatilités et des corrélations.'''
+corrige = '''
+import numpy as np
+
+def covariance(vols, corr):
+    v = np.array(vols)
+    c = np.outer(v, v) * np.array(corr)
+    return c.round(2).tolist()
+'''
+depart = '''
+import numpy as np
+
+def covariance(vols, corr):
+    v = np.array(vols)
+    ___
+    return c.round(2).tolist()
+'''
+indices = [
+  '''Tous les produits de volatilités, case par case fois la corrélation.''',
+]
+solution = '''`np.outer` remplit la table de multiplication des volatilités.'''
+
+[[question.test]]
+appel = '''covariance([10, 20], [[1, 0.5], [0.5, 1]])'''
+attendu = '''[[100.0, 100.0], [100.0, 400.0]]'''
+message = '''Deux actions liées.'''
+
+[[question.test]]
+appel = '''covariance([5, 4], [[1, 0], [0, 1]])'''
+cache = true
+attendu = '''[[25, 0], [0, 16]]'''
+message = '''Et sans aucun lien ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def covariance(vols, corr):
+    v = np.array(vols)
+    c = np.diag(v ** 2)
+    return c.round(2).tolist()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les liens entre actions ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def covariance(vols, corr):
+    v = np.array(vols)
+    c = np.outer(v, v)
+    return c.round(2).tolist()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé les corrélations ?'''
+
+[[question]]
+id = 'QUANT-409.C3.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Trois actions sans lien, de variances **$<<a>>$**, **$<<b>>$** et **$<<c>>$**. Part de la **première** dans le portefeuille le plus calme, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Inverses : $1/<<a>>$, $1/<<b>>$, $1/<<c>>$. Leur somme : $<<z>>$.''',
+]
+solution = '''L'inverse de sa variance, divisé par la somme des inverses.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''La plus agitée reçoit-elle la plus grande part ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:cause'
+retour = '''Ont-elles la même variance ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '2', z = '2', r = '50', w1 = '20', w2 = '33.33' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '2', c = '1', z = '2', r = '25', w1 = '40', w2 = '33.33' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '5', c = '2', z = '0.8', r = '12.5', w1 = '58.82', w2 = '33.33' }
+
+[[question]]
+id = 'QUANT-409.C3.E04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Tu vises une volatilité `cible`. Réduis les poids, et mets le reste sur un **compte**, en dernier.'''
+corrige = '''
+def vise(w, vol, cible):
+    k = cible / vol
+    r = [round(k * x, 3) for x in w]
+    r.append(round(1 - k, 3))
+    return r
+'''
+depart = '''
+def vise(w, vol, cible):
+    ___
+    r = [round(k * x, 3) for x in w]
+    r.append(round(1 - k, 3))
+    return r
+'''
+indices = [
+  '''La cible, divisée par la volatilité actuelle.''',
+]
+solution = '''Les proportions entre actions ne changent pas. Seule la quantité de risque change.'''
+
+[[question.test]]
+appel = '''vise([0.5, 0.5], 20, 5)'''
+attendu = '''[0.125, 0.125, 0.75]'''
+message = '''Un quart investi, trois quarts au calme.'''
+
+[[question.test]]
+appel = '''vise([0.8, 0.2], 10, 8)'''
+cache = true
+attendu = '''[0.64, 0.16, 0.2]'''
+message = '''Et pour une petite réduction ?'''
+
+[[question.piege]]
+programme = '''
+def vise(w, vol, cible):
+    k = vol / cible
+    r = [round(k * x, 3) for x in w]
+    r.append(round(1 - k, 3))
+    return r
+'''
+erreur = 'signe:sens'
+retour = '''Faut-il réduire, ou augmenter ?'''
+
+[[question.piege]]
+programme = '''
+def vise(w, vol, cible):
+    k = 1 - cible / vol
+    r = [round(k * x, 3) for x in w]
+    r.append(round(1 - k, 3))
+    return r
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La part investie, ou la part du compte ?'''
+
+[[question]]
+id = 'QUANT-409.C3.E05'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Poids proposés : **55 %, 30 %, 15 %**. Plafond : **40 %**. Le surplus se partage selon les poids des autres.'''
+indices = [
+  '''Les deux autres pèsent 45 à eux deux.''',
+]
+solution = '''Toujours vérifier : le total, puis chaque plafond.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Surplus, en points ?'''
+reponse = '15'
+verif = { calcul = '15' }
+solution = '''$55 - 40$.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:mal_lu'
+retour = '''Le plafond, ou ce qui dépasse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Nouvelle part du deuxième, en % ?'''
+reponse = '40'
+unite = '%'
+verif = { calcul = '40' }
+solution = '''Deux tiers de 15 : 10 points.'''
+
+[[question.partie.piege]]
+reponse = '37.5'
+erreur = 'enonce:mal_lu'
+retour = '''À égalité, ou selon les poids ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Somme des trois nouvelles parts, en % ?'''
+reponse = '100'
+unite = '%'
+verif = { calcul = '100' }
+solution = '''$40 + 40 + 20$.'''
+
+[[question.partie.piege]]
+reponse = '85'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu redistribué le surplus ?'''
+
+[[question]]
+id = 'QUANT-409.C3.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Avant d'envoyer des poids, contrôle-les. Rends la liste des **règles violées**.'''
+corrige = '''
+def controle(w, m):
+    e = []
+    if abs(sum(w) - 1) > 0.01:
+        e.append('somme')
+    if max(w) > m + 1e-6:
+        e.append('plafond')
+    if min(w) < 0:
+        e.append('vente')
+    return e
+'''
+depart = '''
+def controle(w, m):
+    e = []
+    ___
+        e.append('somme')
+    if max(w) > m + 1e-6:
+        e.append('plafond')
+    if min(w) < 0:
+        e.append('vente')
+    return e
+'''
+indices = [
+  '''La distance à 1, avec une petite tolérance.''',
+]
+solution = '''Des poids arrondis ne tombent jamais pile sur 1. On compare avec une tolérance, pas avec `==`.'''
+
+[[question.test]]
+appel = '''controle([0.333, 0.333, 0.333], 0.8)'''
+attendu = '''[]'''
+message = '''Trois tiers arrondis : rien à signaler.'''
+
+[[question.test]]
+appel = '''controle([0.5, 0.3], 0.6)'''
+cache = true
+attendu = '''['somme']'''
+message = '''Et s'il manque 20 % ?'''
+
+[[question.test]]
+appel = '''controle([0.9, 0.3, -0.2], 0.6)'''
+cache = true
+attendu = '''['plafond', 'vente']'''
+message = '''Et avec deux règles violées ?'''
+
+[[question.piege]]
+programme = '''
+def controle(w, m):
+    e = []
+    if sum(w) != 1:
+        e.append('somme')
+    if max(w) > m + 1e-6:
+        e.append('plafond')
+    if min(w) < 0:
+        e.append('vente')
+    return e
+'''
+erreur = 'logique:cause'
+retour = '''Trois poids arrondis font-ils exactement 1 ?'''
+
+[[question.piege]]
+programme = '''
+def controle(w, m):
+    e = []
+    if sum(w) > 1.01:
+        e.append('somme')
+    if max(w) > m + 1e-6:
+        e.append('plafond')
+    if min(w) < 0:
+        e.append('vente')
+    return e
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Et si le total est trop petit ?'''
+
+[[question]]
+id = 'QUANT-409.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Une année neuve. Portefeuille calculé : volatilité **12 %**, **200 %** échangés, frais de **0,1 %** par ordre. Poids égaux : volatilité **13 %**, rien d'échangé.'''
+indices = [
+  '''Compare un gain incertain à un coût certain.''',
+]
+solution = '''Un point de volatilité, contre 0,2 % par an. La réponse dépend de toi, pas du programme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Frais du portefeuille calculé, en % par an ?'''
+reponse = '0.2'
+unite = '%'
+verif = { calcul = '0.2' }
+solution = '''0,1 % de 200 %.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'unite:pourcentage'
+retour = '''Un pourcentage d'un pourcentage ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Baisse de volatilité obtenue, en **points** ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$13 - 12$.'''
+
+[[question.partie.piege]]
+reponse = '7.7'
+erreur = 'enonce:mal_lu'
+retour = '''Des points, ou une proportion ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que faut-il encore **savoir** avant de choisir ?'''
+solution = '''Une année peut mentir.'''
+
+[[question.partie.choix]]
+texte = '''Si cet écart revient sur d'autres années'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le nom du logiciel utilisé'''
+erreur = 'enonce:mal_lu'
+retour = '''Le portefeuille le sait-il ?'''
+
+[[question.partie.choix]]
+texte = '''Quelle action a le plus monté'''
+erreur = 'logique:donnees_futures'
+retour = '''Le savait-on au moment de choisir ?'''
+
+[[question]]
+id = 'QUANT-409.C3.E08'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:portefeuille_minimal']
+enonce = '''Un camarade : « Mon portefeuille optimal : 6 % de volatilité, 85 % dans une seule action, calculé sur 40 jours avec 30 actions. »'''
+indices = [
+  '''Compte les jours, les actions, la concentration.''',
+]
+solution = '''Trois signaux d'alarme en une seule phrase.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Que penses-tu des **40 jours** ?'''
+solution = '''Des covariances mesurées sur presque rien.'''
+
+[[question.partie.choix]]
+texte = '''C'est trop peu pour 30 actions'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''C'est assez, les marchés changent vite'''
+erreur = 'logique:cause'
+retour = '''Combien de liens faut-il mesurer entre 30 actions ?'''
+
+[[question.partie.choix]]
+texte = '''C'est trop, une semaine suffit'''
+erreur = 'signe:sens'
+retour = '''Moins de jours donnent-ils de meilleures mesures ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de **paires** d'actions, donc de covariances à estimer ?'''
+reponse = '435'
+verif = { calcul = '435' }
+solution = '''$30 \times 29 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'enonce:mal_lu'
+retour = '''Des actions, ou des paires ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel **premier** geste lui conseilles-tu ?'''
+solution = '''Avant tout raffinement, regarder ce que donne la suite.'''
+
+[[question.partie.choix]]
+texte = '''Mesurer la volatilité sur des jours neufs'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Garder les 85 %, puisque le calcul les veut'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il si cette action s'effondre ?'''
+
+[[question.partie.choix]]
+texte = '''Passer à 60 actions pour diversifier encore'''
+erreur = 'logique:cause'
+retour = '''Aurait-il plus de jours pour les mesurer ?'''

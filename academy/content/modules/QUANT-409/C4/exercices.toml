@@ -1,0 +1,422 @@
+
+
+[[question]]
+id = 'QUANT-409.C4.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:moteur_test']
+enonce = '''Ce soir : **$<<c>>$ €** d'argent et **$<<n>>$ actions** à **$<<p>>$ €**. **Valeur** du portefeuille, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<c>>+<<n>>*<<p>>' }
+indices = [
+  '''Les actions valent $<<z>>$ €.''',
+]
+solution = '''La valeur ne change pas quand on achète, sauf des frais. C'est un bon contrôle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'argent qui dort compte-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les actions ?'''
+
+[[question.jeu]]
+valeurs = { c = '320', n = '12', p = '40', z = '480', r = '800', w1 = '480', w2 = '320' }
+
+[[question.jeu]]
+valeurs = { c = '1500', n = '8', p = '75', z = '600', r = '2100', w1 = '600', w2 = '1500' }
+
+[[question.jeu]]
+valeurs = { c = '60', n = '30', p = '9', z = '270', r = '330', w1 = '270', w2 = '60' }
+
+[[question]]
+id = 'QUANT-409.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:moteur_test']
+enonce = '''Décale une liste de signaux d'**un jour** : le signal d'hier devient la position d'aujourd'hui. Le premier jour, on est dehors.'''
+corrige = '''
+def decale(s):
+    return [0] + s[:-1]
+'''
+depart = '''
+def decale(s):
+    ___
+'''
+indices = [
+  '''Un zéro devant, et le dernier signal disparaît.''',
+]
+solution = '''Avec pandas, la même idée s'écrit `s.shift(1)`.'''
+
+[[question.test]]
+appel = '''decale([1, 1, 0, 1])'''
+attendu = '''[0, 1, 1, 0]'''
+message = '''Tout glisse d'une case.'''
+
+[[question.test]]
+appel = '''decale([0, 1])'''
+cache = true
+attendu = '''[0, 0]'''
+message = '''Et avec deux jours ?'''
+
+[[question.piege]]
+programme = '''
+def decale(s):
+    return s[1:] + [0]
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Décales-tu vers demain, ou vers hier ?'''
+
+[[question.piege]]
+programme = '''
+def decale(s):
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu décalé quelque chose ?'''
+
+[[question]]
+id = 'QUANT-409.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:moteur_test']
+enonce = '''Départ : **2 000 €**. Chaque ordre coûte **4 €**. Tu achètes **15 actions** à **60 €**, puis tu les vends à **58 €**.'''
+indices = [
+  '''Suis l'argent, ordre après ordre.''',
+]
+solution = '''30 € perdus sur les actions, 8 € en frais.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Argent après l'**achat**, en € ?'''
+reponse = '1096'
+unite = '€'
+verif = { calcul = '1096' }
+solution = '''$2\,000 - 900 - 4$.'''
+
+[[question.partie.piege]]
+reponse = '1100'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Argent après la **vente**, en € ?'''
+reponse = '1962'
+unite = '€'
+verif = { calcul = '1962' }
+solution = '''$1\,096 + 870 - 4$.'''
+
+[[question.partie.piege]]
+reponse = '1970'
+erreur = 'signe:sens'
+retour = '''Les frais d'une vente entrent-ils, ou sortent-ils ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À quel prix fallait-il vendre pour **ne rien perdre**, en € ? Au centime.'''
+reponse = '60.53'
+unite = '€'
+tolerance = '0.01'
+verif = { calcul = '60.53' }
+solution = '''8 € de frais répartis sur 15 actions, au-dessus de 60 €.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''Qui paie les deux frais ?'''
+
+[[question]]
+id = 'QUANT-409.C4.E04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-409:moteur_test']
+enonce = '''Combien d'actions **entières** peux-tu acheter, frais compris ?'''
+corrige = '''
+def combien(cash, p, f):
+    q = (cash - f) // p
+    return max(q, 0)
+'''
+depart = '''
+def combien(cash, p, f):
+    ___
+    return max(q, 0)
+'''
+indices = [
+  '''Mets les frais de côté d'abord.''',
+]
+solution = '''Le symbole `//` garde la partie entière. Le reste dort sur le compte.'''
+
+[[question.test]]
+appel = '''combien(1000, 100, 5)'''
+attendu = '''9'''
+message = '''Dix actions ne laisseraient rien pour les frais.'''
+
+[[question.test]]
+appel = '''combien(550, 60, 2)'''
+cache = true
+attendu = '''9'''
+message = '''Et quand la division ne tombe pas juste ?'''
+
+[[question.piege]]
+programme = '''
+def combien(cash, p, f):
+    q = cash // p
+    return max(q, 0)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avec quoi paies-tu les frais ?'''
+
+[[question.piege]]
+programme = '''
+def combien(cash, p, f):
+    q = (cash - f) / p
+    return max(q, 0)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Peut-on acheter un morceau d'action ici ?'''
+
+[[question]]
+id = 'QUANT-409.C4.E05'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-409:moteur_test']
+enonce = '''En **deux ans**, ta stratégie passe de **$<<a>>$** à **$<<b>>$ €**. Rendement **par an**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quel nombre, multiplié par lui-même, donne $<<z>>$ ?''',
+]
+solution = '''Les années se multiplient. Diviser le total par deux donne un nombre un peu trop beau.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:racine'
+retour = '''Les gains de la deuxième année portent-ils aussi sur ceux de la première ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Sur combien d'années ?'''
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '1210', z = '1.21', r = '10', w1 = '10.5', w2 = '21' }
+
+[[question.jeu]]
+valeurs = { a = '500', b = '720', z = '1.44', r = '20', w1 = '22', w2 = '44' }
+
+[[question.jeu]]
+valeurs = { a = '800', b = '882', z = '1.1025', r = '5', w1 = '5.125', w2 = '10.25' }
+
+[[question]]
+id = 'QUANT-409.C4.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:moteur_test']
+enonce = '''Deux moteurs devraient donner la même courbe. Trouve le **premier jour** où ils se séparent, ou −1.'''
+corrige = '''
+def premier_ecart(a, b):
+    for i in range(len(a)):
+        if abs(a[i] - b[i]) > 0.01:
+            return i
+    return -1
+'''
+depart = '''
+def premier_ecart(a, b):
+    for i in range(len(a)):
+        ___
+            return i
+    return -1
+'''
+indices = [
+  '''La distance entre les deux, avec une tolérance.''',
+]
+solution = '''Le premier jour d'écart mène presque toujours droit à la ligne fautive.'''
+
+[[question.test]]
+appel = '''premier_ecart([100, 101.001, 99], [100, 101, 103])'''
+attendu = '''2'''
+message = '''Un arrondi au jour 1, une vraie erreur au jour 2.'''
+
+[[question.test]]
+appel = '''premier_ecart([50, 60], [50, 55])'''
+cache = true
+attendu = '''1'''
+message = '''Et si c'est le premier moteur qui dépasse ?'''
+
+[[question.piege]]
+programme = '''
+def premier_ecart(a, b):
+    for i in range(len(a)):
+        if a[i] - b[i] > 0.01:
+            return i
+    return -1
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Et si le premier moteur est en dessous ?'''
+
+[[question.piege]]
+programme = '''
+def premier_ecart(a, b):
+    for i in range(len(a)):
+        if a[i] != b[i]:
+            return i
+    return -1
+'''
+erreur = 'logique:cause'
+retour = '''Un arrondi est-il une erreur ?'''
+
+[[question]]
+id = 'QUANT-409.C4.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-409:moteur_test']
+enonce = '''Un camarade : « Ma stratégie fait **+90 %** par an. J'ai essayé 300 réglages sur 2 ans. Je n'ai pas compté les frais : 1 500 ordres par an, c'est négligeable. »'''
+indices = [
+  '''Une remarque par phrase.''',
+]
+solution = '''Trois questions simples, et le miracle se dégonfle.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Son capital : **10 000 €**. À **2 €** l'ordre, combien paie-t-il par an, en % du capital ?'''
+reponse = '30'
+unite = '%'
+verif = { calcul = '30' }
+solution = '''3 000 € sur 10 000 €.'''
+
+[[question.partie.piege]]
+reponse = '3000'
+erreur = 'enonce:mal_lu'
+retour = '''Des euros, ou une part du capital ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que penses-tu des **300 réglages** ?'''
+solution = '''Le meilleur de 300 essais brille toujours.'''
+
+[[question.partie.choix]]
+texte = '''Le meilleur doit une partie de son score au hasard'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Plus on essaie, plus le résultat est sûr'''
+erreur = 'logique:cause'
+retour = '''Que donnerait le meilleur de 300 placebos ?'''
+
+[[question.partie.choix]]
+texte = '''C'est sans effet, car un seul réglage sera utilisé à la fin'''
+erreur = 'logique:cause'
+retour = '''Comment a-t-il été choisi ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel contrôle lui demandes-tu **en premier** ?'''
+solution = '''Gratuit, rapide, et sans pitié.'''
+
+[[question.partie.choix]]
+texte = '''Sa stratégie, avec frais, sur une année qu'il n'a jamais utilisée'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un graphique en couleurs de ses gains'''
+erreur = 'logique:cause'
+retour = '''Que prouverait-il de plus ?'''
+
+[[question.partie.choix]]
+texte = '''Encore 300 réglages, pour confirmer'''
+erreur = 'logique:cause'
+retour = '''Sur les mêmes deux années ?'''
+
+[[question]]
+id = 'QUANT-409.C4.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:moteur_test']
+enonce = '''Mesure la **patience** : le plus grand nombre de jours de suite passés sous le dernier sommet.'''
+corrige = '''
+def attente(v):
+    h = v[0]
+    n = m = 0
+    for x in v:
+        if x >= h:
+            h = x
+            n = 0
+        else:
+            n = n + 1
+        m = max(m, n)
+    return m
+'''
+depart = '''
+def attente(v):
+    h = v[0]
+    n = m = 0
+    for x in v:
+        ___
+            h = x
+            n = 0
+        else:
+            n = n + 1
+        m = max(m, n)
+    return m
+'''
+indices = [
+  '''A-t-on retrouvé le dernier sommet ?''',
+]
+solution = '''Une baisse de 20 % effacée en un mois se supporte. En six ans, beaucoup abandonnent.'''
+
+[[question.test]]
+appel = '''attente([100, 120, 110, 105, 119, 121])'''
+attendu = '''3'''
+message = '''Trois jours sous le sommet de 120.'''
+
+[[question.test]]
+appel = '''attente([50, 50, 50])'''
+cache = true
+attendu = '''0'''
+message = '''Et si rien ne bouge ?'''
+
+[[question.piege]]
+programme = '''
+def attente(v):
+    h = v[0]
+    n = m = 0
+    for x in v:
+        if x >= v[0]:
+            h = x
+            n = 0
+        else:
+            n = n + 1
+        m = max(m, n)
+    return m
+'''
+erreur = 'enonce:mauvaise_donnee'
+retour = '''Le départ, ou le dernier sommet ?'''
+
+[[question.piege]]
+programme = '''
+def attente(v):
+    h = v[0]
+    n = m = 0
+    for x in v:
+        if x > h:
+            h = x
+            n = 0
+        else:
+            n = n + 1
+        m = max(m, n)
+    return m
+'''
+erreur = 'inegalite:borne'
+retour = '''Être pile au sommet, est-ce être dessous ?'''

@@ -1,0 +1,404 @@
+
+
+[[question]]
+id = 'QUANT-409.C2.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Quatre avenirs : 80, 90, **$<<p>>$** et **$<<q>>$ €**. Droit d'achat à **100 €**, taux nul. Prix, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Gains : 0, 0, $<<y>>$ et $<<z>>$.''',
+]
+solution = '''On divise par quatre, pas par deux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux avenirs sans gain comptent-ils ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:ordre_des_etapes'
+retour = '''As-tu fait la moyenne des prix d'abord ?'''
+
+[[question.jeu]]
+valeurs = { p = '108', q = '120', y = '8', z = '20', r = '7', w1 = '14', w2 = '-0.5' }
+
+[[question.jeu]]
+valeurs = { p = '112', q = '136', y = '12', z = '36', r = '12', w1 = '24', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { p = '102', q = '106', y = '2', z = '6', r = '2', w1 = '4', w2 = '-5.5' }
+
+[[question]]
+id = 'QUANT-409.C2.E02'
+type = 'code'
+niveau = 1
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Rends le gain d'un droit d'**achat** ou de **vente**.'''
+corrige = '''
+def gain(p, k, sens):
+    if sens == 'achat':
+        return max(p - k, 0)
+    return max(k - p, 0)
+'''
+depart = '''
+def gain(p, k, sens):
+    if sens == 'achat':
+        return max(p - k, 0)
+    ___
+'''
+indices = [
+  '''L'inverse du droit d'achat.''',
+]
+solution = '''Une seule fonction pour les deux : moins de lignes, moins d'erreurs.'''
+
+[[question.test]]
+appel = '''gain(90, 100, 'vente')'''
+attendu = '''10'''
+message = '''Vendre 100 ce qui vaut 90.'''
+
+[[question.test]]
+appel = '''gain(120, 100, 'vente')'''
+cache = true
+attendu = '''0'''
+message = '''Et si l'action a monté ?'''
+
+[[question.piege]]
+programme = '''
+def gain(p, k, sens):
+    if sens == 'achat':
+        return max(p - k, 0)
+    return max(p - k, 0)
+'''
+erreur = 'signe:sens'
+retour = '''Que gagne celui qui vend 100 ce qui vaut 90 ?'''
+
+[[question.piege]]
+programme = '''
+def gain(p, k, sens):
+    if sens == 'achat':
+        return max(p - k, 0)
+    return k - p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Es-tu obligé de vendre ?'''
+
+[[question]]
+id = 'QUANT-409.C2.E03'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Action : **$<<p>>$ €**. Taux : **$<<a>>$ %** par an. Tu simules un an, avec le bon `r`. Vers quelle **moyenne** doivent tendre tes prix finaux, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''En moyenne, l'action rapporte le taux sans risque.''',
+]
+solution = '''Un contrôle simple : fais-le avant de regarder la moindre option. Ici, on compte le taux une fois par an.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'argent ne rapporte-t-il rien pendant un an ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''L'intérêt, ou le prix final ?'''
+
+[[question.jeu]]
+valeurs = { p = '100', a = '5', r = '105', w1 = '100', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { p = '80', a = '2.5', r = '82', w1 = '80', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { p = '250', a = '4', r = '260', w1 = '250', w2 = '10' }
+
+[[question]]
+id = 'QUANT-409.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Écris ce contrôle : l'écart entre la moyenne simulée et $S_0\,e^{rT}$, compté en **erreurs types**.'''
+corrige = '''
+import numpy as np
+
+def controle(fin, s, r, t):
+    fin = np.array(fin)
+    m = fin.mean()
+    e = fin.std() / len(fin) ** 0.5
+    d = (m - s * np.exp(r*t)) / e
+    return round(float(d), 1)
+'''
+depart = '''
+import numpy as np
+
+def controle(fin, s, r, t):
+    fin = np.array(fin)
+    m = fin.mean()
+    e = fin.std() / len(fin) ** 0.5
+    ___
+    return round(float(d), 1)
+'''
+indices = [
+  '''La différence, divisée par e.''',
+]
+solution = '''Au-delà de 3, cherche une erreur dans le programme.'''
+
+[[question.test]]
+appel = '''controle([90, 110, 130, 110], 100, 0.05, 1)'''
+attendu = '''0.7'''
+message = '''Un écart banal.'''
+
+[[question.test]]
+appel = '''controle([50, 54], 50, 0.1, 1)'''
+cache = true
+attendu = '''-2.3'''
+message = '''Et sous la valeur attendue ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def controle(fin, s, r, t):
+    fin = np.array(fin)
+    m = fin.mean()
+    e = fin.std() / len(fin) ** 0.5
+    d = (m - s) / e
+    return round(float(d), 1)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La moyenne attendue est-elle le prix de départ ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+
+def controle(fin, s, r, t):
+    fin = np.array(fin)
+    m = fin.mean()
+    e = fin.std() / len(fin) ** 0.5
+    d = m - s * np.exp(r*t)
+    return round(float(d), 1)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Des euros, ou des erreurs types ?'''
+
+[[question]]
+id = 'QUANT-409.C2.E05'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-409:prix_simulation']
+enonce = '''**2 500** avenirs. Gain moyen actualisé : **8 €**. Écart type des gains : **10 €**.'''
+indices = [
+  '''Racine de 2 500 : 50.''',
+]
+solution = '''Un prix, une marge, un coût en tirages.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Erreur type**, en € ?'''
+reponse = '0.2'
+unite = '€'
+verif = { calcul = '0.2' }
+solution = '''$10 \div 50$.'''
+
+[[question.partie.piege]]
+reponse = '0.004'
+erreur = 'methode:racine_oubliee'
+retour = '''As-tu pris la racine de 2 500 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Bas** de la fourchette à deux erreurs types, en € ?'''
+reponse = '7.6'
+unite = '€'
+verif = { calcul = '7.6' }
+solution = '''$8 - 0{,}4$.'''
+
+[[question.partie.piege]]
+reponse = '7.8'
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'erreurs types ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien d'avenirs pour diviser la marge par **deux** ?'''
+reponse = '10000'
+verif = { calcul = '10000' }
+solution = '''$2\,500 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '5000'
+erreur = 'methode:racine_oubliee'
+retour = '''Deux fois plus de tirages suffisent-ils ?'''
+
+[[question]]
+id = 'QUANT-409.C2.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Combien d'avenirs pour atteindre une erreur type `cible` ? `s` : écart type des gains.'''
+corrige = '''
+import math
+
+def besoin(s, cible):
+    n = (s / cible) ** 2
+    return math.ceil(n)
+'''
+depart = '''
+import math
+
+def besoin(s, cible):
+    ___
+    return math.ceil(n)
+'''
+indices = [
+  '''On retourne la formule de l'erreur type.''',
+]
+solution = '''Fais ce calcul **avant** de lancer un programme qui durera une heure.'''
+
+[[question.test]]
+appel = '''besoin(12, 0.25)'''
+attendu = '''2304'''
+message = '''Quarante-huit au carré.'''
+
+[[question.test]]
+appel = '''besoin(10, 0.5)'''
+cache = true
+attendu = '''400'''
+message = '''Et avec une cible moins exigeante ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def besoin(s, cible):
+    n = s / cible
+    return math.ceil(n)
+'''
+erreur = 'puissance:exposant'
+retour = '''As-tu mis au carré ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def besoin(s, cible):
+    n = (s / cible) ** 0.5
+    return math.ceil(n)
+'''
+erreur = 'puissance:exposant'
+retour = '''Une racine, ou un carré ?'''
+
+[[question]]
+id = 'QUANT-409.C2.E07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Chemin : $<<a>>$, $<<b>>$, $<<c>>$ €. Ce droit paie le **plus haut** du chemin, moins $<<h>>$ €. Gain, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '<<b>>-<<h>>' }
+indices = [
+  '''Le plus haut : $<<b>>$ €.''',
+]
+solution = '''Un droit de rêve, donc très cher.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le dernier prix, ou le plus haut ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''La moyenne, ou le plus haut ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '126', c = '110', h = '105', r = '21', w1 = '5', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '60', b = '75', c = '62', h = '58', r = '17', w1 = '4', w2 = '7.67' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '240', c = '215', h = '210', r = '30', w1 = '5', w2 = '8.33' }
+
+[[question]]
+id = 'QUANT-409.C2.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-409:prix_simulation']
+enonce = '''Le droit d'achat à `k`, **annulé** si le cours touche `b`.'''
+corrige = '''
+def barriere(chemins, k, b):
+    g = []
+    for c in chemins:
+        if max(c) >= b:
+            g.append(0)
+        else:
+            g.append(max(c[-1] - k, 0))
+    return round(sum(g) / len(g), 2)
+'''
+depart = '''
+def barriere(chemins, k, b):
+    g = []
+    for c in chemins:
+        ___
+            g.append(0)
+        else:
+            g.append(max(c[-1] - k, 0))
+    return round(sum(g) / len(g), 2)
+'''
+indices = [
+  '''Le plus haut du chemin a-t-il atteint `b` ?''',
+]
+solution = '''Ajoute des dates au chemin, et regarde le prix baisser : tu rattrapes les passages oubliés.'''
+
+[[question.test]]
+appel = '''barriere([[100, 118, 126], [100, 134, 120]], 100, 130)'''
+attendu = '''13.0'''
+message = '''Un vivant, un annulé.'''
+
+[[question.test]]
+appel = '''barriere([[100, 90, 104], [100, 140, 150]], 100, 130)'''
+cache = true
+attendu = '''2.0'''
+message = '''Et si le chemin annulé finit très haut ?'''
+
+[[question.piege]]
+programme = '''
+def barriere(chemins, k, b):
+    g = []
+    for c in chemins:
+        if c[-1] >= b:
+            g.append(0)
+        else:
+            g.append(max(c[-1] - k, 0))
+    return round(sum(g) / len(g), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La fin du chemin, ou tout le chemin ?'''
+
+[[question.piege]]
+programme = '''
+def barriere(chemins, k, b):
+    g = []
+    for c in chemins:
+        if max(c) < b:
+            g.append(0)
+        else:
+            g.append(max(c[-1] - k, 0))
+    return round(sum(g) / len(g), 2)
+'''
+erreur = 'signe:sens'
+retour = '''Annules-tu ceux qui touchent, ou les autres ?'''
