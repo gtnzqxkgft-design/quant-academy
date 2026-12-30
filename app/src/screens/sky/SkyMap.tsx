@@ -38,7 +38,7 @@ const K_MAX = 3.2;
 const READ_K = 1.75;                 // zoom at which every name is readable (a slot of ~105 px)
 const OPEN_K = 1.15;                 // zoom of the first view, around the star he stands on
 const SHORT: Record<Domain, string> = {
-  maths: 'Maths', physique: 'Physique', info: 'Info', ia: 'IA', finance: 'Finance', pro: 'Pro',
+  maths: 'Maths', physique: 'Physique', info: 'Info', ia: 'IA', logistique: 'Logistique', finance: 'Finance', pro: 'Pro',
 };
 
 const reduceMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -57,6 +57,7 @@ DOMAINS: tuple[tuple[str, str], ...] = (
     ('physique', 'Physique et espace'),
     ('info', 'Informatique'),
     ('ia', 'Intelligence artificielle'),
+    ('logistique', 'Logistique et supply chain'),
     ('finance', 'Finance'),
     ('pro', 'Développement professionnel'),
 )
@@ -66,6 +67,7 @@ DEPARTMENTS: tuple[tuple[str, str, str], ...] = (
     ('PROB', 'Probabilités et statistiques', 'maths'),
     ('INFO', 'Informatique et programmation', 'info'),
     ('IA', 'Intelligence artificielle', 'ia'),
+    ('LOG', 'Logistique et supply chain', 'logistique'),
     ('FIN', 'Finance et marchés', 'finance'),
     ('QUANT', 'Finance quantitative et recherche', 'finance'),
     ('PORT', 'Gestion de portefeuille', 'finance'),
@@ -624,6 +626,7 @@ FIGURE_INKS: Mapping[str, tuple[tuple[str, str], tuple[str, str]]] = {
     'physique': (('#4A5AA0', '#93A0D6'), ('#B9BFE6', '#8A97D0')),
     'info': (('#1F6B73', '#6FB3B8'), ('#86CDD0', '#58A5AB')),
     'ia': (('#9A4A33', '#DB937A'), ('#EFA48A', '#CF7B5F')),
+    'logistique': (('#5F6B2E', '#A9B56E'), ('#C3CF8A', '#94A257')),
     'finance': (('#2B6B52', '#7DB898'), ('#9ED3B9', '#62A585')),
     'pro': (('#7A6033', '#C6A96F'), ('#DCC69C', '#B7995C')),
 }

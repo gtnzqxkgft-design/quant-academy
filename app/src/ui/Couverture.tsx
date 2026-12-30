@@ -73,11 +73,24 @@ const suite = (from: number, to: number, step: number) => Array.from({ length: M
 const grille = `${suite(0, L, 24).map((x) => `M${x} 0V${H}`).join('')}${suite(0, H, 24).map((y) => `M0 ${y}H${L}`).join('')}`;
 const RESEAU = reseau();
 
+/** The routes of one port to forty others: each one leaves the quay and bends with its length. */
+const ROUTES = suite(-60, L + 60, 15).map((x, k) => {
+  const y = 34 + 26 * ((k * 5) % 4);
+  return `M336 206Q${((336 + x) / 2).toFixed(0)} ${(y - 30 - Math.abs(336 - x) * 0.22).toFixed(0)} ${x} ${y}`;
+}).join('');
+
+/** Containers on the quay: left edge, top, colour, colour of the ribs. */
+const BOITES: readonly (readonly [number, number, string, string])[] = [
+  [196, 150, '#E9EDCB', '#A9B56E'], [290, 150, '#262C12', '#5F6B2E'], [384, 150, '#A9B56E', '#5F6B2E'],
+  [243, 106, '#A9B56E', '#5F6B2E'], [337, 106, '#E9EDCB', '#A9B56E'],
+];
+
 /** The fine lines alone: behind the mark of a module. */
 const TRAMES: Record<Matiere, ReactNode> = {
   maths: <path d={tangentes(L, H, 44)} fill="none" stroke="#DCE8F2" strokeWidth="0.9" opacity="0.32" />,
   finance: <path d={marches(20, 9, 150, 7)} fill="none" stroke="#DDEBE4" strokeLinejoin="round" opacity="0.32" />,
   ia: <g stroke="#F6E3D8" opacity="0.34">{RESEAU.liens.map(({ d, w }) => <path key={d} d={d} strokeWidth={w.toFixed(1)} />)}</g>,
+  logistique: <path d={ROUTES} fill="none" stroke="#E9EDCB" strokeWidth="0.9" opacity="0.3" />,
   info: <path d={grille} stroke="#CFE3E4" strokeWidth="0.7" opacity="0.28" />,
   studio: <path d={grille} stroke="#CFE0F0" strokeWidth="0.7" opacity="0.16" />,
   physique: (
@@ -122,6 +135,20 @@ const DESSINS: Record<Matiere, ReactNode> = {
     <>
       <g stroke="#F6E3D8" opacity="0.3">{RESEAU.liens.map(({ d, w }) => <path key={d} d={d} strokeWidth={w.toFixed(1)} />)}</g>
       {RESEAU.noeuds.map(({ x, y, r, vif }) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={vif ? '#F3D9B4' : '#FBF3EC'} />)}
+    </>
+  ),
+  logistique: (
+    <>
+      <path d="M150 192h340" stroke="#E9EDCB" strokeWidth="3" strokeLinecap="round" opacity="0.5" />
+      {BOITES.map(([x, y, fond, trait]) => (
+        <g key={`${x}-${y}`}>
+          <rect x={x} y={y} width="90" height="40" rx="3" fill={fond} />
+          <path d={suite(x + 12, x + 84, 11).map((q) => `M${q} ${y + 8}v24`).join('')} stroke={trait} strokeWidth="2.5" />
+        </g>
+      ))}
+      <path d="M335 -4v20M335 16l-36 24M335 16l36 24" fill="none" stroke="#F4F1E4" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="290" y="40" width="90" height="40" rx="3" fill={OCRE} />
+      <path d={suite(302, 374, 11).map((q) => `M${q} 48v24`).join('')} stroke="#A9732F" strokeWidth="2.5" />
     </>
   ),
   info: (

@@ -12,11 +12,11 @@ import { shelves } from './library';
 
 /** A short name for a tile: the whole one is the title of the page it opens. */
 const SHORT: Record<string, string> = {
-  maths: 'Maths et probabilités', physique: 'Physique et espace', info: 'Informatique', ia: 'Intelligence artificielle', finance: 'Finance', pro: 'Métier et entretiens',
+  maths: 'Maths et probabilités', physique: 'Physique et espace', info: 'Informatique', ia: 'Intelligence artificielle', logistique: 'Logistique et supply chain', finance: 'Finance', pro: 'Métier et entretiens',
 };
 
-const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info', ia: 'IA' };
-const ORDER = ['maths', 'finance', 'physique', 'ia', 'info', 'pro'];
+const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info', ia: 'IA', logistique: 'Logistique' };
+const ORDER = ['maths', 'finance', 'physique', 'ia', 'logistique', 'info', 'pro'];
 const place = (id: string): number => { const k = ORDER.indexOf(id); return k < 0 ? ORDER.length : k; };
 
 /** The workshop is not a subject, but it is reached from here: a phone has no tab for it. */
