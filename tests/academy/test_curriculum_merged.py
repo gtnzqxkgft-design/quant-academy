@@ -385,8 +385,8 @@ def test_diriger_fiches_are_complete():
     new = [m for m in c.modules.values() if m.departement == 'PRO' and m.optionnel]
     assert len(new) == 28 - 5
     for module in new:
-        # PRO-104, PRO-107 and PRO-203 are shared with other paths and open for writing
-        assert module.statut == ('brouillon' if module.id in ('PRO-104', 'PRO-107', 'PRO-203') else 'fiche'), module.id
+        # PRO-104, PRO-107, PRO-203 and PRO-204 are shared with other paths and open for writing
+        assert module.statut == ('brouillon' if module.id in ('PRO-104', 'PRO-107', 'PRO-203', 'PRO-204') else 'fiche'), module.id
         assert module.mois_debut >= 2, module.id
         assert module.niveau == ('fondamental' if module.phase == 1 else
                                  'intermediaire' if module.phase <= 3 else 'avance'), module.id
@@ -412,7 +412,7 @@ def test_path_logistics():
     own = [m for m in path.modules if m.startswith('LOG-')]
     assert own == ['LOG-101', 'LOG-102', 'LOG-103', 'LOG-203', 'LOG-307', 'LOG-202', 'LOG-201', 'LOG-301', 'LOG-302', 'LOG-304',
                    'LOG-305', 'LOG-306', 'LOG-303', 'LOG-308', 'LOG-401', 'LOG-402', 'LOG-403', 'LOG-501', 'LOG-502']
-    assert set(own) == {m for m in c.modules if m.startswith('LOG-')} and len(path.modules) == 31
+    assert set(own) == {m for m in c.modules if m.startswith('LOG-')} and len(path.modules) == 32
     assert sum(len(c.modules[m].chapitres) for m in own) == 105
     for module in (c.modules[m] for m in own):
         assert module.departement == 'LOG' and module.optionnel and module.projet_titre and module.master_note, module.id

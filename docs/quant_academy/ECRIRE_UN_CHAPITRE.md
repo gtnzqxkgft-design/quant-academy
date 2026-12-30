@@ -66,7 +66,7 @@ Français simple, tutoiement, aucun compliment, aucun émoji. Aucune information
 3. `python3 -m academy lint` : 0 erreur, et aucun nouvel avertissement sur ton chapitre.
 4. `python3 -m pytest -q tests/academy/test_content_lint.py tests/academy/test_mathobjects.py tests/academy/test_value_sets.py` : tout passe.
 5. Relis le chapitre dans l'ordre, comme un débutant, et réponds toi-même à chaque question.
-6. Un commit par chapitre, message en français. Envoie sur ta propre branche, jamais sur `main`.
+6. Un commit par chapitre, message en français. Envoie sur la branche de travail nommée dans `AGENTS.md`, jamais sur `main`. Si ton outil impose sa propre branche : `PASSATION.md`, partie 6.
 7. Termine par un compte rendu de dix lignes : ce que tu n'as pas pu vérifier, et les passages dont tu doutes.
 
 ## 7. Un chapitre de programmation
