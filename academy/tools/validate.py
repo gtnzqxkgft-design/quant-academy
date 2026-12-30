@@ -203,7 +203,7 @@ ORDERING_GUARDS: Mapping[str, tuple[str, ...]] = {
     'PHYS-203': ('MATH-202',),
     'PHYS-304': ('MATH-204',),
     'PHYS-403': ('MATH-204',),
-    'INFO-302': ('MATH-201', 'PROB-201'),
+    'IA-301': ('MATH-201', 'PROB-201'),
 }
 QUANT_ADVANCED_GUARD: tuple[str, ...] = ('MATH-201', 'MATH-202', 'PROB-201')   # every QUANT-4xx and QUANT-6xx
 

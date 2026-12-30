@@ -1,0 +1,426 @@
+
+
+[[question]]
+id = 'REC-301.C3.E01'
+type = 'probleme'
+niveau = 2
+competences = ['REC-301:jeux_paris']
+enonce = '''Deux dés. Tu reçois leur **somme** en euros, mais **rien du tout** si les deux faces sont **identiques**. Prix demandé : 6 €.'''
+indices = [
+  '''Commence par le jeu sans la mauvaise règle.''',
+]
+solution = '''Un sixième du temps, tu perds une somme qui vaut 7 € en moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Valeur **sans** la règle du double, en € ?'''
+reponse = '7'
+unite = '€'
+verif = { calcul = '7' }
+solution = '''Deux fois 3,50 €.'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Un dé, ou deux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Valeur **avec** la règle, en €, à un centime près ?'''
+reponse = '5.83'
+tolerance = '0.01'
+verif = { calcul = '5.83' }
+solution = '''Cinq sixièmes de 7 €.'''
+
+[[question.partie.piege]]
+reponse = '1.17'
+erreur = 'enonce:mal_lu'
+retour = '''Ce que tu perds, ou ce qu'il te reste ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu joues à **6 €** ?'''
+solution = '''Il manque 17 centimes par partie.'''
+
+[[question.partie.choix]]
+texte = '''Non'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui, 7 € en moyenne'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les doubles ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, je gagne plus souvent'''
+erreur = 'logique:cause'
+retour = '''Que vaut le jeu en moyenne ?'''
+
+[[question]]
+id = 'REC-301.C3.E02'
+type = 'code'
+niveau = 2
+competences = ['REC-301:jeux_paris']
+enonce = '''Joue `n` fois et compare. Rends le **gain total moyen** : la valeur du jeu moins son prix, `n` fois.'''
+corrige = '''
+def bilan(g, p, prix, n):
+    v = sum(a * b for a, b in zip(g, p))
+    return round(n * (v - prix), 2)
+'''
+depart = '''
+def bilan(g, p, prix, n):
+    v = sum(a * b for a, b in zip(g, p))
+    ___
+'''
+indices = [
+  '''Le prix se paie à chaque partie.''',
+]
+solution = '''Un petit écart, répété mille fois, devient un grand écart.'''
+
+[[question.test]]
+appel = '''bilan([10, 0], [0.5, 0.5], 4, 100)'''
+attendu = '''100.0'''
+message = '''Un jeu trop bon marché.'''
+
+[[question.test]]
+appel = '''bilan([6, 1], [0.2, 0.8], 3, 50)'''
+cache = true
+attendu = '''-50.0'''
+message = '''Et un jeu trop cher ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(g, p, prix, n):
+    v = sum(a * b for a, b in zip(g, p))
+    return round(n * v - prix, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Paies-tu une seule fois ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(g, p, prix, n):
+    v = sum(a * b for a, b in zip(g, p))
+    return round(n * v, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix ?'''
+
+[[question]]
+id = 'REC-301.C3.E03'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Un dé à **quatre faces**. Tu reçois sa valeur en euros, avec **une relance** possible.'''
+indices = [
+  '''Compare chaque face avec la valeur d'un nouveau lancer.''',
+]
+solution = '''Même méthode que pour le dé à six faces, en plus court.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut **un nouveau lancer**, en € ?'''
+reponse = '2.5'
+unite = '€'
+verif = { calcul = '2.5' }
+solution = '''Entre 1 et 4.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Le dé commence-t-il à 0, ou à 1 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Plus **petite face** que tu gardes ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''2 est inférieur à 2,5.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:operation'
+retour = '''2 € valent-ils plus que 2,50 € ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Valeur du jeu**, en € ?'''
+reponse = '3'
+unite = '€'
+verif = { calcul = '3' }
+solution = '''La moitié du temps 3,50 €, l'autre moitié 2,50 €.'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Gardes-tu à chaque fois ?'''
+
+[[question]]
+id = 'REC-301.C3.E04'
+type = 'code'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Un jeu à étapes : chaque réussite ajoute `b` €, un échec fait **tout perdre**. Jusqu'à quelle somme faut-il **continuer** ? Rends la première somme où l'on s'arrête, en partant de `b`.'''
+corrige = '''
+def seuil(b, p):
+    s = b
+    while p * (s + b) > s:
+        s = s + b
+    return s
+'''
+depart = '''
+def seuil(b, p):
+    s = b
+    ___
+        s = s + b
+    return s
+'''
+indices = [
+  '''Tu continues tant que la suite vaut plus que ce que tu as.''',
+]
+solution = '''Plus tu as d'argent sur la table, plus tu as à perdre. La règle dépend de la somme, pas de ton humeur.'''
+
+[[question.test]]
+appel = '''seuil(10, 0.75)'''
+attendu = '''30'''
+message = '''À 30 €, continuer vaut encore exactement 30 €.'''
+
+[[question.test]]
+appel = '''seuil(10, 0.6)'''
+cache = true
+attendu = '''20'''
+message = '''Et avec un peu moins de chance ?'''
+
+[[question.piege]]
+programme = '''
+def seuil(b, p):
+    s = b
+    while p * s + b > s:
+        s = s + b
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Gardes-tu les nouveaux gains après un échec ?'''
+
+[[question.piege]]
+programme = '''
+def seuil(b, p):
+    s = b
+    while p * b > s:
+        s = s + b
+    return s
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Si tu réussis, gardes-tu aussi ce que tu avais ?'''
+
+[[question]]
+id = 'REC-301.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Une course à trois : cotes de **2**, **4** et **5**, mise comprise.'''
+indices = [
+  '''Transforme chaque cote en chance.''',
+]
+solution = '''Le total ne dépasse pas 100 % : c'est toi qui serais avantagé. Cela n'arrive presque jamais, vérifie tes cotes.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Somme des trois **chances d'équilibre**, en % ?'''
+reponse = '95'
+unite = '%'
+verif = { calcul = '95' }
+solution = '''$50 + 25 + 20$.'''
+
+[[question.partie.piege]]
+reponse = '11'
+erreur = 'enonce:mal_lu'
+retour = '''Des cotes, ou des chances ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Tu mises **50 €**, **25 €** et **20 €**. Combien récupères-tu, quel que soit le vainqueur, en € ?'''
+reponse = '100'
+unite = '€'
+verif = { calcul = '100' }
+solution = '''$50 \times 2$, $25 \times 4$ ou $20 \times 5$.'''
+
+[[question.partie.piege]]
+reponse = '300'
+erreur = 'methode:etape_oubliee'
+retour = '''Plusieurs vainqueurs en même temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Ton gain **certain**, en € ?'''
+reponse = '5'
+unite = '€'
+verif = { calcul = '5' }
+solution = '''$100 - 95$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'methode:etape_oubliee'
+retour = '''Et ce que tu as misé ?'''
+
+[[question]]
+id = 'REC-301.C3.E06'
+type = 'code'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Calcule la **marge** de celui qui propose les cotes : la somme des chances d'équilibre, moins 1, en %.'''
+corrige = '''
+def marge(c):
+    s = sum(1 / x for x in c)
+    return round(100 * (s - 1), 1)
+'''
+depart = '''
+def marge(c):
+    ___
+    return round(100 * (s - 1), 1)
+'''
+indices = [
+  '''Chaque cote donne une chance : son inverse.''',
+]
+solution = '''Une marge positive : parier au hasard fait perdre.'''
+
+[[question.test]]
+appel = '''marge([1.9, 1.9])'''
+attendu = '''5.3'''
+message = '''Deux camps, même cote.'''
+
+[[question.test]]
+appel = '''marge([2, 4, 5])'''
+cache = true
+attendu = '''-5.0'''
+message = '''Et la course à trois ?'''
+
+[[question.piege]]
+programme = '''
+def marge(c):
+    s = sum(x for x in c)
+    return round(100 * (s - 1), 1)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une cote est-elle une chance ?'''
+
+[[question.piege]]
+programme = '''
+def marge(c):
+    s = len(c) / sum(c)
+    return round(100 * (s - 1), 1)
+'''
+erreur = 'calcul:operation'
+retour = '''L'inverse d'une somme, est-ce la somme des inverses ?'''
+
+[[question]]
+id = 'REC-301.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Un pari de cote **3** : tu gagnes **deux fois** ta mise, ou tu la perds. Ta chance : **40 %**. Pour les cotes, la mise de Kelly est **l'avantage divisé par le gain net pour 1 €**.'''
+indices = [
+  '''L'avantage : ce qui revient en moyenne, moins 1.''',
+]
+solution = '''Un avantage de 20 %, mais une mise de 10 % : on perd plus souvent qu'on ne gagne, il faut tenir.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Ton **avantage**, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''$0{,}4 \times 3 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '120'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'euro misé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Mise de Kelly**, en % de ta fortune ?'''
+reponse = '10'
+unite = '%'
+verif = { calcul = '10' }
+solution = '''20 % divisés par 2.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien gagnes-tu pour 1 € ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Prudent, tu en prends **la moitié**. Combien, en €, avec une fortune de **2 000 €** ?'''
+reponse = '100'
+unite = '€'
+verif = { calcul = '100' }
+solution = '''5 % de 2 000 €.'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'methode:etape_oubliee'
+retour = '''La mise entière, ou la moitié ?'''
+
+[[question]]
+id = 'REC-301.C3.E08'
+type = 'code'
+niveau = 3
+competences = ['REC-301:jeux_paris']
+enonce = '''Écris la **mise de Kelly**, en part de la fortune. Sans avantage, on ne mise **rien**.'''
+corrige = '''
+def kelly(p, c):
+    a = p * c - 1
+    return round(max(a, 0) / (c - 1), 3)
+'''
+depart = '''
+def kelly(p, c):
+    a = p * c - 1
+    ___
+'''
+indices = [
+  '''L'avantage, divisé par le gain net pour 1 €.''',
+]
+solution = '''Beaucoup de professionnels n'en prennent qu'une partie, parce que `p` est une estimation.'''
+
+[[question.test]]
+appel = '''kelly(0.4, 3)'''
+attendu = '''0.1'''
+message = '''Le pari de cote 3.'''
+
+[[question.test]]
+appel = '''kelly(0.3, 3)'''
+cache = true
+attendu = '''0.0'''
+message = '''Et sans avantage ?'''
+
+[[question.piege]]
+programme = '''
+def kelly(p, c):
+    a = p * c - 1
+    return round(a / (c - 1), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on miser une somme négative ?'''
+
+[[question.piege]]
+programme = '''
+def kelly(p, c):
+    a = p * c - 1
+    return round(max(a, 0), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien gagnes-tu pour 1 € misé ?'''

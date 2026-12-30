@@ -31,6 +31,7 @@ const DRAWINGS: Record<string, ReactNode> = {
   MATH: <path d="M68 16c-12-6-18 4-19 16L45 70c-1 12-8 20-18 14M32 46h34" />,
   PROB: <><path d="M8 82c22 0 24-60 42-60s20 60 42 60" /><path d="M8 88h84M50 22v66" /></>,
   INFO: <><circle cx="22" cy="28" r="8" /><circle cx="22" cy="72" r="8" /><circle cx="52" cy="50" r="8" /><circle cx="82" cy="50" r="8" /><path d="M29 33l16 12M29 67l16-12M60 50h14" /></>,
+  IA: <><circle cx="20" cy="30" r="7" /><circle cx="20" cy="70" r="7" /><circle cx="50" cy="18" r="7" /><circle cx="50" cy="50" r="7" {...DOT} /><circle cx="50" cy="82" r="7" /><circle cx="80" cy="50" r="7" /><path d="M27 28l16-7M26 35l18 11M26 66l18-12M27 73l16 7M24 36l22 39M24 64l22-39M57 21l18 24M57 50h16M57 79l18-24" /></>,
   FIN: <><path d="M10 80l24-24 16 14 38-44" /><path d="M66 24h24v24" /></>,
   QUANT: <path d="M76 26V16H24l28 34-28 34h52V74" />,
   PORT: <><circle cx="48" cy="52" r="34" /><path d="M48 52V18M48 52l29 18M48 52L22 74" /></>,
@@ -45,6 +46,7 @@ const DRAWINGS: Record<string, ReactNode> = {
 DRAWINGS['physique'] = DRAWINGS['PHYS'];
 DRAWINGS['finance'] = DRAWINGS['FIN-101'];
 DRAWINGS['pro'] = DRAWINGS['PRO'];
+DRAWINGS['ia'] = DRAWINGS['IA'];
 
 /** `names`: the drawing asked first, then those that take its place. */
 export function Drawing({ names, className }: { names: readonly string[]; className?: string }) {

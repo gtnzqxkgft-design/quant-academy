@@ -657,7 +657,7 @@ def test_an_atomic_question_writes_its_statement_and_solution_once(real: dict[st
 
 def test_manifest_has_french_labels_domains_and_phases(real: dict[str, Any]) -> None:
     manifest = real['json']['manifest.json']
-    assert [domain['id'] for domain in manifest['domains']] == ['maths', 'physique', 'info', 'finance', 'pro']
+    assert [domain['id'] for domain in manifest['domains']] == ['maths', 'physique', 'info', 'ia', 'finance', 'pro']
     departments = {department['id']: department for department in manifest['departments']}
     assert export_web.module_domain('PHYS-201') == 'physique'          # department not created yet
     # One department makes the whole physics domain: it has the domain's name (one name on every screen).

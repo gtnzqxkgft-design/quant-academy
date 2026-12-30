@@ -27,18 +27,19 @@ def curriculum() -> model.Curriculum:
 def test_catalogue_size_and_departments():
     c = curriculum()
     # 126 of the merged curriculum, 27 of « Diriger », 10 of the banking paths, 7 of the audit of 2026-12-23,
-    # 1 for the six projects (QUANT-409)
-    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 and len(c.projects) == 24
+    # 1 for the six projects (QUANT-409), 12 of the path « Intelligence artificielle » (three others were in INFO)
+    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 + 12 and len(c.projects) == 24
     per_department = defaultdict(int)
     for module in c.modules.values():
         per_department[module.departement] += 1
     assert set(per_department) == set(model.DEPARTMENTS)
     assert per_department['PHYS'] == 22 and per_department['PRO'] == 9 + 28
     assert per_department['FIN'] == 12 + 6 + 4 and per_department['REC'] == 5 + 3
-    assert per_department['MATH'] == 16 + 2 and per_department['PROB'] == 10 + 1
+    assert per_department['IA'] == 12 + 3 and per_department['MATH'] == 16 + 2 and per_department['PROB'] == 10 + 1
     assert [d.id for d in sorted(c.departments.values(), key=lambda d: d.numero)] == list(model.DEPARTMENTS)
     assert c.departments['PHYS'].numero == 9 and c.departments['PHYS'].piste == 'physique'
     assert c.departments['REC'].numero == 10 and c.departments['REC'].separe
+    assert c.departments['IA'].numero == 11 and not c.departments['IA'].separe
 
 
 def test_hours_of_the_merged_curriculum():
@@ -49,12 +50,12 @@ def test_hours_of_the_merged_curriculum():
     for module in c.modules.values():
         if not module.optionnel:
             hours[module.departement] += module.heures
-    assert dict(hours) == {'MATH': 1005, 'PROB': 600, 'INFO': 757, 'FIN': 312, 'QUANT': 454, 'PORT': 255, 'HF': 208,
+    assert dict(hours) == {'MATH': 1005, 'PROB': 600, 'INFO': 447, 'IA': 310, 'FIN': 312, 'QUANT': 454, 'PORT': 255, 'HF': 208,
                            'PRO': 330, 'PHYS': 2040, 'REC': 120}
     assert sum(p.heures for p in c.projects.values()) == 693
     optional = {m.id: m.heures for m in c.modules.values() if m.optionnel}
     assert sum(hours.values()) == 6081
-    assert {i: h for i, h in optional.items() if not i.startswith(('PRO-', 'FIN-', 'REC-'))} == {
+    assert {i: h for i, h in optional.items() if not i.startswith(('PRO-', 'FIN-', 'REC-', 'IA-'))} == {
         'INFO-601': 60, 'PHYS-501': 150, 'PHYS-502': 170, 'MATH-108': 35, 'MATH-206': 45, 'PROB-204': 28}
     # the 27 modules of « Diriger », PRO-104 cut in two (24 h + 11 h for PRO-114)
     assert sum(h for i, h in optional.items() if i.startswith('PRO-')) == 738
@@ -62,6 +63,24 @@ def test_hours_of_the_merged_curriculum():
         'FIN-107': 18, 'FIN-108': 18, 'FIN-109': 5, 'FIN-110': 25, 'FIN-111': 15, 'FIN-112': 15, 'FIN-113': 10,
         'FIN-206': 25, 'FIN-207': 30, 'FIN-208': 25,
         'REC-101': 10, 'REC-201': 12, 'REC-202': 15}
+
+
+def test_path_artificial_intelligence():
+    # docs/quant_academy/PROGRAMME_IA.md: use and build first, then the mathematics, then the inside of the models
+    c = curriculum()
+    path = next(path for path in c.parcours if path.id == AI_PATH)
+    own = [m for m in path.modules if m.startswith('IA-')]
+    assert own == ['IA-101', 'IA-102', 'IA-201', 'IA-202', 'IA-203', 'IA-204', 'IA-302', 'IA-303', 'IA-304', 'IA-205',
+                   'IA-301', 'IA-401', 'IA-402', 'IA-501', 'IA-502']
+    assert set(own) == {m for m in c.modules if m.startswith('IA-')} and len(path.modules) == 42
+    for module in (c.modules[m] for m in own if c.modules[m].optionnel):
+        assert module.departement == 'IA' and module.projet_titre and module.master_note, module.id
+        assert len(module.objectifs) >= rules.MODULE_MIN_OBJECTIVES and len(module.theorie) >= 2, module.id
+        assert all(len(chapter.objectifs) >= 2 for chapter in module.chapitres), module.id
+        assert {s for chapter in module.chapitres for s in chapter.competences} == {s.id for s in module.competences}
+        minutes = sum(ch.duree_min for ch in module.chapitres) / (60 * module.heures)
+        assert 0.5 <= minutes <= 0.56 if module.evaluation == 'examen' else 0.78 <= minutes <= 0.82, module.id
+        assert set(module.references) <= set(c.references), module.id
 
 
 def test_curriculum_months_is_the_end_of_the_reference_plan():
@@ -194,9 +213,9 @@ def test_double_entry_is_outside_every_path():
 
 def test_new_prerequisites_and_ordering_guards():
     c = curriculum()
-    assert 'INFO-302' in c.modules['QUANT-406'].prerequis
+    assert 'IA-301' in c.modules['QUANT-406'].prerequis
     for guarded, required in (('PHYS-201', ('MATH-103',)), ('PHYS-203', ('MATH-202',)), ('PHYS-304', ('MATH-204',)),
-                              ('PHYS-403', ('MATH-204',)), ('INFO-302', ('MATH-201', 'PROB-201'))):
+                              ('PHYS-403', ('MATH-204',)), ('IA-301', ('MATH-201', 'PROB-201'))):
         assert validate.ORDERING_GUARDS[guarded] == required
         closure, todo = set(), list(c.modules[guarded].prerequis)
         while todo:
@@ -211,7 +230,7 @@ def test_new_fiches_are_complete():
     c = curriculum()
     new = [m for m in c.modules.values() if m.departement == 'PHYS'] + [
         c.modules[m] for m in ('MATH-106', 'MATH-107', 'MATH-204', 'MATH-205', 'MATH-303', 'MATH-304', 'INFO-107',
-                               'INFO-108', 'INFO-302', 'INFO-401', 'INFO-402', 'PRO-102', 'PRO-402', 'PRO-403',
+                               'INFO-108', 'IA-301', 'IA-401', 'IA-402', 'PRO-102', 'PRO-402', 'PRO-403',
                                'PRO-501', 'REC-602')]
     assert len(new) == 38
     for module in new:
@@ -233,6 +252,7 @@ DIRIGER_ENTRY = ('PRO-103', 'PRO-102', 'PRO-104', 'PRO-114', 'FIN-101', 'FIN-102
 BANKING_ENTRY = ('FIN-101', 'MATH-101', 'PRO-107', 'REC-101', 'PRO-104', 'FIN-102', 'FIN-103')
 BANKING_PATHS = ('credit', 'tresorerie', 'negoce', 'banque-hedge-funds')
 MASTER_PATH = 'avant-master'
+AI_PATH = 'ia'
 SCIENCE_PATHS = ('maths', 'programmer')
 DIRIGER_PATHS = ('diriger', 'diriger-industrie', 'diriger-entrepot', 'diriger-spatial', 'diriger-sante', 'diriger-sites')
 
@@ -240,9 +260,9 @@ DIRIGER_PATHS = ('diriger', 'diriger-industrie', 'diriger-entrepot', 'diriger-sp
 def test_paths_groups_and_titles():
     c = curriculum()
     assert tuple(path.id for path in c.parcours) == (
-        'quant', MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS + DIRIGER_PATHS                    # « Quant » is the default
+        'quant', AI_PATH, MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS + DIRIGER_PATHS                    # « Quant » is the default
     assert {path.id: path.groupe for path in c.parcours} == {
-        'quant': 'Marchés', **dict.fromkeys((MASTER_PATH,) + BANKING_PATHS, 'Banque et finance'),
+        'quant': 'Marchés', AI_PATH: 'Intelligence artificielle', **dict.fromkeys((MASTER_PATH,) + BANKING_PATHS, 'Banque et finance'),
         **dict.fromkeys(SCIENCE_PATHS, 'Maths et programmation'), **dict.fromkeys(DIRIGER_PATHS, 'Opérations')}
     # « Diriger » starts with PRO-103, not written yet: checked, but not offered to the student
     assert {path.id for path in c.parcours if not path.publie} == set(DIRIGER_PATHS)
@@ -336,7 +356,7 @@ def test_fiches_of_the_audit_are_complete():
 def test_diriger_paths():
     # 06_diriger.md: a common core for several families of jobs, then one branch
     c = curriculum()
-    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (MASTER_PATH,) + BANKING_PATHS + SCIENCE_PATHS}
+    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (AI_PATH, MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS}
     assert tuple(paths_by_id) == ('quant',) + DIRIGER_PATHS
     hours = {path_id: sum(c.modules[m].heures for m in modules) for path_id, modules in paths_by_id.items()}
     assert hours['quant'] == 2668 and len(paths_by_id['quant']) == 62

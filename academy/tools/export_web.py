@@ -55,7 +55,8 @@ from academy.tools.web_schema import item_to_json
 DOMAINS: tuple[tuple[str, str], ...] = (
     ('maths', 'Mathématiques et probabilités'),
     ('physique', 'Physique et espace'),
-    ('info', 'Informatique et IA'),
+    ('info', 'Informatique'),
+    ('ia', 'Intelligence artificielle'),
     ('finance', 'Finance'),
     ('pro', 'Développement professionnel'),
 )
@@ -63,7 +64,8 @@ DOMAINS: tuple[tuple[str, str], ...] = (
 DEPARTMENTS: tuple[tuple[str, str, str], ...] = (
     ('MATH', 'Mathématiques', 'maths'),
     ('PROB', 'Probabilités et statistiques', 'maths'),
-    ('INFO', 'Informatique, IA et programmation', 'info'),
+    ('INFO', 'Informatique et programmation', 'info'),
+    ('IA', 'Intelligence artificielle', 'ia'),
     ('FIN', 'Finance et marchés', 'finance'),
     ('QUANT', 'Finance quantitative et recherche', 'finance'),
     ('PORT', 'Gestion de portefeuille', 'finance'),
@@ -620,6 +622,7 @@ FIGURE_INKS: Mapping[str, tuple[tuple[str, str], tuple[str, str]]] = {
     'maths': (('#3F46C8', '#7C86F5'), ('#A5B4FC', '#818CF8')),
     'physique': (('#0B6A94', '#38BDF8'), ('#7DD3FC', '#38BDF8')),
     'info': (('#7430CF', '#B98CFB'), ('#D8B4FE', '#A855F7')),
+    'ia': (('#0F766E', '#2DD4BF'), ('#5EEAD4', '#2DD4BF')),
     'finance': (('#875800', '#F2B01E'), ('#FCD34D', '#F2B01E')),
     'pro': (('#3D4F6B', '#8FA3C2'), ('#CBD5E1', '#94A3B8')),
 }

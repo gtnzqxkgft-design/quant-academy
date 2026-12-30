@@ -10,11 +10,11 @@ import { shelves } from './library';
 
 /** A short name for a tile: the whole one is the title of the page it opens. */
 const SHORT: Record<string, string> = {
-  maths: 'Maths et probabilités', physique: 'Physique et espace', info: 'Informatique et IA', finance: 'Finance', pro: 'Métier et entretiens',
+  maths: 'Maths et probabilités', physique: 'Physique et espace', info: 'Informatique', ia: 'Intelligence artificielle', finance: 'Finance', pro: 'Métier et entretiens',
 };
 
-const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info et IA' };
-const ORDER = ['maths', 'finance', 'physique', 'info', 'pro'];
+const TIGHT: Record<string, string> = { maths: 'Maths', info: 'Info', ia: 'IA' };
+const ORDER = ['maths', 'finance', 'physique', 'ia', 'info', 'pro'];
 const place = (id: string): number => { const k = ORDER.indexOf(id); return k < 0 ? ORDER.length : k; };
 
 /** `serre`: the name alone, three by three (Aujourd'hui). */
@@ -22,7 +22,7 @@ export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest;
   return (
     <ul className="qa-tiles" data-serre={serre || undefined}>
       {shelves(manifest).sort((a, b) => place(a.id) - place(b.id)).map(({ id, label, modules }) => (
-        <li key={id}>
+        <li key={id} data-id={id}>
           <Link href={`/cours/matiere/${id}`} className="qa-tile" style={inkOf(id)} data-domain={id}>
             <Drawing names={[id]} className="qa-tile-art" />
             <span className="qa-tile-name">{(serre ? TIGHT[id] : undefined) ?? SHORT[id] ?? label}</span>
@@ -31,7 +31,7 @@ export function Tiles({ manifest, langue, serre = false }: { manifest: Manifest;
         </li>
       ))}
       {langue && (
-        <li>
+        <li data-id="langues">
           <Link href="/langues" className="qa-tile" style={inkOf('langues')} data-domain="langues">
             <span className="qa-tile-art qa-tile-sign" lang="zh-Hans" aria-hidden="true">文</span>
             <span className="qa-tile-name">Langues</span>

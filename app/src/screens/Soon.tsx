@@ -43,7 +43,7 @@ function Stars() {
 export function SkySoon() {
   return (
     <Placeholder sky icon="sky" title="Carte du ciel"
-      text="Tout le cursus sur une seule carte : mathématiques, physique et espace, informatique et IA, finance. Une étoile s'allume seulement quand une notion est vérifiée, jamais pour une simple visite." />
+      text="Tout le cursus sur une seule carte : mathématiques, physique et espace, informatique, intelligence artificielle, finance. Une étoile s'allume seulement quand une notion est vérifiée, jamais pour une simple visite." />
   );
 }
 

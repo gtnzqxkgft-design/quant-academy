@@ -16,7 +16,7 @@
 // the Python model (academy/engine/model.py Part), so the TypeScript grader sees exactly what the
 // Python grader sees.
 
-export type Domain = 'maths' | 'physique' | 'info' | 'finance' | 'pro';
+export type Domain = 'maths' | 'physique' | 'info' | 'ia' | 'finance' | 'pro';
 
 export type QuestionType =
   | 'nombre' | 'fraction' | 'expression' | 'ensemble' | 'vecteur' | 'matrice' | 'droite' | 'texte'

@@ -1,0 +1,451 @@
+
+
+[[question]]
+id = 'REC-301.C5.E01'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:estimation_logique']
+enonce = '''**Combien de pneus** remplace-t-on en un an dans une ville ? Tu supposes **100 000 voitures**, 4 pneus chacune, **12 000 km** par an, et des pneus qui tiennent **40 000 km**.'''
+indices = [
+  '''Combien de kilomètres font tous les pneus réunis ?''',
+]
+solution = '''Le facteur le plus flou est la durée de vie. C'est lui qu'il faut annoncer comme une hypothèse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Pneus **en circulation** ?'''
+reponse = '400000'
+verif = { calcul = '400000' }
+solution = '''$100\,000 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '100000'
+erreur = 'methode:etape_oubliee'
+retour = '''Des voitures, ou des pneus ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Part de sa vie qu'un pneu **use en un an**, en % ?'''
+reponse = '30'
+unite = '%'
+verif = { calcul = '30' }
+solution = '''$12\,000 \div 40\,000$.'''
+
+[[question.partie.piege]]
+reponse = '333'
+erreur = 'fraction:inverse'
+retour = '''Une année use-t-elle plus d'un pneu entier ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Pneus **remplacés** en un an ?'''
+reponse = '120000'
+verif = { calcul = '120000' }
+solution = '''30 % de 400 000.'''
+
+[[question.partie.piege]]
+reponse = '400000'
+erreur = 'methode:etape_oubliee'
+retour = '''Change-t-on tous les pneus chaque année ?'''
+
+[[question]]
+id = 'REC-301.C5.E02'
+type = 'code'
+niveau = 2
+competences = ['REC-301:estimation_logique']
+enonce = '''Chaque facteur est donné par un couple `[bas, haut]`. Rends le **plus petit** et le **plus grand** produit.'''
+corrige = '''
+def bornes(f):
+    b, h = 1, 1
+    for x in f:
+        b = b * x[0]
+        h = h * x[1]
+    return [b, h]
+'''
+depart = '''
+def bornes(f):
+    b, h = 1, 1
+    for x in f:
+        b = b * x[0]
+        ___
+    return [b, h]
+'''
+indices = [
+  '''`x[0]` est le bas, `x[1]` le haut.''',
+]
+solution = '''L'intervalle s'élargit à chaque facteur incertain. Garde peu de facteurs.'''
+
+[[question.test]]
+appel = '''bornes([[100, 400], [2, 8]])'''
+attendu = '''[200, 3200]'''
+message = '''Deux facteurs incertains.'''
+
+[[question.test]]
+appel = '''bornes([[5, 5], [10, 20]])'''
+cache = true
+attendu = '''[50, 100]'''
+message = '''Et quand l'un des deux est connu ?'''
+
+[[question.piege]]
+programme = '''
+def bornes(f):
+    b, h = 1, 1
+    for x in f:
+        b = b * x[0]
+        h = h * x[0]
+    return [b, h]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Où se trouve la borne haute ?'''
+
+[[question.piege]]
+programme = '''
+def bornes(f):
+    b, h = 1, 1
+    for x in f:
+        b = b * x[0]
+        h = h + x[1]
+    return [b, h]
+'''
+erreur = 'calcul:operation'
+retour = '''Une somme, ou un produit ?'''
+
+[[question]]
+id = 'REC-301.C5.E03'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:estimation_logique']
+enonce = '''Tu estimes une recette. Clients par jour : entre **50** et **200**. Dépense : entre **4 €** et **16 €**.'''
+indices = [
+  '''Le bas avec le bas, le haut avec le haut.''',
+]
+solution = '''Donner un milieu et un intervalle, c'est dire à la fois ce que tu crois et à quel point.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Recette **la plus basse**, en € ?'''
+reponse = '200'
+unite = '€'
+verif = { calcul = '200' }
+solution = '''$50 \times 4$.'''
+
+[[question.partie.piege]]
+reponse = '800'
+erreur = 'enonce:mal_lu'
+retour = '''Le bas avec le bas, ou avec le haut ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ton **milieu en multiplication**, en € ?'''
+reponse = '800'
+unite = '€'
+verif = { calcul = '800' }
+solution = '''$\sqrt{200 \times 3\,200}$.'''
+
+[[question.partie.piege]]
+reponse = '1700'
+erreur = 'methode:etape_oubliee'
+retour = '''En différence, ou en nombre de fois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de **fois** le haut contient-il le milieu ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$3\,200 \div 800$.'''
+
+[[question.partie.piege]]
+reponse = '16'
+erreur = 'enonce:mal_lu'
+retour = '''Le milieu, ou le bas ?'''
+
+[[question]]
+id = 'REC-301.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['REC-301:estimation_logique']
+enonce = '''Tes intervalles sont-ils **honnêtes** ? Rends la part, en %, de ceux qui contiennent la vraie valeur.'''
+corrige = '''
+def reussite(i, v):
+    k = 0
+    for (a, b), x in zip(i, v):
+        k = k + (a <= x <= b)
+    return round(100 * k / len(v))
+'''
+depart = '''
+def reussite(i, v):
+    k = 0
+    for (a, b), x in zip(i, v):
+        ___
+    return round(100 * k / len(v))
+'''
+indices = [
+  '''Il faut être au-dessus de `a` et en dessous de `b`.''',
+]
+solution = '''Compare avec ce que tu annonçais. « Sûr à 90 % » doit tomber juste environ neuf fois sur dix.'''
+
+[[question.test]]
+appel = '''reussite([[1, 5], [10, 20], [2, 3], [0, 9]], [4, 25, 3, 1])'''
+attendu = '''75'''
+message = '''Un seul est à côté.'''
+
+[[question.test]]
+appel = '''reussite([[1, 2], [5, 6]], [9, 6])'''
+cache = true
+attendu = '''50'''
+message = '''Et pile sur le bord ?'''
+
+[[question.piege]]
+programme = '''
+def reussite(i, v):
+    k = 0
+    for (a, b), x in zip(i, v):
+        k = k + (a < x < b)
+    return round(100 * k / len(v))
+'''
+erreur = 'inegalite:borne'
+retour = '''Le bord fait-il partie de l'intervalle ?'''
+
+[[question.piege]]
+programme = '''
+def reussite(i, v):
+    k = 0
+    for (a, b), x in zip(i, v):
+        k = k + (a <= x)
+    return round(100 * k / len(v))
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la borne du haut ?'''
+
+[[question]]
+id = 'REC-301.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:estimation_logique']
+enonce = '''**100 portes fermées**. La première personne change l'état de **toutes** les portes. La deuxième, une porte sur **deux**. La troisième, une sur **trois**… jusqu'à la centième.'''
+indices = [
+  '''Une porte est touchée une fois par diviseur.''',
+]
+solution = '''Les diviseurs vont par deux, sauf pour les carrés : 1, 4, 9, 16… Il y en a dix jusqu'à 100.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois la porte **6** est-elle touchée ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''Par les personnes 1, 2, 3 et 6.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'logique:cause'
+retour = '''La personne 5 touche-t-elle la porte 6 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et la porte **9** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''Par 1, 3 et 9.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'logique:cause'
+retour = '''La personne 2 touche-t-elle la porte 9 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de portes sont **ouvertes** à la fin ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''Celles qu'on touche un nombre impair de fois.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'logique:cause'
+retour = '''La porte 6 finit-elle ouverte, ou fermée ?'''
+
+[[question]]
+id = 'REC-301.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['REC-301:estimation_logique']
+enonce = '''Vérifie l'énigme des portes. Rends la liste des portes **ouvertes**.'''
+corrige = '''
+def portes(n):
+    p = [False] * (n + 1)
+    for k in range(1, n + 1):
+        for j in range(k, n + 1, k):
+            p[j] = not p[j]
+    return [j for j in range(n + 1) if p[j]]
+'''
+depart = '''
+def portes(n):
+    p = [False] * (n + 1)
+    for k in range(1, n + 1):
+        for j in range(k, n + 1, k):
+            ___
+    return [j for j in range(n + 1) if p[j]]
+'''
+indices = [
+  '''Ouverte devient fermée, fermée devient ouverte.''',
+]
+solution = '''Programmer une énigme sur un petit cas montre souvent le motif : 1, 4, 9, 16, 25.'''
+
+[[question.test]]
+appel = '''portes(10)'''
+attendu = '''[1, 4, 9]'''
+message = '''Les dix premières portes.'''
+
+[[question.test]]
+appel = '''portes(30)'''
+cache = true
+attendu = '''[1, 4, 9, 16, 25]'''
+message = '''Et avec trente ?'''
+
+[[question.piege]]
+programme = '''
+def portes(n):
+    p = [False] * (n + 1)
+    for k in range(1, n + 1):
+        for j in range(k, n + 1, k):
+            p[j] = True
+    return [j for j in range(n + 1) if p[j]]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une porte déjà ouverte reste-t-elle ouverte ?'''
+
+[[question.piege]]
+programme = '''
+def portes(n):
+    p = [False] * (n + 1)
+    for k in range(1, n + 1):
+        for j in range(k, n + 1, k):
+            p[k] = not p[k]
+    return [j for j in range(n + 1) if p[j]]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelle porte change d'état ?'''
+
+[[question]]
+id = 'REC-301.C5.E07'
+type = 'probleme'
+niveau = 2
+competences = ['REC-301:communication_entretien']
+enonce = '''Tu as **6 minutes** par problème. Ta règle : si tu n'avances plus depuis **90 secondes**, tu demandes une piste.'''
+indices = [
+  '''90 secondes, c'est une minute et demie.''',
+]
+solution = '''La règle est écrite d'avance. Le jour venu, tu n'auras pas à te demander si tu as le droit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de fois **90 secondes** dans 6 minutes ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$360 \div 90$.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'unite:conversion'
+retour = '''As-tu tout mis en secondes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Bloqué depuis la minute **2**. À quelle minute demandes-tu une piste ?'''
+reponse = '3.5'
+verif = { calcul = '3.5' }
+solution = '''$2 + 1{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '1.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Depuis le début, ou depuis le blocage ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle **phrase** choisis-tu ?'''
+solution = '''Tu montres ce que tu as essayé, et ce qui te manque.'''
+
+[[question.partie.choix]]
+texte = '''« J'ai essayé la symétrie, il me manque un lien »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Je suis bloqué, donnez-moi la réponse, s'il vous plaît »'''
+erreur = 'logique:cause'
+retour = '''Que sait-on de ce que tu as essayé ?'''
+
+[[question.partie.choix]]
+texte = '''« Ce problème est mal posé »'''
+erreur = 'logique:cause'
+retour = '''Est-ce l'énoncé, ou la méthode ?'''
+
+[[question]]
+id = 'REC-301.C5.E08'
+type = 'code'
+niveau = 2
+competences = ['REC-301:communication_entretien']
+enonce = '''Enregistre-toi pendant un problème. `t` : les secondes où tu **prends la parole**. Trouve ton **plus long silence**.'''
+corrige = '''
+def silence(t):
+    m = 0
+    for a, b in zip(t, t[1:]):
+        m = max(m, b - a)
+    return m
+'''
+depart = '''
+def silence(t):
+    m = 0
+    for a, b in zip(t, t[1:]):
+        ___
+    return m
+'''
+indices = [
+  '''L'écart entre deux prises de parole.''',
+]
+solution = '''Vise moins de vingt secondes. Dire « je cherche une symétrie » suffit.'''
+
+[[question.test]]
+appel = '''silence([0, 12, 55, 70])'''
+attendu = '''43'''
+message = '''Une longue pause au milieu.'''
+
+[[question.test]]
+appel = '''silence([0, 5, 9])'''
+cache = true
+attendu = '''5'''
+message = '''Et quelqu'un de très bavard ?'''
+
+[[question.piege]]
+programme = '''
+def silence(t):
+    m = 0
+    for a, b in zip(t, t[1:]):
+        m = b - a
+    return m
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Gardes-tu le plus long, ou le dernier ?'''
+
+[[question.piege]]
+programme = '''
+def silence(t):
+    m = 0
+    for a, b in zip(t, t[1:]):
+        m = m + b - a
+    return m
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un silence, ou le total ?'''

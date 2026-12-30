@@ -36,7 +36,7 @@ interface View { k: number; x: number; y: number }
 const K_MAX = 3.2;
 const READ_K = 1.75;                 // zoom at which every name is readable (a slot of ~105 px)
 const SHORT: Record<Domain, string> = {
-  maths: 'Maths', physique: 'Physique', info: 'Info', finance: 'Finance', pro: 'Pro',
+  maths: 'Maths', physique: 'Physique', info: 'Info', ia: 'IA', finance: 'Finance', pro: 'Pro',
 };
 
 const reduceMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

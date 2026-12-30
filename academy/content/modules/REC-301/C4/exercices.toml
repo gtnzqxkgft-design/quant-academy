@@ -1,0 +1,415 @@
+
+
+[[question]]
+id = 'REC-301.C4.E01'
+type = 'probleme'
+niveau = 2
+competences = ['REC-301:market_making']
+enonce = '''Marché sur la somme de **trois dés**, écart total de **2**. Puis on te montre un dé : **6**.'''
+indices = [
+  '''Un dé vaut 3,5 en moyenne.''',
+]
+solution = '''L'information déplace le centre. Tu pourrais aussi serrer, il ne reste que deux dés.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Ton prix d'**achat**, au départ ?'''
+reponse = '9.5'
+verif = { calcul = '9.5' }
+solution = '''$10{,}5 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '8.5'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart total, ou sa moitié ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ta **nouvelle estimation** ?'''
+reponse = '13'
+verif = { calcul = '13' }
+solution = '''$6 + 7$.'''
+
+[[question.partie.piege]]
+reponse = '16.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de dés restent cachés ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Ton **prix de vente**, avec le même écart ?'''
+reponse = '14'
+verif = { calcul = '14' }
+solution = '''$13 + 1$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'signe:sens'
+retour = '''Vends-tu au-dessus, ou en dessous ?'''
+
+[[question]]
+id = 'REC-301.C4.E02'
+type = 'code'
+niveau = 2
+competences = ['REC-301:market_making']
+enonce = '''Que fait un client qui **connaît la valeur** `v` ? `a` : ton prix d'achat. `b` : ton prix de vente.'''
+corrige = '''
+def client(a, b, v):
+    if v > b:
+        return 'il achète'
+    if v < a:
+        return 'il vend'
+    return 'rien'
+'''
+depart = '''
+def client(a, b, v):
+    ___
+        return 'il achète'
+    if v < a:
+        return 'il vend'
+    return 'rien'
+'''
+indices = [
+  '''Il t'achète à `b`, seulement si cela vaut plus.''',
+]
+solution = '''Entre tes deux prix, tu es tranquille : aucun client informé ne vient.'''
+
+[[question.test]]
+appel = '''client(6, 8, 11)'''
+attendu = ''''il achète''''
+message = '''La somme est bien plus haute.'''
+
+[[question.test]]
+appel = '''client(6, 8, 7)'''
+cache = true
+attendu = ''''rien''''
+message = '''Et quand la valeur est entre tes deux prix ?'''
+
+[[question.test]]
+appel = '''client(6, 8, 3)'''
+cache = true
+attendu = ''''il vend''''
+message = '''Et quand elle est très basse ?'''
+
+[[question.piege]]
+programme = '''
+def client(a, b, v):
+    if v < b:
+        return 'il achète'
+    if v < a:
+        return 'il vend'
+    return 'rien'
+'''
+erreur = 'signe:sens'
+retour = '''Achète-t-on quand c'est trop cher ?'''
+
+[[question.piege]]
+programme = '''
+def client(a, b, v):
+    if v > a:
+        return 'il achète'
+    if v < a:
+        return 'il vend'
+    return 'rien'
+'''
+erreur = 'enonce:mal_lu'
+retour = '''À quel prix t'achète-t-il ?'''
+
+[[question]]
+id = 'REC-301.C4.E03'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:market_making']
+enonce = '''Un objet vaut **40** ou **80**, à égalité. **20 %** des clients savent, les autres jouent au hasard.'''
+indices = [
+  '''Sur un achat, la chance de 80 passe à $\frac{1 + 0{,}2}{2}$.''',
+]
+solution = '''L'écart juste ne vient ni de tes frais, ni de ta marge. Il vient de ceux qui en savent plus que toi.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Un client **achète**. Nouvelle estimation ?'''
+reponse = '64'
+verif = { calcul = '64' }
+solution = '''$0{,}6 \times 80 + 0{,}4 \times 40$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''Que t'apprend l'achat ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Un client **vend**. Nouvelle estimation ?'''
+reponse = '56'
+verif = { calcul = '56' }
+solution = '''La même chose, à l'envers.'''
+
+[[question.partie.piege]]
+reponse = '64'
+erreur = 'signe:sens'
+retour = '''Vend-on ce qui vaut cher ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''**Écart total** le plus serré, sans perdre en moyenne ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$64 - 56$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart total, ou sa moitié ?'''
+
+[[question]]
+id = 'REC-301.C4.E04'
+type = 'code'
+niveau = 2
+competences = ['REC-301:market_making']
+enonce = '''Suis ton **estimation** au fil des échanges. `x` : `'A'` quand on t'achète, `'V'` quand on te vend. Elle bouge de `d` à chaque fois.'''
+corrige = '''
+def suivre(est, x, d):
+    for c in x:
+        est = est + (d if c == 'A' else -d)
+    return est
+'''
+depart = '''
+def suivre(est, x, d):
+    for c in x:
+        ___
+    return est
+'''
+indices = [
+  '''On t'achète : c'est sûrement plus haut que tu ne crois.''',
+]
+solution = '''Une règle simple, mais bien meilleure que de ne rien changer.'''
+
+[[question.test]]
+appel = '''suivre(7, 'AAV', 1)'''
+attendu = '''8'''
+message = '''Deux achats, une vente.'''
+
+[[question.test]]
+appel = '''suivre(7, 'VV', 1)'''
+cache = true
+attendu = '''5'''
+message = '''Et si tout le monde te vend ?'''
+
+[[question.piege]]
+programme = '''
+def suivre(est, x, d):
+    for c in x:
+        est = est + (-d if c == 'A' else d)
+    return est
+'''
+erreur = 'signe:sens'
+retour = '''Un achat fait-il monter, ou baisser ton estimation ?'''
+
+[[question.piege]]
+programme = '''
+def suivre(est, x, d):
+    for c in x:
+        est = est + (d if c == 'A' else 0)
+    return est
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et quand on te vend ?'''
+
+[[question]]
+id = 'REC-301.C4.E05'
+type = 'probleme'
+niveau = 2
+competences = ['REC-301:market_making']
+enonce = '''Estimation **200**, écart total **6**. Règle : décaler de **0,5 par unité** de stock. Limite : **12 unités**, dans un sens comme dans l'autre.'''
+indices = [
+  '''Stock positif, prix plus bas. Stock négatif, prix plus haut.''',
+]
+solution = '''La règle te ramène doucement vers zéro. La limite t'arrête si elle ne suffit pas.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Stock de **8** : prix de **vente** ?'''
+reponse = '199'
+verif = { calcul = '199' }
+solution = '''$200 - 4 + 3$.'''
+
+[[question.partie.piege]]
+reponse = '203'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le décalage ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Stock de **−8** : prix d'**achat** ?'''
+reponse = '201'
+verif = { calcul = '201' }
+solution = '''$200 + 4 - 3$.'''
+
+[[question.partie.piege]]
+reponse = '193'
+erreur = 'signe:sens'
+retour = '''Stock négatif : montes-tu, ou baisses-tu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec **8 unités**, combien peux-tu encore en **acheter** ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''$12 - 8$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''Acheter, ou vendre ?'''
+
+[[question]]
+id = 'REC-301.C4.E06'
+type = 'code'
+niveau = 2
+competences = ['REC-301:market_making']
+enonce = '''Quelle quantité peux-tu encore **acheter**, puis **vendre**, sans dépasser la limite `m` ? `q` : ton stock.'''
+corrige = '''
+def reste(q, m):
+    return [m - q, m + q]
+'''
+depart = '''
+def reste(q, m):
+    ___
+'''
+indices = [
+  '''Acheter te rapproche de `m`, vendre te rapproche de `-m`.''',
+]
+solution = '''Un zéro veut dire : je n'affiche plus de prix de ce côté.'''
+
+[[question.test]]
+appel = '''reste(8, 12)'''
+attendu = '''[4, 20]'''
+message = '''Presque plein.'''
+
+[[question.test]]
+appel = '''reste(-12, 12)'''
+cache = true
+attendu = '''[24, 0]'''
+message = '''Et tout en bas ?'''
+
+[[question.piege]]
+programme = '''
+def reste(q, m):
+    return [m + q, m - q]
+'''
+erreur = 'signe:sens'
+retour = '''Presque plein : peux-tu acheter beaucoup ?'''
+
+[[question.piege]]
+programme = '''
+def reste(q, m):
+    return [m, m]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Ton stock compte-t-il ?'''
+
+[[question]]
+id = 'REC-301.C4.E07'
+type = 'probleme'
+niveau = 3
+competences = ['REC-301:market_making']
+enonce = '''Une partie complète. Tu **achètes** une fois à 6. Tu **vends** une fois à 8, puis une fois à 9. Les dés font **10**.'''
+indices = [
+  '''L'argent d'abord, le stock ensuite.''',
+]
+solution = '''Sans avoir monté ton prix à la deuxième vente, tu aurais fini à zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Argent** en poche ?'''
+reponse = '11'
+verif = { calcul = '11' }
+solution = '''$-6 + 8 + 9$.'''
+
+[[question.partie.piege]]
+reponse = '23'
+erreur = 'signe:oubli_signe'
+retour = '''L'achat fait-il entrer de l'argent ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Ton **stock** ?'''
+reponse = '-1'
+verif = { calcul = '-1' }
+solution = '''Un achat, deux ventes.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'signe:sens'
+retour = '''As-tu plus acheté, ou plus vendu ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Ton **résultat** ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$11 - 10$.'''
+
+[[question.partie.piege]]
+reponse = '21'
+erreur = 'signe:sens'
+retour = '''Un stock négatif rapporte-t-il, ou coûte-t-il ?'''
+
+[[question]]
+id = 'REC-301.C4.E08'
+type = 'code'
+niveau = 3
+competences = ['REC-301:market_making']
+enonce = '''Tu gagnes `g` avec un client au hasard, tu perds `d` avec un client qui sait. Quelle **part de clients qui savent**, au maximum, peux-tu supporter ?'''
+corrige = '''
+def part_max(g, d):
+    return round(g / (g + d), 2)
+'''
+depart = '''
+def part_max(g, d):
+    ___
+'''
+indices = [
+  '''$(1 - x) \times g = x \times d$.''',
+]
+solution = '''Au-delà, élargis ton écart, ou arrête de coter.'''
+
+[[question.test]]
+appel = '''part_max(1, 4)'''
+attendu = '''0.2'''
+message = '''Un gagné, quatre perdus.'''
+
+[[question.test]]
+appel = '''part_max(2, 2)'''
+cache = true
+attendu = '''0.5'''
+message = '''Et si les deux se valent ?'''
+
+[[question.piege]]
+programme = '''
+def part_max(g, d):
+    return round(g / d, 2)
+'''
+erreur = 'calcul:operation'
+retour = '''As-tu résolu l'équation jusqu'au bout ?'''
+
+[[question.piege]]
+programme = '''
+def part_max(g, d):
+    return round(d / (g + d), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La part de ceux qui savent, ou des autres ?'''

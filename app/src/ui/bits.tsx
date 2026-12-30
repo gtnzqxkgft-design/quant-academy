@@ -43,7 +43,7 @@ export const ELSEWHERE = 'ailleurs, dans un autre onglet ou sur un autre apparei
 export type Matiere = Domain | 'langues';
 
 const DOMAIN_LABELS: Record<Matiere, string> = {
-  maths: 'Mathématiques et probabilités', physique: 'Physique et espace', info: 'Informatique et IA', finance: 'Finance',
+  maths: 'Mathématiques et probabilités', physique: 'Physique et espace', info: 'Informatique', ia: 'Intelligence artificielle', finance: 'Finance',
   pro: 'Développement professionnel', langues: 'Langues',
 };
 

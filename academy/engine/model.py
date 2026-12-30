@@ -55,9 +55,9 @@ def normalize_raw(value: object) -> RawAnswer | None:
 
 # --- Identifiers (§2.1, exact regular expressions) -------------------------------------------------
 
-DEPARTMENTS: tuple[str, ...] = ('MATH', 'PROB', 'INFO', 'FIN', 'QUANT', 'PORT', 'HF', 'PRO', 'PHYS', 'REC')
+DEPARTMENTS: tuple[str, ...] = ('MATH', 'PROB', 'INFO', 'FIN', 'QUANT', 'PORT', 'HF', 'PRO', 'PHYS', 'REC', 'IA')
 
-_DEPT = r'(?:MATH|PROB|INFO|FIN|QUANT|PORT|HF|PRO|PHYS|REC)'
+_DEPT = r'(?:MATH|PROB|INFO|FIN|QUANT|PORT|HF|PRO|PHYS|REC|IA)'
 _MODULE = _DEPT + r'-[1-6][0-9]{2}'
 _CHAPTER = _MODULE + r'\.C[1-9]'
 _DIAG_INITIAL = r'DIAG-(?:MATH|PY|FIN|PROBA|ANAFIN)'

@@ -105,7 +105,7 @@ PHASES = {1: 'Décollage', 2: 'Niveau L1', 3: 'Niveau L2', 4: 'Niveau L3 et rech
 TRACKS = ('maths', 'physique', 'python', 'finance', 'quant', 'lecture')
 DEPARTMENT_TRACKS = {'MATH': 'maths', 'PROB': 'maths', 'INFO': 'python', 'FIN': 'finance',
                      'PORT': 'finance', 'HF': 'finance', 'QUANT': 'quant', 'REC': 'quant',
-                     'PRO': 'lecture', 'PHYS': 'physique'}
+                     'PRO': 'lecture', 'PHYS': 'physique', 'IA': 'python'}
 PROJECT_TRACK = 'quant'                 # track of a project file without `piste` (finance projects)
 INITIAL_DIAGNOSTICS_HOURS = 2.5         # counted in month 1 by the monthly budget (E017)
 INITIAL_DIAGNOSTICS = ('DIAG-MATH', 'DIAG-PY', 'DIAG-FIN', 'DIAG-PROBA', 'DIAG-ANAFIN')  # "x/5 domaines"
