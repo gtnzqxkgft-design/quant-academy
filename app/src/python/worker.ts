@@ -9,6 +9,8 @@ import { loadPyodide } from 'pyodide';
 import createPyodideModule from 'pyodide/pyodide.asm.mjs';
 import epreuve from '../../../academy/lab/epreuve.py?raw';
 import graphique from '../../../academy/lab/graphique.py?raw';
+import pytestCourt from '../../../academy/lab/pytest_court.py?raw';
+import scipyCourt from '../../../academy/lab/scipy_court.py?raw';
 import terminal from '../../../academy/lab/terminal.py?raw';
 import type { BootFiles, FromWorker, Outils, ToWorker } from './python';
 
@@ -91,6 +93,8 @@ async function start(files: BootFiles, module: WebAssembly.Module | null): Promi
   python.FS.writeFile(`${site}/epreuve.py`, epreuve);
   python.FS.writeFile(`${site}/terminal.py`, terminal);          // the terminal and the drawing of the courses, read by epreuve.py when a program
   python.FS.writeFile(`${site}/graphique.py`, graphique);        // asks for them
+  python.FS.writeFile(`${site}/scipy_court.py`, scipyCourt);     // likewise: what the courses use of SciPy and pytest
+  python.FS.writeFile(`${site}/pytest_court.py`, pytestCourt);
   python.runPython('import importlib; importlib.invalidate_caches()');
   python.runPython(BRIDGE);
   const heap = (python as unknown as { _module: { HEAP8: Int8Array } })._module;

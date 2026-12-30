@@ -28,8 +28,7 @@ let lancer: (source: string) => Lancer;
 beforeAll(async () => {
   python = await loadPyodide();
   python.FS.writeFile('/home/pyodide/epreuve.py', readFileSync(file('../../../academy/lab/epreuve.py'), 'utf-8'));
-  python.FS.writeFile('/home/pyodide/terminal.py', readFileSync(file('../../../academy/lab/terminal.py'), 'utf-8'));
-  python.FS.writeFile('/home/pyodide/graphique.py', readFileSync(file('../../../academy/lab/graphique.py'), 'utf-8'));
+  for (const nom of ['terminal', 'graphique', 'scipy_court', 'pytest_court']) python.FS.writeFile(`/home/pyodide/${nom}.py`, readFileSync(file(`../../../academy/lab/${nom}.py`), 'utf-8'));
   python.runPython(`
 import json, os, shutil, epreuve
 def appelle(faire, source, *suite):

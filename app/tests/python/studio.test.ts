@@ -14,7 +14,7 @@ let lancer: (source: string) => Lancer;
 
 beforeAll(async () => {
   const python = await loadPyodide();
-  for (const name of ['epreuve', 'terminal', 'graphique']) python.FS.writeFile(`/home/pyodide/${name}.py`, lab(name));
+  for (const name of ['epreuve', 'terminal', 'graphique', 'scipy_court', 'pytest_court']) python.FS.writeFile(`/home/pyodide/${name}.py`, lab(name));
   python.runPython(`
 import json, os, epreuve
 def appelle(source):

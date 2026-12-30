@@ -216,6 +216,32 @@ _PYPLOT.__getattr__, _MATPLOTLIB.pyplot, _MATPLOTLIB.__path__ = _pyplot, _PYPLOT
 sys.modules.update({'matplotlib': _MATPLOTLIB, 'matplotlib.pyplot': _PYPLOT})
 
 
+# --- SciPy et pytest : `from scipy import stats`, `import pytest`. Ces deux noms ne sont ceux du cours que pendant un programme : le vrai
+# pytest essaie ce fichier. Ils sont lus à la première commande, et refaits à neuf pour chaque programme. ----------------------------
+
+def _court_circuit():
+    def module(nom, fichier, table=None):
+        neuf = types.ModuleType(nom)
+
+        def cherche(demande):
+            if demande.startswith('_'):
+                raise AttributeError(demande)
+            if fichier not in _LUS:
+                _LUS[fichier] = _voisin(fichier)
+            noms = getattr(_LUS[fichier], table) if table else vars(_LUS[fichier])
+            if demande not in noms:
+                raise AttributeError(f"module '{nom}' has no attribute {demande!r}")
+            return noms[demande]
+        neuf.__getattr__ = cherche
+        return neuf
+    scipy = types.ModuleType('scipy')
+    scipy.stats, scipy.optimize, scipy.__path__ = module('scipy.stats', 'scipy_court', 'STATS'), module('scipy.optimize', 'scipy_court', 'OPTIMIZE'), []
+    return {'scipy': scipy, 'scipy.stats': scipy.stats, 'scipy.optimize': scipy.optimize, 'pytest': module('pytest', 'pytest_court')}
+
+
+_LUS: dict[str, types.ModuleType] = {}
+
+
 class _Partage:
     """Ce que tous les programmes partagent : les fonctions de Python et les modules. `del builtins.print` ou `math.pi = 3`
     toucheraient tous les programmes suivants, et le correcteur lui-même : tout est remis après chaque lancer."""
@@ -225,6 +251,8 @@ class _Partage:
         self.modules = dict(sys.modules)
         self.noms = [(m, dict(vars(m))) for m in self.modules.values() if isinstance(m, types.ModuleType) and m is not builtins]
         self.recursion = sys.getrecursionlimit()
+        self.courts = _court_circuit()
+        sys.modules.update(self.courts)
 
     def fonctions(self):
         """D'abord, et sans se servir d'aucune : la suite en a besoin."""
@@ -237,6 +265,8 @@ class _Partage:
             for nom, valeur in avant.items():
                 if la.get(nom, RIEN) is not valeur and not nom.startswith('_'):
                     la[nom] = valeur
+        for nom in self.courts:
+            sys.modules.pop(nom, None)
         for nom, module in self.modules.items():
             if sys.modules.get(nom) is not module:
                 sys.modules[nom] = module

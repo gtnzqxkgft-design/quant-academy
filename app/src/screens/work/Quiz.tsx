@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import type { Answers, ChapterInfo, ChapterQuiz, Manifest, ModuleInfo } from '../../content/types';
 import { loadQuiz, keepChapters } from '../../content/loader';
+import { choiceQuery, exerciseOf, FROM_QUIZ, warmUp } from '../../engine/lesson/surLeChamp';
 import { drawQuiz } from '../../engine/quiz/draw';
 import { pythonHere } from '../../python/paquet';
 import { check, hold, type Verdict } from '../../python/python';
@@ -101,6 +102,11 @@ function Intro({ quiz, info, learner, now, elsewhere, onStart }: {
   const reviewed = (miss?.kps.length ?? 0) > teach.length;
   const n = quiz.n_questions;
   const need = Math.ceil(quiz.seuil * n - 1e-9);
+  // A short warm-up, corrected at once: it is never the quiz's own questions, and it changes nothing to the score.
+  const warm = useMemo(() => {
+    const closed = new Set([...learner.exercises].filter(([, record]) => record.closed).map(([id]) => exerciseOf(id)));
+    return warmUp(info.chapter.notions, (id) => closed.has(id));
+  }, [learner, info]);
   return (
     <div className="qa-page">
       <WorkHead title="Quiz du chapitre" info={info} />
@@ -158,6 +164,11 @@ function Intro({ quiz, info, learner, now, elsewhere, onStart }: {
           onClick={() => onStart(prediction)}>
           Commencer le quiz<Icon name="arrow-right" size={18} strokeWidth={2} />
         </button>
+      )}
+      {!opens && !compris && warm.length > 1 && (
+        <Link href={`/pratique/${info.chapter.id}/${FROM_QUIZ}${choiceQuery(warm)}`} className="qa-btn qa-btn-secondary qa-btn-block mt-3" data-action="entrainement">
+          <Icon name="pencil" size={18} />S'entraîner d'abord · {warm.length} exercices
+        </Link>
       )}
     </div>
   );

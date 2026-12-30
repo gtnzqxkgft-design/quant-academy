@@ -10,7 +10,7 @@ import type { ChapterInfo, ChapterPractice, Manifest, ModuleInfo, Question } fro
 import { loadPractice } from '../../content/loader';
 import { pickVariant } from '../../engine/review/queue';
 import { solutionHtml } from '../../engine/lesson/attempt';
-import { chosen } from '../../engine/lesson/surLeChamp';
+import { chosen, FROM_QUIZ } from '../../engine/lesson/surLeChamp';
 import { append, exerciseAnswered, solutionRevealed } from '../../store/events';
 import type { LearnerState } from '../../store/learner';
 import { useLearner } from '../../store/useLearner';
@@ -251,7 +251,7 @@ function GradedCard({ question, kp, twin, head, onClosed, onLater, primaryWhenCl
   );
 }
 
-/** `choix` : « E01,E04 », the exercises asked for from the end of a section; none: the whole list. */
+/** `choix` : « E01,E04 », the exercises asked for from the end of a section, or « quiz-E01,E04 » from the quiz; none: the whole list. */
 export function Practice({ id, choix = '' }: { id: string; choix?: string }) {
   const { manifest, error, retry } = useManifest();
   const { learner } = useLearner();
@@ -264,7 +264,9 @@ export function Practice({ id, choix = '' }: { id: string; choix?: string }) {
   const fromLesson = few.length > 0;
   const practice = useMemo(() => (whole && fromLesson ? { ...whole, exercices: few } : whole), [whole, few, fromLesson]);
   const at = open ?? (fromLesson ? 0 : null);
-  const leave = () => { if (fromLesson) location.hash = `#/lecon/${id}`; else setOpen(null); };
+  const fromQuiz = choix.startsWith(FROM_QUIZ);
+  const back = fromQuiz ? 'Revenir au quiz' : 'Revenir à la leçon';
+  const leave = () => { if (fromLesson) location.hash = fromQuiz ? `#/quiz/${id}` : `#/lecon/${id}`; else setOpen(null); };
   useShellFocus(at !== null);
 
   useEffect(() => {
@@ -301,13 +303,13 @@ export function Practice({ id, choix = '' }: { id: string; choix?: string }) {
   const total = practice.exercices.length;
   return (
     <div className="qa-lesson" data-screen="pratique">
-      <WorkBar onClose={leave} closeLabel={fromLesson ? 'Revenir à la leçon' : 'Revenir à la liste des exercices'} value={(at + 1) / total}
-        progressLabel="Avancement de la pratique" sub={`Pratique · ${info.chapter.titre}`}
+      <WorkBar onClose={leave} closeLabel={fromLesson ? back : 'Revenir à la liste des exercices'} value={(at + 1) / total}
+        progressLabel="Avancement de la pratique" sub={`${fromQuiz ? 'Entraînement' : 'Pratique'} · ${info.chapter.titre}`}
         end={<span className="qa-num">{at + 1} / {total}</span>} />
       <div className="qa-stage">
         <ReviewableContext.Provider value={reviewable}>
           <Exercise key={practice.exercices[at]} practice={practice} index={at} learner={learner} notions={notions}
-            endLabel={fromLesson ? 'Revenir à la leçon' : 'Retour à la liste'}
+            endLabel={fromLesson ? back : 'Retour à la liste'}
             onNext={() => setOpen(Math.min(total - 1, at + 1))} onList={leave} />
         </ReviewableContext.Provider>
       </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChapterContent, NotionInfo } from '../../content/types';
-import { choiceQuery, chosen, exerciseOf, sectionExercises } from './surLeChamp';
+import { choiceQuery, chosen, exerciseOf, FROM_QUIZ, sectionExercises, warmUp } from './surLeChamp';
 
 const chapter = {
   sections: [{ cards: [{ kp: 'a' }, { kp: 'b' }, { kp: null }] }, { cards: [{ kp: 'c' }] }],
@@ -26,6 +26,11 @@ describe('exercices proposés à la fin d\'une section', () => {
   it('ne propose rien quand la section n\'a que des questions de cartes', () => {
     expect(sectionExercises(chapter, notions, 1, () => false)).toEqual([]);
     expect(sectionExercises(chapter, notions, 7, () => false)).toEqual([]);
+  });
+  it('avant le quiz, en propose quatre sur tout le chapitre, jamais un déjà fait', () => {
+    expect(warmUp(notions, () => false)).toEqual(['M.C1.E01', 'M.C1.E02', 'M.C1.E03', 'M.C1.E05']);
+    expect(warmUp(notions, (id) => id !== 'M.C1.E05')).toEqual(['M.C1.E05']);
+    expect(chosen(['M.C1.E01/1', 'M.C1.E02'], `${FROM_QUIZ}E02`)).toEqual(['M.C1.E02']);
   });
   it('passe par l\'adresse et revient', () => {
     const list = ['M.C1.E01/1', 'M.C1.E02', 'M.C1.E03'];
