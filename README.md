@@ -8,7 +8,7 @@ Une app gratuite pour apprendre les maths, la finance, l'intelligence artificiel
 
 On n'y lit pas un manuel : on essaie, on se trompe, on manipule une figure, puis on recommence plus tard. Chaque réponse est corrigée tout de suite, avec la raison de l'erreur. Les notions reviennent en révision au bon moment.
 
-| Une leçon | Le studio Python | La carte des notions |
+| Une leçon | Le moteur sur un PDF | Le carnet |
 |---|---|---|
 | ![Une corde à déplacer pour trouver la pente de la tangente](docs/quant_academy/images/lecon.png) | ![Une question posée à un PDF : la phrase citée, sa page et les étapes du moteur](docs/quant_academy/images/studio.png) | ![Le carnet : chaque erreur avec la réponse donnée et l'explication](docs/quant_academy/images/carnet.png) |
 
