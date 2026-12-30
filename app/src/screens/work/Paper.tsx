@@ -49,7 +49,7 @@ export function notionFor(question: Question, chapter: ChapterInfo, learner: Lea
 
 /** What the student answered. Typed, it is shown letter for letter (`=$A6*D$1` keeps its dollars); a choice, as on its button: code,
  * maths and spaces already set at build. */
-function givenParts(question: Question, answers: Answers | null): ReactNode[] {
+export function givenParts(question: Question, answers: Answers | null): ReactNode[] {
   if (answers === null) return [];
   return question.parts.flatMap((part) => {
     const value = answers[part.id];

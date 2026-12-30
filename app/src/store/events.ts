@@ -180,6 +180,8 @@ export interface ReviewAnswer {
   confiance: Confidence | null;
   indices: number;
   solution: boolean;
+  faux?: Answers;             // the first wrong answer, when the kept one (`raw`) is right: the notebook shows it
+  error_tag?: string | null;  // recognised error of the first wrong answer
   note: 'again' | 'hard' | 'good';   // FSRS rating applied (engine/review/rating.ts)
   duree_ms: number;
 }

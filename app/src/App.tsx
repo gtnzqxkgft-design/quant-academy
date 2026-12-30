@@ -17,6 +17,8 @@ import { ModulePage } from './screens/library/page';
 const Lesson = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.Lesson })));
 const Reading = lazy(() => import('./screens/Reading').then((m) => ({ default: m.Reading })));
 const Review = lazy(() => import('./screens/work/Review').then((m) => ({ default: m.Review })));
+const Notebook = lazy(() => import('./screens/notebook/Notebook').then((m) => ({ default: m.Notebook })));
+const NotebookLine = lazy(() => import('./screens/notebook/Notebook').then((m) => ({ default: m.NotebookLine })));
 const Practice = lazy(() => import('./screens/work/Practice').then((m) => ({ default: m.Practice })));
 const Quiz = lazy(() => import('./screens/work/Quiz').then((m) => ({ default: m.Quiz })));
 const ModuleTest = lazy(() => import('./screens/work/ModuleTest').then((m) => ({ default: m.ModuleTest })));
@@ -83,6 +85,10 @@ export function App() {
         <Route path="/cours"><Shell><Suspense fallback={<Pending />}><Library /></Suspense></Shell></Route>
         <Route path="/carte"><Shell><Suspense fallback={<Pending />}><Sky /></Suspense></Shell></Route>
         <Route path="/revision"><Shell><Suspense fallback={<Pending />}><Review /></Suspense></Shell></Route>
+        <Route path="/carnet/:notion">
+          {(params) => <Shell><Suspense fallback={<Pending />}><NotebookLine key={params.notion} id={decodeURIComponent(params.notion)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/carnet"><Shell><Suspense fallback={<Pending />}><Notebook /></Suspense></Shell></Route>
         <Route path="/cloture"><Shell><Suspense fallback={<Pending />}><Cloture /></Suspense></Shell></Route>
         <Route path="/travaux/:carte">
           {(params) => (

@@ -6,10 +6,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { ChapterContent, Manifest } from '../content/types';
 import { findChapter, loadChapter, loadManifest, keepChapters, type ChapterEntry } from '../content/loader';
+import { carnetOf } from '../engine/notebook/notebook';
 import { pathStatus } from '../engine/path';
+import { catalogOf } from '../engine/review/queue';
 import { addDays, dayKey, daysBetween, startOfWeek, weekday, WEEKDAYS } from '../engine/time/calendar';
 import { minutesByDay, minutesByWeek, weeklyStreak } from '../engine/time/week';
 import { chapterShare, type ChapterProgress } from '../store/derive';
+import type { QaEvent } from '../store/db';
 import { appendAll, append, chapterResumed, chapterSetAside } from '../store/events';
 import { quizOpensAt, understood, type LearnerState } from '../store/learner';
 import { passModule, useDrafts } from '../store/moduleTest';
@@ -193,6 +196,27 @@ function Week({ learner, now }: { learner: LearnerState; now: Date }) {
 }
 
 /** The way to the path: where he is in it, and what comes after. */
+/** The two mistakes to correct first, from the notebook: nothing before the first one. */
+function Reprendre({ events, manifest, now }: { events: readonly QaEvent[]; manifest: Manifest; now: Date }) {
+  const lines = useMemo(() => carnetOf(events, catalogOf(manifest), now).ouvertes, [events, manifest, now]);
+  if (lines.length === 0) return null;
+  return (
+    <section className="qa-acquis mt-3" aria-labelledby="qa-reprendre">
+      <div className="qa-tete"><h2 id="qa-reprendre">À corriger</h2><Link href="/carnet" data-action="carnet">{plural(lines.length, 'erreur')}<Icon name="chevron-right" size={16} /></Link></div>
+      <ul>
+        {lines.slice(0, 2).map((l) => (
+          <li key={l.meta.id} data-genre="erreur">
+            <Link href={l.meta.pool.length > 0 ? `/carnet/${encodeURIComponent(l.meta.id)}` : '/carnet'}>
+              <i aria-hidden="true"><Icon name="rewind" size={16} strokeWidth={2.2} /></i>
+              <span><b>{l.meta.titre}</b><small>{l.fautes > 1 ? `Ratée ${l.fautes} fois` : 'Ratée une fois'}{l.erreur.sur ? ', en étant sûr' : ''}</small></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PathRow({ work }: { work: Work }) {
   const { path, manifest } = work;
   const status = useMemo(() => (path ? pathStatus(manifest, path, (id) => leftOf(work, id)) : null), [manifest, path, work]);
@@ -364,6 +388,7 @@ export function Today() {
           </div>
           <div style={{ order: 4 }}>
             <Week learner={learner} now={now} />
+            <Reprendre events={events} manifest={manifest} now={now} />
             <PathRow work={work} />
             <Wins wins={recentWins(manifest, learner, progress)} now={now} />
             <WorksRow className="mt-3" />

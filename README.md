@@ -4,17 +4,18 @@ Une app gratuite pour apprendre les maths, la finance, l'intelligence artificiel
 
 **[Ouvrir l'app](https://quant-academy-six.vercel.app)** : rien à installer, pas de compte à créer.
 
-![L'accueil : la leçon en cours, les révisions du jour et les matières](docs/quant_academy/images/accueil.png)
+![L'accueil : la leçon en cours, les révisions du jour, les erreurs à corriger et les matières](docs/quant_academy/images/accueil.png)
 
 On n'y lit pas un manuel : on essaie, on se trompe, on manipule une figure, puis on recommence plus tard. Chaque réponse est corrigée tout de suite, avec la raison de l'erreur. Les notions reviennent en révision au bon moment.
 
 | Une leçon | Le studio Python | La carte des notions |
 |---|---|---|
-| ![Une question, quatre réponses, et le niveau de confiance](docs/quant_academy/images/lecon.png) | ![Un petit modèle de langage à lancer et à modifier](docs/quant_academy/images/studio.png) | ![Une étoile par module, reliée à ce qu'elle demande](docs/quant_academy/images/carte.png) |
+| ![Une corde à déplacer pour trouver la pente de la tangente](docs/quant_academy/images/lecon.png) | ![Une question posée à un PDF : la phrase citée, sa page et les étapes du moteur](docs/quant_academy/images/studio.png) | ![Le carnet : chaque erreur avec la réponse donnée et l'explication](docs/quant_academy/images/carnet.png) |
 
 ## Ce qu'il y a dedans
 
 - des leçons en cartes : prédire, manipuler, s'exercer, puis un quiz avec des valeurs qui changent ;
+- un carnet qui garde chaque erreur avec la réponse donnée, l'explique, et la repose jusqu'à deux réussites de suite, dont une un autre jour ;
 - des parcours (intelligence artificielle, préparer un master de finance, quant, crédit aux entreprises, trésorerie et marchés, négoce, banque et hedge funds) ou tout le programme ; d'autres sont en préparation ;
 - Python, NumPy, pandas, SQL, un terminal et Git, exécutés dans le navigateur ;
 - un cours de chinois pour débutant, avec des mots dits par de vraies personnes, et des phrases en voix de synthèse ;
@@ -33,7 +34,7 @@ Mesuré le 30 décembre 2026 :
 | Chapitres écrits | 599, dans 108 modules |
 | Cartes de leçon | 22 468 |
 | Questions corrigées par programme | 36 330 |
-| Tests automatiques | 4 492 en Python, 707 en TypeScript |
+| Tests automatiques | 4 492 en Python, 717 en TypeScript |
 <!-- /chiffres -->
 
 ## Comment ça marche

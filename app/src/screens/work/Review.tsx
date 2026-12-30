@@ -57,7 +57,9 @@ function ReviewItem({ entry, meta, question, learner, domains, onDone }: {
 }) {
   const shownAt = useRef(Date.now());
   const [closed, setClosed] = useState<{ grade: Grade; due: Date; first: boolean } | null>(null);
+  const wrong = useRef<{ raw: TryInfo['raw']; tag: string | null } | null>(null);
   const onTry = (info: TryInfo) => {
+    if (!info.right && wrong.current === null) wrong.current = { raw: info.raw, tag: info.errorTag };
     if (!info.final) return;
     const outcome = { correct: info.right, tries: info.attempt, hints: info.hints, solution: info.solution, confidence: info.confidence };
     const grade = gradeOf(outcome);
@@ -68,6 +70,7 @@ function ReviewItem({ entry, meta, question, learner, domains, onDone }: {
     void append(reviewAnswered({
       kp: entry.kp, question_id: question.id, raw: info.raw, statut: info.right ? 'correct' : 'incorrect', essais: info.attempt,
       confiance: info.confidence, indices: info.hints, solution: info.solution, note: grade, duree_ms: ms,
+      ...(wrong.current ? { faux: wrong.current.raw, error_tag: wrong.current.tag } : {}),
     }));
     // An error made with « Sûr » (at any try) brings the notion back the next day, in the reviews too (V2.md §5).
     const tomorrow = nextDay(now);
@@ -245,6 +248,13 @@ function Empty({ learner, manifest, now }: { learner: LearnerState; manifest: Ma
         )}
         <Link href="/" className="qa-btn qa-btn-secondary mt-5"><Icon name="arrow-left" size={18} />Aujourd'hui</Link>
       </Nuit>
+      <Link href="/carnet" className="qa-review-row mt-3" data-action="carnet">
+        <span className="flex-1 min-w-0">
+          <span className="qa-row-title block">Carnet</span>
+          <span className="qa-row-meta block">Tes erreurs gardées, expliquées et reposées</span>
+        </span>
+        <Icon name="chevron-right" size={20} className="text-ink-2 flex-none" />
+      </Link>
     </div>
   );
 }

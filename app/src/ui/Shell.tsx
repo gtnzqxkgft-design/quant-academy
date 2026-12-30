@@ -31,6 +31,7 @@ const TABS: Tab[] = [
   { href: '/', label: 'Aujourd\'hui', icon: 'today', match: (p) => p === '/' || p.startsWith('/lecon') || p.startsWith('/pratique') || p.startsWith('/quiz') || p.startsWith('/test') },
   { href: '/cours', label: 'Cours', icon: 'library', match: (p) => p.startsWith('/cours') || p.startsWith('/langues') },
   { href: '/revision', label: 'Réviser', icon: 'review', match: (p) => p.startsWith('/revision') },
+  { href: '/carnet', label: 'Carnet', icon: 'rewind', match: (p) => p.startsWith('/carnet'), wide: true },
   { href: '/carte', label: 'Carte', icon: 'sky', match: (p) => p.startsWith('/carte') },
   { href: '/studio', label: 'Studio', icon: 'code', match: (p) => p.startsWith('/studio'), wide: true },
   { href: '/moi', label: 'Moi', icon: 'me', match: (p) => p.startsWith('/moi') || p.startsWith('/travaux') },
@@ -39,7 +40,7 @@ const TABS: Tab[] = [
 /** Title of the page until the screen gives its own (useTitre, ui/annonce.ts). */
 const TITLES: [string, string][] = [
   ['/lecon', 'Leçon'], ['/pratique', 'Exercices'], ['/quiz', 'Quiz'], ['/test', 'Test'], ['/cours', 'Cours'], ['/langues', 'Langues'],
-  ['/revision', 'Réviser'], ['/carte', 'Carte'], ['/cloture', 'Fin de la journée'], ['/travaux', 'Travaux'], ['/studio', 'Studio'], ['/moi', 'Moi'],
+  ['/revision', 'Réviser'], ['/carnet', 'Carnet'], ['/carte', 'Carte'], ['/cloture', 'Fin de la journée'], ['/travaux', 'Travaux'], ['/studio', 'Studio'], ['/moi', 'Moi'],
 ];
 const titleOf = (path: string): string => (path === '/' ? 'Aujourd\'hui' : TITLES.find(([start]) => path.startsWith(start))?.[1] ?? '');
 
