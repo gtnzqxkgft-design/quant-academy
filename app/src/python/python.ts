@@ -33,15 +33,22 @@ export interface Lancer { etat: 'fini' | 'erreur' | 'arret'; sortie: string; err
 export interface BootFiles { cache: string; morceaux: Record<string, string[]>; octets: Record<string, number>; verrou: object }
 /** The packages a program needs: none, NumPy, or pandas, which brings NumPy. */
 export type Outils = 'numpy' | 'pandas' | null;
+export type GesteMoteur =
+  | { nom: 'monter'; fichiers: Record<string, string>; pypdf: ArrayBuffer }
+  | { nom: 'lire'; octets: ArrayBuffer }
+  | { nom: 'ouvrir'; cle: string; pages: string[][] }
+  | { nom: 'poser'; cle: string; question: string };
 export type ToWorker =
   | { type: 'demarre'; fichiers: BootFiles; module: WebAssembly.Module | null }
   | { type: 'outils'; outils: Outils }                             // reads them ahead: the screen that opens needs them
   | { type: 'verifier'; source: string; spec: Programme; outils: Outils }
-  | { type: 'lancer'; source: string; spec: Programme | null; appels: string[]; outils: Outils };
+  | { type: 'lancer'; source: string; spec: Programme | null; appels: string[]; outils: Outils }
+  | { type: 'moteur'; geste: GesteMoteur; outils: null };           // src/moteur: a document of the student, read and questioned
 export type FromWorker =
   | { type: 'pret'; module: WebAssembly.Module | null }            // the compiled code, for the next start
   | { type: 'panne'; message: string }
   | { type: 'test' }                                               // a test begins: the worker is alive
+  | { type: 'page'; faites: number; total: number }                // a page of the document was read: alive too
   | { type: 'fini'; resultat: unknown; memoire: number };
 
 const START_MS = 60_000;                     // also for NumPy and pandas, the first time
@@ -185,7 +192,7 @@ let halt: (() => void) | null = null;        // stops the program that is runnin
 
 /** Sends a program, and waits for as long as it gives news. `ended`: the answer when it gives none, or when the program brought Python
  * down (a list inside itself a thousand times, for one): it started, so the program is what to change. */
-function send<T>(message: Exclude<ToWorker, { type: 'demarre' }>, seconds: number, ended: (arret: Arret) => T): Promise<T> {
+function send<T>(message: Exclude<ToWorker, { type: 'demarre' }>, seconds: number, ended: (arret: Arret) => T, suit?: (faites: number, total: number) => void): Promise<T> {
   const run = tail.then(async () => {
     await start();
     const worker = current;
@@ -218,7 +225,8 @@ function send<T>(message: Exclude<ToWorker, { type: 'demarre' }>, seconds: numbe
         resolve(ended(without('plante')));
       };
       worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-        if (data.type === 'test') alive();
+        if (data.type === 'test' || data.type === 'page') alive();
+        if (data.type === 'page') suit?.(data.faites, data.total);
         if (data.type !== 'fini' && data.type !== 'panne') return;
         over();
         if (data.type === 'panne') {
@@ -252,6 +260,11 @@ export function run(source: string, spec: Programme | null, appels: string[] = [
 /** This screen has a program that needs them: they are read now, and not when « Vérifier » is pressed. */
 export function readTools(outils: Outils): void {
   if (outils !== null) send({ type: 'outils', outils }, 0, () => null).catch(() => undefined);
+}
+
+/** One gesture of the engine that reads documents (src/moteur). null: Python gave no answer. */
+export function moteur<T>(geste: GesteMoteur, suit?: (faites: number, total: number) => void): Promise<T | null> {
+  return send<T | null>({ type: 'moteur', geste, outils: null }, 30, () => null, suit);
 }
 
 /** « Arrêter »: the program that is running, at once. */

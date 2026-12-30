@@ -100,6 +100,7 @@ Ils ne sont pas copiés dans ce dépôt : `npm` les installe d'après `app/packa
 | wouter | Unlicense (domaine public) |
 | regexparam (Luke Edwards) | MIT |
 | Workbox (Google LLC) | MIT |
+| pypdf (Mathieu Fenniak et les auteurs de pypdf), lecture des PDF ; sa licence est dans `app/python/pypdf.zip` | BSD à 3 clauses |
 | Tailwind CSS (styles), Vite (petit chargeur) | MIT |
 | Inter (The Inter Project Authors) | SIL Open Font License 1.1 |
 | Space Grotesk (The Space Grotesk Project Authors) | SIL Open Font License 1.1 |

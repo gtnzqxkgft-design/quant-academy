@@ -12,7 +12,7 @@ import graphique from '../../../academy/lab/graphique.py?raw';
 import pytestCourt from '../../../academy/lab/pytest_court.py?raw';
 import scipyCourt from '../../../academy/lab/scipy_court.py?raw';
 import terminal from '../../../academy/lab/terminal.py?raw';
-import type { BootFiles, FromWorker, Outils, ToWorker } from './python';
+import type { BootFiles, FromWorker, GesteMoteur, Outils, ToWorker } from './python';
 
 const REMOVED = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'indexedDB', 'caches', 'importScripts', 'Worker', 'BroadcastChannel'];
 const FOLDER = '/programme';                 // where the programs run, empty at the start of each one, and of each test
@@ -20,7 +20,7 @@ const MEMORY_MAX = 384 * 1024 * 1024;        // more, and Python says MemoryErro
 
 /** Calls epreuve.py with JSON, in a folder of its own. */
 const BRIDGE = `
-import json, os, shutil, epreuve
+import json, os, shutil, sys, epreuve
 def _dossier():
     os.chdir('/')
     shutil.rmtree('${FOLDER}', ignore_errors=True)
@@ -32,6 +32,17 @@ def _verifier(source, spec):
 def _signal(k):
     _dossier()
     dit()
+def _moteur(nom, *donnees):
+    if 'moteur.pont' not in sys.modules:
+        return json.dumps({'absent': 'moteur'})
+    pont = sys.modules['moteur.pont']
+    if nom == 'lire':
+        dit = pont.lire(donnees[0].to_bytes(), donnees[1])
+    elif nom == 'ouvrir':
+        dit = pont.ouvrir(donnees[0], json.loads(donnees[1]))
+    else:
+        dit = pont.poser(*donnees)
+    return json.dumps(dit, ensure_ascii=False)
 def _lancer(source, spec, appels):
     _dossier()
     return json.dumps(epreuve.lancer(source, json.loads(spec), json.loads(appels)), ensure_ascii=False)
@@ -45,6 +56,7 @@ interface Engine {
   lancer: (source: string, spec: string, appels: string) => string;
   memoire: () => number;
   outils: (wanted: Outils) => Promise<void>;
+  moteur: (geste: GesteMoteur) => string;
 }
 
 const tell = (message: FromWorker): void => { self.postMessage(message); };
@@ -116,11 +128,23 @@ async function start(files: BootFiles, module: WebAssembly.Module | null): Promi
       if (name === wanted) return;
     }
   };
+  const demande = python.globals.get('_moteur') as (...donnees: unknown[]) => string;
+  const moteur = (geste: GesteMoteur): string => {
+    if (geste.nom === 'lire') return demande('lire', new Uint8Array(geste.octets), (faites: number, total: number) => tell({ type: 'page', faites, total }));
+    if (geste.nom === 'ouvrir') return demande('ouvrir', geste.cle, JSON.stringify(geste.pages));
+    if (geste.nom === 'poser') return demande('poser', geste.cle, geste.question);
+    python.unpackArchive(geste.pypdf, 'zip', { extractDir: site });
+    python.FS.mkdirTree(`${site}/moteur`);
+    for (const [name, text] of Object.entries(geste.fichiers)) python.FS.writeFile(`${site}/moteur/${name}`, text);
+    python.runPython('import importlib; importlib.invalidate_caches(); import moteur.pont, pypdf');
+    return '{}';
+  };
   engine = {
     verifier: python.globals.get('_verifier') as Engine['verifier'],
     lancer: python.globals.get('_lancer') as Engine['lancer'],
     memoire,
     outils,
+    moteur,
   };
   for (const name of REMOVED) Object.defineProperty(self, name, { value: undefined, configurable: true });
   return module === null ? compiled : null;
@@ -136,6 +160,10 @@ self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
     await engine.outils(data.outils);
     if (data.type === 'outils') {
       tell({ type: 'fini', resultat: null, memoire: engine.memoire() });
+      return;
+    }
+    if (data.type === 'moteur') {
+      tell({ type: 'fini', resultat: JSON.parse(engine.moteur(data.geste)), memoire: engine.memoire() });
       return;
     }
     tell({ type: 'test' });

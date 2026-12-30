@@ -33,7 +33,7 @@ Mesuré le 30 décembre 2026 :
 | Chapitres écrits | 599, dans 108 modules |
 | Cartes de leçon | 22 468 |
 | Questions corrigées par programme | 36 330 |
-| Tests automatiques | 4 477 en Python, 707 en TypeScript |
+| Tests automatiques | 4 492 en Python, 707 en TypeScript |
 <!-- /chiffres -->
 
 ## Comment ça marche
@@ -59,11 +59,21 @@ Trois choix à connaître avant de lire le code :
 
 - **Le correcteur existe deux fois**, en Python et en TypeScript. Avant chaque publication, environ quatre millions de réponses sont notées par les deux, et la moindre différence arrête tout.
 - **Rien n'est effacé** : la progression est un journal d'événements. L'état de chaque notion se recalcule, et deux appareils se réunissent sans conflit.
-- **Aucun modèle de langage ne tourne dans l'app.** Une réponse est juste ou fausse par calcul, jamais par avis d'une machine. L'app marche donc sans réseau, sans clé et sans facture.
+- **Aucun modèle de langage ne tourne dans l'app.** Une réponse à un exercice est juste ou fausse par calcul, jamais par avis d'une machine. L'app marche donc sans réseau, sans clé et sans facture.
 
-## La suite
+## Le moteur qui interroge un PDF
 
-Le prochain chantier est un moteur séparé, en Python : lire un document, en tirer les notions, répondre en citant la page, refuser quand la réponse n'y est pas, et mesurer tout cela sur un banc de questions. **Il n'existe pas encore.** Le parcours « Intelligence artificielle » apprend à en construire chaque pièce.
+[`moteur/`](moteur/) lit un PDF, le découpe en passages, cherche ceux qui ressemblent à la question (BM25), puis cite une phrase mot pour mot avec sa page. S'il ne trouve pas, il se tait. Quatre étapes, quatre fichiers Python courts. Il tourne dans le navigateur, et le fichier ne quitte pas l'appareil. [L'essayer](https://quant-academy-six.vercel.app/#/studio/document).
+
+Ce qu'il vaut, mesuré par `python3 -m moteur.evaluer` sur un document jamais regardé pendant les réglages :
+
+| | |
+|---|---|
+| La première page citée est la bonne | 10 fois sur 20 |
+| La bonne page est parmi les cinq passages trouvés | 20 fois sur 20 |
+| Il se tait quand la réponse n'est pas dans le document | 10 fois sur 12 |
+
+Il compare des mots, pas du sens : c'est sa limite principale. Les pièces suivantes, **qui n'existent pas encore** : chercher par le sens, faire rédiger la réponse par un modèle de langage qui passe par les mêmes barrières, puis tirer d'un document une carte de notions et des exercices.
 
 ## Comment il est fait
 
@@ -71,6 +81,7 @@ Le code et les cours ont été écrits avec une IA (Claude), dirigée par l'aute
 
 | Dossier ou fichier | Contenu |
 |---|---|
+| `moteur/` | le moteur qui interroge un PDF, ses questions de test et ses résultats |
 | `academy/content/` | les cours, en Markdown et TOML |
 | `academy/engine/`, `academy/tools/` | le correcteur, les contrôles et l'export, en Python |
 | `app/` | l'app : React, TypeScript, Vite |

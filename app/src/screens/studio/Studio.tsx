@@ -2,7 +2,7 @@
 // Nothing is simulated: Python runs on the device (src/python). Computer: three panels; phone: one after the other.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import type { Manifest, Programme } from '../../content/types';
 import { loadManifest } from '../../content/loader';
 import { hasLessons } from '../../engine/path';
@@ -16,13 +16,14 @@ import { useTitre } from '../../ui/annonce';
 import { Icon } from '../../ui/icons';
 import '../../python/python.css';
 import './studio.css';
-import { EXPERIENCES, experienceOf, type Experience } from './experiences';
+import { experienceOf, type Experience } from './experiences';
+import { Interroger } from './Interroger';
+import { DOCUMENT, Liste } from './Liste';
 
 /** A workshop, not a question: ten times the loops of an exercise, and more time (academy/lab/epreuve.py reads `tours`). */
 const ATELIER: Programme & { tours: number } = { depart: '', corrige: '', limite_s: 12, tours: 2_000_000, fichiers: {}, interdit: [], tests: [], pieges: [] };
 const KEPT = 6;
 const cle = (id: string): string => `studio:${id}`;
-const THEMES = [...new Set(EXPERIENCES.map((one) => one.theme))];
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 /** French spaces: a sign never starts a line. */
@@ -34,6 +35,10 @@ function Texte({ texte }: { texte: string }) {
 }
 
 export function Studio({ experience }: { experience?: string }) {
+  return experience === DOCUMENT ? <Interroger /> : <Atelier experience={experience} />;
+}
+
+function Atelier({ experience }: { experience: string | undefined }) {
   const one = experienceOf(experience);
   const [kept, setKept] = useState<{ id: string; source: string } | null>(null);
   useEffect(() => {
@@ -48,37 +53,6 @@ export function Studio({ experience }: { experience?: string }) {
       <Liste current={one.id} />
       {kept?.id === one.id ? <Etabli key={one.id} one={one} start={kept.source} /> : <div className="qa-studio-vide" aria-busy="true" />}
     </div>
-  );
-}
-
-function Liste({ current }: { current: string }) {
-  const [, navigate] = useLocation();
-  return (
-    <nav className="qa-studio-liste" aria-label="Expériences">
-      <p className="qa-studio-nom"><Icon name="code" size={20} />Studio</p>
-      <label className="qa-studio-choix">
-        <span className="sr-only">Choisir une expérience</span>
-        <select value={current} onChange={(event) => navigate(`/studio/${event.target.value}`)}>
-          {THEMES.map((theme) => (
-            <optgroup key={theme} label={theme}>
-              {EXPERIENCES.filter((e) => e.theme === theme).map((e) => <option key={e.id} value={e.id}>{e.titre}</option>)}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <div className="qa-studio-rayons">
-        {THEMES.map((theme) => (
-          <section key={theme}>
-            <h2>{theme}</h2>
-            <ul>
-              {EXPERIENCES.filter((e) => e.theme === theme).map((e) => (
-                <li key={e.id}><Link href={`/studio/${e.id}`} aria-current={e.id === current ? 'page' : undefined}>{e.titre}</Link></li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </nav>
   );
 }
 
