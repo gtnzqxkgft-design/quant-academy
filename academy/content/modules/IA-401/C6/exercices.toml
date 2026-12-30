@@ -1,0 +1,256 @@
+
+
+[[question]]
+id = 'IA-401.C6.E01'
+type = 'nombre'
+niveau = 4
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Une personne se trompe **$<<h>>\,\%$** du temps. Le réseau : **$<<a>>\,\%$** sur l'appris, **$<<b>>\,\%$** sur le neuf. Quelle part du **chemin total** jusqu'à la personne vient d'un **apprentissage insuffisant**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<a>>-<<h>>)/(<<b>>-<<h>>)*100' }
+indices = [
+  '''Le chemin total va de la personne au résultat sur le neuf.''',
+]
+solution = '''$<<g>>$ points sur $<<k>>$. Le reste vient de la récitation.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''C'est la part de la récitation. Et l'autre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré l'erreur de la personne ?'''
+
+[[question.jeu]]
+valeurs = { h = '5', a = '20', b = '25', g = '15', k = '20', r = '75', w1 = '25', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { h = '2', a = '10', b = '12', g = '8', k = '10', r = '80', w1 = '20', w2 = '83.3333333333' }
+
+[[question.jeu]]
+valeurs = { h = '4', a = '8', b = '24', g = '4', k = '20', r = '20', w1 = '80', w2 = '33.3333333333' }
+
+[[question]]
+id = 'IA-401.C6.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Sur les images neuves, la **perte remonte**, mais la **part de bonnes réponses** ne bouge presque pas. Comment est-ce possible ?'''
+indices = [
+  '''La perte regarde la réponse, et aussi autre chose.''',
+]
+solution = '''La perte punit l'assurance. Elle prévient souvent en premier.'''
+
+[[question.choix]]
+texte = '''Il se trompe sur les mêmes images, avec de plus en plus d'assurance'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est impossible : la perte et la part de bonnes réponses mesurent la même chose, au signe près'''
+erreur = 'methode:notion'
+retour = '''Se tromper à 51 % ou à 99 %, est-ce la même perte ?'''
+
+[[question.choix]]
+texte = '''Il se trompe sur de plus en plus d'images, mais la part est calculée en retard'''
+erreur = 'enonce:mal_lu'
+retour = '''La part de bonnes réponses a-t-elle bougé ?'''
+
+[[question]]
+id = 'IA-401.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''**$<<n>>$ images** montrent un chat, **$<<m>>$** un chien. Ton réseau a **$<<k>>\,\%$** de bonnes réponses. De combien de points bat-il celui qui répond **toujours la même chose** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<k>>-<<n>>/(<<n>>+<<m>>)*100' }
+indices = [
+  '''Quelle réponse fixe tombe le plus souvent juste ?''',
+]
+solution = '''Toujours « chat » : $<<g>>\,\%$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Les deux catégories sont-elles aussi fréquentes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Quelle réponse fixe est la meilleure ?'''
+
+[[question.jeu]]
+valeurs = { n = '900', m = '100', k = '93', g = '90', r = '3', w1 = '43', w2 = '83' }
+
+[[question.jeu]]
+valeurs = { n = '600', m = '400', k = '85', g = '60', r = '25', w1 = '35', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { n = '750', m = '250', k = '80', g = '75', r = '5', w1 = '30', w2 = '55' }
+
+[[question]]
+id = 'IA-401.C6.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Calcule la part de bonnes réponses de celui qui répond **toujours la catégorie la plus fréquente**.'''
+corrige = '''
+def naif(y):
+    haut = max(y.count(c)
+               for c in y)
+    return haut / len(y)
+'''
+depart = '''
+def naif(y):
+    haut = ___
+    return haut / len(y)
+'''
+indices = [
+  '''On compte chaque catégorie, et on garde le plus grand compte.''',
+]
+solution = '''À calculer avant tout entraînement : c'est le plancher à battre.'''
+
+[[question.test]]
+appel = '''naif(['a', 'a', 'b', 'a'])'''
+attendu = '''0.75'''
+message = '''Trois a sur quatre.'''
+
+[[question.test]]
+appel = '''naif([0, 1, 1, 1, 1])'''
+cache = true
+attendu = '''0.8'''
+message = '''Et si le premier n'est pas le plus fréquent ?'''
+
+[[question.piege]]
+programme = '''
+def naif(y):
+    haut = y.count(y[0])
+    return haut / len(y)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce toujours la première catégorie de la liste ?'''
+
+[[question.piege]]
+programme = '''
+def naif(y):
+    haut = min(y.count(c) for c in y)
+    return haut / len(y)
+'''
+erreur = 'signe:sens'
+retour = '''La plus fréquente, ou la plus rare ?'''
+
+[[question]]
+id = 'IA-401.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Le meilleur passage est le **$<<a>>$ᵉ**. La patience vaut **$<<p>>$**. Un passage dure **$<<m>>$ minutes**. Combien de **minutes** dure l'entraînement ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>+<<p>>)*<<m>>' }
+indices = [
+  '''On attend encore, après le meilleur passage.''',
+]
+solution = '''$<<g>>$ passages.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''S'arrête-t-on dès le meilleur passage ? Comment le saurait-on ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est seulement l'attente.'''
+
+[[question.jeu]]
+valeurs = { a = '12', p = '5', m = '3', g = '17', r = '51', w1 = '36', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '8', p = '4', m = '5', g = '12', r = '60', w1 = '40', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '20', p = '10', m = '2', g = '30', r = '60', w1 = '40', w2 = '20' }
+
+[[question]]
+id = 'IA-401.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Erreurs : **20 %** sur l'appris, **21 %** sur le neuf. L'équipe veut acheter **cent mille images** de plus. Que conseilles-tu ?'''
+indices = [
+  '''Où perd-il le plus de points ?''',
+]
+solution = '''Les images ne soignent que la récitation.'''
+
+[[question.choix]]
+texte = '''D'attendre : il échoue déjà sur celles qu'il a. Un réseau plus grand d'abord'''
+correct = true
+
+[[question.choix]]
+texte = '''D'acheter : des images en plus aident toujours, dans tous les cas, quel que soit le réseau'''
+erreur = 'logique:forme'
+retour = '''Combien de points vaut l'écart à combler ?'''
+
+[[question.choix]]
+texte = '''D'acheter seulement la moitié, pour partager le risque'''
+erreur = 'logique:cause'
+retour = '''La moitié soigne-t-elle ce mal-là ?'''
+
+[[question]]
+id = 'IA-401.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Une **grille** de **$<<a>>$ pas** et **$<<b>>$ tailles**. Ou bien le **même nombre d'essais**, avec un pas tiré **au hasard** à chaque fois. Combien de pas **différents** essaies-tu **en plus** au hasard ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>>-<<a>>' }
+indices = [
+  '''Dans la grille, chaque pas resservait plusieurs fois.''',
+]
+solution = '''$<<g>>$ pas différents, au lieu de $<<a>>$. C'est utile quand un seul réglage compte vraiment.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien en essayait-on déjà avec la grille ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Compte les pas, pas les tailles.'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', g = '20', r = '16', w1 = '20', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '6', g = '18', r = '15', w1 = '18', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '8', g = '40', r = '35', w1 = '40', w2 = '32' }
+
+[[question]]
+id = 'IA-401.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:diagnostic_entrainement']
+enonce = '''Un réglage A bat un réglage B **sur une seule graine**. Tu n'as le temps que de **quatre entraînements** de plus. Que fais-tu ?'''
+indices = [
+  '''Qu'est-ce qui te manque pour conclure ?''',
+]
+solution = '''Trois graines chacun : peu, mais on voit déjà si les groupes se séparent.'''
+
+[[question.choix]]
+texte = '''Deux graines de plus pour A, deux de plus pour B'''
+correct = true
+
+[[question.choix]]
+texte = '''Quatre nouveaux réglages, pour chercher encore mieux que A'''
+erreur = 'methode:ordre_des_etapes'
+retour = '''Sais-tu déjà si A est vraiment meilleur ?'''
+
+[[question.choix]]
+texte = '''Quatre graines de plus pour A seulement, puisque c'est lui qui gagne'''
+erreur = 'logique:cause'
+retour = '''À quoi compareras-tu ces quatre résultats ?'''

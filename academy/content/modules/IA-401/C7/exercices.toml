@@ -1,0 +1,277 @@
+
+
+[[question]]
+id = 'IA-401.C7.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:entrainement']
+enonce = '''La mémoire garde **$<<u>>$** à chaque mot, puis ajoute l'entrée. Elle reçoit **$<<x>>$**, puis **$<<n>>$ zéros**. Que contient-elle à la fin ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque zéro n'ajoute rien, mais il fait oublier.''',
+]
+solution = '''$<<x>>$ fois $<<u>>$ puissance $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après un seul zéro.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''On multiplie à chaque mot. On additionne ?'''
+
+[[question.jeu]]
+valeurs = { x = '8', u = '0.5', n = '3', r = '1', w1 = '4', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { x = '100', u = '0.5', n = '2', r = '25', w1 = '50', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { x = '50', u = '0.2', n = '2', r = '2', w1 = '10', w2 = '20' }
+
+[[question]]
+id = 'IA-401.C7.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:entrainement']
+enonce = '''L'entraînement d'un réseau récurrent se passe bien. Soudain, la perte devient **énorme**, puis illisible. Quel remède vise juste ?'''
+indices = [
+  '''Une pente multipliée cent fois par un nombre un peu plus grand que 1.''',
+]
+solution = '''On appelle cela écrêter la pente.'''
+
+[[question.choix]]
+texte = '''Limiter la taille de la pente avant chaque pas'''
+correct = true
+
+[[question.choix]]
+texte = '''Allonger les phrases, pour que le réseau s'habitue aux longues suites'''
+erreur = 'signe:sens'
+retour = '''Combien de multiplications de plus ?'''
+
+[[question.choix]]
+texte = '''Ajouter de l'abandon, car le réseau vient de se mettre à réciter'''
+erreur = 'logique:cause'
+retour = '''Réciter ferait-il monter la perte sur l'appris ?'''
+
+[[question]]
+id = 'IA-401.C7.E03'
+type = 'nombre'
+niveau = 4
+competences = ['IA-401:entrainement']
+enonce = '''Trois mots ont les scores **$<<a>>$**, **$<<b>>$** et **$<<c>>$**. On les transforme en parts avec des **puissances de 2**. Quel est le poids du **premier** mot, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '2**<<a>>/(2**<<a>>+2**<<b>>+2**<<c>>)*100' }
+indices = [
+  '''Trois puissances de 2, puis une part du total.''',
+]
+solution = '''$<<g>>$ sur $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est avant de diviser par le total.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une part du total. Et le troisième mot ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', c = '2', g = '8', h = '16', r = '50', w1 = '8', w2 = '200' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '2', c = '3', g = '4', h = '16', r = '25', w1 = '4', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '3', g = '8', h = '32', r = '25', w1 = '8', w2 = '50' }
+
+[[question]]
+id = 'IA-401.C7.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-401:entrainement']
+enonce = '''Trouve le mot **le plus regardé**.'''
+corrige = '''
+def regarde(mots, poids):
+    haut = max(poids)
+    return mots[poids.index(haut)]
+'''
+depart = '''
+def regarde(mots, poids):
+    haut = max(poids)
+    return ___
+'''
+indices = [
+  '''La place du plus grand poids donne la place du mot.''',
+]
+solution = '''Pratique pour regarder une tête travailler. Ce n'est pas une explication de la décision.'''
+
+[[question.test]]
+appel = '''regarde(['il', 'est', 'grand'], [0.2, 0.1, 0.7])'''
+attendu = ''''grand''''
+message = '''Le dernier a le plus grand poids.'''
+
+[[question.test]]
+appel = '''regarde(['a', 'b', 'c'], [0.1, 0.6, 0.3])'''
+cache = true
+attendu = ''''b''''
+message = '''Et au milieu ?'''
+
+[[question.piege]]
+programme = '''
+def regarde(mots, poids):
+    haut = max(poids)
+    return haut
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un mot, ou son poids ?'''
+
+[[question.piege]]
+programme = '''
+def regarde(mots, poids):
+    haut = max(poids)
+    return mots[-1]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce toujours le dernier ?'''
+
+[[question]]
+id = 'IA-401.C7.E05'
+type = 'code'
+niveau = 3
+competences = ['IA-401:entrainement']
+enonce = '''Construis un **masque** : 1 si le mot i a le droit de regarder le mot j, 0 sinon. On ne regarde jamais la suite.'''
+corrige = '''
+def masque(n):
+    return [[1 if j <= i else 0
+             for j in range(n)]
+            for i in range(n)]
+'''
+depart = '''
+def masque(n):
+    return [[___
+             for j in range(n)]
+            for i in range(n)]
+'''
+indices = [
+  '''Le mot j vient-il avant le mot i, ou est-ce le même ?''',
+]
+solution = '''Un triangle de 1. C'est lui qui permet d'apprendre à deviner la suite.'''
+
+[[question.test]]
+appel = '''masque(2)'''
+attendu = '''[[1, 0], [1, 1]]'''
+message = '''Deux mots.'''
+
+[[question.test]]
+appel = '''masque(3)'''
+cache = true
+attendu = '''[[1, 0, 0], [1, 1, 0], [1, 1, 1]]'''
+message = '''Et trois ?'''
+
+[[question.piege]]
+programme = '''
+def masque(n):
+    return [[1 if j >= i else 0
+             for j in range(n)]
+            for i in range(n)]
+'''
+erreur = 'signe:sens'
+retour = '''Les mots d'avant, ou ceux d'après ?'''
+
+[[question.piege]]
+programme = '''
+def masque(n):
+    return [[1 if j < i else 0
+             for j in range(n)]
+            for i in range(n)]
+'''
+erreur = 'inegalite:borne'
+retour = '''Un mot peut-il se regarder lui-même ?'''
+
+[[question]]
+id = 'IA-401.C7.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:entrainement']
+enonce = '''Un modèle doit **deviner le mot suivant**. À l'entraînement, sa perte tombe presque à zéro. Mais quand il **écrit**, il produit n'importe quoi. Quelle erreur soupçonnes-tu ?'''
+indices = [
+  '''Que voyait-il à l'entraînement, et plus quand il écrit ?''',
+]
+solution = '''Une perte trop belle est une alarme.'''
+
+[[question.choix]]
+texte = '''Le masque a été oublié : il voyait le mot à deviner'''
+correct = true
+
+[[question.choix]]
+texte = '''Il y avait trop de têtes d'attention, donc il a trop bien compris le texte'''
+erreur = 'signe:sens'
+retour = '''Trop bien comprendre ferait-il écrire n'importe quoi ?'''
+
+[[question.choix]]
+texte = '''Le texte d'entraînement était trop long, il a tout oublié'''
+erreur = 'logique:cause'
+retour = '''La perte serait-elle presque nulle ?'''
+
+[[question]]
+id = 'IA-401.C7.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-401:entrainement']
+enonce = '''Un texte de **$<<n>>$ mots**, **$<<h>>$ têtes**. Chaque score occupe **4 octets**. Combien de **millions d'octets** pour tous les scores d'un bloc ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<n>>*4*<<h>>/1000000' }
+indices = [
+  '''Compte d'abord les scores.''',
+]
+solution = '''$<<g>>$ millions de scores, quatre octets chacun.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nombre de scores. Et les octets ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les autres têtes ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', h = '8', g = '8', r = '32', w1 = '8', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '2000', h = '5', g = '20', r = '80', w1 = '20', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '500', h = '12', g = '3', r = '12', w1 = '3', w2 = '1' }
+
+[[question]]
+id = 'IA-401.C7.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:entrainement']
+enonce = '''Un contrat de **200 pages**. La question porte sur **une clause**. Le modèle accepte les 200 pages d'un coup. Que fais-tu ?'''
+indices = [
+  '''Pense au prix, et à la façon de vérifier la réponse.''',
+]
+solution = '''C'est tout l'intérêt de chercher avant de demander.'''
+
+[[question.choix]]
+texte = '''Je retrouve d'abord les passages utiles, et je n'envoie qu'eux, avec leur page'''
+correct = true
+
+[[question.choix]]
+texte = '''J'envoie tout : puisqu'il l'accepte, il trouvera la clause à coup sûr'''
+erreur = 'logique:cause'
+retour = '''Accepter un texte, est-ce ne rien y manquer ?'''
+
+[[question.choix]]
+texte = '''J'envoie seulement les dix premières pages, car l'essentiel est toujours au début'''
+erreur = 'logique:forme'
+retour = '''Et si la clause est page 140 ?'''

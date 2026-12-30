@@ -1,0 +1,302 @@
+
+
+[[question]]
+id = 'IA-402.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:attention']
+enonce = '''Questions et clés : **$<<d>>$ nombres** au hasard, de moyenne 0 et d'écart-type 1. Un score brut additionne $<<d>>$ produits : sa variance vaut $<<d>>$. Quel est son **écart-type** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>**0.5' }
+indices = [
+  '''De la variance à l'écart-type.''',
+]
+solution = '''La racine de $<<d>>$. On divise par elle : les scores retrouvent un écart-type de 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la variance. Et l'écart-type ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''La racine, est-ce la moitié ?'''
+
+[[question.jeu]]
+valeurs = { d = '64', r = '8', w1 = '64', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { d = '100', r = '10', w1 = '100', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { d = '256', r = '16', w1 = '256', w2 = '128' }
+
+[[question]]
+id = 'IA-402.C2.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-402:attention']
+enonce = '''Une **attention** complète avec NumPy. (Des puissances de 2 à la place de l'exponentielle.)'''
+corrige = '''
+import numpy as np
+def attention(Q, K, V):
+    S = np.array(Q) @ np.array(K).T
+    P = 2.0 ** S
+    P = P / P.sum(axis=1,
+                  keepdims=True)
+    return (P @ np.array(V)).round(3).tolist()
+'''
+depart = '''
+import numpy as np
+def attention(Q, K, V):
+    S = np.array(Q) @ np.array(K).T
+    P = 2.0 ** S
+    P = P / ___
+    return (P @ np.array(V)).round(3).tolist()
+'''
+indices = [
+  '''Une ligne par jeton qui regarde.''',
+]
+solution = '''Six lignes : le cœur de tous les grands modèles tient là.'''
+
+[[question.test]]
+appel = '''attention([[1], [0]], [[1], [0]], [[6], [3]])'''
+attendu = '''[[5.0], [4.5]]'''
+message = '''Deux jetons.'''
+
+[[question.test]]
+appel = '''attention([[2], [1]], [[0], [1]], [[10], [0]])'''
+cache = true
+attendu = '''[[2.0], [3.333]]'''
+message = '''Et d'autres nombres ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def attention(Q, K, V):
+    S = np.array(Q) @ np.array(K).T
+    P = 2.0 ** S
+    P = P / P.sum(axis=0, keepdims=True)
+    return (P @ np.array(V)).round(3).tolist()
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Les poids d'un jeton font-ils une ligne, ou une colonne ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def attention(Q, K, V):
+    S = np.array(Q) @ np.array(K).T
+    P = 2.0 ** S
+    P = P / P.sum()
+    return (P @ np.array(V)).round(3).tolist()
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque jeton a-t-il son propre total ?'''
+
+[[question]]
+id = 'IA-402.C2.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:attention']
+enonce = '''Un modèle de taille **$<<d>>$** a **$<<h>>$ têtes** de **$<<t>>$ nombres** chacune. Questions, clés, valeurs : trois tableaux de $<<d>>$ sur $<<h>> \times <<t>>$. Puis un tableau de sortie, de $<<h>> \times <<t>>$ sur $<<d>>$. Combien de **poids** ?'''
+reponse = '<<r>>'
+verif = { calcul = '4*<<d>>*<<h>>*<<t>>' }
+indices = [
+  '''Quatre tableaux de même taille.''',
+]
+solution = '''$4 \times <<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le tableau de sortie ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est une seule tête.'''
+
+[[question.jeu]]
+valeurs = { d = '32', h = '2', t = '8', g = '512', r = '2048', w1 = '1536', w2 = '1024' }
+
+[[question.jeu]]
+valeurs = { d = '64', h = '4', t = '8', g = '2048', r = '8192', w1 = '6144', w2 = '2048' }
+
+[[question.jeu]]
+valeurs = { d = '10', h = '3', t = '5', g = '150', r = '600', w1 = '450', w2 = '200' }
+
+[[question]]
+id = 'IA-402.C2.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:attention']
+enonce = '''Toutes les têtes partagent **les mêmes clés et les mêmes valeurs**. Chacune garde ses propres questions. Quel est le gain principal ?'''
+indices = [
+  '''Que garde-t-on en mémoire pour chaque jeton lu ?''',
+]
+solution = '''Beaucoup de modèles récents font ce choix, en tout ou en partie.'''
+
+[[question.choix]]
+texte = '''Les notes prises pendant l'écriture occupent bien moins de mémoire'''
+correct = true
+
+[[question.choix]]
+texte = '''Le modèle comprend mieux, car toutes les têtes sont enfin d'accord entre elles'''
+erreur = 'logique:cause'
+retour = '''Cherche-t-on des têtes identiques ?'''
+
+[[question.choix]]
+texte = '''Le découpage en jetons devient plus fin, donc les textes sont plus courts'''
+erreur = 'methode:notion'
+retour = '''Le découpeur a-t-il changé ?'''
+
+[[question]]
+id = 'IA-402.C2.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-402:attention']
+enonce = '''Un modèle de taille **$<<d>>$** a **$<<n>>$ blocs** de $12d^2$ poids, et un tableau de **$<<v>>$ jetons** sur $<<d>>$. Combien de **poids** en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '12*<<d>>*<<d>>*<<n>>+<<v>>*<<d>>' }
+indices = [
+  '''Les blocs, puis le tableau des jetons.''',
+]
+solution = '''$<<g>> + <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le tableau des jetons ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un seul bloc.'''
+
+[[question.jeu]]
+valeurs = { d = '10', n = '2', v = '100', g = '2400', h = '1000', r = '3400', w1 = '2400', w2 = '2200' }
+
+[[question.jeu]]
+valeurs = { d = '100', n = '12', v = '1000', g = '1440000', h = '100000', r = '1540000', w1 = '1440000', w2 = '220000' }
+
+[[question.jeu]]
+valeurs = { d = '20', n = '4', v = '50', g = '19200', h = '1000', r = '20200', w1 = '19200', w2 = '5800' }
+
+[[question]]
+id = 'IA-402.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:attention']
+enonce = '''Deux modèles : **48 blocs** de taille 512, ou **12 blocs** de taille 1 024. Qu'ont-ils en commun, et qu'est-ce qui les sépare ?'''
+indices = [
+  '''Compare 48 × 512² et 12 × 1 024².''',
+]
+solution = '''Le choix se fait en mesurant, pas en devinant.'''
+
+[[question.choix]]
+texte = '''Le même nombre de poids. Le premier enchaîne plus d'étapes, le second en voit plus à la fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Le même nombre d'étapes. Le second a quatre fois plus de poids que le premier'''
+erreur = 'calcul:operation'
+retour = '''Combien vaut 1 024² divisé par 512² ?'''
+
+[[question.choix]]
+texte = '''Rien : on ne peut pas comparer deux modèles qui n'ont pas la même taille'''
+erreur = 'logique:forme'
+retour = '''Le nombre de poids est-il comparable ?'''
+
+[[question]]
+id = 'IA-402.C2.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-402:attention']
+enonce = '''Pour chaque jeton lu, un modèle garde une clé et une valeur **dans chacun de ses $<<n>>$ blocs**. Taille : **$<<d>>$ nombres** chacune, de **2 octets**. Combien de **Mo** pour **$<<k>>$ jetons** ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<n>>*<<d>>*2*<<k>>/1000000' }
+indices = [
+  '''Deux listes par bloc, deux octets par nombre.''',
+]
+solution = '''$<<g>>$ octets par jeton.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une clé, et aussi une valeur.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un seul bloc.'''
+
+[[question.jeu]]
+valeurs = { n = '10', d = '100', k = '1000', g = '4000', r = '4', w1 = '2', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { n = '20', d = '1000', k = '500', g = '80000', r = '40', w1 = '20', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '10', d = '1000', k = '2000', g = '40000', r = '80', w1 = '40', w2 = '8' }
+
+[[question]]
+id = 'IA-402.C2.E08'
+type = 'code'
+niveau = 3
+competences = ['IA-402:attention']
+enonce = '''Combien de jetons le modèle **traite**-t-il en tout pour en écrire n ?'''
+corrige = '''
+def traites(n, notes):
+    if notes:
+        return n
+    return n * (n + 1) // 2
+'''
+depart = '''
+def traites(n, notes):
+    if notes:
+        return n
+    return ___
+'''
+indices = [
+  '''La somme de 1 à n.''',
+]
+solution = '''Pour mille jetons : mille avec des notes, plus de cinq cent mille sans.'''
+
+[[question.test]]
+appel = '''traites(4, False)'''
+attendu = '''10'''
+message = '''Sans notes : 1 + 2 + 3 + 4.'''
+
+[[question.test]]
+appel = '''traites(6, False)'''
+cache = true
+attendu = '''21'''
+message = '''Et six jetons ?'''
+
+[[question.test]]
+appel = '''traites(6, True)'''
+cache = true
+attendu = '''6'''
+message = '''Et avec des notes ?'''
+
+[[question.piege]]
+programme = '''
+def traites(n, notes):
+    if notes:
+        return n
+    return n * n
+'''
+erreur = 'calcul:operation'
+retour = '''Relit-il tout dès le premier jeton ?'''
+
+[[question.piege]]
+programme = '''
+def traites(n, notes):
+    if notes:
+        return n
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le dernier passage seulement.'''

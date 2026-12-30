@@ -1,0 +1,351 @@
+
+
+[[question]]
+id = 'IA-401.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''$f = (a + b) \times (a + c)$, avec **a = $<<a>>$**, **b = $<<b>>$**, **c = $<<c>>$**. Quelle est la pente de f selon **a** ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<a>>+<<b>>+<<c>>' }
+indices = [
+  '''a passe par les deux parenthèses.''',
+]
+solution = '''Par la première : $<<g>>$. Par la seconde : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le chemin par la seconde parenthèse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''La valeur de f, ou sa pente ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '3', g = '4', h = '3', r = '7', w1 = '4', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', c = '4', g = '6', h = '3', r = '9', w1 = '6', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', c = '2', g = '5', h = '5', r = '10', w1 = '5', w2 = '25' }
+
+[[question]]
+id = 'IA-401.C1.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''Une opération garde le **maximum** de quatre nombres : 2, 9, 4 et 1. Une pente de **6** arrive. Qui la reçoit ?'''
+indices = [
+  '''Lequel, si on le bouge un peu, change le résultat ?''',
+]
+solution = '''Les trois autres n'ont pas servi cette fois-ci.'''
+
+[[question.choix]]
+texte = '''Le 9 reçoit tout, les autres rien'''
+correct = true
+
+[[question.choix]]
+texte = '''Chacun reçoit 1,5, car quatre nombres sont entrés dans l'opération'''
+erreur = 'logique:cause'
+retour = '''Bouger le 1 change-t-il le maximum ?'''
+
+[[question.choix]]
+texte = '''Chacun reçoit 6, car une opération recopie toujours la pente à ses entrées'''
+erreur = 'methode:notion'
+retour = '''C'est la règle de l'addition. Et ici ?'''
+
+[[question]]
+id = 'IA-401.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''Une couche de **$<<a>>$ entrées** et **$<<b>>$ sorties** reçoit **$<<n>>$ exemples**. Combien de **multiplications** pour l'aller ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<a>>*<<b>>' }
+indices = [
+  '''Chaque sortie, pour chaque exemple, utilise toutes les entrées.''',
+]
+solution = '''$<<g>>$ poids, utilisés $<<n>>$ fois chacun.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre d'exemples ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Chaque entrée va-t-elle vers une seule sortie ?'''
+
+[[question.jeu]]
+valeurs = { n = '64', a = '10', b = '20', g = '200', r = '12800', w1 = '200', w2 = '1920' }
+
+[[question.jeu]]
+valeurs = { n = '32', a = '100', b = '5', g = '500', r = '16000', w1 = '500', w2 = '3360' }
+
+[[question.jeu]]
+valeurs = { n = '10', a = '50', b = '30', g = '1500', r = '15000', w1 = '1500', w2 = '800' }
+
+[[question]]
+id = 'IA-401.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''Rends les **pentes selon les scores**, pour un classement. `bon` est le numéro de la bonne réponse.'''
+corrige = '''
+import math
+def pentes(scores, bon):
+    m = max(scores)
+    e = [math.exp(s - m) for s in scores]
+    p = [v / sum(e) for v in e]
+    p[bon] -= 1
+    return [round(v, 3) for v in p]
+'''
+depart = '''
+import math
+def pentes(scores, bon):
+    m = max(scores)
+    e = [math.exp(s - m) for s in scores]
+    p = [v / sum(e) for v in e]
+    ___
+    return [round(v, 3) for v in p]
+'''
+indices = [
+  '''Probabilité, moins 1 pour la bonne réponse.''',
+]
+solution = '''La somme des pentes est nulle : ce que l'une gagne, les autres le perdent.'''
+
+[[question.test]]
+appel = '''pentes([0, 0], 0)'''
+attendu = '''[-0.5, 0.5]'''
+message = '''Deux réponses à égalité.'''
+
+[[question.test]]
+appel = '''pentes([1, 1, 1, 1], 2)'''
+cache = true
+attendu = '''[0.25, 0.25, -0.75, 0.25]'''
+message = '''Et quatre ?'''
+
+[[question.piege]]
+programme = '''
+import math
+def pentes(scores, bon):
+    m = max(scores)
+    e = [math.exp(s - m) for s in scores]
+    p = [v / sum(e) for v in e]
+    p[bon] += 1
+    return [round(v, 3) for v in p]
+'''
+erreur = 'signe:sens'
+retour = '''Faut-il monter ou baisser le bon score ?'''
+
+[[question.piege]]
+programme = '''
+import math
+def pentes(scores, bon):
+    m = max(scores)
+    e = [math.exp(s - m) for s in scores]
+    p = [v / sum(e) for v in e]
+    p[bon] = 1 - p[bon]
+    return [round(v, 3) for v in p]
+'''
+erreur = 'signe:oubli_signe'
+retour = '''La pente du bon score est-elle positive ?'''
+
+[[question]]
+id = 'IA-401.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''$b = 2a$, puis $y = a \times b + a$, avec **a = $<<a>>$**. Quelle est la pente de y selon **a** ?'''
+reponse = '<<r>>'
+verif = { calcul = '4*<<a>>+1' }
+indices = [
+  '''a agit par b, directement dans le produit, et tout seul à la fin.''',
+]
+solution = '''Par b : $<<g>>$. Dans le produit : $<<g>>$. Seul : 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''b dépend aussi de a : as-tu suivi ce chemin ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le a tout seul, à la fin ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', g = '2', r = '5', w1 = '3', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '2', g = '4', r = '9', w1 = '5', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '3', g = '6', r = '13', w1 = '7', w2 = '12' }
+
+[[question]]
+id = 'IA-401.C1.E06'
+type = 'code'
+niveau = 4
+competences = ['IA-401:retropropagation']
+enonce = '''Ajoute au moteur la **coupure** à zéro. Chaque origine se note avec sa **pente locale**.'''
+corrige = '''
+class N:
+    def __init__(self, v, de=()):
+        self.v, self.p, self.de = v, 0, de
+def moins5(a):
+    return N(a.v - 5, ((a, 1),))
+def fois(a, b):
+    return N(a.v * b.v, ((a, b.v), (b, a.v)))
+def coupe(a):
+    return N(max(0, a.v), ((a, 1 if a.v > 0 else 0),))
+def remonter(n, d):
+    n.p += d
+    for m, k in n.de:
+        remonter(m, d * k)
+def pente(f, v):
+    a = N(v)
+    remonter(f(a), 1)
+    return a.p
+'''
+depart = '''
+class N:
+    def __init__(self, v, de=()):
+        self.v, self.p, self.de = v, 0, de
+def moins5(a):
+    return N(a.v - 5, ((a, 1),))
+def fois(a, b):
+    return N(a.v * b.v, ((a, b.v), (b, a.v)))
+def coupe(a):
+    return N(max(0, a.v), ((a, ___),))
+def remonter(n, d):
+    n.p += d
+    for m, k in n.de:
+        remonter(m, d * k)
+def pente(f, v):
+    a = N(v)
+    remonter(f(a), 1)
+    return a.p
+'''
+indices = [
+  '''Au-dessus de zéro, la coupure recopie. En dessous, plus rien ne passe.''',
+]
+solution = '''Ajouter une opération, c'est ajouter une ligne : sa valeur et sa pente locale.'''
+
+[[question.test]]
+appel = '''pente(lambda a: coupe(fois(a, a)), 3)'''
+attendu = '''6'''
+message = '''Un nombre positif avant la coupure.'''
+
+[[question.test]]
+appel = '''pente(lambda a: coupe(moins5(a)), 2)'''
+cache = true
+attendu = '''0'''
+message = '''Et un nombre négatif ?'''
+
+[[question.piege]]
+programme = '''
+class N:
+    def __init__(self, v, de=()):
+        self.v, self.p, self.de = v, 0, de
+def moins5(a):
+    return N(a.v - 5, ((a, 1),))
+def fois(a, b):
+    return N(a.v * b.v, ((a, b.v), (b, a.v)))
+def coupe(a):
+    return N(max(0, a.v), ((a, 1),))
+def remonter(n, d):
+    n.p += d
+    for m, k in n.de:
+        remonter(m, d * k)
+def pente(f, v):
+    a = N(v)
+    remonter(f(a), 1)
+    return a.p
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un nombre coupé transmet-il quelque chose ?'''
+
+[[question.piege]]
+programme = '''
+class N:
+    def __init__(self, v, de=()):
+        self.v, self.p, self.de = v, 0, de
+def moins5(a):
+    return N(a.v - 5, ((a, 1),))
+def fois(a, b):
+    return N(a.v * b.v, ((a, b.v), (b, a.v)))
+def coupe(a):
+    return N(max(0, a.v), ((a, a.v),))
+def remonter(n, d):
+    n.p += d
+    for m, k in n.de:
+        remonter(m, d * k)
+def pente(f, v):
+    a = N(v)
+    remonter(f(a), 1)
+    return a.p
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La valeur, ou la pente ?'''
+
+[[question]]
+id = 'IA-401.C1.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:retropropagation']
+enonce = '''À la sortie, la pente vaut **$<<d>>$**. Chaque couche la multiplie par **$<<k>>$**. Que vaut-elle **$<<n>>$ couches** plus bas ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La puissance d'abord.''',
+]
+solution = '''$<<k>>$ puissance $<<n>>$, puis fois $<<d>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''On multiplie à chaque étage. Combien de fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'effet d'une seule couche.'''
+
+[[question.jeu]]
+valeurs = { d = '512', k = '0.5', n = '8', r = '2', w1 = '2048', w2 = '256' }
+
+[[question.jeu]]
+valeurs = { d = '3', k = '2', n = '5', r = '96', w1 = '30', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { d = '100', k = '0.1', n = '3', r = '0.1', w1 = '30', w2 = '10' }
+
+[[question]]
+id = 'IA-401.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:retropropagation']
+enonce = '''Pour mesurer une pente, tu bouges le poids de $10^{-15}$. Le résultat est **absurde**. Pourquoi ?'''
+indices = [
+  '''Combien de chiffres un ordinateur garde-t-il ?''',
+]
+solution = '''Environ seize chiffres : le changement se perd dans l'arrondi. Un cent-millième convient mieux.'''
+
+[[question.choix]]
+texte = '''Le changement est si petit qu'il disparaît dans les arrondis'''
+correct = true
+
+[[question.choix]]
+texte = '''Le changement est trop grand : la courbe a eu le temps de tourner'''
+erreur = 'signe:sens'
+retour = '''$10^{-15}$, est-ce grand ?'''
+
+[[question.choix]]
+texte = '''La mesure ne marche que pour les poids positifs'''
+erreur = 'logique:forme'
+retour = '''D'où viendrait cette règle ?'''

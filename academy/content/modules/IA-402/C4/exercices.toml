@@ -1,0 +1,321 @@
+
+
+[[question]]
+id = 'IA-402.C4.E01'
+type = 'nombre'
+niveau = 4
+competences = ['IA-402:transformeur_code']
+enonce = '''Un petit transformeur : **$<<n>>$ lettres**, **$<<l>>$ places**, taille **$<<d>>$**, un bloc de **$12d^2$** poids, et un tableau de sortie de $<<d>>$ sur $<<n>>$. Combien de **nombres** à régler ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<n>>*<<d>>+<<l>>*<<d>>+12*<<d>>*<<d>>' }
+indices = [
+  '''Lettres, places, bloc, sortie.''',
+]
+solution = '''Les tableaux : $<<g>>$. Le bloc : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le tableau de sortie ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le bloc seul.'''
+
+[[question.jeu]]
+valeurs = { n = '30', l = '10', d = '10', g = '700', h = '1200', r = '1900', w1 = '1600', w2 = '1200' }
+
+[[question.jeu]]
+valeurs = { n = '33', l = '16', d = '32', g = '2624', h = '12288', r = '14912', w1 = '13856', w2 = '12288' }
+
+[[question.jeu]]
+valeurs = { n = '50', l = '20', d = '20', g = '2400', h = '4800', r = '7200', w1 = '6200', w2 = '4800' }
+
+[[question]]
+id = 'IA-402.C4.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-402:transformeur_code']
+enonce = '''Pose le **masque** : les scores interdits deviennent -99.'''
+corrige = '''
+import numpy as np
+def masquer(S):
+    S = np.array(S, dtype=float)
+    n = len(S)
+    M = np.triu(np.ones((n, n)), 1)
+    S[M == 1] = -99
+    return S.tolist()
+'''
+depart = '''
+import numpy as np
+def masquer(S):
+    S = np.array(S, dtype=float)
+    n = len(S)
+    M = ___
+    S[M == 1] = -99
+    return S.tolist()
+'''
+indices = [
+  '''Le triangle du haut, sans la diagonale.''',
+]
+solution = '''Vérifie toujours un masque sur un exemple de trois lettres.'''
+
+[[question.test]]
+appel = '''masquer([[1, 2], [3, 4]])'''
+attendu = '''[[1.0, -99.0], [3.0, 4.0]]'''
+message = '''Un seul score interdit.'''
+
+[[question.test]]
+appel = '''masquer([[1, 1, 1], [2, 2, 2], [3, 3, 3]])'''
+cache = true
+attendu = '''[[1.0, -99.0, -99.0], [2.0, 2.0, -99.0], [3.0, 3.0, 3.0]]'''
+message = '''Et trois lettres ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def masquer(S):
+    S = np.array(S, dtype=float)
+    n = len(S)
+    M = np.triu(np.ones((n, n)))
+    S[M == 1] = -99
+    return S.tolist()
+'''
+erreur = 'inegalite:borne'
+retour = '''Une lettre peut-elle se regarder ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def masquer(S):
+    S = np.array(S, dtype=float)
+    n = len(S)
+    M = np.tril(np.ones((n, n)), -1)
+    S[M == 1] = -99
+    return S.tolist()
+'''
+erreur = 'signe:sens'
+retour = '''Cache-t-on la suite, ou le passé ?'''
+
+[[question]]
+id = 'IA-402.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:transformeur_code']
+enonce = '''Pente mesurée : on bouge un poids de **$<<h>>$** de chaque côté. La perte vaut **$<<a>>$** à droite et **$<<b>>$** à gauche. Quelle **pente** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La différence, divisée par la distance totale.''',
+]
+solution = '''La distance totale est $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''De quelle distance as-tu bougé, en tout ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''La droite moins la gauche, ou l'inverse ?'''
+
+[[question.jeu]]
+valeurs = { a = '3.02', b = '3', h = '0.01', g = '0.02', r = '1', w1 = '2', w2 = '-1' }
+
+[[question.jeu]]
+valeurs = { a = '1.5', b = '1.42', h = '0.02', g = '0.04', r = '2', w1 = '4', w2 = '-2' }
+
+[[question.jeu]]
+valeurs = { a = '2.1', b = '2.4', h = '0.05', g = '0.1', r = '-3', w1 = '-6', w2 = '3' }
+
+[[question]]
+id = 'IA-402.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-402:transformeur_code']
+enonce = '''L'**erreur** qui part de la sortie : la chance donnée, moins la vérité.'''
+corrige = '''
+def erreurs(p, vrai):
+    return [round(v - (i == vrai), 3)
+            for i, v in enumerate(p)]
+'''
+depart = '''
+def erreurs(p, vrai):
+    return [round(___, 3)
+            for i, v in enumerate(p)]
+'''
+indices = [
+  '''En Python, True compte pour 1.''',
+]
+solution = '''La somme fait toujours zéro : ce que l'on donne à l'une, on le prend aux autres.'''
+
+[[question.test]]
+appel = '''erreurs([0.2, 0.5, 0.3], 1)'''
+attendu = '''[0.2, -0.5, 0.3]'''
+message = '''La bonne réponse est au milieu.'''
+
+[[question.test]]
+appel = '''erreurs([0.9, 0.1], 0)'''
+cache = true
+attendu = '''[-0.1, 0.1]'''
+message = '''Et presque juste ?'''
+
+[[question.piege]]
+programme = '''
+def erreurs(p, vrai):
+    return [round((i == vrai) - v, 3)
+            for i, v in enumerate(p)]
+'''
+erreur = 'signe:sens'
+retour = '''Dans quel ordre fait-on la différence ?'''
+
+[[question.piege]]
+programme = '''
+def erreurs(p, vrai):
+    return [round(v, 3)
+            for i, v in enumerate(p)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la vérité ?'''
+
+[[question]]
+id = 'IA-402.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:transformeur_code']
+enonce = '''Après **$<<n>>$ tours**, la perte est passée de **$<<a>>$** à **$<<b>>$ bits**. Un modèle au hasard hésitait entre $2^{<<a>>}$ lettres. Entre combien de lettres hésite-t-on maintenant, et donc **combien de fois moins** ?'''
+reponse = '<<r>>'
+verif = { calcul = '2**(<<a>>-<<b>>)' }
+indices = [
+  '''$2^{<<a>>}$ divisé par $2^{<<b>>}$.''',
+]
+solution = '''$<<g>> / <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart en bits.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le nombre actuel de lettres. Combien de fois moins ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', a = '5', b = '2', g = '32', h = '4', r = '8', w1 = '3', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { n = '400', a = '6', b = '1', g = '64', h = '2', r = '32', w1 = '5', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { n = '100', a = '7', b = '3', g = '128', h = '8', r = '16', w1 = '4', w2 = '8' }
+
+[[question]]
+id = 'IA-402.C4.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:transformeur_code']
+enonce = '''Avant un long entraînement, tu fais apprendre au modèle **un seul petit paquet** de huit textes, en boucle. La perte **refuse** de descendre près de zéro. Qu'en conclus-tu ?'''
+indices = [
+  '''Même un perroquet sait réciter huit textes.''',
+]
+solution = '''Une minute de contrôle évite une nuit perdue.'''
+
+[[question.choix]]
+texte = '''Il y a une faute dans le code : un modèle sain récite huit textes'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est rassurant : il refuse de réciter, donc il comprendra mieux les autres textes'''
+erreur = 'logique:cause'
+retour = '''Peut-il ne pas savoir réciter huit textes ?'''
+
+[[question.choix]]
+texte = '''Il faut plus de textes : huit exemples ne suffisent jamais à faire baisser une perte'''
+erreur = 'logique:cause'
+retour = '''Est-ce plus dur de retenir huit textes, ou huit mille ?'''
+
+[[question]]
+id = 'IA-402.C4.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-402:transformeur_code']
+enonce = '''La **boucle d'écriture**. La fonction `suite` donne la lettre suivante à partir des L dernières.'''
+corrige = '''
+def ecrire(suite, debut, L, n):
+    s = debut
+    while len(s) < n:
+        s += suite(s[-L:])
+    return s
+'''
+depart = '''
+def ecrire(suite, debut, L, n):
+    s = debut
+    while len(s) < n:
+        s += suite(___)
+    return s
+'''
+indices = [
+  '''On garde la fin du texte.''',
+]
+solution = '''Remplace `suite` par ton transformeur, et il parle.'''
+
+[[question.test]]
+appel = '''ecrire(lambda c: 'b' if c[-1] == 'a' else 'a', 'a', 2, 5)'''
+attendu = ''''ababa''''
+message = '''Une lettre sur deux.'''
+
+[[question.test]]
+appel = '''ecrire(lambda c: str(len(c)), 'xy', 3, 6)'''
+cache = true
+attendu = ''''xy2333''''
+message = '''Et si l'on compte ce qu'il voit ?'''
+
+[[question.piege]]
+programme = '''
+def ecrire(suite, debut, L, n):
+    s = debut
+    while len(s) < n:
+        s += suite(s[:L])
+    return s
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le début du texte, ou la fin ?'''
+
+[[question.piege]]
+programme = '''
+def ecrire(suite, debut, L, n):
+    s = debut
+    while len(s) < n:
+        s += suite(s[-1])
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de lettres doit-il voir ?'''
+
+[[question]]
+id = 'IA-402.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:transformeur_code']
+enonce = '''Pour savoir si ton transformeur vaut mieux que le **modèle à comptes** du chapitre 1, que fais-tu ?'''
+indices = [
+  '''Même texte, même découpage, même mesure.''',
+]
+solution = '''Un modèle simple bien mesuré bat souvent un modèle savant mal nourri.'''
+
+[[question.choix]]
+texte = '''Je compare leurs pertes sur le même texte neuf, avec le même découpage en lettres'''
+correct = true
+
+[[question.choix]]
+texte = '''Je compare leurs pertes sur le texte appris, car c'est celui qu'ils connaissent le mieux'''
+erreur = 'notion:surapprentissage'
+retour = '''Que mesure-t-on sur un texte déjà lu ?'''
+
+[[question.choix]]
+texte = '''Rien : un transformeur est toujours meilleur, c'est démontré depuis longtemps'''
+erreur = 'logique:forme'
+retour = '''Même avec une seule fable pour apprendre ?'''

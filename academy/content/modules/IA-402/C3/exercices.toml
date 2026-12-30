@@ -1,0 +1,306 @@
+
+
+[[question]]
+id = 'IA-402.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:modeles_langage']
+enonce = '''Un corpus de **$<<n>>$ milliards** de jetons. **$<<m>>$ machines** en lisent chacune **$<<v>>$ millions par heure**. Combien d'**heures** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*1000/(<<m>>*<<v>>)' }
+indices = [
+  '''Un milliard, c'est mille millions.''',
+]
+solution = '''Ensemble, $<<g>>$ millions par heure.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Des milliards d'un côté, des millions de l'autre.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est avec une seule machine.'''
+
+[[question.jeu]]
+valeurs = { n = '300', m = '100', v = '20', g = '2000', r = '150', w1 = '0.15', w2 = '15000' }
+
+[[question.jeu]]
+valeurs = { n = '60', m = '50', v = '12', g = '600', r = '100', w1 = '0.1', w2 = '5000' }
+
+[[question.jeu]]
+valeurs = { n = '90', m = '30', v = '10', g = '300', r = '300', w1 = '0.3', w2 = '9000' }
+
+[[question]]
+id = 'IA-402.C3.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Retire les **doublons**, sans changer l'ordre. Deux textes sont les mêmes si seules les majuscules ou les espaces du bord changent.'''
+corrige = '''
+def trier(textes):
+    vus, g = set(), []
+    for t in textes:
+        k = t.strip().lower()
+        if k not in vus:
+            vus.add(k)
+            g.append(t)
+    return g
+'''
+depart = '''
+def trier(textes):
+    vus, g = set(), []
+    for t in textes:
+        k = ___
+        if k not in vus:
+            vus.add(k)
+            g.append(t)
+    return g
+'''
+indices = [
+  '''On compare une version nettoyée.''',
+]
+solution = '''Les vrais filtres vont plus loin : ils repèrent aussi les textes presque pareils.'''
+
+[[question.test]]
+appel = '''trier(['Oui', 'oui ', 'non'])'''
+attendu = '''['Oui', 'non']'''
+message = '''Deux textes différents.'''
+
+[[question.test]]
+appel = '''trier([' a', 'A', 'b', 'B ', 'a'])'''
+cache = true
+attendu = '''[' a', 'b']'''
+message = '''Et avec des espaces devant ?'''
+
+[[question.piege]]
+programme = '''
+def trier(textes):
+    vus, g = set(), []
+    for t in textes:
+        k = t
+        if k not in vus:
+            vus.add(k)
+            g.append(t)
+    return g
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient « Oui » face à « oui » ?'''
+
+[[question.piege]]
+programme = '''
+def trier(textes):
+    vus, g = set(), []
+    for t in textes:
+        k = t.lower()
+        if k not in vus:
+            vus.add(k)
+            g.append(t)
+    return g
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les espaces du bord ?'''
+
+[[question]]
+id = 'IA-402.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:modeles_langage']
+enonce = '''On mélange anciens et nouveaux exemples pour limiter l'oubli. Il y a **$<<n>>$ nouveaux** exemples. On veut qu'ils fassent **$<<p>>$ %** du total. Combien d'**anciens** faut-il ajouter ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*100/<<p>>-<<n>>' }
+indices = [
+  '''Cherche d'abord le total.''',
+]
+solution = '''Le total est $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le total. Et les anciens seulement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Les nouveaux sont la partie, pas le tout.'''
+
+[[question.jeu]]
+valeurs = { n = '500', p = '20', g = '2500', r = '2000', w1 = '2500', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '300', p = '60', g = '500', r = '200', w1 = '500', w2 = '180' }
+
+[[question.jeu]]
+valeurs = { n = '1000', p = '25', g = '4000', r = '3000', w1 = '4000', w2 = '250' }
+
+[[question]]
+id = 'IA-402.C3.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Pendant l'ajustement, l'erreur sur les exemples **vus** baisse encore. Celle sur des exemples **gardés de côté** remonte depuis une heure. Que fais-tu ?'''
+indices = [
+  '''À quoi servent les exemples gardés de côté ?''',
+]
+solution = '''Avec peu d'exemples, cela arrive vite.'''
+
+[[question.choix]]
+texte = '''J'arrête, et je reprends la version d'il y a une heure'''
+correct = true
+
+[[question.choix]]
+texte = '''Je continue : tant que l'erreur sur les exemples vus baisse, il apprend encore'''
+erreur = 'notion:surapprentissage'
+retour = '''Apprend-il à répondre, ou à réciter ?'''
+
+[[question.choix]]
+texte = '''J'ajoute les exemples gardés de côté à l'entraînement, et l'erreur baissera partout'''
+erreur = 'logique:donnees_futures'
+retour = '''Comment sauras-tu ensuite s'il est bon ?'''
+
+[[question]]
+id = 'IA-402.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Une note apprise vaut **3 fois l'exactitude + 0,5 fois la longueur**. Réponse A : exactitude **$<<a>>$**, longueur **$<<b>>$**. Réponse B : exactitude **$<<c>>$**, longueur **$<<d>>$**. De combien la note de **B dépasse**-t-elle celle de **A** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule les deux notes, puis l'écart.''',
+]
+solution = '''A : $<<g>>$. B : $<<h>>$. La moins exacte gagne, par sa longueur.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la longueur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la note de B. Et l'écart ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '1', c = '0.5', d = '6', g = '3.5', h = '4.5', r = '1', w1 = '-1.5', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '2', c = '0.4', d = '8', g = '3.4', h = '5.2', r = '1.8', w1 = '-1.2', w2 = '5.2' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '0', d = '10', g = '4', h = '5', r = '1', w1 = '-3', w2 = '5' }
+
+[[question]]
+id = 'IA-402.C3.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Comment empêcher le modèle de **détourner** la note ? Choisis le meilleur ensemble.'''
+indices = [
+  '''Trois gestes valent mieux qu'un.''',
+]
+solution = '''On ne supprime pas le risque. On le surveille.'''
+
+[[question.choix]]
+texte = '''Rester proche du modèle de départ, mesurer l'exactitude à part, relire de vraies réponses'''
+correct = true
+
+[[question.choix]]
+texte = '''Pousser la note plus fort et plus longtemps, jusqu'à ce que les défauts disparaissent d'eux-mêmes'''
+erreur = 'logique:cause'
+retour = '''Vers quoi pousse-t-on ?'''
+
+[[question.choix]]
+texte = '''Supprimer la note, et demander au modèle de se donner lui-même la meilleure note possible'''
+erreur = 'logique:cause'
+retour = '''Que répondrait un élève qui se note tout seul ?'''
+
+[[question]]
+id = 'IA-402.C3.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Au bout de combien de **mois** l'ajustement est-il remboursé ? S'il n'y a aucune économie, réponds -1.'''
+corrige = '''
+def mois(cout, avant, apres):
+    g = avant - apres
+    if g <= 0:
+        return -1
+    return -(-cout // g)
+'''
+depart = '''
+def mois(cout, avant, apres):
+    g = avant - apres
+    if g <= 0:
+        return -1
+    return ___
+'''
+indices = [
+  '''On arrondit au-dessus : un mois commencé compte.''',
+]
+solution = '''Ajoute le coût de le refaire à chaque nouveau modèle de base : souvent, c'est lui qui décide.'''
+
+[[question.test]]
+appel = '''mois(1000, 500, 300)'''
+attendu = '''5'''
+message = '''200 € par mois.'''
+
+[[question.test]]
+appel = '''mois(1000, 500, 200)'''
+cache = true
+attendu = '''4'''
+message = '''Et si le compte ne tombe pas juste ?'''
+
+[[question.test]]
+appel = '''mois(500, 100, 120)'''
+cache = true
+attendu = '''-1'''
+message = '''Et si l'ajusté coûte plus cher ?'''
+
+[[question.piege]]
+programme = '''
+def mois(cout, avant, apres):
+    g = avant - apres
+    if g <= 0:
+        return -1
+    return cout // g
+'''
+erreur = 'inegalite:borne'
+retour = '''Le dernier mois, tout est-il payé ?'''
+
+[[question.piege]]
+programme = '''
+def mois(cout, avant, apres):
+    g = avant - apres
+    if g <= 0:
+        return -1
+    return cout / g + 1
+'''
+erreur = 'enonce:mal_lu'
+retour = '''On veut un nombre entier de mois.'''
+
+[[question]]
+id = 'IA-402.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:modeles_langage']
+enonce = '''Tu as **200 exemples** écrits par tes équipes. Ils se **contredisent** souvent. Que fais-tu avant d'ajuster ?'''
+indices = [
+  '''Que doit apprendre le modèle, si deux exemples pareils ont des réponses opposées ?''',
+]
+solution = '''Souvent, ce travail suffit : une fois la règle écrite, la consigne fait l'affaire.'''
+
+[[question.choix]]
+texte = '''Je fais écrire la règle, et je corrige les exemples avec les équipes'''
+correct = true
+
+[[question.choix]]
+texte = '''J'en ajoute 2 000 autres du même genre : la quantité finira par effacer les contradictions'''
+erreur = 'logique:cause'
+retour = '''D'où viennent les contradictions ?'''
+
+[[question.choix]]
+texte = '''Je garde seulement les réponses les plus longues, car elles sont sûrement plus soignées'''
+erreur = 'logique:cause'
+retour = '''Longue veut-il dire juste ?'''

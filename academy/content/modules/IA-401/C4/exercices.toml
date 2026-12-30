@@ -1,0 +1,258 @@
+
+
+[[question]]
+id = 'IA-401.C4.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-401:convolutifs']
+enonce = '''Une zone de deux lignes : **$<<a>>$, $<<b>>$** puis **$<<c>>$, $<<d>>$**. Le filtre : **1, 2** puis **−1, 0**. Que donne-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+2*<<b>>-<<c>>' }
+indices = [
+  '''Quatre produits, puis une somme.''',
+]
+solution = '''$<<g>> - <<c>>$. Le dernier point ne compte pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les nombres du filtre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:oubli_signe'
+retour = '''Quel signe porte le troisième nombre ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '2', d = '5', g = '7', r = '5', w1 = '11', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '1', c = '2', d = '7', g = '6', r = '4', w1 = '14', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '3', d = '1', g = '12', r = '9', w1 = '11', w2 = '15' }
+
+[[question]]
+id = 'IA-401.C4.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-401:convolutifs']
+enonce = '''Un filtre de 3 sur 3, dont les neuf nombres valent tous **1/9**. Que fait-il à l'image ?'''
+indices = [
+  '''Que calcule-t-on, avec neuf parts égales ?''',
+]
+solution = '''Chaque point devient la moyenne de ses voisins.'''
+
+[[question.choix]]
+texte = '''Il la rend floue'''
+correct = true
+
+[[question.choix]]
+texte = '''Il en fait ressortir les bords, comme un trait de crayon'''
+erreur = 'signe:sens'
+retour = '''Y a-t-il un signe moins, pour comparer deux côtés ?'''
+
+[[question.choix]]
+texte = '''Il la rend neuf fois plus sombre'''
+erreur = 'calcul:operation'
+retour = '''Combien font neuf fois un neuvième ?'''
+
+[[question]]
+id = 'IA-401.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:convolutifs']
+enonce = '''Image de **$<<n>>$** de côté. D'abord un filtre de **$<<k>>$**, sans bordure. Ensuite, le maximum par zones de **2 sur 2**. Quel **côté** à la fin ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>-<<k>>+1)/2' }
+indices = [
+  '''Une étape après l'autre.''',
+]
+solution = '''$<<g>>$ après le filtre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la mise en commun ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Laquelle vient en premier ?'''
+
+[[question.jeu]]
+valeurs = { n = '28', k = '5', g = '24', r = '12', w1 = '24', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '32', k = '3', g = '30', r = '15', w1 = '30', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { n = '20', k = '5', g = '16', r = '8', w1 = '16', w2 = '6' }
+
+[[question]]
+id = 'IA-401.C4.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-401:convolutifs']
+enonce = '''Calcule la **taille** après plusieurs couches. Chaque couche donne : filtre, bordure, avance.'''
+corrige = '''
+def taille(n, couches):
+    for k, bord, pas in couches:
+        n = (n + 2 * bord - k) // pas + 1
+    return n
+'''
+depart = '''
+def taille(n, couches):
+    for k, bord, pas in couches:
+        n = ___
+    return n
+'''
+indices = [
+  '''Taille avec bordure, moins le filtre, divisé par l'avance, plus 1.''',
+]
+solution = '''Si le résultat ne tombe pas juste, les derniers points sont ignorés.'''
+
+[[question.test]]
+appel = '''taille(28, [(5, 2, 1), (2, 0, 2)])'''
+attendu = '''14'''
+message = '''Un filtre avec bordure, puis un résumé par deux.'''
+
+[[question.test]]
+appel = '''taille(10, [(3, 1, 1)])'''
+cache = true
+attendu = '''10'''
+message = '''Et une seule couche ?'''
+
+[[question.piege]]
+programme = '''
+def taille(n, couches):
+    for k, bord, pas in couches:
+        n = (n - k) // pas + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la bordure ?'''
+
+[[question.piege]]
+programme = '''
+def taille(n, couches):
+    for k, bord, pas in couches:
+        n = (n + 2 * bord - k) // pas
+    return n
+'''
+erreur = 'inegalite:borne'
+retour = '''Et la première position ?'''
+
+[[question]]
+id = 'IA-401.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:convolutifs']
+enonce = '''Une image de **$<<n>>$** de côté passe par **$<<m>>$ filtres** qui gardent sa taille. Puis on prend le maximum par zones de **2 sur 2**. Combien de **nombres** reste-t-il en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>/2)**2*<<m>>' }
+indices = [
+  '''Une petite image par filtre.''',
+]
+solution = '''$<<g>>$ de côté, $<<m>>$ fois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''On réduit la hauteur seule, ou aussi la largeur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une ligne, ou un carré ?'''
+
+[[question.jeu]]
+valeurs = { n = '28', m = '8', g = '14', r = '1568', w1 = '3136', w2 = '112' }
+
+[[question.jeu]]
+valeurs = { n = '16', m = '4', g = '8', r = '256', w1 = '512', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { n = '32', m = '10', g = '16', r = '2560', w1 = '5120', w2 = '160' }
+
+[[question]]
+id = 'IA-401.C4.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-401:convolutifs']
+enonce = '''Une photo satellite. Tu veux **compter** les bateaux. Tu termines par le **maximum** sur toute l'image. Quel est le problème ?'''
+indices = [
+  '''Que vaut le maximum, avec un bateau ? Et avec dix ?''',
+]
+solution = '''Une somme, elle, grandit avec le nombre de bateaux.'''
+
+[[question.choix]]
+texte = '''Le maximum dit s'il y a un bateau, pas combien'''
+correct = true
+
+[[question.choix]]
+texte = '''Le maximum est trop lent à calculer sur une grande image satellite'''
+erreur = 'logique:cause'
+retour = '''Est-ce une question de vitesse, ou de réponse ?'''
+
+[[question.choix]]
+texte = '''Le maximum oublie les bateaux les plus grands'''
+erreur = 'signe:sens'
+retour = '''Quel signal le maximum garde-t-il ?'''
+
+[[question]]
+id = 'IA-401.C4.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-401:convolutifs']
+enonce = '''Image grise de **$<<n>>$** de côté. Couche ordinaire : **$<<h>>$ neurones**. Convolution : **$<<m>>$ filtres** de **$<<k>>$ sur $<<k>>$**. Combien de fois **plus de poids** dans la première, sans les biais ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<n>>*<<h>>/(<<k>>*<<k>>*<<m>>)' }
+indices = [
+  '''Compte les poids des deux côtés.''',
+]
+solution = '''$<<g>>$, contre $<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nombre de poids. Et le rapport ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une ligne, ou un carré ?'''
+
+[[question.jeu]]
+valeurs = { n = '30', h = '100', k = '3', m = '100', g = '90000', p = '900', r = '100', w1 = '90000', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '40', h = '90', k = '3', m = '16', g = '144000', p = '144', r = '1000', w1 = '144000', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { n = '60', h = '20', k = '5', m = '8', g = '72000', p = '200', r = '360', w1 = '72000', w2 = '30' }
+
+[[question]]
+id = 'IA-401.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:convolutifs']
+enonce = '''Des radios de **1 000 points** de côté. La lésion cherchée en mesure **10**. Pour aller plus vite, tu réduis d'abord les images à **50 points** de côté. Que risques-tu ?'''
+indices = [
+  '''Par combien divises-tu la taille de la lésion ?''',
+]
+solution = '''10 points divisés par 20 : un demi-point. On découpe plutôt la radio en morceaux.'''
+
+[[question.choix]]
+texte = '''La lésion mesure moins d'un point : elle a disparu'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : un réseau convolutif reconnaît un motif à n'importe quelle taille'''
+erreur = 'methode:notion'
+retour = '''Un filtre glisse. Sait-il aussi grossir ?'''
+
+[[question.choix]]
+texte = '''Le réseau aura trop de poids, puisque les images sont plus petites'''
+erreur = 'signe:sens'
+retour = '''Les filtres dépendent-ils de la taille de l'image ?'''

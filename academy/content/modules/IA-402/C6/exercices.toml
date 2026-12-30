@@ -1,0 +1,285 @@
+
+
+[[question]]
+id = 'IA-402.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:generation_images']
+enonce = '''À chaque étape, on garde **$<<q>>$** de l'image, au sens de $g$. Après **$<<k>>$ étapes**, que vaut **g** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''On garde une part de ce qui reste.''',
+]
+solution = '''On multiplie $<<k>>$ fois par $<<q>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est une seule étape.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''C'est la part du bruit.'''
+
+[[question.jeu]]
+valeurs = { q = '0.5', k = '3', r = '0.125', w1 = '0.5', w2 = '0.875' }
+
+[[question.jeu]]
+valeurs = { q = '0.8', k = '2', r = '0.64', w1 = '0.8', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { q = '0.9', k = '2', r = '0.81', w1 = '0.9', w2 = '0.19' }
+
+[[question]]
+id = 'IA-402.C6.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-402:generation_images']
+enonce = '''Calcule **g** après chaque étape. q contient ce que chaque étape garde.'''
+corrige = '''
+def reste(q):
+    g, r = 1, []
+    for v in q:
+        g = g * v
+        r.append(round(g, 3))
+    return r
+'''
+depart = '''
+def reste(q):
+    g, r = 1, []
+    for v in q:
+        g = ___
+        r.append(round(g, 3))
+    return r
+'''
+indices = [
+  '''On garde une part de ce qui reste.''',
+]
+solution = '''Grâce à cela, on saute directement à l'étape voulue, sans passer par les autres.'''
+
+[[question.test]]
+appel = '''reste([0.5, 0.5])'''
+attendu = '''[0.5, 0.25]'''
+message = '''La moitié de la moitié.'''
+
+[[question.test]]
+appel = '''reste([0.8, 0.5, 0.5])'''
+cache = true
+attendu = '''[0.8, 0.4, 0.2]'''
+message = '''Et trois étapes ?'''
+
+[[question.piege]]
+programme = '''
+def reste(q):
+    g, r = 1, []
+    for v in q:
+        g = v
+        r.append(round(g, 3))
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Part-on de l'image entière à chaque fois ?'''
+
+[[question.piege]]
+programme = '''
+def reste(q):
+    g, r = 1, []
+    for v in q:
+        g = g - (1 - v)
+        r.append(round(g, 3))
+    return r
+'''
+erreur = 'calcul:operation'
+retour = '''Garder la moitié deux fois, est-ce tout perdre ?'''
+
+[[question]]
+id = 'IA-402.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:generation_images']
+enonce = '''Le vrai bruit : **$<<a>>$** et **$<<b>>$**. Le bruit deviné : **$<<c>>$** et **$<<d>>$**. L'erreur est la **moyenne des carrés** des écarts. Combien ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<a>>-<<c>>)**2+(<<b>>-<<d>>)**2)/2' }
+indices = [
+  '''Deux écarts, deux carrés, une moyenne.''',
+]
+solution = '''$(<<g>> + <<h>>) / 2$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la somme. Et la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le second point ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', c = '1', d = '2', g = '4', h = '1', r = '2.5', w1 = '5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '1', d = '2', g = '1', h = '9', r = '5', w1 = '10', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '2', c = '2', d = '0', g = '16', h = '4', r = '10', w1 = '20', w2 = '16' }
+
+[[question]]
+id = 'IA-402.C6.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:generation_images']
+enonce = '''Tu passes de **50** à **10** étapes de nettoyage. L'image arrive cinq fois plus vite. Que surveilles-tu ?'''
+indices = [
+  '''Des pas plus grands, sur le même chemin.''',
+]
+solution = '''On cherche le nombre d'étapes à partir duquel l'œil ne voit plus la différence.'''
+
+[[question.choix]]
+texte = '''Les détails et les formes bizarres : chaque pas doit faire cinq fois plus de chemin'''
+correct = true
+
+[[question.choix]]
+texte = '''La taille du fichier, qui sera divisée par cinq elle aussi'''
+erreur = 'logique:cause'
+retour = '''Le nombre de points de l'image change-t-il ?'''
+
+[[question.choix]]
+texte = '''Rien : le résultat est identique, seul le temps d'attente change'''
+erreur = 'logique:cause'
+retour = '''Alors, pourquoi en faire cinquante ?'''
+
+[[question]]
+id = 'IA-402.C6.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-402:generation_images']
+enonce = '''**Guide** le modèle : pars de la réponse sans la phrase, et ajoute s fois l'écart.'''
+corrige = '''
+def guider(sans, avec, s):
+    return [a + s * (b - a)
+            for a, b in zip(sans, avec)]
+'''
+depart = '''
+def guider(sans, avec, s):
+    return [___
+            for a, b in zip(sans, avec)]
+'''
+indices = [
+  '''L'écart, c'est ce que la phrase change.''',
+]
+solution = '''Avec s égal à 1, on suit la phrase normalement. Au-delà, on exagère.'''
+
+[[question.test]]
+appel = '''guider([1, 2], [2, 2], 3)'''
+attendu = '''[4, 2]'''
+message = '''Un point change, l'autre non.'''
+
+[[question.test]]
+appel = '''guider([0, 4], [1, 2], 2)'''
+cache = true
+attendu = '''[2, 0]'''
+message = '''Et si la phrase fait baisser une valeur ?'''
+
+[[question.piege]]
+programme = '''
+def guider(sans, avec, s):
+    return [s * b
+            for a, b in zip(sans, avec)]
+'''
+erreur = 'methode:notion'
+retour = '''On multiplie l'écart, ou la réponse ?'''
+
+[[question.piege]]
+programme = '''
+def guider(sans, avec, s):
+    return [b
+            for a, b in zip(sans, avec)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la force s ?'''
+
+[[question]]
+id = 'IA-402.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:generation_images']
+enonce = '''Tu compares **deux phrases** pour ton visuel. Comment savoir laquelle est la meilleure ?'''
+indices = [
+  '''Qu'est-ce qui change, à part la phrase ?''',
+]
+solution = '''Le même départ pour les deux : la comparaison porte sur la phrase, pas sur la chance.'''
+
+[[question.choix]]
+texte = '''Les mêmes vingt départs pour chaque phrase, et des collègues qui choisissent sans savoir'''
+correct = true
+
+[[question.choix]]
+texte = '''Une image de chaque, et je garde la phrase de la plus belle des deux'''
+erreur = 'logique:cause'
+retour = '''La phrase, ou le hasard du départ ?'''
+
+[[question.choix]]
+texte = '''Je demande au modèle laquelle des deux phrases il préfère, et pourquoi'''
+erreur = 'logique:cause'
+retour = '''A-t-il vu les images ?'''
+
+[[question]]
+id = 'IA-402.C6.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-402:generation_images']
+enonce = '''**$<<f>>$ images artificielles** et **$<<v>>$ vraies photos**. Le détecteur repère **$<<h>>$ %** des artificielles, mais accuse aussi **$<<k>>$ %** des vraies. Quelle part des alertes est **juste**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<f>>*<<h>>/(<<f>>*<<h>>+<<v>>*<<k>>)*100' }
+indices = [
+  '''Compte les deux sortes d'alertes.''',
+]
+solution = '''$<<g>>$ alertes justes, $<<m>>$ fausses.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''C'est la part des artificielles repérées. Et parmi les alertes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''C'est la part des fausses alertes.'''
+
+[[question.jeu]]
+valeurs = { f = '100', v = '1200', h = '80', k = '10', g = '80', m = '120', r = '40', w1 = '80', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { f = '200', v = '900', h = '90', k = '5', g = '180', m = '45', r = '80', w1 = '90', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { f = '40', v = '600', h = '75', k = '20', g = '30', m = '120', r = '20', w1 = '75', w2 = '80' }
+
+[[question]]
+id = 'IA-402.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:generation_images']
+enonce = '''L'agence te livre un visuel généré. Le visage ressemble beaucoup à une **actrice connue**. L'agence dit : « C'est un hasard. » Que fais-tu ?'''
+indices = [
+  '''Que verra le public ?''',
+]
+solution = '''Le public voit une personne, pas un hasard.'''
+
+[[question.choix]]
+texte = '''Je refuse ce visuel : la ressemblance suffit à créer un problème'''
+correct = true
+
+[[question.choix]]
+texte = '''J'accepte : si l'agence n'a pas demandé cette actrice, personne ne peut rien nous reprocher'''
+erreur = 'logique:cause'
+retour = '''L'intention change-t-elle ce que l'on voit ?'''
+
+[[question.choix]]
+texte = '''J'accepte, et j'ajoute son nom en petit sous l'image, pour être transparent'''
+erreur = 'logique:cause'
+retour = '''A-t-elle donné son accord ?'''

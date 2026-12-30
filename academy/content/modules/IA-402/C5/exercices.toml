@@ -1,0 +1,294 @@
+
+
+[[question]]
+id = 'IA-402.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:limites_ia']
+enonce = '''Une bonne réponse vaut **+1**, une erreur coûte **$<<c>>$**, se taire vaut 0. À partir de quelle confiance faut-il répondre, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<c>>/(1+<<c>>)*100' }
+indices = [
+  '''On cherche p tel que p soit égal à $<<c>>$ fois (1 - p).''',
+]
+solution = '''$<<c>>$ sur $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Faut-il être plus sûr, ou moins sûr, quand l'erreur coûte cher ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''Une erreur coûte-t-elle autant qu'un succès rapporte ?'''
+
+[[question.jeu]]
+valeurs = { c = '3', g = '4', r = '75', w1 = '25', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { c = '4', g = '5', r = '80', w1 = '20', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { c = '9', g = '10', r = '90', w1 = '10', w2 = '50' }
+
+[[question]]
+id = 'IA-402.C5.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-402:limites_ia']
+enonce = '''Note un examen : **+1** si c'est juste, **-c** si c'est faux, **0** si la réponse est None (il s'est tu).'''
+corrige = '''
+def note(rep, c):
+    t = 0
+    for r in rep:
+        if r is None:
+            continue
+        t += 1 if r else -c
+    return t
+'''
+depart = '''
+def note(rep, c):
+    t = 0
+    for r in rep:
+        if r is None:
+            continue
+        t += ___
+    return t
+'''
+indices = [
+  '''Une erreur fait baisser la note.''',
+]
+solution = '''Change c, et regarde quel modèle gagne : le bavard, ou le prudent.'''
+
+[[question.test]]
+appel = '''note([True, False, None], 2)'''
+attendu = '''-1'''
+message = '''Un juste, un faux, un silence.'''
+
+[[question.test]]
+appel = '''note([True, True, False], 4)'''
+cache = true
+attendu = '''-2'''
+message = '''Et sans silence ?'''
+
+[[question.piege]]
+programme = '''
+def note(rep, c):
+    t = 0
+    for r in rep:
+        if r is None:
+            continue
+        t += 1 if r else 0
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une erreur est-elle gratuite ?'''
+
+[[question.piege]]
+programme = '''
+def note(rep, c):
+    t = 0
+    for r in rep:
+        if r is None:
+            continue
+        t += 1 if r else c
+    return t
+'''
+erreur = 'signe:sens'
+retour = '''Une erreur rapporte-t-elle ?'''
+
+[[question]]
+id = 'IA-402.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:limites_ia']
+enonce = '''Sur **$<<n>>$ réponses**, il annonçait **$<<a>>$ %** de confiance. **$<<j>>$** étaient justes. De combien de **points de %** se vante-t-il ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>-<<j>>/<<n>>*100' }
+indices = [
+  '''D'abord la vraie part de réponses justes.''',
+]
+solution = '''Il avait raison dans $<<g>>\,\%$ des cas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est sa vraie justesse. Et l'écart ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est son taux d'erreur. Et ce qu'il annonçait ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', j = '130', a = '90', g = '65', r = '25', w1 = '65', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { n = '50', j = '40', a = '95', g = '80', r = '15', w1 = '80', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '80', j = '60', a = '85', g = '75', r = '10', w1 = '75', w2 = '25' }
+
+[[question]]
+id = 'IA-402.C5.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:limites_ia']
+enonce = '''Tu as **mille réponses** à contrôler, et le temps d'en lire **cent**. Que lis-tu ?'''
+indices = [
+  '''Deux besoins : éviter le pire, et connaître le taux d'erreur.''',
+]
+solution = '''Le risque pour protéger, le hasard pour mesurer.'''
+
+[[question.choix]]
+texte = '''Les soixante plus risquées, puis quarante au hasard parmi les autres'''
+correct = true
+
+[[question.choix]]
+texte = '''Les cent premières de la liste, car il faut bien commencer quelque part'''
+erreur = 'logique:cause'
+retour = '''Ressemblent-elles aux neuf cents autres ?'''
+
+[[question.choix]]
+texte = '''Les cent plus courtes : elles sont plus vite lues, et j'en contrôlerai ainsi davantage'''
+erreur = 'logique:cause'
+retour = '''Sont-ce les plus risquées ?'''
+
+[[question]]
+id = 'IA-402.C5.E05'
+type = 'code'
+niveau = 3
+competences = ['IA-402:limites_ia']
+enonce = '''Compte les paires où **A passe et B non**, puis l'inverse. a et b contiennent des 1 (passe) et des 0.'''
+corrige = '''
+def seuls(a, b):
+    p = sum(x > y for x, y in zip(a, b))
+    q = sum(x < y for x, y in zip(a, b))
+    return p, q
+'''
+depart = '''
+def seuls(a, b):
+    p = sum(___)
+    q = sum(x < y for x, y in zip(a, b))
+    return p, q
+'''
+indices = [
+  '''1 est plus grand que 0.''',
+]
+solution = '''Les paires d'accord ne disent rien sur le biais. Toute l'information est dans les désaccords.'''
+
+[[question.test]]
+appel = '''seuls([1, 1, 0, 1], [1, 0, 1, 0])'''
+attendu = '''(2, 1)'''
+message = '''Quatre dossiers.'''
+
+[[question.test]]
+appel = '''seuls([0, 0, 1], [1, 1, 1])'''
+cache = true
+attendu = '''(0, 2)'''
+message = '''Et si B passe toujours ?'''
+
+[[question.piege]]
+programme = '''
+def seuls(a, b):
+    p = sum(x for x, y in zip(a, b))
+    q = sum(x < y for x, y in zip(a, b))
+    return p, q
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et quand les deux passent ?'''
+
+[[question.piege]]
+programme = '''
+def seuls(a, b):
+    p = sum(x == y for x, y in zip(a, b))
+    q = sum(x < y for x, y in zip(a, b))
+    return p, q
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Cherche-t-on les accords ?'''
+
+[[question]]
+id = 'IA-402.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:limites_ia']
+enonce = '''Changer le prénom ne change **rien** aux réponses. Pourtant, le logiciel retient **20 %** des femmes et **30 %** des hommes. Est-ce possible ?'''
+indices = [
+  '''Que contiennent les dossiers, à part le prénom ?''',
+]
+solution = '''Deux tests, deux questions différentes. Il faut les deux.'''
+
+[[question.choix]]
+texte = '''Oui : les dossiers eux-mêmes diffèrent, par exemple sur les interruptions de carrière'''
+correct = true
+
+[[question.choix]]
+texte = '''Non : si le prénom ne compte pas, les deux parts devraient être exactement égales'''
+erreur = 'logique:cause'
+retour = '''Les dossiers des deux groupes sont-ils identiques ?'''
+
+[[question.choix]]
+texte = '''Oui, et cela montre que le test du prénom était mal fait : il faut le recommencer'''
+erreur = 'logique:cause'
+retour = '''Le test des paires répond-il à la même question ?'''
+
+[[question]]
+id = 'IA-402.C5.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-402:limites_ia']
+enonce = '''**$<<n>>$ réponses** par jour, dont **$<<e>>$ %** d'erreurs. Le relecteur en attrape **$<<h>>$ %**. Combien d'erreurs **passent** chaque jour ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<e>>/100*(100-<<h>>)/100' }
+indices = [
+  '''D'abord les erreurs, puis celles qu'il rate.''',
+]
+solution = '''$<<g>>$ erreurs au départ.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est sans relecteur.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Ce sont celles qu'il attrape.'''
+
+[[question.jeu]]
+valeurs = { n = '1000', e = '5', h = '80', g = '50', r = '10', w1 = '50', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '2000', e = '4', h = '75', g = '80', r = '20', w1 = '80', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '500', e = '10', h = '60', g = '50', r = '20', w1 = '50', w2 = '30' }
+
+[[question]]
+id = 'IA-402.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-402:limites_ia']
+enonce = '''Le modèle réussit **95 %** d'un test public. Sur **tes** dossiers : **70 %**. Quelle explication regardes-tu **en premier** ?'''
+indices = [
+  '''Qu'est-ce qui est public ?''',
+]
+solution = '''On juge un outil sur ses propres dossiers, et sur des dossiers récents.'''
+
+[[question.choix]]
+texte = '''Il avait peut-être lu le test, et tes dossiers sont différents'''
+correct = true
+
+[[question.choix]]
+texte = '''Tes dossiers sont mal écrits : il faut demander aux clients de mieux s'exprimer'''
+erreur = 'logique:cause'
+retour = '''L'outil doit-il servir tes clients, ou l'inverse ?'''
+
+[[question.choix]]
+texte = '''Le hasard : en relançant assez souvent, on finira par retrouver 95 %'''
+erreur = 'logique:cause'
+retour = '''Un écart de 25 points est-il du bruit ?'''

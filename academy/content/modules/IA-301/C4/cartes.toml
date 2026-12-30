@@ -1,0 +1,1070 @@
+# Parcours en cartes de IA-301.C4. Biais et variance, ridge, lasso, courbes d'apprentissage. Modèles et données inventés.
+
+[[notion]]
+id = 'IA-301.C4:compromis'
+titre = '''Biais et variance'''
+competence = 'IA-301:evaluation_modeles'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K07', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-301.C4:ridge'
+titre = '''Freiner les poids'''
+competence = 'IA-301:evaluation_modeles'
+questions = ['P2', 'K02', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-301.C4:lasso'
+titre = '''Choisir les colonnes'''
+competence = 'IA-301:evaluation_modeles'
+questions = ['P3', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-301.C4:courbes'
+titre = '''Lire les courbes'''
+competence = 'IA-301:evaluation_modeles'
+questions = ['P4', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-301.C4.P1'
+indices = [
+  '''Biais au carré, variance, bruit.''',
+]
+solution = '''$3^2 + 4 + 2$.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'puissance:exposant'
+retour = '''Et le carré du biais ?'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le bruit ?'''
+
+[[point]]
+id = 'IA-301.C4.P2'
+indices = [
+  '''La perte, plus le frein fois le carré du poids.''',
+]
+solution = '''$5 + 2 \times 3^2$.'''
+
+[[point.piege]]
+reponse = '11'
+erreur = 'puissance:exposant'
+retour = '''Et le carré du poids ?'''
+
+[[point.piege]]
+reponse = '14'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le frein ?'''
+
+[[point]]
+id = 'IA-301.C4.P3'
+indices = [
+  '''On rapproche de zéro, sans le dépasser.''',
+]
+solution = '''$5 - 2$.'''
+
+[[point.piege]]
+reponse = '7'
+erreur = 'signe:sens'
+retour = '''Vers zéro, ou loin de zéro ?'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'calcul:operation'
+retour = '''On enlève, ou on multiplie ?'''
+
+[[point]]
+id = 'IA-301.C4.P4'
+indices = [
+  '''Validation moins apprentissage.''',
+]
+solution = '''$18 - 6$.'''
+
+[[point.piege]]
+reponse = '24'
+erreur = 'calcul:operation'
+retour = '''Un écart, ou une somme ?'''
+
+[[point.piege]]
+reponse = '3'
+erreur = 'calcul:operation'
+retour = '''Un écart, ou un rapport ?'''
+
+[[question]]
+id = 'IA-301.C4.K01'
+type = 'qcm'
+niveau = 1
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Deux archers. **Ana** : ses flèches sont **groupées**, mais toutes à **gauche** de la cible. **Bilal** : ses flèches sont **autour** du centre, mais **éparpillées**. Qui a besoin de corriger son **viseur** ?'''
+solution = '''Le défaut d'Ana est régulier. Celui de Bilal change à chaque tir.'''
+
+[[question.choix]]
+texte = '''Ana : elle se trompe toujours du même côté'''
+correct = true
+
+[[question.choix]]
+texte = '''Bilal : ses flèches tombent partout, son viseur ne marche pas'''
+erreur = 'logique:cause'
+retour = '''Où tombent ses flèches, en moyenne ?'''
+
+[[question.choix]]
+texte = '''Les deux, puisque aucun des deux ne touche le centre à chaque fois'''
+erreur = 'logique:cause'
+retour = '''Un viseur déréglé éparpille-t-il les flèches ?'''
+
+[[question]]
+id = 'IA-301.C4.K02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Pour coller à dix points, un modèle utilise des poids **énormes** : +4 000, −3 990… Tu changes **un seul point**, un tout petit peu. Que font ses prédictions ?'''
+solution = '''Des poids énormes amplifient le moindre détail.'''
+
+[[question.choix]]
+texte = '''Elles changent énormément'''
+correct = true
+
+[[question.choix]]
+texte = '''Presque rien, puisqu'un seul point sur dix a bougé, et de très peu'''
+erreur = 'logique:cause'
+retour = '''Que fait un poids de 4 000 avec un petit changement ?'''
+
+[[question.choix]]
+texte = '''Elles deviennent toutes nulles, car les deux poids se compensent'''
+erreur = 'logique:forme'
+retour = '''Se compensent-ils encore après le changement ?'''
+
+[[question]]
+id = 'IA-301.C4.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''L'erreur moyenne d'un modèle sur un cas nouveau se découpe : **biais² + variance + bruit**. Biais : **$<<b>>$**. Variance : **$<<v>>$**. Bruit : **$<<c>>$**. Combien vaut-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>**2+<<v>>+<<c>>' }
+indices = [
+  '''Le biais se met au carré.''',
+]
+solution = '''$<<g>> + <<v>> + <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''Et le carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que reste-t-il, même avec le meilleur modèle ?'''
+
+[[question.jeu]]
+valeurs = { b = '2', v = '3', c = '1', g = '4', r = '8', w1 = '6', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { b = '5', v = '2', c = '4', g = '25', r = '31', w1 = '11', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { b = '3', v = '12', c = '2', g = '9', r = '23', w1 = '17', w2 = '21' }
+
+[[question]]
+id = 'IA-301.C4.K04'
+type = 'probleme'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''On entraîne chaque modèle **plusieurs fois**, avec d'autres exemples à chaque fois. On regarde sa réponse pour un **même appartement**, qui vaut **300**.'''
+solution = '''Le biais se voit dans la moyenne. La variance, dans l'éparpillement.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Modèle A : 250, 252, 248, 251.'''
+solution = '''Toujours la même réponse, toujours trop basse.'''
+
+[[question.partie.choix]]
+texte = '''Fort biais'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Forte variance'''
+erreur = 'notion:biais_variance'
+retour = '''Ses réponses changent-elles d'une fois à l'autre ?'''
+
+[[question.partie.choix]]
+texte = '''Bien réglé'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien vaut l'appartement ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Modèle B : 210, 390, 260, 340.'''
+solution = '''Juste en moyenne, jamais deux fois pareil.'''
+
+[[question.partie.choix]]
+texte = '''Forte variance'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Fort biais'''
+erreur = 'notion:biais_variance'
+retour = '''Combien font ces réponses, en moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''Bien réglé'''
+erreur = 'enonce:mal_lu'
+retour = '''Oserais-tu signer avec la première réponse ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Modèle C : 296, 303, 301, 298.'''
+solution = '''Près du but, et stable.'''
+
+[[question.partie.choix]]
+texte = '''Bien réglé'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Fort biais'''
+erreur = 'enonce:mal_lu'
+retour = '''De combien se trompe-t-il, en moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''Forte variance'''
+erreur = 'enonce:mal_lu'
+retour = '''De combien ses réponses s'écartent-elles ?'''
+
+[[question]]
+id = 'IA-301.C4.K05'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Tu rends un modèle de plus en plus **souple**. Que deviennent le biais et la variance ?'''
+solution = '''L'un descend, l'autre monte : il y a un bon milieu.'''
+
+[[question.choix]]
+texte = '''Le biais baisse, la variance monte'''
+correct = true
+
+[[question.choix]]
+texte = '''Les deux baissent, car un modèle souple s'adapte à toutes les situations'''
+erreur = 'notion:biais_variance'
+retour = '''Que fait-il d'un point dû au hasard ?'''
+
+[[question.choix]]
+texte = '''Le biais monte, la variance baisse'''
+erreur = 'signe:sens'
+retour = '''Une droite peut-elle suivre une courbe ?'''
+
+[[question]]
+id = 'IA-301.C4.K06'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+import numpy as np
+
+vrai = 10
+reponses = np.array([6, 8, 6, 8])
+biais = reponses.mean() - vrai
+print(biais ** 2, reponses.var())
+'''
+acceptees = ['''9.0 1.0''']
+indices = [
+  '''La moyenne vaut 7.''',
+]
+solution = '''Biais : −3. Son carré vaut 9. Chaque réponse est à 1 de la moyenne : variance 1.'''
+
+[[question.piege]]
+reponse = '''-3.0 1.0'''
+erreur = 'puissance:exposant'
+retour = '''A-t-on mis le biais au carré ?'''
+
+[[question.piege]]
+reponse = '''1.0 9.0'''
+erreur = 'enonce:mal_lu'
+retour = '''Lequel affiche-t-on en premier ?'''
+
+[[question]]
+id = 'IA-301.C4.K07'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« Avec **assez de données** et un **bon modèle**, on arrivera à **zéro erreur**. » Que réponds-tu ?'''
+solution = '''Deux appartements jumeaux ne se vendent pas au même prix.'''
+
+[[question.choix]]
+texte = '''Non : il reste le bruit, que rien dans nos colonnes n'explique'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : avec un nombre infini d'exemples, toutes les erreurs s'annulent'''
+erreur = 'logique:cause'
+retour = '''Deux fiches identiques ont-elles toujours la même réponse ?'''
+
+[[question.choix]]
+texte = '''Non : un modèle ne peut pas passer sous les 5 % d'erreur, c'est une loi'''
+erreur = 'logique:forme'
+retour = '''D'où viendrait ce nombre ?'''
+
+[[question]]
+id = 'IA-301.C4.K08'
+type = 'nombre'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''On ajoute un **frein** à la perte : **frein × poids²**. C'est **ridge**. Erreur : **$<<a>>$**. Frein : **$<<k>>$**. Poids : **$<<w>>$**. Quelle est la perte **totale** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<k>>*<<w>>**2' }
+indices = [
+  '''Le poids se met au carré, puis on multiplie.''',
+]
+solution = '''Frein : $<<k>> \times <<g>> = <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''Et le carré du poids ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la force du frein ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', k = '2', w = '3', g = '9', h = '18', r = '28', w1 = '16', w2 = '19' }
+
+[[question.jeu]]
+valeurs = { a = '6', k = '0.5', w = '4', g = '16', h = '8', r = '14', w1 = '8', w2 = '22' }
+
+[[question.jeu]]
+valeurs = { a = '20', k = '3', w = '2', g = '4', h = '12', r = '32', w1 = '26', w2 = '24' }
+
+[[question]]
+id = 'IA-301.C4.K09'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Un seul poids à régler. **Sans frein**, le meilleur est **6**. Le **frein** vaut **1** : la perte devient $(w - 6)^2 + w^2$. Quel **w** la rend la plus petite ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Cherche le creux.''',
+]
+solution = '''La pente $2(w - 6) + 2w$ s'annule pour $4w = 12$.'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le meilleur sans frein. Et avec ?'''
+
+[[question.piege]]
+reponse = '0'
+erreur = 'methode:notion'
+retour = '''Que devient l'erreur si le poids est nul ?'''
+
+[[question]]
+id = 'IA-301.C4.K10'
+type = 'probleme'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Perte avec frein : $(w - 8)^2 + k w^2$. Le meilleur poids est $w = 8 / (1 + k)$.'''
+solution = '''Plus le frein est fort, plus le poids se rapproche de zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut-il pour **k = 1** ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''8 divisé par 2.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien vaut $1 + k$ ?'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'calcul:operation'
+retour = '''On divise, ou on ajoute ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et pour **k = 3** ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''8 divisé par 4.'''
+
+[[question.partie.piege]]
+reponse = '2.7'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien vaut $1 + k$ ?'''
+
+[[question.partie.piege]]
+reponse = '32'
+erreur = 'calcul:operation'
+retour = '''On divise, ou on multiplie ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Avec un frein **très** grand, le poids…'''
+solution = '''Il s'approche de zéro, sans jamais y arriver.'''
+
+[[question.partie.choix]]
+texte = '''Devient minuscule, sans être nul'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Devient exactement nul à partir d'un certain frein'''
+erreur = 'methode:notion'
+retour = '''8 divisé par un grand nombre donne-t-il zéro ?'''
+
+[[question.partie.choix]]
+texte = '''Devient négatif'''
+erreur = 'signe:sens'
+retour = '''8 divisé par un nombre positif ?'''
+
+[[question]]
+id = 'IA-301.C4.K11'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Tu augmentes le **frein**. Que devient l'erreur sur les exemples **appris** ?'''
+solution = '''C'est le prix à payer pour mieux réussir ailleurs.'''
+
+[[question.choix]]
+texte = '''Elle monte'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle baisse, puisque le frein améliore la qualité du modèle'''
+erreur = 'signe:sens'
+retour = '''Le modèle est-il plus libre, ou moins libre de coller ?'''
+
+[[question.choix]]
+texte = '''Elle ne bouge pas'''
+erreur = 'logique:cause'
+retour = '''Les poids ont-ils changé ?'''
+
+[[question]]
+id = 'IA-301.C4.K12'
+type = 'code'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Écris la formule exacte de **ridge** : on ajoute le frein sur la **diagonale**.'''
+corrige = '''
+import numpy as np
+def ridge(X, y, k):
+    X, y = np.array(X), np.array(y)
+    A = X.T @ X + k * np.eye(X.shape[1])
+    w = np.linalg.solve(A, X.T @ y)
+    return [round(float(v), 3) for v in w]
+'''
+depart = '''
+import numpy as np
+def ridge(X, y, k):
+    X, y = np.array(X), np.array(y)
+    A = ___
+    w = np.linalg.solve(A, X.T @ y)
+    return [round(float(v), 3) for v in w]
+'''
+indices = [
+  '''`np.eye(n)` donne des 1 sur la diagonale.''',
+]
+solution = '''Deux colonnes jumelles bloquaient la formule. Avec un frein, elle marche toujours.'''
+
+[[question.test]]
+appel = '''ridge([[1, 0], [0, 2]], [4, 6], 1)'''
+attendu = '''[2.0, 2.4]'''
+message = '''Un petit frein.'''
+
+[[question.test]]
+appel = '''ridge([[1, 1], [1, 2]], [3, 5], 0.5)'''
+cache = true
+attendu = '''[1.053, 1.789]'''
+message = '''Et deux colonnes liées ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def ridge(X, y, k):
+    X, y = np.array(X), np.array(y)
+    A = X.T @ X - 0.1 * k * np.eye(X.shape[1])
+    w = np.linalg.solve(A, X.T @ y)
+    return [round(float(v), 3) for v in w]
+'''
+erreur = 'signe:sens'
+retour = '''Un frein augmente-t-il la diagonale ?'''
+
+[[question.piege]]
+programme = '''
+import numpy as np
+def ridge(X, y, k):
+    X, y = np.array(X), np.array(y)
+    A = X.T @ X
+    w = np.linalg.solve(A, X.T @ y)
+    return [round(float(v), 3) for v in w]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le frein ?'''
+
+[[question]]
+id = 'IA-301.C4.K13'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« J'ai mis un frein, mais mes colonnes sont en **euros** et en **années**. **Aucun problème**. » Que réponds-tu ?'''
+solution = '''Compter en milliers d'euros changerait la réponse. C'est mauvais signe.'''
+
+[[question.choix]]
+texte = '''Le frein punit les grands poids : mets d'abord les colonnes à l'échelle'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : le frein s'adapte tout seul à l'unité de chaque colonne'''
+erreur = 'logique:cause'
+retour = '''Que devient un poids si l'on passe des euros aux milliers d'euros ?'''
+
+[[question.choix]]
+texte = '''Non : il faut un modèle différent pour chacune des deux unités'''
+erreur = 'logique:forme'
+retour = '''Et si on les ramenait à la même échelle ?'''
+
+[[question]]
+id = 'IA-301.C4.K14'
+type = 'nombre'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''**Lasso** freine avec la **valeur absolue** des poids. Pour un poids seul, il **enlève un montant fixe**, sans dépasser zéro. Poids sans frein : **$<<w>>$**. Montant : **$<<k>>$**. Que reste-t-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<w>>-<<k>>' }
+indices = [
+  '''Une soustraction, vers zéro.''',
+]
+solution = '''$<<w>> - <<k>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''On enlève, ou on divise ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Vers zéro, ou loin de zéro ?'''
+
+[[question.jeu]]
+valeurs = { w = '7', k = '2', r = '5', w1 = '3.5', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { w = '5', k = '4', r = '1', w1 = '1.25', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { w = '9', k = '3', r = '6', w1 = '3', w2 = '12' }
+
+[[question]]
+id = 'IA-301.C4.K15'
+type = 'code'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Écris cette **soustraction qui s'arrête à zéro**, pour un poids positif ou négatif.'''
+corrige = '''
+def reduire(w, k):
+    if w > k:
+        return w - k
+    if w < -k:
+        return w + k
+    return 0
+'''
+depart = '''
+def reduire(w, k):
+    if w > k:
+        return w - k
+    if w < -k:
+        ___
+    return 0
+'''
+indices = [
+  '''Pour se rapprocher de zéro depuis −5, on ajoute.''',
+]
+solution = '''Un petit poids tombe exactement à zéro : la colonne disparaît.'''
+
+[[question.test]]
+appel = '''reduire(5, 2)'''
+attendu = '''3'''
+message = '''Un poids positif.'''
+
+[[question.test]]
+appel = '''reduire(-5, 2)'''
+attendu = '''-3'''
+message = '''Et un poids négatif ?'''
+
+[[question.test]]
+appel = '''reduire(1, 2)'''
+cache = true
+attendu = '''0'''
+message = '''Et un petit poids ?'''
+
+[[question.piege]]
+programme = '''
+def reduire(w, k):
+    if w > k:
+        return w - k
+    if w < -k:
+        return w - k
+    return 0
+'''
+erreur = 'signe:sens'
+retour = '''−5 se rapproche-t-il de zéro ?'''
+
+[[question.piege]]
+programme = '''
+def reduire(w, k):
+    if w > k:
+        return w - k
+    if w < -k:
+        return -w - k
+    return 0
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Le résultat doit-il rester négatif ?'''
+
+[[question]]
+id = 'IA-301.C4.K16'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Tu as **500 colonnes**, et tu penses que **dix** comptent vraiment. Quel frein prends-tu ?'''
+solution = '''Lasso met à zéro. Ridge rapetisse tout le monde.'''
+
+[[question.choix]]
+texte = '''Lasso : il met les poids inutiles à zéro'''
+correct = true
+
+[[question.choix]]
+texte = '''Ridge : il garde les 500 colonnes, chacune avec un poids plus petit'''
+erreur = 'notion:ridge_lasso'
+retour = '''Combien de colonnes liras-tu à la fin ?'''
+
+[[question.choix]]
+texte = '''Aucun : avec 500 colonnes, le modèle trouvera tout seul les dix bonnes'''
+erreur = 'logique:cause'
+retour = '''Que fait-il des 490 autres ?'''
+
+[[question]]
+id = 'IA-301.C4.K17'
+type = 'probleme'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Poids sans frein : **6**, **−4**, **1**. Lasso enlève **2** à chacun, vers zéro.'''
+solution = '''Deux colonnes restent, une s'en va.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que devient **−4** ?'''
+reponse = '-2'
+verif = { calcul = '-2' }
+solution = '''Il se rapproche de zéro.'''
+
+[[question.partie.piege]]
+reponse = '-6'
+erreur = 'signe:sens'
+retour = '''−6 est-il plus près de zéro que −4 ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:oubli_signe'
+retour = '''A-t-il franchi zéro ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que devient **1** ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''On s'arrête à zéro.'''
+
+[[question.partie.piege]]
+reponse = '-1'
+erreur = 'methode:etape_oubliee'
+retour = '''A-t-on le droit de dépasser zéro ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'enonce:mal_lu'
+retour = '''N'enlève-t-on rien aux petits poids ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Et si l'on avait **divisé par deux**, comme le fait ridge ?'''
+solution = '''3, −2 et 0,5.'''
+
+[[question.partie.choix]]
+texte = '''Aucun poids ne serait nul'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le petit poids serait nul lui aussi'''
+erreur = 'notion:ridge_lasso'
+retour = '''Combien fait 1 divisé par 2 ?'''
+
+[[question.partie.choix]]
+texte = '''Tous seraient nuls'''
+erreur = 'notion:ridge_lasso'
+retour = '''Combien fait 6 divisé par 2 ?'''
+
+[[question]]
+id = 'IA-301.C4.K18'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Deux colonnes disent **presque la même chose** : surface et nombre de pièces. Lasso garde la **surface** et élimine les **pièces**. Que conclus-tu ?'''
+solution = '''Avec d'autres exemples, il aurait pu garder l'autre.'''
+
+[[question.choix]]
+texte = '''Une des deux suffisait, et le choix tient parfois au hasard'''
+correct = true
+
+[[question.choix]]
+texte = '''Le nombre de pièces n'a aucun effet sur le prix d'un appartement'''
+erreur = 'logique:cause'
+retour = '''La surface ne parle-t-elle pas déjà des pièces ?'''
+
+[[question.choix]]
+texte = '''Lasso s'est trompé : il aurait dû garder les deux colonnes liées'''
+erreur = 'logique:cause'
+retour = '''La seconde ajoutait-elle beaucoup ?'''
+
+[[question]]
+id = 'IA-301.C4.K19'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« Lasso a gardé **sept colonnes**. Ce sont donc les **sept causes** du défaut de paiement. » Que réponds-tu ?'''
+solution = '''Une colonne utile pour prédire n'est pas toujours une cause.'''
+
+[[question.choix]]
+texte = '''Non : elles aident à prédire, sans rien dire des causes'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : il a éliminé tout ce qui n'avait pas de lien avec le défaut'''
+erreur = 'logique:cause'
+retour = '''Le parapluie prédit la pluie : la cause-t-il ?'''
+
+[[question.choix]]
+texte = '''Non : il faut au moins dix colonnes pour parler sérieusement de causes'''
+erreur = 'logique:forme'
+retour = '''Le nombre de colonnes change-t-il le sens d'un lien ?'''
+
+[[question]]
+id = 'IA-301.C4.K20'
+type = 'nombre'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Cinq forces de frein essayées. Erreurs de validation : **0,01 → $<<a>>$** ; **0,1 → $<<b>>$** ; **1 → $<<c>>$** ; **10 → $<<d>>$**. De combien l'erreur du **meilleur** frein est-elle plus basse que celle du **plus faible** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<c>>' }
+indices = [
+  '''Repère d'abord la plus petite erreur.''',
+]
+solution = '''Le meilleur frein vaut 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce bien la plus petite des quatre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une erreur, ou un écart ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '22', c = '16', d = '28', r = '14', w1 = '8', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '48', b = '35', c = '31', d = '60', r = '17', w1 = '13', w2 = '31' }
+
+[[question.jeu]]
+valeurs = { a = '19', b = '14', c = '12', d = '17', r = '7', w1 = '5', w2 = '12' }
+
+[[question]]
+id = 'IA-301.C4.K21'
+type = 'probleme'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''On trace l'erreur quand on ajoute des **exemples**. Que faire ?'''
+solution = '''L'écart demande des exemples. Le niveau demande de la souplesse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Apprentissage **2**, validation **25**. L'écart se réduit à chaque ajout.'''
+solution = '''Il apprend encore de chaque nouvel exemple.'''
+
+[[question.partie.choix]]
+texte = '''Ajouter des exemples'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Rendre le modèle plus souple'''
+erreur = 'notion:biais_variance'
+retour = '''L'erreur d'apprentissage est-elle haute ?'''
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+erreur = 'enonce:mal_lu'
+retour = '''Laquelle des deux erreurs verra le client ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Apprentissage **24**, validation **25**. Les deux courbes sont **plates**.'''
+solution = '''Mille exemples de plus ne changeraient rien.'''
+
+[[question.partie.choix]]
+texte = '''Rendre le modèle plus souple'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Ajouter des exemples'''
+erreur = 'notion:biais_variance'
+retour = '''Les courbes bougent-elles encore ?'''
+
+[[question.partie.choix]]
+texte = '''Freiner davantage'''
+erreur = 'signe:sens'
+retour = '''Est-il déjà trop libre, ou pas assez ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Apprentissage **3**, validation **4**. Le bruit vaut **3**.'''
+solution = '''On touche le plancher.'''
+
+[[question.partie.choix]]
+texte = '''Ne rien changer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Freiner davantage'''
+erreur = 'enonce:mal_lu'
+retour = '''De combien peut-on encore descendre ?'''
+
+[[question.partie.choix]]
+texte = '''Rendre le modèle plus souple'''
+erreur = 'enonce:mal_lu'
+retour = '''De combien peut-on encore descendre ?'''
+
+[[question]]
+id = 'IA-301.C4.K22'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''L'erreur de validation est la plus basse pour un frein de **1**. Tu as essayé **0,1**, **1** et **10**. Et maintenant ?'''
+solution = '''D'abord large, ensuite serré.'''
+
+[[question.choix]]
+texte = '''J'affine entre les deux : 0,3 et 3'''
+correct = true
+
+[[question.choix]]
+texte = '''Je m'arrête : 1 est le meilleur frein possible pour ce problème'''
+erreur = 'logique:cause'
+retour = '''As-tu essayé 0,3 ?'''
+
+[[question.choix]]
+texte = '''J'essaie 100 et 1 000, pour être sûr de n'avoir rien oublié'''
+erreur = 'signe:sens'
+retour = '''Que disait déjà 10 ?'''
+
+[[question]]
+id = 'IA-301.C4.K23'
+type = 'texte'
+forme = 'sortie'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+essais = {0.1: 22, 1: 15, 10: 15.2, 100: 40}
+mini = min(essais.values())
+print(max(k for k, e in essais.items() if e < mini + 0.5))
+'''
+acceptees = ['''10''']
+indices = [
+  '''Quels freins sont à moins de 0,5 du meilleur ?''',
+]
+solution = '''À égalité ou presque, on prend le modèle le plus simple : le plus freiné.'''
+
+[[question.piege]]
+reponse = '''1'''
+erreur = 'enonce:mal_lu'
+retour = '''Le plus petit frein, ou le plus grand, parmi ceux qui conviennent ?'''
+
+[[question.piege]]
+reponse = '''100'''
+erreur = 'inegalite:borne'
+retour = '''40 est-il assez près de 15 ?'''
+
+[[question]]
+id = 'IA-301.C4.K24'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Qu'est-ce qui joue **aussi** le rôle d'un frein ?'''
+solution = '''Moins de temps, donc des poids moins grands.'''
+
+[[question.choix]]
+texte = '''Arrêter l'entraînement plus tôt'''
+correct = true
+
+[[question.choix]]
+texte = '''Lire les exemples dans l'ordre du fichier, sans les mélanger'''
+erreur = 'logique:cause'
+retour = '''Cela empêche-t-il les poids de grandir ?'''
+
+[[question.choix]]
+texte = '''Ajouter des colonnes calculées à partir des autres'''
+erreur = 'signe:sens'
+retour = '''Le modèle devient-il plus libre, ou moins ?'''
+
+[[question]]
+id = 'IA-301.C4.K25'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Sur des **cours de bourse**, le signal est minuscule et le bruit immense. Quel frein attends-tu ?'''
+solution = '''Presque tout ce que l'on voit est du hasard. On se retient.'''
+
+[[question.choix]]
+texte = '''Un frein fort'''
+correct = true
+
+[[question.choix]]
+texte = '''Un frein faible, pour ne rater aucun des petits signaux cachés'''
+erreur = 'signe:sens'
+retour = '''Que ferait un modèle libre avec tout ce bruit ?'''
+
+[[question.choix]]
+texte = '''Aucun frein : avec dix ans de cours, on a bien assez de données'''
+erreur = 'logique:cause'
+retour = '''Combien d'années sont vraiment différentes ?'''
+
+[[question]]
+id = 'IA-301.C4.K26'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« J'ai choisi le **frein** qui donne la meilleure erreur… sur le **test**. » Que réponds-tu ?'''
+solution = '''Le frein est un réglage comme un autre.'''
+
+[[question.choix]]
+texte = '''Le test vient de servir à choisir : il ne peut plus juger'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : le frein n'est pas un poids, il n'apprend rien des exemples'''
+erreur = 'logique:cause'
+retour = '''D'où vient ton choix, alors ?'''
+
+[[question.choix]]
+texte = '''D'accord, si tu n'as essayé que trois ou quatre valeurs différentes'''
+erreur = 'logique:cause'
+retour = '''Quatre essais ont-ils zéro chance de profiter du hasard ?'''
+
+[[question]]
+id = 'IA-301.C4.K27'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« **Biais** et **variance**, pour un débutant ? »'''
+solution = '''L'image fait le travail.'''
+
+[[question.choix]]
+texte = '''« Deux archers : l'un tire toujours trop à gauche, l'autre tire partout. Deux défauts, deux remèdes. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Le biais, c'est quand les données sont fausses. La variance, quand elles sont trop nombreuses. »'''
+erreur = 'notion:biais_variance'
+retour = '''Le défaut vient-il des données, ou du modèle ?'''
+
+[[question.choix]]
+texte = '''« L'erreur attendue est le carré du biais, plus la variance, plus le bruit irréductible. »'''
+erreur = 'enonce:mal_lu'
+retour = '''Un débutant voit-il quelque chose ?'''
+
+[[question]]
+id = 'IA-301.C4.K28'
+type = 'qcm'
+niveau = 2
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« Pourquoi **punir les grands poids** ? »'''
+solution = '''Un poids énorme transforme un détail en catastrophe.'''
+
+[[question.choix]]
+texte = '''« Parce qu'ils amplifient le moindre détail : le modèle change d'avis pour un rien. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Parce que les petits nombres prennent moins de place et se calculent plus vite. »'''
+erreur = 'logique:cause'
+retour = '''Qu'arrive-t-il aux prédictions quand un point bouge ?'''
+
+[[question.choix]]
+texte = '''« Parce qu'un grand poids est toujours le signe d'une erreur dans les données. »'''
+erreur = 'logique:forme'
+retour = '''Et si l'effet est vraiment grand ?'''
+
+[[question]]
+id = 'IA-301.C4.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« **Ridge** ou **lasso** ? »'''
+solution = '''Une raison pour chacun, et tu choisis selon le besoin.'''
+
+[[question.choix]]
+texte = '''« Lasso si je veux peu de colonnes à expliquer. Ridge si beaucoup de colonnes comptent un peu. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Lasso, toujours : il est plus récent, et il donne un modèle plus petit à la fin. »'''
+erreur = 'logique:forme'
+retour = '''Et si cinquante colonnes comptent toutes un peu ?'''
+
+[[question.choix]]
+texte = '''« Ridge, toujours : supprimer une colonne, c'est jeter une information déjà payée. »'''
+erreur = 'logique:forme'
+retour = '''Et si l'on te demande une explication en trois lignes ?'''
+
+[[question]]
+id = 'IA-301.C4.K30'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''« Votre modèle fait **1 %** d'erreur chez vous, **20 %** chez nous. **Que s'est-il passé ?** »'''
+solution = '''Tu proposes une cause, une vérification, un remède.'''
+
+[[question.choix]]
+texte = '''« Il a trop collé à mes exemples, ou les vôtres sont différents. Je compare les deux, puis je freine. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Vos données sont de mauvaise qualité : il faut d'abord les nettoyer de votre côté. »'''
+erreur = 'logique:cause'
+retour = '''Comment le sais-tu ?'''
+
+[[question.choix]]
+texte = '''« C'est normal : un modèle est toujours moins bon en vrai, on n'y peut pas grand-chose. »'''
+erreur = 'logique:cause'
+retour = '''Vingt fois moins bon, est-ce normal ?'''

@@ -193,6 +193,7 @@ def _child_env() -> dict[str, str]:
     env['PYTHONDONTWRITEBYTECODE'] = '1'      # never leave __pycache__ in content/ or travail/
     env['PYTHONIOENCODING'] = 'utf-8'
     env['PYTHONUTF8'] = '1'
+    env['OPENBLAS_NUM_THREADS'] = '1'         # one core per program: several checks run side by side
     env['MPLBACKEND'] = 'Agg'                 # a plt.show() must not wait for a window
     return env
 

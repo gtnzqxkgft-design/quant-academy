@@ -616,6 +616,7 @@ def _child_env() -> dict[str, str]:
     env = dict(os.environ)
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     env['PYTHONIOENCODING'] = 'utf-8'
+    env['OPENBLAS_NUM_THREADS'] = '1'
     return env
 
 

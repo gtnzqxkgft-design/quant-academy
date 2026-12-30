@@ -1,0 +1,255 @@
+
+
+[[question]]
+id = 'IA-401.C5.E01'
+type = 'nombre'
+niveau = 4
+competences = ['IA-401:transfert']
+enonce = '''Un bloc reçoit **$<<c>>$ couches** d'images. Il les réduit à **$<<b>>$** avec des filtres de **1 sur 1**, applique des filtres de **3 sur 3** (de $<<b>>$ à $<<b>>$), puis revient à **$<<c>>$** avec des filtres de **1 sur 1**. Combien de **poids**, sans les biais ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*<<c>>*<<b>>+9*<<b>>*<<b>>' }
+indices = [
+  '''Trois étapes, trois produits.''',
+]
+solution = '''$<<g>> + <<h>> + <<g>>$. Sans réduire, il en faudrait $<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le compte sans réduction. Et avec ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le retour à $<<c>>$ couches ?'''
+
+[[question.jeu]]
+valeurs = { c = '100', b = '20', g = '2000', h = '3600', p = '90000', r = '7600', w1 = '90000', w2 = '5600' }
+
+[[question.jeu]]
+valeurs = { c = '40', b = '10', g = '400', h = '900', p = '14400', r = '1700', w1 = '14400', w2 = '1300' }
+
+[[question.jeu]]
+valeurs = { c = '60', b = '20', g = '1200', h = '3600', p = '32400', r = '6000', w1 = '32400', w2 = '4800' }
+
+[[question]]
+id = 'IA-401.C5.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-401:transfert']
+enonce = '''L'entrée d'un bloc a **64** nombres. Sa correction en a **128**. Que fais-tu du **raccourci** ?'''
+indices = [
+  '''Peut-on additionner deux listes de longueurs différentes ?''',
+]
+solution = '''Un filtre de 1 sur 1 suffit.'''
+
+[[question.choix]]
+texte = '''Je transforme d'abord l'entrée, pour qu'elle ait 128 nombres'''
+correct = true
+
+[[question.choix]]
+texte = '''Je l'ajoute quand même : les 64 nombres manquants sont ignorés par le calcul'''
+erreur = 'logique:forme'
+retour = '''Que répond NumPy si les tailles ne correspondent pas ?'''
+
+[[question.choix]]
+texte = '''Je supprime la moitié de la correction, elle contient trop de nombres'''
+erreur = 'logique:cause'
+retour = '''Pourquoi l'avoir calculée ?'''
+
+[[question]]
+id = 'IA-401.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:transfert']
+enonce = '''Un réseau finit par **$<<a>>$ traits**, puis une tête de **$<<b>>$ catégories** avec biais. Tu la remplaces par une tête de **$<<c>>$ catégories**. Combien de nombres **en moins** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>+1)*(<<b>>-<<c>>)' }
+indices = [
+  '''Chaque catégorie coûte ses poids et un biais.''',
+]
+solution = '''$<<g>>$ nombres par catégorie, $<<h>>$ catégories en moins.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les biais ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la nouvelle tête. Et la différence ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '50', c = '10', g = '101', h = '40', r = '4040', w1 = '4000', w2 = '1010' }
+
+[[question.jeu]]
+valeurs = { a = '64', b = '20', c = '4', g = '65', h = '16', r = '1040', w1 = '1024', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { a = '512', b = '100', c = '5', g = '513', h = '95', r = '48735', w1 = '48640', w2 = '2565' }
+
+[[question]]
+id = 'IA-401.C5.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-401:transfert']
+enonce = '''Compte les poids **à entraîner**. Chaque couche donne : nom, nombre de poids, gelée ou non.'''
+corrige = '''
+def a_entrainer(couches):
+    return sum(n for nom, n, gelee in couches
+               if not gelee)
+'''
+depart = '''
+def a_entrainer(couches):
+    return sum(n for nom, n, gelee in couches
+               ___)
+'''
+indices = [
+  '''On garde celles qui ne sont pas gelées.''',
+]
+solution = '''À afficher avant chaque entraînement : une erreur de gel se voit tout de suite.'''
+
+[[question.test]]
+appel = '''a_entrainer([('corps', 900, True), ('tete', 30, False)])'''
+attendu = '''30'''
+message = '''Un corps gelé, une tête neuve.'''
+
+[[question.test]]
+appel = '''a_entrainer([('a', 50, True), ('b', 20, False), ('c', 7, False)])'''
+cache = true
+attendu = '''27'''
+message = '''Et deux couches libres ?'''
+
+[[question.piege]]
+programme = '''
+def a_entrainer(couches):
+    return sum(n for nom, n, gelee in couches
+               if gelee)
+'''
+erreur = 'signe:sens'
+retour = '''Les gelées, ou les autres ?'''
+
+[[question.piege]]
+programme = '''
+def a_entrainer(couches):
+    return sum(n for nom, n, gelee in couches
+               if True)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu trié les couches ?'''
+
+[[question]]
+id = 'IA-401.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-401:transfert']
+enonce = '''La tête avance avec un pas de **$<<h>>$**. Chaque couche plus **bas** divise le pas par **$<<k>>$**. Quel est le pas, **$<<n>>$ couches** sous la tête ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''On divise une fois par couche.''',
+]
+solution = '''$<<h>>$ divisé par $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la première couche sous la tête.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Plus bas, va-t-on plus vite ou moins vite ?'''
+
+[[question.jeu]]
+valeurs = { h = '0.1', k = '10', n = '2', g = '100', r = '0.001', w1 = '0.01', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { h = '0.08', k = '2', n = '3', g = '8', r = '0.01', w1 = '0.04', w2 = '0.64' }
+
+[[question.jeu]]
+valeurs = { h = '0.9', k = '3', n = '2', g = '9', r = '0.1', w1 = '0.3', w2 = '8.1' }
+
+[[question]]
+id = 'IA-401.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:transfert']
+enonce = '''Le corps est **gelé**, mais il contient des **normalisations par paquet**. Tu le laisses en mode « apprendre ». Qu'est-ce qui **change** quand même ?'''
+indices = [
+  '''Quels nombres se mettent à jour sans aucune pente ?''',
+]
+solution = '''On met donc aussi le corps gelé en mode « prédire ».'''
+
+[[question.choix]]
+texte = '''Les moyennes retenues : elles se mettent à jour à chaque paquet'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien du tout : un corps gelé ne peut pas changer, par définition'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les moyennes retenues sont-elles des poids ?'''
+
+[[question.choix]]
+texte = '''Les filtres de la première couche, car ils sont les plus proches de l'image'''
+erreur = 'methode:notion'
+retour = '''Que veut dire « gelé », pour un filtre ?'''
+
+[[question]]
+id = 'IA-401.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-401:transfert']
+enonce = '''De zéro, le réseau se trompe **$<<a>>\,\%$** du temps. Réutilisé, **$<<b>>\,\%$**. De quelle **part** les erreurs ont-elles baissé, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<a>>-<<b>>)/<<a>>*100' }
+indices = [
+  '''La baisse, comparée aux erreurs de départ.''',
+]
+solution = '''$<<g>>$ sur $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage'
+retour = '''Des points, ou une part des erreurs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Ce qui reste, ou ce qui a disparu ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '12', g = '18', r = '60', w1 = '18', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '15', g = '5', r = '25', w1 = '5', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '8', g = '32', r = '80', w1 = '32', w2 = '20' }
+
+[[question]]
+id = 'IA-401.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-401:transfert']
+enonce = '''Tu testes un réseau trouvé en ligne sur un **jeu d'images public et célèbre**. Résultat : **99 %**. De quoi te méfies-tu ?'''
+indices = [
+  '''Où le réseau a-t-il appris ?''',
+]
+solution = '''On teste sur des images à soi, jamais mises en ligne.'''
+
+[[question.choix]]
+texte = '''Il a peut-être déjà vu ces images pendant son apprentissage'''
+correct = true
+
+[[question.choix]]
+texte = '''Un jeu célèbre est trop difficile, le vrai résultat doit donc être encore meilleur'''
+erreur = 'signe:sens'
+retour = '''Des images déjà vues rendent-elles le test plus dur ?'''
+
+[[question.choix]]
+texte = '''Un jeu public contient toujours beaucoup d'erreurs, on ne peut rien en tirer'''
+erreur = 'logique:forme'
+retour = '''99 % serait-il possible avec beaucoup d'erreurs ?'''

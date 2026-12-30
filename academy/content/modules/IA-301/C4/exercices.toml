@@ -1,0 +1,248 @@
+
+
+[[question]]
+id = 'IA-301.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Quatre entraînements donnent, pour un même cas : **$<<a>>$**, **$<<b>>$**, **$<<a>>$**, **$<<b>>$**. La vraie valeur est **$<<v>>$**. Combien vaut le **biais au carré** ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<a>>+<<b>>)/2-<<v>>)**2' }
+indices = [
+  '''La réponse moyenne, d'abord.''',
+]
+solution = '''Réponse moyenne : $<<g>>$. On compare à $<<v>>$, puis on élève au carré.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:exposant'
+retour = '''Et le carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:biais_variance'
+retour = '''As-tu comparé à la vraie valeur, ou à la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '12', b = '16', v = '9', g = '14', r = '25', w1 = '5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '30', v = '22', g = '25', r = '9', w1 = '3', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '9', v = '1', g = '7', r = '36', w1 = '6', w2 = '4' }
+
+[[question]]
+id = 'IA-301.C4.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''On fait la **moyenne** de cinquante modèles souples, entraînés sur des exemples différents. Qu'est-ce qui baisse le plus ?'''
+indices = [
+  '''Que devient l'éparpillement quand on fait une moyenne ?''',
+]
+solution = '''C'est l'idée des forêts aléatoires, deux chapitres plus loin.'''
+
+[[question.choix]]
+texte = '''La variance'''
+correct = true
+
+[[question.choix]]
+texte = '''Le biais, car cinquante avis corrigent une erreur que tous partagent'''
+erreur = 'notion:biais_variance'
+retour = '''Si tous tirent à gauche, où tombe la moyenne ?'''
+
+[[question.choix]]
+texte = '''Le bruit, car il s'annule avec un assez grand nombre de modèles'''
+erreur = 'notion:biais_variance'
+retour = '''Le bruit vient-il du modèle, ou des données ?'''
+
+[[question]]
+id = 'IA-301.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Un seul poids. Somme des **x × y** : **$<<p>>$**. Somme des **x²** : **$<<q>>$**. Avec le frein **$<<k>>$**, ridge donne $p / (q + k)$, où $p$ et $q$ sont ces deux sommes. De combien le poids **baisse-t-il** à cause du frein ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<p>>/<<q>>-<<p>>/(<<q>>+<<k>>)' }
+indices = [
+  '''Le poids sans frein, puis avec.''',
+]
+solution = '''Sans : $<<g>>$. Avec : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un poids, ou une baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le poids sans frein. Et avec ?'''
+
+[[question.jeu]]
+valeurs = { p = '40', q = '10', k = '6', g = '4', h = '2.5', r = '1.5', w1 = '2.5', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { p = '60', q = '20', k = '10', g = '3', h = '2', r = '1', w1 = '2', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { p = '90', q = '15', k = '3', g = '6', h = '5', r = '1', w1 = '5', w2 = '6' }
+
+[[question]]
+id = 'IA-301.C4.E04'
+type = 'texte'
+forme = 'sortie'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Que voit-on à l'écran ?'''
+affiche = '''
+def ridge(p, q, k):
+    return p / (q + k)
+
+print([ridge(12, 2, k) for k in (0, 2, 4)])
+'''
+acceptees = ['''[6.0, 3.0, 2.0]''']
+indices = [
+  '''12 divisé par 2, par 4, par 6.''',
+]
+solution = '''Chaque cran de frein rapproche le poids de zéro, de moins en moins vite.'''
+
+[[question.piege]]
+reponse = '''[6.0, 6.0, 6.0]'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le frein s'ajoute-t-il en bas ?'''
+
+[[question.piege]]
+reponse = '''[2.0, 3.0, 6.0]'''
+erreur = 'signe:sens'
+retour = '''Un frein plus fort donne-t-il un poids plus grand ?'''
+
+[[question]]
+id = 'IA-301.C4.E05'
+type = 'code'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Rends les **noms** des colonnes que lasso garde. `poids` va du nom au poids sans frein, `k` est le montant enlevé.'''
+corrige = '''
+def gardees(poids, k):
+    return sorted(n for n, w in poids.items() if abs(w) > k)
+'''
+depart = '''
+def gardees(poids, k):
+    return sorted(n for n, w in poids.items() if ___)
+'''
+indices = [
+  '''Un poids reste s'il est plus grand que k, dans un sens ou dans l'autre.''',
+]
+solution = '''Les retards comptent beaucoup, avec un signe moins : il faut les garder.'''
+
+[[question.test]]
+appel = '''gardees({'âge': 5, 'taille': 1, 'retards': -4}, 2)'''
+attendu = '''['retards', 'âge']'''
+message = '''Trois colonnes.'''
+
+[[question.test]]
+appel = '''gardees({'a': 2, 'b': -2, 'c': 3}, 2)'''
+cache = true
+attendu = '''['c']'''
+message = '''Et pile au montant ?'''
+
+[[question.piege]]
+programme = '''
+def gardees(poids, k):
+    return sorted(n for n, w in poids.items() if w > k)
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Un grand poids négatif compte-t-il ?'''
+
+[[question.piege]]
+programme = '''
+def gardees(poids, k):
+    return sorted(n for n, w in poids.items() if abs(w) >= k)
+'''
+erreur = 'inegalite:borne'
+retour = '''Que reste-t-il de 2 quand on enlève 2 ?'''
+
+[[question]]
+id = 'IA-301.C4.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Le contour du frein de **lasso** est un **losange**, celui de **ridge** un **rond**. Pourquoi lasso met-il des poids **exactement** à zéro ?'''
+indices = [
+  '''Où la courbe de l'erreur touche-t-elle le losange, le plus souvent ?''',
+]
+solution = '''Un rond n'a pas de coin : le contact se fait presque toujours à côté des axes.'''
+
+[[question.choix]]
+texte = '''Le losange a des coins, et ses coins sont sur les axes'''
+correct = true
+
+[[question.choix]]
+texte = '''Le losange est plus petit que le rond, donc les poids y sont plus serrés'''
+erreur = 'logique:cause'
+retour = '''Un petit rond donnerait-il des zéros ?'''
+
+[[question.choix]]
+texte = '''Le losange a quatre côtés, donc il ne garde que quatre colonnes au plus'''
+erreur = 'logique:cause'
+retour = '''Combien de côtés pour 500 colonnes ?'''
+
+[[question]]
+id = 'IA-301.C4.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Erreur d'apprentissage : **$<<a>>$**. Erreur de validation : **$<<b>>$**. Le meilleur modèle possible ferait **$<<c>>$**. Quelle part de l'erreur **à gagner** vient de l'**écart** entre les deux, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<b>>-<<a>>)/(<<b>>-<<c>>)*100' }
+indices = [
+  '''Combien peut-on gagner en tout ?''',
+]
+solution = '''À gagner : $<<g>>$. L'écart : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:biais_variance'
+retour = '''L'écart, ou le niveau ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on descendre jusqu'à zéro ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '20', c = '5', g = '15', h = '12', r = '80', w1 = '20', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '25', c = '5', g = '20', h = '15', r = '75', w1 = '25', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '11', b = '20', c = '5', g = '15', h = '9', r = '60', w1 = '40', w2 = '45' }
+
+[[question]]
+id = 'IA-301.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-301:evaluation_modeles']
+enonce = '''Frein **faible** : apprentissage 1, validation 30. Frein **moyen** : 6 et 14. Frein **fort** : 28 et 29. On t'offre **dix fois plus d'exemples**. Que feras-tu du frein ?'''
+indices = [
+  '''Avec plus d'exemples, le hasard pèse-t-il plus, ou moins ?''',
+]
+solution = '''Les exemples tiennent déjà le modèle. On peut lui rendre de la liberté.'''
+
+[[question.choix]]
+texte = '''Je le rechoisis : il sera sans doute plus faible qu'avant'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde le frein moyen : c'est le meilleur, on vient de le mesurer'''
+erreur = 'logique:cause'
+retour = '''Mesuré avec combien d'exemples ?'''
+
+[[question.choix]]
+texte = '''Je le renforce, car plus d'exemples veut dire plus de choses à retenir'''
+erreur = 'signe:sens'
+retour = '''Est-il plus facile de réciter mille lignes, ou dix ?'''

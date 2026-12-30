@@ -1,0 +1,300 @@
+
+
+[[question]]
+id = 'IA-301.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Avant la coupe, l'impureté vaut **$<<a>>$**. Après : **$<<n>>$ dossiers** à **$<<b>>$**, et **$<<m>>$ dossiers** à **$<<c>>$**. De combien l'impureté **baisse-t-elle** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La moyenne après la coupe se pondère par les tailles.''',
+]
+solution = '''Après la coupe : $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le niveau, ou la baisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux groupes ont-ils la même taille ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', n = '60', b = '0.32', m = '40', c = '0.18', g = '0.264', r = '0.236', w1 = '0.264', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '0.48', n = '80', b = '0.32', m = '20', c = '0.42', g = '0.34', r = '0.14', w1 = '0.34', w2 = '0.11' }
+
+[[question.jeu]]
+valeurs = { a = '0.42', n = '50', b = '0.18', m = '150', c = '0.32', g = '0.285', r = '0.135', w1 = '0.285', w2 = '0.17' }
+
+[[question]]
+id = 'IA-301.C6.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''Trouve le **meilleur seuil**. La fonction `coupe` donne l'impureté moyenne après une coupe.'''
+corrige = '''
+def melange(g):
+    p = sum(g) / len(g)
+    return 2 * p * (1 - p)
+def coupe(x, y, s):
+    g = [b for a, b in zip(x, y) if a <= s]
+    d = [b for a, b in zip(x, y) if a > s]
+    return (len(g) * melange(g) + len(d) * melange(d)) / len(y)
+def meilleur(x, y):
+    seuils = sorted(set(x))[:-1]
+    return min(seuils, key=lambda s: coupe(x, y, s))
+'''
+depart = '''
+def melange(g):
+    p = sum(g) / len(g)
+    return 2 * p * (1 - p)
+def coupe(x, y, s):
+    g = [b for a, b in zip(x, y) if a <= s]
+    d = [b for a, b in zip(x, y) if a > s]
+    return (len(g) * melange(g) + len(d) * melange(d)) / len(y)
+def meilleur(x, y):
+    seuils = sorted(set(x))[:-1]
+    return ___
+'''
+indices = [
+  '''`min(liste, key=…)` rend l'élément, pas sa note.''',
+]
+solution = '''On enlève le plus grand x : avec lui, le côté droit serait vide.'''
+
+[[question.test]]
+appel = '''meilleur([1, 2, 3, 4], [0, 0, 1, 1])'''
+attendu = '''2'''
+message = '''Deux groupes bien nets.'''
+
+[[question.test]]
+appel = '''meilleur([10, 20, 30, 40, 50], [0, 1, 1, 1, 1])'''
+cache = true
+attendu = '''10'''
+message = '''Et un seul dossier à part ?'''
+
+[[question.piege]]
+programme = '''
+def melange(g):
+    p = sum(g) / len(g)
+    return 2 * p * (1 - p)
+def coupe(x, y, s):
+    g = [b for a, b in zip(x, y) if a <= s]
+    d = [b for a, b in zip(x, y) if a > s]
+    return (len(g) * melange(g) + len(d) * melange(d)) / len(y)
+def meilleur(x, y):
+    seuils = sorted(set(x))[:-1]
+    return max(seuils, key=lambda s: coupe(x, y, s))
+'''
+erreur = 'signe:sens'
+retour = '''Le plus mélangé, ou le moins mélangé ?'''
+
+[[question.piege]]
+programme = '''
+def melange(g):
+    p = sum(g) / len(g)
+    return 2 * p * (1 - p)
+def coupe(x, y, s):
+    g = [b for a, b in zip(x, y) if a <= s]
+    d = [b for a, b in zip(x, y) if a > s]
+    return (len(g) * melange(g) + len(d) * melange(d)) / len(y)
+def meilleur(x, y):
+    seuils = sorted(set(x))[:-1]
+    return min(coupe(x, y, s) for s in seuils)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le seuil, ou son impureté ?'''
+
+[[question]]
+id = 'IA-301.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Une coupe range quatre prix en deux feuilles : **$<<a>>$ et $<<b>>$** à gauche, **$<<c>>$ et $<<d>>$** à droite. Chaque feuille répond sa moyenne. Quelle est la **somme des carrés** des quatre erreurs ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<b>>-<<a>>)**2+(<<d>>-<<c>>)**2)/2' }
+indices = [
+  '''Dans une feuille de deux prix, chacun est à la moitié de l'écart.''',
+]
+solution = '''À gauche : $<<g>>$. À droite : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart entre eux, ou l'écart à la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''Et les carrés ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '14', c = '30', d = '36', g = '8', h = '18', r = '26', w1 = '52', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '6', c = '10', d = '20', g = '8', h = '50', r = '58', w1 = '116', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '7', c = '9', d = '17', g = '2', h = '32', r = '34', w1 = '68', w2 = '5' }
+
+[[question]]
+id = 'IA-301.C6.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Profondeur **2** : 20 % d'erreur apprise, 22 % en validation. Profondeur **5** : 10 % et 13 %. Profondeur **20** : 0 % et 19 %. Laquelle gardes-tu ?'''
+indices = [
+  '''Quelle colonne regarde-t-on ?''',
+]
+solution = '''À deux, il manque des questions. À vingt, il récite.'''
+
+[[question.choix]]
+texte = '''5'''
+correct = true
+
+[[question.choix]]
+texte = '''20, car l'erreur apprise y est nulle et la validation reste sous 20 %'''
+erreur = 'notion:surapprentissage'
+retour = '''Laquelle des deux erreurs verra le client ?'''
+
+[[question.choix]]
+texte = '''2, car les deux erreurs y sont les plus proches l'une de l'autre'''
+erreur = 'enonce:mal_lu'
+retour = '''Un petit écart suffit-il, si l'erreur est haute ?'''
+
+[[question]]
+id = 'IA-301.C6.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''Ressemblance **c = $<<a>>$**, variance d'un arbre **v = $<<v>>$**. La variance de la moyenne vaut $c v + (1 - c) v / n$. Combien d'**arbres** pour descendre à **$<<w>>$** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Enlève d'abord le morceau qui ne bouge pas.''',
+]
+solution = '''Le plancher : $<<g>>$. Il reste $<<h>>$ à couvrir avec $<<p>> / n$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la division par ce qu'il reste à couvrir ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une variance, ou un nombre d'arbres ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', v = '40', w = '22', g = '20', h = '2', p = '20', r = '10', w1 = '20', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', v = '50', w = '12', g = '10', h = '2', p = '40', r = '20', w1 = '40', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '0.1', v = '100', w = '12', g = '10', h = '2', p = '90', r = '45', w1 = '90', w2 = '2' }
+
+[[question]]
+id = 'IA-301.C6.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Une colonne est **beaucoup** plus forte que les autres. Tu supprimes le tirage au sort des **colonnes**. Que se passe-t-il ?'''
+indices = [
+  '''Quelle sera la première question de chaque arbre ?''',
+]
+solution = '''La ressemblance monte, et avec elle le plancher de la variance.'''
+
+[[question.choix]]
+texte = '''Tous les arbres commencent par elle, et la moyenne n'apporte presque plus rien'''
+correct = true
+
+[[question.choix]]
+texte = '''La forêt devient bien meilleure, car chaque arbre utilise enfin la bonne colonne'''
+erreur = 'logique:cause'
+retour = '''Combien vaut l'avis de cent jumeaux ?'''
+
+[[question.choix]]
+texte = '''Rien ne change, car les dossiers restent tirés au sort pour chaque arbre'''
+erreur = 'logique:cause'
+retour = '''Ce tirage suffit-il à changer la première question ?'''
+
+[[question]]
+id = 'IA-301.C6.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Pour mesurer une colonne, on **mélange** ses valeurs, puis on note de nouveau la forêt. Rends la colonne dont le mélange fait le plus **baisser** la note.'''
+corrige = '''
+def importante(avant, apres):
+    noms = sorted(apres)
+    return max(noms, key=lambda c: avant - apres[c])
+'''
+depart = '''
+def importante(avant, apres):
+    noms = sorted(apres)
+    return ___
+'''
+indices = [
+  '''La baisse vaut `avant - apres[c]`.''',
+]
+solution = '''On le fait sur des dossiers que la forêt n'a jamais vus.'''
+
+[[question.test]]
+appel = '''importante(90, {'âge': 88, 'revenu': 70, 'ville': 90})'''
+attendu = ''''revenu''''
+message = '''Trois colonnes.'''
+
+[[question.test]]
+appel = '''importante(80, {'a': 79, 'b': 60})'''
+cache = true
+attendu = ''''b''''
+message = '''Et deux ?'''
+
+[[question.piege]]
+programme = '''
+def importante(avant, apres):
+    noms = sorted(apres)
+    return min(noms, key=lambda c: avant - apres[c])
+'''
+erreur = 'signe:sens'
+retour = '''La plus grande baisse, ou la plus petite ?'''
+
+[[question.piege]]
+programme = '''
+def importante(avant, apres):
+    noms = sorted(apres)
+    return max(avant - v for v in apres.values())
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le nom de la colonne, ou la baisse ?'''
+
+[[question]]
+id = 'IA-301.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''Sur **2 000 dossiers** nouveaux : forêt **88,3 %** de bonnes réponses, régression logistique **87,9 %**. L'erreur-type vaut **0,7 point**. Le client doit pouvoir **expliquer chaque refus**. Que livres-tu ?'''
+indices = [
+  '''L'écart est-il plus grand que le tremblement ?''',
+]
+solution = '''À justesse égale, on garde le modèle le plus simple à expliquer.'''
+
+[[question.choix]]
+texte = '''La logistique : l'écart est dans le bruit, et elle s'explique'''
+correct = true
+
+[[question.choix]]
+texte = '''La forêt : 88,3 est plus grand que 87,9, et le client veut le meilleur'''
+erreur = 'logique:cause'
+retour = '''De combien la note tremble-t-elle ?'''
+
+[[question.choix]]
+texte = '''La forêt, avec la liste de ses colonnes importantes comme explication'''
+erreur = 'logique:cause'
+retour = '''Cette liste dit-elle pourquoi un dossier précis est refusé ?'''

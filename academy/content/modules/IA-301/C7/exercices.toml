@@ -1,0 +1,285 @@
+
+
+[[question]]
+id = 'IA-301.C7.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Dans le plan, un seul point de chaque couleur : rouge en **(1 ; 1)**, bleu en **($<<a>>$ ; $<<b>>$)**. Quelle est la largeur de la rue **la plus large** ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<a>>-1)**2+(<<b>>-1)**2)**0.5' }
+indices = [
+  '''La rue est perpendiculaire au segment qui les relie.''',
+]
+solution = '''Côtés du triangle : $<<g>>$ et $<<h>>$. Puis Pythagore.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''Le long des côtés, ou tout droit ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''Et la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', g = '3', h = '4', r = '5', w1 = '7', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '9', g = '6', h = '8', r = '10', w1 = '14', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '13', g = '5', h = '12', r = '13', w1 = '17', w2 = '169' }
+
+[[question]]
+id = 'IA-301.C7.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''On **double** tous les poids, et la constante aussi. Que devient la **frontière** ?'''
+indices = [
+  '''Où $2 \times (3x + 4y - 5)$ est-il nul ?''',
+]
+solution = '''Voilà pourquoi on impose un score de 1 aux points du bord : cela fixe l'échelle.'''
+
+[[question.choix]]
+texte = '''Elle ne bouge pas : seuls les scores sont doublés'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle s'éloigne deux fois plus de l'origine, comme tous les points du plan'''
+erreur = 'methode:notion'
+retour = '''Un double est-il nul au même endroit ?'''
+
+[[question.choix]]
+texte = '''Elle devient deux fois plus raide, car les poids donnent sa pente'''
+erreur = 'methode:notion'
+retour = '''La pente est-elle un poids, ou un rapport de poids ?'''
+
+[[question]]
+id = 'IA-301.C7.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''On minimise **(longueur de w)² / 2 + C × somme des pertes**. Ici w = **($<<a>>$ ; $<<b>>$)**, C = **$<<c>>$**, somme des pertes : **$<<p>>$**. Combien vaut le total ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux morceaux : la rue, puis les erreurs.''',
+]
+solution = '''$<<g>> + <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la division par deux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix des erreurs ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '2', p = '1.5', g = '12.5', h = '3', r = '15.5', w1 = '28', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '10', p = '0.3', g = '2.5', h = '3', r = '5.5', w1 = '8', w2 = '2.8' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '4', c = '3', p = '4', g = '10', h = '12', r = '22', w1 = '32', w2 = '14' }
+
+[[question]]
+id = 'IA-301.C7.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''Un **pas** d'apprentissage : on corrige les poids **seulement** si l'exemple est du mauvais côté, ou **dans la rue**.'''
+corrige = '''
+def corriger(w, x, e, a):
+    s = sum(p * v for p, v in zip(w, x))
+    if e * s < 1:
+        w = [p + a * e * v for p, v in zip(w, x)]
+    return [round(p, 3) for p in w]
+'''
+depart = '''
+def corriger(w, x, e, a):
+    s = sum(p * v for p, v in zip(w, x))
+    if ___:
+        w = [p + a * e * v for p, v in zip(w, x)]
+    return [round(p, 3) for p in w]
+'''
+indices = [
+  '''La perte est nulle quand l'étiquette fois le score atteint 1.''',
+]
+solution = '''Les exemples faciles ne changent rien : la machine n'écoute que les cas difficiles.'''
+
+[[question.test]]
+appel = '''corriger([1, 0], [0.5, 1], 1, 0.1)'''
+attendu = '''[1.05, 0.1]'''
+message = '''Bon côté, mais dans la rue.'''
+
+[[question.test]]
+appel = '''corriger([1, 0], [2, 1], 1, 0.1)'''
+attendu = '''[1, 0]'''
+message = '''Bon côté, loin de la rue.'''
+
+[[question.test]]
+appel = '''corriger([1, 0], [2, 1], -1, 0.1)'''
+cache = true
+attendu = '''[0.8, -0.1]'''
+message = '''Et du mauvais côté ?'''
+
+[[question.piege]]
+programme = '''
+def corriger(w, x, e, a):
+    s = sum(p * v for p, v in zip(w, x))
+    if e * s < 0:
+        w = [p + a * e * v for p, v in zip(w, x)]
+    return [round(p, 3) for p in w]
+'''
+erreur = 'inegalite:borne'
+retour = '''Dans la rue, corrige-t-on ?'''
+
+[[question.piege]]
+programme = '''
+def corriger(w, x, e, a):
+    s = sum(p * v for p, v in zip(w, x))
+    if s < 1:
+        w = [p + a * e * v for p, v in zip(w, x)]
+    return [round(p, 3) for p in w]
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Et pour une étiquette négative ?'''
+
+[[question]]
+id = 'IA-301.C7.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Noyau gaussien : $\exp(-g \times \text{distance}^2)$. Points **($<<a>>$ ; $<<b>>$)** et **($<<c>>$ ; $<<d>>$)**, **g = $<<k>>$**. Combien vaut **g × distance²** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La distance au carré : pas de racine à calculer.''',
+]
+solution = '''Distance au carré : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et g ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''Et les carrés ?'''
+
+[[question.jeu]]
+valeurs = { a = '1', b = '2', c = '4', d = '6', k = '0.1', h = '25', r = '2.5', w1 = '25', w2 = '0.7' }
+
+[[question.jeu]]
+valeurs = { a = '0', b = '0', c = '3', d = '1', k = '0.5', h = '10', r = '5', w1 = '10', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', c = '4', d = '3', k = '0.25', h = '8', r = '2', w1 = '8', w2 = '1' }
+
+[[question]]
+id = 'IA-301.C7.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Quatre points : **(1 ; 1)** et **(−1 ; −1)** sont bleus, **(1 ; −1)** et **(−1 ; 1)** sont rouges. Aucune droite ne les sépare. Quelle colonne ajouter ?'''
+indices = [
+  '''Cherche un nombre positif pour les bleus, négatif pour les rouges.''',
+]
+solution = '''Le produit vaut 1 pour les bleus, −1 pour les rouges.'''
+
+[[question.choix]]
+texte = '''x × y'''
+correct = true
+
+[[question.choix]]
+texte = '''x + y, car la somme mélange les deux colonnes de façon équitable'''
+erreur = 'calcul:operation'
+retour = '''Que vaut-elle pour les deux points rouges ? Et pour chaque bleu ?'''
+
+[[question.choix]]
+texte = '''x², car le carré enlève les signes et simplifie la comparaison'''
+erreur = 'puissance:exposant'
+retour = '''Que vaut-il pour chacun des quatre points ?'''
+
+[[question]]
+id = 'IA-301.C7.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-301:modeles_classiques']
+enonce = '''Une machine **par étiquette** : chacune donne un score. Rends l'étiquette qui a le score le plus **haut**.'''
+corrige = '''
+def etiquette(scores):
+    noms = sorted(scores)
+    return max(noms, key=lambda n: scores[n])
+'''
+depart = '''
+def etiquette(scores):
+    noms = sorted(scores)
+    return ___
+'''
+indices = [
+  '''`max` compare avec la règle donnée par `key`.''',
+]
+solution = '''Même si toutes disent non, on garde la moins sûre de son non.'''
+
+[[question.test]]
+appel = '''etiquette({'chat': -0.5, 'chien': 1.2, 'oiseau': 0.3})'''
+attendu = ''''chien''''
+message = '''Trois étiquettes.'''
+
+[[question.test]]
+appel = '''etiquette({'a': -2, 'b': -0.1})'''
+cache = true
+attendu = ''''b''''
+message = '''Et si tous les scores sont négatifs ?'''
+
+[[question.piege]]
+programme = '''
+def etiquette(scores):
+    noms = sorted(scores)
+    return max(noms, key=lambda n: abs(scores[n]))
+'''
+erreur = 'signe:oubli_signe'
+retour = '''−2 est-il un bon score ?'''
+
+[[question.piege]]
+programme = '''
+def etiquette(scores):
+    noms = sorted(scores)
+    return max(scores.values())
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le nom, ou le score ?'''
+
+[[question]]
+id = 'IA-301.C7.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-301:modeles_classiques']
+enonce = '''**40 patients**, **5 000 colonnes** de mesures. Tu hésites entre une frontière **droite** et un noyau **gaussien**. Que choisis-tu ?'''
+indices = [
+  '''Avec plus de colonnes que d'exemples, est-ce difficile de séparer ?''',
+]
+solution = '''Le danger n'est pas de rater la frontière, c'est d'en trouver trop.'''
+
+[[question.choix]]
+texte = '''Droite, avec un C petit : elle sépare déjà tout, il faut surtout la calmer'''
+correct = true
+
+[[question.choix]]
+texte = '''Gaussien : 5 000 colonnes, cela demande une frontière bien plus souple'''
+erreur = 'logique:cause'
+retour = '''Une droite peut-elle déjà séparer 40 points avec 5 000 colonnes ?'''
+
+[[question.choix]]
+texte = '''Gaussien, avec un g très grand, pour que chaque patient compte vraiment'''
+erreur = 'notion:surapprentissage'
+retour = '''Que fait un modèle où chacun n'influence que lui-même ?'''
