@@ -1,0 +1,366 @@
+
+
+[[question]]
+id = 'QUANT-406.C2.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Une direction a une force de **$<<d>>$**. Tu veux que ridge n'y garde que **la moitié** du poids dans une autre, de force **$<<b>>$**. Avec ce frein, quelle part garde la **première** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quel frein coupe en deux une direction de force $<<b>>$ ?''',
+]
+solution = '''Le frein vaut $<<b>>$. La première garde $<<d>> / (<<d>> + <<b>>)$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la part de l'autre direction. Et de la première ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la part gardée, ou la part perdue ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', b = '1', r = '0.8', w1 = '0.5', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { d = '9', b = '1', r = '0.9', w1 = '0.5', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { d = '3', b = '2', r = '0.6', w1 = '0.5', w2 = '0.4' }
+
+[[question]]
+id = 'QUANT-406.C2.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Résous **ridge** pour deux colonnes. `a`, `b`, `c` : somme des $x_1^2$, des $x_1 x_2$, des $x_2^2$. `p`, `q` : liens avec la réponse.'''
+corrige = '''
+def ridge2(a, b, c, p, q, k):
+    a, c = a + k, c + k
+    det = a * c - b * b
+    w1 = (c * p - b * q) / det
+    w2 = (a * q - b * p) / det
+    return round(w1, 3), round(w2, 3)
+'''
+depart = '''
+def ridge2(a, b, c, p, q, k):
+    a, c = ___
+    det = a * c - b * b
+    w1 = (c * p - b * q) / det
+    w2 = (a * q - b * p) / det
+    return round(w1, 3), round(w2, 3)
+'''
+indices = [
+  '''Le frein s'ajoute sur la diagonale, partout.''',
+]
+solution = '''`b` ne bouge pas. C'est la diagonale qui grandit, et le déterminant s'éloigne de zéro.'''
+
+[[question.test]]
+appel = '''ridge2(10, 0, 5, 20, 5, 0)'''
+attendu = '''(2.0, 1.0)'''
+message = '''Sans frein.'''
+
+[[question.test]]
+appel = '''ridge2(10, 9, 10, 10, 9, 1)'''
+cache = true
+attendu = '''(0.725, 0.225)'''
+message = '''Et deux colonnes très liées, freinées ?'''
+
+[[question.piege]]
+programme = '''
+def ridge2(a, b, c, p, q, k):
+    a, c = a + k, c
+    det = a * c - b * b
+    w1 = (c * p - b * q) / det
+    w2 = (a * q - b * p) / det
+    return round(w1, 3), round(w2, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Freine-t-on une seule colonne ?'''
+
+[[question.piege]]
+programme = '''
+def ridge2(a, b, c, p, q, k):
+    a, c = a - k, c - k
+    det = a * c - b * b
+    w1 = (c * p - b * q) / det
+    w2 = (a * q - b * p) / det
+    return round(w1, 3), round(w2, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Le frein s'ajoute-t-il, ou se retire-t-il ?'''
+
+[[question]]
+id = 'QUANT-406.C2.E03'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Deux colonnes sans lien entre elles, à l'échelle. Poids sans frein : **$<<a>>$** et **$<<b>>$**. Lasso, frein **$<<k0>>$**. Combien vaut la **somme** des deux poids gardés ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<k0>>' }
+indices = [
+  '''Le second poids est-il plus fort que le frein ?''',
+]
+solution = '''Le premier devient $<<a>> - <<k0>>$. Le second est plus petit que le frein : il vaut 0.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:borne'
+retour = '''Un poids positif peut-il devenir négatif ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le frein agit-il sur un seul poids ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '1', k0 = '2', r = '3', w1 = '2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '0.2', k0 = '0.3', r = '0.6', w1 = '0.5', w2 = '0.8' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '2', k0 = '3', r = '5', w1 = '4', w2 = '7' }
+
+[[question]]
+id = 'QUANT-406.C2.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Un tour de **lasso** : pour chaque colonne, on calcule son lien avec ce que les autres n'expliquent pas, puis on applique le frein. Colonnes à l'échelle ; `g[i][j]` est leur corrélation, `c` leurs liens avec la réponse.'''
+corrige = '''
+def tour(g, c, w, k):
+    w = list(w)
+    for j in range(len(w)):
+        z = c[j]
+        for i in range(len(w)):
+            if i != j:
+                z -= g[i][j] * w[i]
+        s = 1 if z > 0 else -1
+        w[j] = round(s * max(abs(z) - k, 0), 4)
+    return w
+'''
+depart = '''
+def tour(g, c, w, k):
+    w = list(w)
+    for j in range(len(w)):
+        z = c[j]
+        for i in range(len(w)):
+            if i != j:
+                z -= g[i][j] * w[i]
+        s = 1 if z > 0 else -1
+        w[j] = round(___, 4)
+    return w
+'''
+indices = [
+  '''Même signe que `z`, un peu plus près de zéro, sans le dépasser.''',
+]
+solution = '''On répète ce tour jusqu'à ce que plus rien ne bouge. C'est tout l'algorithme.'''
+
+[[question.test]]
+appel = '''tour([[1, 0.5], [0.5, 1]], [0.8, 0.5], [0, 0], 0.1)'''
+attendu = '''[0.7, 0.05]'''
+message = '''Deux colonnes liées.'''
+
+[[question.test]]
+appel = '''tour([[1, 0], [0, 1]], [-0.6, 0.05], [0, 0], 0.1)'''
+cache = true
+attendu = '''[-0.5, 0]'''
+message = '''Et un lien négatif ?'''
+
+[[question.piege]]
+programme = '''
+def tour(g, c, w, k):
+    w = list(w)
+    for j in range(len(w)):
+        z = c[j]
+        for i in range(len(w)):
+            if i != j:
+                z -= g[i][j] * w[i]
+        s = 1 if z > 0 else -1
+        w[j] = round(max(abs(z) - k, 0), 4)
+    return w
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Et le signe du lien ?'''
+
+[[question.piege]]
+programme = '''
+def tour(g, c, w, k):
+    w = list(w)
+    for j in range(len(w)):
+        z = c[j]
+        for i in range(len(w)):
+            if i != j:
+                z -= g[i][j] * w[i]
+        s = 1 if z > 0 else -1
+        w[j] = round(s * (abs(z) - k), 4)
+    return w
+'''
+erreur = 'inegalite:borne'
+retour = '''Un poids peut-il traverser zéro ?'''
+
+[[question]]
+id = 'QUANT-406.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:regularisation']
+enonce = '''Deux colonnes **identiques** se partagent un poids total de **$<<a>>$**. Le frein de ridge coûte la somme des **carrés**. Combien coûte le **meilleur** partage ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<a>>/2' }
+indices = [
+  '''Compare : tout sur une seule, ou la moitié sur chacune.''',
+]
+solution = '''La moitié sur chacune : $2 \times (<<a>>/2)^2$. Pour lasso, tous les partages coûtent $<<a>>$ : il choisit donc au hasard des détails.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''C'est tout sur une seule. Est-ce le moins cher ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:ridge_lasso'
+retour = '''C'est le coût pour lasso. Et la somme des carrés ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', r = '18', w1 = '36', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '10', r = '50', w1 = '100', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '4', r = '8', w1 = '16', w2 = '4' }
+
+[[question]]
+id = 'QUANT-406.C2.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Trouve les **jumelles** : les paires de colonnes dont la corrélation dépasse `s`, dans un sens **ou** dans l'autre.'''
+corrige = '''
+def jumelles(g, noms, s):
+    r = []
+    for i in range(len(noms)):
+        for j in range(i + 1, len(noms)):
+            if abs(g[i][j]) > s:
+                r.append((noms[i], noms[j]))
+    return r
+'''
+depart = '''
+def jumelles(g, noms, s):
+    r = []
+    for i in range(len(noms)):
+        for j in range(i + 1, len(noms)):
+            if ___:
+                r.append((noms[i], noms[j]))
+    return r
+'''
+indices = [
+  '''Une corrélation de −0,97 raconte la même histoire, à l'envers.''',
+]
+solution = '''À faire avant tout lasso : on sait alors quels choix seront fragiles.'''
+
+[[question.test]]
+appel = '''jumelles([[1, 0.95], [0.95, 1]], ['a', 'b'], 0.9)'''
+attendu = '''[('a', 'b')]'''
+message = '''Deux voisines.'''
+
+[[question.test]]
+appel = '''jumelles([[1, -0.97], [-0.97, 1]], ['a', 'b'], 0.9)'''
+cache = true
+attendu = '''[('a', 'b')]'''
+message = '''Et deux opposées ?'''
+
+[[question.test]]
+appel = '''jumelles([[1, 0.2], [0.2, 1]], ['a', 'b'], 0.9)'''
+cache = true
+attendu = '''[]'''
+message = '''Et deux inconnues ?'''
+
+[[question.piege]]
+programme = '''
+def jumelles(g, noms, s):
+    r = []
+    for i in range(len(noms)):
+        for j in range(i + 1, len(noms)):
+            if g[i][j] > s:
+                r.append((noms[i], noms[j]))
+    return r
+'''
+erreur = 'signe:oubli_signe'
+retour = '''Deux colonnes opposées disent-elles la même chose ?'''
+
+[[question.piege]]
+programme = '''
+def jumelles(g, noms, s):
+    r = []
+    for i in range(len(noms)):
+        for j in range(i + 1, len(noms)):
+            if abs(g[i][j]) < s:
+                r.append((noms[i], noms[j]))
+    return r
+'''
+erreur = 'methode:notion'
+retour = '''Cherche-t-on des colonnes proches, ou éloignées ?'''
+
+[[question]]
+id = 'QUANT-406.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:regularisation']
+enonce = '''Tu compares **$<<a>>$ freins**, sur **$<<b>>$ coupures** dans le temps, pour **$<<c>>$ familles** de modèles. Combien d'**apprentissages** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>>*<<c>>' }
+indices = [
+  '''Pour chaque famille, combien de freins ? Pour chaque frein, combien de coupures ?''',
+]
+solution = '''$<<a>> \times <<b>> \times <<c>>$. Et chaque comparaison de plus donne au hasard une chance de gagner.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Additionne-t-on, ou multiplie-t-on ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les familles ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '8', c = '3', r = '240', w1 = '21', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '12', c = '2', r = '144', w1 = '20', w2 = '72' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', c = '4', r = '400', w1 = '29', w2 = '100' }
+
+[[question]]
+id = 'QUANT-406.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-406:regularisation']
+enonce = '''Ridge : note de **0,021** (erreur type **0,006**), **200 colonnes** utilisées. Lasso : **0,019**, **12 colonnes**. Les données coûtent cher, et il faut expliquer le modèle. Que choisis-tu ?'''
+indices = [
+  '''L'écart entre les notes est-il plus grand que le hasard ?''',
+]
+solution = '''Quand les notes se valent, les coûts et la clarté décident.'''
+
+[[question.choix]]
+texte = '''Lasso : l'écart est bien plus petit que l'erreur type, et douze colonnes se surveillent'''
+correct = true
+
+[[question.choix]]
+texte = '''Ridge : sa note est la plus haute, et la note est le seul juge sérieux entre deux modèles'''
+erreur = 'logique:cause'
+retour = '''Que vaut 0,002, face à 0,006 ?'''
+
+[[question.choix]]
+texte = '''La moyenne des deux modèles, avec toutes les colonnes'''
+erreur = 'enonce:mal_lu'
+retour = '''Que coûtent les données ?'''

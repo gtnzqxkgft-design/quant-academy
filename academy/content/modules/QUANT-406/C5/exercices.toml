@@ -1,0 +1,320 @@
+
+
+[[question]]
+id = 'QUANT-406.C5.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:variables_cibles']
+enonce = '''Hier, l'action valait **$<<p>>$ €**. Cette nuit, chaque titre a été **divisé en $<<n>>$**. Ce soir, il vaut **$<<q>>$ €**. Quel est le **vrai rendement** du jour, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien valent aujourd'hui les $<<n>>$ titres qui en remplacent un ?''',
+]
+solution = '''$<<n>> \times <<q>> = <<v>>$ €, comparés à $<<p>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de titres possèdes-tu, après la division ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''C'est le gain en euros. Et en % ?'''
+
+[[question.jeu]]
+valeurs = { p = '800', n = '10', q = '84', v = '840', r = '5', w1 = '-89.5', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { p = '600', n = '2', q = '294', v = '588', r = '-2', w1 = '-51', w2 = '-12' }
+
+[[question.jeu]]
+valeurs = { p = '300', n = '3', q = '106', v = '318', r = '6', w1 = '-64.667', w2 = '18' }
+
+[[question]]
+id = 'QUANT-406.C5.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:variables_cibles']
+enonce = '''Transforme les valeurs du jour en **rangs centrés**, de −0,5 à 0,5. Toutes les valeurs sont différentes.'''
+corrige = '''
+def rangs(v):
+    n = len(v)
+    ordre = sorted(v)
+    return [round(ordre.index(x) / (n - 1) - 0.5, 3)
+            for x in v]
+'''
+depart = '''
+def rangs(v):
+    n = len(v)
+    ordre = sorted(v)
+    return [round(___, 3)
+            for x in v]
+'''
+indices = [
+  '''La place dans la liste triée, ramenée entre 0 et 1, puis centrée.''',
+]
+solution = '''900 devient 0,5, comme l'aurait été 8. La valeur folle a perdu son pouvoir.'''
+
+[[question.test]]
+appel = '''rangs([5, 900, 7])'''
+attendu = '''[-0.5, 0.5, 0.0]'''
+message = '''Une valeur folle.'''
+
+[[question.test]]
+appel = '''rangs([4, 3, 2, 1, 0])'''
+cache = true
+attendu = '''[0.5, 0.25, 0.0, -0.25, -0.5]'''
+message = '''Et cinq valeurs à l'envers ?'''
+
+[[question.piege]]
+programme = '''
+def rangs(v):
+    n = len(v)
+    ordre = sorted(v)
+    return [round(ordre.index(x) / (n - 1), 3)
+            for x in v]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les rangs sont-ils centrés sur zéro ?'''
+
+[[question.piege]]
+programme = '''
+def rangs(v):
+    n = len(v)
+    ordre = sorted(v)
+    return [round(v.index(x) / (n - 1) - 0.5, 3)
+            for x in v]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Cherche-t-on la place dans la liste triée, ou dans la liste de départ ?'''
+
+[[question]]
+id = 'QUANT-406.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:variables_cibles']
+enonce = '''L'action a un **bêta de $<<b>>$** : quand le marché fait 1 %, elle fait en moyenne $<<b>>$ %. En vingt jours, le marché fait **$<<m>>$ %**, et l'action **$<<a>>$ %**. Quel rendement **propre à l'action** apprends-tu, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien l'action aurait-elle fait, sans rien de particulier ?''',
+]
+solution = '''$<<a>> - <<b>> \times <<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'action suit-elle le marché à l'identique ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et ce qui vient du marché ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '1.2', m = '5', r = '2', w1 = '3', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '1.5', m = '2', r = '1', w1 = '2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '0.8', m = '5', r = '2', w1 = '1', w2 = '6' }
+
+[[question]]
+id = 'QUANT-406.C5.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:variables_cibles']
+enonce = '''Fabrique la réponse **relative** d'un jour : le rendement de chaque action, moins la **médiane** du jour.'''
+corrige = '''
+from statistics import median
+
+def relatif(jour):
+    m = median(jour.values())
+    return sorted((n, round(r - m, 2))
+                  for n, r in jour.items())
+'''
+depart = '''
+from statistics import median
+
+def relatif(jour):
+    m = median(jour.values())
+    return sorted((n, ___)
+                  for n, r in jour.items())
+'''
+indices = [
+  '''Ce qu'elle a fait de plus que celle du milieu.''',
+]
+solution = '''La médiane résiste mieux qu'une moyenne aux rendements fous.'''
+
+[[question.test]]
+appel = '''relatif({'A': 3, 'B': 5, 'C': 5})'''
+attendu = '''[('A', -2), ('B', 0), ('C', 0)]'''
+message = '''Une hausse générale.'''
+
+[[question.test]]
+appel = '''relatif({'A': -8, 'B': -2, 'C': -4})'''
+cache = true
+attendu = '''[('A', -4), ('B', 2), ('C', 0)]'''
+message = '''Et une baisse générale ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import median
+
+def relatif(jour):
+    m = median(jour.values())
+    return sorted((n, r)
+                  for n, r in jour.items())
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les autres actions ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import median
+
+def relatif(jour):
+    m = median(jour.values())
+    return sorted((n, round(m - r, 2))
+                  for n, r in jour.items())
+'''
+erreur = 'signe:sens'
+retour = '''Une action meilleure que les autres doit-elle avoir une réponse négative ?'''
+
+[[question]]
+id = 'QUANT-406.C5.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:fuite_information']
+enonce = '''Des comptes trimestriels paraissent **$<<p>>$ jours** après la fin du trimestre, et servent jusqu'aux suivants, **90 jours** plus tard. Quel est en moyenne l'**âge** de cette information, en jours, depuis la fin du trimestre ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<p>>+45' }
+indices = [
+  '''Quel âge a-t-elle le jour où elle paraît ? Et juste avant d'être remplacée ?''',
+]
+solution = '''Entre $<<p>>$ et $<<g>>$ jours : $<<p>> + 45$ en moyenne. Voilà pourquoi une information comptable bouge peu, et se paie en patience.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est son âge le premier jour. Et les suivants ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''A-t-elle zéro jour quand elle paraît ?'''
+
+[[question.jeu]]
+valeurs = { p = '40', g = '130', r = '85', w1 = '40', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { p = '30', g = '120', r = '75', w1 = '30', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { p = '60', g = '150', r = '105', w1 = '60', w2 = '45' }
+
+[[question]]
+id = 'QUANT-406.C5.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:fuite_information']
+enonce = '''**Retarde** une colonne de `h` jours. Les premiers jours, sans information, reçoivent 0. La longueur ne change pas.'''
+corrige = '''
+def retarder(x, h):
+    return [0] * h + x[:len(x) - h]
+'''
+depart = '''
+def retarder(x, h):
+    return ___
+'''
+indices = [
+  '''Le jour `i` reçoit la valeur du jour `i - h`.''',
+]
+solution = '''Avec ce geste, tu peux refaire le test du retard sur n'importe quel projet.'''
+
+[[question.test]]
+appel = '''retarder([5, 6, 7, 8], 1)'''
+attendu = '''[0, 5, 6, 7]'''
+message = '''Un jour de retard.'''
+
+[[question.test]]
+appel = '''retarder([1, 2, 3], 2)'''
+cache = true
+attendu = '''[0, 0, 1]'''
+message = '''Et deux jours ?'''
+
+[[question.piege]]
+programme = '''
+def retarder(x, h):
+    return x[h:] + [0] * h
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Le jour 1 doit-il recevoir une valeur d'après, ou d'avant ?'''
+
+[[question.piege]]
+programme = '''
+def retarder(x, h):
+    return [0] * h + x
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La liste garde-t-elle sa longueur ?'''
+
+[[question]]
+id = 'QUANT-406.C5.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:fuite_information']
+enonce = '''À cause d'une fuite, le modèle connaît la réponse **$<<q>>$ jours sur 100**. Les autres jours, il devine juste **$<<h>>$ fois sur 100**. Quelle **réussite** affiche-t-il, en % ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<q>>+(100-<<q>>)*<<h>>/100' }
+indices = [
+  '''Compte les bonnes réponses sur cent jours.''',
+]
+solution = '''$<<q>>$ réponses connues, plus $<<g>> \times <<h>> / 100$ devinées. Une petite fuite suffit à faire un héros.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Devine-t-il pendant les cent jours ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours où il connaît la réponse ?'''
+
+[[question.jeu]]
+valeurs = { q = '10', h = '50', g = '90', r = '55', w1 = '60', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { q = '20', h = '55', g = '80', r = '64', w1 = '75', w2 = '55' }
+
+[[question.jeu]]
+valeurs = { q = '30', h = '50', g = '70', r = '65', w1 = '80', w2 = '50' }
+
+[[question]]
+id = 'QUANT-406.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-406:fuite_information']
+enonce = '''Note de **0,30**. Avec les réponses mélangées : **0**. En **retardant** toutes les informations **d'un seul jour** : **0,02**. Où cherches-tu ?'''
+indices = [
+  '''Quelle information perd toute sa valeur en un jour ?''',
+]
+solution = '''Le mélange rend zéro : la coupure est propre. C'est donc une colonne qui arrive trop tôt.'''
+
+[[question.choix]]
+texte = '''Dans une colonne qui contient déjà une partie de la journée à prévoir'''
+correct = true
+
+[[question.choix]]
+texte = '''Nulle part : un signal qui s'use en un jour est rapide, et il suffit de l'exploiter plus vite que les autres'''
+erreur = 'logique:donnees_futures'
+retour = '''Une corrélation de 0,30 pour le lendemain est-elle plausible ?'''
+
+[[question.choix]]
+texte = '''Dans la coupure entre passé et futur'''
+erreur = 'logique:cause'
+retour = '''Que dit le test des réponses mélangées ?'''

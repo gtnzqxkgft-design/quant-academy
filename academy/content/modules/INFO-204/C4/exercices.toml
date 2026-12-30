@@ -1,0 +1,376 @@
+
+
+[[question]]
+id = 'INFO-204.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_unitaires']
+enonce = '''On attend **$<<a>>$ €**. La fonction rend **$<<b>>$ €**. De combien s'écarte-t-elle, en **% de la valeur attendue** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart, divisé par ce que l'on attendait.''',
+]
+solution = '''$<<g>> / <<a>>$. C'est ce nombre que l'on compare à `rel`.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart en euros. Et en % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le résultat entier. Et l'écart seul ?'''
+
+[[question.jeu]]
+valeurs = { a = '200', b = '203', g = '3', r = '1.5', w1 = '3', w2 = '101.5' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '82', g = '2', r = '2.5', w1 = '2', w2 = '102.5' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '50.5', g = '0.5', r = '1', w1 = '0.5', w2 = '101' }
+
+[[question]]
+id = 'INFO-204.C4.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Deux listes de nombres sont-elles **pareilles**, à un arrondi près ?'''
+corrige = '''
+from pytest import approx
+
+def pareilles(a, b):
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if x != approx(y):
+            return False
+    return True
+'''
+depart = '''
+from pytest import approx
+
+def pareilles(a, b):
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if ___:
+            return False
+    return True
+'''
+indices = [
+  '''On cherche une différence qui dépasse la marge.''',
+]
+solution = '''`zip` s'arrête à la plus courte : sans la première ligne, une valeur manquante passe inaperçue.'''
+
+[[question.test]]
+appel = '''pareilles([0.1 + 0.2], [0.3])'''
+attendu = '''True'''
+message = '''Un seul nombre.'''
+
+[[question.test]]
+appel = '''pareilles([1, 2], [1])'''
+cache = true
+attendu = '''False'''
+message = '''Et deux longueurs différentes ?'''
+
+[[question.test]]
+appel = '''pareilles([1, 2], [1, 3])'''
+cache = true
+attendu = '''False'''
+message = '''Et une vraie différence ?'''
+
+[[question.piege]]
+programme = '''
+from pytest import approx
+
+def pareilles(a, b):
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if x != y:
+            return False
+    return True
+'''
+erreur = 'methode:notion'
+retour = '''0,1 + 0,2 fait-il exactement 0,3 ?'''
+
+[[question.piege]]
+programme = '''
+from pytest import approx
+
+def pareilles(a, b):
+    if a == b:
+        return False
+    for x, y in zip(a, b):
+        if x != approx(y):
+            return False
+    return True
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que fait `zip` quand une liste est plus courte ?'''
+
+[[question]]
+id = 'INFO-204.C4.E03'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_unitaires']
+enonce = '''**$<<n>>$ cas** de **$<<a>>$ s** chacun, lancés **$<<b>>$ fois** par jour. Combien de **minutes** par jour ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les secondes de la journée d'abord.''',
+]
+solution = '''$<<n>> \times <<a>> \times <<b>> = <<g>>$ secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un seul lancement. Et pour la journée ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Des secondes, ou des minutes ?'''
+
+[[question.jeu]]
+valeurs = { n = '120', a = '0.5', b = '6', g = '360', r = '6', w1 = '1', w2 = '360' }
+
+[[question.jeu]]
+valeurs = { n = '90', a = '0.2', b = '10', g = '180', r = '3', w1 = '0.3', w2 = '180' }
+
+[[question.jeu]]
+valeurs = { n = '200', a = '0.3', b = '12', g = '720', r = '12', w1 = '1', w2 = '720' }
+
+[[question]]
+id = 'INFO-204.C4.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Teste une **propriété** : `f` monte-t-elle **strictement** tout au long de la liste `xs` ?'''
+corrige = '''
+def monte(f, xs):
+    for a, b in zip(xs, xs[1:]):
+        if f(b) <= f(a):
+            return False
+    return True
+'''
+depart = '''
+def monte(f, xs):
+    for a, b in zip(xs, xs[1:]):
+        if ___:
+            return False
+    return True
+'''
+indices = [
+  '''Une seule marche ratée suffit à répondre non.''',
+]
+solution = '''Une propriété se teste sans connaître la bonne réponse.'''
+
+[[question.test]]
+appel = '''monte(lambda v: v * v, [1, 2, 3])'''
+attendu = '''True'''
+message = '''Un carré.'''
+
+[[question.test]]
+appel = '''monte(lambda v: 5, [1, 2])'''
+cache = true
+attendu = '''False'''
+message = '''Et une fonction plate ?'''
+
+[[question.test]]
+appel = '''monte(lambda v: -v, [1, 2])'''
+cache = true
+attendu = '''False'''
+message = '''Et une fonction qui descend ?'''
+
+[[question.piege]]
+programme = '''
+def monte(f, xs):
+    for a, b in zip(xs, xs[1:]):
+        if f(b) < f(a):
+            return False
+    return True
+'''
+erreur = 'inegalite:borne'
+retour = '''Rester au même niveau, est-ce monter ?'''
+
+[[question.piege]]
+programme = '''
+def monte(f, xs):
+    for a, b in zip(xs, xs[1:]):
+        if b <= a:
+            return False
+    return True
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Compare-t-on les entrées, ou les résultats ?'''
+
+[[question]]
+id = 'INFO-204.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Un fichier contient **$<<n>>$ prix**, dont **$<<k0>>$ vides**. La vraie moyenne des autres vaut **$<<m>>$ €**. Un programme lit chaque vide comme **zéro**. Quelle moyenne annonce-t-il, en € ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>*(<<n>>-<<k0>>)/<<n>>' }
+indices = [
+  '''La somme des vrais prix, divisée par tous les prix.''',
+]
+solution = '''La somme vaut $<<g>>$ €, partagée en $<<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la vraie moyenne. Que font les zéros ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Des zéros font-ils monter une moyenne ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', k0 = '2', m = '50', g = '400', r = '40', w1 = '50', w2 = '62.5' }
+
+[[question.jeu]]
+valeurs = { n = '20', k0 = '5', m = '80', g = '1200', r = '60', w1 = '80', w2 = '106.667' }
+
+[[question.jeu]]
+valeurs = { n = '8', k0 = '2', m = '100', g = '600', r = '75', w1 = '100', w2 = '133.333' }
+
+[[question]]
+id = 'INFO-204.C4.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Une moyenne qui **refuse** une liste vide. `essaie` rend le résultat, ou le message.'''
+corrige = '''
+def moyenne(x):
+    if len(x) == 0:
+        raise ValueError('liste vide')
+    return sum(x) / len(x)
+
+def essaie(x):
+    try:
+        return moyenne(x)
+    except ValueError as e:
+        return str(e)
+'''
+depart = '''
+def moyenne(x):
+    if len(x) == 0:
+        ___
+    return sum(x) / len(x)
+
+def essaie(x):
+    try:
+        return moyenne(x)
+    except ValueError as e:
+        return str(e)
+'''
+indices = [
+  '''Un mot de Python sert à lever une erreur.''',
+]
+solution = '''L'appelant décide quoi faire de l'erreur. Il ne peut rien faire d'un faux zéro.'''
+
+[[question.test]]
+appel = '''essaie([])'''
+attendu = ''''liste vide''''
+message = '''Rien du tout.'''
+
+[[question.test]]
+appel = '''essaie([1, -1])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et une vraie moyenne nulle ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(x):
+    if len(x) == 0:
+        return 0
+    return sum(x) / len(x)
+
+def essaie(x):
+    try:
+        return moyenne(x)
+    except ValueError as e:
+        return str(e)
+'''
+erreur = 'logique:cause'
+retour = '''Comment distinguer ce zéro d'une vraie moyenne nulle ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(x):
+    if sum(x) == 0:
+        raise ValueError('liste vide')
+    return sum(x) / len(x)
+
+def essaie(x):
+    try:
+        return moyenne(x)
+    except ValueError as e:
+        return str(e)
+'''
+erreur = 'logique:cause'
+retour = '''Une liste pleine peut-elle avoir une somme nulle ?'''
+
+[[question]]
+id = 'INFO-204.C4.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Un projet a **$<<n>>$ tests**. Ce matin, **$<<p>>$ %** échouent. Combien de tests **passent** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<n>>*<<p>>/100' }
+indices = [
+  '''Ceux qui échouent d'abord.''',
+]
+solution = '''$<<g>>$ échouent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce ceux qui passent, ou ceux qui échouent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''$<<p>>$ tests, ou $<<p>>$ % des tests ?'''
+
+[[question.jeu]]
+valeurs = { n = '300', p = '2', g = '6', r = '294', w1 = '6', w2 = '298' }
+
+[[question.jeu]]
+valeurs = { n = '250', p = '4', g = '10', r = '240', w1 = '10', w2 = '246' }
+
+[[question.jeu]]
+valeurs = { n = '40', p = '5', g = '2', r = '38', w1 = '2', w2 = '35' }
+
+[[question]]
+id = 'INFO-204.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:tests_unitaires']
+enonce = '''Le même test passe le matin et **échoue l'après-midi**. Personne n'a touché au code. Où cherches-tu ?'''
+indices = [
+  '''Qu'est-ce qui a changé, si ce n'est pas le code ?''',
+]
+solution = '''On fixe la graine du hasard, et l'on donne la date en argument.'''
+
+[[question.choix]]
+texte = '''Dans ce qui change tout seul : la date, le hasard, un fichier, le réseau'''
+correct = true
+
+[[question.choix]]
+texte = '''Dans l'ordinateur, car un programme identique donne toujours exactement le même résultat partout'''
+erreur = 'logique:cause'
+retour = '''Le programme lit-il l'heure quelque part ?'''
+
+[[question.choix]]
+texte = '''Nulle part : on relance jusqu'à ce qu'il passe'''
+erreur = 'logique:cause'
+retour = '''Que feras-tu le jour où l'échec sera vrai ?'''

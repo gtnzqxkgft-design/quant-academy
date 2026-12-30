@@ -493,7 +493,13 @@ async function first(page) {
 /** The first questions, left as they are. */
 async function skip(page) {
   await page.goto(`${BASE}#/langues`);
+  await begin(page);
+}
+/** « Commencer » opens day 1 at once; back to the page of the language. */
+async function begin(page) {
   await page.locator('[data-ecran="questions"] [data-action="enregistrer"]').click();
+  await page.waitForURL(/#\/langues\/.+/);
+  await page.goto(`${BASE}#/langues`);
   await page.locator('.qa-hero[data-hero]').waitFor();
 }
 const open = async (page) => {
@@ -543,7 +549,7 @@ async function jour(name) {
   await shoot(page, `${name}-accueil`, true);
   await page.goto(`${BASE}#/cours/parcours`);
   await page.locator('[data-block="langue"]').waitFor();
-  check(await page.locator('.qa-tabbar a').count() === 5 && await page.locator('.qa-rail .qa-tab').count() === 5, 'cinq onglets');
+  check(await page.locator('.qa-tabbar a').count() === 5 && await page.locator('.qa-rail .qa-tab').count() === 6, 'cinq onglets en bas sur téléphone, six dans la barre sur ordinateur (le Studio en plus)');
   const minutes = Number(await page.locator('[data-block="langue"]').getAttribute('data-minutes'));
   const total = clean(await page.locator('#qa-blocks + .qa-hint').textContent());
   const each = await page.locator('[data-block] .qa-num.qa-hint').allTextContents();
@@ -557,6 +563,7 @@ async function jour(name) {
   await page.goto(`${BASE}#/`);
   await page.locator('a.qa-geste[data-langue]').click();
   await page.locator('[data-ecran="questions"]').waitFor();
+  await page.locator('[data-plier="questions"] > summary').click();
   await page.locator('[autocomplete="given-name"]').fill('Alix');
   await page.locator('[data-motif="stage"]').click().catch(() => undefined);
   await page.locator('[data-champ="depart"]').fill('2027-05-10');
@@ -564,8 +571,7 @@ async function jour(name) {
   await page.locator('[data-action="objectif"]').click();
   await shoot(page, `${name}-questions`, true);
   await audit(page, 'premières questions');
-  await page.locator('[data-action="enregistrer"]').click();
-  await page.locator('.qa-hero[data-hero]').waitFor();
+  await begin(page);
   check(await until(async () => /Départ dans 133 jours/.test(clean(await page.locator('.qa-main').textContent())), 3000), 'jours avant le départ, donnés par l\'étudiant');
   const settings = (await deviceLog(page)).filter((event) => event.kind === 'settings_changed').map((event) => event.payload);
   check(settings.some((one) => one.langue_depart === '2027-05-10' && one.langue_motif === 'stage' && one.objectif_h === 27), 'départ, motif et objectif dans le journal');
@@ -856,11 +862,11 @@ async function compte(name) {
   };
   await first(it.page);
   await it.page.goto(`${BASE}#/langues`);
+  await it.page.locator('[data-plier="questions"] > summary').click();
   await it.page.locator('[autocomplete="given-name"]').fill('Alix');
   await it.page.locator('[data-champ="aliment"]').fill('arachide');
   await it.page.locator('[data-champ="depart"]').fill('2027-05-10');
-  await it.page.locator('[data-action="enregistrer"]').click();
-  await it.page.locator('.qa-hero[data-hero]').waitFor();
+  await begin(it.page);
   await signIn(it.page);
   await until(() => cloud.rows.some((row) => row.payload.langue_depart === '2027-05-10'), 20_000);
   await it.page.goto(`${BASE}#/langues`);

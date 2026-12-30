@@ -1,0 +1,338 @@
+
+
+[[question]]
+id = 'QUANT-406.C3.E01'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''La cote habituelle d'une forte chute est de **1 contre $<<n>>$**. Un signal multiplie cette cote par **$<<m>>$**. Quelle est la **chance** de chute, quand le signal est là ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<m>>/(<<n>>+<<m>>)' }
+indices = [
+  '''Trouve la nouvelle cote, puis transforme-la en chance.''',
+]
+solution = '''La cote devient $<<m>> / <<n>>$. La chance vaut cote / (1 + cote), soit $<<m>> / <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la cote. Et la chance ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance habituelle, à peu de chose près. Et avec le signal ?'''
+
+[[question.jeu]]
+valeurs = { n = '19', m = '6', h = '25', r = '0.24', w1 = '0.3157894737', w2 = '0.05' }
+
+[[question.jeu]]
+valeurs = { n = '24', m = '8', h = '32', r = '0.25', w1 = '0.3333333333', w2 = '0.04' }
+
+[[question.jeu]]
+valeurs = { n = '49', m = '15', h = '64', r = '0.234375', w1 = '0.306122449', w2 = '0.02' }
+
+[[question]]
+id = 'QUANT-406.C3.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''Écris la **pente** de la perte logarithmique pour un seul poids `w` : la moyenne de (**chance annoncée moins réalité**) fois `x`.'''
+corrige = '''
+import math
+
+def pente(x, y, w):
+    s = 0
+    for a, b in zip(x, y):
+        p = 1 / (1 + math.exp(-w * a))
+        s += (p - b) * a
+    return round(s / len(x), 4)
+'''
+depart = '''
+import math
+
+def pente(x, y, w):
+    s = 0
+    for a, b in zip(x, y):
+        p = 1 / (1 + math.exp(-w * a))
+        s += ___
+    return round(s / len(x), 4)
+'''
+indices = [
+  '''Erreur fois entrée, comme pour une régression ordinaire.''',
+]
+solution = '''La même formule que pour une droite. Seule la façon de calculer `p` a changé.'''
+
+[[question.test]]
+appel = '''pente([1, -2], [1, 0], 0)'''
+attendu = '''-0.75'''
+message = '''Au départ, tout vaut 0,5.'''
+
+[[question.test]]
+appel = '''pente([2, 1], [0, 1], 0.5)'''
+cache = true
+attendu = '''0.5423'''
+message = '''Et avec un poids ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def pente(x, y, w):
+    s = 0
+    for a, b in zip(x, y):
+        p = 1 / (1 + math.exp(-w * a))
+        s += (b - p) * a
+    return round(s / len(x), 4)
+'''
+erreur = 'signe:sens'
+retour = '''L'erreur est-elle annonce moins réalité ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def pente(x, y, w):
+    s = 0
+    for a, b in zip(x, y):
+        p = 1 / (1 + math.exp(-w * a))
+        s += (p - b)
+    return round(s / len(x), 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la valeur de `x` ?'''
+
+[[question]]
+id = 'QUANT-406.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:classification']
+enonce = '''Gain : **$<<g>>$ %**. Perte : **$<<l>>$ %**. Chaque pari paie en plus **$<<c>>$ %** de frais, gagné ou perdu. À partir de quelle **chance** de réussite rapporte-t-il ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '(<<l>>+<<c>>)/(<<g>>+<<l>>)' }
+indices = [
+  '''Les frais baissent le gain, et alourdissent la perte.''',
+]
+solution = '''Gain net $<<u>>$, perte nette $<<v>>$ : $<<v>> / (<<u>> + <<v>>)$. Le total en bas ne change pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les frais ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Les frais rendent-ils le pari plus facile, ou plus difficile ?'''
+
+[[question.jeu]]
+valeurs = { g = '1', l = '1', c = '0.1', u = '0.9', v = '1.1', r = '0.55', w1 = '0.5', w2 = '0.45' }
+
+[[question.jeu]]
+valeurs = { g = '3', l = '2', c = '0.5', u = '2.5', v = '2.5', r = '0.5', w1 = '0.4', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { g = '1.5', l = '1', c = '0.2', u = '1.3', v = '1.2', r = '0.48', w1 = '0.4', w2 = '0.32' }
+
+[[question]]
+id = 'QUANT-406.C3.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''Trouve le **meilleur seuil** parmi une liste, avec le gain total de chacun. À égalité, garde le **plus haut** : il parie moins.'''
+corrige = '''
+def meilleur(p, y, seuils, g, l):
+    def total(s):
+        return sum(g if b else -l
+                   for a, b in zip(p, y) if a >= s)
+    return max(seuils, key=lambda s: (total(s), s))
+'''
+depart = '''
+def meilleur(p, y, seuils, g, l):
+    def total(s):
+        return sum(g if b else -l
+                   for a, b in zip(p, y) if a >= s)
+    return max(seuils, key=lambda s: ___)
+'''
+indices = [
+  '''Un couple se compare d'abord sur son premier nombre.''',
+]
+solution = '''À faire sur une période d'avant, jamais sur celle qui servira à noter.'''
+
+[[question.test]]
+appel = '''meilleur([0.8, 0.6, 0.4], [1, 1, 0], [0.3, 0.5, 0.7], 1, 1)'''
+attendu = '''0.5'''
+message = '''Trois seuils.'''
+
+[[question.test]]
+appel = '''meilleur([0.8, 0.2], [1, 0], [0.3, 0.5, 0.7], 1, 1)'''
+cache = true
+attendu = '''0.7'''
+message = '''Et trois seuils à égalité ?'''
+
+[[question.piege]]
+programme = '''
+def meilleur(p, y, seuils, g, l):
+    def total(s):
+        return sum(g if b else -l
+                   for a, b in zip(p, y) if a >= s)
+    return max(seuils, key=lambda s: (total(s), -s))
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que se passe-t-il à égalité ?'''
+
+[[question.piege]]
+programme = '''
+def meilleur(p, y, seuils, g, l):
+    def total(s):
+        return sum(g if b else -l
+                   for a, b in zip(p, y) if a >= s)
+    return max(seuils, key=lambda s: s)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Cherche-t-on le plus haut seuil, ou le plus haut gain ?'''
+
+[[question]]
+id = 'QUANT-406.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''Les chutes arrivent **1 jour sur $<<n>>$**. Le modèle les annonce **toutes**. Tu veux qu'au moins **une alerte sur deux** soit juste. Quelle part des **jours calmes** peut-il signaler à tort, au plus, en % ?'''
+reponse = '<<r>>'
+verif = { calcul = '100/(<<n>>-1)' }
+indices = [
+  '''Sur $<<n>>$ jours : une chute, donc une vraie alerte. Combien de fausses au plus ?''',
+]
+solution = '''Une fausse alerte pour une vraie, sur $<<m>>$ jours calmes : $1 / <<m>>$. L'événement rare exige un modèle très sélectif.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:precision_rappel'
+retour = '''C'est la part des alertes fausses. Et des jours calmes signalés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Combien de jours calmes, sur $<<n>>$ jours ?'''
+
+[[question.jeu]]
+valeurs = { n = '51', m = '50', r = '2', w1 = '50', w2 = '1.9607843137' }
+
+[[question.jeu]]
+valeurs = { n = '101', m = '100', r = '1', w1 = '50', w2 = '0.9900990099' }
+
+[[question.jeu]]
+valeurs = { n = '201', m = '200', r = '0.5', w1 = '50', w2 = '0.4975124378' }
+
+[[question]]
+id = 'QUANT-406.C3.E06'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''L'équipe ne peut appeler que `k` clients. Rends la part de **vrais défauts** parmi les `k` plus hauts scores.'''
+corrige = '''
+def precision_k(p, y, k):
+    ordre = sorted(zip(p, y), reverse=True)
+    haut = ordre[:k]
+    return round(sum(b for a, b in haut) / k, 3)
+'''
+depart = '''
+def precision_k(p, y, k):
+    ordre = ___
+    haut = ordre[:k]
+    return round(sum(b for a, b in haut) / k, 3)
+'''
+indices = [
+  '''Les plus hauts scores d'abord.''',
+]
+solution = '''Quand les moyens sont limités, c'est souvent la seule note qui compte.'''
+
+[[question.test]]
+appel = '''precision_k([0.2, 0.9, 0.7], [1, 1, 0], 2)'''
+attendu = '''0.5'''
+message = '''Deux appels.'''
+
+[[question.test]]
+appel = '''precision_k([0.1, 0.8, 0.3, 0.6], [0, 1, 0, 1], 2)'''
+cache = true
+attendu = '''1.0'''
+message = '''Et un bon rangement ?'''
+
+[[question.piege]]
+programme = '''
+def precision_k(p, y, k):
+    ordre = sorted(zip(p, y))
+    haut = ordre[:k]
+    return round(sum(b for a, b in haut) / k, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Appelle-t-on les moins risqués ?'''
+
+[[question.piege]]
+programme = '''
+def precision_k(p, y, k):
+    ordre = list(zip(p, y))
+    haut = ordre[:k]
+    return round(sum(b for a, b in haut) / k, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le rangement ?'''
+
+[[question]]
+id = 'QUANT-406.C3.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''Tu crois avoir **$<<p>>$ %** de chances, sur un pari qui double ou perd la mise. Tu en as en vérité **$<<q>>$ %**. Tu mises selon Kelly (**chance de gagner moins chance de perdre**). De combien de points de ton argent mises-tu **en trop** ?'''
+reponse = '<<r>>'
+verif = { calcul = '2*(<<p>>-<<q>>)' }
+indices = [
+  '''Calcule les deux mises, puis l'écart.''',
+]
+solution = '''$<<a>> - <<b>>$. Chaque point d'erreur sur la chance coûte deux points sur la mise.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart entre les chances. Et entre les mises ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est ta mise. Et celle qu'il fallait ?'''
+
+[[question.jeu]]
+valeurs = { p = '60', q = '53', a = '20', b = '6', r = '14', w1 = '7', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '58', q = '52', a = '16', b = '4', r = '12', w1 = '6', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { p = '65', q = '55', a = '30', b = '10', r = '20', w1 = '10', w2 = '30' }
+
+[[question]]
+id = 'QUANT-406.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-406:classification']
+enonce = '''Modèle A : aire **0,60**, perte logarithmique **0,72**. Modèle B : aire **0,58**, perte **0,67**. Dire toujours 50 % donne une perte de **0,69**. Tu dois décider **combien miser**. Lequel choisis-tu ?'''
+indices = [
+  '''Lequel fait mieux que « 50 % à chaque fois » ?''',
+]
+solution = '''A range un peu mieux, mais il parle trop fort. Tu peux aussi corriger ses annonces sur une autre période.'''
+
+[[question.choix]]
+texte = '''B : ses chances annoncées sont utilisables, celles de A sont pires que de dire 50 %'''
+correct = true
+
+[[question.choix]]
+texte = '''A : son aire est la plus grande, donc ses chances annoncées sont forcément les plus proches de la réalité'''
+erreur = 'methode:notion'
+retour = '''L'aire change-t-elle, si l'on rend toutes les annonces plus extrêmes ?'''
+
+[[question.choix]]
+texte = '''Aucun, 0,58 est trop bas'''
+erreur = 'logique:cause'
+retour = '''De quelle aire part le hasard ?'''

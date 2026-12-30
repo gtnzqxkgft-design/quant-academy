@@ -1,0 +1,402 @@
+
+
+[[question]]
+id = 'INFO-206.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Le nettoyage affiche : **$<<g>>$ gardées**, **$<<a>>$ doublons**, **$<<b>>$ sans prix**. Le fichier avait **$<<n>>$ lignes**. Combien de lignes sont **perdues sans raison** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<g>>-<<a>>-<<b>>' }
+indices = [
+  '''Additionne tout ce qui est expliqué.''',
+]
+solution = '''$<<n>> - <<g>> - <<a>> - <<b>>$. Tant que ce nombre n'est pas zéro, on ne calcule rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les rejets expliqués ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Ce sont les pertes expliquées. Et les autres ?'''
+
+[[question.jeu]]
+valeurs = { g = '4900', a = '60', b = '25', n = '5000', r = '15', w1 = '100', w2 = '85' }
+
+[[question.jeu]]
+valeurs = { g = '1180', a = '9', b = '4', n = '1200', r = '7', w1 = '20', w2 = '13' }
+
+[[question.jeu]]
+valeurs = { g = '7310', a = '120', b = '40', n = '7500', r = '30', w1 = '190', w2 = '160' }
+
+[[question]]
+id = 'INFO-206.C2.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Sépare les lignes en deux : les **gardées**, et les **rejetées avec leur raison**. Une ligne est un couple titre, prix.'''
+corrige = '''
+def trier(lignes):
+    bons, rejets, vus = [], [], set()
+    for titre, prix in lignes:
+        if titre in vus:
+            rejets.append((titre, 'doublon'))
+        elif prix <= 0:
+            rejets.append((titre, 'prix'))
+        else:
+            bons.append((titre, prix))
+            vus.add(titre)
+    return bons, rejets
+'''
+depart = '''
+def trier(lignes):
+    bons, rejets, vus = [], [], set()
+    for titre, prix in lignes:
+        if titre in vus:
+            rejets.append((titre, 'doublon'))
+        elif prix <= 0:
+            ___
+        else:
+            bons.append((titre, prix))
+            vus.add(titre)
+    return bons, rejets
+'''
+indices = [
+  '''Chaque ligne finit quelque part, avec une raison.''',
+]
+solution = '''Rien ne se perd : les deux listes réunies redonnent le fichier.'''
+
+[[question.test]]
+appel = '''trier([('A', 5), ('B', 0), ('A', 6)])'''
+attendu = '''([('A', 5)], [('B', 'prix'), ('A', 'doublon')])'''
+message = '''Un prix nul, un doublon.'''
+
+[[question.test]]
+appel = '''trier([('A', 0), ('A', 5)])'''
+cache = true
+attendu = '''([('A', 5)], [('A', 'prix')])'''
+message = '''Et si la première ligne est mauvaise ?'''
+
+[[question.piege]]
+programme = '''
+def trier(lignes):
+    bons, rejets, vus = [], [], set()
+    for titre, prix in lignes:
+        if titre in vus:
+            rejets.append((titre, 'doublon'))
+        elif prix <= 0:
+            pass
+        else:
+            bons.append((titre, prix))
+            vus.add(titre)
+    return bons, rejets
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient une ligne retirée ?'''
+
+[[question.piege]]
+programme = '''
+def trier(lignes):
+    bons, rejets, vus = [], [], set()
+    for titre, prix in lignes:
+        if titre in vus:
+            rejets.append((titre, 'doublon'))
+        elif prix <= 0:
+            rejets.append((titre, 'doublon'))
+        else:
+            bons.append((titre, prix))
+            vus.add(titre)
+    return bons, rejets
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un prix nul est-il un doublon ?'''
+
+[[question]]
+id = 'INFO-206.C2.E03'
+type = 'nombre'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Un prix passe de **$<<a>>$ €** à **$<<b>>$ €** par une virgule déplacée. Quel **rendement** le programme calcule-t-il, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le prix d'arrivée, divisé par le prix de départ, moins un.''',
+]
+solution = '''$<<b>> / <<a>> - 1$. Aucun contrôle n'aurait dû le laisser passer.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le rapport des prix. Et la variation ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Quel prix est celui de départ ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', b = '0.5', r = '-99', w1 = '1', w2 = '9900' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '0.84', r = '-98.95', w1 = '1.05', w2 = '9423.809524' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '2.1', r = '-98.95', w1 = '1.05', w2 = '9423.809524' }
+
+[[question]]
+id = 'INFO-206.C2.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Compare le nombre de lignes du jour à la **médiane** des jours d'avant. Il est `'suspect'` sous la **moitié** ou au-dessus du **double**.'''
+corrige = '''
+import statistics
+def taille(avant, n):
+    m = statistics.median(avant)
+    if n < m / 2 or n > 2 * m:
+        return 'suspect'
+    return 'ok'
+'''
+depart = '''
+import statistics
+def taille(avant, n):
+    m = statistics.median(avant)
+    if ___:
+        return 'suspect'
+    return 'ok'
+'''
+indices = [
+  '''Deux façons d'être anormal. Une seule suffit.''',
+]
+solution = '''Un fichier deux fois trop long est souvent un fichier collé deux fois.'''
+
+[[question.test]]
+appel = '''taille([100, 102, 98], 40)'''
+attendu = ''''suspect''''
+message = '''Un fichier trop court.'''
+
+[[question.test]]
+appel = '''taille([100, 102, 98], 250)'''
+cache = true
+attendu = ''''suspect''''
+message = '''Et un fichier trop long ?'''
+
+[[question.test]]
+appel = '''taille([100, 102, 98], 95)'''
+cache = true
+attendu = ''''ok''''
+message = '''Et un jour normal ?'''
+
+[[question.piege]]
+programme = '''
+import statistics
+def taille(avant, n):
+    m = statistics.median(avant)
+    if n < m / 2 and n > 2 * m:
+        return 'suspect'
+    return 'ok'
+'''
+erreur = 'logique:forme'
+retour = '''Peut-on être à la fois trop court et trop long ?'''
+
+[[question.piege]]
+programme = '''
+import statistics
+def taille(avant, n):
+    m = statistics.median(avant)
+    if n < m / 2:
+        return 'suspect'
+    return 'ok'
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et un fichier trop long ?'''
+
+[[question]]
+id = 'INFO-206.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''**$<<a>>$ titres** sur **$<<b>>$ jours**. La base contient **$<<n>>$ lignes**. Combien de **trous** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>>-<<n>>' }
+indices = [
+  '''Combien de lignes attendait-on ?''',
+]
+solution = '''$<<a>> \times <<b>> - <<n>>$. Reste à dire lesquels, et pourquoi.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nombre attendu. Et ce qui manque ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est ce que l'on a. Et ce qui manque ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '250', n = '4970', r = '30', w1 = '5000', w2 = '4970' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '30', n = '171', r = '9', w1 = '180', w2 = '171' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '100', n = '3988', r = '12', w1 = '4000', w2 = '3988' }
+
+[[question]]
+id = 'INFO-206.C2.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Écris les lignes **tout ou rien** : si une seule est mauvaise, la base reste comme avant.'''
+corrige = '''
+def ecrire(base, lignes):
+    copie = dict(base)
+    for cle, prix in lignes:
+        if prix <= 0:
+            return base
+        copie[cle] = prix
+    return copie
+'''
+depart = '''
+def ecrire(base, lignes):
+    copie = dict(base)
+    for cle, prix in lignes:
+        if prix <= 0:
+            ___
+        copie[cle] = prix
+    return copie
+'''
+indices = [
+  '''Au premier problème, on rend l'ancienne base.''',
+]
+solution = '''Une base à moitié à jour est pire qu'une base d'hier.'''
+
+[[question.test]]
+appel = '''ecrire({'lun': 5}, [('mar', 6), ('mer', 0)])'''
+attendu = '''{'lun': 5}'''
+message = '''La deuxième est mauvaise.'''
+
+[[question.test]]
+appel = '''ecrire({'lun': 5}, [('mar', 6)])'''
+cache = true
+attendu = '''{'lun': 5, 'mar': 6}'''
+message = '''Et si tout est bon ?'''
+
+[[question.test]]
+appel = '''ecrire({'lun': 5}, [('mar', 0), ('mer', 6)])'''
+cache = true
+attendu = '''{'lun': 5}'''
+message = '''Et si la première est mauvaise ?'''
+
+[[question.piege]]
+programme = '''
+def ecrire(base, lignes):
+    copie = dict(base)
+    for cle, prix in lignes:
+        if prix <= 0:
+            return copie
+        copie[cle] = prix
+    return copie
+'''
+erreur = 'methode:notion'
+retour = '''Que contient la copie, à ce moment-là ?'''
+
+[[question.piege]]
+programme = '''
+def ecrire(base, lignes):
+    copie = dict(base)
+    for cle, prix in lignes:
+        if prix <= 0:
+            continue
+        copie[cle] = prix
+    return copie
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Passe-t-on la mauvaise ligne, ou annule-t-on tout ?'''
+
+[[question]]
+id = 'INFO-206.C2.E07'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Calcule l'**empreinte** d'une liste d'entiers : un seul nombre, qui change si une valeur **ou l'ordre** change.'''
+corrige = '''
+def empreinte(x):
+    h = 0
+    for v in x:
+        h = (h * 31 + v) % 1000003
+    return h
+'''
+depart = '''
+def empreinte(x):
+    h = 0
+    for v in x:
+        h = (___) % 1000003
+    return h
+'''
+indices = [
+  '''L'ancien résultat doit compter, et sa place aussi.''',
+]
+solution = '''Deux fichiers de même empreinte sont presque sûrement identiques.'''
+
+[[question.test]]
+appel = '''empreinte([1, 2, 3])'''
+attendu = '''1026'''
+message = '''Trois nombres.'''
+
+[[question.test]]
+appel = '''empreinte([3, 2, 1])'''
+cache = true
+attendu = '''2946'''
+message = '''Et dans l'autre sens ?'''
+
+[[question.piege]]
+programme = '''
+def empreinte(x):
+    h = 0
+    for v in x:
+        h = (h + v) % 1000003
+    return h
+'''
+erreur = 'methode:notion'
+retour = '''Que donne cette somme si l'on échange deux valeurs ?'''
+
+[[question.piege]]
+programme = '''
+def empreinte(x):
+    h = 0
+    for v in x:
+        h = (v * 31) % 1000003
+    return h
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les valeurs d'avant ?'''
+
+[[question]]
+id = 'INFO-206.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-206:pipeline_donnees']
+enonce = '''Le fichier des outils dit : « **la dernière version** de chacun ». Le projet marche. Quel est le risque ?'''
+indices = [
+  '''Que se passera-t-il dans six mois ?''',
+]
+solution = '''Écris la version exacte, et mets à jour exprès, un jour choisi, tests à l'appui.'''
+
+[[question.choix]]
+texte = '''Un matin, un outil change, et le résultat avec'''
+correct = true
+
+[[question.choix]]
+texte = '''Le projet prend plus de place, car chaque nouvelle version s'ajoute aux anciennes sur le disque'''
+erreur = 'logique:cause'
+retour = '''Que devient le nombre du rapport ?'''
+
+[[question.choix]]
+texte = '''Aucun, une nouvelle version est toujours meilleure'''
+erreur = 'logique:cause'
+retour = '''Meilleure, ou identique ?'''

@@ -1,0 +1,307 @@
+
+
+[[question]]
+id = 'INFO-204.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''Un fonds bat son indice de **$<<m>>$ %** par mois en moyenne, sur **$<<n>>$ mois**. L'écart type de cette avance vaut **$<<s0>>$ %**. Combien vaut **t** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'erreur type de la moyenne d'abord.''',
+]
+solution = '''L'erreur type vaut $<<g>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre de mois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:racine'
+retour = '''Divise-t-on par le nombre de mois, ou par sa racine ?'''
+
+[[question.jeu]]
+valeurs = { n = '36', m = '0.5', s0 = '2', g = '0.333333', r = '1.5', w1 = '0.25', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { n = '64', m = '0.3', s0 = '1.2', g = '0.15', r = '2', w1 = '0.25', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '144', m = '0.2', s0 = '1.6', g = '0.133333', r = '1.5', w1 = '0.125', w2 = '18' }
+
+[[question]]
+id = 'INFO-204.C2.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''La **p-valeur** du test « la moyenne est nulle », calculée **à la main** : t, puis deux queues de la loi de Student.'''
+corrige = '''
+from statistics import mean, stdev
+from scipy.stats import t
+
+def p_valeur(x):
+    n = len(x)
+    s = mean(x) / (stdev(x) / n ** 0.5)
+    p = 2 * t.sf(abs(s), n - 1)
+    return round(float(p), 4)
+'''
+depart = '''
+from statistics import mean, stdev
+from scipy.stats import t
+
+def p_valeur(x):
+    n = len(x)
+    s = mean(x) / (stdev(x) / n ** 0.5)
+    p = ___
+    return round(float(p), 4)
+'''
+indices = [
+  '''La surprise vaut dans les deux sens.''',
+]
+solution = '''`ttest_1samp(x, 0).pvalue` donne le même nombre.'''
+
+[[question.test]]
+appel = '''p_valeur([1, 2, 3, 4])'''
+attendu = '''0.0305'''
+message = '''Quatre valeurs.'''
+
+[[question.test]]
+appel = '''p_valeur([-3, 1, -2, -2, 0])'''
+cache = true
+attendu = '''0.1778'''
+message = '''Et avec une moyenne négative ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import mean, stdev
+from scipy.stats import t
+
+def p_valeur(x):
+    n = len(x)
+    s = mean(x) / (stdev(x) / n ** 0.5)
+    p = t.sf(abs(s), n - 1)
+    return round(float(p), 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un côté, ou les deux ?'''
+
+[[question.piege]]
+programme = '''
+from statistics import mean, stdev
+from scipy.stats import t
+
+def p_valeur(x):
+    n = len(x)
+    s = mean(x) / (stdev(x) / n ** 0.5)
+    p = 2 * t.sf(abs(s), n)
+    return round(float(p), 4)
+'''
+erreur = 'methode:notion'
+retour = '''Combien de degrés de liberté, avec n valeurs ?'''
+
+[[question]]
+id = 'INFO-204.C2.E03'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''Deux portefeuilles, les mêmes **$<<n>>$ jours**. Leur différence quotidienne vaut **$<<m>>$ %** en moyenne, avec un écart type de **$<<s0>>$ %**. Combien vaut **t** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une seule série : les différences.''',
+]
+solution = '''L'erreur type vaut $<<g>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre de jours ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''Combien de séries restent, une fois la différence faite ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', m = '0.06', s0 = '0.3', g = '0.03', r = '2', w1 = '0.2', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '400', m = '0.02', s0 = '0.2', g = '0.01', r = '2', w1 = '0.1', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { n = '225', m = '0.05', s0 = '0.5', g = '0.033333', r = '1.5', w1 = '0.1', w2 = '0.75' }
+
+[[question]]
+id = 'INFO-204.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''Les rendements de **deux périodes différentes**, qui n'ont pas le même écart type. Rends la **p-valeur**.'''
+corrige = '''
+from scipy.stats import ttest_ind
+
+def periodes(a, b):
+    r = ttest_ind(a, b, equal_var=False)
+    return round(float(r.pvalue), 4)
+'''
+depart = '''
+from scipy.stats import ttest_ind
+
+def periodes(a, b):
+    r = ___
+    return round(float(r.pvalue), 4)
+'''
+indices = [
+  '''Un réglage dit que les écarts types peuvent différer.''',
+]
+solution = '''Prends l'habitude de l'écrire toujours.'''
+
+[[question.test]]
+appel = '''periodes([1, 2, 3], [9, 2, 14, 5, 12])'''
+attendu = '''0.0421'''
+message = '''Une période calme, une période agitée.'''
+
+[[question.test]]
+appel = '''periodes([4, 5, 6, 5], [1, 9])'''
+cache = true
+attendu = '''1.0'''
+message = '''Et avec deux jours seulement ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import ttest_ind
+
+def periodes(a, b):
+    r = ttest_ind(a, b, equal_var=True)
+    return round(float(r.pvalue), 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux écarts types sont-ils égaux ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import ttest_ind
+
+def periodes(a, b):
+    r = ttest_ind(a, b, equal_var=False, alternative='greater')
+    return round(float(r.pvalue), 4)
+'''
+erreur = 'methode:notion'
+retour = '''Cherche-t-on une hausse seulement ?'''
+
+[[question]]
+id = 'INFO-204.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''**$<<n>>$ jours** de rendements. Asymétrie : **$<<a>>$**. Aplatissement : **$<<b>>$**. Combien vaut $\frac{n}{6}\left(S^2 + \frac{K^2}{4}\right)$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les carrés d'abord. Le signe de l'asymétrie disparaît.''',
+]
+solution = '''La parenthèse vaut $<<h>>$. Au-delà de 5,99, on rejette la loi normale à 5 %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le quart, sous l'aplatissement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la division par 6 ?'''
+
+[[question.jeu]]
+valeurs = { n = '240', a = '-0.5', b = '1', h = '0.5', r = '20', w1 = '50', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { n = '120', a = '-0.1', b = '0.6', h = '0.1', r = '2', w1 = '7.4', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { n = '900', a = '-0.2', b = '1.2', h = '0.4', r = '60', w1 = '222', w2 = '360' }
+
+[[question]]
+id = 'INFO-204.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''**Vingt mille** rendements. Jarque-Bera rejette la loi normale, avec p presque nulle. L'aplatissement ne vaut pourtant que **0,1**. Que fais-tu ?'''
+indices = [
+  '''Une différence prouvée est-elle une différence importante ?''',
+]
+solution = '''Un test répond « différent ou non ». Il ne dit pas « de combien ».'''
+
+[[question.choix]]
+texte = '''Je regarde si cet écart change mes seuils de perte, avant de changer de loi'''
+correct = true
+
+[[question.choix]]
+texte = '''J'abandonne la loi normale, car une p-valeur aussi petite montre un écart très important'''
+erreur = 'methode:notion'
+retour = '''Que se passe-t-il quand on multiplie les données par dix ?'''
+
+[[question.choix]]
+texte = '''Je retire des données jusqu'à ce que le test accepte'''
+erreur = 'logique:cause'
+retour = '''Qu'aurait-on appris ainsi ?'''
+
+[[question]]
+id = 'INFO-204.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''Tu testes **$<<n>>$ idées**. Tu veux que le risque d'un faux succès, sur l'ensemble, reste sous **$<<p>>$ %**. Quel **seuil**, en %, pour chaque idée ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le risque total se partage.''',
+]
+solution = '''$<<p>> / <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre d'idées ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Plus d'idées : plus sévère, ou moins ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', p = '5', r = '0.25', w1 = '5', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '50', p = '5', r = '0.1', w1 = '5', w2 = '250' }
+
+[[question.jeu]]
+valeurs = { n = '10', p = '1', r = '0.1', w1 = '1', w2 = '10' }
+
+[[question]]
+id = 'INFO-204.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:tests_statistiques_scipy']
+enonce = '''Tu dois juger **une** stratégie trouvée après **cent** essais. Tu n'as pas noté les p-valeurs des autres. Quelle est la meilleure preuve ?'''
+indices = [
+  '''Qu'est-ce que ces cent essais n'ont jamais vu ?''',
+]
+solution = '''Des données neuves ne savent pas combien d'essais tu as faits.'''
+
+[[question.choix]]
+texte = '''La tester une seule fois, sur des mois mis de côté avant de commencer'''
+correct = true
+
+[[question.choix]]
+texte = '''Refaire le même test sur les mêmes données, en vérifiant bien chaque ligne du programme'''
+erreur = 'logique:donnees_futures'
+retour = '''Le résultat pourrait-il changer ?'''
+
+[[question.choix]]
+texte = '''Diviser sa p-valeur par cent'''
+erreur = 'signe:sens'
+retour = '''La rend-on plus sévère, ou plus généreuse ?'''

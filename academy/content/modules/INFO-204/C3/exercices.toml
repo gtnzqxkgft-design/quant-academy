@@ -1,0 +1,350 @@
+
+
+[[question]]
+id = 'INFO-204.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Un intervalle a une largeur de **$<<a>>$**. Combien de **coupes en deux** pour arriver à une largeur de **1** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>' }
+indices = [
+  '''Compte : la moitié, puis la moitié de la moitié…''',
+]
+solution = '''$2^{<<n>>} = <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''C'est la largeur après une coupe. Combien en faut-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Vérifie : après $<<h>>$ coupes, que reste-t-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '32', n = '5', h = '4', r = '5', w1 = '16', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '256', n = '8', h = '7', r = '8', w1 = '128', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '1024', n = '10', h = '9', r = '10', w1 = '512', w2 = '9' }
+
+[[question]]
+id = 'INFO-204.C3.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:scipy_optimize']
+enonce = '''`a` est fixe. **Éloigne `b`** (on double la largeur) jusqu'à ce que les deux bouts encadrent un zéro.'''
+corrige = '''
+def encadre(f, a, b):
+    while f(a) * f(b) > 0:
+        b = b + (b - a)
+    return [a, b]
+'''
+depart = '''
+def encadre(f, a, b):
+    while ___:
+        b = b + (b - a)
+    return [a, b]
+'''
+indices = [
+  '''Deux nombres du même signe ont un produit positif.''',
+]
+solution = '''En vrai, ajoute une limite : sans zéro, cette boucle ne s'arrête jamais.'''
+
+[[question.test]]
+appel = '''encadre(lambda x: x - 10, 0, 1)'''
+attendu = '''[0, 16]'''
+message = '''Une fonction qui monte.'''
+
+[[question.test]]
+appel = '''encadre(lambda x: 50 - x, 0, 1)'''
+cache = true
+attendu = '''[0, 64]'''
+message = '''Et une fonction qui descend ?'''
+
+[[question.piege]]
+programme = '''
+def encadre(f, a, b):
+    while f(b) < 0:
+        b = b + (b - a)
+    return [a, b]
+'''
+erreur = 'methode:notion'
+retour = '''Et si la fonction descend ?'''
+
+[[question.piege]]
+programme = '''
+def encadre(f, a, b):
+    while f(a) * f(b) < 0:
+        b = b + (b - a)
+    return [a, b]
+'''
+erreur = 'signe:sens'
+retour = '''On continue tant que les signes sont comment ?'''
+
+[[question]]
+id = 'INFO-204.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Tu paies une obligation **$<<p>>$ €**. Dans un an, elle verse un coupon de **$<<c>>$ €** et rend **100 €**. Quel taux annule l'écart, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Tout ce que tu reçois, divisé par ce que tu as payé.''',
+]
+solution = '''$<<g>> / <<p>> = <<h>>$. Avec un seul versement, on isole le taux à la main.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les 100 € rendus, pour moins de 100 € payés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un gain en euros. Pour combien d'euros payés ?'''
+
+[[question.jeu]]
+valeurs = { p = '95', c = '4.5', g = '104.5', h = '1.1', r = '10', w1 = '4.737', w2 = '9.5' }
+
+[[question.jeu]]
+valeurs = { p = '98', c = '2.9', g = '102.9', h = '1.05', r = '5', w1 = '2.959', w2 = '4.9' }
+
+[[question.jeu]]
+valeurs = { p = '90', c = '8', g = '108', h = '1.2', r = '20', w1 = '8.889', w2 = '18' }
+
+[[question]]
+id = 'INFO-204.C3.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Le **taux actuariel**. `flux` contient des couples (année, somme reçue), et `prix` est ce que l'on paie.'''
+corrige = '''
+from scipy.optimize import brentq
+
+def taux(flux, prix):
+    def ecart(r):
+        v = -prix
+        for k, c in flux:
+            v += c / (1 + r) ** k
+        return v
+    return round(brentq(ecart, 0, 1), 4)
+'''
+depart = '''
+from scipy.optimize import brentq
+
+def taux(flux, prix):
+    def ecart(r):
+        v = -prix
+        for k, c in flux:
+            v += ___
+        return v
+    return round(brentq(ecart, 0, 1), 4)
+'''
+indices = [
+  '''Une somme reçue plus tard vaut moins aujourd'hui.''',
+]
+solution = '''Le `-prix` du début ramène la question à zéro.'''
+
+[[question.test]]
+appel = '''taux([(1, 5), (2, 105)], 100)'''
+attendu = '''0.05'''
+message = '''Deux ans, au prix de 100.'''
+
+[[question.test]]
+appel = '''taux([(1, 10), (3, 110)], 90)'''
+cache = true
+attendu = '''0.1075'''
+message = '''Et avec une année sans rien ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.optimize import brentq
+
+def taux(flux, prix):
+    def ecart(r):
+        v = -prix
+        for k, c in flux:
+            v += c / (1 + r)
+        return v
+    return round(brentq(ecart, 0, 1), 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le nombre d'années ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.optimize import brentq
+
+def taux(flux, prix):
+    def ecart(r):
+        v = -prix
+        for k, c in flux:
+            v += c / (1 + r * k)
+        return v
+    return round(brentq(ecart, 0, 1), 4)
+'''
+erreur = 'methode:notion'
+retour = '''Les intérêts rapportent-ils eux aussi des intérêts ?'''
+
+[[question]]
+id = 'INFO-204.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Un bénéfice vaut **$<<b>>x - <<a>>x^2$**, pour une production $x$. SciPy minimise son opposé. Quel **x** rend-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>/(2*<<a>>)' }
+indices = [
+  '''Où la dérivée s'annule-t-elle ?''',
+]
+solution = '''$<<b>> = <<g>>x$. Le sommet de l'un est le fond de l'autre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 2 de la dérivée de $x^2$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le bénéfice. Et la production ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '12', g = '4', r = '3', w1 = '6', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '20', g = '10', r = '2', w1 = '4', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '40', g = '8', r = '5', w1 = '10', w2 = '100' }
+
+[[question]]
+id = 'INFO-204.C3.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Le **point le plus haut** de `f` entre `a` et `b`. Rends sa position et sa hauteur.'''
+corrige = '''
+from scipy.optimize import minimize_scalar
+
+def sommet(f, a, b):
+    def oppose(x):
+        return -f(x)
+    r = minimize_scalar(oppose, bounds=(a, b))
+    return [round(r.x, 2), round(-r.fun, 2)]
+'''
+depart = '''
+from scipy.optimize import minimize_scalar
+
+def sommet(f, a, b):
+    def oppose(x):
+        return -f(x)
+    r = minimize_scalar(oppose, bounds=(a, b))
+    return [round(r.x, 2), round(___, 2)]
+'''
+indices = [
+  '''On a retourné la courbe une fois. Il faut la remettre à l'endroit.''',
+]
+solution = '''Deux signes moins : un à l'aller, un au retour.'''
+
+[[question.test]]
+appel = '''sommet(lambda x: x * (6 - x), 0, 10)'''
+tolerance = '0.01'
+attendu = '''[3.0, 9.0]'''
+message = '''Un arc.'''
+
+[[question.test]]
+appel = '''sommet(lambda x: 5 - (x - 1)**2, -4, 4)'''
+tolerance = '0.01'
+cache = true
+attendu = '''[1.0, 5.0]'''
+message = '''Et un arc décalé ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.optimize import minimize_scalar
+
+def sommet(f, a, b):
+    def oppose(x):
+        return -f(x)
+    r = minimize_scalar(oppose, bounds=(a, b))
+    return [round(r.x, 2), round(r.fun, 2)]
+'''
+erreur = 'signe:oubli_signe'
+retour = '''De quelle fonction `r.fun` est-il la hauteur ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.optimize import minimize_scalar
+
+def sommet(f, a, b):
+    def oppose(x):
+        return f(x)
+    r = minimize_scalar(oppose, bounds=(a, b))
+    return [round(r.x, 2), round(-r.fun, 2)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''SciPy cherche-t-il le haut, ou le bas ?'''
+
+[[question]]
+id = 'INFO-204.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Tu remets le taux trouvé dans ta formule : elle donne **$<<a>>$ €**. Le marché affiche **$<<b>>$ €**. De combien ta formule s'écarte-t-elle, en **% du prix de marché** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart en euros, divisé par le prix de marché.''',
+]
+solution = '''$<<g>> / <<b>>$. Au lieu d'un nombre proche de zéro : il y a une erreur quelque part.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un écart en euros. Et en % ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Ta formule donne-t-elle trop, ou trop peu ?'''
+
+[[question.jeu]]
+valeurs = { a = '80.4', b = '80', g = '0.4', r = '0.5', w1 = '0.4', w2 = '-0.5' }
+
+[[question.jeu]]
+valeurs = { a = '50.5', b = '50', g = '0.5', r = '1', w1 = '0.5', w2 = '-1' }
+
+[[question.jeu]]
+valeurs = { a = '201.5', b = '200', g = '1.5', r = '0.75', w1 = '1.5', w2 = '-0.75' }
+
+[[question]]
+id = 'INFO-204.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:scipy_optimize']
+enonce = '''Tu relances le calcul depuis **cinq départs**. Tu obtiens **cinq réponses** très différentes. Que fais-tu d'abord ?'''
+indices = [
+  '''Que veut dire « plusieurs réponses », pour une courbe ?''',
+]
+solution = '''Un dessin coûte trois lignes, et répond souvent tout de suite.'''
+
+[[question.choix]]
+texte = '''Je trace la fonction : elle a plusieurs creux, ou elle est mal écrite'''
+correct = true
+
+[[question.choix]]
+texte = '''Je prends la moyenne des cinq réponses, pour que les erreurs de chaque départ se compensent'''
+erreur = 'methode:notion'
+retour = '''Que se trouve-t-il entre deux creux ?'''
+
+[[question.choix]]
+texte = '''Je garde la première, et je n'en parle à personne'''
+erreur = 'logique:cause'
+retour = '''Que se passera-t-il quand un collègue relancera le calcul ?'''

@@ -1,0 +1,331 @@
+
+
+[[question]]
+id = 'INFO-204.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_stats']
+enonce = '''Un rendement mensuel suit une loi normale de moyenne **1 %** et d'écart type **$<<s0>>$ %**. `norm.cdf(<<a>>)` affiche **$<<c>>$**. Quelle est la probabilité de **finir le mois en perte** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<c>>' }
+indices = [
+  '''Zéro est à combien d'écarts types de la moyenne ?''',
+]
+solution = '''Zéro est à $(0 - 1) / <<s0>> = <<a>>$ écart type : la réponse est déjà là.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''En perte, ou en gain ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''La moitié des mois sont-ils sous zéro, quand la moyenne est positive ?'''
+
+[[question.jeu]]
+valeurs = { s0 = '2', a = '-0.5', c = '0.309', r = '0.309', w1 = '0.691', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { s0 = '4', a = '-0.25', c = '0.401', r = '0.401', w1 = '0.599', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { s0 = '5', a = '-0.2', c = '0.421', r = '0.421', w1 = '0.579', w2 = '0.5' }
+
+[[question]]
+id = 'INFO-204.C1.E02'
+type = 'code'
+niveau = 3
+competences = ['INFO-204:scipy_stats']
+enonce = '''La part des jours où le rendement **dépasse `x`**, pour une moyenne `m` et un écart type `s`. Même quand elle est minuscule.'''
+corrige = '''
+from scipy.stats import norm
+
+def depasse(x, m, s):
+    return float(norm.sf(x, m, s))
+'''
+depart = '''
+from scipy.stats import norm
+
+def depasse(x, m, s):
+    return float(___)
+'''
+indices = [
+  '''Une méthode donne directement ce qui est après.''',
+]
+solution = '''`sf` garde les très petites parts, que `1 - cdf` efface.'''
+
+[[question.test]]
+appel = '''depasse(3, 1, 1)'''
+tolerance = '0.0001'
+attendu = '''0.02275'''
+message = '''Deux écarts types au-dessus.'''
+
+[[question.test]]
+appel = '''depasse(-1, 0, 1)'''
+tolerance = '0.0001'
+cache = true
+attendu = '''0.841345'''
+message = '''Et sous la moyenne ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import norm
+
+def depasse(x, m, s):
+    return float(norm.cdf(x, m, s))
+'''
+erreur = 'signe:sens'
+retour = '''La part avant x, ou après ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import norm
+
+def depasse(x, m, s):
+    return float(norm.sf(x, 0, s))
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le centre de la loi ?'''
+
+[[question]]
+id = 'INFO-204.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_stats']
+enonce = '''`norm.ppf(0.01)` affiche **−2.33**. Une journée rapporte en moyenne **$<<m>>$ %**, avec un écart type de **$<<s0>>$ %**. Quel **rendement** n'est pas atteint un jour sur cent, en % ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Pars de la moyenne, puis recule.''',
+]
+solution = '''$<<m>> - 2{,}33 \times <<s0>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Un mauvais jour est-il au-dessus de la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { m = '0.1', s0 = '1', r = '-2.23', w1 = '-2.33', w2 = '2.43' }
+
+[[question.jeu]]
+valeurs = { m = '0.5', s0 = '2', r = '-4.16', w1 = '-4.66', w2 = '5.16' }
+
+[[question.jeu]]
+valeurs = { m = '0.2', s0 = '3', r = '-6.79', w1 = '-6.99', w2 = '7.19' }
+
+[[question]]
+id = 'INFO-204.C1.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:scipy_stats']
+enonce = '''Un **intervalle** qui contient une part `c` des valeurs, au milieu de la loi. Rends ses deux bouts.'''
+corrige = '''
+from scipy.stats import norm
+
+def milieu(c, m, s):
+    q = (1 - c) / 2
+    bas = norm.ppf(q, m, s)
+    haut = norm.ppf(1 - q, m, s)
+    return [round(bas, 2), round(haut, 2)]
+'''
+depart = '''
+from scipy.stats import norm
+
+def milieu(c, m, s):
+    q = ___
+    bas = norm.ppf(q, m, s)
+    haut = norm.ppf(1 - q, m, s)
+    return [round(bas, 2), round(haut, 2)]
+'''
+indices = [
+  '''Ce qui reste se partage entre les deux côtés.''',
+]
+solution = '''SciPy l'écrit aussi `norm.interval(c, m, s)`.'''
+
+[[question.test]]
+appel = '''milieu(0.95, 0, 1)'''
+attendu = '''[-1.96, 1.96]'''
+message = '''Le plus connu.'''
+
+[[question.test]]
+appel = '''milieu(0.8, 100, 10)'''
+cache = true
+attendu = '''[87.18, 112.82]'''
+message = '''Et 80 % autour de 100 ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import norm
+
+def milieu(c, m, s):
+    q = 1 - c
+    bas = norm.ppf(q, m, s)
+    haut = norm.ppf(1 - q, m, s)
+    return [round(bas, 2), round(haut, 2)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le reste est-il d'un seul côté ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import norm
+
+def milieu(c, m, s):
+    q = (1 - c) / 2
+    bas = norm.ppf(q, m, s)
+    haut = norm.ppf(c, m, s)
+    return [round(bas, 2), round(haut, 2)]
+'''
+erreur = 'methode:notion'
+retour = '''Quelle part se trouve avant le bout du haut ?'''
+
+[[question]]
+id = 'INFO-204.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:scipy_stats']
+enonce = '''En un an, l'écart type vaut **$<<a>>$ %**. Pour un **trimestre**, on divise par la racine de 4. Que mets-tu dans **scale** pour un trimestre, en % ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/2' }
+indices = [
+  '''Racine de 4.''',
+]
+solution = '''$<<a>> / 2$. C'est la variance qui se divise par 4.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:racine'
+retour = '''Divise-t-on l'écart type, ou la variance, par 4 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'année. Et le trimestre ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', r = '10', w1 = '5', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '16', r = '8', w1 = '4', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '30', r = '15', w1 = '7.5', w2 = '30' }
+
+[[question]]
+id = 'INFO-204.C1.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:scipy_stats']
+enonce = '''Sur `n` prêts, chacun a une probabilité `p` de ne pas être remboursé. La probabilité d'en perdre **au moins `k`** ?'''
+corrige = '''
+from scipy.stats import binom
+
+def au_moins(k, n, p):
+    return round(binom.sf(k - 1, n, p), 4)
+'''
+depart = '''
+from scipy.stats import binom
+
+def au_moins(k, n, p):
+    return round(binom.sf(___, n, p), 4)
+'''
+indices = [
+  '''`sf(2)` veut dire « strictement plus que 2 ».''',
+]
+solution = '''Pour une loi qui compte, un cran d'écart change tout.'''
+
+[[question.test]]
+appel = '''au_moins(1, 10, 0.1)'''
+attendu = '''0.6513'''
+message = '''Au moins un sur dix.'''
+
+[[question.test]]
+appel = '''au_moins(3, 50, 0.02)'''
+cache = true
+attendu = '''0.0784'''
+message = '''Et au moins trois sur cinquante ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import binom
+
+def au_moins(k, n, p):
+    return round(binom.sf(k, n, p), 4)
+'''
+erreur = 'inegalite:borne'
+retour = '''`sf(k)` compte-t-il k lui-même ?'''
+
+[[question.piege]]
+programme = '''
+from scipy.stats import binom
+
+def au_moins(k, n, p):
+    return round(binom.sf(k + 1, n, p), 4)
+'''
+erreur = 'inegalite:borne'
+retour = '''Au moins k : faut-il commencer après k ?'''
+
+[[question]]
+id = 'INFO-204.C1.E07'
+type = 'nombre'
+niveau = 4
+competences = ['INFO-204:scipy_stats']
+enonce = '''Sur **$<<n>>$ jours**, tu comptes **$<<c>>$ jours** à plus de trois écarts types. La loi normale en promet 0,0027 par jour. Combien de **fois plus** que promis ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>/(<<n>>*0.0027)' }
+indices = [
+  '''La promesse d'abord.''',
+]
+solution = '''Elle promettait $<<g>>$ jours.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Une différence, ou un rapport ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est ton compte. Et la promesse ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', c = '13.5', g = '2.7', r = '5', w1 = '10.8', w2 = '13.5' }
+
+[[question.jeu]]
+valeurs = { n = '2000', c = '27', g = '5.4', r = '5', w1 = '21.6', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { n = '5000', c = '81', g = '13.5', r = '6', w1 = '67.5', w2 = '81' }
+
+[[question]]
+id = 'INFO-204.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:scipy_stats']
+enonce = '''L'histogramme montre **deux bosses** : beaucoup de jours calmes, et quelques semaines agitées. Tu ajustes **une** loi normale. Que se passe-t-il ?'''
+indices = [
+  '''Où tombe la moyenne de deux groupes ?''',
+]
+solution = '''Avant d'ajuster une loi, regarde si les données forment un seul groupe.'''
+
+[[question.choix]]
+texte = '''Elle décrit un jour moyen, qui n'existe dans aucune des deux périodes'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle s'adapte toute seule, et dessine elle aussi une courbe qui possède deux bosses distinctes'''
+erreur = 'methode:notion'
+retour = '''Combien de bosses a une loi normale ?'''
+
+[[question.choix]]
+texte = '''`fit` choisit le groupe le plus nombreux'''
+erreur = 'logique:cause'
+retour = '''Sait-il que ces groupes existent ?'''

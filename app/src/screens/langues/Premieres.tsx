@@ -1,13 +1,16 @@
-// The questions of the first opening, and the same ones later: none is needed to begin, each can be changed. The date and the reason
-// of the stay follow the account; the first name, the country and the food to avoid stay on this device.
+// The first opening: one thing to do, day 1, and the questions folded under it. The same questions later, open: none is needed to
+// begin, each can be changed. The date and the reason of the stay follow the account; the first name, the country and the food to
+// avoid stay on this device.
 
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 import type { LangueInfo } from '../../content/langues';
 import { changeSettings } from '../../store/events';
 import { daysOf, dayOf, splitWeek, weekMinutes, type LangueState } from '../../store/langues';
 import type { LearnerState } from '../../store/learner';
 import { capitalize, hoursText } from '../../ui/format';
 import { Icon } from '../../ui/icons';
+import { Constellation, Nuit } from '../../ui/Nuit';
 import { garder, type Fiche } from './donnees';
 
 const OBJECTIF = 27;
@@ -24,6 +27,8 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
   const [actif, setActif] = useState(state.actif);
   const [busy, setBusy] = useState(false);
   const days = daysOf(langue);
+  const [, navigate] = useLocation();
+  const un = days[0];
   const now = new Date();
   const wanted = plus ? OBJECTIF : goal ?? 0;
   const work = learner.settings.repos === null ? 7 : 6;
@@ -42,17 +47,12 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
     if (Object.keys(settings).length > 0) await changeSettings(settings);
     window.scrollTo({ top: 0 });
     onFin();
+    if (premiere && un) navigate(`/langues/${un.id.replace('.', '/')}`);
   };
 
-  return (
-    <form className="qa-page lg" onSubmit={(event) => { event.preventDefault(); void save(); }} data-ecran="questions">
-      <header>
-        <p className="qa-eyebrow">{langue.titre}</p>
-        <h1 className="qa-h1 mt-1">{premiere ? 'Avant de commencer' : 'Tes réponses'}</h1>
-        <p className="qa-hint mt-2">Rien n'est obligatoire. Tout se change plus tard.</p>
-      </header>
-
-      <section className="qa-card mt-6" aria-labelledby="lg-q1">
+  const questions = (
+    <>
+      <section className="qa-card mt-4" aria-labelledby="lg-q1">
         <h2 className="qa-h2" id="lg-q1">Pour parler de toi</h2>
         <label className="lg-champ mt-4"><span className="font-medium">Ton prénom</span>
           <input className="qa-input" type="text" value={prenom} maxLength={40} autoComplete="given-name" onChange={(event) => setPrenom(event.target.value)} />
@@ -113,9 +113,54 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
           </label>
         )}
       </section>
+    </>
+  );
+
+  if (premiere && un) {
+    return (
+      <form className="qa-ordi lg" onSubmit={(event) => { event.preventDefault(); void save(); }} data-ecran="questions">
+        <header className="mb-5 md:mb-7">
+          <p className="qa-eyebrow">Langues</p>
+          <h1 className="qa-h1 mt-1">{langue.titre}</h1>
+        </header>
+        <div className="qa-deux">
+          <div className="qa-grande">
+            <Nuit className="qa-hero lg-nuit qa-rise" graine="chinois" aria-label="Le premier jour">
+              <Constellation points={days.filter((one) => one.semaine === un.semaine).map((one) => ({ titre: one.titre, etat: one.id === un.id ? 'ici' : 'a-faire' }))}
+                nom="jour" noms={false} haut={104} graine="semaine" className="lg-ciel" />
+              <p className="qa-nuit-texte mt-3 font-medium">Jour 1</p>
+              <h2 className="qa-hero-title mt-1">{un.titre}</h2>
+              <p className="mt-3">{un.duree_min}{'\u00a0'}min. Tu écoutes d'abord, tu parles ensuite.</p>
+              <button type="submit" className="qa-btn qa-btn-primary qa-btn-block mt-6" disabled={busy} data-action="enregistrer">Commencer<Icon name="arrow-right" size={18} strokeWidth={2} /></button>
+            </Nuit>
+          </div>
+          <aside className="qa-cote" aria-label="Tes réponses">
+            <details className="qa-groupe" data-plier="questions">
+              <summary>
+                <span className="qa-groupe-nom">Personnaliser tes phrases</span>
+                <span className="qa-hint">Prénom, départ, aliment à éviter. Facultatif, et tout se change plus tard.</span>
+                <Icon name="chevron-right" size={18} className="qa-disclosure-mark" />
+              </summary>
+              {questions}
+            </details>
+          </aside>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form className="qa-page lg" onSubmit={(event) => { event.preventDefault(); void save(); }} data-ecran="questions">
+      <header className="mb-6">
+        <p className="qa-eyebrow">{langue.titre}</p>
+        <h1 className="qa-h1 mt-1">Tes réponses</h1>
+        <p className="qa-hint mt-2">Rien n'est obligatoire. Tout se change plus tard.</p>
+      </header>
+
+      {questions}
 
       <div className="mt-6 flex flex-col gap-2 items-stretch md:items-start">
-        <button type="submit" className="qa-btn qa-btn-primary" disabled={busy} data-action="enregistrer">{premiere ? 'Continuer' : 'Enregistrer'}<Icon name="arrow-right" size={18} strokeWidth={2} /></button>
+        <button type="submit" className="qa-btn qa-btn-primary" disabled={busy} data-action="enregistrer">Enregistrer<Icon name="arrow-right" size={18} strokeWidth={2} /></button>
       </div>
     </form>
   );

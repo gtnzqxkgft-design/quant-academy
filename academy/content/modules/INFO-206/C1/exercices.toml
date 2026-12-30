@@ -1,0 +1,371 @@
+
+
+[[question]]
+id = 'INFO-206.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-206:architecture_projet']
+enonce = '''Les données reçues pèsent **$<<b>>$ Mo**, le code **$<<c>>$ Mo**, et les sorties **$<<d>>$ Mo**. Combien de **Mo** faut-il **sauvegarder** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>+<<c>>' }
+indices = [
+  '''Qu'est-ce qui ne se refait pas ?''',
+]
+solution = '''$<<b>> + <<c>>$. Les $<<d>>$ Mo de sorties se refont d'une commande.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''Les sorties peuvent-elles être refaites ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le travail que tu as écrit ?'''
+
+[[question.jeu]]
+valeurs = { b = '120', c = '2', d = '900', r = '122', w1 = '1022', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { b = '45', c = '1', d = '300', r = '46', w1 = '346', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { b = '800', c = '5', d = '2600', r = '805', w1 = '3405', w2 = '800' }
+
+[[question]]
+id = 'INFO-206.C1.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:architecture_projet']
+enonce = '''Range des noms de fichiers : rends le nombre de fichiers par **dossier**.'''
+corrige = '''
+def par_dossier(noms):
+    n = {}
+    for nom in noms:
+        d = nom.split('/')[0]
+        n[d] = n.get(d, 0) + 1
+    return sorted(n.items())
+'''
+depart = '''
+def par_dossier(noms):
+    n = {}
+    for nom in noms:
+        d = nom.split('/')[0]
+        n[d] = ___
+    return sorted(n.items())
+'''
+indices = [
+  '''Un compteur par dossier, qui part de zéro.''',
+]
+solution = '''Un dossier `brut` qui grossit sans raison est le premier signe d'un projet qui se dérègle.'''
+
+[[question.test]]
+appel = '''par_dossier(['brut/a.csv', 'sorties/b.png', 'brut/c.csv'])'''
+attendu = '''[('brut', 2), ('sorties', 1)]'''
+message = '''Trois fichiers.'''
+
+[[question.test]]
+appel = '''par_dossier(['code/a.py'])'''
+cache = true
+attendu = '''[('code', 1)]'''
+message = '''Et un seul ?'''
+
+[[question.piege]]
+programme = '''
+def par_dossier(noms):
+    n = {}
+    for nom in noms:
+        d = nom.split('/')[0]
+        n[d] = 1
+    return sorted(n.items())
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le compte déjà fait ?'''
+
+[[question.piege]]
+programme = '''
+def par_dossier(noms):
+    n = {}
+    for nom in noms:
+        d = nom.split('/')[0]
+        n[d] = n.get(d, 1) + 1
+    return sorted(n.items())
+'''
+erreur = 'inegalite:borne'
+retour = '''Combien vaut le compte au premier fichier ?'''
+
+[[question]]
+id = 'INFO-206.C1.E03'
+type = 'nombre'
+niveau = 4
+competences = ['INFO-206:architecture_projet']
+enonce = '''Avant, **$<<n>>$ modules** étaient tous liés entre eux. Maintenant, chacun n'est lié qu'à **un module central**, ajouté exprès. Combien de liens en **moins** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>>-1)/2 - <<n>>' }
+indices = [
+  '''Avant : chaque paire. Maintenant : un lien par module.''',
+]
+solution = '''$<<g>> - <<n>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les liens vers le module central ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''Compte-t-on chaque paire une fois, ou deux ?'''
+
+[[question.jeu]]
+valeurs = { n = '8', g = '28', r = '20', w1 = '28', w2 = '48' }
+
+[[question.jeu]]
+valeurs = { n = '10', g = '45', r = '35', w1 = '45', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { n = '6', g = '15', r = '9', w1 = '15', w2 = '24' }
+
+[[question]]
+id = 'INFO-206.C1.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:architecture_projet']
+enonce = '''Dis si une étape finit par **revenir à elle-même**. Ce serait un cercle.'''
+corrige = '''
+def cercle(suite, depart):
+    vus = set()
+    file = list(suite.get(depart, []))
+    while file:
+        x = file.pop()
+        if x == depart:
+            return True
+        if x not in vus:
+            vus.add(x)
+            file += suite.get(x, [])
+    return False
+'''
+depart = '''
+def cercle(suite, depart):
+    vus = set()
+    file = list(suite.get(depart, []))
+    while file:
+        x = file.pop()
+        if ___:
+            return True
+        if x not in vus:
+            vus.add(x)
+            file += suite.get(x, [])
+    return False
+'''
+indices = [
+  '''Suis les flèches. Es-tu revenu au départ ?''',
+]
+solution = '''Deux chemins vers la même étape ne font pas un cercle. Revenir au départ, si.'''
+
+[[question.test]]
+appel = '''cercle({'a': ['b'], 'b': ['a']}, 'a')'''
+attendu = '''True'''
+message = '''Deux modules qui s'appellent.'''
+
+[[question.test]]
+appel = '''cercle({'a': ['b', 'c'], 'b': ['d'], 'c': ['d']}, 'a')'''
+cache = true
+attendu = '''False'''
+message = '''Et deux chemins vers la même étape ?'''
+
+[[question.test]]
+appel = '''cercle({'a': ['b']}, 'a')'''
+cache = true
+attendu = '''False'''
+message = '''Et une simple flèche ?'''
+
+[[question.piege]]
+programme = '''
+def cercle(suite, depart):
+    vus = set()
+    file = list(suite.get(depart, []))
+    while file:
+        x = file.pop()
+        if x in vus:
+            return True
+        if x not in vus:
+            vus.add(x)
+            file += suite.get(x, [])
+    return False
+'''
+erreur = 'methode:notion'
+retour = '''Revenir au départ, ou repasser par une étape déjà vue ?'''
+
+[[question.piege]]
+programme = '''
+def cercle(suite, depart):
+    vus = set()
+    file = list(suite.get(depart, []))
+    while file:
+        x = file.pop()
+        if x != depart:
+            return True
+        if x not in vus:
+            vus.add(x)
+            file += suite.get(x, [])
+    return False
+'''
+erreur = 'logique:forme'
+retour = '''Est-ce un cercle dès la première étape ?'''
+
+[[question]]
+id = 'INFO-206.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-206:architecture_projet']
+enonce = '''Une commande enchaîne **$<<n>>$ étapes**. Chacune réussit avec une probabilité de **0,9**, sans lien avec les autres. Quelle est la probabilité que **tout** réussisse ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Il faut que la première réussisse, et la deuxième…''',
+]
+solution = '''$0{,}9^{<<n>>}$. D'où les contrôles entre les étapes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour une seule étape. Et pour toutes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:notion'
+retour = '''Ajoute-t-on les échecs, ou multiplie-t-on les réussites ?'''
+
+[[question.jeu]]
+valeurs = { n = '2', r = '0.81', w1 = '0.9', w2 = '0.8' }
+
+[[question.jeu]]
+valeurs = { n = '3', r = '0.729', w1 = '0.9', w2 = '0.7' }
+
+[[question.jeu]]
+valeurs = { n = '4', r = '0.6561', w1 = '0.9', w2 = '0.6' }
+
+[[question]]
+id = 'INFO-206.C1.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-206:architecture_projet']
+enonce = '''Lance les étapes dans l'ordre, et **arrête-toi** à la première qui échoue. Rends les noms des étapes réussies.'''
+corrige = '''
+def lancer(etapes):
+    faites = []
+    for nom, f in etapes:
+        if not f():
+            break
+        faites.append(nom)
+    return faites
+'''
+depart = '''
+def lancer(etapes):
+    faites = []
+    for nom, f in etapes:
+        if not f():
+            ___
+        faites.append(nom)
+    return faites
+'''
+indices = [
+  '''Après un échec, plus rien ne doit partir.''',
+]
+solution = '''Continuer après un échec fabrique un rapport à moitié vieux.'''
+
+[[question.test]]
+appel = '''lancer([('lire', lambda: True), ('nettoyer', lambda: False), ('calculer', lambda: True)])'''
+attendu = '''['lire']'''
+message = '''La deuxième échoue.'''
+
+[[question.test]]
+appel = '''lancer([('lire', lambda: True), ('nettoyer', lambda: True)])'''
+cache = true
+attendu = '''['lire', 'nettoyer']'''
+message = '''Et si tout va bien ?'''
+
+[[question.piege]]
+programme = '''
+def lancer(etapes):
+    faites = []
+    for nom, f in etapes:
+        if not f():
+            continue
+        faites.append(nom)
+    return faites
+'''
+erreur = 'methode:notion'
+retour = '''Doit-on lancer la suite après un échec ?'''
+
+[[question.piege]]
+programme = '''
+def lancer(etapes):
+    faites = []
+    for nom, f in etapes:
+        if not f():
+            faites.append(nom)
+        faites.append(nom)
+    return faites
+'''
+erreur = 'enonce:mal_lu'
+retour = '''L'étape en échec compte-t-elle comme réussie ?'''
+
+[[question]]
+id = 'INFO-206.C1.E07'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-206:architecture_projet']
+enonce = '''**$<<a>>$ durées** et **$<<b>>$ seuils**. Chaque essai dure **$<<c>>$ secondes**. Combien de **minutes** pour tout essayer ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>>*<<c>>/60' }
+indices = [
+  '''Combien d'essais, d'abord ?''',
+]
+solution = '''$<<a>> \times <<b>> \times <<c>> / 60$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Ce sont des secondes. Et en minutes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Additionne-t-on les choix, ou les multiplie-t-on ?'''
+
+[[question.jeu]]
+valeurs = { a = '6', b = '5', c = '20', r = '10', w1 = '600', w2 = '3.6666666667' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '3', c = '45', r = '9', w1 = '540', w2 = '5.25' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', c = '12', r = '12', w1 = '720', w2 = '3.2' }
+
+[[question]]
+id = 'INFO-206.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-206:architecture_projet']
+enonce = '''Deux personnes lancent le **même code** sur les **mêmes prix**, et trouvent deux résultats. Que compares-tu en premier ?'''
+indices = [
+  '''Qu'est-ce qui peut encore différer ?''',
+]
+solution = '''Code, données, réglages : il ne reste que le troisième.'''
+
+[[question.choix]]
+texte = '''Les réglages écrits à côté de chaque résultat'''
+correct = true
+
+[[question.choix]]
+texte = '''La puissance des deux machines, car un ordinateur plus rapide calcule aussi avec plus de précision'''
+erreur = 'logique:cause'
+retour = '''Le même calcul donne-t-il un autre nombre s'il va plus vite ?'''
+
+[[question.choix]]
+texte = '''La taille des écrans'''
+erreur = 'logique:cause'
+retour = '''Change-t-elle un calcul ?'''

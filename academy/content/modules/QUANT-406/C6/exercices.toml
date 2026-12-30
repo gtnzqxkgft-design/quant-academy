@@ -1,0 +1,333 @@
+
+
+[[question]]
+id = 'QUANT-406.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Erreur de départ : **$<<e>>$**. On mélange la même colonne **trois fois** : **$<<a>>$**, **$<<b>>$** et **$<<c>>$**. Quelle est son importance moyenne, en **points d'erreur** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La moyenne des trois, puis la hausse.''',
+]
+solution = '''$<<g>> - <<e>>$. Un seul mélange dépend de la chance : on en fait plusieurs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'erreur moyenne. Et la hausse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le premier mélange. Et les deux autres ?'''
+
+[[question.jeu]]
+valeurs = { e = '20', a = '23', b = '26', c = '26', g = '25', r = '5', w1 = '25', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { e = '50', a = '51', b = '53', c = '55', g = '53', r = '3', w1 = '53', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { e = '8', a = '9', b = '12', c = '12', g = '11', r = '3', w1 = '11', w2 = '1' }
+
+[[question]]
+id = 'QUANT-406.C6.E02'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Mélange **une famille** de colonnes ensemble : pour les positions de `js`, chaque ligne reçoit les valeurs de la ligne suivante.'''
+corrige = '''
+def famille(x, js):
+    autres = x[1:] + x[:1]
+    return [[o[k] if k in js else l[k]
+             for k in range(len(l))]
+            for l, o in zip(x, autres)]
+'''
+depart = '''
+def famille(x, js):
+    autres = x[1:] + x[:1]
+    return [[___
+             for k in range(len(l))]
+            for l, o in zip(x, autres)]
+'''
+indices = [
+  '''`o` est la ligne d'à côté, `l` la ligne elle-même.''',
+]
+solution = '''Les sœurs bougent ensemble : plus aucune ne peut remplacer l'autre.'''
+
+[[question.test]]
+appel = '''famille([[1, 2, 3], [4, 5, 6]], [0, 1])'''
+attendu = '''[[4, 5, 3], [1, 2, 6]]'''
+message = '''Deux colonnes sœurs.'''
+
+[[question.test]]
+appel = '''famille([[1, 2], [3, 4], [5, 6]], [1])'''
+cache = true
+attendu = '''[[1, 4], [3, 6], [5, 2]]'''
+message = '''Et une seule colonne ?'''
+
+[[question.piege]]
+programme = '''
+def famille(x, js):
+    autres = x[1:] + x[:1]
+    return [[l[k] if k in js else o[k]
+             for k in range(len(l))]
+            for l, o in zip(x, autres)]
+'''
+erreur = 'signe:sens'
+retour = '''Quelles colonnes doivent rester intactes ?'''
+
+[[question.piege]]
+programme = '''
+def famille(x, js):
+    autres = x[1:] + x[:1]
+    return [[o[k]
+             for k in range(len(l))]
+            for l, o in zip(x, autres)]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Toutes les colonnes doivent-elles bouger ?'''
+
+[[question]]
+id = 'QUANT-406.C6.E03'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Un signal ajoute **$<<a>>$ points** par marché calme, et en **retire autant** par marché agité. Le marché est calme **$<<p>>$ jours sur 100**. Que montre la dépendance partielle : l'effet **moyen**, en points ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Pondère les deux effets opposés par leur fréquence.''',
+]
+solution = '''$<<a>> \times (<<p>> - <<g>>) / 100$. La moyenne cache un effet fort. Trace une courbe par régime.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est l'effet par marché calme. Et les autres jours ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les jours agités ne comptent-ils pas ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', p = '50', g = '50', r = '0', w1 = '4', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '10', p = '60', g = '40', r = '2', w1 = '10', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '5', p = '80', g = '20', r = '3', w1 = '5', w2 = '4' }
+
+[[question]]
+id = 'QUANT-406.C6.E04'
+type = 'code'
+niveau = 4
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Pour chaque ligne, on fait passer la colonne `j` de `a` à `b`. Rends la **part des lignes** où la prévision **monte**.'''
+corrige = '''
+def part(f, x, j, a, b):
+    n = 0
+    for l in x:
+        bas = l[:j] + [a] + l[j + 1:]
+        haut = l[:j] + [b] + l[j + 1:]
+        n += f(haut) > f(bas)
+    return round(n / len(x), 3)
+'''
+depart = '''
+def part(f, x, j, a, b):
+    n = 0
+    for l in x:
+        bas = l[:j] + [a] + l[j + 1:]
+        haut = l[:j] + [b] + l[j + 1:]
+        n += ___
+    return round(n / len(x), 3)
+'''
+indices = [
+  '''La prévision d'après, comparée à celle d'avant.''',
+]
+solution = '''1 ou 0 : tout le monde réagit pareil. Autour de 0,5 : la courbe moyenne cache deux mondes.'''
+
+[[question.test]]
+appel = '''part(lambda l: l[0] * l[1], [[0, 1], [0, 2], [0, -1]], 0, 0, 1)'''
+attendu = '''0.667'''
+message = '''L'effet dépend de l'autre colonne.'''
+
+[[question.test]]
+appel = '''part(lambda l: l[1] - l[0], [[0, 9], [0, 5]], 0, 0, 1)'''
+cache = true
+attendu = '''0.0'''
+message = '''Et un effet toujours négatif ?'''
+
+[[question.piege]]
+programme = '''
+def part(f, x, j, a, b):
+    n = 0
+    for l in x:
+        bas = l[:j] + [a] + l[j + 1:]
+        haut = l[:j] + [b] + l[j + 1:]
+        n += f(haut) < f(bas)
+    return round(n / len(x), 3)
+'''
+erreur = 'signe:sens'
+retour = '''Compte-t-on les hausses, ou les baisses ?'''
+
+[[question.piege]]
+programme = '''
+def part(f, x, j, a, b):
+    n = 0
+    for l in x:
+        bas = l[:j] + [a] + l[j + 1:]
+        haut = l[:j] + [b] + l[j + 1:]
+        n += f(haut) > 0
+    return round(n / len(x), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''À quoi compare-t-on la prévision ?'''
+
+[[question]]
+id = 'QUANT-406.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Une colonne **sans aucun effet** a, chaque année, une chance sur deux de paraître positive. Quelle est la **chance** qu'elle ait le **même signe $<<n>>$ années de suite** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '2*0.5**<<n>>' }
+indices = [
+  '''Toujours positive, ou toujours négative : deux façons.''',
+]
+solution = '''$2 \times 0{,}5^{<<n>>}$. Avec cent colonnes de hasard, plusieurs y arrivent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et toujours négative ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'puissance:exposant'
+retour = '''C'est pour une année. Et pour $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '5', r = '0.0625', w1 = '0.03125', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { n = '4', r = '0.125', w1 = '0.0625', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { n = '6', r = '0.03125', w1 = '0.015625', w2 = '0.5' }
+
+[[question]]
+id = 'QUANT-406.C6.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Mesure l'**accord entre deux classements** : `a[c]` et `b[c]` sont les rangs de la colonne `c`.'''
+corrige = '''
+def accord(a, b):
+    n = len(a)
+    s = sum((a[c] - b[c]) ** 2 for c in a)
+    return round(1 - 6 * s / (n * (n * n - 1)), 3)
+'''
+depart = '''
+def accord(a, b):
+    n = len(a)
+    s = sum((a[c] - b[c]) ** 2 for c in a)
+    return round(___, 3)
+'''
+indices = [
+  '''La même formule que dans la leçon, avec `n` colonnes.''',
+]
+solution = '''Sous 0,5 d'une année à l'autre, évite de commenter le classement.'''
+
+[[question.test]]
+appel = '''accord({'x': 1, 'y': 2, 'z': 3}, {'x': 2, 'y': 1, 'z': 3})'''
+attendu = '''0.5'''
+message = '''Deux colonnes échangent leur place.'''
+
+[[question.test]]
+appel = '''accord({'x': 1, 'y': 2}, {'x': 1, 'y': 2})'''
+cache = true
+attendu = '''1.0'''
+message = '''Et deux années identiques ?'''
+
+[[question.piege]]
+programme = '''
+def accord(a, b):
+    n = len(a)
+    s = sum((a[c] - b[c]) ** 2 for c in a)
+    return round(6 * s / (n * (n * n - 1)), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que doit-on trouver, quand rien ne change ?'''
+
+[[question.piege]]
+programme = '''
+def accord(a, b):
+    n = len(a)
+    s = sum((a[c] - b[c]) ** 2 for c in a)
+    return round(1 - s / (n * (n * n - 1)), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 6 de la formule ?'''
+
+[[question]]
+id = 'QUANT-406.C6.E07'
+type = 'nombre'
+niveau = 4
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Note moyenne : **$<<m>>$**. Avec A seule : **$<<a>>$**. Avec B seule : **$<<b>>$**. Avec les deux : **$<<c>>$**. Quelle part revient à **A**, en moyenne sur les deux ordres d'arrivée ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<m>>+<<c>>-<<b>>)/2' }
+indices = [
+  '''A en premier, puis A après B. Fais la moyenne.''',
+]
+solution = '''En premier : $<<u>>$. En second : $<<v>>$. La moyenne des deux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est quand A arrive en premier. Et quand B est déjà là ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est quand A arrive en second. Et quand elle arrive en premier ?'''
+
+[[question.jeu]]
+valeurs = { m = '2', a = '5', b = '4', c = '11', u = '3', v = '7', r = '5', w1 = '3', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { m = '0', a = '4', b = '6', c = '8', u = '4', v = '2', r = '3', w1 = '4', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { m = '5', a = '7', b = '9', c = '15', u = '2', v = '6', r = '4', w1 = '2', w2 = '6' }
+
+[[question]]
+id = 'QUANT-406.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['QUANT-406:interpretation_modeles']
+enonce = '''Un signal gagne depuis dix ans. Tu as une explication : des fonds sont **obligés de vendre** en fin de trimestre. Quelle vérification la mettrait **vraiment à l'épreuve** ?'''
+indices = [
+  '''Que devrait-on voir, si l'explication est vraie, et pas si elle est fausse ?''',
+]
+solution = '''Une bonne explication prédit autre chose que ce qu'elle explique.'''
+
+[[question.choix]]
+texte = '''Le gain se concentre-t-il dans les derniers jours du trimestre, sur les titres que ces fonds détiennent ?'''
+correct = true
+
+[[question.choix]]
+texte = '''Le gain moyen sur les dix ans est-il significatif, avec un test plus exigeant et davantage de titres ?'''
+erreur = 'logique:cause'
+retour = '''Un gain significatif dirait-il qui vend ?'''
+
+[[question.choix]]
+texte = '''Un expert trouve-t-il l'explication convaincante ?'''
+erreur = 'logique:cause'
+retour = '''Que verrait-on dans les données, si elle était fausse ?'''

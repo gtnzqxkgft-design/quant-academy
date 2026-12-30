@@ -1,0 +1,355 @@
+
+
+[[question]]
+id = 'INFO-204.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Une erreur arrive 1 fois sur 10. **Sans rien corriger**, la probabilité de ne pas la voir en **$<<n>>$ lancements** vaut **$<<c>>$**. Quelle est la probabilité de la voir **au moins une fois** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le contraire de « jamais ».''',
+]
+solution = '''$1 - <<c>>$. Voilà ce que vaut ton essai « je n'ai rien vu ».'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la probabilité de ne rien voir.'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est pour un seul lancement. Et pour $<<n>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', c = '0.349', r = '0.651', w1 = '0.349', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { n = '22', c = '0.098', r = '0.902', w1 = '0.098', w2 = '0.1' }
+
+[[question.jeu]]
+valeurs = { n = '5', c = '0.59', r = '0.41', w1 = '0.59', w2 = '0.1' }
+
+[[question]]
+id = 'INFO-204.C5.E02'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Prépare un **rapport d'erreur**. `f(x)` devrait rendre `but`. Rends l'entrée, l'obtenu et l'attendu, ou une liste vide si tout va bien.'''
+corrige = '''
+def rapport(f, x, but):
+    obtenu = f(x)
+    if obtenu == but:
+        return []
+    return [x, obtenu, but]
+'''
+depart = '''
+def rapport(f, x, but):
+    obtenu = f(x)
+    if obtenu == but:
+        return []
+    return ___
+'''
+indices = [
+  '''Trois choses, dans l'ordre de l'énoncé.''',
+]
+solution = '''Entrée, obtenu, attendu. Avec cela, n'importe qui peut chercher à ta place.'''
+
+[[question.test]]
+appel = '''rapport(lambda v: v * 2, 3, 9)'''
+attendu = '''[3, 6, 9]'''
+message = '''Un résultat faux.'''
+
+[[question.test]]
+appel = '''rapport(lambda v: v * 2, 3, 6)'''
+cache = true
+attendu = '''[]'''
+message = '''Et un résultat juste ?'''
+
+[[question.piege]]
+programme = '''
+def rapport(f, x, but):
+    obtenu = f(x)
+    if obtenu == but:
+        return []
+    return [x, but, obtenu]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Dans quel ordre l'énoncé les demande-t-il ?'''
+
+[[question.piege]]
+programme = '''
+def rapport(f, x, but):
+    obtenu = f(x)
+    if obtenu == but:
+        return []
+    return [obtenu, but]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Pourra-t-on refaire l'erreur sans l'entrée ?'''
+
+[[question]]
+id = 'INFO-204.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Le programme était juste il y a **$<<a>>$ versions**. Il est faux aujourd'hui. Essayer une version prend **$<<m>>$ minutes**. Combien de **minutes**, au pire, en coupant en deux ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*<<m>>' }
+indices = [
+  '''Combien de coupes, d'abord ?''',
+]
+solution = '''$<<n>>$ essais, car $2^{<<n>>} = <<a>>$. La commande `git bisect` fait ce travail.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''Faut-il les essayer toutes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nombre d'essais. Et le temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '256', n = '8', m = '3', r = '24', w1 = '768', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '1024', n = '10', m = '6', r = '60', w1 = '6144', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '64', n = '6', m = '5', r = '30', w1 = '320', w2 = '6' }
+
+[[question]]
+id = 'INFO-204.C5.E04'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:debogage_qualite']
+enonce = '''La version 0 est juste, la version `n` est fausse. `bonne(v)` essaie une version. Trouve la **première fausse**.'''
+corrige = '''
+def premiere(bonne, n):
+    a, b = 0, n
+    while b - a > 1:
+        m = (a + b) // 2
+        if bonne(m):
+            a = m
+        else:
+            b = m
+    return b
+'''
+depart = '''
+def premiere(bonne, n):
+    a, b = 0, n
+    while b - a > 1:
+        m = (a + b) // 2
+        if ___:
+            a = m
+        else:
+            b = m
+    return b
+'''
+indices = [
+  '''`a` reste toujours juste, et `b` toujours fausse.''',
+]
+solution = '''À la fin, `a` et `b` se touchent : l'erreur est née entre les deux.'''
+
+[[question.test]]
+appel = '''premiere(lambda v: v < 7, 16)'''
+attendu = '''7'''
+message = '''Seize versions.'''
+
+[[question.test]]
+appel = '''premiere(lambda v: v < 1, 9)'''
+cache = true
+attendu = '''1'''
+message = '''Et si tout a cassé dès le début ?'''
+
+[[question.piege]]
+programme = '''
+def premiere(bonne, n):
+    a, b = 0, n
+    while b - a > 1:
+        m = (a + b) // 2
+        if not bonne(m):
+            a = m
+        else:
+            b = m
+    return b
+'''
+erreur = 'signe:sens'
+retour = '''Si cette version est juste, l'erreur est-elle avant, ou après ?'''
+
+[[question.piege]]
+programme = '''
+def premiere(bonne, n):
+    a, b = 0, n
+    while b - a > 1:
+        m = (a + b) // 2
+        if bonne(m):
+            a = m
+        else:
+            b = m
+    return a
+'''
+erreur = 'inegalite:borne'
+retour = '''La dernière juste, ou la première fausse ?'''
+
+[[question]]
+id = 'INFO-204.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['INFO-204:debogage_qualite']
+enonce = '''**$<<n>>$ valeurs**, et une moyenne sur **$<<k0>>$ jours** qui glisse d'un jour à chaque fois. Combien de **moyennes** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>-<<k0>>+1' }
+indices = [
+  '''La première moyenne a besoin de $<<k0>>$ valeurs. Et ensuite ?''',
+]
+solution = '''$<<n>> - <<k0>> + 1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'inegalite:borne'
+retour = '''Et la toute première moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il une moyenne dès le premier jour ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', k0 = '3', r = '8', w1 = '7', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { n = '252', k0 = '20', r = '233', w1 = '232', w2 = '252' }
+
+[[question.jeu]]
+valeurs = { n = '5', k0 = '5', r = '1', w1 = '0', w2 = '5' }
+
+[[question]]
+id = 'INFO-204.C5.E06'
+type = 'code'
+niveau = 4
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Calcule les rendements, en **sautant** chaque paire où un prix est nul ou négatif.'''
+corrige = '''
+def rendements(p):
+    r = []
+    for a, b in zip(p, p[1:]):
+        if a > 0 and b > 0:
+            r.append(round(b / a - 1, 4))
+    return r
+'''
+depart = '''
+def rendements(p):
+    r = []
+    for a, b in zip(p, p[1:]):
+        if ___:
+            r.append(round(b / a - 1, 4))
+    return r
+'''
+indices = [
+  '''Les deux prix de la paire doivent être bons.''',
+]
+solution = '''Compte aussi les paires sautées : trois, c'est normal ; trois cents, c'est un fichier cassé.'''
+
+[[question.test]]
+appel = '''rendements([100, 110, 0])'''
+attendu = '''[0.1]'''
+message = '''Le dernier prix manque.'''
+
+[[question.test]]
+appel = '''rendements([100, 90])'''
+cache = true
+attendu = '''[-0.1]'''
+message = '''Et un jour de baisse ?'''
+
+[[question.test]]
+appel = '''rendements([50])'''
+cache = true
+attendu = '''[]'''
+message = '''Et un seul prix ?'''
+
+[[question.piege]]
+programme = '''
+def rendements(p):
+    r = []
+    for a, b in zip(p, p[1:]):
+        if a > 0:
+            r.append(round(b / a - 1, 4))
+    return r
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et si le second prix est nul ?'''
+
+[[question.piege]]
+programme = '''
+def rendements(p):
+    r = []
+    for a, b in zip(p, p[1:]):
+        if b > a:
+            r.append(round(b / a - 1, 4))
+    return r
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Et les jours de baisse ?'''
+
+[[question]]
+id = 'INFO-204.C5.E07'
+type = 'nombre'
+niveau = 4
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Une erreur a **gonflé** une valeur de **$<<p>>$ %**. Le rapport affiche **$<<a>>$ €**. Quelle était la **vraie** valeur, en € ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La vraie valeur, fois $<<g>>$, donne le nombre affiché.''',
+]
+solution = '''$<<a>> / <<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:notion'
+retour = '''$<<p>>$ % de quel nombre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''$<<p>>$ €, ou $<<p>>$ % ?'''
+
+[[question.jeu]]
+valeurs = { a = '220', p = '10', g = '1.1', r = '200', w1 = '198', w2 = '210' }
+
+[[question.jeu]]
+valeurs = { a = '360', p = '20', g = '1.2', r = '300', w1 = '288', w2 = '340' }
+
+[[question.jeu]]
+valeurs = { a = '630', p = '5', g = '1.05', r = '600', w1 = '598.5', w2 = '625' }
+
+[[question]]
+id = 'INFO-204.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['INFO-204:debogage_qualite']
+enonce = '''Tu découvres `except Exception: pass` autour du **calcul principal** d'un programme qui tourne chaque nuit. Quel est le vrai risque ?'''
+indices = [
+  '''Que se passe-t-il la nuit où le calcul échoue ?''',
+]
+solution = '''Attrape une erreur précise, et écris-la dans un journal.'''
+
+[[question.choix]]
+texte = '''Le rapport garde les nombres de la veille, et personne ne le sait'''
+correct = true
+
+[[question.choix]]
+texte = '''Le programme devient plus lent chaque nuit, parce qu'il doit vérifier toutes les erreurs possibles'''
+erreur = 'logique:cause'
+retour = '''Que fait `pass` ?'''
+
+[[question.choix]]
+texte = '''Aucun, puisque le programme ne s'arrête jamais'''
+erreur = 'logique:cause'
+retour = '''Que contient le rapport du matin ?'''
