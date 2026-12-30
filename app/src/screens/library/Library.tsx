@@ -169,7 +169,7 @@ export function Library() {
 
 function Weeks({ langue }: { langue: LangueInfo }) {
   return (
-    <Row title={`Langues\u202f: ${langue.titre.toLocaleLowerCase('fr')}`} count={`Tout voir (${langue.semaines.length})`} href="/langues">
+    <Row title={`Langues\u202f: ${langue.titre.toLocaleLowerCase('fr')}`} count={`Tout voir (${langue.semaines.length})`} href="/langues/zh">
       {langue.semaines.slice(0, ON_A_SHELF).map((semaine, k) => (
         <li key={semaine.id}><WeekCover n={k + 1} titre={semaine.titre} days={semaine.jours.length} signe={SIGNS[k] ?? '文'}
           minutes={semaine.jours.reduce((sum, jour) => sum + jour.duree_min, 0)} /></li>

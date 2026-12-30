@@ -1,4 +1,4 @@
-// #/langues: the day of Chinese in its parts, « Jour court », the words due, the ear, the seven days, what is held already.
+// #/langues/zh: the day of Chinese in its parts, « Jour court », the words due, the ear, the seven days, what is held already.
 
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
@@ -60,7 +60,7 @@ function Accueil({ langue, state, learner, fiche, onReponses }: { langue: Langue
   return (
     <div className="qa-ordi lg" data-jour={day?.id ?? ''} data-etat={today.kind} data-sons={sons}>
       <header className="mb-5 md:mb-7">
-        <p className="qa-eyebrow">{left === null ? 'Langues' : left === 0 ? 'Départ aujourd\'hui' : `Départ dans ${plural(left, 'jour')}`}</p>
+        <p className="qa-eyebrow"><Link href="/langues" className="lg-retour">Langues</Link>{left === null ? '' : left === 0 ? 'Départ aujourd\'hui' : `Départ dans ${plural(left, 'jour')}`}</p>
         <h1 className="qa-h1 mt-1">{langue.titre}</h1>
       </header>
       <div className="qa-deux" data-mele>

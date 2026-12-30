@@ -88,7 +88,7 @@ describe('les cours ne bougent pas', () => {
     expect(langueMinutes(blocks.values())).toBe(40);
     for (const minutes of [0, -5, 700]) expect(deriveLearner([at(timeDeclared(minutes, new Date()), '2027-01-04T20:00:00')]).blocks.size).toBe(0);
     expect(deriveLearner([{ ...log[1]!, payload: { type: 'sport', minutes: 10 } }]).blocks.size).toBe(0);
-    expect(['#/langues/zh/J1', '#/langues/zh/oreille', '#/langues/zh/mots', '#/langues', '#/'].map(workTypeOf)).toEqual(['langue', 'langue', 'langue', null, null]);
+    expect(['#/langues/zh/J1', '#/langues/zh/oreille', '#/langues/zh/mots', '#/langues/zh', '#/langues/ar', '#/langues', '#/'].map(workTypeOf)).toEqual(['langue', 'langue', 'langue', null, null, null, null]);
   });
 });
 

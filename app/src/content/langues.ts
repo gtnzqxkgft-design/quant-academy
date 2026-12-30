@@ -25,6 +25,30 @@ export interface FichiersLangues extends ContentFiles {
 export interface IndexLangues {
   id: 'langues';
   langues: LangueInfo[];
+  a_venir?: LangueAVenir[];   // their place in the app, before their course is written (fiche.toml)
+}
+
+export interface LangueAVenir {
+  code: string;               // 'en'
+  rang: number;
+  titre: string;              // 'Anglais'
+  nom: string;                // 'English', the language in its own words
+  lang: string;
+  sens: Sens;
+  signe: string;              // one or two letters, for its cover
+  depart: Depart;
+  but: string;
+  ecriture: string;
+  etapes: EtapePrevue[];
+  modules: string[];          // courses already written that help: 'PRO-101'
+}
+
+export type Sens = 'ltr' | 'rtl';
+export type Depart = 'reprendre' | 'commencer';
+
+export interface EtapePrevue {
+  titre: string;
+  contenu: string;
 }
 
 export interface LangueInfo {

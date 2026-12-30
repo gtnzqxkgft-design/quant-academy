@@ -492,14 +492,14 @@ async function first(page) {
 }
 /** The first questions, left as they are. */
 async function skip(page) {
-  await page.goto(`${BASE}#/langues`);
+  await page.goto(`${BASE}#/langues/zh`);
   await begin(page);
 }
 /** « Commencer » opens day 1 at once; back to the page of the language. */
 async function begin(page) {
   await page.locator('[data-ecran="questions"] [data-action="enregistrer"]').click();
-  await page.waitForURL(/#\/langues\/.+/);
-  await page.goto(`${BASE}#/langues`);
+  await page.waitForURL(/#\/langues\/zh\/.+/);
+  await page.goto(`${BASE}#/langues/zh`);
   await page.locator('.qa-hero[data-hero]').waitFor();
 }
 const open = async (page) => {
@@ -549,7 +549,7 @@ async function jour(name) {
   await shoot(page, `${name}-accueil`, true);
   await page.goto(`${BASE}#/cours/parcours`);
   await page.locator('[data-block="langue"]').waitFor();
-  check(await page.locator('.qa-tabbar a').count() === 5 && await page.locator('.qa-rail .qa-tab').count() === 6, 'cinq onglets en bas sur téléphone, six dans la barre sur ordinateur (le Studio en plus)');
+  check(await page.locator('.qa-tabbar a').count() === 5 && await page.locator('.qa-rail .qa-tab').count() === 7, 'cinq onglets en bas sur téléphone, sept dans la barre sur ordinateur (le Carnet et le Studio en plus)');
   const minutes = Number(await page.locator('[data-block="langue"]').getAttribute('data-minutes'));
   const total = clean(await page.locator('#qa-blocks + .qa-hint').textContent());
   const each = await page.locator('[data-block] .qa-num.qa-hint').allTextContents();
@@ -586,7 +586,7 @@ async function jour(name) {
   await day(page, data, { name: `${name}-j1`, until: middle });
   const spot = (await slot(page)).key;
   await reopen(it, new Date(START.getTime() + 20 * 60_000));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('.qa-hero .lg-partie').first().waitFor();
   check(clean(await it.page.locator('.qa-hero [data-action="continuer"]').textContent()) === 'Reprendre', 'app rouverte : « Reprendre »');
   await shoot(it.page, `${name}-accueil-reprise`);
@@ -618,7 +618,7 @@ async function jour(name) {
   const row = clean(await it.page.locator('[data-block="langue"]').textContent());
   check(/Jour 1 fait/.test(dit) && !/ 0 min \//.test(row), `« ${row} »`);
   await shoot(it.page, `${name}-aujourdhui-apres`, true);
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('[data-etat="fait"]').first().waitFor();
   await shoot(it.page, `${name}-accueil-fait`, true);
   await audit(it.page, 'accueil, jour fait');
@@ -646,7 +646,7 @@ async function lendemain(name) {
   await it.page.locator('[data-ecran="mots"]').waitFor();
   await shoot(it.page, `${name}-mots`, true);
   await audit(it.page, 'Mes mots');
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   const two = data.jours[1];
   await it.page.locator(`.qa-hero[data-hero="${two.id}"]`).waitFor();
   check(await it.page.locator('.lg-partie').count() === new Set(two.etapes.map((one) => one.moment)).size, 'le jour 2 en ses moments');
@@ -708,7 +708,7 @@ async function coupure(name) {
     network(mode);
     site.log = [];
     await reopen(it, new Date(START.getTime() + (mode === 'cut' ? 3600_000 : 60_000)));
-    await it.page.goto(`${BASE}#/langues`);
+    await it.page.goto(`${BASE}#/langues/zh`);
     await it.page.locator('.qa-hero[data-hero]').waitFor({ timeout: 10_000 });
     await open(it.page);
     await it.page.waitForFunction(() => document.querySelector('.qa-lesson[data-sons="pret"]') !== null, null, { timeout: 10_000 });
@@ -734,7 +734,7 @@ async function parties(name) {
   await open(it.page);
   await day(it.page, data, { quick: true });
   await reopen(it, new Date(START.getTime() + DAY + 11 * 3600_000));                 // the next day, 20:00: the evening first
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('.lg-partie[data-partie="soir"]').click();
   await it.page.locator('.qa-lesson[data-slot]').waitFor();
   words.said = false;
@@ -749,7 +749,7 @@ async function parties(name) {
   check(await it.page.locator('.lg-partie[data-partie="matin"][data-etat="fait"]').count() === 0, 'le matin sauté n\'est pas coché');
   await shoot(it.page, `${name}-accueil-soir-fait`);
   await reopen(it, new Date(START.getTime() + DAY + 15.5 * 3600_000));               // 00:30
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await open(it.page);
   await day(it.page, data, { quick: true });
   await it.page.locator('#lg-fin').waitFor();
@@ -786,7 +786,7 @@ async function misajour(name) {
     }
   }, JSON.stringify(list));
   await reopen(it, new Date(START.getTime() + 3600_000));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await open(it.page);
   const ready = await it.page.waitForFunction(() => document.querySelector('.qa-lesson[data-sons="pret"]') !== null, null, { timeout: 25_000 }).then(() => true).catch(() => false);
   check(ready && site.log.includes(`content/${next}`), 'semaine corrigée, sons neufs absents : la semaine d\'avant s\'ouvre avec ses sons');
@@ -823,7 +823,7 @@ async function abime(name) {
   await spoil();
   site.log = [];
   await reopen(it, new Date(START.getTime() + 60_000));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('[data-sons="pret"]').waitFor({ timeout: 10_000 });
   check(site.log.filter((rel) => rel === `content/${data.sons.chemin}`).length === 1, 'paquet abîmé sur l\'appareil : jeté, puis redemandé une fois');
 
@@ -832,7 +832,7 @@ async function abime(name) {
   await spoil();
   site.overlay.set(`content/${data.sons.chemin}`, bad);
   await reopen(it, new Date(START.getTime() + 120_000));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('[data-sons="absent"]').waitFor({ timeout: 10_000 });
   await shoot(it.page, `${name}-sons-absents`);
   await audit(it.page, 'sons absents');
@@ -861,7 +861,7 @@ async function compte(name) {
     await account.locator('form button[type="submit"]').click();
   };
   await first(it.page);
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('[data-plier="questions"] > summary').click();
   await it.page.locator('[autocomplete="given-name"]').fill('Alix');
   await it.page.locator('[data-champ="aliment"]').fill('arachide');
@@ -869,7 +869,7 @@ async function compte(name) {
   await begin(it.page);
   await signIn(it.page);
   await until(() => cloud.rows.some((row) => row.payload.langue_depart === '2027-05-10'), 20_000);
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await open(it.page);
   await day(it.page, data, { quick: true });
   await it.page.locator('#lg-fin').waitFor();
@@ -877,7 +877,7 @@ async function compte(name) {
   check(!/Alix|arachide/.test(JSON.stringify(cloud.rows)), 'ni prénom ni aliment dans le compte');
   const other = await newDevice(name);
   await signIn(other.page);
-  await other.page.goto(`${BASE}#/langues`);
+  await other.page.goto(`${BASE}#/langues/zh`);
   const there = await other.page.waitForFunction(() => /Départ dans 133 jours/.test(document.querySelector('.qa-main')?.textContent.replace(/\s/g, ' ') ?? '') && document.querySelector('[data-etat="fait"]') !== null, null, { timeout: 30_000 })
     .then(() => true).catch(() => false);
   check(there, 'deuxième appareil : même jour, même date de départ', clean(await other.page.locator('.qa-main').textContent()).slice(0, 200));
@@ -944,7 +944,7 @@ async function deux(name) {
     await day(it.page, one);
   }
   await reopen(it, new Date(START.getTime() + 2 * DAY));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator(`.qa-hero[data-hero="${two.jours[0].id}"]`).waitFor();
   ok(`sans rien faire, le jour ${two.jours[0].n} suit le jour ${one.jours.at(-1).n}`);
   await shoot(it.page, `${name}-deux-accueil`);
@@ -979,7 +979,7 @@ async function deux(name) {
   await it.page.locator('[data-action="retour"]').click();
   await it.page.locator('.qa-hero[data-hero]').waitFor();
   await reopen(it, new Date(START.getTime() + 3 * DAY));
-  await it.page.goto(`${BASE}#/langues`);
+  await it.page.goto(`${BASE}#/langues/zh`);
   await it.page.locator('.qa-hero[data-hero="fini"]').waitFor();
   const said = clean(await it.page.locator('.qa-hero').textContent());
   check(/La suite n'est pas encore écrite/.test(said) && !/bientôt|semaine prochaine|\d{4}/.test(said), 'après le dernier jour : un message sans date');
@@ -1218,7 +1218,7 @@ async function main() {
   const built = fs.readdirSync(path.join(DIST, 'assets')).filter((file) => file.endsWith('.js')).some((file) => fs.readFileSync(path.join(DIST, 'assets', file), 'utf8').includes(CLOUD));
   if (!built) throw new Error(`l'app de ${DIST} n'est pas construite pour ${CLOUD} : relancer sans --no-build`);
   try {
-    for (const [server, port] of [[web, PORT], [accountServer, CLOUD_PORT]]) await new Promise((resolve, reject) => { server.once('error', reject).listen(port, resolve); });
+    for (const [server, port] of [[web, PORT], [accountServer, CLOUD_PORT]]) await new Promise((resolve, reject) => { server.once('error', (error) => (port === CLOUD_PORT && error.code === 'EADDRINUSE' && ONLY.length > 0 && !ONLY.includes('compte') ? resolve() : reject(error)))      /* the steps in parallel share one account server */.listen(port, resolve); });
     browser = await playwright.chromium.launch();
     for (const name of Object.keys(DEVICES)) {
       if (DEVICE !== '' && DEVICE !== name) continue;

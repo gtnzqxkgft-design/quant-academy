@@ -38,7 +38,7 @@ const texte = ({ today, split }: LangueDuJour): string => (today.day === null ||
 /** One of the two gestures of « Aujourd'hui ». */
 export function LangueGeste({ jour }: { jour: LangueDuJour }) {
   return (
-    <Link href="/langues" className="qa-geste" data-langue={jour.today.kind}>
+    <Link href="/langues/zh" className="qa-geste" data-langue={jour.today.kind}>
       <span className="qa-geste-objet qa-signe" lang="zh-Hans" aria-hidden="true">文</span>
       <b>{jour.titre}</b>
       <span className="qa-geste-sous">{texte(jour)}{jour.reprise ? ', commencé' : ''}</span>
@@ -50,7 +50,7 @@ export function LangueGeste({ jour }: { jour: LangueDuJour }) {
 export function LangueBloc({ jour, fait }: { jour: LangueDuJour; fait: number }) {
   const minutes = jour.split.jour;
   return (
-    <Link href="/langues" className="qa-row qa-block" data-block="langue" data-minutes={minutes}>
+    <Link href="/langues/zh" className="qa-row qa-block" data-block="langue" data-minutes={minutes}>
       <span className="qa-block-icon" aria-hidden="true"><Picto name="langue" size={19} /></span>
       <span className="flex-1 min-w-0">
         <span className="flex items-baseline justify-between gap-3">

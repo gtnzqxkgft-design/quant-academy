@@ -135,7 +135,7 @@ export function CourseCard({ book, modules }: { book: Book; modules: readonly Mo
 
 export function WeekCover({ titre, days, minutes, signe, n }: { titre: string; days: number; minutes: number; signe: string; n: number }) {
   return (
-    <Link href="/langues" className="qa-book" data-semaine={n}>
+    <Link href="/langues/zh" className="qa-book" data-semaine={n}>
       <span className="qa-cover" style={inkOf('langues')}>
         <Couverture matiere="langues" trame />
         <span className="qa-cover-sign" lang="zh-Hans" aria-hidden="true">{signe}</span>

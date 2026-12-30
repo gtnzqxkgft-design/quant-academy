@@ -59,7 +59,7 @@ export function workTypeOf(hash: string): WorkType | null {
   if (hash.startsWith('#/revision')) return 'revision';
   if (hash.startsWith('#/pratique/')) return 'pratique';
   if (hash.startsWith('#/cloture')) return 'cloture';
-  if (hash.startsWith('#/langues/')) return 'langue';
+  if (/^#\/langues\/[a-z]+\/./.test(hash)) return 'langue';      // a day, the words, the ear; not the page of a language
   if (hash.startsWith('#/quiz/') || hash.startsWith('#/test/')) return 'quiz';
   return null;
 }

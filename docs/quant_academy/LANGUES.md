@@ -21,7 +21,7 @@ academy/content/langues/zh/
   S1/sons/*.m4a        les sons
 ```
 
-Une langue sans aucun `S<n>/cartes.md` ne publie rien : l'app reçoit exactement les mêmes fichiers qu'avant. Un jour sans carte n'est pas publié non plus, et ses mots non plus : on peut écrire les jours un par un.
+Une langue sans aucun `S<n>/cartes.md` ne publie aucune leçon. Si elle a une `fiche.toml`, l'app lui garde une place et dit que son cours n'est pas écrit (partie 10). Un jour sans carte n'est pas publié non plus, et ses mots non plus : on peut écrire les jours un par un.
 
 ```
 python3 -m academy.tools.langues                          contrôles, sans rien écrire
@@ -343,3 +343,37 @@ node app/scripts/render-content.mjs app/tests/langues/contenu2
 **Hors connexion.** Les fichiers des langues sont dans leur propre réserve, `qa-langues` (`app/src/offline/langues.ts`). Chacun est vérifié avec son empreinte à chaque ouverture. Un paquet abîmé est jeté, puis redemandé. Une mise à jour coupée laisse la semaine d'avant avec ses propres sons. « Moi » ne dit le chinois gardé que si toutes les semaines publiées et leurs sons y sont ; un fichier absent ou abîmé sur le site n'arrête pas le téléchargement des autres.
 
 **Essais dans un navigateur.** `node app/e2e/langues.mjs` joue la semaine d'exemple. `--only prix` joue un jour de prix (`tests/academy/fixtures/semaine_zh_prix`, compilé dans `app/tests/langues/contenu_prix/` par les deux mêmes commandes qu'au §8). `--only deux` joue les deux semaines, `--contenu non` prend la vraie semaine, `--only semaine` la parcourt en entier, `--jours 3,4` choisit des jours. Le son est décodé et joué jusqu'au bout, mais personne ne l'écoute : il faut un vrai téléphone et une oreille.
+
+## 10. Ouvrir une langue
+
+`#/langues` montre toutes les langues, chacune à sa place. `#/langues/zh` est le cours de chinois. Les autres, anglais, espagnol, italien, japonais, russe et arabe, ont une **fiche** : `academy/content/langues/<code>/fiche.toml`.
+
+```toml
+rang = 5                       # la place dans la liste
+titre = 'Japonais'
+nom = '日本語'                  # la langue dans ses propres mots
+lang = 'ja'                    # pour l'écran et les lecteurs d'écran
+sens = 'ltr'                   # rtl : de droite à gauche
+signe = 'あ'                   # une ou deux lettres, pour sa vignette
+depart = 'commencer'           # ou reprendre
+but = 'Te présenter, te déplacer, commander, et lire les kana sans hésiter.'
+ecriture = 'Deux jeux de 46 signes de base, puis les kanji.'
+etapes = [{ titre = 'Les sons et les kana', contenu = 'Lire les hiragana par petits groupes.' }, { titre = 'La phrase', contenu = 'Le verbe à la fin.' }]
+modules = []                   # des modules déjà écrits qui aident : ['PRO-101']
+```
+
+Tous les champs sont obligatoires. La fiche disparaît de l'app dès qu'une première semaine est publiée. Les commentaires en tête de chaque fiche disent les choix à faire avant d'écrire : lis-les.
+
+**Ajouter une langue** (l'allemand, par exemple) : un dossier de deux lettres et sa fiche. Aucun code à changer.
+
+**Écrire son cours** demande d'abord un travail sur le code, à faire une fois pour toutes. La méthode, les cartes, les révisions et la garde des sons sur l'appareil servent telles quelles. Ce qui ne connaît que le chinois :
+
+| Où | Ce qui est propre au chinois | Ce qu'il faut |
+|---|---|---|
+| `academy/tools/langues.py` | les colonnes `chinois` et `pinyin`, le compte des syllabes et des tons, le découpage en caractères, le contrôle « aucun caractère avant la réponse » (L007) | des colonnes `texte` et `lecture`, `lecture` facultative, et ces contrôles réglés par langue |
+| `app/src/content/langues.ts` et les cartes de `app/src/screens/langues/` | les champs `chinois` et `pinyin`, `lang='zh-Latn-pinyin'` | les mêmes noms neutres, la langue et le sens lus dans l'index |
+| `app/src/App.tsx`, `donnees.ts` | les routes `/langues/zh/…`, `CODE = 'zh'` | la langue lue dans l'adresse |
+| `Langues.tsx`, `MesMots.tsx`, `Oreille.tsx`, `Seance.tsx`, `Today.tsx` | des phrases qui disent « chinois », une seule langue sur la page d'accueil | le titre de la langue, et un choix quand il y en a deux |
+| les événements enregistrés | rien : leurs identifiants commencent déjà par le code (`zh.J1`) | ne pas changer ces identifiants, la progression en dépend |
+
+Fais ce travail sans changer un octet de ce que reçoit le cours de chinois, puis écris une semaine d'essai de la nouvelle langue avant les suivantes. Fais relire cette semaine par une personne qui parle la langue.

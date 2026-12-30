@@ -1,7 +1,7 @@
 // Routes (hash, docs/quant_academy/V2.md §6): #/ Aujourd'hui, #/lecon/:chapitre (cards),
 // #/lecon/:chapitre/texte (reading), #/pratique/:chapitre, #/quiz/:chapitre, #/test/:module, #/carte, #/revision, #/cloture,
-// #/cours (the library), #/cours/matiere/:domaine, #/cours/:module, #/travaux and #/travaux/:carte (work done outside the app), #/moi. Languages (docs/quant_academy/LANGUES.md): #/langues,
-// #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
+// #/cours (the library), #/cours/matiere/:domaine, #/cours/:module, #/travaux and #/travaux/:carte (work done outside the app), #/moi. Languages (docs/quant_academy/LANGUES.md):
+// #/langues (every language), #/langues/:code (its page: the course, or what it will be), #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
 
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Router, Switch, useLocation } from 'wouter';
@@ -26,6 +26,8 @@ const Cloture = lazy(() => import('./screens/work/Cloture').then((m) => ({ defau
 const Works = lazy(() => import('./screens/Works').then((m) => ({ default: m.Works })));
 const WorkAlone = lazy(() => import('./screens/Works').then((m) => ({ default: m.WorkAlone })));
 const Langues = lazy(() => import('./screens/langues/Langues').then((m) => ({ default: m.Langues })));
+const ChoixLangue = lazy(() => import('./screens/langues/Choix').then((m) => ({ default: m.ChoixLangue })));
+const FicheLangue = lazy(() => import('./screens/langues/Choix').then((m) => ({ default: m.FicheLangue })));
 const Seance = lazy(() => import('./screens/langues/Seance').then((m) => ({ default: m.Seance })));
 const Oreille = lazy(() => import('./screens/langues/Oreille').then((m) => ({ default: m.Oreille })));
 const MesMots = lazy(() => import('./screens/langues/MesMots').then((m) => ({ default: m.MesMots })));
@@ -101,7 +103,11 @@ export function App() {
         <Route path="/langues/zh/:jour">
           {(params) => <Shell focus><Suspense fallback={<Pending />}><Seance key={params.jour} jour={decodeURIComponent(params.jour)} /></Suspense></Shell>}
         </Route>
-        <Route path="/langues"><Shell><Suspense fallback={<Pending />}><Langues /></Suspense></Shell></Route>
+        <Route path="/langues/zh"><Shell><Suspense fallback={<Pending />}><Langues /></Suspense></Shell></Route>
+        <Route path="/langues/:code">
+          {(params) => <Shell><Suspense fallback={<Pending />}><FicheLangue key={params.code} code={params.code} /></Suspense></Shell>}
+        </Route>
+        <Route path="/langues"><Shell><Suspense fallback={<Pending />}><ChoixLangue /></Suspense></Shell></Route>
         <Route path="/studio/:experience">
           {(params) => <Shell><Suspense fallback={<Pending />}><Studio experience={params.experience} /></Suspense></Shell>}
         </Route>

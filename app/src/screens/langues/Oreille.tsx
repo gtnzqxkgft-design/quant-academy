@@ -103,7 +103,7 @@ function Ecran({ langue, state, weeks, ouvertes, monde: sans }:
   return (
     <div className="qa-page lg" data-ecran="oreille">
       <header className="mb-5">
-        <p className="qa-eyebrow"><Link href="/langues" className="lg-retour">Chinois</Link></p>
+        <p className="qa-eyebrow"><Link href="/langues/zh" className="lg-retour">Chinois</Link></p>
         <h1 className="qa-h1 mt-1">Oreille</h1>
       </header>
       <Manquantes semaines={ouvertes.manquantes} quoi="paires" retry={ouvertes.retry} />

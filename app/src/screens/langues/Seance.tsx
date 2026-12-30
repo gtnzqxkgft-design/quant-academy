@@ -38,7 +38,7 @@ export function Introuvable({ texte, retry }: { texte: string; retry?: () => voi
         <p className="font-semibold">{texte}</p>
         <div className="mt-5 flex justify-center gap-2 flex-wrap">
           {retry && <button type="button" className="qa-btn qa-btn-primary" onClick={retry}>Réessayer</button>}
-          <Link href="/langues" className="qa-btn qa-btn-secondary">Retour au chinois</Link>
+          <Link href="/langues/zh" className="qa-btn qa-btn-secondary">Retour au chinois</Link>
         </div>
       </div>
     </div>
@@ -130,7 +130,7 @@ function Deroule({ jour, day, days, langue, ouverte, state, events, fiche, moi }
   const moment = slot.etape.moment === 'seance' ? '' : `${MOMENTS[slot.etape.moment]} · `;
   return (
     <div className="qa-lesson lg" data-slot={slot.kind === 'fin' && !over ? 'pause' : slot.kind} data-cle={slot.key} data-sons={ouverte.sons} data-court={court ? 'true' : undefined}>
-      <WorkBar closeHref="/langues" closeLabel="Quitter la séance" value={steps > 0 ? passed / steps : 0} progressLabel="Avancement du jour"
+      <WorkBar closeHref="/langues/zh" closeLabel="Quitter la séance" value={steps > 0 ? passed / steps : 0} progressLabel="Avancement du jour"
         sub={slot.kind === 'fin' ? `Jour ${day.n}` : `${moment}${slot.etape.titre}, ${minutesDe(slot.etape, court)} min`}
         end={<>
           {at > 0 && !over && <button type="button" className="qa-back" onClick={back} data-action="precedente"><Icon name="arrow-left" size={15} strokeWidth={2} />Précédente</button>}
@@ -201,7 +201,7 @@ function Pause({ fini, suite, jour, court, onNext, onCourt }: { fini: Moment; su
         <h1 className="qa-h2 mt-5" id="lg-pause">{FINIE[fini]}</h1>
         {part && <p className="mt-2">{avant ? `Il reste ${RESTE[part.moment]}` : `La suite ${PLUS_TARD[part.moment]}`}{'\u202f'}: {etapesDites(part.etapes)}. {part.minutes} min.</p>}
         <p className="qa-hint mt-2">Une langue se retient mieux en plusieurs fois. Ta place est gardée.</p>
-        <Link href="/langues" className="qa-btn qa-btn-primary mt-7" data-action="arreter">M'arrêter ici</Link>
+        <Link href="/langues/zh" className="qa-btn qa-btn-primary mt-7" data-action="arreter">M'arrêter ici</Link>
         <button type="button" className="qa-btn qa-btn-quiet mt-2" onClick={onNext} data-action="continuer">Continuer maintenant</button>
         {onCourt && <button type="button" className="qa-btn qa-btn-quiet mt-1" onClick={onCourt} data-action="jour-court">Passer en jour court</button>}
       </section>
@@ -252,7 +252,7 @@ function Fin({ jour, day, days, monde, events, revu, connus, parle }:
       {spoken && <Declarer compte={parle} events={events} />}
       <p className="qa-hint mt-6 text-center">{revu ? 'Rien ne change dans ton programme.' : after ? `Demain, jour ${after.n}${'\u202f'}: ${after.titre}.` : 'La suite n\'est pas encore écrite. Tes mots et ton oreille continuent.'}</p>
       <div className="mt-6 flex flex-col items-center gap-2">
-        <Link href="/langues" className="qa-btn qa-btn-primary" data-action="retour">Retour au chinois</Link>
+        <Link href="/langues/zh" className="qa-btn qa-btn-primary" data-action="retour">Retour au chinois</Link>
         <Link href="/" className="qa-btn qa-btn-quiet">Aujourd'hui</Link>
       </div>
     </section>

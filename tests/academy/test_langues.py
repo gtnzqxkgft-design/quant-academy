@@ -479,6 +479,33 @@ def test_no_line_breaks_before_a_french_question_mark(copy: Path) -> None:
     assert found['zh.p002'] == 'Au revoir\u202f! Déjà\u202f?'
 
 
+def test_a_language_not_written_yet_has_its_place_in_the_index(copy: Path, types: dict[str, list[str]], week: dict[str, Any]) -> None:
+    sheet = (REAL.parent / 'ar' / langues.FICHE).read_text(encoding='utf-8')
+    (copy / 'langues' / 'ar').mkdir()
+    (copy / 'langues' / 'ar' / langues.FICHE).write_text(sheet, encoding='utf-8')
+    (copy / 'langues' / 'zh' / langues.FICHE).write_text(sheet.replace("'ar'", "'zh'"), encoding='utf-8')     # published: no sheet
+    index = json.loads(langues.compile_langues(copy)[langues.INDEX])
+    assert [one['code'] for one in index['langues']] == ['zh'] and [one['code'] for one in index['a_venir']] == ['ar']
+    assert index['a_venir'][0]['sens'] == 'rtl' and _check_types(week, index, types) == []
+
+
+@pytest.mark.parametrize('old, new', [("lang = 'ar'", "lang = 'en'"), ("sens = 'rtl'", "sens = 'droite'"), ('rang = 7\n', ''), ('modules = []', "modules = ['arabe']")])
+def test_a_wrong_sheet_is_refused(tmp_path: Path, old: str, new: str) -> None:
+    sheet = (REAL.parent / 'ar' / langues.FICHE).read_text(encoding='utf-8')
+    assert old in sheet
+    (tmp_path / 'langues' / 'ar').mkdir(parents=True)
+    (tmp_path / 'langues' / 'ar' / langues.FICHE).write_text(sheet.replace(old, new), encoding='utf-8')
+    with pytest.raises(langues.LanguesError, match='L001'):
+        langues.compile_langues(tmp_path)
+
+
+def test_every_real_sheet_has_its_own_place() -> None:
+    sheets = [langues.read_fiche(path.parent) for path in sorted(REAL.parent.glob(f'*/{langues.FICHE}'))]
+    assert {one['code'] for one in sheets} >= {'en', 'es', 'it', 'ja', 'ru', 'ar'} and len({one['rang'] for one in sheets}) == len(sheets)
+    written = {path.name for path in (REAL.parents[1] / 'modules').iterdir() if list(path.glob('C*/cartes.md'))}
+    assert {module for one in sheets for module in one['modules']} <= written
+
+
 def test_command_line_refuses_a_folder_without_languages(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert langues.main(['--racine', str(tmp_path)]) == 2
     assert 'attend un dossier de contenu' in capsys.readouterr().err

@@ -61,7 +61,7 @@ function Ecran({ langue, state, weeks, ouvertes, monde: sans }:
   return (
     <div className="qa-page lg" data-ecran="mots">
       <header className="mb-5">
-        <p className="qa-eyebrow"><Link href="/langues" className="lg-retour">Chinois</Link></p>
+        <p className="qa-eyebrow"><Link href="/langues/zh" className="lg-retour">Chinois</Link></p>
         <h1 className="qa-h1 mt-1">Mes mots</h1>
       </header>
       <Manquantes semaines={ouvertes.manquantes} quoi="mots" retry={ouvertes.retry} />
@@ -79,7 +79,7 @@ function Ecran({ langue, state, weeks, ouvertes, monde: sans }:
             <p className="qa-hint mt-2">{met.length === 0 ? 'Les mots d\'un jour arrivent ici quand le jour est fait.'
               : queue.postponed > 0 ? 'Tes 20 minutes sont faites. Le reste attend demain.'
               : `Le prochain revient ${dateTimeText(new Date(Math.max(nextDay(now).getTime(), new Date(retour(cards)).setHours(0, 0, 0, 0))), now)}.`}</p>
-            {met.length === 0 && <Link href="/langues" className="qa-btn qa-btn-secondary mt-5">Retour au chinois</Link>}
+            {met.length === 0 && <Link href="/langues/zh" className="qa-btn qa-btn-secondary mt-5">Retour au chinois</Link>}
           </>
         )}
       </section>

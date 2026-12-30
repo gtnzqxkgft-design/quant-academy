@@ -3,7 +3,7 @@
 // avoid stay on this device.
 
 import { useState } from 'react';
-import { useLocation } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import type { LangueInfo } from '../../content/langues';
 import { changeSettings } from '../../store/events';
 import { daysOf, dayOf, splitWeek, weekMinutes, type LangueState } from '../../store/langues';
@@ -120,7 +120,7 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
     return (
       <form className="qa-ordi lg" onSubmit={(event) => { event.preventDefault(); void save(); }} data-ecran="questions">
         <header className="mb-5 md:mb-7">
-          <p className="qa-eyebrow">Langues</p>
+          <p className="qa-eyebrow"><Link href="/langues" className="lg-retour">Langues</Link></p>
           <h1 className="qa-h1 mt-1">{langue.titre}</h1>
         </header>
         <div className="qa-deux">

@@ -13,8 +13,10 @@ from __future__ import annotations
 #   S<n>/cartes.md, S<n>/cartes.toml
 #   S<n>/sons/sons.tsv and its .m4a
 #
-# A language with data but no S<n>/cartes.md publishes nothing. export_web.py calls compile_langues() and refuses the
-# whole export when it fails. Problems are ContentError with one code by family: L001 file or column, L002 data, L003
+# A language with data but no S<n>/cartes.md publishes no lesson. Its fiche.toml, if there is one, holds its place in the app:
+# « a_venir » in index.json, what the course will be and that it is not written yet. A published language needs none.
+#
+# export_web.py calls compile_langues() and refuses the whole export when it fails. Problems are ContentError with one code by family: L001 file or column, L002 data, L003
 # grammar of cartes.md and cartes.toml, L004 sound, L005 licence, L006 sentence to have reviewed first, L007 text shown.
 # The Markdown fields end in `_md`, as everywhere: app/scripts/render-content.mjs adds their `_html`.
 
@@ -45,6 +47,7 @@ INDEX = f'{LANGUES_DIR}/index.json'
 MOTS, PHRASES, DIALOGUES, PAIRES = 'mots.tsv', 'phrases.tsv', 'dialogues.tsv', 'paires.tsv'
 PRIX = 'prix.tsv'                           # optional: the prices a student hears and types in figures
 SONS_TSV = 'sons.tsv'
+FICHE = 'fiche.toml'                        # the place of a language whose course is not written
 BUNDLE_TYPE = 'audio/mp4'
 HASH_CHARS = 8                              # in the name of a bundle, like the spreadsheet files
 PRINT_CHARS = 16                            # fingerprint, as in fichiers.json
@@ -1442,6 +1445,43 @@ def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
 
 
+# --- A language whose course is not written ---------------------------------------------------------------------------
+
+_FICHE_TEXTS = ('titre', 'nom', 'lang', 'signe', 'but', 'ecriture')
+_FICHE_KEYS = {*_FICHE_TEXTS, 'rang', 'sens', 'depart', 'etapes', 'modules'}
+
+
+def read_fiche(folder: Path) -> dict[str, Any]:
+    """The entry of `a_venir` in index.json. ContentError when the file is not as LANGUES.md, part 10, says."""
+    name = f'{LANGUES_DIR}/{folder.name}/{FICHE}'
+    data = content.parse_toml(content.read_content_text(folder / FICHE, name), name)
+
+    def wrong(message: str) -> ContentError:
+        return ContentError(message, name, code='L001')
+
+    if not _CODE_RE.match(folder.name):
+        raise wrong(f'dossier « {folder.name} » : deux lettres attendues (en)')
+    if set(data) != _FICHE_KEYS:
+        raise wrong(f'champs attendus, tous et seulement eux : {", ".join(sorted(_FICHE_KEYS))}')
+    for key in _FICHE_TEXTS:
+        if not isinstance(data[key], str) or not data[key].strip():
+            raise wrong(f'{key} : un texte est attendu')
+    if not re.fullmatch(r'[a-z]{2}(-[A-Za-z]+)*', data['lang']) or data['lang'][:2] != folder.name:
+        raise wrong('lang : le code du dossier, « en » ou « en-GB »')
+    if data['sens'] not in ('ltr', 'rtl') or data['depart'] not in ('reprendre', 'commencer') or type(data['rang']) is not int:
+        raise wrong('sens = ltr ou rtl, depart = reprendre ou commencer, rang = un entier')
+    steps = data['etapes']
+    if not isinstance(steps, list) or not 2 <= len(steps) <= 6 or not all(
+            isinstance(step, dict) and set(step) == {'titre', 'contenu'} and all(isinstance(v, str) and v.strip() for v in step.values())
+            for step in steps):
+        raise wrong('etapes : de deux à six { titre, contenu }')
+    if not isinstance(data['modules'], list) or not all(isinstance(one, str) and re.fullmatch(r'[A-Z]+-\d{3}', one) for one in data['modules']):
+        raise wrong('modules : une liste de modules déjà écrits, vide s\'il n\'y en a pas')
+    return {'code': folder.name, 'rang': data['rang'], **{key: french(data[key].strip()) for key in _FICHE_TEXTS}, 'sens': data['sens'],
+            'depart': data['depart'], 'etapes': [{key: french(step[key].strip()) for key in ('titre', 'contenu')} for step in steps],
+            'modules': data['modules']}
+
+
 # --- Every language -----------------------------------------------------------------------------------------------------
 
 def check(root: Path | None = None) -> tuple[dict[str, bytes], list[str], list[str]]:
@@ -1450,18 +1490,26 @@ def check(root: Path | None = None) -> tuple[dict[str, bytes], list[str], list[s
     files: dict[str, bytes] = {}
     problems: list[str] = []
     notes: list[str] = []
-    published = []
+    published, planned = [], []
     if base.is_dir():
         for folder in sorted(path for path in base.iterdir() if path.is_dir()):
-            language = _Langue(folder)
-            entry = language.run()
-            files.update(language.files)
-            problems += language.problems
-            notes += language.notes
+            entry = None
+            if (folder / 'langue.toml').is_file() or not (folder / FICHE).is_file():
+                language = _Langue(folder)
+                entry = language.run()
+                files.update(language.files)
+                problems += language.problems
+                notes += language.notes
             if entry is not None:
                 published.append(entry)
-    if published:
-        files[INDEX] = _json_bytes({'id': 'langues', 'langues': published})
+            elif (folder / FICHE).is_file():
+                try:
+                    planned.append(read_fiche(folder))
+                except ContentError as error:
+                    problems.append(str(error))
+    if published or planned:
+        planned.sort(key=lambda one: (one['rang'], one['code']))
+        files[INDEX] = _json_bytes({'id': 'langues', 'langues': published, **({'a_venir': planned} if planned else {})})
     return files, problems, notes
 
 
