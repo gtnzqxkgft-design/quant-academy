@@ -109,6 +109,13 @@ export function dateTimeText(date: Date, now: Date = new Date()): string {
 
 /** 'Algèbre : calcul, équations et inéquations' -> 'Algèbre' (a module named in a button, a sentence or the sky). The space
  * before the colon is a non-breaking one in the compiled content (scripts/render-content.mjs). */
+export function daysAgo(days: number): string {
+  if (days <= 0) return "aujourd'hui";
+  if (days === 1) return 'hier';
+  if (days < 14) return `il y a ${days} jours`;
+  return days < 60 ? `il y a ${Math.round(days / 7)} semaines` : `il y a ${Math.round(days / 30)} mois`;
+}
+
 export function shortTitle(title: string): string {
   return title.split(/\s:\s/)[0]!;
 }

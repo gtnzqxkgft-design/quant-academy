@@ -7,7 +7,7 @@ import { Link } from 'wouter';
 import type { ChapterContent, Manifest } from '../content/types';
 import { findChapter, loadChapter, loadManifest, keepChapters, type ChapterEntry } from '../content/loader';
 import { pathStatus } from '../engine/path';
-import { addDays, dayKey, startOfWeek, weekday, WEEKDAYS } from '../engine/time/calendar';
+import { addDays, dayKey, daysBetween, startOfWeek, weekday, WEEKDAYS } from '../engine/time/calendar';
 import { minutesByDay, minutesByWeek, weeklyStreak } from '../engine/time/week';
 import { chapterShare, type ChapterProgress } from '../store/derive';
 import { appendAll, append, changeSettings, chapterResumed, chapterSetAside } from '../store/events';
@@ -16,8 +16,10 @@ import { passModule, useDrafts } from '../store/moduleTest';
 import { keptOffline, leftOf, nextOf, practiceTarget, toVerify, type ContinueMode, type Work } from '../store/next';
 import { todayQueue } from '../store/review';
 import { useLearner, useNow } from '../store/useLearner';
+import { recentWins, type Win } from '../store/wins';
 import { useNext } from '../store/useNext';
-import { aboutDuration, hoursText, longDate, plural, shortTitle } from '../ui/format';
+import { aboutDuration, daysAgo, hoursText, longDate, plural, shortTitle } from '../ui/format';
+import { ProgressBar } from '../ui/bits';
 import { Icon } from '../ui/icons';
 import { chapterChoices, Known, useFocusNext, type KnownChoice } from '../ui/Known';
 import { Constellation, Nuit, type Point } from '../ui/Nuit';
@@ -57,15 +59,18 @@ export function useManifest(): { manifest: Manifest | null; error: string | null
   return { manifest, error, retry: () => setAttempt((n) => n + 1) };
 }
 
-/** The date, and the hours of the week with their ring: a touch shows the week. */
+/** The date, and the time of the day against its goal (on the day off, the week's): a touch shows the week. */
 function DayLine({ learner, now }: { learner: LearnerState; now: Date }) {
-  const { minutes, goalMin } = weekOf(learner, now);
+  const off = learner.settings.repos === weekday(now);
+  const week = weekOf(learner, now);
+  const minutes = off ? week.minutes : minutesByDay(learner.blocks.values()).get(dayKey(now)) ?? 0;
+  const goalMin = off ? week.goalMin : dailyGoal(learner);
   const turn = 2 * Math.PI * 8.5;
   const v = goalMin > 0 ? Math.min(1, minutes / goalMin) : 0;
   return (
     <div className="qa-jour">
       <span>{longDate(now)}</span>
-      <button type="button" data-action="semaine" aria-label={`${hoursText(minutes)} sur ${hoursText(goalMin)} cette semaine, voir la semaine`}
+      <button type="button" data-action="semaine" aria-label={`${hoursText(minutes)} sur ${hoursText(goalMin)} ${off ? 'cette semaine' : "aujourd'hui"}, voir la semaine`}
         onClick={() => document.getElementById('semaine')?.scrollIntoView({ block: 'center', behavior: 'smooth' })}>
         <span>{hoursText(minutes)} sur {hoursText(goalMin)}</span>
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" strokeWidth="3.5" aria-hidden="true">
@@ -149,6 +154,11 @@ function AllDone({ work, due, now, day }: { work: Work; due: number; now: Date; 
   );
 }
 
+/** The goal of the week shared between its working days, in minutes. */
+function dailyGoal({ settings }: LearnerState): number {
+  return ((settings.objectif_h ?? 0) * 60) / (settings.repos === null ? 7 : 6);
+}
+
 function weekOf(learner: LearnerState, now: Date) {
   const streak = weeklyStreak(minutesByWeek(learner.blocks.values()), learner.settings, learner.first, now);
   return { streak, minutes: streak.current.minutes, goalMin: streak.current.goal_min || (learner.settings.objectif_h ?? 0) * 60 };
@@ -157,9 +167,9 @@ function weekOf(learner: LearnerState, now: Date) {
 /** The week in seven bars, each against its share of the goal. A missed week asks for nothing. */
 function Week({ learner, now }: { learner: LearnerState; now: Date }) {
   const { streak, minutes, goalMin } = weekOf(learner, now);
-  const { repos, objectif_h: goal, serie } = learner.settings;
+  const { repos, serie } = learner.settings;
   const byDay = minutesByDay(learner.blocks.values());
-  const daily = ((goal ?? 0) * 60) / (repos === null ? 7 : 6);
+  const daily = dailyGoal(learner);
   const monday = startOfWeek(now);
   const days = WEEKDAYS.map((name, k) => ({ name, minutes: byDay.get(dayKey(addDays(monday, k))) ?? 0 }));
   const said = days.filter((day) => day.minutes > 0).map((day) => `${day.name} ${hoursText(day.minutes)}`).join(', ') || 'rien encore cette semaine';
@@ -190,9 +200,32 @@ function PathRow({ work }: { work: Work }) {
       <span className="flex-1 min-w-0">
         <span className="qa-row-title block">{path ? path.titre : 'Tous les chapitres'}</span>
         <span className="qa-row-meta block">{status && !status.waits ? `Module ${status.position} sur ${status.total}, et ce qui vient ensuite` : 'Ce qui est fait, et ce qui vient ensuite'}</span>
+        {status && !status.waits && <span className="block mt-3"><ProgressBar value={status.done / Math.max(1, status.total)} label={`${plural(status.done, 'module fini', 'modules finis')} sur ${status.total}`} /></span>}
       </span>
       <Icon name="chevron-right" size={20} className="text-ink-2 flex-none" />
     </Link>
+  );
+}
+
+const WIN_WORDS: Record<Win['kind'], string> = { quiz: 'Quiz réussi', test: 'Test réussi', lecon: 'Leçon terminée' };
+
+/** What was finished or proved last: nothing is shown before the first one. */
+function Wins({ wins, now }: { wins: Win[]; now: Date }) {
+  if (wins.length === 0) return null;
+  return (
+    <section className="qa-acquis mt-3" aria-labelledby="qa-acquis">
+      <h2 id="qa-acquis">Tes derniers acquis</h2>
+      <ul>
+        {wins.map((win) => (
+          <li key={win.chapter} data-genre={win.kind}>
+            <Link href={`/pratique/${win.chapter}`}>
+              <i aria-hidden="true"><Icon name={win.kind === 'lecon' ? 'check' : 'sparkle'} size={16} strokeWidth={2.4} /></i>
+              <span><b>{win.titre}</b><span>{WIN_WORDS[win.kind]}, {daysAgo(daysBetween(win.ts, now))}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -360,6 +393,7 @@ export function Today() {
           <div style={{ order: 4 }}>
             <Week learner={learner} now={now} />
             <PathRow work={work} />
+            <Wins wins={recentWins(manifest, learner, progress)} now={now} />
             <WorksRow className="mt-3" />
             <AccountHint events={events} />
             <PauseOffer />

@@ -3,7 +3,7 @@ import type { ChapterInfo, Manifest, ModuleInfo } from '../../content/types';
 import type { QaEvent } from '../../store/db';
 import { deriveProgress } from '../../store/derive';
 import { deriveLearner } from '../../store/learner';
-import { currentStar, isLit, levelWords, nearGoals, skyStates } from './state';
+import { currentStar, dueByModule, isLit, levelWords, moduleStatus, nearGoals, skyStates } from './state';
 
 function chapter(id: string, notions: string[], n_cards = 10): ChapterInfo {
   return {
@@ -123,5 +123,26 @@ describe('sky states', () => {
     expect(here(all, 'MATH-101.C1')).toBe('MATH-102');
     expect(here([answer('MATH-101.C1:a', '2026-12-01T10:00:00.000000Z'), ...all])).toBe('MATH-102');
     expect(here([aside('MATH-101.C1')], 'MATH-101.C1')).toBe('MATH-101');
+  });
+});
+
+describe('one word for a module', () => {
+  it('waits for the prerequisites, then is available, then in progress', () => {
+    const none = states([]);
+    expect(moduleStatus(none.get('MATH-102')!, ['MATH-101'], none)).toBe('redaction');
+    expect(moduleStatus(none.get('MATH-101')!, [], none)).toBe('disponible');
+    expect(moduleStatus(none.get('MATH-101')!, ['MATH-102'], none)).toBe('attente');
+    const begun = states([answer('MATH-101.C1:a', '2026-12-16T10:00:00.000Z')]);
+    expect(moduleStatus(begun.get('MATH-101')!, ['MATH-102'], begun)).toBe('en-cours');
+  });
+  it('a chapter set aside opens the way, and a review due comes first', () => {
+    const base = states([]).get('MATH-101')!;
+    const aside = new Map([['MATH-101', { ...base, chapters: base.chapters.map((c) => ({ ...c, aside: true })) }]]);
+    expect(moduleStatus(base, ['MATH-101'], aside)).toBe('disponible');
+    expect(moduleStatus({ ...base, level: 'allumee' }, [], aside)).toBe('maitrise');
+    expect(moduleStatus({ ...base, level: 'allumee' }, [], aside, 2)).toBe('a-revoir');
+  });
+  it('counts the reviews by module', () => {
+    expect([...dueByModule([{ chapter: 'MATH-101.C1' }, { chapter: 'MATH-101.C2' }, { chapter: 'INFO-101.C1' }])]).toEqual([['MATH-101', 2], ['INFO-101', 1]]);
   });
 });

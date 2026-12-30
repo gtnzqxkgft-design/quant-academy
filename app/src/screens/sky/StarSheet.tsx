@@ -11,7 +11,7 @@ import { plural, shortTitle, namedModules } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { PHASE_LABELS, type SkyLayout } from './layout';
-import { chapterWords, isLit, levelWords, nextStep, type Goal, type StarState } from './state';
+import { chapterWords, isLit, levelWords, moduleStatus, nextStep, STATUS_WORDS, type Goal, type StarState } from './state';
 
 function StarGlyph({ state, size = 22, domain }: { state: StarState; size?: number; domain?: Domain }) {
   return (
@@ -32,13 +32,14 @@ function hoursText(hours: number): string {
   return `environ ${hours.toLocaleString('fr-FR')} h`;
 }
 
-export function StarSheet({ id, manifest, layout, states, path, current, goals, onPick, onClose, labelledBy }: {
+export function StarSheet({ id, manifest, layout, states, path, current, due, goals, onPick, onClose, labelledBy }: {
   id: string;
   manifest: Manifest;
   layout: SkyLayout;
   states: ReadonlyMap<string, StarState>;
   path: ParcoursInfo | null;
   current: string | null;
+  due: number;
   goals: Goal[];
   onPick: (id: string) => void;
   onClose: () => void;
@@ -54,6 +55,7 @@ export function StarSheet({ id, manifest, layout, states, path, current, goals, 
   const module = star.module;
   const department = manifest.departments.find((d) => d.id === module.departement);
   const step = nextStep(state);
+  const status = moduleStatus(state, star.prereqs, states, due);
   const missing = star.prereqs.filter((p) => !isLit(states.get(p)));
   const goal = goals.find((g) => g.star === id && g.kind !== 'premiere');
   const leadsTo = star.next;
@@ -93,7 +95,8 @@ export function StarSheet({ id, manifest, layout, states, path, current, goals, 
       <p className="qa-starsheet-state" data-level={state.level}>
         <StarGlyph state={state} domain={module.domain} />
         <span>
-          {levelWords(state)}{id === current ? ' · tu es ici' : ''}
+          <b className="qa-etat" data-etat={status}>{STATUS_WORDS[status]}</b>
+          {levelWords(state) !== STATUS_WORDS[status] && <span className="block mt-1">{levelWords(state)}{id === current ? ' · tu es ici' : ''}</span>}
         </span>
       </p>
       {goal && <p className="qa-starsheet-goal"><Icon name="sparkle" size={16} />{goal.text}</p>}
@@ -106,6 +109,11 @@ export function StarSheet({ id, manifest, layout, states, path, current, goals, 
           </Link>
           <p className="qa-hint mt-2">{step.hint}</p>
         </>
+      )}
+      {due > 0 && (
+        <Link href="/revision" className="qa-btn qa-btn-secondary qa-btn-block mt-3" data-action="etoile-reviser">
+          <Icon name="review" size={18} />Réviser, {plural(due, 'question')}
+        </Link>
       )}
       {!state.written && (
         <p className="qa-starsheet-note mt-4">

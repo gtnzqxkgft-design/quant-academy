@@ -269,6 +269,16 @@ async function sky(browser, device, scheme, manifest) {
   await shoot(page, `${tag}-carte`);
 
   // The sheet of a written module: « Commencer » leads to its first lesson.
+  // The first view: around the star he stands on, close enough to read its name; then the whole sky on request.
+  const here = await page.evaluate(() => {
+    const panel = document.querySelector('.qa-skymap').getBoundingClientRect();
+    const star = document.querySelector('.qa-star[data-current] .qa-star-core')?.getBoundingClientRect();
+    return star ? { x: (star.x + star.width / 2 - panel.x) / panel.width, y: (star.y + star.height / 2 - panel.y) / panel.height } : null;
+  });
+  if (!here || here.x < 0.2 || here.x > 0.8 || here.y < 0.15 || here.y > 0.8) fail(`${where} : la carte ne s'ouvre pas sur l'étoile « tu es ici » (${JSON.stringify(here)})`);
+  else ok(`la carte s'ouvre sur l'étoile « tu es ici » (${Math.round(100 * here.x)} %, ${Math.round(100 * here.y)} %)`);
+  await page.getByRole('button', { name: 'Voir tout le ciel' }).click();
+  await page.waitForTimeout(500);
   const home = await view(page);
   const first = manifest.modules.find((m) => m.chapitres.some((c) => c.n_cards > 0));
   const notWritten = manifest.modules.find((m) => m.domain === 'physique' && !m.chapitres.some((c) => c.n_cards > 0) && m.phase === 1);
@@ -475,8 +485,8 @@ async function installable(browser, served, manifest) {
 
   // Every course is kept on the device, the one opened before the service worker took control included (horsligne.mjs).
   const lesson = manifest.modules.flatMap((m) => m.chapitres).find((c) => c.n_cards > 0).id;
-  const { fichiers, classeurs } = readJson(path.join(DIST, 'content', 'fichiers.json'));
-  const listed = Object.keys(fichiers).length + Object.keys(classeurs).length;
+  const { fichiers, classeurs, moteur } = readJson(path.join(DIST, 'content', 'fichiers.json'));   // Python's slices are kept in the same store
+  const listed = Object.keys({ ...fichiers, ...classeurs, ...moteur?.fichiers }).length;
   let kept = 0;
   for (let k = 0; k < 200 && kept < listed; k += 1) {
     await page.waitForTimeout(300);

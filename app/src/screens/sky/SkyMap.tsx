@@ -11,7 +11,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import type { Domain } from '../../content/types';
 import { Icon } from '../../ui/icons';
 import { SLOT, type SkyLayout, type StarNode } from './layout';
-import { levelWords, type StarState } from './state';
+import { levelWords, moduleStatus, type ModuleStatus, type StarState } from './state';
 
 export interface Area { x0: number; y0: number; x1: number; y1: number }
 
@@ -26,6 +26,7 @@ interface Props {
   path: ReadonlySet<string> | null;      // modules of the learning path followed: the others stand back
   selected: string | null;
   current: string | null;
+  due: ReadonlyMap<string, number>;      // reviews due today, by module
   fresh: ReadonlySet<string>;
   onSelect: (id: string | null) => void;
   freeArea: () => Area | undefined;
@@ -35,6 +36,7 @@ interface View { k: number; x: number; y: number }
 
 const K_MAX = 3.2;
 const READ_K = 1.75;                 // zoom at which every name is readable (a slot of ~105 px)
+const OPEN_K = 1.15;                 // zoom of the first view, around the star he stands on
 const SHORT: Record<Domain, string> = {
   maths: 'Maths', physique: 'Physique', info: 'Info', ia: 'IA', finance: 'Finance', pro: 'Pro',
 };
@@ -47,14 +49,14 @@ function sparkPath(r: number): string {
   return `M0 ${-r}L${a} ${-a}L${r} 0L${a} ${a}L0 ${r}L${-a} ${a}L${-r} 0L${-a} ${-a}Z`;
 }
 
-function Star({ star, state, selected, current, fresh, onPath }:
-  { star: StarNode; state: StarState | undefined; selected: boolean; current: boolean; fresh: boolean; onPath: boolean | null }) {
+function Star({ star, state, status, selected, current, fresh, onPath }:
+  { star: StarNode; state: StarState | undefined; status: ModuleStatus; selected: boolean; current: boolean; fresh: boolean; onPath: boolean | null }) {
   const level = state?.level ?? 'redaction';
   const light = state?.light ?? 0;
   const lit = light > 0;
   const r = star.r;
   return (
-    <g className="qa-star" data-level={level} data-domain={star.domain} data-id={star.id}
+    <g className="qa-star" data-level={level} data-etat={status} data-domain={star.domain} data-id={star.id}
       data-path={onPath === null ? undefined : onPath ? 'in' : 'out'}
       data-selected={selected ? 'true' : undefined} data-current={current ? 'true' : undefined}
       data-fresh={fresh ? 'true' : undefined} data-featured={selected || current || state?.written || lit ? 'true' : undefined}
@@ -70,6 +72,7 @@ function Star({ star, state, selected, current, fresh, onPath }:
         )}
         <circle className="qa-star-core" r={lit ? r * 0.92 : r * (level === 'redaction' ? 0.78 : 0.9)} />
         {state?.written && <circle className="qa-star-ring" r={r + 3.6} />}
+        {status === 'a-revoir' && <circle className="qa-star-due" r={r + 5.6} />}
         {current && <circle className="qa-star-here" r={r + 7.5} />}
         {selected && <circle className="qa-star-sel" r={r + 11} />}
       </g>
@@ -83,7 +86,7 @@ function Star({ star, state, selected, current, fresh, onPath }:
 }
 
 export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
-  { layout, states, path, selected, current, fresh, onSelect, freeArea }, ref) {
+  { layout, states, path, selected, current, due, fresh, onSelect, freeArea }, ref) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
@@ -214,6 +217,18 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
     else setView(target);
   }, [animateTo, kFit, layout, setView]);
 
+  /** The first view: where he stands, close enough to read the names; the whole sky when there is nowhere to stand. */
+  const open = useCallback(() => {
+    const star = current ? layout.byId.get(current) : undefined;
+    const { w, h } = size.current;
+    if (!star || w === 0) { home(false); return; }
+    const k = Math.min(K_MAX, Math.max(kFit(), OPEN_K));
+    setView({ k, x: w / 2 - star.x * k, y: h * 0.36 - star.y * k });
+  }, [current, home, kFit, layout, setView]);
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => { if (!moved.current) openRef.current(); }, [current]);
+
   const flyTo = useCallback((id: string, area?: Area) => {
     const star = layout.byId.get(id);
     if (!star) return;
@@ -244,7 +259,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
       if (r.width === size.current.w && r.height === size.current.h) return;
       const first = size.current.w === 0;
       size.current = { w: r.width, h: r.height };
-      if (first || !moved.current) home(false);
+      if (first || !moved.current) openRef.current();
       else setView(view.current);
     };
     measure();
@@ -252,7 +267,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [home, setView]);
+  }, [setView]);
 
   // ---- pointer, wheel, keyboard --------------------------------------------------------------------------
 
@@ -467,6 +482,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
   useEffect(() => () => {
     stop();
     if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;   // or the map mounted again would wait for a frame that never comes
   }, [stop]);
 
   const key = (e: React.KeyboardEvent) => {
@@ -489,7 +505,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
       zoomAt(1 / 1.5, w / 2, h / 2, true);
     } else if (e.key === '0') {
       e.preventDefault();
-      moved.current = false;
+      moved.current = true;
       home(true);
     } else if (e.key === 'Escape') {
       onSelect(null);
@@ -591,7 +607,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
           {focus && <path className="qa-sky-focus-in" d={focus.into} />}
           {focus && <path className="qa-sky-focus-out" d={focus.out} />}
           {layout.stars.map((star) => (
-            <Star key={star.id} star={star} state={states.get(star.id)} selected={star.id === selected}
+            <Star key={star.id} star={star} state={states.get(star.id)} status={states.has(star.id) ? moduleStatus(states.get(star.id)!, star.prereqs, states, due.get(star.id)) : 'redaction'} selected={star.id === selected}
               current={star.id === current} fresh={fresh.has(star.id)} onPath={path ? path.has(star.id) : null} />
           ))}
         </g>
@@ -626,7 +642,7 @@ export const SkyMap = forwardRef<SkyMapHandle, Props>(function SkyMap(
         <button type="button" className="qa-skymap-tool" aria-label="Dézoomer" onClick={() => zoomAt(1 / 1.6, size.current.w / 2, size.current.h / 2, true)}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
-        <button type="button" className="qa-skymap-tool" aria-label="Voir tout le ciel" onClick={() => { moved.current = false; home(true); }}>
+        <button type="button" className="qa-skymap-tool" aria-label="Voir tout le ciel" onClick={() => { moved.current = true; home(true); }}>
           <Icon name="sky" size={18} />
         </button>
       </div>

@@ -12,7 +12,8 @@ import type { ChapterContent, Domain } from '../content/types';
 import { getKv, setKv, useLive } from '../store/db';
 import { deriveProgress } from '../store/derive';
 import { editionsOf } from '../store/editions';
-import { useLearner } from '../store/useLearner';
+import { todayQueue } from '../store/review';
+import { useLearner, useNow } from '../store/useLearner';
 import { DomainChip } from '../ui/bits';
 import { plural } from '../ui/format';
 import { Icon } from '../ui/icons';
@@ -21,7 +22,7 @@ import { LoadError, useManifest } from './Today';
 import { computeLayout, PHASE_LABELS } from './sky/layout';
 import { SkyMap, type Area, type SkyMapHandle } from './sky/SkyMap';
 import { StarGlyph, StarSheet } from './sky/StarSheet';
-import { currentStar, levelWords, nearGoals, openSection, sectionGoalText, skyStates, type StarState } from './sky/state';
+import { currentStar, dueByModule, levelWords, moduleStatus, nearGoals, openSection, sectionGoalText, skyStates, STATUS_WORDS, type StarState } from './sky/state';
 
 interface LastChapter {
   id: string;
@@ -38,16 +39,18 @@ function Legend({ path }: { path: string | null }) {
   });
   const items: [StarState, string][] = [
     [sample('redaction', 0, false), 'Pas encore rédigé'],
-    [sample('eteinte', 0, true), 'Leçons prêtes'],
-    [sample('partielle', 0.4, true), 'Allumée en partie'],
-    [sample('allumee', 1, true), 'Allumée'],
-    [sample('brillante', 1, true), 'Brillante'],
+    [sample('eteinte', 0, true), 'Disponible'],
+    [sample('partielle', 0.4, true), 'En cours'],
+    [sample('allumee', 1, true), 'Maîtrisé'],
+    [sample('brillante', 1, true), 'Maîtrisé et solide'],
   ];
   const here = <li key="ici"><svg width="18" height="18" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="3" className="qa-glyph-core" /><circle r="8" className="qa-glyph-here" /></svg>Tu es ici</li>;
   const glyphs = items.map(([s, text]) => <li key={s.level}><StarGlyph state={s} size={18} />{text}</li>);
   return (
     <ul className="qa-sky-legend" aria-label="Légende">
-      {glyphs.slice(0, 2)}{here}{glyphs.slice(2)}
+      {glyphs.slice(0, 2)}{here}{glyphs.slice(2, 3)}
+      <li key="revoir"><svg width="18" height="18" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="3" className="qa-glyph-core" /><circle r="8" className="qa-glyph-due" /></svg>À revoir</li>
+      {glyphs.slice(3)}
       {path && <li><svg width="26" height="18" viewBox="-17 -12 34 24" aria-hidden="true"><path d="M-9 0H9" className="qa-glyph-line" /><circle cx="-10" r="3.4" className="qa-glyph-core" /><circle cx="10" r="3.4" className="qa-glyph-core" /></svg>Parcours {path}</li>}
       {path && <li><svg width="18" height="18" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="3" className="qa-glyph-core qa-glyph-off" /></svg>Hors parcours, en retrait</li>}
     </ul>
@@ -61,6 +64,8 @@ export function Sky() {
   const progress = useMemo(() => deriveProgress(events ?? [], editionsOf(manifest)), [events, manifest]);
   const layout = useMemo(() => (manifest ? computeLayout(manifest) : null), [manifest]);
   const states = useMemo(() => (manifest ? skyStates(manifest, learner, progress) : new Map<string, StarState>()), [manifest, learner, progress]);
+  const now = useNow();
+  const due = useMemo(() => (manifest && learner ? dueByModule(todayQueue(manifest, learner, now).entries) : new Map<string, number>()), [manifest, learner, now]);
   const lastId = last?.id ?? null;
   const parcours = learner?.settings.parcours ?? null;
   const path = useMemo(() => (manifest ? pathOf(manifest, parcours) : null), [manifest, parcours]);
@@ -181,16 +186,14 @@ export function Sky() {
       <header className="qa-sky-head">
         <h1 className="qa-h1">Carte du ciel</h1>
         <p className="qa-hint mt-2">
-          Tout le cursus{' '}: une étoile par module, une constellation par domaine, les phases de haut en bas.
-          Une étoile ne s'allume qu'avec des notions vérifiées.
-          {path ? ` Celles de ton parcours ${path.titre} ressortent, reliées entre elles.` : ''}
+          Une étoile par module. Elle s'allume avec des notions vérifiées{'\u202f'}: touche-la pour voir ce qu'elle demande et ce qu'elle ouvre.
         </p>
       </header>
 
       <div className="qa-sky-layout">
         <div className="qa-sky-stage" ref={stage}>
           <section className="qa-sky-panel" aria-label="Carte du ciel" style={{ ['--ar' as string]: `${layout.width} / ${layout.height}` }}>
-            <SkyMap ref={map} layout={layout} states={states} path={onPath} selected={selected} current={current} fresh={fresh}
+            <SkyMap ref={map} layout={layout} states={states} path={onPath} selected={selected} current={current} due={due} fresh={fresh}
               onSelect={select} freeArea={freeArea} />
             <Legend path={path?.titre ?? null} />
           </section>
@@ -213,11 +216,10 @@ export function Sky() {
                 return <li key={k}>{g.href ? <Link href={g.href} className="qa-row">{inner}</Link> : <div className="qa-row">{inner}</div>}</li>;
               })}
             </ul>
-            <p className="qa-hint mt-3">Touche une étoile pour ouvrir sa fiche.</p>
           </section>
           {selected && (
             <aside ref={sheet} className="qa-starsheet" role="dialog" aria-modal="false" aria-labelledby={SHEET_TITLE}>
-              <StarSheet id={selected} manifest={manifest} layout={layout} states={states} path={path} current={current} goals={goals}
+              <StarSheet id={selected} manifest={manifest} layout={layout} states={states} path={path} current={current} due={due.get(selected) ?? 0} goals={goals}
                 onPick={(id) => { fromList.current = true; setSelected(id); }} onClose={() => select(null)} labelledBy={SHEET_TITLE} />
             </aside>
           )}
@@ -257,7 +259,7 @@ export function Sky() {
                           <span className="min-w-0 flex-1">
                             <span className="qa-row-title block">{s.module.titre}</span>
                             <span className="qa-row-meta block">
-                              {levelWords(st)} · environ {s.module.heures.toLocaleString('fr-FR')} h{s.module.optionnel && !onPath?.has(s.id) ? ' · optionnel' : ''}
+                              {st.written && `${STATUS_WORDS[moduleStatus(st, s.prereqs, states, due.get(s.id))]} · `}{levelWords(st)} · environ {s.module.heures.toLocaleString('fr-FR')} h{s.module.optionnel && !onPath?.has(s.id) ? ' · optionnel' : ''}
                               {onPath?.has(s.id) ? ` · module ${path!.modules.indexOf(s.id) + 1} du parcours ${path!.titre}` : ''}
                               {s.id === current ? ' · tu es ici' : ''}
                             </span>

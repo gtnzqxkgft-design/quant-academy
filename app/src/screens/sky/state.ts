@@ -165,6 +165,35 @@ export function isLit(state: StarState | undefined): boolean {
   return state !== undefined && (state.level === 'allumee' || state.level === 'brillante');
 }
 
+export type ModuleStatus = 'redaction' | 'attente' | 'disponible' | 'en-cours' | 'a-revoir' | 'maitrise';
+export const STATUS_WORDS: Record<ModuleStatus, string> = {
+  redaction: 'Pas encore rédigé', attente: 'Prérequis à voir', disponible: 'Disponible', 'en-cours': 'En cours', 'a-revoir': 'À revoir', maitrise: 'Maîtrisé',
+};
+
+/** Behind him, proved or not: a module lit up, or whose every chapter is understood or set aside. */
+export function passed(state: StarState | undefined): boolean {
+  return isLit(state) || (state !== undefined && state.complete && state.chapters.every((c) => c.compris || c.aside));
+}
+
+/** One word for a module: what to do with it now. A review due comes first, even on a module mastered. */
+export function moduleStatus(state: StarState, prereqs: readonly string[], states: ReadonlyMap<string, StarState>, due = 0): ModuleStatus {
+  if (!state.written) return 'redaction';
+  if (due > 0) return 'a-revoir';
+  if (isLit(state)) return 'maitrise';
+  if (state.started) return 'en-cours';
+  return prereqs.every((id) => passed(states.get(id))) ? 'disponible' : 'attente';
+}
+
+/** Reviews due today, by module. */
+export function dueByModule(entries: readonly { chapter: string }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const { chapter } of entries) {
+    const module = chapter.split('.')[0]!;
+    out.set(module, (out.get(module) ?? 0) + 1);
+  }
+  return out;
+}
+
 /** The state in words (for the sheet, the list and screen readers). */
 export function levelWords(state: StarState): string {
   switch (state.level) {
