@@ -1,0 +1,434 @@
+
+
+[[question]]
+id = 'QUANT-603.C3.E01'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Tu veux des tempêtes de **$<<d>>$ jours** en moyenne. Quelle chance de **rester agité** règles-tu, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La chance de sortir vaut $1 \div <<d>>$.''',
+]
+solution = '''Le calcul à l'envers : de la durée vers le réglage.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''La chance de sortir, ou de rester ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', r = '75', w1 = '25' }
+
+[[question.jeu]]
+valeurs = { d = '20', r = '95', w1 = '5' }
+
+[[question.jeu]]
+valeurs = { d = '50', r = '98', w1 = '2' }
+
+[[question]]
+id = 'QUANT-603.C3.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Mesure la **durée moyenne** des tempêtes dans un historique étiqueté.'''
+corrige = '''
+def duree(t):
+    n, k = 0, 0
+    for i, e in enumerate(t):
+        if e == 1:
+            n = n + 1
+            if i == 0 or t[i - 1] == 0:
+                k = k + 1
+    return n / k
+'''
+depart = '''
+def duree(t):
+    n, k = 0, 0
+    for i, e in enumerate(t):
+        if e == 1:
+            n = n + 1
+            ___
+                k = k + 1
+    return n / k
+'''
+indices = [
+  '''Une tempête commence quand la veille était calme, ou s'il n'y a pas de veille.''',
+]
+solution = '''La première et la dernière tempête sont souvent coupées par les bords : la vraie durée est un peu plus longue.'''
+
+[[question.test]]
+appel = '''duree([0, 1, 1, 0, 1, 1, 1, 1, 0])'''
+attendu = '''3.0'''
+message = '''Six jours agités, deux tempêtes.'''
+
+[[question.test]]
+appel = '''duree([1, 1, 0, 1])'''
+cache = true
+attendu = '''1.5'''
+message = '''Et si l'historique commence en pleine tempête ?'''
+
+[[question.piege]]
+programme = '''
+def duree(t):
+    n, k = 0, 0
+    for i, e in enumerate(t):
+        if e == 1:
+            n = n + 1
+            if t[i - 1] == 0:
+                k = k + 1
+    return n / k
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut `t[-1]` le premier jour ?'''
+
+[[question.piege]]
+programme = '''
+def duree(t):
+    n, k = 0, 0
+    for i, e in enumerate(t):
+        if e == 1:
+            n = n + 1
+            if i >= 0:
+                k = k + 1
+    return n / k
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Une tempête par jour agité, ou une par départ ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Chance de rester calme : **98 %**. De rester agité : **92 %**.'''
+indices = [
+  '''Commence par les chances de sortir : 2 % et 8 %.''',
+]
+solution = '''Deux nombres, et toute l'histoire du marché.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Durée moyenne du **calme**, en jours ?'''
+reponse = '50'
+verif = { calcul = '50' }
+solution = '''$1 \div 0{,}02$.'''
+
+[[question.partie.piege]]
+reponse = '98'
+erreur = 'enonce:mal_lu'
+retour = '''Une probabilité, ou une durée ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Durée moyenne d'une **tempête**, en jours ?'''
+reponse = '12.5'
+verif = { calcul = '12.5' }
+solution = '''$1 \div 0{,}08$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''La chance de sortir, ou la durée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Part du temps **agitée**, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''$2 \div (2 + 8)$.'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'enonce:mal_lu'
+retour = '''Lequel des deux dure 50 jours ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Écris la formule de l'**équilibre** : la part du temps agitée.'''
+corrige = '''
+def equilibre(pc, pa):
+    a = (1 - pc) / (2 - pc - pa)
+    return round(a, 3)
+'''
+depart = '''
+def equilibre(pc, pa):
+    ___
+    return round(a, 3)
+'''
+indices = [
+  '''La porte d'entrée, divisée par la somme des deux portes.''',
+]
+solution = '''$2 - p_c - p_a$, c'est simplement $(1 - p_c) + (1 - p_a)$.'''
+
+[[question.test]]
+appel = '''equilibre(0.98, 0.92)'''
+attendu = '''0.2'''
+message = '''Un jour sur cinq.'''
+
+[[question.test]]
+appel = '''equilibre(0.5, 0.5)'''
+cache = true
+attendu = '''0.5'''
+message = '''Et si les deux régimes sont aussi fragiles ?'''
+
+[[question.piege]]
+programme = '''
+def equilibre(pc, pa):
+    a = (1 - pa) / (2 - pc - pa)
+    return round(a, 3)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelle porte mène à l'agitation ?'''
+
+[[question.piege]]
+programme = '''
+def equilibre(pc, pa):
+    a = (1 - pc) / (1 - pa)
+    return round(a, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Divise-t-on par une porte, ou par les deux ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Lundi, le marché est **calme**, c'est sûr. Chance de rester calme : **95 %**. De rester agité : **80 %**.'''
+indices = [
+  '''Avance d'un soir à la fois.''',
+]
+solution = '''5 %, puis 8,75 %, puis 20 % à la longue. L'information de lundi s'efface petit à petit.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Probabilité d'être agité **mardi**, en % ?'''
+reponse = '5'
+unite = '%'
+verif = { calcul = '5' }
+solution = '''$100 - 95$.'''
+
+[[question.partie.piege]]
+reponse = '95'
+erreur = 'enonce:mal_lu'
+retour = '''Agité, ou calme ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et **mercredi**, en % ?'''
+reponse = '8.75'
+unite = '%'
+verif = { calcul = '8.75' }
+solution = '''$0{,}8 \times 5 + 0{,}05 \times 95$.'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Un marché agité mardi le reste-t-il à coup sûr ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et dans **très longtemps**, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''$5 \div (5 + 20)$.'''
+
+[[question.partie.piege]]
+reponse = '100'
+erreur = 'logique:cause'
+retour = '''Les tempêtes ne finissent-elles jamais ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E06'
+type = 'code'
+niveau = 2
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Passe d'aujourd'hui à **demain**. `p` : la chance d'être agité ce soir.'''
+corrige = '''
+def demain(p, pc, pa):
+    a = p * pa + (1 - p) * (1 - pc)
+    return round(a, 3)
+'''
+depart = '''
+def demain(p, pc, pa):
+    ___
+    return round(a, 3)
+'''
+indices = [
+  '''Rester agité, ou le devenir.''',
+]
+solution = '''Cette ligne ouvre le chapitre suivant : chaque soir, on prédit, puis on corrige.'''
+
+[[question.test]]
+appel = '''demain(0.3, 0.95, 0.9)'''
+attendu = '''0.305'''
+message = '''Deux chemins vers l'agitation.'''
+
+[[question.test]]
+appel = '''demain(0, 0.9, 0.5)'''
+cache = true
+attendu = '''0.1'''
+message = '''Et si le calme est certain ce soir ?'''
+
+[[question.piege]]
+programme = '''
+def demain(p, pc, pa):
+    a = p * pa
+    return round(a, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le calme qui bascule ?'''
+
+[[question.piege]]
+programme = '''
+def demain(p, pc, pa):
+    a = p * pa + (1 - p) * pc
+    return round(a, 3)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un marché calme qui le reste mène-t-il à l'agitation ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''Deux régimes : **6 réglages**, score **−120**. Trois régimes : **12 réglages**, score **−118**. Note de chaque modèle : **2 × réglages − 2 × score**. La plus **petite** gagne.'''
+indices = [
+  '''Moins par moins : $-2 \times (-120) = 240$.''',
+]
+solution = '''Le troisième régime améliore le score, mais pas assez pour payer ses six réglages. Cette note s'appelle l'**AIC**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Note du modèle à **deux** régimes ?'''
+reponse = '252'
+verif = { calcul = '252' }
+solution = '''$12 + 240$.'''
+
+[[question.partie.piege]]
+reponse = '240'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix des réglages ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Note du modèle à **trois** régimes ?'''
+reponse = '260'
+verif = { calcul = '260' }
+solution = '''$24 + 236$.'''
+
+[[question.partie.piege]]
+reponse = '236'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le prix des réglages ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Lequel **gardes-tu** ?'''
+solution = '''252 est plus petit que 260.'''
+
+[[question.partie.choix]]
+texte = '''Deux régimes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Trois régimes'''
+erreur = 'signe:sens'
+retour = '''La plus petite note gagne-t-elle, ou la plus grande ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun des deux'''
+erreur = 'logique:cause'
+retour = '''Faut-il que la note atteigne un certain niveau ?'''
+
+[[question]]
+id = 'QUANT-603.C3.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:modele_markov_cache']
+enonce = '''L'étape où l'on **devine** : quelle chance que ce jour `x` soit agité ? `q` : la part du temps agitée.'''
+corrige = '''
+import math
+
+def densite(x, s):
+    return math.exp(-x*x / (2*s*s)) / s
+
+def chance(x, sc, sa, q):
+    c = (1 - q) * densite(x, sc)
+    a = q * densite(x, sa)
+    return round(a / (a + c), 2)
+'''
+depart = '''
+import math
+
+def densite(x, s):
+    return math.exp(-x*x / (2*s*s)) / s
+
+def chance(x, sc, sa, q):
+    c = (1 - q) * densite(x, sc)
+    ___
+    return round(a / (a + c), 2)
+'''
+indices = [
+  '''La part du régime, multipliée par ce qu'il explique.''',
+]
+solution = '''Le facteur $\sqrt{2\pi}$ manque, et ce n'est pas grave : il se simplifie dans la division.'''
+
+[[question.test]]
+appel = '''chance(3, 1, 2, 0.5)'''
+attendu = '''0.94'''
+message = '''Un gros mouvement.'''
+
+[[question.test]]
+appel = '''chance(0, 1, 2, 0.2)'''
+cache = true
+attendu = '''0.11'''
+message = '''Et un jour tout plat ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def densite(x, s):
+    return math.exp(-x*x / (2*s*s)) / s
+
+def chance(x, sc, sa, q):
+    c = (1 - q) * densite(x, sc)
+    a = densite(x, sa)
+    return round(a / (a + c), 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'agitation est-elle aussi courante que le calme ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def densite(x, s):
+    return math.exp(-x*x / (2*s*s)) / s
+
+def chance(x, sc, sa, q):
+    c = (1 - q) * densite(x, sc)
+    a = q * densite(x, sc)
+    return round(a / (a + c), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quel écart type va avec le régime agité ?'''

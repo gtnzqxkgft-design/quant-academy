@@ -1,0 +1,1151 @@
+# Parcours en cartes de QUANT-603.C2. Ruptures : fenêtre glissante, retard, sommes cumulées, test de Chow. Exemples inventés.
+
+[[notion]]
+id = 'QUANT-603.C2:glissant'
+titre = '''Faire glisser une fenêtre'''
+competence = 'QUANT-603:ruptures'
+questions = ['P1', 'K01', 'K02', 'K03', 'K04', 'K05', 'K26', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'QUANT-603.C2:retard'
+titre = '''Choisir entre vite et sûr'''
+competence = 'QUANT-603:ruptures'
+questions = ['P2', 'K06', 'K07', 'K08', 'K09', 'K10', 'K11', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'QUANT-603.C2:cumul'
+titre = '''Accumuler les indices'''
+competence = 'QUANT-603:ruptures'
+questions = ['P3', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K22', 'K25', 'K30', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'QUANT-603.C2:chow'
+titre = '''Tester une rupture'''
+competence = 'QUANT-603:ruptures'
+questions = ['P4', 'K18', 'K19', 'K20', 'K21', 'K23', 'K24', 'K29', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'QUANT-603.C2.P1'
+indices = [
+  '''Quatre valeurs, leur somme divisée par quatre.''',
+]
+solution = '''$56 \div 4$.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''Le dernier jour, ou les quatre derniers ?'''
+
+[[point]]
+id = 'QUANT-603.C2.P2'
+indices = [
+  '''La moyenne monte de 1 point par jour.''',
+]
+solution = '''De 10 à 15, il manque 5 points.'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''Faut-il remplir toute la fenêtre pour atteindre 15 ?'''
+
+[[point]]
+id = 'QUANT-603.C2.P3'
+indices = [
+  '''Ajoute l'écart, retire la tolérance.''',
+]
+solution = '''$2 + 4 - 1$.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la tolérance ?'''
+
+[[point]]
+id = 'QUANT-603.C2.P4'
+indices = [
+  '''Le gain, divisé par $20 \div 40$.''',
+]
+solution = '''$5 \div 0{,}5$.'''
+
+[[point.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de jours as-tu pour juger ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['QUANT-603:ruptures']
+enonce = '''La tempête commence **lundi**. Ton alarme surveille la moyenne des **60 derniers jours**. Elle sonne **quatre semaines plus tard**. Pourquoi ?'''
+solution = '''Le lundi, 59 jours calmes parlent plus fort qu'un seul jour agité.'''
+
+[[question.choix]]
+texte = '''La moyenne regarde surtout le calme passé'''
+correct = true
+
+[[question.choix]]
+texte = '''Le programme contient une erreur de calcul'''
+erreur = 'logique:cause'
+retour = '''Que vaut une moyenne de 59 jours calmes et d'un jour agité ?'''
+
+[[question.choix]]
+texte = '''Soixante jours, c'est trop court'''
+erreur = 'signe:sens'
+retour = '''Avec 200 jours, sonnerait-elle plus tôt ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K02'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-603:ruptures']
+enonce = '''Volatilité des **trois** derniers jours : **12, 12, 30**. Moyenne, en % ?'''
+reponse = '18'
+unite = '%'
+verif = { calcul = '18' }
+indices = [
+  '''$12 + 12 + 30 = 54$.''',
+]
+solution = '''Le marché est à 30, ton indicateur dit 18. Il ne ment pas, il est en retard.'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'enonce:mal_lu'
+retour = '''Le dernier jour, ou les trois derniers ?'''
+
+[[question.piege]]
+reponse = '21'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois compte-t-on le 12 ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''La volatilité vaut **10 %**, puis saute d'un coup à **30 %**. Ta fenêtre couvre **4 jours**.'''
+solution = '''Le saut dure un instant. Dans ta fenêtre, il devient une pente de quatre jours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Moyenne après **un** jour à 30, en % ?'''
+reponse = '15'
+unite = '%'
+verif = { calcul = '15' }
+solution = '''$(10 + 10 + 10 + 30) \div 4$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''Les trois jours d'avant ont-ils disparu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et après **deux** jours, en % ?'''
+reponse = '20'
+unite = '%'
+verif = { calcul = '20' }
+solution = '''Deux jours à 10, deux jours à 30.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''Reste-t-il des jours à 10 dans la fenêtre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Au bout de **combien de jours** la moyenne dit-elle 30 ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''Il faut remplacer tous les jours de la fenêtre.'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''Que valait la moyenne après un jour ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Programme la **moyenne glissante** : une moyenne des `n` derniers jours, pour chaque jour possible.'''
+corrige = '''
+def glissante(x, n):
+    t = []
+    for i in range(n, len(x) + 1):
+        f = x[i - n:i]
+        t.append(sum(f) / n)
+    return t
+'''
+depart = '''
+def glissante(x, n):
+    t = []
+    for i in range(n, len(x) + 1):
+        ___
+        t.append(sum(f) / n)
+    return t
+'''
+indices = [
+  '''La fenêtre finit à `i` et commence `n` jours plus tôt.''',
+]
+solution = '''Chaque jour, une valeur entre, une valeur sort.'''
+
+[[question.test]]
+appel = '''glissante([10, 10, 10, 10, 30, 30], 4)'''
+attendu = '''[10.0, 15.0, 20.0]'''
+message = '''Le saut devient une pente.'''
+
+[[question.test]]
+appel = '''glissante([1, 2, 3], 1)'''
+cache = true
+attendu = '''[1.0, 2.0, 3.0]'''
+message = '''Et avec une fenêtre d'un seul jour ?'''
+
+[[question.piege]]
+programme = '''
+def glissante(x, n):
+    t = []
+    for i in range(n, len(x) + 1):
+        f = x[:i]
+        t.append(sum(f) / n)
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les vieux jours sortent-ils de la fenêtre ?'''
+
+[[question.piege]]
+programme = '''
+def glissante(x, n):
+    t = []
+    for i in range(n, len(x) + 1):
+        f = x[i - 1:i]
+        t.append(sum(f) / n)
+    return t
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un jour, ou les `n` derniers ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K05'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Sur ton graphique, chaque moyenne est placée **au milieu** de sa fenêtre. L'alarme sonne pile le jour de la tempête. Que penses-tu de cette alarme ?'''
+solution = '''Au milieu de la fenêtre, la moitié des jours sont encore à venir.'''
+
+[[question.choix]]
+texte = '''Elle utilise des jours encore inconnus'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est très bonne, puisqu'elle n'a aucun retard'''
+erreur = 'logique:donnees_futures'
+retour = '''Le soir même, connaissais-tu la suite ?'''
+
+[[question.choix]]
+texte = '''Elle est trop lente pour servir à quelque chose'''
+erreur = 'signe:sens'
+retour = '''Sonne-t-elle en retard ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K06'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Alarme A : **4 jours** de retard, **12 fausses alertes** par an. Alarme B : **25 jours** de retard, **aucune** fausse alerte. Laquelle choisis-tu ?'''
+solution = '''Un pompier choisit A. Un fonds qui paie cher chaque mouvement choisira plutôt B.'''
+
+[[question.choix]]
+texte = '''Cela dépend du coût de chaque erreur'''
+correct = true
+
+[[question.choix]]
+texte = '''A, la plus rapide est la meilleure'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien coûtent douze départs pour rien ?'''
+
+[[question.choix]]
+texte = '''B, une alarme ne doit pas se tromper'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que perds-tu en 25 jours de tempête ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K07'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''La volatilité saute de **$<<a>>$ %** à **$<<b>>$ %**. Fenêtre : **$<<n>>$ jours**. Ligne d'alarme : **$<<h>>$ %**. Au bout de combien de **jours** la moyenne l'atteint-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<h>>-<<a>>)/(<<b>>-<<a>>)' }
+indices = [
+  '''La moyenne monte de $<<z>>$ point par jour.''',
+]
+solution = '''Une pente régulière : le chemin à faire, divisé par la vitesse.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Faut-il attendre que toute la fenêtre soit remplie ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien monte la moyenne en un jour ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '30', n = '40', h = '20', z = '0.5', r = '20', w1 = '40', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '36', n = '60', h = '18', z = '0.4', r = '15', w1 = '60', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '24', n = '20', h = '12', z = '0.8', r = '5', w1 = '20', w2 = '4' }
+
+[[question]]
+id = 'QUANT-603.C2.K08'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''La volatilité vient de passer de **10 %** à **30 %**. Ta fenêtre fait **40 jours**. Avance les jours : **quand** la moyenne atteint-elle **18 %** ?'''
+reponse = '16'
+verif = { calcul = '16' }
+indices = [
+  '''Suis la ligne jusqu'au niveau 18.''',
+]
+solution = '''Seize jours de tempête avant le premier signal.'''
+
+[[question.piege]]
+reponse = '18'
+erreur = 'enonce:mal_lu'
+retour = '''Des jours, ou des pour cent ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K09'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Un jour de tempête sans protection coûte **400 €**. Une fausse alerte coûte **150 €**. Fenêtre **courte** : 3 jours de retard, 20 fausses alertes. Fenêtre **longue** : 12 jours de retard, 1 fausse alerte.'''
+solution = '''Aucune fenêtre n'est bonne dans l'absolu. Tout part du prix de tes erreurs.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Coût total de la fenêtre **courte**, en € ?'''
+reponse = '4200'
+unite = '€'
+verif = { calcul = '4200' }
+solution = '''$1\,200 + 3\,000$.'''
+
+[[question.partie.piege]]
+reponse = '1200'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les vingt fausses alertes ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Coût total de la fenêtre **longue**, en € ?'''
+reponse = '4950'
+unite = '€'
+verif = { calcul = '4950' }
+solution = '''$4\,800 + 150$.'''
+
+[[question.partie.piege]]
+reponse = '4800'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la fausse alerte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une fausse alerte coûte maintenant **250 €**. Laquelle gagne ?'''
+solution = '''Courte : 6 200 €. Longue : 5 050 €.'''
+
+[[question.partie.choix]]
+texte = '''La longue'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La courte'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien coûtent vingt fausses alertes à 250 € ?'''
+
+[[question.partie.choix]]
+texte = '''Elles se valent'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu refait les deux totaux ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K10'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Mesure le **retard** : combien de jours entre `debut`, le vrai départ de la tempête, et la première alerte ? Rends −1 si l'alarme ne sonne jamais.'''
+corrige = '''
+def retard(v, ligne, debut):
+    for i in range(debut, len(v)):
+        if v[i] > ligne:
+            return i - debut
+    return -1
+'''
+depart = '''
+def retard(v, ligne, debut):
+    for i in range(debut, len(v)):
+        if v[i] > ligne:
+            ___
+    return -1
+'''
+indices = [
+  '''La date de l'alerte, moins celle du départ.''',
+]
+solution = '''On ne peut le mesurer que sur des données fabriquées, où l'on connaît la vraie date.'''
+
+[[question.test]]
+appel = '''retard([10, 12, 11, 14, 19, 25], 18, 2)'''
+attendu = '''2'''
+message = '''La tempête part du jour 2.'''
+
+[[question.test]]
+appel = '''retard([10, 30, 10], 20, 0)'''
+cache = true
+attendu = '''1'''
+message = '''Et si la tempête part du jour 0 ?'''
+
+[[question.piege]]
+programme = '''
+def retard(v, ligne, debut):
+    for i in range(debut, len(v)):
+        if v[i] > ligne:
+            return i
+    return -1
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La date de l'alerte, ou le retard ?'''
+
+[[question.piege]]
+programme = '''
+def retard(v, ligne, debut):
+    for i in range(debut, len(v)):
+        if v[i] > ligne:
+            return i - debut + 1
+    return -1
+'''
+erreur = 'inegalite:borne'
+retour = '''Si l'alarme sonne le jour même, le retard vaut-il 1 ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K11'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Ton alarme n'a **pas sonné une seule fois pour rien** en dix ans. Bonne nouvelle ?'''
+solution = '''Zéro fausse alerte s'achète avec du retard. Demande toujours les deux nombres.'''
+
+[[question.choix]]
+texte = '''Pas sûr, elle est peut-être très lente'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, elle ne se trompe pas'''
+erreur = 'logique:cause'
+retour = '''Une alarme débranchée sonne-t-elle pour rien ?'''
+
+[[question.choix]]
+texte = '''Oui, elle a donc prévu les tempêtes'''
+erreur = 'logique:cause'
+retour = '''Les a-t-elle signalées à temps ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K12'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-603:ruptures']
+enonce = '''Un seau vide. Chaque soir, tu y verses l'**écart à la normale**, et **1** s'évapore. Trois jours d'écart : **3, 2, 4**. Niveau du seau ?'''
+reponse = '6'
+verif = { calcul = '6' }
+indices = [
+  '''Chaque jour, écart moins 1.''',
+]
+solution = '''Aucun de ces jours n'était grave. Ensemble, ils remplissent le seau.'''
+
+[[question.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien s'évapore en trois jours ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K13'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Le seau commence à **0** et ne descend **jamais** plus bas. Tolérance : **1** par jour. Écarts : **1, −2, 3, 4**.'''
+solution = '''Tant que tout va bien, il reste vide. Dès que cela dure, il monte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Niveau après **deux** jours ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$1 - 1 = 0$, puis $-2 - 1$ : on reste à 0.'''
+
+[[question.partie.piege]]
+reponse = '-3'
+erreur = 'enonce:mal_lu'
+retour = '''Un seau peut-il contenir moins que rien ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Après **trois** jours ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$0 + 3 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'évaporation ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Après **quatre** jours ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$2 + 4 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Que contenait déjà le seau ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K14'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Programme le seau. `m` : la normale. `k` : la tolérance.'''
+corrige = '''
+def seau(x, m, k):
+    s, t = 0, []
+    for a in x:
+        s = max(0, s + a - m - k)
+        t.append(s)
+    return t
+'''
+depart = '''
+def seau(x, m, k):
+    s, t = 0, []
+    for a in x:
+        ___
+        t.append(s)
+    return t
+'''
+indices = [
+  '''Hier, plus l'écart du jour, moins la tolérance, et jamais sous 0.''',
+]
+solution = '''On appelle cela une **somme cumulée**. Les usines s'en servent depuis longtemps pour surveiller leurs machines.'''
+
+[[question.test]]
+appel = '''seau([11, 8, 13, 14], 10, 1)'''
+attendu = '''[0, 0, 2, 5]'''
+message = '''Les nombres du calcul à la main.'''
+
+[[question.test]]
+appel = '''seau([15, 5, 15], 10, 2)'''
+cache = true
+attendu = '''[3, 0, 3]'''
+message = '''Et après un très bon jour ?'''
+
+[[question.piege]]
+programme = '''
+def seau(x, m, k):
+    s, t = 0, []
+    for a in x:
+        s = s + a - m - k
+        t.append(s)
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le seau descend-il sous zéro ?'''
+
+[[question.piege]]
+programme = '''
+def seau(x, m, k):
+    s, t = 0, []
+    for a in x:
+        s = max(0, a - m - k)
+        t.append(s)
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que contenait le seau hier ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K15'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Depuis la rupture, chaque jour est **$<<d>>$ points** au-dessus de la normale. Tolérance : **$<<c>>$**. L'alarme sonne à **$<<h>>$**. Au bout de combien de **jours** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<h>>/(<<d>>-<<c>>)' }
+indices = [
+  '''Le seau monte de $<<z>>$ par jour.''',
+]
+solution = '''Plus la rupture est forte, plus l'alarme est rapide. Une fenêtre fixe n'a pas cette qualité.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la tolérance ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Une division, ou une soustraction ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', c = '2', h = '12', z = '2', r = '6', w1 = '3', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { d = '5', c = '1', h = '20', z = '4', r = '5', w1 = '4', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { d = '2.5', c = '1', h = '15', z = '1.5', r = '10', w1 = '6', w2 = '12.5' }
+
+[[question]]
+id = 'QUANT-603.C2.K16'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Pourquoi le seau ne descend-il **jamais sous zéro** ?'''
+solution = '''Sans cela, un an de calme creuserait un trou, et la tempête mettrait des mois à le combler.'''
+
+[[question.choix]]
+texte = '''Pour que le calme passé ne retarde pas l'alarme'''
+correct = true
+
+[[question.choix]]
+texte = '''Parce qu'une somme de nombres ne peut pas être négative'''
+erreur = 'notion:somme_cumulee'
+retour = '''$1 - 3$, combien ?'''
+
+[[question.choix]]
+texte = '''Pour que l'alarme sonne aussi quand tout va bien'''
+erreur = 'signe:sens'
+retour = '''Un seau vide fait-il sonner l'alarme ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K17'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Le seau déborde **aujourd'hui**. Quand la rupture a-t-elle **commencé** ?'''
+solution = '''Le seau donne deux informations : il y a un problème, et depuis quand environ.'''
+
+[[question.choix]]
+texte = '''Vers le dernier jour où il était vide'''
+correct = true
+
+[[question.choix]]
+texte = '''Aujourd'hui, puisque l'alarme sonne aujourd'hui'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le seau s'est-il rempli en un jour ?'''
+
+[[question.choix]]
+texte = '''Au tout premier jour de l'historique'''
+erreur = 'methode:etape_oubliee'
+retour = '''Était-il resté vide longtemps ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K18'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Huit jours. Avec **une seule** moyenne, l'erreur totale vaut **54**. Avec **deux** moyennes, une avant et une après, elle tombe à **4**. Que penses-tu ?'''
+solution = '''Deux moyennes font toujours un peu mieux qu'une. Ici, l'écart est énorme.'''
+
+[[question.choix]]
+texte = '''Une rupture est probable'''
+correct = true
+
+[[question.choix]]
+texte = '''Une seule moyenne suffit'''
+erreur = 'enonce:mal_lu'
+retour = '''Laquelle laisse le moins d'erreur ?'''
+
+[[question.choix]]
+texte = '''Il faut huit moyennes'''
+erreur = 'logique:cause'
+retour = '''Que t'apprendrait une moyenne par jour ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K19'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Avant : **1, 3, 2, 2**, moyenne 2. Après : **6, 8, 7, 7**, moyenne 7. L'erreur est la somme des **carrés** des écarts à la moyenne.'''
+solution = '''75 : très loin de ce que le hasard produit d'habitude. C'est le **test de Chow**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Erreur de la période **avant** ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$1 + 1 + 0 + 0$.'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:carre_oublie'
+retour = '''As-tu mis les écarts au carré ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Avec une seule moyenne, l'erreur vaut **54**. Avec deux, elle vaut 2 + 2. **Baisse** de l'erreur ?'''
+reponse = '50'
+verif = { calcul = '50' }
+solution = '''$54 - 4$.'''
+
+[[question.partie.piege]]
+reponse = '52'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'erreur de la période après ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Divise cette baisse par l'erreur **normale d'un jour**, $4 \div 6$. Résultat ?'''
+reponse = '75'
+verif = { calcul = '75' }
+solution = '''$50 \times 6 \div 4$. Le 6 : huit jours, moins deux moyennes estimées.'''
+
+[[question.partie.piege]]
+reponse = '12.5'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par 4, ou par 4 sur 6 ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K20'
+type = 'nombre'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''**$<<n>>$ jours**. Erreur avec une moyenne : **$<<b>>$**. Avec deux : **$<<a>>$**. Score de Chow : la baisse, divisée par $\frac{<<a>>}{<<n>> - 2}$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Baisse : $<<z>>$.''',
+]
+solution = '''On compare ce score à une table. Ici, au-dessus de 4 environ, on parle de rupture.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par l'erreur normale d'un jour ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de moyennes as-tu estimées ?'''
+
+[[question.jeu]]
+valeurs = { n = '62', b = '60', a = '30', z = '30', r = '60', w1 = '30', w2 = '62' }
+
+[[question.jeu]]
+valeurs = { n = '102', b = '75', a = '50', z = '25', r = '50', w1 = '25', w2 = '51' }
+
+[[question.jeu]]
+valeurs = { n = '122', b = '66', a = '60', z = '6', r = '12', w1 = '6', w2 = '12.2' }
+
+[[question]]
+id = 'QUANT-603.C2.K21'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Programme le **score de Chow**. `u` : l'erreur avec deux moyennes. `r` : avec une seule.'''
+corrige = '''
+def erreur(y):
+    m = sum(y) / len(y)
+    return sum((v - m) ** 2 for v in y)
+
+def chow(a, b):
+    u = erreur(a) + erreur(b)
+    r = erreur(a + b)
+    n = len(a + b)
+    f = (r - u) / (u / (n - 2))
+    return round(f, 2)
+'''
+depart = '''
+def erreur(y):
+    m = sum(y) / len(y)
+    return sum((v - m) ** 2 for v in y)
+
+def chow(a, b):
+    u = erreur(a) + erreur(b)
+    r = erreur(a + b)
+    n = len(a + b)
+    ___
+    return round(f, 2)
+'''
+indices = [
+  '''La baisse, divisée par l'erreur normale d'un jour.''',
+]
+solution = '''Avec une droite au lieu d'une moyenne, on estime deux nombres par période : la formule s'adapte.'''
+
+[[question.test]]
+appel = '''chow([1, 3, 2, 2], [6, 8, 7, 7])'''
+attendu = '''75.0'''
+message = '''Les 75 du calcul à la main.'''
+
+[[question.test]]
+appel = '''chow([4, 6, 5, 5], [5, 7, 6, 6])'''
+cache = true
+attendu = '''3.0'''
+message = '''Et quand les deux périodes se ressemblent ?'''
+
+[[question.piege]]
+programme = '''
+def erreur(y):
+    m = sum(y) / len(y)
+    return sum((v - m) ** 2 for v in y)
+
+def chow(a, b):
+    u = erreur(a) + erreur(b)
+    r = erreur(a + b)
+    n = len(a + b)
+    f = r / u
+    return round(f, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'erreur totale, ou sa baisse ?'''
+
+[[question.piege]]
+programme = '''
+def erreur(y):
+    m = sum(y) / len(y)
+    return sum((v - m) ** 2 for v in y)
+
+def chow(a, b):
+    u = erreur(a) + erreur(b)
+    r = erreur(a + b)
+    n = len(a + b)
+    f = (r - u) / u
+    return round(f, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'erreur totale, ou celle d'un jour ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K22'
+type = 'ordre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Range la **surveillance** d'une stratégie avec un seau.'''
+elements = [
+  '''Mesurer sa moyenne et son écart type en temps normal''',
+  '''Fixer la tolérance et le niveau d'alarme''',
+  '''Remplir le seau chaque soir''',
+  '''Quand il déborde, chercher depuis quand''',
+  '''Décider : réduire, arrêter ou garder''',
+]
+solution = '''Les réglages viennent avant la surveillance, jamais pendant.'''
+
+[[question.piege]]
+reponse = '3 avant 2'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Comment verser sans connaître la tolérance ?'''
+
+[[question.piege]]
+reponse = '5 avant 4'
+erreur = 'methode:ordre_des_etapes'
+retour = '''Décides-tu avant d'avoir regardé ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K23'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Tu essaies **toutes les dates** et tu gardes celle où le score de Chow est le plus grand : **5,5**. La table dit : rupture au-dessus de **4**. Que conclus-tu ?'''
+solution = '''Avec cent dates, la chance fait monter le meilleur score. Il existe des tables plus sévères pour ce cas.'''
+
+[[question.choix]]
+texte = '''Rien, ce seuil vaut pour une date choisie d'avance'''
+correct = true
+
+[[question.choix]]
+texte = '''Rupture, puisque 5,5 dépasse bien le seuil de 4'''
+erreur = 'logique:cause'
+retour = '''Combien de dates as-tu essayées ?'''
+
+[[question.choix]]
+texte = '''Il fallait garder la date au score le plus petit'''
+erreur = 'signe:sens'
+retour = '''Un petit score indique-t-il une rupture ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K24'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Trois situations, trois **outils**.'''
+solution = '''La question choisit l'outil, pas l'inverse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« La règle a changé le **3 mars**. Les prix ont-ils réagi ? »'''
+solution = '''La date est connue d'avance.'''
+
+[[question.partie.choix]]
+texte = '''Test de Chow'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Seau'''
+erreur = 'enonce:mal_lu'
+retour = '''Cherches-tu la date ?'''
+
+[[question.partie.choix]]
+texte = '''Fenêtre glissante'''
+erreur = 'enonce:mal_lu'
+retour = '''Veux-tu un dessin, ou une réponse ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''« Préviens-moi **le soir** où cela se dégrade. »'''
+solution = '''Il se remplit au fil de l'eau.'''
+
+[[question.partie.choix]]
+texte = '''Seau'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Test de Chow'''
+erreur = 'enonce:mal_lu'
+retour = '''Connais-tu la date ?'''
+
+[[question.partie.choix]]
+texte = '''Fenêtre glissante'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui fixe l'alarme, avec une simple courbe ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« Montre-moi l'agitation **récente**. »'''
+solution = '''Une courbe simple, à lire avec son retard.'''
+
+[[question.partie.choix]]
+texte = '''Fenêtre glissante'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Test de Chow'''
+erreur = 'enonce:mal_lu'
+retour = '''Y a-t-il deux périodes à comparer ?'''
+
+[[question.partie.choix]]
+texte = '''Seau'''
+erreur = 'enonce:mal_lu'
+retour = '''Demande-t-on une alarme ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K25'
+type = 'qcm'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''En entretien : « Comment savez-vous qu'une stratégie est **morte** ? »'''
+solution = '''Le seuil est écrit avant de commencer. Le jour venu, l'émotion n'a pas son mot à dire.'''
+
+[[question.choix]]
+texte = '''Son manque à gagner cumulé dépasse un seuil fixé d'avance'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle vient de perdre de l'argent trois jours de suite'''
+erreur = 'logique:cause'
+retour = '''Une bonne stratégie perd-elle parfois trois jours de suite ?'''
+
+[[question.choix]]
+texte = '''Je le sens, après quelques années passées sur les marchés'''
+erreur = 'logique:cause'
+retour = '''Comment le vérifier, ou l'apprendre à un robot ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K26'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Fenêtre de **$<<n>>$ jours**. La volatilité est passée de **$<<a>>$ %** à **$<<b>>$ %** il y a **$<<c>>$ jours**. Que dit la **moyenne**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<c>>$ jours sur $<<n>>$ sont au nouveau niveau.''',
+]
+solution = '''Elle a fait une partie du chemin seulement.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les anciens jours sont-ils tous sortis ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La fenêtre est-elle à moitié remplie ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', a = '10', b = '30', c = '5', r = '15', w1 = '30', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '60', a = '12', b = '36', c = '15', r = '18', w1 = '36', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { n = '50', a = '8', b = '28', c = '10', r = '12', w1 = '28', w2 = '18' }
+
+[[question]]
+id = 'QUANT-603.C2.K27'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Avec pandas : combien de **jours d'alarme** ? La moyenne des `n` derniers jours doit dépasser la ligne.'''
+corrige = '''
+import pandas as pd
+
+def alarme(v, n, ligne):
+    s = pd.Series(v)
+    m = s.rolling(n).mean()
+    return int((m > ligne).sum())
+'''
+depart = '''
+import pandas as pd
+
+def alarme(v, n, ligne):
+    s = pd.Series(v)
+    ___
+    return int((m > ligne).sum())
+'''
+indices = [
+  '''`rolling` veut dire « qui roule ».''',
+]
+solution = '''Les premiers jours n'ont pas de moyenne : pandas laisse un vide, et un vide ne dépasse aucune ligne.'''
+
+[[question.test]]
+appel = '''alarme([10, 10, 30, 30, 30], 2, 25)'''
+attendu = '''2'''
+message = '''Trois jours à 30, mais deux alarmes.'''
+
+[[question.test]]
+appel = '''alarme([10, 30, 10], 1, 20)'''
+cache = true
+attendu = '''1'''
+message = '''Et avec une fenêtre d'un jour ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def alarme(v, n, ligne):
+    s = pd.Series(v)
+    m = s
+    return int((m > ligne).sum())
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La valeur du jour, ou une moyenne ?'''
+
+[[question.piege]]
+programme = '''
+import pandas as pd
+
+def alarme(v, n, ligne):
+    s = pd.Series(v)
+    m = s.expanding().mean()
+    return int((m > ligne).sum())
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Les `n` derniers jours, ou tous depuis le début ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K28'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''Par temps calme, ton alarme sonne pour rien **$<<p>>$ %** des jours. Combien de **fausses alertes** sur **$<<n>>$ jours** calmes, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<p>>$ % de $<<n>>$.''',
+]
+solution = '''Un petit pourcentage par jour devient vite une vraie facture.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un taux, ou un nombre d'alertes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Une part de $<<n>>$, est-ce une division par $<<p>>$ ?'''
+
+[[question.jeu]]
+valeurs = { n = '250', p = '2', r = '5', w1 = '2', w2 = '125' }
+
+[[question.jeu]]
+valeurs = { n = '500', p = '0.4', r = '2', w1 = '0.4', w2 = '1250' }
+
+[[question.jeu]]
+valeurs = { n = '200', p = '5', r = '10', w1 = '5', w2 = '40' }
+
+[[question]]
+id = 'QUANT-603.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['QUANT-603:ruptures']
+enonce = '''Le test de Chow suppose la **même agitation** avant et après. Chez toi, elle a **triplé**. Que vaut ton score ?'''
+solution = '''On corrige alors le calcul, ou l'on teste l'agitation elle-même. Vérifier les hypothèses fait partie du test.'''
+
+[[question.choix]]
+texte = '''Il est peu fiable, une condition manque'''
+correct = true
+
+[[question.choix]]
+texte = '''Il reste valable, seule la moyenne compte dans ce test'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avec quoi mesure-t-on l'erreur normale d'un jour ?'''
+
+[[question.choix]]
+texte = '''Il est trois fois trop grand, il suffit de le diviser par trois'''
+erreur = 'logique:cause'
+retour = '''Connais-tu ce facteur à l'avance ?'''
+
+[[question]]
+id = 'QUANT-603.C2.K30'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:ruptures']
+enonce = '''La rupture a lieu le **jour 3**. Le seau, du jour 1 au jour 6 : **0, 0, 1, 4, 6, 9**. L'alarme sonne **au-dessus de 5**. Combien de jours de **retard** ?'''
+reponse = '2'
+verif = { calcul = '2' }
+indices = [
+  '''L'alarme sonne le jour 5.''',
+]
+solution = '''$5 - 3$. Deux jours, sans aucune fausse alerte.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''La date de l'alarme, ou son retard ?'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'inegalite:borne'
+retour = '''4 dépasse-t-il 5 ?'''

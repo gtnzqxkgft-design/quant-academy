@@ -1,0 +1,428 @@
+
+
+[[question]]
+id = 'QUANT-603.C4.E01'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:filtrage']
+enonce = '''Rester calme : **$<<a>>$ %**. Rester agité : **$<<b>>$ %**. Chaque nuit, l'écart à la moyenne est multiplié par la **somme des deux chances, moins 1**. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''En nombres décimaux : somme, moins 1.''',
+]
+solution = '''Près de 1, les régimes durent et l'information se garde. Près de 0, elle s'évapore en une nuit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Une somme, ou un produit ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Une moyenne, ou une somme moins 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '95', b = '85', r = '0.8', w1 = '0.8075', w2 = '0.9' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '80', r = '0.7', w1 = '0.72', w2 = '0.85' }
+
+[[question.jeu]]
+valeurs = { a = '98', b = '92', r = '0.9', w1 = '0.9016', w2 = '0.95' }
+
+[[question]]
+id = 'QUANT-603.C4.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:filtrage']
+enonce = '''Combien de **nuits** avant que l'écart ne dépasse plus la `part` voulue ?'''
+corrige = '''
+def nuits(v, part):
+    n, e = 0, 1
+    while e > part:
+        e = e * v
+        n = n + 1
+    return n
+'''
+depart = '''
+def nuits(v, part):
+    n, e = 0, 1
+    ___
+        e = e * v
+        n = n + 1
+    return n
+'''
+indices = [
+  '''Continue tant que l'écart dépasse la part.''',
+]
+solution = '''Ce nombre donne la durée de vie de ton information.'''
+
+[[question.test]]
+appel = '''nuits(0.8, 0.25)'''
+attendu = '''7'''
+message = '''Le calcul de tes vacances.'''
+
+[[question.test]]
+appel = '''nuits(0.5, 0.5)'''
+cache = true
+attendu = '''1'''
+message = '''Et si l'on tombe pile sur la part ?'''
+
+[[question.piege]]
+programme = '''
+def nuits(v, part):
+    n, e = 0, 1
+    while e >= part:
+        e = e * v
+        n = n + 1
+    return n
+'''
+erreur = 'inegalite:borne'
+retour = '''« Ne dépasse plus » : pile à la part, continue-t-on ?'''
+
+[[question.piege]]
+programme = '''
+def nuits(v, part):
+    n, e = 0, 1
+    while n < 1 / part:
+        e = e * v
+        n = n + 1
+    return n
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Regardes-tu l'écart, ou le nombre de nuits ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:filtrage']
+enonce = '''Ce matin : **40 %** agité. Densité du jour : **0,02** en régime calme, **0,12** en régime agité.'''
+indices = [
+  '''Deux poids, puis une division.''',
+]
+solution = '''Le régime agité partait derrière. Il finit loin devant.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Poids** du régime calme ?'''
+reponse = '0.012'
+verif = { calcul = '0.012' }
+solution = '''$0{,}6 \times 0{,}02$.'''
+
+[[question.partie.piege]]
+reponse = '0.02'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la chance d'être calme ce matin ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Poids du régime **agité** ?'''
+reponse = '0.048'
+verif = { calcul = '0.048' }
+solution = '''$0{,}4 \times 0{,}12$.'''
+
+[[question.partie.piege]]
+reponse = '0.12'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la chance d'être agité ce matin ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Probabilité d'être **agité** ce soir, en % ?'''
+reponse = '80'
+unite = '%'
+verif = { calcul = '80' }
+solution = '''$0{,}048 \div 0{,}060$.'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'enonce:mal_lu'
+retour = '''Avant, ou après la journée ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:filtrage']
+enonce = '''Mesure la **surprise** d'une journée : moins le logarithme de la densité que le modèle lui donnait. `m` : la probabilité du matin.'''
+corrige = '''
+import math
+
+def surprise(m, dc, da):
+    t = m * da + (1 - m) * dc
+    return round(-math.log(t), 2)
+'''
+depart = '''
+import math
+
+def surprise(m, dc, da):
+    ___
+    return round(-math.log(t), 2)
+'''
+indices = [
+  '''Le total des deux poids.''',
+]
+solution = '''Additionne les surprises de toute l'année : tu obtiens le score de la recette, au signe près.'''
+
+[[question.test]]
+appel = '''surprise(0.2, 0.01, 0.16)'''
+attendu = '''3.22'''
+message = '''Les deux poids additionnés.'''
+
+[[question.test]]
+appel = '''surprise(0.5, 0.2, 0.4)'''
+cache = true
+attendu = '''1.2'''
+message = '''Et un jour plus banal ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def surprise(m, dc, da):
+    t = m * da
+    return round(-math.log(t), 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le régime calme ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def surprise(m, dc, da):
+    t = (da + dc) / 2
+    return round(-math.log(t), 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux régimes sont-ils aussi probables ce matin ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:filtrage']
+enonce = '''Mardi soir : **20 %** agité. La semaine qui suit avait **30 %** de chances d'arriver si mardi était agité, et **2,5 %** s'il était calme.'''
+indices = [
+  '''Mêmes gestes que le soir, avec la suite à la place du jour.''',
+]
+solution = '''De 20 % à 75 %. Belle relecture, mais la semaine est passée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Poids « mardi **agité** », en % ?'''
+reponse = '6'
+unite = '%'
+verif = { calcul = '6' }
+solution = '''$0{,}2 \times 30$.'''
+
+[[question.partie.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la probabilité de mardi soir ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Poids « mardi **calme** », en % ?'''
+reponse = '2'
+unite = '%'
+verif = { calcul = '2' }
+solution = '''$0{,}8 \times 2{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '2.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la probabilité de mardi soir ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Probabilité **lissée** de mardi, en % ?'''
+reponse = '75'
+unite = '%'
+verif = { calcul = '75' }
+solution = '''$6 \div 8$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''Avant, ou après la relecture ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E06'
+type = 'code'
+niveau = 2
+competences = ['QUANT-603:filtrage']
+enonce = '''De combien de **jours** la courbe lissée `l` devance-t-elle la courbe filtrée `f` ? On regarde le premier passage au-dessus du seuil.'''
+corrige = '''
+def avance(f, l, seuil):
+    a = [x > seuil for x in f].index(True)
+    b = [x > seuil for x in l].index(True)
+    return a - b
+'''
+depart = '''
+def avance(f, l, seuil):
+    a = [x > seuil for x in f].index(True)
+    b = [x > seuil for x in l].index(True)
+    ___
+'''
+indices = [
+  '''La date de la filtrée, moins celle de la lissée.''',
+]
+solution = '''Cette avance n'est pas un talent. C'est la taille de la triche.'''
+
+[[question.test]]
+appel = '''avance([0.1, 0.2, 0.4, 0.8], [0.1, 0.7, 0.9, 0.9], 0.5)'''
+attendu = '''2'''
+message = '''La filtrée passe au jour 3, la lissée au jour 1.'''
+
+[[question.test]]
+appel = '''avance([0.9], [0.9], 0.5)'''
+cache = true
+attendu = '''0'''
+message = '''Et si elles sonnent ensemble ?'''
+
+[[question.piege]]
+programme = '''
+def avance(f, l, seuil):
+    a = [x > seuil for x in f].index(True)
+    b = [x > seuil for x in l].index(True)
+    return b - a
+'''
+erreur = 'signe:sens'
+retour = '''L'avance de la lissée est-elle négative ?'''
+
+[[question.piege]]
+programme = '''
+def avance(f, l, seuil):
+    a = [x > seuil for x in f].index(True)
+    b = [x > seuil for x in l].index(True)
+    return a
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La date de l'une, ou l'écart ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E07'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:filtrage']
+enonce = '''Départ : **10 000 €**. Dix ans plus tard : **28 000 €** avec les lissées, **14 000 €** avec les filtrées, **16 000 €** en gardant simplement l'indice.'''
+indices = [
+  '''Compare toujours au plus simple.''',
+]
+solution = '''Le beau résultat cachait une stratégie moins bonne que ne rien faire.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Gain **affiché** par la version lissée, en € ?'''
+reponse = '18000'
+unite = '€'
+verif = { calcul = '18000' }
+solution = '''$28\,000 - 10\,000$.'''
+
+[[question.partie.piege]]
+reponse = '28000'
+erreur = 'enonce:mal_lu'
+retour = '''Le capital final, ou le gain ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Gain **honnête**, en € ?'''
+reponse = '4000'
+unite = '€'
+verif = { calcul = '4000' }
+solution = '''$14\,000 - 10\,000$.'''
+
+[[question.partie.piege]]
+reponse = '14000'
+erreur = 'enonce:mal_lu'
+retour = '''Le capital final, ou le gain ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Ta **conclusion** ?'''
+solution = '''6 000 € de gain, contre 4 000 €.'''
+
+[[question.partie.choix]]
+texte = '''Garder l'indice faisait mieux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La stratégie bat l'indice'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle version de la stratégie as-tu comparée ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux se valent'''
+erreur = 'calcul:operation'
+retour = '''Combien gagne l'indice ?'''
+
+[[question]]
+id = 'QUANT-603.C4.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:filtrage']
+enonce = '''Règle ta ligne **en avançant** : chaque jour, le maximum vu **jusqu'à la veille**. On commence au jour `n`.'''
+corrige = '''
+def lignes(x, n):
+    t = []
+    for i in range(n, len(x)):
+        t.append(max(x[:i]))
+    return t
+'''
+depart = '''
+def lignes(x, n):
+    t = []
+    for i in range(n, len(x)):
+        ___
+    return t
+'''
+indices = [
+  '''`x[:i]` s'arrête juste avant le jour `i`.''',
+]
+solution = '''Remplace `max` par l'estimation du modèle : tu obtiens un test vraiment honnête, et beaucoup plus lent.'''
+
+[[question.test]]
+appel = '''lignes([1, 3, 2, 5, 4], 2)'''
+attendu = '''[3, 3, 5]'''
+message = '''Le 5 ne compte qu'à partir du lendemain.'''
+
+[[question.test]]
+appel = '''lignes([2, 9], 1)'''
+cache = true
+attendu = '''[2]'''
+message = '''Et si le record tombe le jour même ?'''
+
+[[question.piege]]
+programme = '''
+def lignes(x, n):
+    t = []
+    for i in range(n, len(x)):
+        t.append(max(x))
+    return t
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Connais-tu tout l'historique ce jour-là ?'''
+
+[[question.piege]]
+programme = '''
+def lignes(x, n):
+    t = []
+    for i in range(n, len(x)):
+        t.append(max(x[:i + 1]))
+    return t
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Le matin, connais-tu la valeur du jour ?'''

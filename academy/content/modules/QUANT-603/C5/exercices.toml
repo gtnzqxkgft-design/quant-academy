@@ -1,0 +1,435 @@
+
+
+[[question]]
+id = 'QUANT-603.C5.E01'
+type = 'nombre'
+niveau = 2
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Calme : investi à **100 %**. Agité : à **$<<u>>$ %**. Ce matin, l'agitation est probable à **$<<p>>$ %**. Part à investir, en **moyenne** pondérée, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$<<z>> \times 1 + <<p>> \times <<u>> \div 100$.''',
+]
+solution = '''Un mélange des deux plans, selon ce que tu crois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et si le marché est agité, vends-tu tout ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'agitation est-elle certaine ?'''
+
+[[question.jeu]]
+valeurs = { p = '25', u = '40', z = '75', r = '85', w1 = '75', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { p = '50', u = '20', z = '50', r = '60', w1 = '50', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { p = '10', u = '30', z = '90', r = '93', w1 = '90', w2 = '30' }
+
+[[question]]
+id = 'QUANT-603.C5.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Écris les **parts** de chaque jour. Le premier jour : tout investi. Ensuite : 1 moins la probabilité d'agitation **de la veille au soir**.'''
+corrige = '''
+def parts(p):
+    w = [1]
+    for i in range(1, len(p)):
+        w.append(round(1 - p[i - 1], 2))
+    return w
+'''
+depart = '''
+def parts(p):
+    w = [1]
+    for i in range(1, len(p)):
+        ___
+    return w
+'''
+indices = [
+  '''La veille, c'est `i - 1`.''',
+]
+solution = '''Toujours ce décalage d'un jour. C'est lui qui rend le test honnête.'''
+
+[[question.test]]
+appel = '''parts([0.2, 0.9, 0.4])'''
+attendu = '''[1, 0.8, 0.1]'''
+message = '''Le 0,9 agit le troisième jour.'''
+
+[[question.test]]
+appel = '''parts([0.5, 0.5])'''
+cache = true
+attendu = '''[1, 0.5]'''
+message = '''Et deux soirs identiques ?'''
+
+[[question.piege]]
+programme = '''
+def parts(p):
+    w = [1]
+    for i in range(1, len(p)):
+        w.append(round(1 - p[i], 2))
+    return w
+'''
+erreur = 'logique:donnees_futures'
+retour = '''Le matin, connais-tu la probabilité du soir ?'''
+
+[[question.piege]]
+programme = '''
+def parts(p):
+    w = [1]
+    for i in range(1, len(p)):
+        w.append(round(p[i - 1], 2))
+    return w
+'''
+erreur = 'signe:sens'
+retour = '''Investis-tu plus quand l'agitation monte ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Portefeuille : **200 000 €**. Tu passes de **100 %** à **40 %** investi, puis tu reviens. Frais : **0,05 %** de ce que tu échanges.'''
+indices = [
+  '''Dans chaque sens, 60 % du portefeuille bouge.''',
+]
+solution = '''Un aller-retour, c'est deux passages à la caisse.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Montant échangé **à l'aller**, en € ?'''
+reponse = '120000'
+unite = '€'
+verif = { calcul = '120000' }
+solution = '''60 % de 200 000.'''
+
+[[question.partie.piege]]
+reponse = '80000'
+erreur = 'enonce:mal_lu'
+retour = '''Ce que tu gardes, ou ce que tu vends ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Frais d'un **aller-retour**, en € ?'''
+reponse = '120'
+unite = '€'
+verif = { calcul = '120' }
+solution = '''$2 \times 60$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''L'aller, ou l'aller-retour ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Et **15 allers-retours** par an, en € ?'''
+reponse = '1800'
+unite = '€'
+verif = { calcul = '1800' }
+solution = '''$15 \times 120$.'''
+
+[[question.partie.piege]]
+reponse = '900'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le retour ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E04'
+type = 'code'
+niveau = 2
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Compte les **changements** : les jours où la part n'est plus celle de la veille.'''
+corrige = '''
+def changements(w):
+    k = 0
+    for a, b in zip(w, w[1:]):
+        k = k + (a != b)
+    return k
+'''
+depart = '''
+def changements(w):
+    k = 0
+    for a, b in zip(w, w[1:]):
+        ___
+    return k
+'''
+indices = [
+  '''`!=` veut dire « différent de ».''',
+]
+solution = '''Regarde ce nombre avant le gain. S'il est énorme, méfie-toi.'''
+
+[[question.test]]
+appel = '''changements([1, 1, 0, 0, 1, 1])'''
+attendu = '''2'''
+message = '''Une sortie, un retour.'''
+
+[[question.test]]
+appel = '''changements([0, 0])'''
+cache = true
+attendu = '''0'''
+message = '''Et si rien ne bouge ?'''
+
+[[question.piege]]
+programme = '''
+def changements(w):
+    k = 0
+    for a, b in zip(w, w[1:]):
+        k = k + (b > a)
+    return k
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et les ventes ?'''
+
+[[question.piege]]
+programme = '''
+def changements(w):
+    k = 0
+    for a, b in zip(w, w[1:]):
+        k = k + 1
+    return k
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque jour est-il un changement ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E05'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Ta règle gagne **9 %** par an avant frais, et paie **1,5 point** de frais. La part fixe de même moyenne gagne **6 %**. Pires chutes : **18 %** pour la règle, **26 %** pour la part fixe.'''
+indices = [
+  '''Frais d'abord, comparaison ensuite.''',
+]
+solution = '''Un résultat honnête : modeste sur le gain, solide sur la chute.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Gain de la règle **après frais**, en % ?'''
+reponse = '7.5'
+unite = '%'
+verif = { calcul = '7.5' }
+solution = '''$9 - 1{,}5$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu payé les frais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Apport** du signal par rapport à la part fixe, en points ?'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+solution = '''$7{,}5 - 6$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Avant, ou après frais ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Points de **chute évités** ?'''
+reponse = '8'
+verif = { calcul = '8' }
+solution = '''$26 - 18$.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'enonce:mal_lu'
+retour = '''La chute de la règle, ou l'écart ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Mesure l'**apport du moment** : ce que gagne la règle, moins ce que gagne une part fixe égale à sa moyenne.'''
+corrige = '''
+def apport(w, r):
+    a = sum(x * y for x, y in zip(w, r))
+    m = sum(w) / len(w)
+    return round(a - m * sum(r), 2)
+'''
+depart = '''
+def apport(w, r):
+    a = sum(x * y for x, y in zip(w, r))
+    m = sum(w) / len(w)
+    ___
+'''
+indices = [
+  '''`m * sum(r)` : le gain de la part fixe.''',
+]
+solution = '''Une part qui ne bouge jamais a un apport nul. C'est exactement ce que l'on veut mesurer.'''
+
+[[question.test]]
+appel = '''apport([1, 0, 1, 0], [2, -3, 1, -1])'''
+attendu = '''3.5'''
+message = '''Investi les deux bons jours.'''
+
+[[question.test]]
+appel = '''apport([0.5, 0.5], [1, 1])'''
+cache = true
+attendu = '''0.0'''
+message = '''Et si la part ne bouge jamais ?'''
+
+[[question.piege]]
+programme = '''
+def apport(w, r):
+    a = sum(x * y for x, y in zip(w, r))
+    m = sum(w) / len(w)
+    return round(a, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré la part fixe ?'''
+
+[[question.piege]]
+programme = '''
+def apport(w, r):
+    a = sum(x * y for x, y in zip(w, r))
+    m = sum(w) / len(w)
+    return round(a - sum(r), 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La part fixe est-elle de 100 % ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''**20 ans** de données. Tu apprends sur **8 ans**, tu juges les **2 ans** suivants, puis tu avances de 2 ans.'''
+indices = [
+  '''Les 8 premières années ne sont jamais jugées.''',
+]
+solution = '''Six petits examens, mis bout à bout, valent mieux qu'un seul grand.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'**années jugées** en tout ?'''
+reponse = '12'
+verif = { calcul = '12' }
+solution = '''$20 - 8$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''Juges-tu les années d'apprentissage ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de fois **réestimes-tu** le modèle ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$12 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien d'années juges-tu à chaque fois ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quel résultat **présentes-tu** ?'''
+solution = '''Toutes les années jugées, les mauvaises comprises.'''
+
+[[question.partie.choix]]
+texte = '''Les 12 années jugées, bout à bout'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La meilleure des 6 périodes'''
+erreur = 'logique:cause'
+retour = '''Que cacherais-tu ?'''
+
+[[question.partie.choix]]
+texte = '''Les 8 premières années'''
+erreur = 'logique:donnees_futures'
+retour = '''À quoi ont-elles servi ?'''
+
+[[question]]
+id = 'QUANT-603.C5.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:allocation_regimes']
+enonce = '''Deux règles, `a` et `b`, et leurs gains par an. Chaque année, tu prends celle qui a gagné **l'année d'avant**. Gain total ?'''
+corrige = '''
+def avancer(a, b):
+    s = 0
+    for i in range(1, len(a)):
+        if a[i - 1] > b[i - 1]:
+            s = s + a[i]
+        else:
+            s = s + b[i]
+    return s
+'''
+depart = '''
+def avancer(a, b):
+    s = 0
+    for i in range(1, len(a)):
+        ___
+            s = s + a[i]
+        else:
+            s = s + b[i]
+    return s
+'''
+indices = [
+  '''L'année d'avant, c'est `i - 1`.''',
+]
+solution = '''En trichant, le total serait de 7. En jouant franc jeu, il est de 0. Courir après la meilleure règle marche rarement.'''
+
+[[question.test]]
+appel = '''avancer([5, -2, 4], [1, 3, 2])'''
+attendu = '''0'''
+message = '''Toujours en retard d'un an.'''
+
+[[question.test]]
+appel = '''avancer([1, 1], [2, 0])'''
+cache = true
+attendu = '''0'''
+message = '''Et avec deux années seulement ?'''
+
+[[question.piege]]
+programme = '''
+def avancer(a, b):
+    s = 0
+    for i in range(1, len(a)):
+        if a[i] > b[i]:
+            s = s + a[i]
+        else:
+            s = s + b[i]
+    return s
+'''
+erreur = 'logique:donnees_futures'
+retour = '''En janvier, sais-tu qui gagnera cette année ?'''
+
+[[question.piege]]
+programme = '''
+def avancer(a, b):
+    s = 0
+    for i in range(1, len(a)):
+        if a[0] > b[0]:
+            s = s + a[i]
+        else:
+            s = s + b[i]
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Choisis-tu une fois pour toutes ?'''

@@ -1,0 +1,437 @@
+
+
+[[question]]
+id = 'QUANT-603.C1.E01'
+type = 'nombre'
+niveau = 1
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Volatilité annuelle : **$<<a>>$ %**. De combien bouge un **jour ordinaire**, en % ? Divise par 16.'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>/16' }
+indices = [
+  '''Le chemin inverse, du long vers le court.''',
+]
+solution = '''Le nombre que tu sens vraiment, un matin normal.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'puissance:racine'
+retour = '''Le nombre de jours, ou sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Un jour bouge-t-il plus qu'un an ?'''
+
+[[question.jeu]]
+valeurs = { a = '24', r = '1.5', w1 = '0.09375', w2 = '384' }
+
+[[question.jeu]]
+valeurs = { a = '40', r = '2.5', w1 = '0.15625', w2 = '640' }
+
+[[question.jeu]]
+valeurs = { a = '12', r = '0.75', w1 = '0.046875', w2 = '192' }
+
+[[question]]
+id = 'QUANT-603.C1.E02'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Gain moyen de ta stratégie dans **un seul régime**. `g` : les gains, `t` : les étiquettes, `k` : le régime voulu.'''
+corrige = '''
+def par_regime(g, t, k):
+    s = []
+    for x, e in zip(g, t):
+        if e == k:
+            s.append(x)
+    return round(sum(s) / len(s), 2)
+'''
+depart = '''
+def par_regime(g, t, k):
+    s = []
+    for x, e in zip(g, t):
+        ___
+            s.append(x)
+    return round(sum(s) / len(s), 2)
+'''
+indices = [
+  '''Compare l'étiquette au régime voulu.''',
+]
+solution = '''Deux nombres au lieu d'un : ta stratégie vit du calme, et meurt dans l'agitation.'''
+
+[[question.test]]
+appel = '''par_regime([2, -1, -6, 3, -4], [0, 0, 1, 0, 1], 0)'''
+attendu = '''1.33'''
+message = '''Les trois jours calmes.'''
+
+[[question.test]]
+appel = '''par_regime([2, -1, -6, 3, -4], [0, 0, 1, 0, 1], 1)'''
+cache = true
+attendu = '''-5.0'''
+message = '''Et les deux jours agités ?'''
+
+[[question.piege]]
+programme = '''
+def par_regime(g, t, k):
+    s = []
+    for x, e in zip(g, t):
+        if x > 0:
+            s.append(x)
+    return round(sum(s) / len(s), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Trie-t-on selon le gain, ou selon le régime ?'''
+
+[[question.piege]]
+programme = '''
+def par_regime(g, t, k):
+    s = []
+    for x, e in zip(g, t):
+        if e != k:
+            s.append(x)
+    return round(sum(s) / len(s), 2)
+'''
+erreur = 'logique:et_ou'
+retour = '''Garde-t-on ce régime, ou l'autre ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E03'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Dix volatilités, en % : **8, 9, 11, 12, 14, 15, 18, 22, 35, 41**. La ligne est à **20 %**.'''
+indices = [
+  '''Compte les valeurs au-dessus de la ligne.''',
+]
+solution = '''Fixer d'abord la part de jours agités, puis en déduire la ligne : une façon simple, sans regarder les gains.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de jours **agités** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''22, 35 et 41.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:mal_lu'
+retour = '''22 dépasse-t-il 20 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quelle **part** du temps, en % ?'''
+reponse = '30'
+unite = '%'
+verif = { calcul = '30' }
+solution = '''3 sur 10.'''
+
+[[question.partie.piege]]
+reponse = '70'
+erreur = 'enonce:mal_lu'
+retour = '''Les jours agités, ou les autres ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu veux **20 %** de jours agités. Où places-tu la ligne ?'''
+solution = '''Il reste 35 et 41 au-dessus.'''
+
+[[question.partie.choix]]
+texte = '''Entre 22 et 35'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Entre 18 et 22'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de jours restent au-dessus ?'''
+
+[[question.partie.choix]]
+texte = '''Entre 35 et 41'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de jours restent au-dessus ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E04'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Trouve la ligne toute seule : la valeur que seule une **part** des jours dépasse.'''
+corrige = '''
+def ligne(vol, part):
+    v = sorted(vol)
+    k = int(len(v) * (1 - part))
+    return v[k - 1]
+'''
+depart = '''
+def ligne(vol, part):
+    v = sorted(vol)
+    ___
+    return v[k - 1]
+'''
+indices = [
+  '''Compte les jours qui restent **sous** la ligne.''',
+]
+solution = '''En vrai, calcule-la sur les années passées seulement, puis utilise-la sur les suivantes.'''
+
+[[question.test]]
+appel = '''ligne([12, 35, 8, 18, 22, 9, 41, 14, 11, 15], 0.2)'''
+attendu = '''22'''
+message = '''Deux jours doivent la dépasser.'''
+
+[[question.test]]
+appel = '''ligne([4, 1, 3, 2], 0.5)'''
+cache = true
+attendu = '''2'''
+message = '''Et si la moitié des jours la dépasse ?'''
+
+[[question.piege]]
+programme = '''
+def ligne(vol, part):
+    v = sorted(vol)
+    k = int(len(v) * part)
+    return v[k - 1]
+'''
+erreur = 'enonce:mal_lu'
+retour = '''La part au-dessus, ou en dessous ?'''
+
+[[question.piege]]
+programme = '''
+def ligne(vol, part):
+    v = sorted(vol)
+    k = int(len(v) * (1 - part)) + 1
+    return v[k - 1]
+'''
+erreur = 'inegalite:borne'
+retour = '''Combien de jours dépassent encore cette valeur ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E05'
+type = 'probleme'
+niveau = 2
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Voyant A : **40 changements** par an, il évite **1 500 €** de pertes. Voyant B : **4 changements**, il évite **900 €**. Un changement coûte **60 €**.'''
+indices = [
+  '''Les frais d'abord, puis le bilan.''',
+]
+solution = '''Le voyant le plus vif perd de l'argent. Le plus lent en fait gagner.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Frais du voyant **A**, en € ?'''
+reponse = '2400'
+unite = '€'
+verif = { calcul = '2400' }
+solution = '''$40 \times 60$.'''
+
+[[question.partie.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de changements ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Bilan du voyant **A**, en € ?'''
+reponse = '-900'
+unite = '€'
+verif = { calcul = '-900' }
+solution = '''$1\,500 - 2\,400$.'''
+
+[[question.partie.piege]]
+reponse = '900'
+erreur = 'signe:oubli_signe'
+retour = '''Gagne-t-il, ou perd-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Bilan du voyant **B**, en € ?'''
+reponse = '660'
+unite = '€'
+verif = { calcul = '660' }
+solution = '''$900 - 240$.'''
+
+[[question.partie.piege]]
+reponse = '900'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu payé ses quatre changements ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E06'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Autre remède : n'allumer qu'après **n jours agités de suite**.'''
+corrige = '''
+def confirme(t, n):
+    s = []
+    for i in range(len(t)):
+        d = t[max(0, i - n + 1):i + 1]
+        s.append(int(sum(d) == n))
+    return s
+'''
+depart = '''
+def confirme(t, n):
+    s = []
+    for i in range(len(t)):
+        d = t[max(0, i - n + 1):i + 1]
+        ___
+    return s
+'''
+indices = [
+  '''`d` contient les `n` derniers jours. Ils doivent tous valoir 1.''',
+]
+solution = '''Moins de fausses alertes, mais `n` jours de retard au minimum. Le chapitre 2 chiffre ce retard.'''
+
+[[question.test]]
+appel = '''confirme([0, 1, 0, 1, 1, 1], 2)'''
+attendu = '''[0, 0, 0, 0, 1, 1]'''
+message = '''La fausse alerte du deuxième jour disparaît.'''
+
+[[question.test]]
+appel = '''confirme([1, 1, 0], 1)'''
+cache = true
+attendu = '''[1, 1, 0]'''
+message = '''Et si un seul jour suffit ?'''
+
+[[question.piege]]
+programme = '''
+def confirme(t, n):
+    s = []
+    for i in range(len(t)):
+        d = t[max(0, i - n + 1):i + 1]
+        s.append(int(sum(d) > 0))
+    return s
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un seul jour agité, ou tous ?'''
+
+[[question.piege]]
+programme = '''
+def confirme(t, n):
+    s = []
+    for i in range(len(t)):
+        d = t[max(0, i - n + 1):i + 1]
+        s.append(int(t[i] == 1))
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu regardé les jours d'avant ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E07'
+type = 'probleme'
+niveau = 3
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Sur **1 000 jours** : **750** calmes, **250** agités. Une baisse de plus de 1,5 % arrive **2 %** des jours calmes et **14 %** des jours agités.'''
+indices = [
+  '''Compte des jours, pas des pour cent.''',
+]
+solution = '''Même un signal imparfait change beaucoup ton opinion : de 25 % à 70 %.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Fortes baisses en régime **calme** ?'''
+reponse = '15'
+verif = { calcul = '15' }
+solution = '''2 % de 750.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:mal_lu'
+retour = '''Une part, ou un nombre de jours ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Fortes baisses en régime **agité** ?'''
+reponse = '35'
+verif = { calcul = '35' }
+solution = '''14 % de 250.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'enonce:mal_lu'
+retour = '''Une part, ou un nombre de jours ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Une forte baisse arrive. Probabilité du régime **agité**, en % ?'''
+reponse = '70'
+unite = '%'
+verif = { calcul = '70' }
+solution = '''$35 \div 50$.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'methode:etape_oubliee'
+retour = '''Parmi les jours agités, ou parmi les fortes baisses ?'''
+
+[[question.partie.piege]]
+reponse = '35'
+erreur = 'enonce:mal_lu'
+retour = '''Un nombre de jours, ou une part ?'''
+
+[[question]]
+id = 'QUANT-603.C1.E08'
+type = 'code'
+niveau = 3
+competences = ['QUANT-603:definition_regimes']
+enonce = '''Plusieurs jours de suite : chaque soir, la réponse d'hier devient le **point de départ** d'aujourd'hui. On suppose ici que le régime ne change pas.'''
+corrige = '''
+def plusieurs(p, jours):
+    for fc, fa in jours:
+        a = p * fa
+        p = a / (a + (1 - p) * fc)
+    return round(p, 2)
+'''
+depart = '''
+def plusieurs(p, jours):
+    for fc, fa in jours:
+        a = p * fa
+        ___
+    return round(p, 2)
+'''
+indices = [
+  '''La part agitée, divisée par le total des deux.''',
+]
+solution = '''Deux indices moyens valent un indice fort. Il manque une chose : le régime peut changer pendant la nuit.'''
+
+[[question.test]]
+appel = '''plusieurs(0.2, [[0.1, 0.4], [0.1, 0.4]])'''
+attendu = '''0.8'''
+message = '''De 20 % à 50 %, puis à 80 %.'''
+
+[[question.test]]
+appel = '''plusieurs(0.5, [[0.3, 0.1]])'''
+cache = true
+attendu = '''0.25'''
+message = '''Et un jour qui ressemble plutôt au calme ?'''
+
+[[question.piege]]
+programme = '''
+def plusieurs(p, jours):
+    for fc, fa in jours:
+        a = p * fa
+        p = a / (a + fc)
+    return round(p, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La chance d'être calme vaut-elle 1 ?'''
+
+[[question.piege]]
+programme = '''
+def plusieurs(p, jours):
+    for fc, fa in jours:
+        a = p * fa
+        p = a
+    return round(p, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Parmi quels cas prends-tu cette part ?'''
