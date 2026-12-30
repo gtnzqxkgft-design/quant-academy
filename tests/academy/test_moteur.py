@@ -99,9 +99,11 @@ def test_the_bridge_asks_for_its_document() -> None:
 def test_the_figures_shown_are_the_figures_measured() -> None:
     ecrit = json.loads(evaluer.RAPPORT.read_text(encoding='utf-8'))
     assert ecrit == json.loads(json.dumps(evaluer.rapport()))
-    toutes = [extrait for liste in evaluer.questions().values() for extrait in liste.values()]
-    annonce = re.search(r'(\d+) questions, dont (\d+) sans réponse', (MOTEUR / '__init__.py').read_text(encoding='utf-8'))
-    assert annonce and [int(n) for n in annonce.groups()] == [len(toutes), toutes.count('')]
+    courantes = [extrait for liste in evaluer.questions('questions_courantes').values() for extrait in liste.values()]
+    toutes = [extrait for liste in evaluer.questions().values() for extrait in liste.values()] + courantes
+    annonce = re.search(r'(\d+) questions, dont (\d+) sans réponse et (\d+) en langage courant', (MOTEUR / '__init__.py').read_text(encoding='utf-8'))
+    assert annonce and [int(n) for n in annonce.groups()] == [len(toutes), toutes.count(''), len(courantes)]
+    assert '' not in courantes
 
 
 def test_the_engine_needs_only_python_and_pypdf() -> None:

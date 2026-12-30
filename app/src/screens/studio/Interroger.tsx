@@ -264,15 +264,17 @@ function Chemin({ ouvert, dit }: { ouvert: Ouvert | null; dit: Reponse | null })
 /** What it is worth, measured (moteur/evaluer.py): the document it was never adjusted on. */
 function Valeur() {
   const { avec_reponse: avec, bonne_page: bonnes, sans_reponse: sans, bons_refus: refus } = rapport.mesure;
+  const { avec_reponse: courantes, bonne_page: comprises } = rapport.courant;
   return (
     <section className="qa-moteur-valeur">
       <h2>Ce qu'il vaut aujourd'hui</h2>
-      <p>Mesuré sur {avec + sans} questions, avec un document qu'il n'avait jamais vu.</p>
+      <p>Mesuré sur {avec + sans + courantes} questions, avec un document qu'il n'avait jamais vu.</p>
       <dl>
-        <div><dt>Cite la bonne page en premier</dt><dd>{bonnes} fois sur {avec}</dd></div>
+        <div><dt>Cite la bonne page, avec les mots du document</dt><dd>{bonnes} fois sur {avec}</dd></div>
+        <div><dt>Cite la bonne page, en langage courant</dt><dd>{comprises} fois sur {courantes}</dd></div>
         <div><dt>Se tait quand la réponse n'y est pas</dt><dd>{refus} fois sur {sans}</dd></div>
       </dl>
-      <p>Il compare des mots, pas du sens. Une question posée avec d'autres mots que le document le trompe{'\u202f'}: c'est la prochaine pièce à construire.</p>
+      <p>Il compare des mots, pas du sens. Pose ta question avec le vocabulaire du document. Comprendre tes propres mots est la prochaine pièce à construire.</p>
       <nav aria-label="Aller plus loin">
         <Link href="/cours/IA-202"><Icon name="book" size={18} />Le cours{'\u202f'}: retrouver et citer</Link>
         <a href={CODE} target="_blank" rel="noreferrer"><Icon name="code" size={18} />Le code Python, étape par étape</a>

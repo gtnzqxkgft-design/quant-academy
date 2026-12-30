@@ -2,6 +2,7 @@
 // its scale, the thick dot, the handle that is pulled with a finger and the dark bubble that says its value.
 
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import type { Attempt } from '../../../engine/manip/attempt';
 import type { ManipSpec } from '../../../content/types';
 import { describe, hasSecond, readouts, slider, snap, val, type Values } from '../../../engine/manip/figure';
 import type { Vec } from '../../../engine/manip/motion';
@@ -14,6 +15,7 @@ export interface FigureProps {
   height: number;
   open: boolean;              // answered: hidden values are shown
   set?: (changes: Record<string, number>) => void;
+  attempt?: Attempt | null;    // the wrong answer, put back on the curve
 }
 
 const TEXT = 6.9;             // width of a character at 12 px (tabular figures)

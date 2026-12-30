@@ -11,6 +11,7 @@
 // A program to write goes by its own rules, with the same pieces: src/python/CodeAnswer.tsx.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Tried } from '../../engine/manip/attempt';
 import type { Answers, QPart, Question, RawAnswer } from '../../content/types';
 import { CHOICE_TYPES, ORDER_TYPE, SORTIE, displayOrder } from '../../engine/grading';
 import { programOf, useCodeRun } from '../../python/CodeAnswer';
@@ -98,14 +99,18 @@ export interface QuestionRun {
   methodShown: boolean;         // closed on a right answer, with the same text under « Méthode »
   confidence: Level | null;
   answers: Answers;
+  tried: readonly Tried[];      // the numbers refused at the last check, for the figure beside the question
 }
 
 type Phase = 'answer' | 'feedback' | 'closed';
+
+const NONE_TRIED: readonly Tried[] = [];
 
 interface LastCheck {
   verdict: 'correct' | 'incorrect';
   partStatus: Record<string, 'correct' | 'incorrect' | 'other'>;
   nudge: Nudge | null;
+  tried: Tried[];
 }
 
 export function initialAnswers(question: Question): Answers {
@@ -259,7 +264,11 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
     const hint = right ? null : nudge(question, outcome.result, answers);
     setTries(attempt);
     if (attempt === 1) setFirstTry(right);
-    setLast({ verdict: outcome.verdict, partStatus, nudge: hint });
+    setLast({
+      verdict: outcome.verdict, partStatus, nudge: hint,
+      tried: question.parts.filter((part) => partStatus[part.id] === 'incorrect' && (part.type === 'nombre' || part.type === 'fraction') && part.reponse !== null)
+        .map((part) => ({ given: String(answers[part.id] ?? ''), right: part.reponse!, tolerance: part.tolerance, unite: part.unite })),
+    });
     setLockedParts((prev) => {
       const next = { ...prev };
       for (const [id, status] of Object.entries(partStatus)) if (status === 'correct') next[id] = true;
@@ -522,5 +531,5 @@ function useTypedRun(question: Question, options: RunOptions, reviewable: boolea
     ? { label: hintsShown === 0 ? 'Un indice' : 'Indice suivant', onClick: showHint }
     : null;
 
-  return { view, sheet, primary, secondary, closed, right: closed && last?.verdict === 'correct', firstTry, hadError, solutionShown: showSolution, methodShown: showMethod, confidence, answers };
+  return { view, sheet, primary, secondary, closed, right: closed && last?.verdict === 'correct', firstTry, hadError, solutionShown: showSolution, methodShown: showMethod, confidence, answers, tried: last?.tried ?? NONE_TRIED };
 }

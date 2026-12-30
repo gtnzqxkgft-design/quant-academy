@@ -34,7 +34,7 @@ Mesuré le 30 décembre 2026 :
 | Chapitres écrits | 599, dans 108 modules |
 | Cartes de leçon | 22 468 |
 | Questions corrigées par programme | 36 330 |
-| Tests automatiques | 4 492 en Python, 717 en TypeScript |
+| Tests automatiques | 4 492 en Python, 723 en TypeScript |
 <!-- /chiffres -->
 
 ## Comment ça marche
@@ -73,8 +73,9 @@ Ce qu'il vaut, mesuré par `python3 -m moteur.evaluer` sur un document jamais re
 | La première page citée est la bonne | 10 fois sur 20 |
 | La bonne page est parmi les cinq passages trouvés | 20 fois sur 20 |
 | Il se tait quand la réponse n'est pas dans le document | 10 fois sur 12 |
+| La première page citée est la bonne, question posée en langage courant | 1 fois sur 20 |
 
-Il compare des mots, pas du sens : c'est sa limite principale. Les pièces suivantes, **qui n'existent pas encore** : chercher par le sens, faire rédiger la réponse par un modèle de langage qui passe par les mêmes barrières, puis tirer d'un document une carte de notions et des exercices.
+Il compare des mots, pas du sens : c'est sa limite principale, et la dernière ligne la mesure. Un petit modèle de sens (multilingual-e5-small, essayé sur le document de réglage) ne la corrige pas : 2 fois sur 20 en langage courant. Les pièces suivantes, **qui n'existent pas encore** : comprendre une question courante et faire rédiger la réponse par un modèle de langage qui passe par les mêmes barrières, puis tirer d'un document une carte de notions et des exercices.
 
 ## Comment il est fait
 

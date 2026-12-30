@@ -2,6 +2,7 @@
 // engine/manip/mathsFigure.ts chooses what is shown). Same rules as figures.tsx: one unit of the drawing for one
 // CSS pixel, axes that never move, names in full words beside the colours.
 
+import type { Attempt } from '../../../engine/manip/attempt';
 import type { ManipIssue } from '../../../content/types';
 import { val, type Axes, type Mark } from '../../../engine/manip/base';
 import { counted, deviation, drawn, image, lawOf, limit, mean, sample, solve, totals, type Fn } from '../../../engine/manip/maths';
@@ -67,8 +68,25 @@ function placeLevel(line: number, box: Box, curves: readonly Fn[], back: (px: nu
   return best.at;
 }
 
+/** The answer refused: where it falls on the axis, what the curve is worth there, and how far that is from what was wanted. */
+function Tried({ attempt, box, x, y }: { attempt: Attempt; box: Box; x: Scale; y: Scale }) {
+  const keep = (value: number) => Math.min(box.bottom, Math.max(box.top, value));
+  const [at, dot] = [x(attempt.x), y(attempt.y)];
+  const seen = dot >= box.top - 0.5 && dot <= box.bottom + 0.5;
+  const left = at + 40 > box.right;
+  return (
+    <g className="qm-essai">
+      <line className="qm-essai-place" x1={at} x2={at} y1={box.bottom} y2={keep(dot)} />
+      {attempt.goal !== null && Number.isFinite(y(attempt.goal)) && <line className="qm-essai-ecart" x1={at} x2={at} y1={keep(dot)} y2={keep(y(attempt.goal))} />}
+      {seen ? <circle cx={at} cy={dot} r={6.5} /> : <path className="qm-essai-loin" d={dot < box.top ? `M${at} ${box.top - 1}l6 10h-12Z` : `M${at} ${box.bottom + 1}l6 -10h-12Z`} />}
+      <text x={left ? at - 11 : at + 11} y={Math.min(box.bottom - 6, Math.max(box.top + 13, dot + 17))} textAnchor={left ? 'end' : 'start'}>toi</text>
+    </g>
+  );
+}
+
 export function FunctionFigure(props: Props) {
   const { spec, values, width, height, open, axes, set } = props;
+  const attempt = props.attempt?.inside ? props.attempt : null;
   const hidden = (name: string) => !open && spec.masquer.includes(name);
   const f = mainCurve(spec, values);
   const other = otherCurve(spec, open);
@@ -78,7 +96,8 @@ export function FunctionFigure(props: Props) {
   const box: Box = { left: gutter([axes.y]), right: width - margin(axes.x), top: named ? 44 : 22, bottom: height - footOf(titleX) };
   const x = scaler(axes.x, box.left, box.right);
   const y = scaler(axes.y, box.bottom, box.top);
-  const end = drawnTo(spec, values, open);
+  // The curve goes on to the answer given: there is something to see under it.
+  const end = Math.max(drawnTo(spec, values, open), attempt?.x ?? -Infinity);
   const inside = (value: number) => value >= axes.y.min - 1e-9 && value <= axes.y.max + 1e-9;
   // A curve that leaves the frame is cut by it: far points are kept near, a huge number is no path.
   const far = box.bottom - box.top;
@@ -155,6 +174,7 @@ export function FunctionFigure(props: Props) {
         <path key={dot.tone} className="qm-point" data-tone={dot.tone}
           d={dot.y > axes.y.max ? `M${x(at)} ${box.top - 1}l6 9h-12Z` : `M${x(at)} ${box.bottom + 1}l6 -9h-12Z`} />
       )))}
+      {attempt && <Tried attempt={attempt} box={box} x={x} y={y} />}
       <Pulls spec={spec} values={values} box={box} list={pulls} set={set}>
         {main && <Bubble at={{ x: x(at), y: spot(main.y) }} id={bubbleId(spec)} text={bubbleText(spec, values, open)} box={box} width={width} height={height}
           away={dots.filter((dot) => dot !== main).map((dot) => y(dot.y))} />}

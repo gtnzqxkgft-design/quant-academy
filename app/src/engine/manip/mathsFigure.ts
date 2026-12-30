@@ -225,7 +225,7 @@ export function givenTexts(spec: ManipSpec, values: Values, open: boolean): stri
 // ---- values and marks ---------------------------------------------------------------------------------------------
 
 /** Three figures worth reading, whatever the size; money has two decimals. */
-function measured(value: number, unit: string): { text: string; exact: boolean } {
+export function measured(value: number, unit: string): { text: string; exact: boolean } {
   const size = Math.abs(value);
   const { text, exact } = frComputed(value, unit === '€' || size >= 100 ? 2 : size >= 1 ? 3 : 4);
   return { text: withUnit(text, unit), exact };
@@ -248,7 +248,7 @@ interface Found {
 }
 
 /** The remarkable points of a curve: where it is zero, its summit, where it meets the level. */
-function found(spec: ManipSpec, values: Values): Found[] {
+export function found(spec: ManipSpec, values: Values): Found[] {
   const f = mainCurve(spec, values);
   const unit = spec.unites['x'] ?? '';
   const out: Found[] = [];

@@ -4,6 +4,7 @@
 // with the first chapter that has such a card.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { attemptOn, type Tried } from '../../../engine/manip/attempt';
 import type { ManipSlider, ManipSpec } from '../../../content/types';
 import {
   axesOf, givenTexts, hasSecond, isAnalysis, isMaths, labelOf, labelText, mobileRows, rank, readouts, runner, settingAt, settingText, slider, snap,
@@ -24,7 +25,11 @@ export interface ManipProps {
   spec: ManipSpec;
   /** The question is answered: the values it asked for are written. */
   open: boolean;
+  /** The numbers refused at the last check: drawn on the curve when they have a place there. */
+  tried?: readonly Tried[];
 }
+
+const NONE: readonly Tried[] = [];
 
 function useWidth(): [{ current: HTMLDivElement | null }, number] {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -272,7 +277,7 @@ function Panel({ spec, values, open }: { spec: ManipSpec; values: Values; open: 
   );
 }
 
-export function Manip({ spec, open }: ManipProps) {
+export function Manip({ spec, open, tried = NONE }: ManipProps) {
   const [values, setValues] = useState<Values>(spec.valeurs);
   const [running, setRunning] = useState(false);
   const [spoken, setSpoken] = useState('');
@@ -355,13 +360,16 @@ export function Manip({ spec, open }: ManipProps) {
     return () => window.clearTimeout(timer);
   }, [spec, values, open, running]);
 
+  const attempt = useMemo(() => attemptOn(spec, values, axes, tried), [spec, values, axes, tried]);
+
   return (
     <section className="qm" data-modele={spec.modele} data-un={single ? 'true' : undefined} data-open={open ? 'true' : undefined} aria-label="Figure à manipuler">
       <div className="qm-figure">
         <div ref={ref} style={{ height }}>
-          {width > 0 && <ManipFigure spec={spec} values={values} width={width} height={height} open={open} axes={axes} set={set} />}
+          {width > 0 && <ManipFigure spec={spec} values={values} width={width} height={height} open={open} axes={axes} set={set} attempt={attempt} />}
         </div>
       </div>
+      {attempt && <p className="qm-essai-dit" role="status">{attempt.text}</p>}
       <div className="qm-sliders" data-dense={dense ? 'true' : undefined} data-count={spec.curseurs.length}>
         {spec.curseurs.map((s) => (
           <SliderRow key={s.nom} spec={spec} s={s} value={val(values, s.nom)} live={running && s.nom === moving}

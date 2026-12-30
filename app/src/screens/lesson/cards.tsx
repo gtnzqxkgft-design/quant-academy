@@ -186,7 +186,7 @@ export function QuestionCard({ chapter, card, domains, onNext }: CardProps) {
               <Html html={card.body_html} className="qa-prose qm-intro" />
               <Html html={withQuestion(q.enonce_html, q.parts.some((part) => part.enonce_html))} className="qa-prose" />
             </div>
-            <div className="qa-figure-cote"><ManipSlot spec={card.manip} open={run.closed} /></div>
+            <div className="qa-figure-cote"><ManipSlot spec={card.manip} open={run.closed} tried={run.tried} /></div>
             <div className="qa-manip-question">{run.view}</div>
           </div>
         ) : <div className={card.body_html || card.titre_html ? 'mt-5' : 'mt-3'}>{run.view}</div>}

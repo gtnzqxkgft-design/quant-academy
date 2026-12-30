@@ -6,6 +6,7 @@
 
 Une question qui a sa réponse dans le document compte juste si la première page citée est la bonne. Une question sans réponse
 compte juste si le moteur se tait. Les réglages ont été choisis sur le premier document, puis mesurés une fois sur le second.
+Les questions courantes demandent la même chose avec les mots d'une personne : c'est là que comparer des mots ne suffit plus.
 """
 
 from __future__ import annotations
@@ -22,20 +23,20 @@ ICI = Path(__file__).resolve().parent
 RAPPORT = ICI / 'rapport.json'
 
 
-def questions() -> dict[str, dict[str, str]]:
-    return tomllib.loads((ICI / 'questions.toml').read_text(encoding='utf-8'))
+def questions(fichier: str = 'questions') -> dict[str, dict[str, str]]:
+    return tomllib.loads((ICI / f'{fichier}.toml').read_text(encoding='utf-8'))
 
 
 def pages_de(document: str) -> list[Page]:
     return lire_pdf((ICI / 'exemples' / f'{document}.pdf').read_bytes())
 
 
-def mesurer(document: str, seuil: float = SEUIL) -> dict:
+def mesurer(document: str, seuil: float = SEUIL, fichier: str = 'questions') -> dict:
     pages = pages_de(document)
     moteur = Moteur(pages, seuil)
     bilan = {'document': document, 'pages': len(pages), 'avec_reponse': 0, 'bonne_page': 0, 'bon_passage': 0, 'bonne_phrase': 0, 'parmi_les_5': 0,
              'refus_de_trop': 0, 'sans_reponse': 0, 'bons_refus': 0, 'ratees': []}
-    for question, extrait in questions()[document].items():
+    for question, extrait in questions(fichier)[document].items():
         reponse = moteur.repondre(question)
         citee = reponse.citations[0] if reponse.citations else None
         if not extrait:
@@ -59,7 +60,8 @@ def mesurer(document: str, seuil: float = SEUIL) -> dict:
 
 
 def rapport() -> dict:
-    return {'seuil': SEUIL, 'reglage': mesurer('hedge-funds'), 'mesure': mesurer('droit-ia')}
+    return {'seuil': SEUIL, 'reglage': mesurer('hedge-funds'), 'mesure': mesurer('droit-ia'),
+            'courant_reglage': mesurer('hedge-funds', fichier='questions_courantes'), 'courant': mesurer('droit-ia', fichier='questions_courantes')}
 
 
 def dire(bilan: dict) -> str:
@@ -74,7 +76,7 @@ if __name__ == '__main__':
             print(f'seuil {centieme / 100:.2f}  ', dire(mesurer('hedge-funds', centieme / 100)))
         sys.exit()
     tout = rapport()
-    for partie in ('reglage', 'mesure'):
+    for partie in ('reglage', 'mesure', 'courant_reglage', 'courant'):
         print(dire(tout[partie]))
         for ratee in tout[partie]['ratees']:
             print(f"    {ratee['question']}\n        attendu : {ratee['attendu']}\n        donné   : {ratee['donne'][:150]}")
