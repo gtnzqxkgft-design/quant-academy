@@ -499,6 +499,52 @@ def test_a_wrong_sheet_is_refused(tmp_path: Path, old: str, new: str) -> None:
         langues.compile_langues(tmp_path)
 
 
+def _alone(code: str, root: Path) -> dict[str, Any]:
+    """The first week of one real language, compiled alone."""
+    shutil.copytree(REAL.parent / code, root / 'langues' / code)
+    return json.loads(langues.compile_langues(root)[f'langues/{code}/S1.json'])
+
+
+@pytest.mark.parametrize('code', ['en', 'es', 'it', 'ja', 'ru', 'ar'])
+def test_each_other_language_has_one_first_day_with_all_its_sounds(code: str, tmp_path: Path) -> None:
+    week = _alone(code, tmp_path)
+    index = json.loads(langues.compile_langues(tmp_path)[langues.INDEX])['langues'][0]
+    assert index['fiche'] and index['code'] == code and [jour['id'] for jour in week['jours']] == [f'{code}.J1']     # a sample: its sheet stays on screen
+    kinds = [carte['kind'] for etape in week['jours'][0]['etapes'] for carte in etape['cartes']]
+    assert {'predire', 'dialogue', 'ecouter', 'carte', 'repeter', 'dire'} <= set(kinds)
+    keys = [mot['cle'] for mot in week['mots']]
+    assert len(keys) == len(set(keys)) >= 7 and all(' ' not in key for key in keys)
+    assert len(week['sons']['table']) >= 20 and all(' ' not in name for name in week['sons']['table'])
+
+
+def test_two_words_that_differ_by_an_accent_are_a_pair(tmp_path: Path) -> None:
+    pair = next(one for one in _alone('es', tmp_path)['paires'] if one['id'] == 'hablo-hablo2')
+    assert [side['chinois'] for side in pair['cotes']] == ['hablo', 'habló'] and len({side['son'] for side in pair['cotes']}) == 2
+
+
+def test_a_word_never_taught_is_refused_from_zero_and_accepted_when_resuming(tmp_path: Path) -> None:
+    refused = {}
+    for code, start in (('ja', 'commencer'), ('es', 'reprendre')):
+        folder = tmp_path / code / 'langues' / code
+        shutil.copytree(REAL.parent / code, folder)
+        assert f"depart = '{start}'" in (folder / langues.FICHE).read_text(encoding='utf-8')
+        was, now = {'ja': ('フランス', 'イタリア'), 'es': ('playa', 'montaña')}[code]
+        path = folder / 'dialogues.tsv'
+        table = path.read_text(encoding='utf-8')
+        assert was in table
+        path.write_text(table.replace(was, now), encoding='utf-8')
+        _, refused[code], _ = langues.check(tmp_path / code)
+    assert any('L002' in line and 'イ' in line for line in refused['ja']) and not any('L002' in line for line in refused['es'])      # L004: the sound says the former word
+
+
+def test_the_other_writings_carry_their_language_in_the_html(tmp_path: Path) -> None:
+    script = ("import { markHan } from './scripts/render-content.mjs'; process.stdout.write(JSON.stringify(["
+              "markHan('<b>Р</b> se dit r, да, из Франции. Fin.', 'ru'), markHan('قَلْب qalb', 'ar'), markHan('はじめまして。 Bonjour', 'ja'), markHan('hola', 'es')]))")
+    done = subprocess.run(['node', '--input-type=module', '-e', script], cwd=REPO_ROOT / 'app', capture_output=True, text=True, encoding='utf-8', check=True)
+    assert json.loads(done.stdout) == ['<b><span lang="ru">Р</span></b> se dit r, <span lang="ru">да, из Франции</span>. Fin.', '<bdi lang="ar" dir="rtl">قَلْب</bdi> qalb',
+                                       '<span lang="ja">はじめまして。</span> Bonjour', 'hola']
+
+
 def test_every_real_sheet_has_its_own_place() -> None:
     sheets = [langues.read_fiche(path.parent) for path in sorted(REAL.parent.glob(f'*/{langues.FICHE}'))]
     assert {one['code'] for one in sheets} >= {'en', 'es', 'it', 'ja', 'ru', 'ar'} and len({one['rang'] for one in sheets}) == len(sheets)

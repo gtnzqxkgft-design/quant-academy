@@ -9,6 +9,7 @@ import type { Grade } from '../../engine/review/rating';
 import { append } from '../../store/events';
 import { meanings, wordReviewed, type WordCard } from '../../store/langues';
 import { Sheet } from '../../ui/ActionBar';
+import { Vignette } from '../../ui/Dessin';
 import { Icon } from '../../ui/icons';
 import { useDepart, type Monde } from './Question';
 import { Barre, Cadre, Entendu, GrosSon, pisteDe, useTouches } from './pieces';
@@ -38,7 +39,7 @@ function Entendre({ mot, monde, connus, seed, encore, onNote }:
   return (
     <Cadre tag={encore ? 'Encore une fois' : 'Tu l\'entends'} picto="oreille" kind="mot-1" carte={mot.cle}
       titre={mot.son_de === 'phrase' ? 'Un de ces mots est dans la phrase. Lequel\u202f?' : 'Que veut dire ce mot\u202f?'}>
-      {over ? <div className="lg-revele qa-rise"><Entendu dit={duMot(mot)} langue={langue} pret={pret} /></div>
+      {over ? <div className="lg-revele qa-rise">{mot.dessin && <Vignette svg={mot.dessin} className="lg-image" data-grande="" />}<Entendu dit={duMot(mot)} langue={langue} pret={pret} /></div>
         : <GrosSon sons={[mot.son]} piste={piste} pret={pret} entendu={listened} onEntendu={() => setListened(true)} />}
       <div className="qa-choices mt-5" role="group" aria-label="Réponses">
         {options.map((one, k) => {
@@ -85,6 +86,7 @@ function DireMot({ mot, monde, encore, onNote }: { mot: Mot; monde: Monde; encor
   });
   return (
     <Cadre tag={encore ? 'Encore une fois' : 'Tu le dis'} picto="voix" kind="mot-2" carte={mot.cle} titre="Dis-le à voix haute">
+      {mot.dessin && <Vignette svg={mot.dessin} className="lg-image" data-grande="" />}
       <p className="lg-a-dire">{mot.fr_md}</p>
       {said ? (
         <>

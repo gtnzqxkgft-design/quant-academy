@@ -9,6 +9,7 @@ import { nextDay } from '../../engine/time/calendar';
 import { duMot } from '../../engine/langues/phrases';
 import { semainesCommencees, wordCards, wordQueue, wordsIn, type LangueState, type WordCard } from '../../store/langues';
 import { useEvents, useNow } from '../../store/useLearner';
+import { Vignette } from '../../ui/Dessin';
 import { dateTimeText, plural } from '../../ui/format';
 import { useShellFocus } from '../../ui/Shell';
 import { WorkBar } from '../../ui/WorkBar';
@@ -87,7 +88,7 @@ function Ecran({ langue, state, weeks, ouvertes, monde: sans }:
         <section className="mt-8" aria-labelledby="lg-tous">
           <h2 className="qa-h2" id="lg-tous">{plural(met.length, 'mot rencontré', 'mots rencontrés')}</h2>
           <ul className="lg-elements lg-mots mt-4">
-            {met.map(({ mot }) => <li key={mot.cle}><PetitSon dit={duMot(mot)} pret={pret} /><Texte dit={duMot(mot)} langue={langue} ouvert taille="petit" /></li>)}
+            {met.map(({ mot }) => <li key={mot.cle}>{mot.dessin && <Vignette svg={mot.dessin} className="lg-image" />}<PetitSon dit={duMot(mot)} pret={pret} /><Texte dit={duMot(mot)} langue={langue} ouvert taille="petit" /></li>)}
           </ul>
         </section>
       )}

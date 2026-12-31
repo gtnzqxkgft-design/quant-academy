@@ -94,7 +94,7 @@ def test_type_lists():
     assert set(model.QUESTION_TYPES) - set(AUTO_TYPES) == {'ouverte', 'probleme'}
     assert 'probleme' not in model.PART_TYPES and 'ouverte' in model.PART_TYPES
     assert model.USAGES == ('diagnostic', 'exercice', 'quiz', 'examen', 'diagnostic_initial')
-    assert model.DEPARTMENTS == ('MATH', 'PROB', 'INFO', 'FIN', 'QUANT', 'PORT', 'HF', 'PRO', 'PHYS', 'REC', 'IA', 'LOG')
+    assert model.DEPARTMENTS == ('MATH', 'PROB', 'INFO', 'FIN', 'QUANT', 'PORT', 'HF', 'PRO', 'PHYS', 'REC', 'IA', 'LOG', 'CULT')
 
 
 @pytest.mark.parametrize('value,expected', [

@@ -85,12 +85,23 @@ const BOITES: readonly (readonly [number, number, string, string])[] = [
   [243, 106, '#A9B56E', '#5F6B2E'], [337, 106, '#E9EDCB', '#A9B56E'],
 ];
 
+/** A row of doors in perspective: every line of the floor and of the ceiling meets at the vanishing point. */
+const FUITE = [346, 118] as const;
+const FUYANTES = [0, 48, 96, 144, 192, 240].flatMap((y) => [`M-10 ${y}L${FUITE[0]} ${FUITE[1]}`, `M${L + 10} ${y}L${FUITE[0]} ${FUITE[1]}`])
+  .concat([60, 140, 220, 300, 392, 440].flatMap((x) => [`M${x} -4L${FUITE[0]} ${FUITE[1]}`, `M${x} ${H + 4}L${FUITE[0]} ${FUITE[1]}`])).join('');
+const PORTES = [1, 0.64, 0.41, 0.26].map((k) => {
+  const [x, y] = FUITE;
+  const w = 118 * k, bas = y + 92 * k, haut = y - 34 * k;
+  return `M${x - w} ${bas.toFixed(1)}V${haut.toFixed(1)}a${w} ${(w * 0.72).toFixed(1)} 0 0 1 ${2 * w} 0V${bas.toFixed(1)}`;
+});
+
 /** The fine lines alone: behind the mark of a module. */
 const TRAMES: Record<Matiere, ReactNode> = {
   maths: <path d={tangentes(L, H, 44)} fill="none" stroke="#DCE8F2" strokeWidth="0.9" opacity="0.32" />,
   finance: <path d={marches(20, 9, 150, 7)} fill="none" stroke="#DDEBE4" strokeLinejoin="round" opacity="0.32" />,
   ia: <g stroke="#F6E3D8" opacity="0.34">{RESEAU.liens.map(({ d, w }) => <path key={d} d={d} strokeWidth={w.toFixed(1)} />)}</g>,
   logistique: <path d={ROUTES} fill="none" stroke="#E9EDCB" strokeWidth="0.9" opacity="0.3" />,
+  culture: <path d={FUYANTES} fill="none" stroke="#EFE0EB" strokeWidth="0.9" opacity="0.24" />,
   info: <path d={grille} stroke="#CFE3E4" strokeWidth="0.7" opacity="0.28" />,
   studio: <path d={grille} stroke="#CFE0F0" strokeWidth="0.7" opacity="0.16" />,
   physique: (
@@ -149,6 +160,13 @@ const DESSINS: Record<Matiere, ReactNode> = {
       <path d="M335 -4v20M335 16l-36 24M335 16l36 24" fill="none" stroke="#F4F1E4" strokeWidth="2.5" strokeLinecap="round" />
       <rect x="290" y="40" width="90" height="40" rx="3" fill={OCRE} />
       <path d={suite(302, 374, 11).map((q) => `M${q} 48v24`).join('')} stroke="#A9732F" strokeWidth="2.5" />
+    </>
+  ),
+  culture: (
+    <>
+      <circle cx={FUITE[0]} cy={FUITE[1] - 2} r="17" fill={OCRE} />
+      {PORTES.map((d, k) => <path key={d} d={d} fill="none" stroke={['#F7EEF4', '#DCC2D4', '#BD97B3', '#9A6F8E'][k]} strokeWidth={[9, 6, 4, 2.6][k]} strokeLinejoin="round" />)}
+      <path d={`M${FUITE[0] - 118} 210h236`} stroke="#F7EEF4" strokeWidth="3" strokeLinecap="round" opacity="0.5" />
     </>
   ),
   info: (

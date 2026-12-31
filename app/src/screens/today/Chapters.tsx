@@ -17,6 +17,7 @@ import { aboutDuration, dateTimeText, plural, shortTitle, someOf } from '../../u
 import { Icon } from '../../ui/icons';
 import { Known, useFocusNext, type KnownChoice } from '../../ui/Known';
 import { Plaque } from '../library/Cover';
+import { Dessin, dessinDe } from '../../ui/Dessin';
 import { bookOf } from '../library/library';
 import { Pas } from '../library/Reprises';
 
@@ -69,10 +70,14 @@ function ChapterRow({ work, info, index, focusNext, ways = false }: { work: Work
   // Missed in a test or a quiz and not seen in the lesson yet: named here too, not only on the screen of the verdict.
   const missed = aside ? [] : toTeach(work.learner, missOf(work.learner, info.id));
   const names = info.notions.filter((notion) => missed.includes(notion.id)).map((notion) => notion.titre);
+  const image = dessinDe(info);
+  const ring = (
+    <ProgressRing value={by ? 1 : share} label={share >= 1 || by ? undefined : String(index)} done={by !== null} size={image ? 30 : 40}
+      title={`Chapitre ${index}, ${by ? 'compris' : aside ? 'connu, non vérifié' : `${Math.round(share * 100)} %`}`} />
+  );
   const row = (
     <Link key={info.id} href={`/lecon/${info.id}`} className="qa-row" data-chapter={info.id} data-state={by ? 'compris' : aside ? 'passe' : undefined}>
-      <ProgressRing value={by ? 1 : share} label={share >= 1 || by ? undefined : String(index)} done={by !== null}
-        title={`Chapitre ${index}, ${by ? 'compris' : aside ? 'connu, non vérifié' : `${Math.round(share * 100)} %`}`} />
+      {image ? <span className="qa-vignette"><Dessin src={image} />{ring}</span> : ring}
       <span className="flex-1 min-w-0">
         <span className="qa-row-title block">{info.titre}</span>
         <span className="qa-row-meta block">{statusLine(info, p, by, aside)}</span>

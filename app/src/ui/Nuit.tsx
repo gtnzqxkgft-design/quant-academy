@@ -5,6 +5,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Couverture, Nappe, type Matiere } from './Couverture';
+import { Dessin } from './Dessin';
 import { useNightBar } from './theme';
 import type { Etat } from './base';
 
@@ -22,13 +23,13 @@ export function hasard(graine: string): () => number {
 
 /** `bord="haut"`: the first thing of a page. On a phone it runs from edge to edge under the clock, and the bar of the browser
  * takes its colour; from 768 px it is a panel like the others. */
-export function Nuit({ bord = 'panneau', matiere, className = '', children, ...data }:
-  { bord?: 'haut' | 'panneau'; matiere?: Matiere; className?: string; children: ReactNode; 'aria-label'?: string; [data: `data-${string}`]: string | undefined }) {
+export function Nuit({ bord = 'panneau', matiere, dessin, className = '', children, ...data }:
+  { bord?: 'haut' | 'panneau'; matiere?: Matiere; dessin?: string | null; className?: string; children: ReactNode; 'aria-label'?: string; [data: `data-${string}`]: string | undefined }) {
   useNightBar(bord === 'haut');
   return (
     <section className={`qa-nuit ${className}`} data-bord={bord} data-matiere={matiere} {...data}
       style={matiere && matiere !== 'maths' ? { ['--qa-nuit' as string]: `var(--qa-p-${matiere})` } : undefined}>
-      {matiere && <span className="qa-nuit-dessin">{matiere === 'maths' ? <Nappe /> : <Couverture matiere={matiere} />}</span>}
+      {matiere && <span className="qa-nuit-dessin">{dessin ? <Dessin src={dessin} tot /> : matiere === 'maths' ? <Nappe /> : <Couverture matiere={matiere} />}</span>}
       <div className="qa-nuit-corps">{children}</div>
     </section>
   );

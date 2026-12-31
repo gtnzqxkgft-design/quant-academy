@@ -23,7 +23,7 @@ export const PHASE_LABELS: Readonly<Record<number, string>> = {
   6: 'Projets de synthèse et carrière',
 };
 
-export const DOMAIN_ORDER: readonly Domain[] = ['ia', 'info', 'physique', 'maths', 'finance', 'logistique', 'pro'];
+export const DOMAIN_ORDER: readonly Domain[] = ['ia', 'info', 'physique', 'maths', 'finance', 'logistique', 'culture', 'pro'];
 
 export const SLOT = 54;          // horizontal distance between two stars of a row (world units)
 export const ROW = 42;           // vertical distance between two rows

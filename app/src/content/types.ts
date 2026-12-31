@@ -16,7 +16,7 @@
 // the Python model (academy/engine/model.py Part), so the TypeScript grader sees exactly what the
 // Python grader sees.
 
-export type Domain = 'maths' | 'physique' | 'info' | 'ia' | 'logistique' | 'finance' | 'pro';
+export type Domain = 'maths' | 'physique' | 'info' | 'ia' | 'logistique' | 'finance' | 'culture' | 'pro';
 
 export type QuestionType =
   | 'nombre' | 'fraction' | 'expression' | 'ensemble' | 'vecteur' | 'matrice' | 'droite' | 'texte'
@@ -74,6 +74,7 @@ export interface ModuleInfo {
   prerequis: string[];        // module ids
   objectifs: string[];
   chapitres: ChapterInfo[];   // empty for a 'fiche' module
+  dessin?: string;            // fingerprint of figures/<first chapter>/_couverture.svg, when the module has its picture
 }
 
 export interface ChapterInfo {
@@ -87,6 +88,7 @@ export interface ChapterInfo {
   n_exercices: number;
   notions: NotionInfo[];      // the lesson's notions and their review pools
   travaux?: WorkInfo[];       // cards to do outside the app, in order: listed without opening the chapter
+  dessin?: string;            // fingerprint of figures/<id>/_dessin.svg, when the chapter has its picture
 }
 
 /** A card the student can put off: a personal work, or a spreadsheet file with its question. */

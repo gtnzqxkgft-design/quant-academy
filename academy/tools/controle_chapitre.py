@@ -20,7 +20,7 @@ LONGUE_MAX = 0.25                            # part des choix où la bonne répo
 ABSOLU_MAX = 0.40                            # part des choix où seuls les mauvais disent « toujours », « jamais »…
 
 ABSOLU = re.compile(r'\b(toujours|jamais|nécessairement|forcément|garanti\w*|uniquement|aucune?|automatiquement|obligatoirement)\b', re.I)
-CODE = re.compile(r'\b(?:FIN|MATH|PROB|PHYS|INFO|PRO|PORT|HF|REC|AERO|ASTRO|IA|LOG)-\d{3}\b')
+CODE = re.compile(r'\b(?:FIN|MATH|PROB|PHYS|INFO|PRO|PORT|HF|REC|AERO|ASTRO|IA|LOG|CULT)-\d{3}\b')
 
 
 def _questions(dossier: Path, fichier: str) -> list[dict]:

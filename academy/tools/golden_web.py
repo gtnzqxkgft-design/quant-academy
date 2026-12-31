@@ -12,7 +12,7 @@ from __future__ import annotations
 # fraction, wrong number, added unit, unreadable text, empty input, case and accents, every QCM
 # index, qcm_multi combinations, elements put in every kind of wrong order, equivalent and non-equivalent expressions, sets and intervals
 # written another way). The verdicts (PartResult, GradeResult, « Lu comme » preview, key text, QCM
-# order) are written as deterministic JSON files that app/tests/grading.parity.test.ts compares with
+# order) are written as deterministic JSON files that app/tests/grading*.parity.test.ts compare with
 # the TypeScript port (app/src/engine/grading/), field by field. Questions are serialised with
 # academy.tools.web_schema.item_to_json, the shape the content exporter ships.
 #

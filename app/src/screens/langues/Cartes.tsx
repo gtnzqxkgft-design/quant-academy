@@ -11,6 +11,7 @@ import { append } from '../../store/events';
 import { listenAnswered } from '../../store/langues';
 import { CODE } from './donnees';
 import { plural } from '../../ui/format';
+import { Vignette } from '../../ui/Dessin';
 import { Question, type Monde } from './Question';
 import { Barre, Cadre, PetitSon, Relecture, Texte } from './pieces';
 import { bilanText, Serie, type Bilan } from './Serie';
@@ -33,6 +34,7 @@ function Explication({ carte, monde, onNext }: { carte: Carte<'carte'>; monde: M
             const open = heard.has(dit.cle) || dit.son === null || !pret;
             return (
               <li key={dit.cle}>
+                {dit.dessin && <Vignette svg={dit.dessin} className="lg-image" />}
                 <PetitSon dit={dit} pret={pret} onEntendu={() => setHeard((was) => new Set(was).add(dit.cle))} />
                 <Texte dit={dit} langue={langue} ouvert={open} taille="petit" />
               </li>
@@ -66,7 +68,7 @@ function Ecouter({ carte, monde, onNext }: { carte: Carte<'ecouter'>; monde: Mon
     return (
       <>
         {prix && bilan !== null ? <BilanPrix bilan={bilan} monde={monde} /> : <p className="lg-bilan" role="status">{bilan === null ? 'Cette série demande le son.' : bilanText(bilan)}</p>}
-        {bilan !== null && bilan.ratees.length > 0 && <p className="qa-hint text-center">{prix ? 'Les prix ratés reviennent dans l\'écran Oreille.' : 'Les sons ratés reviennent dans l\'écran Oreille.'}</p>}
+        {bilan !== null && bilan.ratees.length > 0 && !monde.langue.fiche && <p className="qa-hint text-center">{prix ? 'Les prix ratés reviennent dans l\'écran Oreille.' : 'Les sons ratés reviennent dans l\'écran Oreille.'}</p>}
         <Barre key="fin" primary={{ label: 'Continuer', onClick: onNext, arrow: true, settle: true }} />
       </>
     );

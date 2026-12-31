@@ -28,20 +28,22 @@ def test_catalogue_size_and_departments():
     c = curriculum()
     # 126 of the merged curriculum, 27 of « Diriger », 10 of the banking paths, 7 of the audit of 2026-12-23,
     # 1 for the six projects (QUANT-409), 12 of the path « Intelligence artificielle » (three others were in INFO),
-    # 14 of the path « Logistique et supply chain » (five others were in PRO)
-    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 + 12 + 14 and len(c.projects) == 24
+    # 14 of the path « Logistique et supply chain » (five others were in PRO), 14 of the path « Culture générale »,
+    # 10 of the master and research levels of artificial intelligence, 6 of the same levels of mathematics
+    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 + 12 + 14 + 14 + 10 + 6 and len(c.projects) == 24
     per_department = defaultdict(int)
     for module in c.modules.values():
         per_department[module.departement] += 1
     assert set(per_department) == set(model.DEPARTMENTS)
     assert per_department['PHYS'] == 22 and per_department['PRO'] == 9 + 28 - 5 and per_department['LOG'] == 14 + 5
     assert per_department['FIN'] == 12 + 6 + 4 and per_department['REC'] == 5 + 3
-    assert per_department['IA'] == 12 + 3 and per_department['MATH'] == 16 + 2 and per_department['PROB'] == 10 + 1
+    assert per_department['IA'] == 12 + 3 + 10 and per_department['MATH'] == 16 + 2 + 6 and per_department['PROB'] == 10 + 1
     assert [d.id for d in sorted(c.departments.values(), key=lambda d: d.numero)] == list(model.DEPARTMENTS)
     assert c.departments['PHYS'].numero == 9 and c.departments['PHYS'].piste == 'physique'
     assert c.departments['REC'].numero == 10 and c.departments['REC'].separe
     assert c.departments['IA'].numero == 11 and not c.departments['IA'].separe
     assert c.departments['LOG'].numero == 12 and not c.departments['LOG'].separe
+    assert c.departments['CULT'].numero == 13 and not c.departments['CULT'].separe and per_department['CULT'] == 14
 
 
 def test_hours_of_the_merged_curriculum():
@@ -57,8 +59,9 @@ def test_hours_of_the_merged_curriculum():
     assert sum(p.heures for p in c.projects.values()) == 693
     optional = {m.id: m.heures for m in c.modules.values() if m.optionnel}
     assert sum(hours.values()) == 6081
-    assert {i: h for i, h in optional.items() if not i.startswith(('PRO-', 'FIN-', 'REC-', 'IA-', 'LOG-'))} == {
-        'INFO-601': 60, 'PHYS-501': 150, 'PHYS-502': 170, 'MATH-108': 35, 'MATH-206': 45, 'PROB-204': 28}
+    assert {i: h for i, h in optional.items() if not i.startswith(('PRO-', 'FIN-', 'REC-', 'IA-', 'LOG-', 'CULT-'))} == {
+        'INFO-601': 60, 'PHYS-501': 150, 'PHYS-502': 170, 'MATH-108': 35, 'MATH-206': 45, 'PROB-204': 28,
+        'MATH-207': 45, 'MATH-208': 45, 'MATH-305': 40, 'MATH-401': 50, 'MATH-402': 45, 'MATH-601': 80}
     # the 27 modules of « Diriger », PRO-104 cut in two (24 h + 11 h for PRO-114); 150 h moved to LOG on 2026-12-30
     assert sum(h for i, h in optional.items() if i.startswith('PRO-')) == 738 - 150
     assert sum(h for i, h in optional.items() if i.startswith('LOG-')) == 150 + 244
@@ -74,8 +77,10 @@ def test_path_artificial_intelligence():
     path = next(path for path in c.parcours if path.id == AI_PATH)
     own = [m for m in path.modules if m.startswith('IA-')]
     assert own == ['IA-101', 'IA-102', 'IA-201', 'IA-202', 'IA-203', 'IA-204', 'IA-302', 'IA-303', 'IA-304', 'IA-205',
-                   'IA-301', 'IA-401', 'IA-402', 'IA-501', 'IA-502']
-    assert set(own) == {m for m in c.modules if m.startswith('IA-')} and len(path.modules) == 42
+                   'IA-301', 'IA-401', 'IA-402', 'IA-501', 'IA-502',
+                   # master level, then research
+                   'IA-403', 'IA-404', 'IA-405', 'IA-503', 'IA-504', 'IA-505', 'IA-506', 'IA-507', 'IA-601', 'IA-602']
+    assert set(own) == {m for m in c.modules if m.startswith('IA-')} and len(path.modules) == 57
     for module in (c.modules[m] for m in own if c.modules[m].optionnel):
         assert module.departement == 'IA' and module.projet_titre and module.master_note, module.id
         assert len(module.objectifs) >= rules.MODULE_MIN_OBJECTIVES and len(module.theorie) >= 2, module.id
@@ -258,6 +263,8 @@ BANKING_PATHS = ('credit', 'tresorerie', 'negoce', 'banque-hedge-funds')
 MASTER_PATH = 'avant-master'
 AI_PATH = 'ia'
 LOGISTICS_PATH = 'logistique'
+CULTURE_PATH = 'culture'
+CROSSED_PATHS = ('physique-finance', 'physique-ia', 'ia-finance')
 SCIENCE_PATHS = ('maths', 'programmer')
 DIRIGER_PATHS = ('diriger', 'diriger-industrie', 'diriger-entrepot', 'diriger-spatial', 'diriger-sante', 'diriger-sites')
 
@@ -265,10 +272,11 @@ DIRIGER_PATHS = ('diriger', 'diriger-industrie', 'diriger-entrepot', 'diriger-sp
 def test_paths_groups_and_titles():
     c = curriculum()
     assert tuple(path.id for path in c.parcours) == (
-        'quant', AI_PATH, MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS + (LOGISTICS_PATH,) + DIRIGER_PATHS      # « Quant » is the default
+        'quant', AI_PATH, MASTER_PATH) + BANKING_PATHS + SCIENCE_PATHS + CROSSED_PATHS + (CULTURE_PATH, LOGISTICS_PATH) + DIRIGER_PATHS      # « Quant » is the default
     assert {path.id: path.groupe for path in c.parcours} == {
         'quant': 'Marchés', AI_PATH: 'Intelligence artificielle', **dict.fromkeys((MASTER_PATH,) + BANKING_PATHS, 'Banque et finance'),
-        **dict.fromkeys(SCIENCE_PATHS, 'Maths et programmation'), **dict.fromkeys((LOGISTICS_PATH,) + DIRIGER_PATHS, 'Opérations')}
+        **dict.fromkeys(SCIENCE_PATHS, 'Maths et programmation'), **dict.fromkeys((LOGISTICS_PATH,) + DIRIGER_PATHS, 'Opérations'), CULTURE_PATH: 'Culture',
+        **dict.fromkeys(CROSSED_PATHS, 'Parcours croisés')}
     # « Diriger » starts with PRO-103, not written yet: checked, but not offered to the student
     assert {path.id for path in c.parcours if not path.publie} == set(DIRIGER_PATHS)
     # measured on a 360 px phone: the longest, 26 characters, takes 205 of the 220 px of a row of the list; longer ones wrap
@@ -280,9 +288,9 @@ def test_science_paths_hold_written_modules_only():
     c = curriculum()
     paths_by_id = {path.id: path.modules for path in c.parcours}
     assert not [m for path_id in SCIENCE_PATHS for m in paths_by_id[path_id] if c.modules[m].statut == 'fiche']
-    assert {m for m in c.modules if m.startswith('MATH-')} <= set(paths_by_id['maths'])
+    assert {m.id for m in c.modules.values() if m.id.startswith('MATH-') and m.statut != 'fiche'} <= set(paths_by_id['maths'])
     everywhere = {m for modules in paths_by_id.values() for m in modules}
-    assert {m.id for m in c.modules.values() if m.statut != 'fiche'} - everywhere == {'PHYS-101', 'PHYS-102'}
+    assert {m.id for m in c.modules.values() if m.statut != 'fiche'} <= everywhere
 
 
 def test_banking_paths():
@@ -361,7 +369,7 @@ def test_fiches_of_the_audit_are_complete():
 def test_diriger_paths():
     # 06_diriger.md: a common core for several families of jobs, then one branch
     c = curriculum()
-    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (AI_PATH, MASTER_PATH, LOGISTICS_PATH) + BANKING_PATHS + SCIENCE_PATHS}
+    paths_by_id = {path.id: path.modules for path in c.parcours if path.id not in (AI_PATH, MASTER_PATH, LOGISTICS_PATH, CULTURE_PATH) + BANKING_PATHS + SCIENCE_PATHS + CROSSED_PATHS}
     assert tuple(paths_by_id) == ('quant',) + DIRIGER_PATHS
     hours = {path_id: sum(c.modules[m].heures for m in modules) for path_id, modules in paths_by_id.items()}
     assert hours['quant'] == 2668 and len(paths_by_id['quant']) == 62
@@ -422,6 +430,20 @@ def test_path_logistics():
         assert {s for chapter in module.chapitres for s in chapter.competences} == {s.id for s in module.competences}
         minutes = sum(chapter.duree_min for chapter in module.chapitres) / (60 * module.heures)
         assert 0.5 <= minutes <= 0.56 if module.evaluation == 'examen' else 0.78 <= minutes <= 0.82, module.id
+        assert module.references and all(c.references[r].verifie_le for r in module.references), module.id
+
+
+def test_path_culture():
+    # docs/quant_academy/PROGRAMME_CULTURE.md: think straight first, then history, society, arts, ideas, and an essay to defend
+    c = curriculum()
+    path = next(path for path in c.parcours if path.id == CULTURE_PATH)
+    assert list(path.modules) == sorted(m for m in c.modules if m.startswith('CULT-')) and len(path.modules) == 14
+    assert sum(len(c.modules[m].chapitres) for m in path.modules) == 80
+    for module in (c.modules[m] for m in path.modules):
+        assert module.departement == 'CULT' and module.optionnel and module.projet_titre and module.master_note, module.id
+        assert module.niveau == ('fondamental' if module.phase == 1 else 'intermediaire' if module.phase <= 3 else 'avance'), module.id
+        assert all(len(chapter.objectifs) >= 2 for chapter in module.chapitres), module.id
+        assert {s for chapter in module.chapitres for s in chapter.competences} == {s.id for s in module.competences}
         assert module.references and all(c.references[r].verifie_le for r in module.references), module.id
 
 

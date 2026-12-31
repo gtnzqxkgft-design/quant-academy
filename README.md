@@ -27,14 +27,14 @@ Les cours s'écrivent encore : le programme complet est visible dans l'app, et l
 ## En chiffres
 
 <!-- chiffres -->
-Mesuré le 30 décembre 2026 :
+Mesuré le 31 décembre 2026 :
 
 | | |
 |---|---|
-| Chapitres écrits | 617, dans 111 modules |
-| Cartes de leçon | 23 126 |
-| Questions corrigées par programme | 37 302 |
-| Tests automatiques | 4 502 en Python, 724 en TypeScript |
+| Chapitres écrits | 625, dans 113 modules |
+| Cartes de leçon | 23 415 |
+| Questions corrigées par programme | 37 734 |
+| Tests automatiques | 4 540 en Python, 728 en TypeScript |
 <!-- /chiffres -->
 
 ## Comment ça marche

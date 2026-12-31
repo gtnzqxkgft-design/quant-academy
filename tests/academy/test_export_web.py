@@ -444,6 +444,11 @@ def test_export_writes_a_manifest_and_one_file_per_written_chapter(real: dict[st
                                             | {f'chapters/{cid}.quiz.json' for cid in with_quiz})
     assert all(rel.split('/')[1] in with_lesson and rel.endswith('.svg') for rel in figures)
     # every figure has its dark-theme twin
+    illustrations = {rel for rel in figures if rel.rpartition('/')[2].startswith('_')}       # one for both themes, named by the manifest
+    modules = [m for m in real['json']['manifest.json']['modules'] if m['chapitres']]
+    assert illustrations == ({f"figures/{c['id']}/_dessin.svg" for m in modules for c in m['chapitres'] if c.get('dessin')}
+                             | {f"figures/{m['chapitres'][0]['id']}/_couverture.svg" for m in modules if m.get('dessin')})
+    figures -= illustrations
     assert {rel for rel in figures if not rel.endswith('.sombre.svg')} == {
         rel.replace('.sombre.svg', '.svg') for rel in figures if rel.endswith('.sombre.svg')}
 
@@ -657,7 +662,7 @@ def test_an_atomic_question_writes_its_statement_and_solution_once(real: dict[st
 
 def test_manifest_has_french_labels_domains_and_phases(real: dict[str, Any]) -> None:
     manifest = real['json']['manifest.json']
-    assert [domain['id'] for domain in manifest['domains']] == ['maths', 'physique', 'info', 'ia', 'logistique', 'finance', 'pro']
+    assert [domain['id'] for domain in manifest['domains']] == ['maths', 'physique', 'info', 'ia', 'logistique', 'finance', 'culture', 'pro']
     departments = {department['id']: department for department in manifest['departments']}
     assert export_web.module_domain('PHYS-201') == 'physique'          # department not created yet
     # One department makes the whole physics domain: it has the domain's name (one name on every screen).

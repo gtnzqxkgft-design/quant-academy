@@ -9,6 +9,7 @@ import { changeSettings } from '../../store/events';
 import { daysOf, dayOf, splitWeek, weekMinutes, type LangueState } from '../../store/langues';
 import type { LearnerState } from '../../store/learner';
 import { capitalize, hoursText } from '../../ui/format';
+import { dessinSvg } from '../../ui/Dessin';
 import { Icon } from '../../ui/icons';
 import { Etapes, Nuit } from '../../ui/Nuit';
 import { garder, type Fiche } from './donnees';
@@ -125,7 +126,7 @@ export function Premieres({ langue, state, fiche, learner, premiere, onFin }:
         </header>
         <div className="qa-deux">
           <div className="qa-grande">
-            <Nuit className="qa-hero lg-nuit qa-rise" matiere="langues" aria-label="Le premier jour">
+            <Nuit className="qa-hero lg-nuit qa-rise" matiere="langues" dessin={dessinSvg(langue.semaines[0]?.dessin ?? langue.dessin)} aria-label="Le premier jour">
               <Etapes points={days.filter((one) => one.semaine === un.semaine).map((one) => ({ titre: one.titre, etat: one.id === un.id ? 'ici' : 'a-faire' }))} nom="jour" className="lg-ciel" />
               <p className="qa-nuit-texte mt-3 font-medium">Jour 1</p>
               <h2 className="qa-hero-title mt-1">{un.titre}</h2>

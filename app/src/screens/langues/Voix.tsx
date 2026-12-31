@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CarteLangue, Dialogue as Dialogues, PasseMode, Replique } from '../../content/langues';
+import { langLecture } from './donnees';
 import { arreter, duree, jouer, peutRepondre, useLecture } from '../../audio/sons';
 import { dire, element, type Dit } from '../../engine/langues/phrases';
 import { append } from '../../store/events';
@@ -135,7 +136,7 @@ function Repliques({ scene, monde, actif, montre, voix, toi = 'B' }:
               {level === 'rien' ? <><span className="lg-muet" aria-hidden="true"><i /><i /><i /></span><span className="sr-only">Réplique à écouter</span></> : (
                 <>
                   <span className="lg-replique-fr">{dit.fr}</span>
-                  {level === 'tout' && <><span className="lg-replique-py" lang="zh-Latn-pinyin">{dit.pinyin}</span><span className="lg-replique-han" lang={langue.lang}>{dit.chinois}</span></>}
+                  {level === 'tout' && <>{dit.pinyin !== '' && <span className="lg-replique-py" lang={langLecture(langue)}>{dit.pinyin}</span>}<span className={dit.pinyin === '' ? 'lg-replique-py' : 'lg-replique-han'} lang={langue.lang} dir="auto">{dit.chinois}</span></>}
                 </>
               )}
             </li>

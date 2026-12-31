@@ -6,6 +6,7 @@ import { Link } from 'wouter';
 import type { Domain, ModuleInfo } from '../../content/types';
 import { namedModules, plural, shortTitle } from '../../ui/format';
 import { Couverture } from '../../ui/Couverture';
+import { couvertureDe, Dessin, Vignette } from '../../ui/Dessin';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { MODULE_DRAWINGS } from './drawings';
@@ -35,6 +36,7 @@ const DRAWINGS: Record<string, ReactNode> = {
   MATH: <path d="M68 16c-12-6-18 4-19 16L45 70c-1 12-8 20-18 14M32 46h34" />,
   PROB: <><path d="M8 82c22 0 24-60 42-60s20 60 42 60" /><path d="M8 88h84M50 22v66" /></>,
   INFO: <><circle cx="22" cy="28" r="8" /><circle cx="22" cy="72" r="8" /><circle cx="52" cy="50" r="8" /><circle cx="82" cy="50" r="8" /><path d="M29 33l16 12M29 67l16-12M60 50h14" /></>,
+  CULT: <><path d="M22 30h56M26 30c-9 0-10 12-2 12 5 0 5-7 0-7M74 30c9 0 10 12 2 12-5 0-5-7 0-7" /><path d="M34 40v38M45 40v38M55 40v38M66 40v38M26 78h48M18 88h64" /><path d="M20 20h60" strokeWidth="5" /></>,
   LOG: <><rect x="10" y="58" width="22" height="22" rx="3" /><rect x="39" y="58" width="22" height="22" rx="3" {...DOT} /><rect x="68" y="58" width="22" height="22" rx="3" /><path d="M21 58V38a8 8 0 0 1 8-8h42a8 8 0 0 1 8 8v20M50 58V22M43 29l7-8 7 8M8 88h84" /></>,
   IA: <><circle cx="20" cy="30" r="7" /><circle cx="20" cy="70" r="7" /><circle cx="50" cy="18" r="7" /><circle cx="50" cy="50" r="7" {...DOT} /><circle cx="50" cy="82" r="7" /><circle cx="80" cy="50" r="7" /><path d="M27 28l16-7M26 35l18 11M26 66l18-12M27 73l16 7M24 36l22 39M24 64l22-39M57 21l18 24M57 50h16M57 79l18-24" /></>,
   FIN: <><path d="M10 80l24-24 16 14 38-44" /><path d="M66 24h24v24" /></>,
@@ -53,6 +55,7 @@ DRAWINGS['finance'] = DRAWINGS['FIN-101'];
 DRAWINGS['pro'] = DRAWINGS['PRO'];
 DRAWINGS['ia'] = DRAWINGS['IA'];
 DRAWINGS['logistique'] = DRAWINGS['LOG'];
+DRAWINGS['culture'] = DRAWINGS['CULT'];
 DRAWINGS['studio'] = <><path d="M30 32L12 50l18 18M70 32l18 18-18 18" /><path d="M43 36v28l22-14z" /></>;
 
 /** `names`: the drawing asked first, then those that take its place. */
@@ -69,9 +72,10 @@ export const inkOf = (domain: Domain | 'langues') => ({ ['--qa-cover' as string]
 
 /** The plate of a module alone, at the start of a row. */
 export function Plaque({ module, grande = false }: { module: ModuleInfo; grande?: boolean }) {
+  const image = couvertureDe(module);
   return (
     <span className="qa-plaque" data-grande={grande || undefined} style={inkOf(module.domain)} aria-hidden="true">
-      <Drawing names={[module.id, module.departement, module.domain]} className="qa-plaque-art" />
+      {image ? <Dessin src={image} /> : <Drawing names={[module.id, module.departement, module.domain]} className="qa-plaque-art" />}
     </span>
   );
 }
@@ -88,12 +92,17 @@ export function short(minutes: number): string {
 
 export function BookCover({ book }: { book: Book }) {
   const { module, chapters, state, share } = book;
+  const image = couvertureDe(module);
   const percent = Math.round(share * 100);
   return (
     <Link href={`/cours/${module.id}`} className="qa-book" data-module={module.id} data-state={state}>
-      <span className="qa-cover" style={inkOf(module.domain)}>
-        <Couverture matiere={module.domain} trame />
-        <Drawing names={[module.id, module.departement, module.domain]} className="qa-cover-art" />
+      <span className="qa-cover" data-dessin={image ? '' : undefined} style={inkOf(module.domain)}>
+        {image ? <Dessin src={image} /> : (
+          <>
+            <Couverture matiere={module.domain} trame />
+            <Drawing names={[module.id, module.departement, module.domain]} className="qa-cover-art" />
+          </>
+        )}
         <span className="qa-cover-title">{shortTitle(module.titre)}</span>
         {state === 'cours' && <span className="qa-cover-bar" aria-hidden="true"><i style={{ width: `${Math.max(4, percent)}%` }} /></span>}
         {state === 'fini' && <span className="qa-cover-done" aria-hidden="true"><Icon name="check" size={16} strokeWidth={2.6} /></span>}
@@ -113,7 +122,7 @@ export function CourseCard({ book, modules }: { book: Book; modules: readonly Mo
   const percent = Math.max(1, Math.round(share * 100));
   const but = namedModules(module.objectifs[0] ?? '', modules);
   return (
-    <Link href={`/cours/${module.id}`} className="qa-fiche" data-module={module.id} data-state={state}>
+    <Link href={`/cours/${module.id}`} className="qa-fiche" data-module={module.id} data-state={state} data-dessin={couvertureDe(module) ? '' : undefined}>
       <Plaque module={module} />
       <span className="qa-fiche-corps">
         <span className="qa-fiche-titre">{shortTitle(module.titre)}</span>
@@ -133,12 +142,16 @@ export function CourseCard({ book, modules }: { book: Book; modules: readonly Mo
   );
 }
 
-export function WeekCover({ titre, days, minutes, signe, n }: { titre: string; days: number; minutes: number; signe: string; n: number }) {
+export function WeekCover({ titre, days, minutes, signe, n, dessin }: { titre: string; days: number; minutes: number; signe: string; n: number; dessin?: string }) {
   return (
     <Link href="/langues/zh" className="qa-book" data-semaine={n}>
-      <span className="qa-cover" style={inkOf('langues')}>
-        <Couverture matiere="langues" trame />
-        <span className="qa-cover-sign" lang="zh-Hans" aria-hidden="true">{signe}</span>
+      <span className="qa-cover" data-dessin={dessin ? '' : undefined} style={inkOf('langues')}>
+        {dessin ? <Vignette svg={dessin} /> : (
+          <>
+            <Couverture matiere="langues" trame />
+            <span className="qa-cover-sign" lang="zh-Hans" aria-hidden="true">{signe}</span>
+          </>
+        )}
         <span className="qa-cover-title">{titre}</span>
       </span>
       <span className="qa-book-meta">Semaine {n} · {plural(days, 'jour')}<span className="block">{short(minutes)}</span></span>

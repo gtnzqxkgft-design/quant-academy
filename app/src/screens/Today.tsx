@@ -26,6 +26,7 @@ import { ProgressBar } from '../ui/bits';
 import { Icon } from '../ui/icons';
 import { chapterChoices, Known, useFocusNext, type KnownChoice } from '../ui/Known';
 import { Etapes, Nuit, type Point } from '../ui/Nuit';
+import { dessinDe } from '../ui/Dessin';
 import { PauseOffer } from '../ui/Pause';
 import '../ui/accueil.css';
 import type { Position } from './Lesson';
@@ -107,7 +108,7 @@ function Hero({ entry, mode, chapter, progress, position, known, detour, passed,
   const begun = share > 0 || resume;
   const what = rewritten ? 'reecrit' : begun ? 'suite' : mode === 'next' ? 'suivant' : 'premier';
   return (
-    <Nuit bord="haut" matiere={entry.module.domain} className="qa-hero qa-rise" data-hero={entry.chapter.id} data-mode={what}>
+    <Nuit bord="haut" matiere={entry.module.domain} dessin={dessinDe(entry.chapter)} className="qa-hero qa-rise" data-hero={entry.chapter.id} data-mode={what}>
       {day}
       <p className="qa-nuit-matiere">{shortTitle(entry.module.titre)}</p>
       <h1 className="qa-hero-title">{entry.chapter.titre}</h1>

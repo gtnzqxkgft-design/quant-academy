@@ -21,6 +21,7 @@ export interface Dit {
   modele: string | null;                     // the meaning of what is heard, when it is not what is shown
   nom: string | null;                        // the name heard where the first name of the student is written, or left blank
   extrait: boolean;                          // the sound is a whole sentence that holds this word
+  dessin?: string;                           // the picture of a word
 }
 
 /** The first name in the place left for it. Before a space or the end, it takes the full stop the dots stood for. */
@@ -58,7 +59,7 @@ export function element(week: Semaine, key: string, moi: Moi): Dit | null {
   return son ? { cle: key, chinois: son.chinois, pinyin: son.pinyin, fr: son.fr_md ?? '', son: key, relue_le: son.relu_le, modele: null, nom: null, extrait: false } : null;
 }
 
-export const duMot = (mot: Mot): Dit => ({ cle: mot.cle, chinois: mot.chinois, pinyin: mot.pinyin, fr: mot.fr_md, son: mot.son, relue_le: null, modele: null, nom: null, extrait: mot.son_de === 'phrase' });
+export const duMot = (mot: Mot): Dit => ({ cle: mot.cle, chinois: mot.chinois, pinyin: mot.pinyin, fr: mot.fr_md, son: mot.son, relue_le: null, modele: null, nom: null, extrait: mot.son_de === 'phrase', ...(mot.dessin ? { dessin: mot.dessin } : {}) });
 
 /** Whether the card has just asked the very same thing: it is not asked twice. */
 export const dejaDit = (corps: string | null | undefined, enonce: string): boolean => {

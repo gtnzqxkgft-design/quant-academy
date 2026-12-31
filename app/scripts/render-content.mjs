@@ -23,7 +23,7 @@
 // place, deterministically (same input, same bytes).
 //
 // A file with a `lang` (langues/<code>/S<n>.json, docs/quant_academy/LANGUES.md) has its characters wrapped in
-// <span lang="zh-Hans">: without it, a phone may draw the Japanese form of some of them.
+// <span lang="zh-Hans">: without it, a phone may draw the Japanese form of some of them. Same for Japanese, Russian and Arabic.
 //
 // Last, fichiers.json (type ContentFiles): every chapter file, figure and spreadsheet file, and every language file and bundle
 // of sounds, as the app will receive it, with its fingerprint and its size, and what python-engine.mjs prepared, when it did.
@@ -221,9 +221,21 @@ let currentLang = '';             // `lang` of the file being rendered: the lang
 // Characters with the punctuation between them: 你好！我叫……。
 const HAN_RUN = /[\p{Script=Han}《「『（](?:[\p{Script=Han}\u3001-\u303f\uff01-\uff5e…—]*[\p{Script=Han}\u3001-\u303f\uff01-\uff5e])?/gu;
 
-/** The characters of `html` in a span with their language, outside the tags. */
+// The other writings: whole phrases, spaces included. A Latin alphabet needs no mark to be drawn right.
+const RUNS = {
+  zh: HAN_RUN,
+  ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}「『](?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー\u3001-\u303f\uff01-\uff5e]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー\u3001-\u303f\uff01-\uff5e])?/gu,
+  ru: /\p{Script=Cyrillic}[\p{Script=Cyrillic}\u0301]*(?:[ ,!?.-]+\p{Script=Cyrillic}[\p{Script=Cyrillic}\u0301]*)*/gu,
+  ar: /[\u0600-\u06ff]+(?:[ .!]+[\u0600-\u06ff]+)*/gu,
+};
+
+/** The characters of `html` in a span with their language, outside the tags. Arabic also says its direction. */
 export function markHan(html, lang) {
-  return html.replace(/(<[^>]*>)|([^<]+)/g, (whole, tag, text) => tag ?? text.replace(HAN_RUN, `<span lang="${lang}">$&</span>`));
+  const run = RUNS[lang.slice(0, 2)];
+  if (!run) return html;
+  const open = lang === 'ar' ? `<bdi lang="${lang}" dir="rtl">` : `<span lang="${lang}">`;
+  const close = lang === 'ar' ? '</bdi>' : '</span>';
+  return html.replace(/(<[^>]*>)|([^<]+)/g, (whole, tag, text) => tag ?? text.replace(run, `${open}$&${close}`));
 }
 
 const NUMBER = /^([+-])?(\d+(?:(?:\\[,; ]|~)\d{3})*)(?:\{,\}(\d+(?:(?:\\[,; ]|~)\d{1,3})*))?$/;

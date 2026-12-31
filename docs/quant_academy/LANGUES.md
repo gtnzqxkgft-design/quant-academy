@@ -31,6 +31,8 @@ npm run content --prefix app                              tout le contenu de l'a
 
 `--racine` vaut `academy/content` par défaut. Un seul problème arrête l'export entier. Chaque message donne le fichier, la ligne et un code : L001 fichier ou colonne, L002 donnée, L003 carte ou question, L004 son, L005 licence, L006 relecture obligatoire, L007 texte à l'écran.
 
+**Les images** sont dans `academy/content/illustrations/` : `langue-<code>/couverture.svg` pour une langue, `langue-<code>/S<n>.svg` pour une semaine, `mots/<sens>.svg` pour un mot. Le nom d'une image de mot est son premier sens français, sans accent (`porte-d-entree.svg`) : la même image sert donc à toutes les langues. Un mot qui ne se dessine pas n'en a pas. Elle se montre avec le mot nouveau, dans « Mes mots », et en révision après la réponse ; avant la réponse seulement quand la question part du français. Le mot d'une seule langue, un lieu ou un plat, a son image dans `langues/<code>/images/`.
+
 ## 2. Données
 
 Fichiers `.tsv` : une tabulation entre les colonnes, UTF-8 sans BOM, fins de ligne Unix, aucun guillemet. Les colonnes sont celles-ci, avec ces noms.
@@ -362,18 +364,27 @@ etapes = [{ titre = 'Les sons et les kana', contenu = 'Lire les hiragana par pet
 modules = []                   # des modules déjà écrits qui aident : ['PRO-101']
 ```
 
-Tous les champs sont obligatoires. La fiche disparaît de l'app dès qu'une première semaine est publiée. Les commentaires en tête de chaque fiche disent les choix à faire avant d'écrire : lis-les.
+Tous les champs sont obligatoires. Les commentaires en tête de chaque fiche disent les choix à faire avant d'écrire : lis-les.
 
 **Ajouter une langue** (l'allemand, par exemple) : un dossier de deux lettres et sa fiche. Aucun code à changer.
 
-**Écrire son cours** demande d'abord un travail sur le code, à faire une fois pour toutes. La méthode, les cartes, les révisions et la garde des sons sur l'appareil servent telles quelles. Ce qui ne connaît que le chinois :
+### La première séance
 
-| Où | Ce qui est propre au chinois | Ce qu'il faut |
-|---|---|---|
-| `academy/tools/langues.py` | les colonnes `chinois` et `pinyin`, le compte des syllabes et des tons, le découpage en caractères, le contrôle « aucun caractère avant la réponse » (L007) | des colonnes `texte` et `lecture`, `lecture` facultative, et ces contrôles réglés par langue |
-| `app/src/content/langues.ts` et les cartes de `app/src/screens/langues/` | les champs `chinois` et `pinyin`, `lang='zh-Latn-pinyin'` | les mêmes noms neutres, la langue et le sens lus dans l'index |
-| `app/src/App.tsx`, `donnees.ts` | les routes `/langues/zh/…`, `CODE = 'zh'` | la langue lue dans l'adresse |
-| `Langues.tsx`, `MesMots.tsx`, `Oreille.tsx`, `Seance.tsx`, `Today.tsx` | des phrases qui disent « chinois », une seule langue sur la page d'accueil | le titre de la langue, et un choix quand il y en a deux |
-| les événements enregistrés | rien : leurs identifiants commencent déjà par le code (`zh.J1`) | ne pas changer ces identifiants, la progression en dépend |
+Les six langues ont chacune **un premier jour écrit**, avec ses voix : une scène de rencontre, un contraste de sons, quelques mots, puis parler. Il se joue depuis le bouton « Essayer » de leur page (`#/langues/ja/J1`). Tant que la fiche est là, la langue est une séance à essayer : ses mots n'entrent pas dans « Réviser », et l'app dit que la suite n'est pas écrite et que les phrases n'ont pas été relues par une personne dont c'est la langue. **Retirer la fiche ouvre le cours pour de bon**, comme le chinois : fais-le quand une semaine entière est écrite et relue.
 
-Fais ce travail sans changer un octet de ce que reçoit le cours de chinois, puis écris une semaine d'essai de la nouvelle langue avant les suivantes. Fais relire cette semaine par une personne qui parle la langue.
+Le format est celui du chinois, avec quatre différences :
+
+| | Règle |
+|---|---|
+| colonnes | `chinois` s'appelle `texte` et `pinyin` s'appelle `lecture`. La lecture est vide pour l'anglais, l'espagnol et l'italien ; elle est obligatoire pour le japonais, le russe et l'arabe |
+| mots inconnus | une langue qui commence (`depart = 'commencer'`) refuse un mot pas encore appris (L002) ; une langue à reprendre l'accepte |
+| tons | aucun contrôle de syllabe ni de ton hors du chinois |
+| clés | un mot de plusieurs parties garde ses espaces à l'écran ; sa clé les remplace par `_` |
+
+Les identifiants enregistrés commencent par le code de la langue (`ja.J1`). Ne les change jamais : la progression en dépend.
+
+### Ce qui reste propre au chinois
+
+« Mes mots », « Oreille », les prix, la page d'accueil et les rappels ne connaissent encore que le chinois. À ouvrir quand une seconde langue aura une semaine entière.
+
+Pour vérifier une séance dans un vrai navigateur, jusqu'au bout : `node app/e2e/langues.mjs --only autres --contenu non --langues ja --device phone`.

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import type { ChapterContent, Manifest } from '../content/types';
 import { findChapter, loadChapter, loadManifest } from '../content/loader';
+import { Dessin, dessinDe } from '../ui/Dessin';
 import { Html } from '../ui/Html';
 import { useHauteur } from '../ui/ecran';
 import { Icon } from '../ui/icons';
@@ -97,6 +98,7 @@ export function Reading({ id }: { id: string }) {
         </aside>
         <article className="qa-reading">
           <header className="pt-6 md:pt-10">
+            {entry && dessinDe(entry.chapter) && <Dessin src={dessinDe(entry.chapter)!} className="qa-lecture-image" tot />}
             {entry && <p className="qa-eyebrow">{entry.module.titre}</p>}
             <h1 className="qa-h1 mt-2">{chapter.titre}</h1>
           </header>

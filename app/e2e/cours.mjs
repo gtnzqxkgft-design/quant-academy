@@ -113,7 +113,7 @@ async function run(browser, name) {
   // A shelf shows its first covers, and « Tout voir » opens the whole subject: every written module is on one of these pages.
   const shelves = await page.locator('.qa-shelf:not([data-shelf])').evaluateAll((all) => all.map((one) => one.querySelectorAll('[data-module], [data-semaine]').length));
   check(shelves.length > 0 && shelves.every((n) => n > 0 && n <= 8), 'chaque rayon montre ses premiers cours, huit au plus', shelves.join(' '));
-  const weeks = LANGUES.langues[0].semaines.length;
+  const weeks = LANGUES.langues.find((one) => one.code === 'zh').semaines.length;
   check(await page.locator('[data-semaine]').count() === Math.min(8, weeks) && await page.locator('.qa-lib a[href$="/langues/zh"]', { hasText: `Tout voir (${weeks})` }).count() === 1, `les ${weeks} semaines de chinois aussi`);
   const subjects = await page.locator('.qa-lib a[href*="/cours/matiere/"]').evaluateAll((all) => [...new Set(all.map((one) => one.getAttribute('href')))]);
   const shown = [];
@@ -200,14 +200,16 @@ async function run(browser, name) {
   // Every language has its place: the written one opens its course, the others say that theirs is not written.
   await page.goto(`${BASE}#/langues`);
   await page.locator('.lg-carte').first().waitFor();
-  const planned = LANGUES.a_venir ?? [];
+  const tried = LANGUES.langues.filter((one) => one.fiche).map((one) => one.fiche);     // one first day to try, the rest to come
+  const planned = [...(LANGUES.a_venir ?? []), ...tried];
   check(planned.length > 0 && await page.locator('.lg-carte').count() === planned.length && await page.locator('a[data-action="ouvrir"][href$="/langues/zh"]').count() === 1, `${planned.length} langues prévues, et le chinois à ouvrir`);
   await shoot('langues', true);
   for (const langue of planned) {
     await page.locator(`.lg-carte[data-langue="${langue.code}"]`).click();
     await page.locator(`[data-fiche="${langue.code}"]`).waitFor();
-    check(await page.locator('[data-etat="a-venir"]').count() === 1 && await page.locator('.lg-chemin > li').count() === langue.etapes.length
-      && await page.locator(`bdi[lang="${langue.lang}"][dir="${langue.sens}"]`).count() === 1, `la fiche ${langue.titre} dit que le cours n'est pas écrit`);
+    const sample = tried.includes(langue);
+    check(await page.locator(`[data-etat="${sample ? 'exemple' : 'a-venir'}"]`).count() === 1 && await page.locator('[data-action="essayer"]').count() === (sample ? 1 : 0) && await page.locator('.lg-chemin > li').count() === langue.etapes.length
+      && await page.locator(`header bdi[lang="${langue.lang}"][dir="${langue.sens}"]`).count() === 1, `la fiche ${langue.titre} dit ce qui est écrit`);
     if (langue.sens === 'rtl') await audit(page, `fiche ${langue.code}`);
     await page.locator('.lg-retour').click();
     await page.locator('.lg-carte').first().waitFor();

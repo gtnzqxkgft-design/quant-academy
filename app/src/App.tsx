@@ -1,7 +1,7 @@
 // Routes (hash, docs/quant_academy/V2.md §6): #/ Aujourd'hui, #/lecon/:chapitre (cards),
 // #/lecon/:chapitre/texte (reading), #/pratique/:chapitre, #/quiz/:chapitre, #/test/:module, #/carte, #/revision, #/cloture,
 // #/cours (the library), #/cours/matiere/:domaine, #/cours/:module, #/travaux and #/travaux/:carte (work done outside the app), #/moi. Languages (docs/quant_academy/LANGUES.md):
-// #/langues (every language), #/langues/:code (its page: the course, or what it will be), #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
+// #/langues (every language), #/langues/:code (its page: the course, or what it will be), #/langues/:code/:jour (a day), #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
 
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Router, Switch, useLocation } from 'wouter';
@@ -104,6 +104,9 @@ export function App() {
           {(params) => <Shell focus><Suspense fallback={<Pending />}><Seance key={params.jour} jour={decodeURIComponent(params.jour)} /></Suspense></Shell>}
         </Route>
         <Route path="/langues/zh"><Shell><Suspense fallback={<Pending />}><Langues /></Suspense></Shell></Route>
+        <Route path="/langues/:code/:jour">
+          {(params) => <Shell focus><Suspense fallback={<Pending />}><Seance key={`${params.code}.${params.jour}`} jour={decodeURIComponent(params.jour)} /></Suspense></Shell>}
+        </Route>
         <Route path="/langues/:code">
           {(params) => <Shell><Suspense fallback={<Pending />}><FicheLangue key={params.code} code={params.code} /></Suspense></Shell>}
         </Route>

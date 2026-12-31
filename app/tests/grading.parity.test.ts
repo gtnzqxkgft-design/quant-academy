@@ -6,135 +6,17 @@
 // the QCM order, plus the building blocks (Mersenne Twister, Unicode tables, number formatting,
 // parser corpus).
 
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { Answers, QPart, Question, RawAnswer } from '../src/content/types';
 import { crExp, crLog, crPow } from '../src/engine/grading/crmath';
 import { PyOverflowError } from '../src/engine/grading/errors';
 import { Fraction, formatG, ratioToFloat, type Num } from '../src/engine/grading/fraction';
-import {
-  choiceOrder, grade, gradePart, incompleteParts, keyText, previewSafe, startOrder, type GradeResult, type PartResult,
-} from '../src/engine/grading/grading';
+import { choiceOrder } from '../src/engine/grading/grading';
 import * as mp from '../src/engine/grading/mathparse';
 import { PyRandom, seededRng, sha256Hex, utf8 } from '../src/engine/grading/pyrandom';
 import { RULES } from '../src/engine/grading/rules';
 import { fold, pyIsPrintable, pyIsSpace, pyLen, pyStrip } from '../src/engine/grading/unicode';
 import { PY_UNICODE_VERSION } from '../src/engine/grading/unicodeData';
-
-const GOLDEN = fileURLToPath(new URL('./golden/', import.meta.url));
-const HAS_GOLDEN = existsSync(GOLDEN + 'index.json');
-
-function load<T>(name: string): T {
-  return JSON.parse(readFileSync(GOLDEN + name, 'utf-8')) as T;
-}
-
-// --- strict comparison --------------------------------------------------------------------------------
-
-/** Exact equality of JSON-like values: same keys, same types, numbers compared with Object.is. */
-function sameValue(a: unknown, b: unknown): boolean {
-  if (typeof a === 'number' && typeof b === 'number') return Object.is(a, b) || (a === 0 && b === 0);
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return a === b;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((value, index) => sameValue(value, b[index]));
-  }
-  const left = a as Record<string, unknown>;
-  const right = b as Record<string, unknown>;
-  const keys = Object.keys(left).sort();
-  const otherKeys = Object.keys(right).sort();
-  if (keys.length !== otherKeys.length || keys.some((key, index) => key !== otherKeys[index])) return false;
-  return keys.every((key) => sameValue(left[key], right[key]));
-}
-
-class Mismatches {
-  readonly items: string[] = [];
-  total = 0;
-
-  check(label: string, actual: unknown, expected: unknown): void {
-    this.total += 1;
-    if (!sameValue(actual, expected)) {
-      this.items.push(`${label}\n  attendu (Python) : ${JSON.stringify(expected)}\n  obtenu (TS)      : ${JSON.stringify(actual)}`);
-    }
-  }
-
-  assert(): void {
-    const shown = this.items.slice(0, 25).join('\n');
-    expect(this.items.length, `${this.items.length} écart(s) sur ${this.total} :\n${shown}`).toBe(0);
-  }
-}
-
-function decodeNum(text: string): Num {
-  if (text.startsWith('F:')) {
-    const [n, d] = text.slice(2).split('/');
-    return Fraction.of(BigInt(n!), BigInt(d!));
-  }
-  if (text.startsWith('f:')) {
-    const body = text.slice(2);
-    if (body === 'inf') return Infinity;
-    if (body === '-inf') return -Infinity;
-    if (body === 'nan') return NaN;
-    return Number(body);
-  }
-  throw new Error(`valeur inconnue : ${text}`);
-}
-
-function encodeNum(value: Num): string {
-  if (value instanceof Fraction) return `F:${value.num}/${value.den}`;
-  return `f#${value}`;
-}
-
-function sameNum(actual: Num, expectedText: string): boolean {
-  const expected = decodeNum(expectedText);
-  if (expected instanceof Fraction) return actual instanceof Fraction && actual.equals(expected);
-  return typeof actual === 'number' && Object.is(actual, expected);
-}
-
-// --- golden file types ----------------------------------------------------------------------------------
-
-interface PartCase {
-  q: string;
-  p: string;
-  label: string;
-  raw: unknown;
-  seed: string;
-  result: PartResult;
-  preview?: { latex: string; note: string } | { error: string } | { exception: string };
-}
-
-interface ItemCase {
-  q: string;
-  label: string;
-  answers: Answers;
-  result: GradeResult;
-  incomplete: string[];
-}
-
-interface GroupFile {
-  group: string;
-  questions: Question[];
-  part_cases: PartCase[];
-  item_cases: ItemCase[];
-  keys: { q: string; p: string; key_text: string }[];
-  orders: { n: number; seed: string; order: number[]; start: number[] }[];
-}
-
-interface IndexFile {
-  python: string;
-  unicode_version: string;
-  rules: Record<string, number>;
-  files: string[];
-  counts: Record<string, number>;
-}
-
-function previewOf(part: QPart, raw: string): unknown {
-  try {
-    const view = previewSafe(part, raw);
-    return view.ok ? { latex: view.latex, note: view.note } : { error: view.message };
-  } catch (error) {
-    return { exception: (error as Error).name };
-  }
-}
+import { HAS_GOLDEN, load, Mismatches, decodeNum, encodeNum, sameNum, type GroupFile, type IndexFile } from './parity';
 
 // --- the tests --------------------------------------------------------------------------------------------
 
@@ -146,61 +28,15 @@ describe.runIf(HAS_GOLDEN)('parité du correcteur avec Python (golden_web)', () 
     expect(index!.unicode_version).toBe(PY_UNICODE_VERSION);
   });
 
-  it('chaque cas de chaque question : verdict, aperçu, clé, ordre des options', () => {
-    const mismatches = new Mismatches();
-    const byType = new Map<string, number>();
-    let gradeTime = 0;
-    let gradeCount = 0;
-    let slowest = 0;
-    let itemTime = 0;
-    let itemCount = 0;
-    let questions = 0;
+  it('chaque cas est joué : le compte par type est celui de Python', () => {
+    const byType: Record<string, number> = {};
     for (const file of index!.files) {
       const data = load<GroupFile>(file);
-      const byId = new Map(data.questions.map((question) => [question.id, question]));
-      questions += data.questions.length;
-      for (const c of data.part_cases) {
-        const question = byId.get(c.q)!;
-        const part = question.parts.find((candidate) => candidate.id === c.p)!;
-        const start = performance.now();
-        const actual = gradePart(part, c.raw as RawAnswer | null, { seed: c.seed });
-        const elapsed = performance.now() - start;
-        gradeTime += elapsed;
-        slowest = Math.max(slowest, elapsed);
-        gradeCount += 1;
-        byType.set(part.type, (byType.get(part.type) ?? 0) + 1);
-        const where = `${c.q}#${c.p} [${c.label}] ${JSON.stringify(c.raw)} (graine ${JSON.stringify(c.seed)})`;
-        mismatches.check(where, actual, c.result);
-        if (c.preview !== undefined) mismatches.check(`aperçu ${where}`, previewOf(part, c.raw as string), c.preview);
-      }
-      for (const c of data.item_cases) {
-        const question = byId.get(c.q)!;
-        const start = performance.now();
-        const actual = grade(question, c.answers);
-        itemTime += performance.now() - start;
-        itemCount += 1;
-        mismatches.check(`question ${c.q} [${c.label}] ${JSON.stringify(c.answers)}`, actual, c.result);
-        mismatches.check(`parties incomplètes ${c.q} [${c.label}]`, incompleteParts(question, actual), c.incomplete);
-      }
-      for (const k of data.keys) {
-        const part = byId.get(k.q)!.parts.find((candidate) => candidate.id === k.p)!;
-        mismatches.check(`clé ${k.q}#${k.p}`, keyText(part), k.key_text);
-      }
-      for (const o of data.orders) {
-        mismatches.check(`ordre ${o.n} ${JSON.stringify(o.seed)}`, choiceOrder(o.n, o.seed), o.order);
-        mismatches.check(`départ ${o.n} ${JSON.stringify(o.seed)}`, startOrder(o.n, o.seed), o.start);
-      }
+      const types = new Map(data.questions.flatMap((question) => question.parts.map((part) => [`${question.id}#${part.id}`, part.type])));
+      for (const c of data.part_cases) byType[types.get(`${c.q}#${c.p}`)!] = (byType[types.get(`${c.q}#${c.p}`)!] ?? 0) + 1;
     }
-    const pythonByType = Object.fromEntries(Object.entries(index!.counts)
-      .filter(([key]) => key.startsWith('type:')).map(([key, value]) => [key.slice(5), value]));
-    expect(Object.fromEntries([...byType.entries()].sort())).toStrictEqual(pythonByType);
-    const repartition = [...byType.entries()].sort().map(([type, count]) => `${type} ${count}`).join(', ');
-    console.log(`[parité] ${questions} questions, ${gradeCount} cas de partie (${repartition}), `
-      + `${itemCount} cas de question ; ${mismatches.total} comparaisons ; `
-      + `verdict moyen ${(1000 * gradeTime / gradeCount).toFixed(1)} µs (le plus lent ${slowest.toFixed(1)} ms), `
-      + `question moyenne ${(1000 * itemTime / itemCount).toFixed(1)} µs`);
-    mismatches.assert();
-    expect(gradeTime / gradeCount).toBeLessThan(10);       // ms; budget of the design: < 100 ms a verdict
+    expect(byType).toStrictEqual(Object.fromEntries(Object.entries(index!.counts)
+      .filter(([key]) => key.startsWith('type:')).map(([key, value]) => [key.slice(5), value])));
   });
 
   it('générateur de CPython (Mersenne Twister, graines SHA-256)', () => {

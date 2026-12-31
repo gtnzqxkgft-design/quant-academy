@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LangQuestion, LangueInfo, Semaine } from '../../content/langues';
+import { langLecture } from './donnees';
 import { displayOrder } from '../../engine/grading';
 import { dejaDit, element, type Moi } from '../../engine/langues/phrases';
 import { jouer, peutPartirSeul, peutRepondre, useLecture } from '../../audio/sons';
@@ -114,7 +115,7 @@ export function Question({ question, monde, essais, devine = false, apres, corps
               <span className="qa-choice-key" aria-hidden="true">{choice.son !== undefined ? <Picto name={playing ? 'arret' : 'jouer'} size={15} /> : place + 1}</span>
               <span className="qa-choice-text">
                 {text === null ? <Html as="span" html={choice.texte_html ?? choice.texte_md} />
-                  : <><span lang="zh-Latn-pinyin">{text.pinyin}</span> <span className="lg-han-court" lang={langue.lang}>{text.chinois}</span>{text.fr !== '' && <span className="qa-hint block">{text.fr}</span>}</>}
+                  : <>{text.pinyin !== '' && <span lang={langLecture(langue)}>{text.pinyin}</span>} <span className={text.pinyin === '' ? undefined : 'lg-han-court'} lang={langue.lang} dir="auto">{text.chinois}</span>{text.fr !== '' && <span className="qa-hint block">{text.fr}</span>}</>}
               </span>
               {status !== undefined && (
                 <span className="qa-choice-verdict"><Icon name={status === 'correct' ? 'check' : 'cross'} size={16} strokeWidth={2.5} />{status === 'correct' ? 'Juste' : 'Non'}</span>

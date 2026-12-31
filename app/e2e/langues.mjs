@@ -14,6 +14,8 @@
 //   compte        a second device with the same account finds the days, the date and the reason; not the first name nor the food
 //   deux          two weeks published: the last day of the first, then day 8, « Mes mots » and « Oreille » with both, then the network cut
 //   prix          prices typed in figures: right, wrong then right, wrong twice, the sum, « Oreille », then the network cut
+//   autres        the first day of the other languages (a sample each), from the button of its page to its end; its words stay out of
+//                 « Réviser » (needs --contenu non: the content of the build)
 //   semaine       every day of the week, one a day, card by card (only when named: a few minutes a day; --jours 3,4 for some of them)
 //   ancienne      the app before this one, with the new list of files: its courses are kept and open as before (needs --ancien)
 //
@@ -57,6 +59,7 @@ const CONTENT = arg('contenu', path.join(APP, 'tests', 'langues', 'contenu'));
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const DEVICE = arg('device', '');
 const AXE = arg('axe', '');
+const LANGUES = arg('langues', '').split(',').filter(Boolean);
 const JOURS = arg('jours', '').split(',').filter(Boolean).map(Number);
 
 const ok = (text) => console.log(`  ok     ${text}`);
@@ -69,6 +72,9 @@ async function until(what, ms) {
 const print = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 const clean = (text) => (text ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 const HAN = /[\u3400-\u9fff]/;
+// The language on the screen: what its own writing looks like (nothing to look for in a Latin alphabet), and what it declares.
+const WRITING = { zh: HAN, ja: /[\u3040-\u30ff\u3400-\u9fff]/, ru: /[\u0400-\u04ff]/, ar: /[\u0600-\u06ff]/ };
+const told = { code: 'zh', lang: 'zh-Hans' };
 
 // ---- the site and the account -------------------------------------------------------------------------------------------
 
@@ -214,12 +220,12 @@ async function shoot(page, name, full = false) {
 async function audit(page, where) {
   await auditText(page, where);
   await checkOverflow(page, where);
-  const seen = await page.evaluate((han) => {
+  const seen = await page.evaluate(({ han, lang }) => {
     const bad = { untold: [], small: [], cut: [] };
     const walk = document.createTreeWalker(document.querySelector('.qa-main'), NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
       const node = walk.currentNode;
-      if (new RegExp(han).test(node.data) && !node.parentElement.closest('[lang="zh-Hans"], script, style')) bad.untold.push(node.data.trim().slice(0, 30));
+      if (new RegExp(han).test(node.data) && !node.parentElement.closest(`[lang="${lang}"], [data-signe], script, style`)) bad.untold.push(node.data.trim().slice(0, 30));
     }
     for (const one of document.querySelectorAll('.lg button, .lg a, .lg input, .lg select')) {
       const box = one.getBoundingClientRect();
@@ -228,7 +234,7 @@ async function audit(page, where) {
       if (one.scrollWidth > one.clientWidth + 1) bad.cut.push(one.textContent.trim().slice(0, 30));
     }
     return bad;
-  }, HAN.source);
+  }, { han: (WRITING[told.code] ?? /(?!)/).source, lang: told.lang });
   if (seen.untold.length) fail(`${where} : chinois sans langue déclarée « ${seen.untold.join(' | ')} »`);
   if (seen.small.length) fail(`${where} : cible trop petite, ${seen.small.join(', ')}`);
   if (seen.cut.length) fail(`${where} : texte coupé, ${seen.cut.join(', ')}`);
@@ -508,6 +514,36 @@ const open = async (page) => {
 };
 
 // ---- the steps -----------------------------------------------------------------------------------------------------------
+
+async function autres(name) {
+  const list = JSON.parse(read('content/langues/index.json').toString()).langues.filter((one) => one.fiche && one.semaines.length > 0);
+  if (list.length === 0) { console.log('  note   aucune autre langue écrite dans ce contenu'); return; }
+  for (const one of list.filter((l) => LANGUES.length === 0 || LANGUES.includes(l.code))) {
+    Object.assign(told, { code: one.code, lang: one.lang });
+    const it = await device(name);
+    await it.context.addInitScript(() => {                                        // three times faster: every sound is still played to its end
+      const rate = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'playbackRate');
+      Object.defineProperty(HTMLMediaElement.prototype, 'playbackRate', { ...rate, set(value) { rate.set.call(this, value * 3); } });
+    });
+    const { page } = it;
+    const data = JSON.parse(read(`content/${one.semaines[0].chemin}`).toString());
+    await page.goto(`${BASE}#/langues/${one.code}`);
+    await page.locator('.qa-main .qa-btn-primary').first().waitFor();
+    await shoot(page, `${name}-${one.code}-page`, true);
+    await audit(page, `${one.titre}, sa page`);
+    await page.locator('.qa-main .qa-btn-primary').first().click();
+    await page.locator('.qa-lesson[data-slot]').waitFor();
+    await day(page, data, { name: `${name}-${one.code}` });
+    await shoot(page, `${name}-${one.code}-fin`, true);
+    const heard = await page.evaluate(() => window.essaiSons.map((x) => ({ ...x })));
+    check(heard.length > 30 && heard.every((x) => x.error === null || x.error === 'AbortError'), `${one.titre} : jour 1 joué jusqu'au bout, ${heard.length} sons`, JSON.stringify(heard.filter((x) => x.error).slice(0, 2)));
+    await page.goto(`${BASE}#/langues`);
+    await page.locator('.lg-carte').first().waitFor();
+    check(!/mots? à revoir/.test(await page.locator('.qa-main').innerText()), `${one.titre} : ses mots n'entrent pas dans les révisions`);
+    await it.context.close();
+  }
+  Object.assign(told, { code: 'zh', lang: 'zh-Hans' });
+}
 
 async function sons(name) {
   const it = await device(name);
@@ -1207,7 +1243,7 @@ async function prix(name) {
   network('ok');
 }
 
-const STEPS = { prix, sons, jour, lendemain, coupure, parties, misajour, abime, compte, deux, ancienne, semaine };
+const STEPS = { prix, sons, jour, lendemain, coupure, parties, misajour, abime, compte, deux, ancienne, autres, semaine };
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
@@ -1223,7 +1259,7 @@ async function main() {
     for (const name of Object.keys(DEVICES)) {
       if (DEVICE !== '' && DEVICE !== name) continue;
       for (const [step, run] of Object.entries(STEPS)) {
-        if (ONLY.length > 0 ? !ONLY.includes(step) : step === 'semaine') continue;
+        if (ONLY.length > 0 ? !ONLY.includes(step) : ['semaine', 'autres'].includes(step)) continue;
         console.log(`\n${step}, ${name === 'phone' ? 'téléphone' : 'ordinateur'}`);
         const began = Date.now();
         try { await run(name); } catch (error) {

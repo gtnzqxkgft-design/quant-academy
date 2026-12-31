@@ -90,7 +90,7 @@ function Try({ onDone }: { onDone: () => void }) {
           <h1 className="qa-nuit-titre">L'alarme krach a sonné. Tu vends{'\u202f'}?</h1>
           {step === 0 ? (
             <>
-              <p className="qa-nuit-texte mt-3">Un krach arrive 1 jour sur 100. Ton modèle en repère 9 sur 10. Mais il sonne aussi, pour rien, 9 % des autres jours.</p>
+              <p className="qa-nuit-texte mt-3">Un krach arrive 1 jour sur 100. Ton modèle en repère 9 sur 10. Mais il sonne aussi, pour rien, 9 % des autres jours.</p>
               <label className="qa-essai-pari" htmlFor="qa-essai-pari">Il vient de sonner. Quelle est la chance que ce soit un vrai krach{'\u202f'}?</label>
               <div className="qa-essai-curseur">
                 <input id="qa-essai-pari" type="range" min={0} max={100} step={1} value={guess} onChange={(e) => setGuess(Number(e.target.value))} aria-valuetext={`${guess} %`} className="qa-range" />

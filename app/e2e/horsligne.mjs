@@ -135,7 +135,7 @@ const web = http.createServer(async (req, res) => {
 const files = () => site.log.filter(({ rel }) => isContent(rel)).map(({ rel }) => rel.slice('content/'.length));
 const list = () => JSON.parse(read('content/fichiers.json').toString());
 /** Every file a list names: the app keeps them all. */
-const named = (listed = list()) => ({ ...listed.fichiers, ...listed.classeurs, ...listed.moteur?.fichiers });
+const named = (listed = list()) => ({ ...listed.fichiers, ...listed.classeurs, ...listed.moteur?.fichiers, ...listed.moteur?.outils?.fichiers });
 function network(mode, account = mode) {
   Object.assign(site, { mode, left: Infinity });
   cloud.mode = account;

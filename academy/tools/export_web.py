@@ -48,7 +48,7 @@ from academy.engine import content, rules
 from academy.engine.content import ContentError
 from academy.engine.model import CARD_USAGE, Chapter, Curriculum, Item, Module
 from academy.tools import cards as cards_mod
-from academy.tools import donnees, langues, programmes, sheets
+from academy.tools import donnees, illustrations, langues, programmes, sheets
 from academy.tools.web_schema import item_to_json
 
 # Display labels (French). departements.toml keeps its historical English titres; the app shows these.
@@ -59,6 +59,7 @@ DOMAINS: tuple[tuple[str, str], ...] = (
     ('ia', 'Intelligence artificielle'),
     ('logistique', 'Logistique et supply chain'),
     ('finance', 'Finance'),
+    ('culture', 'Culture générale'),
     ('pro', 'Développement professionnel'),
 )
 # Department -> (French label, domain), in display order (recherche/05_synthese.md §5.1).
@@ -68,6 +69,7 @@ DEPARTMENTS: tuple[tuple[str, str, str], ...] = (
     ('INFO', 'Informatique et programmation', 'info'),
     ('IA', 'Intelligence artificielle', 'ia'),
     ('LOG', 'Logistique et supply chain', 'logistique'),
+    ('CULT', 'Culture générale', 'culture'),
     ('FIN', 'Finance et marchés', 'finance'),
     ('QUANT', 'Finance quantitative et recherche', 'finance'),
     ('PORT', 'Gestion de portefeuille', 'finance'),
@@ -97,6 +99,7 @@ MANIFEST = 'manifest.json'
 RENDERED_FILES = 'fichiers.json'        # written by render-content.mjs: out of date as soon as the export runs again
 CHAPTERS_DIR = 'chapters'
 FIGURES_DIR = 'figures'
+DRAWING, COVER = '_dessin', '_couverture'      # the illustration of a chapter; the one of its module, with the first chapter
 PRACTICE_SUFFIX = '.practice.json'
 QUIZ_SUFFIX = '.quiz.json'
 DARK_SUFFIX = '.sombre.svg'
@@ -527,7 +530,16 @@ def _quiz_question_json(item: Item, built: cards_mod.ChapterCards, guessed: Mapp
     return out
 
 
-def _chapter_info(curriculum: Curriculum, chapter: Chapter, built: cards_mod.ChapterCards | None) -> dict[str, Any]:
+def _drawing(curriculum: Curriculum, module: Module, chapter: Chapter | None = None) -> bytes | None:
+    return illustrations.drawing(module.id, chapter.id.rpartition('.')[2] if chapter else illustrations.COVER, curriculum.root)
+
+
+def _drawn(drawn: bytes | None) -> dict[str, str]:
+    """The fingerprint of an illustration, as in fichiers.json: the app asks for this very version of it."""
+    return {'dessin': hashlib.sha256(drawn).hexdigest()[:16]} if drawn is not None else {}
+
+
+def _chapter_info(curriculum: Curriculum, module: Module, chapter: Chapter, built: cards_mod.ChapterCards | None) -> dict[str, Any]:
     pools = notion_pools(curriculum, chapter, built) if built is not None else {}
     return {
         'id': chapter.id,
@@ -540,6 +552,7 @@ def _chapter_info(curriculum: Curriculum, chapter: Chapter, built: cards_mod.Cha
         'n_exercices': len({item.question_id for item in chapter.exercices}),
         'notions': [{**notion, 'pool': pools.get(notion['id'], [])} for notion in built.notions] if built else [],
         'travaux': _works(curriculum, built) if built is not None else [],
+        **(_drawn(_drawing(curriculum, module, chapter)) if built is not None else {}),
     }
 
 
@@ -576,8 +589,9 @@ def _module_info(curriculum: Curriculum, module: Module, built: Mapping[str, car
         'mois_debut': module.mois_debut,
         'prerequis': list(module.prerequis),
         'objectifs': list(module.objectifs),
-        'chapitres': [] if module.statut == 'fiche' else [_chapter_info(curriculum, chapter, built.get(chapter.id))
+        'chapitres': [] if module.statut == 'fiche' else [_chapter_info(curriculum, module, chapter, built.get(chapter.id))
                                                           for chapter in module.chapitres],
+        **(_drawn(_drawing(curriculum, module)) if module.chapitres and module.chapitres[0].id in built else {}),
     }
 
 
@@ -627,6 +641,7 @@ FIGURE_INKS: Mapping[str, tuple[tuple[str, str], tuple[str, str]]] = {
     'info': (('#1F6B73', '#6FB3B8'), ('#86CDD0', '#58A5AB')),
     'ia': (('#9A4A33', '#DB937A'), ('#EFA48A', '#CF7B5F')),
     'logistique': (('#5F6B2E', '#A9B56E'), ('#C3CF8A', '#94A257')),
+    'culture': (('#6B4562', '#BD97B3'), ('#D9B8D0', '#A97F9F')),
     'finance': (('#2B6B52', '#7DB898'), ('#9ED3B9', '#62A585')),
     'pro': (('#7A6033', '#C6A96F'), ('#DCC69C', '#B7995C')),
 }
@@ -736,6 +751,11 @@ def compile_content(curriculum: Curriculum, errors: Sequence[ContentError] = (),
                         for dark, suffix in ((False, '.svg'), (True, DARK_SUFFIX)):
                             files[f'{FIGURES_DIR}/{chapter.id}/{path.stem}{suffix}'] = tint_svg(
                                 theme_svg(text, dark=dark), DEPARTMENT_DOMAINS[module.departement], dark=dark).encode('utf-8')
+                # Among the figures of the chapter, so that they are kept offline with it, by every version of the app.
+                for name, drawn in ((DRAWING, _drawing(curriculum, module, chapter)),
+                                    (COVER, _drawing(curriculum, module) if chapter is module.chapitres[0] else None)):
+                    if drawn is not None:
+                        files[f'{FIGURES_DIR}/{chapter.id}/{name}.svg'] = drawn
                 for name, compiled in cards.files.items():
                     files[compiled] = (chapter_dir(curriculum, chapter) / sheets.FILES_DIR / name).read_bytes()
     body = {

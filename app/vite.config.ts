@@ -106,7 +106,7 @@ const pwa = VitePWA({
   workbox: {
     globPatterns: [
       'index.html',
-      'assets/*.{js,css}',
+      'assets/*.{js,css,svg}',
       'assets/inter-latin-*.woff2',
       'assets/inter-greek-wght-*.woff2',              // Δ, π, θ in the sentences of the lessons
       'assets/instrument-sans-latin-wght-*.woff2',  // the titles, one variable file

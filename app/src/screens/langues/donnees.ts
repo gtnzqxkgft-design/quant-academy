@@ -1,6 +1,7 @@
 // What the language screens read: the languages published, the week with its sounds, and what the student said of himself.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'wouter';
 import type { IndexLangues, LangueInfo, Semaine, SemaineInfo } from '../../content/langues';
 import { brancher, brancherTout } from '../../audio/sons';
 import { choixDe, type Moi } from '../../engine/langues/phrases';
@@ -10,6 +11,15 @@ import { db, dropKv, setKv, useLive, type QaEvent } from '../../store/db';
 import { deriveLangue, langueOf, type LangueState } from '../../store/langues';
 
 export const CODE = 'zh';
+
+/** The language of the page, read in its address; anywhere else, the one that is followed day by day. */
+export function useCode(): string {
+  const [path] = useLocation();
+  return /^\/langues\/([a-z]{2})(?:\/|$)/.exec(path)?.[1] ?? CODE;
+}
+
+/** What language the reading aid is in, for the readers of screens. */
+export const langLecture = (langue: { code: string }): string => (langue.code === CODE ? 'zh-Latn-pinyin' : `${langue.code}-Latn`);
 
 /** The languages published: undefined while they are read, null when there is none. The files are kept from now on. */
 export function useIndex(): IndexLangues | null | undefined {
@@ -37,11 +47,14 @@ export function useIndex(): IndexLangues | null | undefined {
 
 export function useLangue(): LangueInfo | null | undefined {
   const index = useIndex();
-  return index === undefined ? undefined : langueOf(index, CODE);
+  const code = useCode();
+  return index === undefined ? undefined : langueOf(index, code);
 }
 
-export const useLangueState = (events: readonly QaEvent[] | undefined): LangueState | undefined =>
-  useMemo(() => (events ? deriveLangue(events, CODE) : undefined), [events]);
+export function useLangueState(events: readonly QaEvent[] | undefined): LangueState | undefined {
+  const code = useCode();
+  return useMemo(() => (events ? deriveLangue(events, code) : undefined), [events, code]);
+}
 
 export interface Ouverte {
   week: Semaine | null;

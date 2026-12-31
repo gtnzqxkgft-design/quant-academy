@@ -41,6 +41,7 @@ export interface LangueAVenir {
   ecriture: string;
   etapes: EtapePrevue[];
   modules: string[];          // courses already written that help: 'PRO-101'
+  dessin?: string;            // its cover, whole (SVG)
 }
 
 export type Sens = 'ltr' | 'rtl';
@@ -59,6 +60,8 @@ export interface LangueInfo {
   cases: Case[];              // blanks the student fills once, on his device
   semaines: SemaineInfo[];
   sources: SourceLangue[];    // « Sources et licences »
+  dessin?: string;            // its cover, whole (SVG)
+  fiche?: LangueAVenir;       // what is written is a sample: the rest of the course is still a plan
 }
 
 export interface Voix {
@@ -92,6 +95,7 @@ export interface SemaineInfo {
   chemin: string;             // 'langues/zh/S1.json'
   jours: JourInfo[];
   sons: SonsInfo;
+  dessin?: string;            // its cover, whole (SVG)
 }
 
 export interface JourInfo {
@@ -287,6 +291,7 @@ export interface Mot {
   son: string;
   son_de: 'mot' | 'phrase';   // 'phrase': no recording of the word alone, the sound is a sentence that holds it
   a_eviter: string[];         // words whose meaning is too close: never offered as a wrong answer next to this one
+  dessin?: string;            // its picture, whole (SVG), when one says it without hesitation
 }
 
 export interface Phrase {

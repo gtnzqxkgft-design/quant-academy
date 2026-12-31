@@ -9,6 +9,7 @@ import { ProgressBar } from '../../ui/bits';
 import { Icon } from '../../ui/icons';
 import type { Monde } from './Question';
 import { Barre, Panne, Picto, Rond, useTouches } from './pieces';
+import { langLecture } from './donnees';
 
 const JUSTE_MS = 750;                        // the right answer is seen, then the next sound comes
 const ECART_MAX = 20_000;                    // a sound left alone longer than this counts no more
@@ -125,7 +126,7 @@ export function Serie({ monde, ecoutes, minutes, onFin }:
               <span className="qa-keyboard-only lg-touche" aria-hidden="true">{place + 1}</span>
               <span className="lg-reponse-mot">{status && <Icon name={status === 'correct' ? 'check' : 'cross'} size={17} strokeWidth={2.8} />}{one.label}</span>
               {side && (
-                <span className="lg-reponse-son"><Picto name={lecture.piste === own ? 'arret' : 'jouer'} size={16} /><span lang="zh-Latn-pinyin">{side.pinyin}</span> <span className="lg-han-court" lang={langue.lang}>{side.chinois}</span></span>
+                <span className="lg-reponse-son"><Picto name={lecture.piste === own ? 'arret' : 'jouer'} size={16} /><span lang={langLecture(langue)}>{side.pinyin}</span> <span className="lg-han-court" lang={langue.lang}>{side.chinois}</span></span>
               )}
             </button>
           );
@@ -136,7 +137,7 @@ export function Serie({ monde, ecoutes, minutes, onFin }:
           <p className="qa-rise">
             <span className="sr-only">{right ? 'Juste. ' : 'Non. '}</span>
             {pair ? 'Touche les deux pour comparer.' : wrong && <>C'était «{'\u00a0'}{item.reponses.find((one) => one.id === item.bon)?.label}{'\u00a0'}». </>}
-            {!pair && <><strong lang="zh-Latn-pinyin">{told.pinyin}</strong> <span className="lg-han-court" lang={langue.lang}>{told.chinois}</span>{told.fr_md ? `, ${told.fr_md}` : ''}</>}
+            {!pair && <><strong lang={langLecture(langue)}>{told.pinyin}</strong> <span className="lg-han-court" lang={langue.lang}>{told.chinois}</span>{told.fr_md ? `, ${told.fr_md}` : ''}</>}
           </p>
         )}
       </div>

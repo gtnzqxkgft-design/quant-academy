@@ -39,6 +39,7 @@ from academy.engine import content, grading, rules
 from academy.engine.content import ContentError
 from academy.engine.model import CARD_USAGE, Choice, Item, Part
 from academy.tools import cards as cards_mod
+from academy.tools import illustrations
 from academy.tools.web_schema import item_to_json
 
 LANGUES_DIR = 'langues'                     # source folder and folder of the compiled JSON
@@ -118,7 +119,7 @@ CHOICES = (2, 4)
 
 HAN = r'\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff'
 _HAN_RE = re.compile(f'[{HAN}]')
-_HAN_RUN_RE = re.compile(f'[{HAN}]+')
+_WORD_RE = re.compile("[^\\W_](?:[^\\W_]|[\u064b-\u0652\u0670]|['’](?=[^\\W_]))*")
 # Letters of the pinyin that French never uses (é, è, à, ù, ü are left out).
 _PINYIN_ONLY_RE = re.compile('[āáǎēěīíǐìōóǒòūúǔǖǘǚǜ]', re.I)
 _TONE_MARKS = {'\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4}
@@ -132,6 +133,9 @@ _DAY_TITLE_RE = re.compile(r'Jour ([0-9]+)\. +(\S.*)\Z')
 _STEP_RE = re.compile(r'### +(?P<moment>[^:]+?) *: *(?P<step>[^,]+?) *, *(?P<minutes>[0-9]+) min\Z')
 _QUESTION_ID_RE = re.compile(r'K[0-9]{2}\Z')
 _FILE_RE = re.compile(r'[a-z0-9][a-z0-9_-]*\.m4a\Z')
+# The writing of each language that is not in our alphabet: a learner needs its reading beside it (`lecture`: pinyin, kana, transliteration).
+_WRITING = {'zh': _HAN_RE, 'ja': re.compile(f'[{HAN}\\u3040-\\u30ff々]'), 'ru': re.compile('[\\u0400-\\u04ff]'), 'ar': re.compile('[\\u0600-\\u06ff]')}
+_ALIASES = {'texte': 'chinois', 'lecture': 'pinyin'}             # the names of these two columns for every other language
 _BLANK_ZH = '……'
 _BLANK = '…'
 
@@ -174,7 +178,7 @@ def read_table(path: Path, rel: str) -> list[Row]:
     if text.startswith('\ufeff') or '\r' in text:
         raise ContentError('enregistre-le en UTF-8 sans BOM, avec des fins de ligne Unix', rel, 1, code='L001')
     lines = text.split('\n')
-    header = lines[0].split('\t')
+    header = [_ALIASES.get(name, name) for name in lines[0].split('\t')]
     missing = [name for name in required if name not in header]
     unknown = [name for name in header if name not in required + optional]
     if missing or unknown or len(set(header)) < len(header):
@@ -281,11 +285,21 @@ def numbered(pinyin: str) -> str:
     return re.sub('[^a-z]', '', _bare(pinyin).replace('ü', 'v')) + ''.join(map(str, marks))
 
 
-def segment(text: str, known: Sequence[str]) -> list[str]:
+def _slug(text: str) -> str:
+    """ASCII name of a word of any other language, for the identifiers."""
+    return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD', text.casefold()).encode('ascii', 'ignore').decode())
+
+
+def _word_key(word: str) -> str:
+    """A word inside a key: a key has no space, and « to push back on » is one word to learn."""
+    return re.sub(r'\s+', '_', word)
+
+
+def segment(text: str, known: Sequence[str], writing: re.Pattern[str] = _HAN_RE) -> list[str]:
     """The characters of `text` that no known word covers, in order (the cut that leaves the fewest)."""
     out: list[str] = []
     words = sorted({word for word in known if word}, key=len, reverse=True)
-    for run in _HAN_RUN_RE.findall(text):
+    for run in re.findall(f'(?:{writing.pattern})+', text):
         best: list[tuple[int, tuple[str, ...]]] = [(0, ())]
         for index in range(1, len(run) + 1):
             left = (best[index - 1][0] + 1, (*best[index - 1][1], run[index - 1]))
@@ -474,6 +488,8 @@ class _Langue:
     def __init__(self, folder: Path) -> None:
         self.folder = folder
         self.code = folder.name
+        self.zh = self.code == 'zh'
+        self.resumed = _resumed(folder)                # a language already started: its sentences may use words of before
         self.problems: list[str] = []
         self.notes: list[str] = []
         self.files: dict[str, bytes] = {}
@@ -517,7 +533,10 @@ class _Langue:
 
     def before(self, value: str, name: str, line: int, free: bool) -> None:
         """What is read before the answer: no character and no pinyin, unless the card says texte=oui."""
-        if not free and (_HAN_RE.search(value) or _PINYIN_ONLY_RE.search(value)):
+        if not self.zh and not free and self.code in _WRITING and _WRITING[self.code].search(value):
+            self.bad('un mot de la langue se lit avant la réponse : on écoute d\'abord, le texte vient après '
+                     '(« --- apres --- », ou texte=oui sur la carte si c\'est voulu)', name, line, 'L007')
+        if self.zh and not free and (_HAN_RE.search(value) or _PINYIN_ONLY_RE.search(value)):
             self.bad('du chinois ou du pinyin se lit avant la réponse : on écoute d\'abord, le texte vient après '
                      '(« --- apres --- », ou texte=oui sur la carte si c\'est voulu)', name, line, 'L007')
 
@@ -540,6 +559,8 @@ class _Langue:
         voices = data.get('voix')
         for role in ('A', 'B'):
             voice = voices.get(role) if isinstance(voices, dict) else None
+            if isinstance(voice, dict):
+                voice = {_ALIASES.get(key, key): value for key, value in voice.items()}
             if not isinstance(voice, dict) or set(voice) != {'chinois', 'pinyin'} or not all(
                     isinstance(value, str) and value for value in voice.values()):
                 self.bad(f'[voix.{role}] : le nom dit par la voix, en chinois et en pinyin', name)
@@ -618,11 +639,41 @@ class _Langue:
 
     def spoken(self, row: Row, name: str, chinois: str, pinyin: str) -> None:
         """One syllable by character (儿 at the end of a syllable may have none)."""
-        if not han(chinois) or re.search('[A-Za-z0-9]', chinois):
+        if not self.zh or not han(chinois) or re.search('[A-Za-z0-9]', chinois):
             return
         size, said = len(han(chinois)), syllables(pinyin)
         if not size - chinois.count('儿') <= said <= size:
             self.bad(f'« {chinois} » a {size} caractère(s), « {pinyin} » {said} syllabe(s)', name, row.line)
+
+    def letters(self, text: str) -> str:
+        """What is said, whatever the punctuation and the capitals."""
+        return han(text) if self.zh else ''.join(char for char in unicodedata.normalize('NFC', text.casefold()) if char.isalnum())
+
+    def readable(self, text: str, reading: str) -> bool:
+        """Another writing than ours always comes with its reading; ours needs none."""
+        return bool(reading) or self.code not in _WRITING or not _WRITING[self.code].search(text)
+
+    def unknown(self, said: str, known: Sequence[str]) -> list[str]:
+        """The words of a sentence that no day has taught yet: by character without spaces, by word elsewhere."""
+        if self.zh:
+            return segment(said, known)
+        if self.code == 'ja':
+            return segment(said, known, _WRITING['ja'])
+        taught = {word for text in known for word in _WORD_RE.findall(unicodedata.normalize('NFC', text.casefold()))}
+        return [word for word in _WORD_RE.findall(unicodedata.normalize('NFC', said.casefold())) if word not in taught and not word.isdigit()]
+
+    def word_of(self, key: str) -> dict[str, Any] | None:
+        return next((word for word in self.mots.values() if word['cle'] == key), None)
+
+    def says(self, said: str, word: str) -> bool:
+        return word in said if self.zh else self.letters(word) in self.letters(said)
+
+    def drawn(self, french: str) -> dict[str, str]:
+        """The picture of a word, whole: it travels with its week, so it is there without network. Every language shares it."""
+        name = illustrations.word_name(french)
+        own = self.folder / 'images' / f'{name}.svg'               # a word of this language alone: a place, a dish
+        drawing = own.read_text(encoding='utf-8').encode('utf-8') if own.is_file() else illustrations.drawing(illustrations.WORDS, name, self.folder.parents[1])
+        return {'dessin': drawing.decode('utf-8').strip()} if drawing is not None else {}
 
     def tables(self) -> None:
         read = {name: self.attempt(name, lambda name=name: read_table(self.folder / name, name), [])
@@ -630,7 +681,7 @@ class _Langue:
         self.mots: dict[str, dict[str, Any]] = {}
         for row in read[MOTS]:
             word = row['mot']
-            if not han(word) or not row['pinyin'] or not row['francais']:
+            if not self.letters(word) or not self.readable(word, row['pinyin']) or not row['francais']:
                 self.bad('mot, pinyin et français sont obligatoires', MOTS, row.line)
                 continue
             if word in self.mots:
@@ -640,10 +691,10 @@ class _Langue:
                 self.bad(f'sens « {row["sens"]} » : 1 (à entendre seulement) ou 2 (à dire aussi)', MOTS, row.line)
                 continue
             self.spoken(row, MOTS, word, row['pinyin'])
-            self.mots[word] = {'cle': f'{self.code}.m.{word}', 'jour': self.day(row, MOTS), 'chinois': word,
+            self.mots[word] = {'cle': f'{self.code}.m.{_word_key(word)}', 'jour': self.day(row, MOTS), 'chinois': word,
                                'pinyin': row['pinyin'], 'fr': self.text(re.sub(r' *; *', ', ', row['francais']), MOTS,
                                                                        row.line),
-                               'sens': int(row['sens']), 'row': row}
+                               'sens': int(row['sens']), 'row': row, **self.drawn(row['francais'])}
         self.phrases: dict[str, dict[str, Any]] = {}
         for row in read[PHRASES]:
             if not re.fullmatch('[1-9][0-9]{0,2}', row['n']):
@@ -679,9 +730,11 @@ class _Langue:
         for row in read[PAIRES]:
             sides = [{'chinois': row[f'mot_{k}'], 'pinyin': row[f'pinyin_{k}'], 'fr': row[f'francais_{k}']}
                      for k in (1, 2)]
-            names = [numbered(side['pinyin']) for side in sides]
+            names = [numbered(side['pinyin']) if self.zh else _slug(side['pinyin'] or side['chinois']) for side in sides]
+            if not self.zh and names[0] == names[1] and self.letters(sides[0]['chinois']) != self.letters(sides[1]['chinois']):
+                names[1] += '2'                                               # hablo, habló: one ASCII name, two words
             key = '-'.join(names)
-            if not all(side['chinois'] and side['pinyin'] for side in sides) or names[0] == names[1]:
+            if not all(side['chinois'] and self.readable(side['chinois'], side['pinyin']) for side in sides) or names[0] == names[1]:
                 self.bad('deux mots différents, avec leur pinyin', PAIRES, row.line)
                 continue
             if key in self.paires:
@@ -705,16 +758,16 @@ class _Langue:
         if kind == 'souffle':
             starts = [re.match('[^aeiouü]*', _bare(side['pinyin'])).group() for side in sides]
             return [f'{starts[0]}, sans souffle', f'{starts[1]}, avec souffle']
-        return [side['pinyin'] for side in sides]
+        return [side['pinyin'] or side['chinois'] for side in sides]
 
     def sentence(self, row: Row, name: str, role: str, fill: bool) -> dict[str, Any]:
         """The fields a sentence and a line of a dialogue share. « …… » is the first name: the voice's in the sound, and on
         screen too for role A (`fill`); the student's on screen for role B (`prenom`)."""
         chinois, pinyin, fr = row['chinois'], row['pinyin'], row['francais']
         blanks = (chinois.count(_BLANK_ZH), pinyin.count(_BLANK), fr.count(_BLANK))
-        if not chinois or not pinyin or not fr:
+        if not chinois or not self.readable(chinois, pinyin) or not fr:
             self.bad('chinois, pinyin et français sont obligatoires', name, row.line)
-        if len(set(blanks)) > 1:
+        if len(set(blanks if pinyin else blanks[::2])) > 1:
             self.bad(f'« {_BLANK_ZH} » (chinois) et « {_BLANK} » (pinyin, français) marquent le prénom, autant de fois',
                      name, row.line)
         voice = self.voix.get(role, {'chinois': '', 'pinyin': ''})
@@ -764,7 +817,7 @@ class _Langue:
             if value in self.prix:
                 self.bad(f'prix « {value} » en double', PRIX, row.line)
                 continue
-            if not han(row['chinois']) or not row['pinyin']:
+            if not self.letters(row['chinois']) or not self.readable(row['chinois'], row['pinyin']):
                 self.bad('valeur, chinois, pinyin et jour sont obligatoires', PRIX, row.line)
                 continue
             self.spoken(row, PRIX, row['chinois'], row['pinyin'])
@@ -798,10 +851,10 @@ class _Langue:
         sentences = [found for found in self.phrases.values() if found['jour'] in self.known_days]
         scenes = [found for found in self.dialogues.values() if found['jour'] in self.known_days]
         for found in sentences:
-            self.publishable(found, found['jour'], found['n'] in SENSITIVE_PHRASES)
+            self.publishable(found, found['jour'], self.zh and found['n'] in SENSITIVE_PHRASES)
         for scene in scenes:
             for line in scene['repliques']:
-                self.publishable(line, scene['jour'], scene['jour'] in SENSITIVE_DIALOGUES)
+                self.publishable(line, scene['jour'], self.zh and scene['jour'] in SENSITIVE_DIALOGUES)
         mots = [self.word_json(word, sentences, scenes) for word in self.mots.values() if word['jour'] in self.known_days]
         jours = [self.day_json(day) for day in days]
         for key, question in self.asked.items():
@@ -834,7 +887,7 @@ class _Langue:
         path = f'{LANGUES_DIR}/{self.code}/{folder.name}.json'
         self.files[path] = _json_bytes(out)
         self.files[sons['chemin']] = bundle
-        return {'id': self.week_id, 'titre': titre, 'chemin': path,
+        return {'id': self.week_id, 'titre': titre, 'chemin': path, **picture(self.folder, folder.name),
                 'jours': [{'id': day['id'], 'n': day['n'], 'titre': day['titre'], 'duree_min': day['duree_min'],
                            'court_min': day['court_min'], 'mots': len(day['mots']), 'phrases': len(day['phrases'])}
                           for day in jours],
@@ -912,7 +965,7 @@ class _Langue:
             if row['voix'] not in VOICES:
                 bad(f'voix « {row["voix"]} » (admis : {", ".join(VOICES)})')
                 continue
-            if VOICES[row['voix']] == 'synthese' and genre in ALONE:
+            if self.zh and VOICES[row['voix']] == 'synthese' and genre in ALONE:
                 bad(f'son « {key} » : jamais de voix de synthèse pour un mot seul, sa mélodie y est fausse')
             source = self.sources.get(row['source'])
             if not row['auteur'] or not row['licence']:
@@ -921,7 +974,7 @@ class _Langue:
                 bad(f'son « {key} » : source « {row["source"]} » absente de sources.toml', 'L005')
             elif row['licence'] != source['licence']:
                 bad(f'son « {key} » : licence « {row["licence"]} », mais « {source["licence"]} » dans sources.toml', 'L005')
-            if not row['chinois'] or not row['pinyin']:
+            if not row['chinois'] or not self.readable(row['chinois'], row['pinyin']):
                 bad(f'son « {key} » : ce qu\'il dit, en chinois et en pinyin')
             raw = (directory / file).read_bytes()
             try:
@@ -937,12 +990,12 @@ class _Langue:
             self.spoken(row, name, row['chinois'], row['pinyin'])
             self.text(row['francais'], name, row.line)
             self.sons[key] = Son(key, genre, row, raw, ms)
-            word = self.mots.get(key.split('.', 2)[2]) if genre == 'mot' else None
+            word = self.word_of(key) if genre == 'mot' else None
             if genre == 'mot' and (word is None or word['chinois'] != row['chinois'] or word['pinyin'] != row['pinyin']):
                 bad(f'son « {key} » : il doit dire le mot de {MOTS}, avec le même pinyin')
             if genre == 'prix':
                 price = self.prix.get(int(key.split('.')[2]))
-                if price is None or han(price['chinois']) != han(row['chinois']) or _letters(price['pinyin']) != _letters(row['pinyin']):
+                if price is None or self.letters(price['chinois']) != self.letters(row['chinois']) or _letters(price['pinyin']) != _letters(row['pinyin']):
                     said = 'il n\'y est pas' if price is None else f'il dit « {row["chinois"]} » ({row["pinyin"]})'
                     bad(f'son « {key} » : il doit dire le prix de {PRIX} ({said})')
         for file in sorted(files - set(named)):
@@ -954,7 +1007,7 @@ class _Langue:
         own = self.sons.get(found.get('cle', ''))
         order = ('phrase', 'replique', 'mot') if role is None else ('replique', 'phrase', 'mot')
         if own is not None:
-            if han(own.row['chinois']) != han(found['said']) or _letters(own.row['pinyin']) != _letters(found['said_py']):
+            if self.letters(own.row['chinois']) != self.letters(found['said']) or _letters(own.row['pinyin']) != _letters(found['said_py']):
                 self.bad(f'son « {own.key} » : il dit « {own.row["chinois"]} » ({own.row["pinyin"]}), la phrase est '
                          f'« {found["said"]} » ({found["said_py"]})', self.sons_name, own.row.line, 'L004')
             own.used = True
@@ -962,7 +1015,7 @@ class _Langue:
         roles = self.roles()
         for genre in order:
             for son in self.sons.values():
-                if son.genre == genre and han(son.row['chinois']) == han(found['said']) and (
+                if son.genre == genre and self.letters(son.row['chinois']) == self.letters(found['said']) and (
                         genre != 'replique' or role is None or role == roles.get(son.key)):
                     son.used = True
                     return son.key
@@ -987,10 +1040,10 @@ class _Langue:
         if sensitive and found['relue_le'] is None and not found.get('attestee', False):
             self.bad(f'« {found["chinois"]} » parle d\'allergie, de santé ou d\'urgence : ni relue ni attestée, elle ne se '
                      'publie pas', name, row.line, 'L006')
-        known = [word for word, entry in self.mots.items() if 0 < entry['jour'] <= day]
+        known = [found['said']] if self.resumed else [word for word, entry in self.mots.items() if 0 < entry['jour'] <= day]
         known += [word for word, start in self.extra.items() if start <= day]
         known += [voice['chinois'] for voice in self.voix.values()]
-        for left in dict.fromkeys(segment(found['said'], known)):
+        for left in dict.fromkeys(self.unknown(found['said'], known)):
             self.bad(f'« {left} » n\'est pas encore appris le jour {day} : mets-le dans {MOTS}, ou annonce-le ([[annonce]] '
                      'dans cartes.toml) si une carte l\'explique', name, row.line)
         if self.sound(found, found.get('role') if name == DIALOGUES else None) is None:
@@ -1278,7 +1331,7 @@ class _Langue:
     def show(self, key: str, day: int, bad: Any) -> None:
         """An element that a card shows with its sound: a word, a sentence, a fragment, a form to recognise, a syllable."""
         prefix, _, rest = key.partition('.')
-        found = self.mots.get(rest[2:]) if rest.startswith('m.') else self.phrases.get(key)
+        found = self.word_of(key) if rest.startswith('m.') else self.phrases.get(key)
         if prefix != self.code:
             bad(f'« {key} » : une clé commence par « {self.code}. »')
         elif rest.startswith('m.') or rest.startswith('p'):
@@ -1314,7 +1367,7 @@ class _Langue:
                            [(0, found, self.sound(found)) for found in sentences]
                            + [(1, line, self.sound(line, line['role'])) for scene in scenes for line in
                               ({**line, 'jour': scene['jour']} for line in scene['repliques'])])
-                       if word['chinois'] in found['said'] and sound]
+                       if self.says(found['said'], word['chinois']) and sound]
             key = min(holders)[-1] if holders else None
             if key is None:
                 self.bad(f'« {word["chinois"]} » n\'a ni son ni phrase qui le dise', MOTS, word['row'].line, 'L004')
@@ -1322,7 +1375,7 @@ class _Langue:
         near = [other['cle'] for other in self.mots.values() if other is not word and other['jour'] > 0 and (
             _stems(other['fr']) & _stems(word['fr']) or other['pinyin'] == word['pinyin'])]
         return {'cle': word['cle'], 'jour': word['jour'], 'chinois': word['chinois'], 'pinyin': word['pinyin'],
-                'fr_md': word['fr'], 'sens': word['sens'], 'son': key or '', 'son_de': kind, 'a_eviter': near}
+                'fr_md': word['fr'], 'sens': word['sens'], 'son': key or '', 'son_de': kind, 'a_eviter': near, **({'dessin': word['dessin']} if 'dessin' in word else {})}
 
     def sentence_json(self, found: Mapping[str, Any], role: str | None) -> dict[str, Any]:
         out = {'chinois': found['chinois'], 'pinyin': found['pinyin'], 'fr_md': found['fr'], 'prenom': found['prenom'],
@@ -1407,8 +1460,8 @@ class _Langue:
         self.tables()
         self.prices()
         weeks = []
-        for path in sorted((path for path in self.folder.iterdir() if path.is_dir()), key=lambda path: (len(path.name),
-                                                                                                    path.name)):
+        for path in sorted((path for path in self.folder.iterdir() if path.is_dir() and path.name != 'images'),
+                           key=lambda path: (len(path.name), path.name)):
             if not _WEEK_RE.match(path.name):
                 self.bad(f'dossier inattendu « {path.name} » (attendu : S1, S2…)', '', 0, 'L001')
             elif (path / 'cartes.md').is_file():
@@ -1427,7 +1480,7 @@ class _Langue:
                 'sources': [{'id': source['id'], 'titre': source['titre'], 'auteurs': source['auteurs'],
                              'licence': source['licence'], 'licence_url': source['licence_url'] or None,
                              'url': source['url'] or None, 'usage_md': source['usage']}
-                            for source in self.sources.values()]}
+                            for source in self.sources.values()], **picture(self.folder)}
 
 
 _COMMON = frozenset({'parti', 'perso', 'chose', 'etre', 'avoir', 'faire'})         # words that make no two meanings close
@@ -1447,8 +1500,19 @@ def _json_bytes(value: Any) -> bytes:
 
 # --- A language whose course is not written ---------------------------------------------------------------------------
 
+def _resumed(folder: Path) -> bool:
+    path = folder / FICHE
+    return path.is_file() and content.parse_toml(content.read_content_text(path, FICHE), FICHE).get('depart') == 'reprendre'
+
+
 _FICHE_TEXTS = ('titre', 'nom', 'lang', 'signe', 'but', 'ecriture')
 _FICHE_KEYS = {*_FICHE_TEXTS, 'rang', 'sens', 'depart', 'etapes', 'modules'}
+
+
+def picture(folder: Path, name: str = illustrations.COVER) -> dict[str, str]:
+    """The cover of a language, or of one of its weeks: whole in the file that names it."""
+    drawing = illustrations.drawing(f'langue-{folder.name}', name, folder.parents[1])
+    return {'dessin': drawing.decode('utf-8').strip()} if drawing is not None else {}
 
 
 def read_fiche(folder: Path) -> dict[str, Any]:
@@ -1479,7 +1543,7 @@ def read_fiche(folder: Path) -> dict[str, Any]:
         raise wrong('modules : une liste de modules déjà écrits, vide s\'il n\'y en a pas')
     return {'code': folder.name, 'rang': data['rang'], **{key: french(data[key].strip()) for key in _FICHE_TEXTS}, 'sens': data['sens'],
             'depart': data['depart'], 'etapes': [{key: french(step[key].strip()) for key in ('titre', 'contenu')} for step in steps],
-            'modules': data['modules']}
+            'modules': data['modules'], **picture(folder)}
 
 
 # --- Every language -----------------------------------------------------------------------------------------------------
@@ -1501,6 +1565,11 @@ def check(root: Path | None = None) -> tuple[dict[str, bytes], list[str], list[s
                 problems += language.problems
                 notes += language.notes
             if entry is not None:
+                if (folder / FICHE).is_file():                                   # a sample: the rest of the course is still a plan
+                    try:
+                        entry['fiche'] = read_fiche(folder)
+                    except ContentError as error:
+                        problems.append(str(error))
                 published.append(entry)
             elif (folder / FICHE).is_file():
                 try:

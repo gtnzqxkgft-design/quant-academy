@@ -146,6 +146,9 @@ export function figureUrl(path: string, dark = false): string {
   return CONTENT + file + (print === null ? '' : `?e=${print}`);
 }
 
+/** URL of an illustration (ui/Dessin.tsx), one for both themes. `print`: the version the manifest was built with. */
+export const dessinUrl = (chapter: string, name: '_dessin' | '_couverture', print: string): string => `${CONTENT}figures/${chapter}/${name}.svg?e=${print}`;
+
 export interface ChapterEntry {
   module: ModuleInfo;
   chapter: ChapterInfo;

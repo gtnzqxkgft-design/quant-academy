@@ -9,16 +9,12 @@ import { plural } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import type { Monde } from './Question';
 import type { Bilan } from './Serie';
-import { Panne, PetitSon, Picto, Relecture, Rond } from './pieces';
+import { Ecrit, Panne, PetitSon, Picto, Relecture, Rond } from './pieces';
 
 const ECART_MAX = 60_000;                    // a price left alone longer than this counts no more
 const POSE_MS = 350;                         // Enter pressed twice does not go past what was just given
 
 type Phase = 'premier' | 'second' | 'juste' | 'donne';
-
-const Han = ({ texte, lang }: { texte: string; lang: string }) => (
-  <>{texte.split(/([\u3400-\u9fff]+)/).map((part, k) => (k % 2 === 1 ? <span key={k} lang={lang}>{part}</span> : part))}</>
-);
 
 export function SeriePrix({ monde, ecoutes, onFin }: { monde: Monde; ecoutes: readonly EcoutePrix[]; onFin: (bilan: Bilan) => void }) {
   const { week, langue, pret } = monde;
@@ -123,7 +119,7 @@ export function SeriePrix({ monde, ecoutes, onFin }: { monde: Monde; ecoutes: re
       </form>
       <div className="lg-dit-serie" role="status">
         {phase === 'juste' && <p className="lg-prix-verdict"><Icon name="check" size={17} strokeWidth={2.8} />Juste.</p>}
-        {dit !== '' && <p><Han texte={dit} lang={langue.lang} />{phase === 'second' ? ' Essaie encore.' : ''}</p>}
+        {dit !== '' && <p><Ecrit texte={dit} lang={langue.lang} />{phase === 'second' ? ' Essaie encore.' : ''}</p>}
         {fini && (
           <div className="qa-rise" data-reponse-donnee>
             <p><strong className="lg-prix-nombre qa-num">{item.prix.valeur}</strong>{' '}

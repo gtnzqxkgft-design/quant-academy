@@ -5,6 +5,7 @@ import { sentenceCase } from '../../ui/bits';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { LangueInfo, Semaine, SemaineInfo } from '../../content/langues';
+import { langLecture } from './donnees';
 import { semainesDites } from '../../engine/langues/reunir';
 import { arreter, jouer, peutRepondre, useLecture, type Pas } from '../../audio/sons';
 import type { Dit } from '../../engine/langues/phrases';
@@ -124,7 +125,7 @@ export function Entendu({ dit, langue, pret, sens = true }: { dit: Dit; langue: 
   const son = dit.son;
   const piste = `lent:${dit.cle}`;
   return (
-    <div className="lg-entendu" data-long={dit.pinyin.length > 14 ? 'true' : undefined}>
+    <div className="lg-entendu" data-long={(dit.pinyin || dit.chinois).length > 14 ? 'true' : undefined}>
       <PetitSon dit={dit} pret={pret} />
       <Texte dit={dit} langue={langue} ouvert taille="petit" sens={sens} />
       {son !== null && (
@@ -144,8 +145,8 @@ export function Texte({ dit, langue, ouvert, taille = 'moyen', sens = true }:
       {ouvert ? (
         <>
           <div className="lg-ecrit">
-            <p className="lg-pinyin" lang="zh-Latn-pinyin">{dit.pinyin}</p>
-            <p className="lg-han" lang={langue.lang}>{dit.chinois}</p>
+            {dit.pinyin !== '' && <p className="lg-pinyin" lang={langLecture(langue)}>{dit.pinyin}</p>}
+            <p className={dit.pinyin === '' ? 'lg-pinyin' : 'lg-han'} lang={langue.lang} dir="auto">{dit.chinois}</p>
           </div>
           {dit.extrait && <p className="qa-hint">Dit dans une phrase.</p>}
           {dit.nom !== null && <p className="qa-hint">Dans le son, le nom est {dit.nom}.</p>}
@@ -163,7 +164,7 @@ export function Relecture({ dits, week }: { dits: readonly Dit[]; week: Semaine 
   const dates = shown.map((dit) => dit.relue_le);
   const [several, last] = [shown.length > 1, [...dates].sort().at(-1)];
   const read = dates.every((date) => date !== null) && last
-    ? `${several ? 'Relues' : 'Relue'} le ${longDate(new Date(`${last}T12:00:00`)).replace(/^\S+ /, '')} par une personne de langue chinoise.`
+    ? `${several ? 'Relues' : 'Relue'} le ${longDate(new Date(`${last}T12:00:00`)).replace(/^\S+ /, '')} par une personne ${week.lang.startsWith('zh') ? 'de langue chinoise' : 'dont c\'est la langue'}.`
     : `${dates.some((date) => date !== null) ? 'En partie pas encore relues' : several ? 'Pas encore relues' : 'Pas encore relue'} par une personne.`;
   const machine = shown.some((dit) => dit.son !== null && week.sons.table[dit.son]?.voix === 'synthese');
   return <p className="lg-relecture">{read}{machine ? ' Voix de synthèse.' : ''}</p>;
@@ -215,3 +216,10 @@ export function Manquantes({ semaines, quoi, retry }: { semaines: readonly Semai
     </div>
   );
 }
+
+const ETRANGER = /([\u0600-\u06ff]+(?: [\u0600-\u06ff]+)*|[\u0400-\u04ff\u0301]+(?: [\u0400-\u04ff\u0301]+)*|[\u3040-\u30ff\u3400-\u9fff]+)/;
+
+/** A French sentence of the app that quotes another writing: the quoted part says its language. */
+export const Ecrit = ({ texte, lang }: { texte: string; lang: string }) => (
+  <>{texte.split(ETRANGER).map((part, k) => (k % 2 === 1 ? <bdi key={k} lang={lang}>{part}</bdi> : part))}</>
+);

@@ -9,6 +9,7 @@ import { useNow } from '../../store/useLearner';
 import { DomainChip, domainLabel } from '../../ui/bits';
 import { aboutDuration, namedModules, plural, shortTitle } from '../../ui/format';
 import { Couverture } from '../../ui/Couverture';
+import { couvertureDe, Dessin } from '../../ui/Dessin';
 import { Icon } from '../../ui/icons';
 import { MathText } from '../../ui/katex';
 import { NotFound } from '../Soon';
@@ -56,6 +57,7 @@ export function ModulePage({ id }: { id: string }) {
   const after = opensTo(manifest, id);
   const ready = (one: ModuleInfo) => bookOf(work, one).state !== 'fiche';
   const asked = searchOf(id);
+  const image = couvertureDe(module);
   const [name, more] = module.titre.split(/\s:\s/);
   const goals = module.objectifs.length > 0 && (
         <section className="mt-8" aria-labelledby="qa-mod-goals">
@@ -69,15 +71,21 @@ export function ModulePage({ id }: { id: string }) {
     <div className="qa-page qa-lib qa-lib-module" data-module={module.id} data-state={book.state}>
       {asked !== null ? <Back href="/cours">Résultats pour « {asked} »</Back>
         : <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>}
-      <header className="qa-modhead mt-4" style={inkOf(module.domain)}>
-        <Couverture matiere={module.domain} trame />
-        <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
+      <header className="qa-modhead mt-4" data-dessin={image ? '' : undefined} style={inkOf(module.domain)}>
+        {image ? <Dessin src={image} tot /> : (
+          <>
+            <Couverture matiere={module.domain} trame />
+            <Drawing names={[module.id, module.departement, module.domain]} className="qa-modhead-art" />
+          </>
+        )}
+        <div className="qa-modhead-corps">
         <h1 className="qa-modhead-title">{name}</h1>
         {more && <p className="qa-modhead-more">{more.charAt(0).toLocaleUpperCase('fr') + more.slice(1)}</p>}
         <p className="qa-modhead-meta">
           {book.state === 'fiche' ? `Environ ${module.heures.toLocaleString('fr-FR')} h` : `${plural(book.chapters.length, 'chapitre')} · ${aboutDuration(book.minutes)} de leçons`}
           {book.rank !== null ? ` · module ${book.rank} du parcours ${work.path!.titre}` : ''}
         </p>
+        </div>
       </header>
 
       <div className="qa-deux mt-5" data-mele>

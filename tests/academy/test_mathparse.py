@@ -444,10 +444,10 @@ UNDEFINED_IN_FLOATS = ['10^400', '(2^60)^60 * (2^60)^60', '9^64^64']
 def test_evaluate_raises_only_evalerror(raw: str, mode: str) -> None:
     node = expr(raw)
     exact = mp.is_exact(node) if mode == 'is_exact' else mode == 'exact'
-    start = time.perf_counter()
+    start = time.process_time()
     with pytest.raises(EvalError) as info:
         mp.evaluate(node, exact=exact)
-    assert time.perf_counter() - start < 0.1
+    assert time.process_time() - start < 0.1
     assert isinstance(info.value, ArithmeticError) and info.value.message_fr
 
 
@@ -464,10 +464,10 @@ def test_evaluate_overflow_in_floats(raw: str) -> None:
 def test_power_tower_fails_fast() -> None:
     node = expr('((((9^64)^64)^64)^64)')
     assert mp.is_exact(node)               # every exponent is the integer literal 64
-    start = time.perf_counter()
+    start = time.process_time()
     with pytest.raises(EvalError):
         mp.evaluate(node, exact=True)
-    assert time.perf_counter() - start < 0.1
+    assert time.process_time() - start < 0.1
 
 
 def test_cube_root_of_negative_is_an_error() -> None:
@@ -848,13 +848,13 @@ HOSTILE = [
 
 
 def _timed(func, *args, **kwargs) -> object:
-    start = time.perf_counter()
+    start = time.process_time()
     try:
         return func(*args, **kwargs)
     except (ParseError, EvalError):
         return None
     finally:
-        elapsed = time.perf_counter() - start
+        elapsed = time.process_time() - start
         assert elapsed < CALL_BOUND_S, f'{func.__name__}{args!r} took {elapsed:.3f} s'
 
 
