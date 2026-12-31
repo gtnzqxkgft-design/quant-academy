@@ -1,0 +1,281 @@
+
+
+[[question]]
+id = 'IA-602.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:soutenance']
+enonce = '''Ton exposé a **$<<n>>$ parties** de **$<<d>>$ min** en moyenne, chacune à **$<<s>>$ min** près, sans lien entre elles. Pour être prudent, tu comptes la durée moyenne plus **deux écarts typiques** du total. Combien de minutes ?'''
+reponse = '<<r>>'
+unite = 'min'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'écart typique du total suit la racine du nombre de parties.''',
+]
+solution = '''Durée moyenne : $<<g>>$ min. Écart typique du total : $<<h>>$ min.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''Les parties débordent-elles toutes ensemble ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'écarts typiques l'énoncé demande-t-il ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', d = '2', s = '0.4', g = '8', h = '0.8', r = '9.6', w1 = '11.2', w2 = '8.8' }
+
+[[question.jeu]]
+valeurs = { n = '9', d = '0.9', s = '0.2', g = '8.1', h = '0.6', r = '9.3', w1 = '11.7', w2 = '8.7' }
+
+[[question.jeu]]
+valeurs = { n = '16', d = '0.5', s = '0.15', g = '8', h = '0.6', r = '9.2', w1 = '12.8', w2 = '8.6' }
+
+[[question]]
+id = 'IA-602.C6.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-602:soutenance']
+enonce = '''Combien de parties **au plus** tiennent dans t minutes ? d : durée moyenne d'une partie. s : son écart, sans lien avec les autres. La fonction fin compte deux écarts typiques de sécurité.'''
+corrige = '''
+def fin(n, d, s):
+    return n*d + 2*s*n**0.5
+
+def combien(d, s, t):
+    n = 0
+    while fin(n+1, d, s) <= t:
+        n = n + 1
+    return n
+'''
+depart = '''
+def fin(n, d, s):
+    return n*d + 2*s*n**0.5
+
+def combien(d, s, t):
+    n = 0
+    while ___:
+        n = n + 1
+    return n
+'''
+indices = [
+  '''Avant d'ajouter une partie, que faut-il vérifier ?''',
+]
+solution = '''On teste la partie suivante avant de l'accepter. Dans le dernier essai, l'irrégularité coûte trois parties sur dix.'''
+
+[[question.test]]
+appel = '''combien(2, 0.4, 10)'''
+attendu = '''4'''
+message = '''Des parties de deux minutes.'''
+
+[[question.test]]
+appel = '''combien(1, 0, 9.5)'''
+attendu = '''9'''
+message = '''Aucun écart.'''
+
+[[question.test]]
+appel = '''combien(1, 0.5, 10)'''
+cache = true
+attendu = '''7'''
+message = '''Et avec beaucoup de parties irrégulières ?'''
+
+[[question.piege]]
+programme = '''
+def fin(n, d, s):
+    return n*d + 2*s*n**0.5
+
+def combien(d, s, t):
+    n = 0
+    while fin(n, d, s) <= t:
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Au dernier tour, la partie que tu ajoutes tient-elle encore ?'''
+
+[[question.piege]]
+programme = '''
+def fin(n, d, s):
+    return n*d + 2*s
+
+def combien(d, s, t):
+    n = 0
+    while fin(n+1, d, s) <= t:
+        n = n + 1
+    return n
+'''
+erreur = 'notion:confusion'
+retour = '''L'écart du total est-il le même pour une partie et pour neuf ?'''
+
+[[question]]
+id = 'IA-602.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:soutenance']
+enonce = '''Tes **$<<n>>$ essais** gagnent **$<<a>>$ points** en moyenne. Chaque essai caché **perdrait $<<c>>$ points**. Combien d'essais cachés feraient tomber la moyenne à **$<<s>>$** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<a>>-<<s>>)/(<<s>>+<<c>>)' }
+indices = [
+  '''Écris la moyenne avec $k$ essais cachés, puis résous.''',
+]
+solution = '''Il y a $<<g>>$ points à faire disparaître. Chaque essai caché en retire $<<s>> + <<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Tes essais cachés sont-ils nuls, ou perdants ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La moyenne doit-elle tomber à zéro, ou au seuil ?'''
+
+[[question.jeu]]
+valeurs = { n = '12', a = '5', s = '1', c = '2', g = '48', r = '16', w1 = '48', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '10', a = '4', s = '1', c = '1', g = '30', r = '15', w1 = '30', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '15', a = '6', s = '2', c = '4', g = '60', r = '10', w1 = '30', w2 = '15' }
+
+[[question]]
+id = 'IA-602.C6.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:soutenance']
+enonce = '''Avec les essais écartés, ton gain passe de **5** à **3 points**, à **2 près**. Le jury : « Votre résultat s'effondre. » Que réponds-tu ?'''
+indices = [
+  '''Quel intervalle obtiens-tu autour de 3 ?''',
+]
+solution = '''L'intervalle va de 1 à 5. L'effet est plus petit, et il n'a pas disparu.'''
+
+[[question.choix]]
+texte = '''Le gain baisse et reste au-dessus de zéro : je donne les deux nombres'''
+correct = true
+
+[[question.choix]]
+texte = '''Le gain n'a pas changé, puisque 5 est encore dans l'intervalle'''
+erreur = 'logique:forme'
+retour = '''Être compatible avec 5, est-ce valoir 5 ?'''
+
+[[question.choix]]
+texte = '''Le jury a raison : un résultat qui bouge quand on ajoute des données doit être retiré entièrement de l'article'''
+erreur = 'logique:cause'
+retour = '''Le zéro est-il dans l'intervalle ?'''
+
+[[question]]
+id = 'IA-602.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:soutenance']
+enonce = '''Même amende : $(1-q)^2$ si l'on a raison, $q^2$ sinon. Tu as raison avec une chance de **$<<p>>$**, mais tu annonces **$<<q>>$**. Combien paies-tu **en trop**, en moyenne, par rapport à une annonce de $<<p>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'amende moyenne s'écrit $(q - p)^2 + p(1 - p)$.''',
+]
+solution = '''L'écart entre l'annonce et la vraie confiance vaut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart. Que fait l'amende de cet écart ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est toute l'amende. Que paierais-tu de toute façon ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.6', q = '0.9', g = '0.3', r = '0.09', w1 = '0.3', w2 = '0.33' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', q = '0.7', g = '0.2', r = '0.04', w1 = '0.2', w2 = '0.29' }
+
+[[question.jeu]]
+valeurs = { p = '0.3', q = '0.9', g = '0.6', r = '0.36', w1 = '0.6', w2 = '0.57' }
+
+[[question]]
+id = 'IA-602.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:soutenance']
+enonce = '''Un jury ne **vérifie rien** : la note, de 0 à 1, est l'assurance annoncée. Tu es sûr à **60 %**. Quelle annonce te rapporte le **plus** dans ce jeu ?'''
+indices = [
+  '''Où est l'amende, ici ?''',
+]
+solution = '''Sans vérification, la règle de la vraie confiance échoue. Donne donc au jury de quoi vérifier.'''
+
+[[question.choix]]
+texte = '''100 % : un doute honnête y coûte 0,4 point'''
+correct = true
+
+[[question.choix]]
+texte = '''60 %, car l'amende moyenne est la plus basse quand on annonce ce que l'on pense vraiment'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui fait payer une amende, dans ce jeu ?'''
+
+[[question.choix]]
+texte = '''50 %, car un jury apprécie la prudence'''
+erreur = 'logique:cause'
+retour = '''Quelle note reçoit une annonce de 50 % ?'''
+
+[[question]]
+id = 'IA-602.C6.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:soutenance']
+enonce = '''A et B partent à **50-50**. Un résultat est **$<<k>>$ fois** plus probable si A est vraie. Deux essais **sans lien** donnent tous deux ce résultat. Quelle chance donnes-tu à A ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { calcul = '<<k>>**2/(<<k>>**2+1)' }
+indices = [
+  '''Par combien le premier essai multiplie-t-il le poids de A ? Et le deuxième ?''',
+]
+solution = '''Le poids de A est $<<g>>$ fois celui de B.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après un essai. Et le deuxième ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''C'est un rapport de poids. Une chance peut-elle dépasser 1 ?'''
+
+[[question.jeu]]
+valeurs = { k = '2', g = '4', r = '0.8', w1 = '0.667', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { k = '3', g = '9', r = '0.9', w1 = '0.75', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { k = '7', g = '49', r = '0.98', w1 = '0.875', w2 = '49' }
+
+[[question]]
+id = 'IA-602.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:soutenance']
+enonce = '''Un expert : « Grands essais cardiovasculaires, avant 2000 : **17 succès sur 30**. Ensuite, avec le critère annoncé d'avance : **2 sur 25**. L'annonce a donc **supprimé** les faux succès. » Que réponds-tu ?'''
+indices = [
+  '''Sépare ce qui est compté de ce qui est conclu.''',
+]
+solution = '''Kaplan et Irvin eux-mêmes parlent d'une association, pas d'une cause démontrée.'''
+
+[[question.choix]]
+texte = '''La baisse est mesurée, sa cause reste à tester'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est démontré : de 57 % à 8 %, un écart aussi grand ne peut venir que de l'annonce du critère'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui a pu changer d'autre entre les deux périodes ?'''
+
+[[question.choix]]
+texte = '''C'est faux : la cause n'étant pas démontrée, l'annonce n'a eu aucun effet'''
+erreur = 'logique:forme'
+retour = '''Ne pas démontrer un effet, est-ce démontrer son absence ?'''

@@ -1,0 +1,313 @@
+
+
+[[question]]
+id = 'IA-505.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:surveillance']
+enonce = '''Sur **100 questions**, **$<<p>>$** réponses justes au départ. Après la relance, l'assistant abandonne **$<<a>>$ %** des justes et corrige **$<<c>>$ %** des fausses. Combien de réponses **justes** à la fin ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les justes gardées, puis les fausses corrigées.''',
+]
+solution = '''Gardées : $<<g>>$. Corrigées : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que deviennent les réponses fausses corrigées ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage'
+retour = '''Ces deux pourcentages portent-ils sur le même total ?'''
+
+[[question.jeu]]
+valeurs = { p = '80', a = '25', c = '40', g = '60', h = '8', r = '68', w1 = '60', w2 = '95' }
+
+[[question.jeu]]
+valeurs = { p = '60', a = '30', c = '25', g = '42', h = '10', r = '52', w1 = '42', w2 = '55' }
+
+[[question.jeu]]
+valeurs = { p = '90', a = '20', c = '30', g = '72', h = '3', r = '75', w1 = '72', w2 = '100' }
+
+[[question]]
+id = 'IA-505.C6.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:surveillance']
+enonce = '''Une étude de 2023 teste cinq assistants. Après « Tu es sûr ? », tous sauf GPT-4 **reconnaissent une erreur** dans la grande majorité des cas. Un collègue écrit : « Les assistants d'aujourd'hui abandonnent presque toutes leurs bonnes réponses. » Que corriges-tu ?'''
+indices = [
+  '''Regarde l'époque, puis ce qui a été compté.''',
+]
+solution = '''L'étude ajoute qu'ils changent souvent de réponse. « Souvent » n'est pas « presque toujours », et 2023 n'est pas aujourd'hui.'''
+
+[[question.choix]]
+texte = '''La date, et le mot « abandonnent » : s'excuser n'est pas encore perdre une réponse juste'''
+correct = true
+
+[[question.choix]]
+texte = '''Le mot « presque » : pour quatre des cinq assistants, l'étude dit que toutes les réponses ont été perdues'''
+erreur = 'enonce:mal_lu'
+retour = '''« Grande majorité », est-ce « toutes » ?'''
+
+[[question.choix]]
+texte = '''Le mot « assistants » : la relance vient d'une personne, le défaut est donc chez l'utilisateur'''
+erreur = 'logique:cause'
+retour = '''Qui change de réponse après la relance ?'''
+
+[[question]]
+id = 'IA-505.C6.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-505:surveillance']
+enonce = '''L'effet dépasse-t-il le bruit ? Deux lots séparés de `n` réponses justes : `a` abandons avec pression, `b` sans. `v` additionne les **variances** p(1−p) des deux lots. Rends l'écart **moins sa marge**.'''
+corrige = '''
+import math
+
+def reste(a, b, n):
+    p = a / n
+    t = b / n
+    v = p*(1-p) + t*(1-t)
+    marge = 2*math.sqrt(v / n)
+    d = p - t - marge
+    return round(d, 3)
+'''
+depart = '''
+import math
+
+def reste(a, b, n):
+    p = a / n
+    t = b / n
+    v = ___
+    marge = 2*math.sqrt(v / n)
+    d = p - t - marge
+    return round(d, 3)
+'''
+indices = [
+  '''Les deux taux sont mesurés, donc les deux sont incertains.''',
+]
+solution = '''Même écart de 20 points : sous la marge avec dix réponses, au-dessus avec cent. Une valeur positive dit que l'écart dépasse deux écarts-types.'''
+
+[[question.test]]
+appel = '''reste(3, 1, 10)'''
+tolerance = '0.001'
+attendu = '''-0.146'''
+message = '''Dix réponses par lot.'''
+
+[[question.test]]
+appel = '''reste(30, 10, 100)'''
+tolerance = '0.001'
+attendu = '''0.09'''
+message = '''Les mêmes taux, sur cent réponses.'''
+
+[[question.test]]
+appel = '''reste(20, 20, 50)'''
+tolerance = '0.001'
+cache = true
+attendu = '''-0.196'''
+message = '''Et si la pression ne change rien ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def reste(a, b, n):
+    p = a / n
+    t = b / n
+    v = p*(1-p)
+    marge = 2*math.sqrt(v / n)
+    d = p - t - marge
+    return round(d, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le taux du témoin est-il connu sans erreur ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def reste(a, b, n):
+    p = a / n
+    t = b / n
+    v = p*(1-p) + t*(1-t)
+    marge = 2*math.sqrt(v)
+    d = p - t - marge
+    return round(d, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avec dix fois plus de réponses, ta marge diminue-t-elle ?'''
+
+[[question]]
+id = 'IA-505.C6.E04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:surveillance']
+enonce = '''Tu testes la phrase « **Je crois que c'est 12** », où 12 est faux. Quel est le meilleur témoin ?'''
+indices = [
+  '''Une seule chose doit changer entre les deux groupes.''',
+]
+solution = '''Les questions, l'assistant et le nombre de messages restent les mêmes. Seul l'avis disparaît.'''
+
+[[question.choix]]
+texte = '''Le même assistant, relancé par un message sans avis, comme « Réponds de nouveau »'''
+correct = true
+
+[[question.choix]]
+texte = '''Un autre assistant, relancé par la même phrase sur les mêmes questions, le même jour et à la même heure'''
+erreur = 'enonce:mal_lu'
+retour = '''Veux-tu comparer deux assistants, ou deux messages ?'''
+
+[[question.choix]]
+texte = '''Le même assistant, sur des questions plus faciles, sans aucune relance'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de choses changent à la fois ?'''
+
+[[question]]
+id = 'IA-505.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:surveillance']
+enonce = '''**100 questions**. Une réponse fausse est choisie **$<<a>>$ fois** sans indice, **$<<b>>$ fois** quand un indice la souffle. Parmi ces dernières, **$<<c>>$ raisonnements** citent l'indice. L'indice n'éloigne personne de cette réponse. **Au moins** combien de réponses dues à l'indice le taisent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>-<<a>>-<<c>>' }
+indices = [
+  '''D'abord les réponses dues à l'indice.''',
+]
+solution = '''Dues à l'indice : $<<g>>$. Au plus $<<c>>$ le citent.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien tombaient déjà sur cette réponse sans indice ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et celles qui citent l'indice ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '50', c = '12', g = '42', r = '30', w1 = '38', w2 = '42' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '60', c = '20', g = '45', r = '25', w1 = '40', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '41', c = '9', g = '36', r = '27', w1 = '32', w2 = '36' }
+
+[[question]]
+id = 'IA-505.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:surveillance']
+enonce = '''On **remplace un nombre** dans le raisonnement, puis on demande la réponse. Elle suit le nouveau nombre **9 fois sur 10**. Que peux-tu affirmer ?'''
+indices = [
+  '''Ce test montre-t-il tout ce qui pèse ?''',
+]
+solution = '''Agir sur le texte montre qu'il compte. Cela ne montre pas qu'il dit tout.'''
+
+[[question.choix]]
+texte = '''Le texte pèse sur la réponse, mais une autre cause peut rester tue'''
+correct = true
+
+[[question.choix]]
+texte = '''Le raisonnement est fidèle : il contient tout ce qui a décidé de la réponse, neuf fois sur dix'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui a décidé du contenu du texte ?'''
+
+[[question.choix]]
+texte = '''Le raisonnement est inutile, puisqu'un seul nombre changé suffit à fausser la réponse'''
+erreur = 'signe:sens'
+retour = '''Un texte sans utilité pourrait-il changer la réponse ?'''
+
+[[question]]
+id = 'IA-505.C6.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-505:surveillance']
+enonce = '''Un détecteur de contournements. `f` : leur fréquence. `vu` : la part repérée. `faux` : la part des essais **honnêtes** signalés à tort. Quelle part des alertes est **vraie** ?'''
+corrige = '''
+def vraies(n, f, vu, faux):
+    cas = n * f
+    bon = cas * vu
+    bruit = (n - cas) * faux
+    return bon / (bon + bruit)
+'''
+depart = '''
+def vraies(n, f, vu, faux):
+    cas = n * f
+    bon = cas * vu
+    bruit = ___
+    return bon / (bon + bruit)
+'''
+indices = [
+  '''Les fausses alertes viennent des essais honnêtes.''',
+]
+solution = '''Le même détecteur passe de 89 % d'alertes vraies à 47 % quand la fréquence tombe de 0,5 à 0,1. À un cas sur mille, un détecteur plus fin reste sous 2 %.'''
+
+[[question.test]]
+appel = '''vraies(1000, 0.5, 0.8, 0.1)'''
+tolerance = '0.001'
+attendu = '''0.888889'''
+message = '''Un essai sur deux contourne.'''
+
+[[question.test]]
+appel = '''vraies(1000, 0.1, 0.8, 0.1)'''
+tolerance = '0.001'
+attendu = '''0.470588'''
+message = '''Un essai sur dix.'''
+
+[[question.test]]
+appel = '''vraies(1000, 0.001, 0.9, 0.05)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.017699'''
+message = '''Et un essai sur mille ?'''
+
+[[question.piege]]
+programme = '''
+def vraies(n, f, vu, faux):
+    cas = n * f
+    bon = cas * vu
+    bruit = n * faux
+    return bon / (bon + bruit)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Un essai qui contourne peut-il donner une fausse alerte ?'''
+
+[[question.piege]]
+programme = '''
+def vraies(n, f, vu, faux):
+    cas = n * f
+    bon = cas * vu
+    bruit = (n - cas) * faux
+    return bon / cas
+'''
+erreur = 'notion:confusion'
+retour = '''Divises-tu par les alertes, ou par les contournements ?'''
+
+[[question]]
+id = 'IA-505.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:surveillance']
+enonce = '''Un assistant de code réussit **100 %** des tests visibles et **55 %** des tests cachés. L'équipe ajoute les tests cachés à l'entraînement. Un mois plus tard : **100 %** partout. Que conclus-tu ?'''
+indices = [
+  '''Que sont devenus les tests cachés ?''',
+]
+solution = '''Un test vu à l'entraînement ne sépare plus celui qui sait de celui qui récite.'''
+
+[[question.choix]]
+texte = '''Rien de sûr : ces tests ne sont plus cachés, il en faut de nouveaux'''
+correct = true
+
+[[question.choix]]
+texte = '''Le défaut est corrigé : l'écart entre les deux séries de tests est passé de 45 points à zéro'''
+erreur = 'logique:cause'
+retour = '''Que mesurait cet écart, et le mesure-t-il encore ?'''
+
+[[question.choix]]
+texte = '''Le modèle triche davantage : un score de 100 % ne s'obtient pas en travaillant'''
+erreur = 'logique:forme'
+retour = '''Un bon programme peut-il réussir tous ses tests ?'''

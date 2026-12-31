@@ -1,0 +1,271 @@
+
+
+[[question]]
+id = 'IA-403.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:surparametrage']
+enonce = '''Deux classes. Chaque étiquette est inversée avec une chance **$<<q>>$**, à l'entraînement comme au test. Le modèle répond comme le voisin le plus proche, qui a la **même vraie classe**. Quelle chance que sa réponse **diffère** de l'étiquette du test ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Dans quels cas les deux étiquettes sont-elles différentes ?''',
+]
+solution = '''L'une est inversée, l'autre non : $<<q>> \times <<g>>$, et cela de deux façons. Réciter le bruit coûte moins du double du bruit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'étiquette du test est-elle toujours exacte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et si les deux étiquettes sont inversées, sont-elles différentes ?'''
+
+[[question.jeu]]
+valeurs = { q = '0.1', g = '0.9', r = '0.18', w1 = '0.1', w2 = '0.19' }
+
+[[question.jeu]]
+valeurs = { q = '0.2', g = '0.8', r = '0.32', w1 = '0.2', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { q = '0.3', g = '0.7', r = '0.42', w1 = '0.3', w2 = '0.51' }
+
+[[question]]
+id = 'IA-403.C6.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''Deux classes équilibrées. Vraies étiquettes : entraînement **0 %**, neuf **6 %**. Étiquettes mélangées, même réseau : entraînement **0 %**, neuf **50 %**. Que conclus-tu ?'''
+indices = [
+  '''Qu'est-ce qui a changé entre les deux essais ?''',
+]
+solution = '''Même famille, même nombre d'exemples, même méthode : seul le lien entre l'entrée et l'étiquette a changé.'''
+
+[[question.choix]]
+texte = '''Il peut tout réciter, et la structure des vraies données fait la différence'''
+correct = true
+
+[[question.choix]]
+texte = '''Il récite dans les deux cas, donc les 6 % viennent d'un jeu de test trop facile ou d'un hasard favorable'''
+erreur = 'logique:cause'
+retour = '''Que ferait un pur récitant sur les vrais exemples neufs ?'''
+
+[[question.choix]]
+texte = '''Le mélange est raté, car avec des étiquettes sans logique l'entraînement devrait rester à 50 %'''
+erreur = 'logique:cause'
+retour = '''Faut-il une logique pour retenir une liste ?'''
+
+[[question]]
+id = 'IA-403.C6.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''L'erreur **après le seuil** a deux parts. La plus petite solution ne retient en moyenne que la part n/p du signal s : le reste est **perdu**. Et le bruit b est amplifié. Complète la part perdue.'''
+corrige = '''
+def droite(n, p, s, b):
+    perdu = s * (1 - n / p)
+    f = (p-1) / (p-n-1)
+    e = perdu + b * f
+    return round(e, 2)
+'''
+depart = '''
+def droite(n, p, s, b):
+    perdu = ___
+    f = (p-1) / (p-n-1)
+    e = perdu + b * f
+    return round(e, 2)
+'''
+indices = [
+  '''Si l'on retient n/p, combien perd-on ?''',
+]
+solution = '''Quand p grandit, le bruit s'efface mais le signal se perd : 6,55, puis 9,21. Grossir a deux effets contraires.'''
+
+[[question.test]]
+appel = '''droite(21, 42, 9, 1)'''
+tolerance = '0.001'
+attendu = '''6.55'''
+message = '''Deux fois plus de paramètres que d'exemples.'''
+
+[[question.test]]
+appel = '''droite(21, 210, 9, 1)'''
+tolerance = '0.001'
+attendu = '''9.21'''
+message = '''Dix fois plus.'''
+
+[[question.test]]
+appel = '''droite(21, 31, 0, 2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''6.67'''
+message = '''Et s'il n'y a que du bruit ?'''
+
+[[question.piege]]
+programme = '''
+def droite(n, p, s, b):
+    perdu = s * (n / p)
+    f = (p-1) / (p-n-1)
+    e = perdu + b * f
+    return round(e, 2)
+'''
+erreur = 'signe:sens'
+retour = '''Quand p devient très grand, ta part perdue grandit-elle ?'''
+
+[[question.piege]]
+programme = '''
+def droite(n, p, s, b):
+    perdu = s * (1 - n / p)
+    f = (p-1) / (p-n-1)
+    e = perdu + b
+    return round(e, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Près du seuil, le bruit garde-t-il sa taille de départ ?'''
+
+[[question]]
+id = 'IA-403.C6.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''Modèle fixe : **$p = <<p>>$** paramètres. On passe de **$<<a>>$** à **$<<b>>$** exemples, toujours après le seuil. Le bruit est amplifié par $\frac{p - 1}{p - n - 1}$. Par combien cette amplification est-elle **multipliée** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<p>>-<<a>>-1)/(<<p>>-<<b>>-1)' }
+indices = [
+  '''Écris les deux facteurs, puis leur rapport.''',
+]
+solution = '''Les bas valent $<<g>>$ puis $<<h>>$ ; le haut ne change pas. Ajouter des exemples a rapproché du pic.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la nouvelle amplification. Et l'ancienne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Compare-t-on les nombres d'exemples, ou les amplifications ?'''
+
+[[question.jeu]]
+valeurs = { p = '41', a = '20', b = '36', g = '20', h = '4', r = '5', w1 = '10', w2 = '1.8' }
+
+[[question.jeu]]
+valeurs = { p = '61', a = '20', b = '50', g = '40', h = '10', r = '4', w1 = '6', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { p = '101', a = '40', b = '90', g = '60', h = '10', r = '6', w1 = '10', w2 = '2.25' }
+
+[[question]]
+id = 'IA-403.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:surparametrage']
+enonce = '''Une colonne, un exemple : **$x = <<x>>$**, réponse **$<<y>>$**. Avec une pénalité $c = <<c>>$, le poids vaut $w = \frac{x\,y}{x^2 + c}$. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le bas d'abord.''',
+]
+solution = '''En bas $<<g>>$. Sans pénalité, on aurait divisé par une colonne minuscule, et le poids aurait explosé.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le poids sans pénalité. Où est passé c ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le carré de x, en bas ?'''
+
+[[question.jeu]]
+valeurs = { x = '0.2', y = '3', c = '0.06', g = '0.1', r = '6', w1 = '15', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { x = '0.1', y = '2', c = '0.03', g = '0.04', r = '5', w1 = '20', w2 = '6.667' }
+
+[[question.jeu]]
+valeurs = { x = '0.5', y = '8', c = '0.15', g = '0.4', r = '10', w1 = '16', w2 = '26.667' }
+
+[[question]]
+id = 'IA-403.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''Deux équipes : mêmes données, même réseau, **zéro** erreur d'entraînement pour chacune. Sur les mêmes exemples neufs : **9 %** et **21 %** d'erreur. Comment est-ce possible ?'''
+indices = [
+  '''Combien de réglages donnent zéro erreur ?''',
+]
+solution = '''L'entraînement ne départage pas ces réglages. La méthode, le départ, l'ordre des exemples, si.'''
+
+[[question.choix]]
+texte = '''Plusieurs réglages passent par les points, et chaque méthode a choisi le sien'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est impossible : mêmes données, même réseau et zéro erreur donnent forcément les mêmes réponses partout'''
+erreur = 'logique:forme'
+retour = '''Une équation à deux inconnues a-t-elle une seule solution ?'''
+
+[[question.choix]]
+texte = '''La seconde équipe a moins entraîné : il lui reste des erreurs à corriger sur ses exemples'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'erreurs reste-t-il à l'entraînement ?'''
+
+[[question]]
+id = 'IA-403.C6.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''Une famille a **$\ln k = <<c>>$**. On veut que l'écart promis $\sqrt{\frac{\ln k}{2n}}$ ne dépasse pas **$<<b>>$**. Combien d'exemples au minimum ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Mets les deux côtés au carré.''',
+]
+solution = '''$n = <<c>> / <<g>>$. Avec environ 22 par paramètre de 32 bits, le besoin grandit au rythme du modèle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le 2 de la formule ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis l'écart au carré, lui aussi ?'''
+
+[[question.jeu]]
+valeurs = { c = '2000', b = '0.1', g = '0.02', r = '100000', w1 = '200000', w2 = '10000' }
+
+[[question.jeu]]
+valeurs = { c = '400', b = '0.05', g = '0.005', r = '80000', w1 = '160000', w2 = '4000' }
+
+[[question.jeu]]
+valeurs = { c = '900', b = '0.3', g = '0.18', r = '5000', w1 = '10000', w2 = '1500' }
+
+[[question]]
+id = 'IA-403.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:surparametrage']
+enonce = '''Un article inventé annonce : « Avec nos exemples, l'écart est d'au plus **0,20**, **quelles que soient les étiquettes**, avec 99 % de chances. » Tu refais dix fois l'essai avec deux classes au hasard : entraînement **0 %**, neuf **50 %**, à chaque fois. Que conclus-tu ?'''
+indices = [
+  '''Calcule l'écart que tu as mesuré.''',
+]
+solution = '''L'écart vaut 0,5. Dix fois de suite, la malchance n'explique pas. Il y a une faute, ou une hypothèse cachée.'''
+
+[[question.choix]]
+texte = '''L'annonce est prise en défaut'''
+correct = true
+
+[[question.choix]]
+texte = '''L'annonce tient : elle parle des vraies étiquettes, et les étiquettes au hasard sont un cas à part'''
+erreur = 'enonce:mal_lu'
+retour = '''Que dit l'article des étiquettes ?'''
+
+[[question.choix]]
+texte = '''L'annonce tient, car elle laisse 1 % de chances de se tromper et tu es tombé dessus'''
+erreur = 'logique:cause'
+retour = '''Et dix fois de suite ?'''

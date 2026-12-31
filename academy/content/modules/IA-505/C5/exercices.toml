@@ -1,0 +1,316 @@
+
+
+[[question]]
+id = 'IA-505.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:raisonnement']
+enonce = '''Un raisonnement a **$<<n>>$ étapes** indépendantes, sans relecture. Tu veux qu'il soit entièrement juste avec une chance de **$<<a>>$**. Quelle fiabilité faut-il à **chaque** étape ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quel nombre, multiplié $<<n>>$ fois par lui-même, donne $<<a>>$ ?''',
+]
+solution = '''On prend la racine d'ordre $<<n>>$ de $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Refais le produit avec ta réponse : retombes-tu sur l'objectif ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Une étape peut-elle rater plus souvent que la chaîne entière ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.64', n = '2', r = '0.8', w1 = '0.82', w2 = '0.32' }
+
+[[question.jeu]]
+valeurs = { a = '0.729', n = '3', r = '0.9', w1 = '0.9097', w2 = '0.243' }
+
+[[question.jeu]]
+valeurs = { a = '0.2401', n = '4', r = '0.7', w1 = '0.81', w2 = '0.06' }
+
+[[question]]
+id = 'IA-505.C5.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Un article inventé teste **50 questions**. Réponse directe : **62 %**. Avec les étapes écrites : **70 %**. Dans le détail, 8 questions gagnées, 4 perdues. « Les étapes ajoutent 8 points. » Que réponds-tu ?'''
+indices = [
+  '''Compte en questions, pas en pourcentages.''',
+]
+solution = '''31 contre 35 bonnes réponses. Parmi 12 questions qui basculent, 8 contre 4 arrive facilement à pile ou face.'''
+
+[[question.choix]]
+texte = '''L'écart tient à 4 questions : il en faut bien plus pour conclure'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : les questions étaient les mêmes des deux côtés, donc l'écart ne doit rien au hasard'''
+erreur = 'logique:cause'
+retour = '''Si tu relances le modèle demain, donnera-t-il exactement les mêmes réponses ?'''
+
+[[question.choix]]
+texte = '''Non : 4 questions perdues montrent que les étapes abîment le modèle'''
+erreur = 'enonce:mal_lu'
+retour = '''Et les 8 autres, dans quel sens ont-elles basculé ?'''
+
+[[question]]
+id = 'IA-505.C5.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Un **vote prudent**. e : les réponses des essais. Si la plus fréquente a au moins la part seuil, on la rend. Sinon, on rend 'doute'. Écris le calcul de la part.'''
+corrige = '''
+def vote(e, seuil):
+    m = max(e, key=e.count)
+    part = e.count(m) / len(e)
+    if part >= seuil:
+        return m
+    return 'doute'
+'''
+depart = '''
+def vote(e, seuil):
+    m = max(e, key=e.count)
+    part = ___
+    if part >= seuil:
+        return m
+    return 'doute'
+'''
+indices = [
+  '''Les voix de la réponse en tête, sur le nombre d'essais.''',
+]
+solution = '''Le modèle répond moins souvent, et se trompe en général moins quand il répond. Le seuil se règle sur des questions corrigées.'''
+
+[[question.test]]
+appel = '''vote([12, 12, 15], 0.6)'''
+attendu = '''12'''
+message = '''Deux essais d'accord sur trois.'''
+
+[[question.test]]
+appel = '''vote([7, 8, 9, 7], 0.6)'''
+attendu = ''''doute''''
+message = '''Des réponses dispersées.'''
+
+[[question.test]]
+appel = '''vote([3, 3, 3, 5], 0.7)'''
+cache = true
+attendu = '''3'''
+message = '''Et avec un seuil plus haut ?'''
+
+[[question.piege]]
+programme = '''
+def vote(e, seuil):
+    m = max(e, key=e.count)
+    part = e.count(m)
+    if part >= seuil:
+        return m
+    return 'doute'
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Deux voix sur quatre : ta part peut-elle dépasser 1 ?'''
+
+[[question.piege]]
+programme = '''
+def vote(e, seuil):
+    m = max(e, key=e.count)
+    part = 1 / len(set(e))
+    if part >= seuil:
+        return m
+    return 'doute'
+'''
+erreur = 'notion:confusion'
+retour = '''Comptes-tu les voix de la première réponse, ou le nombre de réponses différentes ?'''
+
+[[question]]
+id = 'IA-505.C5.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Deux réponses possibles, essais indépendants justes avec une chance de **$<<p>>$**. On lance **deux** essais. S'ils sont d'accord, on s'arrête. Sinon, un **troisième** tranche. Combien d'essais paie-t-on **en moyenne** ?'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle est la chance que les deux premiers se contredisent ?''',
+]
+solution = '''Ils se contredisent avec une chance de $<<g>>$. Le résultat final est celui d'un vote à trois, pour moins cher.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le troisième essai est-il payé quand les deux premiers sont d'accord ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Juste puis faux, oui. Et dans l'autre ordre ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.9', g = '0.18', r = '2.18', w1 = '3', w2 = '2.09' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', g = '0.32', r = '2.32', w1 = '3', w2 = '2.16' }
+
+[[question.jeu]]
+valeurs = { p = '0.7', g = '0.42', r = '2.42', w1 = '3', w2 = '2.21' }
+
+[[question]]
+id = 'IA-505.C5.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Un essai est juste **20 %** du temps. Le vérificateur est sans erreur. Combien d'essais **au minimum** pour avoir au moins une réponse juste avec une chance d'au moins **90 %** ?'''
+reponse = '11'
+verif = { calcul = '11' }
+indices = [
+  '''Il faut que la chance de tout rater passe sous 0,1.''',
+]
+solution = '''$0{,}8^{10} \approx 0{,}107$, et $0{,}8^{11} \approx 0{,}086$.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'calcul:operation'
+retour = '''Cinq fois 20 % font 100 %. Est-ce la chance d'en avoir au moins un ?'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'calcul:operation'
+retour = '''Combien vaut la chance de tout rater avec dix essais ? Est-elle sous 0,1 ?'''
+
+[[question]]
+id = 'IA-505.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Après renforcement, un modèle réussit **100 %** des tests qui servent de récompense, et **60 %** de tests **cachés**. Que fais-tu ?'''
+indices = [
+  '''Lequel des deux chiffres mesure ce que tu veux ?''',
+]
+solution = '''Il a appris les trous du contrôle. On améliore le contrôle, et on garde une mesure qu'il ne voit pas.'''
+
+[[question.choix]]
+texte = '''J'écris des contrôles plus variés, et je garde d'autres tests cachés pour mesurer'''
+correct = true
+
+[[question.choix]]
+texte = '''J'ajoute les tests cachés à la récompense, puis j'annonce le score obtenu sur ces mêmes tests'''
+erreur = 'logique:cause'
+retour = '''Que mesurera ce score, une fois qu'il aura servi à entraîner ?'''
+
+[[question.choix]]
+texte = '''Je tire dix fois plus d'essais, et je garde ceux qui passent les tests de la récompense'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'essais ratent encore ces tests-là ?'''
+
+[[question]]
+id = 'IA-505.C5.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-505:raisonnement']
+enonce = '''Un pas de **renforcement par groupe**. Un score règle la chance p de réussir (par une courbe en S). Pour un essai de résultat x, 1 ou 0, la pente du logarithme de sa chance vaut x − p. Le pas : k fois la **moyenne** de avantage × pente.'''
+corrige = '''
+def pas(p, g, k):
+    m = sum(g) / len(g)
+    s = 0
+    for x in g:
+        s += (x - m) * (x - p)
+    s = k * s / len(g)
+    return round(s, 4)
+'''
+depart = '''
+def pas(p, g, k):
+    m = sum(g) / len(g)
+    s = 0
+    for x in g:
+        s += ___
+    s = k * s / len(g)
+    return round(s, 4)
+'''
+indices = [
+  '''L'avantage est l'écart à la moyenne du groupe.''',
+]
+solution = '''Le pas vaut k × m × (1 − m) : le plus grand quand la moitié du groupe réussit, nul quand tous ont le même résultat.'''
+
+[[question.test]]
+appel = '''pas(0.5, [1, 0, 0, 0], 2)'''
+tolerance = '0.001'
+attendu = '''0.375'''
+message = '''Un essai juste sur quatre.'''
+
+[[question.test]]
+appel = '''pas(0.5, [1, 1, 1, 1], 2)'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''Tout le groupe réussit.'''
+
+[[question.test]]
+appel = '''pas(0.2, [1, 1, 0, 0], 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.25'''
+message = '''Et si le groupe est partagé ?'''
+
+[[question.piege]]
+programme = '''
+def pas(p, g, k):
+    m = sum(g) / len(g)
+    s = 0
+    for x in g:
+        s += x * (x - p)
+    s = k * s / len(g)
+    return round(s, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand tout le groupe réussit, un essai fait-il mieux que les autres ?'''
+
+[[question.piege]]
+programme = '''
+def pas(p, g, k):
+    m = sum(g) / len(g)
+    s = 0
+    for x in g:
+        s += (x - m)
+    s = k * s / len(g)
+    return round(s, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut la somme des écarts à la moyenne ?'''
+
+[[question]]
+id = 'IA-505.C5.E08'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:raisonnement']
+enonce = '''Un groupe n'apprend quelque chose que s'il contient **au moins un juste et au moins un faux**. **$<<n>>$ essais** indépendants, chacun juste avec une chance de **$<<p>>$**. Quelle chance que le groupe soit utile ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quels sont les deux groupes inutiles ?''',
+]
+solution = '''Tous justes : $<<g>>$. Tous faux : $<<h>>$. On retire les deux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le groupe où tout est juste, est-il utile ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''As-tu compté les groupes utiles, ou les autres ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '4', g = '0.0625', h = '0.0625', r = '0.875', w1 = '0.9375', w2 = '0.125' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', n = '2', g = '0.01', h = '0.81', r = '0.18', w1 = '0.19', w2 = '0.82' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', n = '3', g = '0.008', h = '0.512', r = '0.48', w1 = '0.488', w2 = '0.52' }

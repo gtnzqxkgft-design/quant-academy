@@ -1,0 +1,341 @@
+
+
+[[question]]
+id = 'IA-404.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:borne_em']
+enonce = '''Chance de « A et ce point » : **$<<a>>$**. De « B et ce point » : **$<<b>>$**. On partage le point **moitié-moitié**. $B$ est la borne de la log-vraisemblance, donc $e^B$ est celle de la vraisemblance. Combien de fois la **vraisemblance** est-elle plus grande que $e^B$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Avec ce partage, $e^B$ est la racine du produit des rapports *chance / part*.''',
+]
+solution = '''La vraisemblance vaut $<<g>>$, et $e^B$ vaut $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Laquelle des deux est la plus grande ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé chaque chance par sa part avant la racine ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.04', b = '0.01', g = '0.05', h = '0.04', r = '1.25', w1 = '0.8', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.25', b = '0.01', g = '0.26', h = '0.1', r = '2.6', w1 = '0.384615', w2 = '5.2' }
+
+[[question.jeu]]
+valeurs = { a = '0.64', b = '0.01', g = '0.65', h = '0.16', r = '4.0625', w1 = '0.246154', w2 = '8.125' }
+
+[[question]]
+id = 'IA-404.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:borne_em']
+enonce = '''Pour gagner du temps, un collègue garde le partage **moitié-moitié** pour tous les points, à tous les tours. Il maximise ensuite la borne. Que devient la garantie ?'''
+indices = [
+  '''Laquelle des trois inégalités utilisait le bon partage ?''',
+]
+solution = '''Sans contact au départ, on perd l'égalité $B(\theta_0) = L(\theta_0)$. La chaîne est rompue.'''
+
+[[question.choix]]
+texte = '''Elle est perdue : la borne ne touche plus la courbe au départ'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est intacte : quand on monte une borne inférieure, la courbe placée au-dessus monte aussi'''
+erreur = 'logique:cause'
+retour = '''La planche était loin sous la courbe. En la montant, la courbe a-t-elle dû bouger ?'''
+
+[[question.choix]]
+texte = '''Elle est perdue : avec ce partage, la borne passe au-dessus de la courbe, et ne borne plus rien'''
+erreur = 'signe:sens'
+retour = '''Pour quels partages la borne est-elle valable ?'''
+
+[[question]]
+id = 'IA-404.C2.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-404:borne_em']
+enonce = '''Écris le **gain de log-vraisemblance** quand le poids de A passe de w0 à w1. Une rouge a une chance de 0,25 + 0,5 × poids. Il manque la somme sur toutes les boules.'''
+corrige = '''
+import math
+
+def gain(w0, w1, rou, ble):
+    p = 0.25 + 0.5 * w0
+    q = 0.25 + 0.5 * w1
+    a = math.log(q / p)
+    b = math.log((1-q)/(1-p))
+    s = rou * a + ble * b
+    return round(s, 4)
+'''
+depart = '''
+import math
+
+def gain(w0, w1, rou, ble):
+    p = 0.25 + 0.5 * w0
+    q = 0.25 + 0.5 * w1
+    a = math.log(q / p)
+    b = math.log((1-q)/(1-p))
+    s = ___
+    return round(s, 4)
+'''
+indices = [
+  '''a est le gain pour une rouge, b le gain pour une bleue.''',
+]
+solution = '''Le tour de l'algorithme gagne un peu. Un saut au-delà du sommet perd : la montée vient de la méthode, pas du mouvement.'''
+
+[[question.test]]
+appel = '''gain(0.5, 0.5625, 5, 3)'''
+tolerance = '0.001'
+attendu = '''0.1095'''
+message = '''Un vrai tour de l'algorithme.'''
+
+[[question.test]]
+appel = '''gain(0.75, 0.9, 5, 3)'''
+tolerance = '0.001'
+attendu = '''-0.1028'''
+message = '''On dépasse le sommet exprès.'''
+
+[[question.test]]
+appel = '''gain(0.5, 0.75, 5, 3)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.2527'''
+message = '''Et si l'on va droit au sommet ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def gain(w0, w1, rou, ble):
+    p = 0.25 + 0.5 * w0
+    q = 0.25 + 0.5 * w1
+    a = math.log(q / p)
+    b = math.log((1-q)/(1-p))
+    s = rou * a
+    return round(s, 4)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que deviennent les bleues quand les rouges sont plus probables ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def gain(w0, w1, rou, ble):
+    p = 0.25 + 0.5 * w0
+    q = 0.25 + 0.5 * w1
+    a = math.log(p / q)
+    b = math.log((1-q)/(1-p))
+    s = rou * a + ble * b
+    return round(s, 4)
+'''
+erreur = 'fraction:inverse'
+retour = '''Un gain compare-t-il l'après à l'avant, ou l'inverse ?'''
+
+[[question]]
+id = 'IA-404.C2.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:borne_em']
+enonce = '''Avant le tour, la log-vraisemblance vaut $-<<a>>$, et la borne la touche. Après le tour, elle vaut $-<<b>>$. La borne, elle, a monté de **$<<c>>$**. Quel **écart** sépare la courbe de la borne aux nouveaux réglages ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<b>>-<<c>>' }
+indices = [
+  '''De combien la courbe a-t-elle monté ?''',
+]
+solution = '''La courbe gagne $<<g>>$, la borne $<<c>>$. La prochaine devinette refermera cet écart.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le gain de la courbe. Et celui de la borne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''La borne a monté : est-elle plus près de la courbe, ou plus loin ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '31', c = '6', g = '9', r = '3', w1 = '9', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '75', b = '60', c = '11', g = '15', r = '4', w1 = '15', w2 = '26' }
+
+[[question.jeu]]
+valeurs = { a = '52', b = '44', c = '1', g = '8', r = '7', w1 = '8', w2 = '9' }
+
+[[question]]
+id = 'IA-404.C2.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-404:borne_em']
+enonce = '''Deux cloches de largeur 1 et de même poids, placées en **−m** et **+m**. Pour un point x, h est la part de droite moins la part de gauche. Le nouveau m est la moyenne des x × h. Complète la somme.'''
+corrige = '''
+import math
+
+def aller(pts, m, tours):
+    for t in range(tours):
+        s = 0
+        for x in pts:
+            h = math.tanh(m*x)
+            s = s + x * h
+        m = s / len(pts)
+    return round(m, 3)
+'''
+depart = '''
+import math
+
+def aller(pts, m, tours):
+    for t in range(tours):
+        s = 0
+        for x in pts:
+            h = math.tanh(m*x)
+            s = ___
+        m = s / len(pts)
+    return round(m, 3)
+'''
+indices = [
+  '''Chaque point ajoute x × h au total.''',
+]
+solution = '''Partie de 0, m reste à 0. Ce n'est pas un petit sommet, seulement un équilibre : un décalage de 0,1 suffit pour atteindre 2,5. L'autre côté donne −2,5 : les deux cloches ont échangé leurs noms.'''
+
+[[question.test]]
+appel = '''aller([-3, -2, 2, 3], 0, 50)'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''Les deux cloches partent confondues.'''
+
+[[question.test]]
+appel = '''aller([-3, -2, 2, 3], 0.1, 50)'''
+tolerance = '0.001'
+attendu = '''2.5'''
+message = '''Un petit décalage au départ.'''
+
+[[question.test]]
+appel = '''aller([-3, -2, 2, 3], -0.1, 50)'''
+tolerance = '0.001'
+cache = true
+attendu = '''-2.5'''
+message = '''Et un décalage de l'autre côté ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def aller(pts, m, tours):
+    for t in range(tours):
+        s = 0
+        for x in pts:
+            h = math.tanh(m*x)
+            s = s + x * h
+        m = s
+    return round(m, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La nouvelle place est-elle une somme, ou une moyenne ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def aller(pts, m, tours):
+    for t in range(tours):
+        s = 0
+        for x in pts:
+            h = math.tanh(x)
+            s = s + x * h
+        m = s / len(pts)
+    return round(m, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les parts dépendent-elles de la place actuelle des cloches ?'''
+
+[[question]]
+id = 'IA-404.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:borne_em']
+enonce = '''Points : **−1, 1, 9, 11, 99, 101**. Version tranchée. Quels centres de départ la **bloquent** loin de sa meilleure solution ?'''
+indices = [
+  '''Fais un tour complet pour chaque départ.''',
+]
+solution = '''Le centre 5 reçoit −1, 1, 9 et 11, dont la moyenne est 5. Les deux autres sont déjà sur un point. Trois cloches de largeur 1 et de même poids se bloquent aussi depuis ce départ, vers 5, 100 et 100.'''
+
+[[question.choix]]
+texte = '''5, 99 et 101'''
+correct = true
+
+[[question.choix]]
+texte = '''0, 10 et 60, car le dernier centre est loin de tout groupe'''
+erreur = 'logique:cause'
+retour = '''Quels points le centre 60 reçoit-il ? Où va-t-il ensuite ?'''
+
+[[question.choix]]
+texte = '''0, 9 et 11, car deux centres se partagent le même groupe'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quel centre reçoit 99 et 101 ? Que devient-il après deux tours ?'''
+
+[[question]]
+id = 'IA-404.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:borne_em']
+enonce = '''Une cloche étroite est posée exactement sur un point. On divise sa largeur par **10**, **$<<a>>$ fois de suite**. On néglige l'autre cloche en ce point. Avec $\ln 10 \approx 2{,}3$, combien gagne la **log-vraisemblance de ce point** ?'''
+reponse = '<<r>>'
+tolerance = '0.05'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''À chaque division, la hauteur est multipliée par 10. Et son logarithme ?''',
+]
+solution = '''Chaque division ajoute 2,3. Le gain ne ralentit pas : il n'y a pas de sommet.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''La hauteur est multipliée par 10. De combien monte son logarithme ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le gain d'une division. Combien en fais-tu ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', r = '6.9', w1 = '30', w2 = '2.3' }
+
+[[question.jeu]]
+valeurs = { a = '5', r = '11.5', w1 = '50', w2 = '2.3' }
+
+[[question.jeu]]
+valeurs = { a = '8', r = '18.4', w1 = '80', w2 = '2.3' }
+
+[[question]]
+id = 'IA-404.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:borne_em']
+enonce = '''Deux essais sur les mêmes points. **Essai 1** : note −210, largeurs 1,1 et 0,9. **Essai 2** : note −198, largeurs 1,2 et 0,000001, la seconde cloche sur **un seul point**. Lequel gardes-tu ?'''
+indices = [
+  '''D'où viennent les 12 points d'écart ?''',
+]
+solution = '''En rétrécissant encore, l'essai 2 ferait mieux que toute note donnée. Sa note ne mesure plus rien.'''
+
+[[question.choix]]
+texte = '''L'essai 1 : la note de l'essai 2 vient d'une cloche écrasée'''
+correct = true
+
+[[question.choix]]
+texte = '''L'essai 2 : sa note est nettement plus haute, et c'est cette note que l'algorithme cherche à monter'''
+erreur = 'logique:cause'
+retour = '''Que deviendrait cette note avec une largeur mille fois plus petite ?'''
+
+[[question.choix]]
+texte = '''La moyenne des deux réglages, pour profiter de la note de l'un et des largeurs de l'autre'''
+erreur = 'methode:notion'
+retour = '''Quelle garantie as-tu sur la note d'une moyenne de réglages ?'''

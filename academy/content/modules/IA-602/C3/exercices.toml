@@ -1,0 +1,344 @@
+
+
+[[question]]
+id = 'IA-602.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:plan_experience']
+enonce = '''Un laboratoire essaie **$<<n>>$ idées**. **$<<v>>$** sont bonnes. La puissance est de **$<<a>>$ %**, et la fausse alerte de 5 %. Parmi les gains **annoncés**, quelle part est réelle, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compte les bonnes idées annoncées, puis les mauvaises idées annoncées.''',
+]
+solution = '''Bonnes idées annoncées : $<<g>>$. Fausses alertes : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''5 % de quoi : des annonces, ou des idées sans effet ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la part des gains réels, ou celle des fausses alertes ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', v = '40', a = '60', g = '24', h = '8', r = '75', w1 = '95', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '300', v = '100', a = '40', g = '40', h = '10', r = '80', w1 = '95', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '140', v = '20', a = '20', g = '4', h = '6', r = '40', w1 = '95', w2 = '60' }
+
+[[question]]
+id = 'IA-602.C3.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''Une expérience avait **12 %** de puissance. Seuls les écarts mesurés d'au moins **2,5 points** passaient le seuil. L'équipe annonce **3 points**. On refait tout avec beaucoup plus d'essais. À quoi s'attendre ?'''
+indices = [
+  '''Si le vrai gain était de 3 points, aurait-on seulement 12 % de chances de passer 2,5 ?''',
+]
+solution = '''Avec peu de puissance, il faut un tirage chanceux pour passer le seuil. Le gain annoncé est donc souvent gonflé.'''
+
+[[question.choix]]
+texte = '''À un gain nettement plus petit que 3 points'''
+correct = true
+
+[[question.choix]]
+texte = '''À 3 points environ, puisque l'écart annoncé a passé le seuil fixé à l'avance'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce que le seuil a laissé de côté ?'''
+
+[[question.choix]]
+texte = '''À plus de 3 points, car une expérience plus grande voit mieux les gains'''
+erreur = 'notion:confusion'
+retour = '''Voir mieux un gain, est-ce le rendre plus grand ?'''
+
+[[question]]
+id = 'IA-602.C3.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''`assez(s, d)` rend le **plus petit** nombre d'essais par méthode qui donne au moins 80 % de puissance. s : écart type. d : gain cherché.'''
+corrige = '''
+import math
+
+def puis(s, d, n):
+    e = s * (2 / n)**0.5
+    z = (d/e - 1.96) / 2**0.5
+    return (1+math.erf(z))/2
+
+def assez(s, d):
+    n = 2
+    while puis(s, d, n) < 0.8:
+        n = n + 1
+    return n
+'''
+depart = '''
+import math
+
+def puis(s, d, n):
+    e = s * (2 / n)**0.5
+    z = (d/e - 1.96) / 2**0.5
+    return (1+math.erf(z))/2
+
+def assez(s, d):
+    n = 2
+    while ___:
+        n = n + 1
+    return n
+'''
+indices = [
+  '''Tant que quoi faut-il ajouter un essai ?''',
+]
+solution = '''16, puis 63, puis 36. La règle de tête donnait 16, 64 et 36.'''
+
+[[question.test]]
+appel = '''assez(1, 1)'''
+attendu = '''16'''
+message = '''Un gain égal au bruit.'''
+
+[[question.test]]
+appel = '''assez(1, 0.5)'''
+attendu = '''63'''
+message = '''Un gain deux fois plus petit.'''
+
+[[question.test]]
+appel = '''assez(3, 2)'''
+cache = true
+attendu = '''36'''
+message = '''Et avec un autre rapport ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def puis(s, d, n):
+    e = s * (2 / n)**0.5
+    z = (d/e - 1.96) / 2**0.5
+    return (1+math.erf(z))/2
+
+def assez(s, d):
+    n = 2
+    while puis(s, d, n) > 0.8:
+        n = n + 1
+    return n
+'''
+erreur = 'signe:sens'
+retour = '''Faut-il ajouter un essai quand la puissance est trop basse, ou quand elle suffit ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def puis(s, d, n):
+    e = s * (1 / n)**0.5
+    z = (d/e - 1.96) / 2**0.5
+    return (1+math.erf(z))/2
+
+def assez(s, d):
+    n = 2
+    while puis(s, d, n) < 0.8:
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de moyennes bougent, dans un écart ?'''
+
+[[question]]
+id = 'IA-602.C3.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''Chaque graine sert **aux deux** méthodes. Tu notes un écart par graine. Ces écarts ont un écart type de **$<<e>>$**. Tu veux voir un gain moyen de **$<<d>>$**, avec 80 % de puissance. Le gain doit donc valoir 2,8 erreurs types. Arrondis 2,8² à 8. Combien de **graines** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La moyenne de n écarts a pour variance la variance d'un écart, divisée par n. Une seule fois.''',
+]
+solution = '''Gain² = 8 × variance ÷ n. Le rapport écart type ÷ gain vaut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''Combien de moyennes compares-tu, quand chaque graine donne déjà un écart ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis le rapport au carré ?'''
+
+[[question.jeu]]
+valeurs = { e = '1', d = '0.5', g = '2', r = '32', w1 = '64', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { e = '1.5', d = '1', g = '1.5', r = '18', w1 = '36', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { e = '2', d = '0.8', g = '2.5', r = '50', w1 = '100', w2 = '20' }
+
+[[question]]
+id = 'IA-602.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:plan_experience']
+enonce = '''La méthode ne change rien. Une équipe regarde **$<<a>>$ critères**, dans **$<<b>>$ groupes** de questions. Suppose ces comparaisons indépendantes, avec 5 % de fausse alerte chacune. Quelle est la chance d'**au moins un** gain annoncé ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.005'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de comparaisons en tout ?''',
+]
+solution = '''Il y a $<<g>>$ comparaisons. On calcule la chance que toutes restent calmes, puis on la retire de 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Chaque critère est-il regardé dans un seul groupe ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance d'une alerte, ou celle du calme ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', g = '12', r = '0.45964', w1 = '0.301663', w2 = '0.54036' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '4', g = '8', r = '0.33658', w1 = '0.264908', w2 = '0.66342' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '4', g = '20', r = '0.641514', w1 = '0.369751', w2 = '0.358486' }
+
+[[question]]
+id = 'IA-602.C3.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''Le plan annonçait un gain sur **toutes** les questions. Résultat : rien de net. Mais sur les questions **longues**, un gain passe le seuil de 5 %. Personne ne l'avait prévu. Qu'écris-tu ?'''
+indices = [
+  '''Combien d'autres groupes aurais-tu pu regarder ?''',
+]
+solution = '''On montre l'imprévu, avec son nom : une piste. La preuve viendra d'autres données.'''
+
+[[question.choix]]
+texte = '''Une piste, à vérifier sur des données neuves'''
+correct = true
+
+[[question.choix]]
+texte = '''Un gain établi sur les questions longues, puisque le seuil de 5 % est respecté dans ce groupe'''
+erreur = 'logique:cause'
+retour = '''Si les questions courtes avaient gagné, qu'aurais-tu écrit ?'''
+
+[[question.choix]]
+texte = '''Rien : une analyse absente du plan n'a pas sa place dans un article'''
+erreur = 'logique:forme'
+retour = '''Le lecteur gagne-t-il à ne pas savoir ?'''
+
+[[question]]
+id = 'IA-602.C3.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''À mi-parcours, reste-t-il un **espoir** ? Il reste n duels. Il manque m victoires à B. Il gagne chaque duel avec une chance p. Quelle est la chance d'atteindre le but ?'''
+corrige = '''
+def espoir(n, m, p):
+    if m <= 0:
+        return 1
+    if n == 0:
+        return 0
+    g = espoir(n-1, m-1, p)
+    d = espoir(n-1, m, p)
+    return p * g + (1 - p) * d
+'''
+depart = '''
+def espoir(n, m, p):
+    if m <= 0:
+        return 1
+    if n == 0:
+        return 0
+    g = espoir(n-1, m-1, p)
+    d = espoir(n-1, m, p)
+    return ___
+'''
+indices = [
+  '''Le prochain duel mène à g ou à d. Avec quelle chance chacun ?''',
+]
+solution = '''Un plan peut dire : « on arrête si cet espoir passe sous 5 %, pour le gain prévu ». Cette règle arrête des échecs. Elle ne crée pas de succès.'''
+
+[[question.test]]
+appel = '''espoir(2, 1, 0.5)'''
+tolerance = '0.001'
+attendu = '''0.75'''
+message = '''Une victoire en deux duels.'''
+
+[[question.test]]
+appel = '''espoir(3, 3, 0.8)'''
+tolerance = '0.001'
+attendu = '''0.512'''
+message = '''Il faut tout gagner.'''
+
+[[question.test]]
+appel = '''espoir(10, 7, 0.8)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.879126'''
+message = '''Et avec plus de marge ?'''
+
+[[question.piege]]
+programme = '''
+def espoir(n, m, p):
+    if m <= 0:
+        return 1
+    if n == 0:
+        return 0
+    g = espoir(n-1, m-1, p)
+    d = espoir(n-1, m, p)
+    return (g + d) / 2
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''B gagne-t-il une fois sur deux quand p vaut 0,8 ?'''
+
+[[question.piege]]
+programme = '''
+def espoir(n, m, p):
+    if m <= 0:
+        return 1
+    if n == 0:
+        return 0
+    g = espoir(n-1, m-1, p)
+    d = espoir(n-1, m, p)
+    return (1 - p) * g + p * d
+'''
+erreur = 'signe:sens'
+retour = '''Avec quelle chance arrive-t-on dans le cas g, celui de la victoire ?'''
+
+[[question]]
+id = 'IA-602.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:plan_experience']
+enonce = '''Le plan prévoit **un regard** à mi-parcours, avec un seuil **plus sévère** : 0,5 % au lieu de 5 %. À ce regard, le résultat passerait 5 %, mais pas 0,5 %. Que fais-tu ?'''
+indices = [
+  '''Pourquoi le premier seuil est-il plus sévère que l'autre ?''',
+]
+solution = '''Le seuil sévère paie le droit de regarder. L'oublier au bon moment annule la protection.'''
+
+[[question.choix]]
+texte = '''Je continue jusqu'au bout, comme prévu'''
+correct = true
+
+[[question.choix]]
+texte = '''Je m'arrête et j'annonce le gain, puisque 5 % est le seuil habituel de la discipline'''
+erreur = 'logique:cause'
+retour = '''À quoi servait alors le seuil de 0,5 % ?'''
+
+[[question.choix]]
+texte = '''J'abandonne la méthode, puisqu'elle a échoué au premier seuil'''
+erreur = 'notion:confusion'
+retour = '''Le plan disait-il d'abandonner sous ce seuil, ou de continuer ?'''

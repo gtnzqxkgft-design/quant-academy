@@ -1,0 +1,338 @@
+
+
+[[question]]
+id = 'IA-507.C5.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:loi_cachee']
+enonce = '''Trois grandeurs : $x$, $y$ et $z$. La liste contient la constante et tous les produits jusqu'au degré **2**. Combien de termes ?'''
+reponse = '10'
+verif = { calcul = '10' }
+indices = [
+  '''Les carrés, puis les produits de deux grandeurs différentes.''',
+]
+solution = '''$1 + 3 + 3 + 3$ : la constante, les grandeurs, les carrés, les produits croisés.'''
+
+[[question.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le terme de degré 0 ?'''
+
+[[question.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''Et $xy$, $xz$, $yz$ ?'''
+
+[[question]]
+id = 'IA-507.C5.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-507:loi_cachee']
+enonce = '''Dans tous tes films, $x^2 + v^2$ vaut **exactement 1**. Ta liste contient $1$, $x^2$ et $v^2$. Les coefficients changent sans raison d'un calcul à l'autre. Que fais-tu ?'''
+indices = [
+  '''Peux-tu écrire un des trois termes avec les deux autres ?''',
+]
+solution = '''$1 = x^2 + v^2$ : plusieurs formules donnent les mêmes prédictions. D'autres énergies les séparent.'''
+
+[[question.choix]]
+texte = '''Je filme des départs plus forts et plus faibles'''
+correct = true
+
+[[question.choix]]
+texte = '''Je filme dix fois plus longtemps le même mouvement, pour réduire l'effet du bruit'''
+erreur = 'logique:cause'
+retour = '''Sur ce film plus long, que vaut $x^2 + v^2$ ?'''
+
+[[question.choix]]
+texte = '''Je baisse le seuil, pour laisser à la méthode le temps de choisir entre les trois termes'''
+erreur = 'notion:confusion'
+retour = '''Le seuil peut-il séparer deux formules qui prédisent la même chose ?'''
+
+[[question]]
+id = 'IA-507.C5.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-507:loi_cachee']
+enonce = '''**Choisis le meilleur pas** dans une liste. `e` : le bruit. `M` : la borne de la dérivée troisième. L'erreur est $e/h + Mh^2/6$.'''
+corrige = '''
+def err(e, M, h):
+    return e / h + M * h * h / 6
+
+def meilleur(e, M, pas):
+    m = pas[0]
+    for h in pas:
+        a = err(e, M, h)
+        if a < err(e, M, m):
+            m = h
+    return m
+'''
+depart = '''
+def err(e, M, h):
+    return ___ + M * h * h / 6
+
+def meilleur(e, M, pas):
+    m = pas[0]
+    for h in pas:
+        a = err(e, M, h)
+        if a < err(e, M, m):
+            m = h
+    return m
+'''
+indices = [
+  '''Quelle part de l'erreur grandit quand le pas raccourcit ?''',
+]
+solution = '''Avec plus de bruit, le meilleur pas s'allonge.'''
+
+[[question.test]]
+appel = '''meilleur(0.002, 6, [0.01, 0.1, 1])'''
+attendu = '''0.1'''
+message = '''Peu de bruit.'''
+
+[[question.test]]
+appel = '''meilleur(0.2, 6, [0.01, 0.1, 1])'''
+attendu = '''1'''
+message = '''Cent fois plus de bruit.'''
+
+[[question.test]]
+appel = '''meilleur(0.002, 6, [0.05, 0.2, 0.4])'''
+cache = true
+attendu = '''0.05'''
+message = '''Et avec d'autres pas ?'''
+
+[[question.piege]]
+programme = '''
+def err(e, M, h):
+    return e * h + M * h * h / 6
+
+def meilleur(e, M, pas):
+    m = pas[0]
+    for h in pas:
+        a = err(e, M, h)
+        if a < err(e, M, m):
+            m = h
+    return m
+'''
+erreur = 'calcul:operation'
+retour = '''Un pas plus court augmente-t-il la part du bruit dans ton calcul ?'''
+
+[[question.piege]]
+programme = '''
+def err(e, M, h):
+    return e / h + M * h * h / 6
+
+def meilleur(e, M, pas):
+    m = pas[0]
+    for h in pas:
+        a = err(e, M, h)
+        if a > err(e, M, m):
+            m = h
+    return m
+'''
+erreur = 'signe:sens'
+retour = '''Gardes-tu le pas qui a la plus petite erreur ?'''
+
+[[question]]
+id = 'IA-507.C5.E04'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:loi_cachee']
+enonce = '''L'accélération se calcule ainsi : (après $-$ 2 fois milieu $+$ avant), divisé par $h^2$. Chaque position est fausse de **$<<b>>$ mm** au plus, et $h = <<h>>$ s. Quelle erreur au plus due au bruit, en mm/s² ?'''
+reponse = '<<r>>'
+unite = 'mm/s²'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Au pire, toutes les erreurs poussent du même côté.''',
+]
+solution = '''En haut, une erreur, puis deux, puis une : $<<g>>$ mm.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois la mesure du milieu compte-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Divise-t-on par le pas, ou par son carré ?'''
+
+[[question.jeu]]
+valeurs = { b = '1', h = '0.1', g = '4', r = '400', w1 = '200', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { b = '2', h = '0.2', g = '8', r = '200', w1 = '100', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { b = '3', h = '0.2', g = '12', r = '300', w1 = '150', w2 = '60' }
+
+[[question]]
+id = 'IA-507.C5.E05'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:loi_cachee']
+enonce = '''Le terme $v$ a le coefficient **$<<c>>$** quand $v$ est en **m/s**. Tu passes $v$ en **mm/s**, sans rien changer d'autre. Quel est le nouveau coefficient ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>/1000' }
+indices = [
+  '''Les nombres de la colonne $v$ deviennent mille fois plus grands.''',
+]
+solution = '''Le produit doit rester le même : le coefficient est divisé par 1 000. Un seuil fixe l'effacerait peut-être.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Si $v$ grossit et que le produit reste égal, que fait le coefficient ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Combien de millimètres dans un mètre ?'''
+
+[[question.jeu]]
+valeurs = { c = '0.5', r = '0.0005', w1 = '500', w2 = '0.005' }
+
+[[question.jeu]]
+valeurs = { c = '2', r = '0.002', w1 = '2000', w2 = '0.02' }
+
+[[question.jeu]]
+valeurs = { c = '4', r = '0.004', w1 = '4000', w2 = '0.04' }
+
+[[question]]
+id = 'IA-507.C5.E06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-507:loi_cachee']
+enonce = '''Erreur sur le film de départ : **12 %** avec deux termes, **2,1 %** avec trois, **1,9 %** avec dix. Sur un **nouveau** film : 13 %, 2,3 % et 9 %. Combien de termes gardes-tu ?'''
+indices = [
+  '''Quel film ressemble à ton usage futur ?''',
+]
+solution = '''Passer de deux à trois change tout. Les sept suivants n'aident que sur le film déjà vu.'''
+
+[[question.choix]]
+texte = '''Trois'''
+correct = true
+
+[[question.choix]]
+texte = '''Dix, car c'est la formule qui décrit le mieux les mesures dont on est parti'''
+erreur = 'logique:cause'
+retour = '''Que devient cette formule sur le nouveau film ?'''
+
+[[question.choix]]
+texte = '''Deux, car la formule la plus courte est la plus facile à défendre devant un physicien'''
+erreur = 'logique:forme'
+retour = '''Peut-on défendre 13 % d'erreur, avec un seul terme de plus à portée ?'''
+
+[[question]]
+id = 'IA-507.C5.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-507:loi_cachee']
+enonce = '''Mesure l'**effet du bruit** sur une loi connue : accélération $= 10 + c\,w$, où $w$ est le temps compté depuis le milieu du film. Le programme simule cinq positions, une par seconde, leur ajoute un bruit de taille `e`, calcule les accélérations, puis ajuste le coefficient `b` de $w$ et le compare au seuil `s`. Complète-le.'''
+corrige = '''
+def essai(c, e, s):
+    n = [0, 1, 0, -1, 0]
+    x, b = [], 0
+    for w in range(-2, 3):
+        p = 5*w*w + c*w**3/6
+        x.append(p + e*n[w+2])
+    for i in [1, 2, 3]:
+        y = x[i-1] + x[i+1]
+        y = y - 2 * x[i]
+        b = b + (i-2) * y / 2
+    ok = abs(b) >= s
+    return round(b, 3), ok
+'''
+depart = '''
+def essai(c, e, s):
+    n = [0, 1, 0, -1, 0]
+    x, b = [], 0
+    for w in range(-2, 3):
+        p = 5*w*w + c*w**3/6
+        x.append(p + e*n[w+2])
+    for i in [1, 2, 3]:
+        y = x[i-1] + x[i+1]
+        y = y - ___
+        b = b + (i-2) * y / 2
+    ok = abs(b) >= s
+    return round(b, 3), ok
+'''
+indices = [
+  '''L'accélération : après, moins deux fois le milieu, plus avant.''',
+]
+solution = '''Ici, le bruit ajoute $2e$ au coefficient. À 0,3, un terme fantôme apparaît. Avec un vrai coefficient de −0,6, un bruit de 0,1 suffit à le faire passer sous le seuil : il est perdu. La somme des $w$ est nulle, donc ce terme s'ajuste sans la constante.'''
+
+[[question.test]]
+appel = '''essai(0, 0.1, 0.5)'''
+attendu = '''(0.2, False)'''
+message = '''Le terme n'existe pas, et le bruit est faible.'''
+
+[[question.test]]
+appel = '''essai(0, 0.3, 0.5)'''
+attendu = '''(0.6, True)'''
+message = '''Même loi, trois fois plus de bruit.'''
+
+[[question.test]]
+appel = '''essai(-0.6, 0.1, 0.5)'''
+cache = true
+attendu = '''(-0.4, False)'''
+message = '''Et si le terme existe vraiment ?'''
+
+[[question.piege]]
+programme = '''
+def essai(c, e, s):
+    n = [0, 1, 0, -1, 0]
+    x, b = [], 0
+    for w in range(-2, 3):
+        p = 5*w*w + c*w**3/6
+        x.append(p + e*n[w+2])
+    for i in [1, 2, 3]:
+        y = x[i-1] + x[i+1]
+        y = y - x[i]
+        b = b + (i-2) * y / 2
+    ok = abs(b) >= s
+    return round(b, 3), ok
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Dans une accélération, combien de fois compte la position du milieu ?'''
+
+[[question.piege]]
+programme = '''
+def essai(c, e, s):
+    n = [0, 1, 0, -1, 0]
+    x, b = [], 0
+    for w in range(-2, 3):
+        p = 5*w*w + c*w**3/6
+        x.append(p + n[w+2])
+    for i in [1, 2, 3]:
+        y = x[i-1] + x[i+1]
+        y = y - 2 * x[i]
+        b = b + (i-2) * y / 2
+    ok = abs(b) >= s
+    return round(b, 3), ok
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quel nombre règle la taille du bruit ajouté à chaque position ?'''
+
+[[question]]
+id = 'IA-507.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:loi_cachee']
+enonce = '''Un pendule frotte très peu : le vrai coefficient est **0,05**. Avec tes mesures, chaque coefficient peut se tromper de **0,1**. Tu veux savoir si ce frottement existe. Que fais-tu ?'''
+indices = [
+  '''Où un effet minuscule finit-il par devenir visible ?''',
+]
+solution = '''Au bout d'assez de périodes, la perte de hauteur dépasse le bruit.'''
+
+[[question.choix]]
+texte = '''Je filme longtemps, et je regarde la hauteur baisser'''
+correct = true
+
+[[question.choix]]
+texte = '''Je baisse le seuil à 0,01, afin de garder ce terme même s'il est très petit'''
+erreur = 'logique:cause'
+retour = '''Que garderas-tu d'autre, avec des erreurs de 0,1 ?'''
+
+[[question.choix]]
+texte = '''Je conclus qu'il n'y a pas de frottement, puisque la méthode n'en trouve aucun'''
+erreur = 'logique:forme'
+retour = '''Ne pas voir un effet plus petit que l'erreur, est-ce prouver son absence ?'''

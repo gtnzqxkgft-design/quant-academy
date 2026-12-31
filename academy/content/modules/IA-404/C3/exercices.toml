@@ -1,0 +1,342 @@
+
+
+[[question]]
+id = 'IA-404.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:variationnel']
+enonce = '''Trois résultats. q leur donne **$<<a>>$**, **$<<b>>$** et **$<<c>>$**. Les $\ln(q/p)$ valent, arrondis, **$<<m>>$**, **$-<<n>>$** et **$<<p>>$**. Calcule KL(q‖p).'''
+reponse = '<<r>>'
+tolerance = '0.005'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Trois produits, dont un négatif.''',
+]
+solution = '''$<<g>> - <<h>>$, puis on ajoute le troisième produit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Le deuxième résultat est plus rare sous q que sous p : quel est le signe de son logarithme ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quel résultat arrive le plus souvent, et l'as-tu compté davantage ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '0.3', c = '0.2', m = '0.69', n = '0.69', p = '0.29', g = '0.345', h = '0.207', r = '0.196', w1 = '0.61', w2 = '0.29' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.3', c = '0.1', m = '1.1', n = '0.92', p = '0.69', g = '0.66', h = '0.276', r = '0.453', w1 = '1.005', w2 = '0.87' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', b = '0.1', c = '0.2', m = '0.69', n = '1.61', p = '0.29', g = '0.483', h = '0.161', r = '0.38', w1 = '0.702', w2 = '-0.63' }
+
+[[question]]
+id = 'IA-404.C3.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:variationnel']
+enonce = '''Une fraude arrive **une fois sur 10 000**. Ton modèle lui donne une chance **nulle**, car il ne l'a jamais vue. Que vaut KL(réalité‖modèle), et que fais-tu ?'''
+indices = [
+  '''Quel est le logarithme du rapport pour ce cas ?''',
+]
+solution = '''Un seul cas jugé impossible suffit à rendre l'écart infini, même s'il est très rare.'''
+
+[[question.choix]]
+texte = '''L'infini : je donne une petite chance à chaque cas possible'''
+correct = true
+
+[[question.choix]]
+texte = '''Presque zéro : une fois sur 10 000 pèse trop peu pour changer la moyenne, je garde donc le modèle'''
+erreur = 'calcul:operation'
+retour = '''Un dix-millième, multiplié par l'infini, est-ce petit ?'''
+
+[[question.choix]]
+texte = '''L'infini : je retire la fraude des données, et le calcul redevient possible'''
+erreur = 'logique:cause'
+retour = '''La fraude disparaît-elle aussi de la réalité ?'''
+
+[[question]]
+id = 'IA-404.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:variationnel']
+enonce = '''Deux cloches ont la même variance, **$<<v>>$**. Leurs moyennes sont décalées de **$<<d>>$**. Calcule l'écart entre les deux.'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>**2/(2*<<v>>)' }
+indices = [
+  '''Change d'unité pour que la variance devienne 1. Que devient le décalage au carré ?''',
+]
+solution = '''Le décalage au carré vaut $<<g>>$. On le divise par la variance, puis par 2.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le 1/2 de la formule ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Un même décalage se voit-il autant entre deux cloches très larges ?'''
+
+[[question.jeu]]
+valeurs = { d = '3', v = '4', g = '9', r = '1.125', w1 = '2.25', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { d = '4', v = '5', g = '16', r = '1.6', w1 = '3.2', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { d = '6', v = '8', g = '36', r = '2.25', w1 = '4.5', w2 = '18' }
+
+[[question]]
+id = 'IA-404.C3.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-404:variationnel']
+enonce = '''L'écart KL entre **deux cloches quelconques** : la première a pour moyenne m1 et variance v1, la seconde m2 et v2. On ramène la seconde à la cloche standard. Complète le décalage au carré.'''
+corrige = '''
+from math import log
+
+def ecart(m1, v1, m2, v2):
+    v = v1 / v2
+    d = (m1 - m2)**2 / v2
+    k = d + v - 1 - log(v)
+    return round(k / 2, 3)
+'''
+depart = '''
+from math import log
+
+def ecart(m1, v1, m2, v2):
+    v = v1 / v2
+    d = ___
+    k = d + v - 1 - log(v)
+    return round(k / 2, 3)
+'''
+indices = [
+  '''La ligne au-dessus divise déjà la variance de la première par celle de la seconde.''',
+]
+solution = '''Changer l'unité des deux lois ne change pas l'écart. On choisit donc l'unité où la seconde est standard.'''
+
+[[question.test]]
+appel = '''ecart(3, 4, 1, 4)'''
+attendu = '''0.5'''
+message = '''Même largeur, centres décalés.'''
+
+[[question.test]]
+appel = '''ecart(0, 2, 0, 1)'''
+attendu = '''0.153'''
+message = '''Même centre, largeurs différentes.'''
+
+[[question.test]]
+appel = '''ecart(1, 1, 0, 4)'''
+cache = true
+attendu = '''0.443'''
+message = '''Et si tout est différent ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def ecart(m1, v1, m2, v2):
+    v = v1 / v2
+    d = (m1 - m2)**2
+    k = d + v - 1 - log(v)
+    return round(k / 2, 3)
+'''
+erreur = 'unite:conversion'
+retour = '''Dans quelle unité mesures-tu le décalage, si la seconde cloche est devenue standard ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def ecart(m1, v1, m2, v2):
+    v = v1 / v2
+    d = (m1 - m2)**2 / v1
+    k = d + v - 1 - log(v)
+    return round(k / 2, 3)
+'''
+erreur = 'notion:confusion'
+retour = '''Laquelle des deux cloches ramènes-tu à une variance de 1 ?'''
+
+[[question]]
+id = 'IA-404.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:variationnel']
+enonce = '''Sur un petit cas, on connaît les écarts. Modèle A : borne **$-<<a>>$**, écart **$<<c>>$**. Modèle B : borne **$-<<b>>$**, écart **$<<d>>$**. De combien $\ln p(x)$ de A dépasse-t-il celui de B ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>-<<a>>)-(<<d>>-<<b>>)' }
+indices = [
+  '''Calcule la vérité de chaque modèle, puis compare.''',
+]
+solution = '''A est à $<<g>>$, B à $<<h>>$. La borne la plus haute n'était pas celle du meilleur modèle.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu les vérités, ou les bornes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Pour passer de la borne à la vérité, monte-t-on ou descend-on ?'''
+
+[[question.jeu]]
+valeurs = { a = '105', c = '8', b = '100', d = '1', g = '-97', h = '-99', r = '2', w1 = '-5', w2 = '-12' }
+
+[[question.jeu]]
+valeurs = { a = '52', c = '7', b = '50', d = '2', g = '-45', h = '-48', r = '3', w1 = '-2', w2 = '-7' }
+
+[[question.jeu]]
+valeurs = { a = '210', c = '15', b = '204', d = '3', g = '-195', h = '-201', r = '6', w1 = '-6', w2 = '-18' }
+
+[[question]]
+id = 'IA-404.C3.E06'
+type = 'code'
+niveau = 4
+competences = ['IA-404:variationnel']
+enonce = '''Deux cas cachés, avec $p(x, z)$ égal à u et v. q donne `a` au premier et `b` au second. `meilleur` essaie 99 réglages et rend celui qui **monte le plus la borne**. Complète la borne.'''
+corrige = '''
+from math import log
+
+def borne(a, u, v):
+    b = 1 - a
+    s = a * log(u / a)
+    return s + b * log(v / b)
+
+def meilleur(u, v):
+    n = [borne(i / 100, u, v)
+      for i in range(1, 100)]
+    i = n.index(max(n)) + 1
+    return i / 100
+'''
+depart = '''
+from math import log
+
+def borne(a, u, v):
+    b = 1 - a
+    s = a * log(u / a)
+    return s + ___
+
+def meilleur(u, v):
+    n = [borne(i / 100, u, v)
+      for i in range(1, 100)]
+    i = n.index(max(n)) + 1
+    return i / 100
+'''
+indices = [
+  '''Regarde la ligne du premier cas.''',
+]
+solution = '''Le programme retrouve u / (u + v), la loi exacte de z sachant x, sans jamais calculer u + v.'''
+
+[[question.test]]
+appel = '''meilleur(0.3, 0.1)'''
+attendu = '''0.75'''
+message = '''Le premier cas est trois fois plus probable.'''
+
+[[question.test]]
+appel = '''meilleur(0.1, 0.1)'''
+attendu = '''0.5'''
+message = '''Deux cas à égalité.'''
+
+[[question.test]]
+appel = '''meilleur(0.02, 0.08)'''
+cache = true
+attendu = '''0.2'''
+message = '''Et avec un x beaucoup plus rare ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def borne(a, u, v):
+    b = 1 - a
+    s = a * log(u / a)
+    return s + b * log(v)
+
+def meilleur(u, v):
+    n = [borne(i / 100, u, v)
+      for i in range(1, 100)]
+    i = n.index(max(n)) + 1
+    return i / 100
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le second cas a-t-il droit au même calcul que le premier ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def borne(a, u, v):
+    b = 1 - a
+    s = a * log(u / a)
+    return s + b * log(v / b)
+
+def meilleur(u, v):
+    n = [borne(i / 100, u, v)
+      for i in range(1, 100)]
+    i = n.index(min(n)) + 1
+    return i / 100
+'''
+erreur = 'signe:sens'
+retour = '''Une borne inférieure, la veut-on la plus haute ou la plus basse ?'''
+
+[[question]]
+id = 'IA-404.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:variationnel']
+enonce = '''Deux grandeurs ont chacune une variance de **$<<v>>$**, et une corrélation de **$<<a>>$**. On les approche par deux cloches **indépendantes**, en minimisant KL(q‖p). Quelle variance trouve-t-on pour chacune ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que trouverait-on si la variance valait 1 ?''',
+]
+solution = '''La part gardée vaut $<<g>>$. L'approximation est trop étroite.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Plus les grandeurs sont liées, plus q doit-il rétrécir ou s'élargir ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''La corrélation entre-t-elle telle quelle, ou au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.6', v = '25', g = '0.64', r = '16', w1 = '9', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', v = '75', g = '0.36', r = '27', w1 = '48', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', v = '100', g = '0.19', r = '19', w1 = '81', w2 = '10' }
+
+[[question]]
+id = 'IA-404.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:variationnel']
+enonce = '''Un rapport affirme : « La borne **ne monte plus** depuis mille pas. Notre loi approchée est donc proche de la vraie. » Que réponds-tu ?'''
+indices = [
+  '''D'où q est-il parti, et jusqu'où avait-il le droit d'aller ?''',
+]
+solution = '''Deux raisons de rester loin. Un maximum local : q posé sur la plus petite de deux bosses éloignées, par exemple. On essaie plusieurs départs. Et la famille : avec une corrélation de 0,8 et des cloches indépendantes, le meilleur réglage laisse un écart de 0,51.'''
+
+[[question.choix]]
+texte = '''Elle est à un maximum, peut-être local. La vraie loi peut être loin'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : l'écart est ce qui manque à la borne, donc quand la borne s'arrête, il ne manque plus rien'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui peut arrêter la montée, à part la vérité ?'''
+
+[[question.choix]]
+texte = '''Non : une borne qui stagne montre un calcul en panne, il faut doubler la taille des pas'''
+erreur = 'logique:cause'
+retour = '''Que fait une montée quand elle arrive en haut ?'''

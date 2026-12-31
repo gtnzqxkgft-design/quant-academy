@@ -1,0 +1,321 @@
+
+
+[[question]]
+id = 'IA-405.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Une **conduite** fixe une action pour chaque état. Il y a **$<<n>>$ états** et **$<<m>>$ actions** possibles dans chacun. Combien de conduites différentes ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>**<<n>>' }
+indices = [
+  '''Avec deux états seulement, écris-les toutes.''',
+]
+solution = '''Chaque état multiplie le nombre de conduites par $<<m>>$. On ne les essaiera pas toutes : il faudra mieux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Avec 3 états et 2 actions, combien en trouves-tu en les écrivant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Qui choisit : chaque état, ou chaque action ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', m = '2', r = '1024', w1 = '20', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '5', m = '3', r = '243', w1 = '15', w2 = '125' }
+
+[[question.jeu]]
+valeurs = { n = '6', m = '4', r = '4096', w1 = '24', w2 = '1296' }
+
+[[question]]
+id = 'IA-405.C2.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Un robot gardien reçoit **une seule photo** du ballon, et doit choisir où se placer. Que manque-t-il à l'état ?'''
+indices = [
+  '''Deux ballons au même endroit peuvent-ils finir ailleurs ?''',
+]
+solution = '''Deux photos rapprochées suffisent : elles donnent la position et la vitesse.'''
+
+[[question.choix]]
+texte = '''La vitesse du ballon et sa direction'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : la photo montre exactement où est le ballon, et le robot n'agit que maintenant'''
+erreur = 'notion:confusion'
+retour = '''Un ballon arrêté et un tir ont-ils la même suite ?'''
+
+[[question.choix]]
+texte = '''Toutes les photos depuis le début du match, sinon une partie du passé serait perdue'''
+erreur = 'logique:cause'
+retour = '''La première minute aide-t-elle à prévoir ce tir ?'''
+
+[[question]]
+id = 'IA-405.C2.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Tu paies **$<<c>>$** aujourd'hui. À partir du **mois prochain**, tu gagnes **$<<d>>$** chaque mois, sans fin. Facteur **$<<p>>$**. Que vaut ce choix aujourd'hui ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien vaudrait la suite si elle commençait aujourd'hui ?''',
+]
+solution = '''Commencée aujourd'hui, la suite vaudrait $<<g>>$. Elle attend un mois : $<<h>>$. On retire le prix.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier gain tombe-t-il aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et ce que tu as payé ?'''
+
+[[question.jeu]]
+valeurs = { c = '20', d = '5', p = '0.9', g = '50', h = '45', r = '25', w1 = '30', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { c = '10', d = '6', p = '0.8', g = '30', h = '24', r = '14', w1 = '20', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { c = '30', d = '4', p = '0.95', g = '80', h = '76', r = '46', w1 = '50', w2 = '76' }
+
+[[question]]
+id = 'IA-405.C2.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Au bout de **combien de mois** le poids d'un gain est-il descendu jusqu'à `seuil`, ou en dessous ? Aujourd'hui, le poids vaut 1.'''
+corrige = '''
+def mois(f, seuil):
+    n, poids = 0, 1
+    while poids > seuil:
+        poids = poids * f
+        n = n + 1
+    return n
+'''
+depart = '''
+def mois(f, seuil):
+    n, poids = 0, 1
+    while poids > seuil:
+        poids = ___
+        n = n + 1
+    return n
+'''
+indices = [
+  '''Que devient le poids quand on attend un mois de plus ?''',
+]
+solution = '''À 0,9, un gain perd la moitié de son poids en 7 mois. À 0,99, il faut 69 mois.'''
+
+[[question.test]]
+appel = '''mois(0.5, 0.2)'''
+attendu = '''3'''
+message = '''Le poids est divisé par deux chaque mois.'''
+
+[[question.test]]
+appel = '''mois(0.9, 0.5)'''
+attendu = '''7'''
+message = '''Quand un gain perd-il la moitié de son poids ?'''
+
+[[question.test]]
+appel = '''mois(0.99, 0.5)'''
+cache = true
+attendu = '''69'''
+message = '''Et avec un facteur proche de 1 ?'''
+
+[[question.piege]]
+programme = '''
+def mois(f, seuil):
+    n, poids = 0, 1
+    while poids > seuil:
+        poids = poids - (1 - f)
+        n = n + 1
+    return n
+'''
+erreur = 'calcul:operation'
+retour = '''Le poids perd-il la même quantité chaque mois ?'''
+
+[[question.piege]]
+programme = '''
+def mois(f, seuil):
+    n, poids = 1, 1
+    while poids > seuil:
+        poids = poids * f
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avant le premier tour, combien de mois se sont écoulés ?'''
+
+[[question]]
+id = 'IA-405.C2.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''Neuf, un moteur rapporte **$<<a>>$**, puis s'use **une fois sur deux**. Usé, on le **remplace** toujours : on paie **$<<c>>$**, et il est neuf le mois suivant. Facteur **0,5**. Que vaut l'état **neuf** avec cette conduite ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris une équation par état. Remplace ensuite la valeur de l'usé dans l'autre.''',
+]
+solution = '''Avec N pour neuf et U pour usé : $U = -<<c>> + 0{,}5\,N$ et $N = <<a>> + 0{,}25\,N + 0{,}25\,U$. On remplace U : $0{,}625\,N = <<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Ton moteur s'use-t-il un jour ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Après un remplacement, le moteur neuf arrive-t-il tout de suite ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', c = '2', g = '9.5', r = '15.2', w1 = '20', w2 = '19' }
+
+[[question.jeu]]
+valeurs = { a = '15', c = '4', g = '14', r = '22.4', w1 = '30', w2 = '28' }
+
+[[question.jeu]]
+valeurs = { a = '8', c = '2', g = '7.5', r = '12', w1 = '16', w2 = '15' }
+
+[[question]]
+id = 'IA-405.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''Un consultant : « **20 états, 2 actions** : plus d'un million de conduites. Il faut toutes les évaluer, donc c'est trop cher. » Que réponds-tu ?'''
+indices = [
+  '''Combien d'actions compare-t-on dans un état ?''',
+]
+solution = '''Le compte est juste, $2^{20}$. La conclusion ne l'est pas : 40 évaluations par tour suffisent.'''
+
+[[question.choix]]
+texte = '''L'équation compare les actions état par état : 40 évaluations par tour'''
+correct = true
+
+[[question.choix]]
+texte = '''Il a raison : tant qu'une seule conduite reste à évaluer, on ne peut pas savoir si elle est meilleure'''
+erreur = 'logique:cause'
+retour = '''Dans un état, a-t-on besoin de la conduite entière pour comparer deux actions ?'''
+
+[[question.choix]]
+texte = '''Il se trompe de compte : 20 états et 2 actions donnent seulement 40 conduites, faciles à évaluer'''
+erreur = 'calcul:operation'
+retour = '''Avec 3 états et 2 actions, écris-les : en trouves-tu 6 ?'''
+
+[[question]]
+id = 'IA-405.C2.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''Le bus encore : neuf 10, usé 4, remplacer −2, une chance sur deux de s'user. La fonction rend le **premier tour** où remplacer bat garder, ou 0 si cela n'arrive pas.'''
+corrige = '''
+def bascule(f):
+    n, u = 0, 0
+    for t in range(1, 200):
+        m = (n + u) / 2
+        gard = 4 + f * u
+        remp = -2 + f * n
+        if remp > gard:
+            return t
+        n, u = 10 + f*m, gard
+    return 0
+'''
+depart = '''
+def bascule(f):
+    n, u = 0, 0
+    for t in range(1, 200):
+        m = (n + u) / 2
+        gard = 4 + f * u
+        remp = ___
+        if remp > gard:
+            return t
+        n, u = 10 + f*m, gard
+    return 0
+'''
+indices = [
+  '''Un coût ce mois-ci, puis un moteur neuf le mois prochain.''',
+]
+solution = '''Plus le facteur baisse, plus la bascule tarde. À 0,5, elle n'arrive pas : garder est alors le bon choix.'''
+
+[[question.test]]
+appel = '''bascule(0.9)'''
+attendu = '''3'''
+message = '''Le facteur du cours.'''
+
+[[question.test]]
+appel = '''bascule(0.7)'''
+attendu = '''4'''
+message = '''L'avenir pèse moins.'''
+
+[[question.test]]
+appel = '''bascule(0.5)'''
+cache = true
+attendu = '''0'''
+message = '''Et s'il pèse encore moins ?'''
+
+[[question.piege]]
+programme = '''
+def bascule(f):
+    n, u = 0, 0
+    for t in range(1, 200):
+        m = (n + u) / 2
+        gard = 4 + f * u
+        remp = -2 + n
+        if remp > gard:
+            return t
+        n, u = 10 + f*m, gard
+    return 0
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le moteur neuf arrive-t-il tout de suite ?'''
+
+[[question.piege]]
+programme = '''
+def bascule(f):
+    n, u = 0, 0
+    for t in range(1, 200):
+        m = (n + u) / 2
+        gard = 4 + f * u
+        remp = -2 + f * n
+        if remp < gard:
+            return t
+        n, u = 10 + f*m, gard
+    return 0
+'''
+erreur = 'signe:sens'
+retour = '''À quel moment ta fonction s'arrête-t-elle : quand remplacer gagne, ou quand il perd ?'''
+
+[[question]]
+id = 'IA-405.C2.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''Le même bus. Si l'on garde toujours, l'écart de valeur entre neuf et usé vaut $6/(1 - \gamma/2)$. Remplacer fait perdre **6** ce mois-ci (−2 au lieu de 4), et fait gagner cet écart **le mois prochain**. À partir de **quel facteur** $\gamma$ remplacer devient-il le meilleur choix ?'''
+reponse = '0.6666666667'
+tolerance = '0.01'
+verif = { calcul = '2/3' }
+indices = [
+  '''Au point d'équilibre, la perte d'aujourd'hui égale l'écart actualisé.''',
+]
+solution = '''$6\gamma/(1 - \gamma/2) = 6$, donc $\gamma = 1 - \gamma/2$, et $1{,}5\,\gamma = 1$. En dessous de deux tiers, garder est le bon choix.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart vaut-il 6, ou un peu plus que 6 ?'''
+
+[[question.piege]]
+reponse = '0.5'
+erreur = 'calcul:operation'
+retour = '''Avec ce facteur, l'écart actualisé atteint-il 6 ?'''

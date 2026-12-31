@@ -1,0 +1,362 @@
+
+
+[[question]]
+id = 'IA-601.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:lire_article']
+enonce = '''Tu as **$<<a>>$ heures**. Un survol prend **$<<b>>$ minutes**. Tu gardes **un article sur $<<c>>$**, que tu lis **$<<d>>$ minutes** de plus. Combien d'articles peux-tu **survoler**, lectures comprises ?'''
+reponse = '<<r>>'
+verif = { calcul = '60*<<a>>/(<<b>>+<<d>>/<<c>>)' }
+indices = [
+  '''Combien coûte un article survolé, en moyenne, avec sa part de lecture ?''',
+]
+solution = '''Chaque survol entraîne en moyenne $<<g>>$ minutes de lecture, soit $<<h>>$ minutes par article.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quand lis-tu ceux que tu as gardés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Lis-tu en entier chaque article survolé ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '5', c = '6', d = '60', g = '10', h = '15', r = '20', w1 = '60', w2 = '4.6153846154' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '6', c = '5', d = '60', g = '12', h = '18', r = '30', w1 = '90', w2 = '8.1818181818' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', c = '10', d = '50', g = '5', h = '10', r = '24', w1 = '48', w2 = '4.3636363636' }
+
+[[question]]
+id = 'IA-601.C1.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-601:lire_article']
+enonce = '''Tu as `b` minutes, et une pile assez grande pour les occuper, avec ou sans tri. Une part `g` des articles est **utile**. Sans tri, tu lis au hasard. Avec tri, le survol repère les utiles sans erreur, et tu ne lis qu'eux. Par combien le tri multiplie-t-il le nombre **moyen** d'articles utiles lus ? `s` : le survol. `t` : la lecture.'''
+corrige = '''
+def bons(b, s, t, g):
+    sans = g * b / t
+    avec = g * b / (s + g * t)
+    q = avec / sans
+    return round(q, 2)
+'''
+depart = '''
+def bons(b, s, t, g):
+    sans = g * b / t
+    avec = g * b / (___)
+    q = avec / sans
+    return round(q, 2)
+'''
+indices = [
+  '''Combien de minutes coûte un article survolé, si l'on ne lit que les utiles ?''',
+]
+solution = '''Avec un article utile sur dix, tu en lis en moyenne 3,75 fois plus. Avec neuf sur dix, le résultat passe sous 1 : mieux vaut lire directement. Si la pile est petite, elle s'épuise avant ton temps, et le gain est plus faible.'''
+
+[[question.test]]
+appel = '''bons(600, 10, 60, 0.1)'''
+tolerance = '0.001'
+attendu = '''3.75'''
+message = '''Un article utile sur dix.'''
+
+[[question.test]]
+appel = '''bons(600, 10, 60, 0.5)'''
+tolerance = '0.001'
+attendu = '''1.5'''
+message = '''Un sur deux.'''
+
+[[question.test]]
+appel = '''bons(600, 10, 60, 0.9)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.94'''
+message = '''Et si presque tous sont utiles ?'''
+
+[[question.piege]]
+programme = '''
+def bons(b, s, t, g):
+    sans = g * b / t
+    avec = g * b / (s + t)
+    q = avec / sans
+    return round(q, 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Après un survol, lis-tu chaque article ?'''
+
+[[question.piege]]
+programme = '''
+def bons(b, s, t, g):
+    sans = g * b / t
+    avec = g * b / (s + g * t)
+    q = sans / avec
+    return round(q, 2)
+'''
+erreur = 'fraction:inverse'
+retour = '''Si le tri aide, ton résultat dépasse-t-il 1 ?'''
+
+[[question]]
+id = 'IA-601.C1.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-601:lire_article']
+enonce = '''Un article gagne **$<<a>>$ point(s) de pourcentage**. Tu veux que ce gain représente **$<<b>>$ questions** réussies de plus. Combien de questions le test doit-il avoir ?'''
+reponse = '<<r>>'
+verif = { calcul = '100*<<b>>/<<a>>' }
+indices = [
+  '''$<<a>>$ % du test doit faire $<<b>>$ questions.''',
+]
+solution = '''On cherche $n$ tel que $n \times <<a>> / 100 = <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Vérifie : quel pourcentage de ton résultat font les questions gagnées ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Un gain plus petit demande-t-il un test plus court, ou plus long ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '30', r = '1500', w1 = '60', w2 = '6.6666666667' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '20', r = '4000', w1 = '10', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '50', r = '1250', w1 = '200', w2 = '8' }
+
+[[question]]
+id = 'IA-601.C1.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:lire_article']
+enonce = '''Un article affirme : « plus rapide, **à exactitude égale** ». Tableau 1 : l'exactitude, sur des textes courts. Tableau 2 : la durée, sur des textes longs. Que manque-t-il à la preuve ?'''
+indices = [
+  '''La phrase relie deux mesures. Les tableaux aussi ?''',
+]
+solution = '''Sur les textes longs, la méthode est peut-être rapide parce qu'elle se trompe davantage. On ne le sait pas.'''
+
+[[question.choix]]
+texte = '''Les deux mesures sur les mêmes textes'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : un tableau montre la vitesse, l'autre l'exactitude, et chaque moitié de la phrase a sa mesure'''
+erreur = 'logique:forme'
+retour = '''Sais-tu ce que vaut l'exactitude là où la méthode va vite ?'''
+
+[[question.choix]]
+texte = '''Un test sur des textes moyens'''
+erreur = 'enonce:mal_lu'
+retour = '''Ce test relierait-il la vitesse et l'exactitude des deux premiers ?'''
+
+[[question]]
+id = 'IA-601.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:lire_article']
+enonce = '''Résumé : « erreur réduite de **$<<a>>$ %** », en part de l'ancienne erreur. Tableau : la nouvelle erreur est de **$<<b>>$ %**, sur **$<<n>>$ exemples**. Combien d'erreurs **évitées** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Retrouve d'abord l'ancienne erreur.''',
+]
+solution = '''L'ancienne erreur était de $<<g>>$ %. L'écart avec $<<b>>$ %, appliqué à $<<n>>$ exemples, donne la réponse.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage'
+retour = '''Les $<<a>>$ % portent-ils sur les exemples, ou sur les erreurs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''De quelle erreur le résumé prend-il une part : l'ancienne, ou la nouvelle ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '4', n = '1000', g = '5', r = '10', w1 = '200', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '3', n = '400', g = '6', r = '12', w1 = '200', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '25', b = '6', n = '450', g = '8', r = '9', w1 = '112.5', w2 = '6.75' }
+
+[[question]]
+id = 'IA-601.C1.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-601:lire_article']
+enonce = '''Résultat principal d'un essai inventé : un gain de **0,3 point**, intervalle à 95 % de **−0,5 à 1,1**. Le résumé dit : « une amélioration encourageante ». Par quoi remplaces-tu cette phrase ?'''
+indices = [
+  '''Quelles valeurs l'intervalle laisse-t-il possibles ?''',
+]
+solution = '''L'intervalle contient des gains et des pertes. Le résumé n'a retenu que les gains.'''
+
+[[question.choix]]
+texte = '''« Les données ne disent pas si la méthode aide ou nuit. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« La méthode est sans effet : l'intervalle contient zéro, ce qui établit que les deux groupes se valent. »'''
+erreur = 'logique:forme'
+retour = '''L'intervalle exclut-il un gain d'un point ?'''
+
+[[question.choix]]
+texte = '''« La méthode aide un peu, de 0,3 point. »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que fais-tu de la partie négative de l'intervalle ?'''
+
+[[question]]
+id = 'IA-601.C1.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-601:lire_article']
+enonce = '''Un gain moyen est **fragile** si retirer un seul test suffit à le renverser. Retire chaque test à son tour, calcule la moyenne des autres, et rends la **plus basse** de ces moyennes.'''
+corrige = '''
+def fragile(gains):
+    total = sum(gains)
+    n = len(gains) - 1
+    bas = []
+    for g in gains:
+        m = (total - g) / n
+        bas.append(m)
+    return round(min(bas), 2)
+'''
+depart = '''
+def fragile(gains):
+    total = sum(gains)
+    n = len(gains) - 1
+    bas = []
+    for g in gains:
+        m = ___
+        bas.append(m)
+    return round(min(bas), 2)
+'''
+indices = [
+  '''Quel total reste-t-il quand on retire `g` ?''',
+]
+solution = '''Si la moyenne de départ est positive et que la plus basse devient négative, retirer un seul test suffit à renverser la conclusion. D'autres tests peuvent aussi être gagnants : avec 3, 3 et −4, la moyenne passe de 0,67 à −0,5 quand on retire l'un des deux gains.'''
+
+[[question.test]]
+appel = '''fragile([9, 1, 2])'''
+tolerance = '0.001'
+attendu = '''1.5'''
+message = '''Un test domine les autres.'''
+
+[[question.test]]
+appel = '''fragile([2, 2, 2])'''
+tolerance = '0.001'
+attendu = '''2.0'''
+message = '''Trois tests identiques.'''
+
+[[question.test]]
+appel = '''fragile([-4, 10, 0, -2])'''
+tolerance = '0.001'
+cache = true
+attendu = '''-2.0'''
+message = '''Et si un seul test gagne ?'''
+
+[[question.piege]]
+programme = '''
+def fragile(gains):
+    total = sum(gains)
+    n = len(gains)
+    bas = []
+    for g in gains:
+        m = (total - g) / n
+        bas.append(m)
+    return round(min(bas), 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Une fois un test retiré, combien en reste-t-il ?'''
+
+[[question.piege]]
+programme = '''
+def fragile(gains):
+    total = sum(gains)
+    n = len(gains) - 1
+    bas = []
+    for g in gains:
+        m = (total - g) / n
+        bas.append(m)
+    return round(max(bas), 2)
+'''
+erreur = 'signe:sens'
+retour = '''Cherches-tu le cas le plus favorable, ou le moins favorable ?'''
+
+[[question]]
+id = 'IA-601.C1.E08'
+type = 'probleme'
+niveau = 4
+competences = ['IA-601:lire_article']
+enonce = '''Article inventé. Résumé : « Notre détecteur repère les fraudes **en temps réel**, dans **toutes les banques**. » Tableau : **94 %** des fraudes repérées, sur des paiements par carte d'**un seul pays**. Rien d'autre n'est mesuré. **Écris d'abord trois manques, chacun avec l'essai qui y répondrait.** Compare ensuite.'''
+indices = [
+  '''Prends chaque mot fort du résumé, et cherche sa mesure dans le tableau.''',
+]
+solution = '''Un corrigé possible. Durée non mesurée : chronométrer chaque décision. Fausses alertes non comptées : passer des paiements honnêtes. Un seul pays : refaire le tableau dans un deuxième. Pour chaque ligne, vérifie trois points : le manque se contrôle dans l'article, l'essai donne un nombre, et tu n'as pas écrit que la méthode échoue.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle ligne répond à « **en temps réel** » ?'''
+solution = '''Le résumé parle de vitesse, et aucune mesure n'en parle.'''
+
+[[question.partie.choix]]
+texte = '''« La durée d'une décision n'est pas mesurée. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Le détecteur est trop lent pour une banque, sinon sa durée figurerait dans le tableau. »'''
+erreur = 'logique:forme'
+retour = '''Une durée absente est-elle une durée trop longue ?'''
+
+[[question.partie.choix]]
+texte = '''« La part de fraudes repérées manque. »'''
+erreur = 'enonce:mal_lu'
+retour = '''Que donne le seul nombre du tableau ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Tu as écrit : « On ignore combien de clients **honnêtes** sont bloqués. » Quel essai y répond ?'''
+solution = '''Un détecteur qui bloque tout repère 100 % des fraudes. Il faut donc aussi compter ses fausses alertes.'''
+
+[[question.partie.choix]]
+texte = '''Compter les alertes sur des paiements honnêtes'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Compter de nouveau les fraudes repérées, sur un ensemble de fraudes dix fois plus grand'''
+erreur = 'enonce:mal_lu'
+retour = '''Y aurait-il un client honnête dans cet essai ?'''
+
+[[question.partie.choix]]
+texte = '''Chronométrer chaque alerte'''
+erreur = 'enonce:mal_lu'
+retour = '''Une durée te dit-elle qui a été bloqué ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Laquelle de ces lignes gardes-tu **telle quelle** ?'''
+solution = '''Elle nomme un manque que l'on contrôle, et un essai que l'on peut faire.'''
+
+[[question.partie.choix]]
+texte = '''« Un seul pays : refaire le tableau dans un deuxième. »'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« Les données paraissent un peu limitées, et des expériences plus variées auraient été bienvenues. »'''
+erreur = 'notion:confusion'
+retour = '''Quel essai lancerais-tu demain en lisant cette ligne ?'''
+
+[[question.partie.choix]]
+texte = '''« Il échoue dans les autres pays. »'''
+erreur = 'logique:forme'
+retour = '''Quelle mesure montre cet échec ?'''

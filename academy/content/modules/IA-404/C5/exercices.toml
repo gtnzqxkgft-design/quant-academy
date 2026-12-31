@@ -1,0 +1,345 @@
+
+
+[[question]]
+id = 'IA-404.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:diffusion']
+enonce = '''Du départ jusqu'à l'étape 10, la part gardée vaut **$<<a>>$**. Du départ jusqu'à l'étape 20, elle vaut **$<<b>>$**. Quelle part est gardée **entre** l'étape 10 et l'étape 20 ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quel nombre, multiplié par la première part, donne la seconde ?''',
+]
+solution = '''$<<b>> / <<a>>$. On peut donc sauter depuis n'importe quelle étape.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Les parts s'ajoutent-elles d'une étape à l'autre, ou se multiplient-elles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''L'étape 10 est-elle comptée deux fois ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.4', r = '0.5', w1 = '0.4', w2 = '0.32' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '0.36', r = '0.4', w1 = '0.54', w2 = '0.324' }
+
+[[question.jeu]]
+valeurs = { a = '0.75', b = '0.45', r = '0.6', w1 = '0.3', w2 = '0.3375' }
+
+[[question]]
+id = 'IA-404.C5.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-404:diffusion']
+enonce = '''Ce programme cherche la **première étape** où la part gardée passe sous un seuil (0 si cela n'arrive pas). Il tourne, et il se trompe. Corrige-le.'''
+corrige = '''
+def etape(bruits, seuil):
+    g = 1
+    t = 0
+    for b in bruits:
+        g = g * (1 - b)
+        t = t + 1
+        if g < seuil:
+            return t
+    return 0
+'''
+depart = '''
+def etape(bruits, seuil):
+    g = 1
+    t = 0
+    for b in bruits:
+        g = g - b
+        t = t + 1
+        if g < seuil:
+            return t
+    return 0
+'''
+indices = [
+  '''Déroule à la main les deux premiers tours.''',
+]
+solution = '''Chaque étape retire une part de ce qui reste, pas une part du début.'''
+
+[[question.test]]
+appel = '''etape([0.5, 0.5, 0.5], 0.2)'''
+attendu = '''3'''
+message = '''Trois grosses étapes.'''
+
+[[question.test]]
+appel = '''etape([0.1, 0.1], 0.5)'''
+attendu = '''0'''
+message = '''Le seuil n'est pas atteint.'''
+
+[[question.test]]
+appel = '''etape([0.3, 0.3, 0.3, 0.3], 0.3)'''
+cache = true
+attendu = '''4'''
+message = '''Que vaut g après la troisième étape ?'''
+
+[[question.piege]]
+programme = '''
+def etape(bruits, seuil):
+    g = 1
+    t = 0
+    for b in bruits:
+        g = g - b
+        t = t + 1
+        if g < seuil:
+            return t
+    return 0
+'''
+erreur = 'calcul:operation'
+retour = '''Après deux étapes de bruit 0,5, que contient g ?'''
+
+[[question.piege]]
+programme = '''
+def etape(bruits, seuil):
+    g = 1
+    t = 0
+    for b in bruits:
+        g = g * (1 - b)
+        t = t + 1
+        if b < seuil:
+            return t
+    return 0
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Compares-tu au seuil le bruit d'une étape, ou la part gardée ?'''
+
+[[question]]
+id = 'IA-404.C5.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-404:diffusion']
+enonce = '''Tu connais le départ, **$<<c>>$**, et le point bruité, **$<<a>>$**. Part gardée : **$<<p>>$**. Quel **bruit** avait été tiré ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Où serait le point sans bruit ?''',
+]
+solution = '''Sans bruit, le point serait à $<<g>>$. On divise l'écart par $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le bruit avait été multiplié avant d'être ajouté. Par quoi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le départ est-il entré dans le mélange à sa pleine taille ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.64', c = '2', a = '2.2', g = '1.6', h = '0.6', r = '1', w1 = '0.6', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.36', c = '1', a = '2.2', g = '0.6', h = '0.8', r = '2', w1 = '1.6', w2 = '1.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.64', c = '1', a = '0.2', g = '0.8', h = '0.6', r = '-1', w1 = '-0.6', w2 = '-0.8' }
+
+[[question]]
+id = 'IA-404.C5.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:diffusion']
+enonce = '''Un réseau devine bien le bruit aux étapes **très bruitées**, et mal aux étapes **peu bruitées**. Que verra-t-on dans les images créées ?'''
+indices = [
+  '''Dans quel ordre le retour parcourt-il les étapes ?''',
+]
+solution = '''Le retour commence très bruité : il pose l'ensemble. Les derniers pas règlent les détails.'''
+
+[[question.choix]]
+texte = '''Un ensemble cohérent, avec des détails ratés'''
+correct = true
+
+[[question.choix]]
+texte = '''Des détails fins et nets, posés sur un ensemble qui n'a pas de sens, comme un collage de morceaux'''
+erreur = 'signe:sens'
+retour = '''Quand il ne reste presque rien de l'image, décide-t-on des détails ou de l'ensemble ?'''
+
+[[question.choix]]
+texte = '''Rien de visible, car les erreurs se compensent'''
+erreur = 'logique:cause'
+retour = '''Quel pas viendrait réparer une erreur faite à la toute fin ?'''
+
+[[question]]
+id = 'IA-404.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-404:diffusion']
+enonce = '''Des données **gaussiennes**, de moyenne nulle et de variance 1, et un réseau idéal. Le bruit deviné vaut alors $\sqrt{1 - \text{part gardée}}$ × point, et le centre du pas de retour $\sqrt{1 - \beta}$ × point. Un collègue ne remet **aucun bruit**. Avec $\beta = <<b>>$ et **$<<n>>$ pas**, que devient la variance du nuage, partie de 1 ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que devient une variance quand on multiplie chaque point par $\sqrt{1 - \beta}$ ?''',
+]
+solution = '''Chaque pas multiplie la variance par $(1 - <<b>>)$, et il y a $<<n>>$ pas. Il aurait fallu rester à 1. Ce calcul vaut pour des données gaussiennes : avec des données −1 ou +1, le centre n'est plus proportionnel au point.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Le deuxième pas retire-t-il une part de 1, ou de ce qui reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après un seul pas. Et les autres ?'''
+
+[[question.jeu]]
+valeurs = { b = '0.5', n = '3', r = '0.125', w1 = '-0.5', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { b = '0.2', n = '2', r = '0.64', w1 = '0.6', w2 = '0.8' }
+
+[[question.jeu]]
+valeurs = { b = '0.1', n = '3', r = '0.729', w1 = '0.7', w2 = '0.9' }
+
+[[question]]
+id = 'IA-404.C5.E06'
+type = 'code'
+niveau = 4
+competences = ['IA-404:diffusion']
+enonce = '''Un **retour complet**, sans bruit remis. Il n'existe qu'une seule donnée, c : le bruit deviné est donc exact. p : les parts gardées, de la plus bruitée à la plus propre.'''
+corrige = '''
+from math import sqrt
+
+def retour(x, c, p):
+    for g, h in zip(p, p[1:]):
+        b = 1 - g / h
+        q = sqrt(1 - g)
+        z = (x - c*sqrt(g))/q
+        x = x - b / q * z
+        x = x / sqrt(1 - b)
+    return round(x, 3)
+'''
+depart = '''
+from math import sqrt
+
+def retour(x, c, p):
+    for g, h in zip(p, p[1:]):
+        b = 1 - g / h
+        q = sqrt(1 - g)
+        z = (x - c*sqrt(g))/q
+        x = x - ___
+        x = x / sqrt(1 - b)
+    return round(x, 3)
+'''
+indices = [
+  '''C'est le centre du pas de retour, avec le bruit b du pas en cours.''',
+]
+solution = '''Avec une seule donnée, tout point de départ finit sur c, même en un pas. Un grand pas ne pose problème que s'il y a plusieurs départs possibles.'''
+
+[[question.test]]
+appel = '''retour(3, 2, [0.36, 1])'''
+tolerance = '0.001'
+attendu = '''2.0'''
+message = '''Un seul grand pas.'''
+
+[[question.test]]
+appel = '''retour(3, 2, [0.36, 0.64])'''
+tolerance = '0.001'
+attendu = '''2.359'''
+message = '''On s'arrête en route.'''
+
+[[question.test]]
+appel = '''retour(-5, 1, [0.1, 0.5, 1])'''
+tolerance = '0.001'
+cache = true
+attendu = '''1.0'''
+message = '''Et depuis un point très éloigné ?'''
+
+[[question.piege]]
+programme = '''
+from math import sqrt
+
+def retour(x, c, p):
+    for g, h in zip(p, p[1:]):
+        b = 1 - g / h
+        q = sqrt(1 - g)
+        z = (x - c*sqrt(g))/q
+        x = x - z
+        x = x / sqrt(1 - b)
+    return round(x, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle fraction du bruit deviné ce pas doit-il retirer ?'''
+
+[[question.piege]]
+programme = '''
+from math import sqrt
+
+def retour(x, c, p):
+    for g, h in zip(p, p[1:]):
+        b = 1 - g
+        q = sqrt(1 - g)
+        z = (x - c*sqrt(g))/q
+        x = x - b / q * z
+        x = x / sqrt(1 - b)
+    return round(x, 3)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Le bruit b est-il celui d'un seul pas, ou celui de tout le trajet ?'''
+
+[[question]]
+id = 'IA-404.C5.E07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-404:diffusion']
+enonce = '''Un appel au réseau dure **$<<c>>$ millisecondes** (exemple inventé). On passe de **$<<a>>$ pas** à **$<<b>>$ pas**. Combien de **secondes** gagne-t-on par image ?'''
+reponse = '<<r>>'
+unite = 's'
+verif = { calcul = '(<<a>>-<<b>>)*<<c>>/1000' }
+indices = [
+  '''Combien d'appels en moins ?''',
+]
+solution = '''$<<g>>$ appels en moins, puis on passe en secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la durée d'avant. Et le gain ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la nouvelle durée. Que demande-t-on ?'''
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '50', c = '20', g = '950', r = '19', w1 = '20', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '100', c = '40', g = '900', r = '36', w1 = '40', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '1000', b = '200', c = '30', g = '800', r = '24', w1 = '30', w2 = '6' }
+
+[[question]]
+id = 'IA-404.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-404:diffusion']
+enonce = '''Un collègue passe de 1000 à **4 pas**. Les images deviennent floues. Il accuse le réseau et veut **doubler sa taille**. Que proposes-tu d'abord ?'''
+indices = [
+  '''Qu'est-ce qui a changé entre les deux essais ?''',
+]
+solution = '''Si le réseau crée des images nettes en 1000 pas, il n'est pas le coupable.'''
+
+[[question.choix]]
+texte = '''Relancer le même réseau avec 20, 100, puis 1000 pas, et comparer'''
+correct = true
+
+[[question.choix]]
+texte = '''Doubler la taille et garder 4 pas : si les images s'améliorent, on saura que le réseau était trop petit'''
+erreur = 'logique:cause'
+retour = '''Quel réseau donnait des images nettes hier ?'''
+
+[[question.choix]]
+texte = '''Entraîner le réseau plus longtemps, sur les étapes les moins bruitées'''
+erreur = 'logique:cause'
+retour = '''Le flou est-il apparu en changeant l'entraînement ?'''

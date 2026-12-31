@@ -1,0 +1,282 @@
+
+
+[[question]]
+id = 'IA-504.C6.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-504:cout_service']
+enonce = '''Une machine coûte **$<<a>>$ €** l'heure. Tu veux un million de jetons à **$<<b>>$ €**, machine pleine. Quel **débit** faut-il, en jetons par seconde ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de millions doit-elle écrire en une heure ?''',
+]
+solution = '''Il faut $<<g>>$ million(s) par heure. On divise par 3 600 secondes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Est-ce un débit par seconde, ou par minute ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Une machine plus chère doit-elle être plus rapide, ou plus lente ?'''
+
+[[question.jeu]]
+valeurs = { a = '7.2', b = '4', g = '1.8', r = '500', w1 = '30000', w2 = '154.320988' }
+
+[[question.jeu]]
+valeurs = { a = '10.8', b = '2', g = '5.4', r = '1500', w1 = '90000', w2 = '51.440329' }
+
+[[question.jeu]]
+valeurs = { a = '1.8', b = '2.5', g = '0.72', r = '200', w1 = '12000', w2 = '385.802469' }
+
+[[question]]
+id = 'IA-504.C6.E02'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:cout_service']
+enonce = '''Un pas dure **$<<c>>$ ms**, plus **$<<d>>$ ms par demande** du lot. Le plancher du coût est atteint quand un jeton n'occupe plus que **$<<d>>$ ms** de machine. Pour quel **lot** le coût dépasse-t-il ce plancher de **$<<x>>$ %** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le dépassement vient seulement de la part fixe, partagée entre les demandes.''',
+]
+solution = '''La part fixe de chaque jeton doit valoir $<<g>>$ ms. On divise $<<c>>$ par ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''À ce lot, la part fixe égale l'autre : quel dépassement cela fait-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:confusion'
+retour = '''La part fixe doit-elle valoir le dépassement, ou tout le coût ?'''
+
+[[question.jeu]]
+valeurs = { c = '20', d = '0.5', x = '10', g = '0.05', r = '400', w1 = '40', w2 = '36.363636' }
+
+[[question.jeu]]
+valeurs = { c = '30', d = '0.5', x = '20', g = '0.1', r = '300', w1 = '60', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { c = '12', d = '0.4', x = '25', g = '0.1', r = '120', w1 = '30', w2 = '24' }
+
+[[question]]
+id = 'IA-504.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cout_service']
+enonce = '''La demande monte à **4 500 jetons par seconde** au pic. Sa moyenne sur la journée est de **1 200**. Une machine en écrit **1 000**. Tu loues assez de machines pour le pic, toute la journée. Quel est leur **usage moyen**, en % ?'''
+reponse = '24'
+unite = '%'
+verif = { calcul = '24' }
+indices = [
+  '''Combien de machines entières pour le pic ?''',
+]
+solution = '''Cinq machines, donc 5 000 jetons par seconde possibles. $1200 / 5000$.'''
+
+[[question.piege]]
+reponse = '26.67'
+erreur = 'enonce:mal_lu'
+retour = '''Peut-on louer quatre machines et demie ?'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'calcul:operation'
+retour = '''Avec quatre machines, que se passe-t-il au pic ?'''
+
+[[question]]
+id = 'IA-504.C6.E04'
+type = 'code'
+niveau = 3
+competences = ['IA-504:cout_service']
+enonce = '''Cette fois, on **allume et éteint** les machines chaque heure. `m` : les millions qu'une machine écrit en une heure. Complète le nombre de machines allumées, pour obtenir le **coût du million** sur la journée.'''
+corrige = '''
+import math
+
+def jour(prix, m, heures):
+    n = 0
+    for d in heures:
+        n += math.ceil(d / m)
+    c = prix * n / sum(heures)
+    return round(c, 2)
+'''
+depart = '''
+import math
+
+def jour(prix, m, heures):
+    n = 0
+    for d in heures:
+        n += ___
+    c = prix * n / sum(heures)
+    return round(c, 2)
+'''
+indices = [
+  '''Une machine allumée se paie pour l'heure entière.''',
+]
+solution = '''`n` compte des heures de machine. L'heure vide ne coûte plus rien, l'heure à moitié pleine coûte encore.'''
+
+[[question.test]]
+appel = '''jour(4, 2, [1, 4, 3])'''
+tolerance = '0.001'
+attendu = '''2.5'''
+message = '''Trois heures différentes.'''
+
+[[question.test]]
+appel = '''jour(4, 2, [2, 2])'''
+tolerance = '0.001'
+attendu = '''2.0'''
+message = '''Deux heures pleines.'''
+
+[[question.test]]
+appel = '''jour(6, 3, [0, 1, 5])'''
+tolerance = '0.001'
+cache = true
+attendu = '''3.0'''
+message = '''Et avec une heure sans demande ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def jour(prix, m, heures):
+    n = 0
+    for d in heures:
+        n += d / m
+    c = prix * n / sum(heures)
+    return round(c, 2)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Pour une demande de 1 et une machine de 2, combien en allumes-tu ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def jour(prix, m, heures):
+    n = 0
+    for d in heures:
+        n += d // m
+    c = prix * n / sum(heures)
+    return round(c, 2)
+'''
+erreur = 'calcul:operation'
+retour = '''Pour une demande de 3 et des machines de 2, combien en faut-il ?'''
+
+[[question]]
+id = 'IA-504.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cout_service']
+enonce = '''Une machine s'achète **$<<a>>$ €**. Tu la revends **$<<b>>$ €** après **$<<c>>$ mois**. Elle coûte aussi **$<<d>>$ € par mois** d'énergie et d'entretien. À quel **loyer mensuel** l'achat revient-il ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien la machine a-t-elle perdu de valeur ?''',
+]
+solution = '''Elle perd $<<g>>$ € par mois. On ajoute les frais du mois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que fais-tu de l'argent de la revente ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La machine tourne-t-elle sans électricité ?'''
+
+[[question.jeu]]
+valeurs = { a = '30000', b = '6000', c = '24', d = '500', g = '1000', r = '1500', w1 = '1750', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { a = '40000', b = '4000', c = '36', d = '800', g = '1000', r = '1800', w1 = '1911.111111', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { a = '20000', b = '2000', c = '18', d = '300', g = '1000', r = '1300', w1 = '1411.111111', w2 = '1000' }
+
+[[question]]
+id = 'IA-504.C6.E06'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:cout_service']
+enonce = '''Un mois sur deux, tu écris **200 millions** de jetons. L'autre mois, **1 400**. Une machine louée au mois coûte **2 000 €** et suffit. Le service coûte **2,5 €** par million. Tu peux changer **chaque mois**. Quelle est la plus petite dépense **moyenne par mois** ?'''
+reponse = '1250'
+unite = '€'
+verif = { calcul = '1250' }
+indices = [
+  '''Traite chaque sorte de mois à part.''',
+]
+solution = '''Mois calme : le service, 500 €. Mois chargé : la machine, 2 000 €. La moyenne vaut 1 250 €.'''
+
+[[question.piege]]
+reponse = '2000'
+erreur = 'enonce:mal_lu'
+retour = '''Dois-tu faire le même choix tous les mois ?'''
+
+[[question.piege]]
+reponse = '2500'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour combien de mois est cette somme ?'''
+
+[[question]]
+id = 'IA-504.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cout_service']
+enonce = '''Un essai du modèle A coûte **$<<a>>$ €**, relecture comprise, et **$<<b>>$ %** des réponses sont justes. Un essai du modèle B coûte **$<<c>>$ €**, relecture comprise. Quel **taux de réponses justes**, en %, donne à B le même coût par réponse juste ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris le coût d'une réponse juste pour chacun.''',
+]
+solution = '''Le prix de B vaut $<<g>>$ fois celui de A. Son taux peut baisser dans la même proportion.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Un modèle moins cher doit-il réussir plus souvent pour faire jeu égal ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Peut-on retirer des centimes à un pourcentage ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '90', c = '0.4', g = '0.8', r = '72', w1 = '112.5', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { a = '0.4', b = '80', c = '0.3', g = '0.75', r = '60', w1 = '106.666667', w2 = '70' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '90', c = '0.2', g = '0.333333', r = '30', w1 = '270', w2 = '50' }
+
+[[question]]
+id = 'IA-504.C6.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-504:cout_service']
+enonce = '''En un an, ton prix du million a été **divisé par deux**, et ta facture a **doublé**. Que s'est-il passé ?'''
+indices = [
+  '''La facture est un prix multiplié par un volume.''',
+]
+solution = '''$0{,}5 \times 4 = 2$. Reste à savoir d'où vient ce volume : plus de clients, ou des réponses plus longues.'''
+
+[[question.choix]]
+texte = '''Quatre fois plus de jetons : je regarde par client et par demande'''
+correct = true
+
+[[question.choix]]
+texte = '''Une erreur du fournisseur : un prix divisé par deux donne une facture divisée par deux, pas doublée'''
+erreur = 'methode:etape_oubliee'
+retour = '''La facture est le prix, multiplié par quoi ?'''
+
+[[question.choix]]
+texte = '''Deux fois plus de jetons : la facture suit le volume'''
+erreur = 'calcul:operation'
+retour = '''Deux fois plus de jetons, à moitié prix : quelle facture ?'''

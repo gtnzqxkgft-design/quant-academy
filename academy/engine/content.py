@@ -224,13 +224,17 @@ def parse_toml(text: str, label: str = '') -> dict:
         found = re.search(r'line (\d+)', str(exc))
         raise ContentError(f'TOML illisible : {exc}', label, int(found.group(1)) if found else 0,
                            code='E001') from None
+    last = 0   # the strings come in the order of the file: look from the previous one first
     for where, value in _iter_strings(data, ''):
         bad = _CONTROL_RE.search(value)
         if bad is not None:
             raise ContentError(f'la chaîne « {where} » contient le caractère de contrôle U+{ord(bad.group()):04X} : '
                                "seul le retour à la ligne est permis ; écris le texte entre apostrophes simples "
                                '(§3.1, règle 1)', label, _guess_line(text, value, where), code='E002')
-        if value not in text:
+        found_at = text.find(value, last)
+        if found_at >= 0:
+            last = found_at
+        elif value not in text:
             raise ContentError(f'la chaîne « {where} » ne figure pas telle quelle dans le fichier : une séquence '
                                "d'échappement entre guillemets doubles (\\n, \\t, \\f…) a changé le texte ; écris-la "
                                "entre apostrophes simples ('…' ou '''…''') (§3.1, règle 1)",
@@ -508,6 +512,8 @@ def code_spans(text: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     fence: tuple[str, int, int] | None = None
     offset = 0
+    if '`' not in text and '~~~' not in text:
+        return spans
     for line in text.split('\n'):
         end = offset + len(line)
         if fence is None:
@@ -521,30 +527,26 @@ def code_spans(text: str) -> list[tuple[int, int]]:
     if fence is not None:
         spans.append((fence[2], len(text)))
     blocks = list(spans)
-    index = 0
-    while index < len(text):
+    index = text.find('`')
+    while index >= 0:   # from one backtick to the next: every other character is skipped at once
         inside = next((stop for start, stop in blocks if start <= index < stop), None)
-        if inside is not None:
-            index = inside
-            continue
-        if text[index] == '`':
+        if inside is None:
             run = len(text[index:]) - len(text[index:].lstrip('`'))
             closing = re.compile(r'(?<!`)`{%d}(?!`)' % run).search(text, index + run)
             if closing is not None:
                 spans.append((index, closing.end()))
-                index = closing.end()
-                continue
-            index += run
-            continue
-        index += 1
+            inside = index + run if closing is None else closing.end()
+        index = text.find('`', inside)
     return sorted(spans)
 
 
 def math_spans(text: str) -> list[tuple[int, int]]:
     """(start, end) offsets of the content of every $…$ and $$…$$ outside code (delimiters excluded);
     a backslash escapes the next character; an unclosed $ opens nothing."""
-    code = code_spans(text)
     spans: list[tuple[int, int]] = []
+    if '$' not in text:
+        return spans
+    code = code_spans(text)
     index, size = 0, len(text)
     while index < size:
         inside = next((stop for start, stop in code if start <= index < stop), None)

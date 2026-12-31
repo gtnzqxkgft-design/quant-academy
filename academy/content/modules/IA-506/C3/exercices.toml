@@ -1,0 +1,325 @@
+
+
+[[question]]
+id = 'IA-506.C3.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-506:sondes']
+enonce = '''Une règle paresseuse réussit à **$<<a>>$ %**. Une sonde réussit à **$<<b>>$ %**. Quelle part des **erreurs** de la règle la sonde supprime-t-elle, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<b>>-<<a>>)/(100-<<a>>)*100' }
+indices = [
+  '''Combien d'erreurs la règle fait-elle sur 100 ?''',
+]
+solution = '''La règle fait $<<g>>$ erreurs sur 100, la sonde $<<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart en points. Sur combien d'erreurs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la part supprimée, ou celle qui reste ?'''
+
+[[question.jeu]]
+valeurs = { a = '60', b = '90', g = '40', m = '10', r = '75', w1 = '30', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '96', g = '10', m = '4', r = '60', w1 = '6', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '85', g = '50', m = '15', r = '70', w1 = '35', w2 = '30' }
+
+[[question]]
+id = 'IA-506.C3.E02'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:sondes']
+enonce = '''Une couche donne deux nombres. Pour (0, 0) et (1, 1), la réponse est **non**. Pour (1, 0) et (0, 1), elle est **oui**. La sonde répond oui si son score est **positif**, non sinon. Combien de ces quatre cas une sonde droite peut-elle réussir, **au plus** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Écris les quatre conditions sur les poids et le seuil. Ajoute les deux « oui », puis les deux « non ».''',
+]
+solution = '''Les deux « oui » donnent $w_1 + w_2 + 2b > 0$. Les deux « non » donnent $w_1 + w_2 + 2b \le 0$. Quatre est donc impossible. Avec $w = (1, 1)$ et $b = -0{,}5$, seul (1, 1) est raté.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Que donne la somme des conditions des deux « oui » ? Et celle des deux « non » ?'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu essayé des poids égaux, avec un petit seuil négatif ?'''
+
+[[question]]
+id = 'IA-506.C3.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-506:sondes']
+enonce = '''Calcule la **sélectivité** sur des phrases de test. p : la sonde réglée sur la vraie tâche. q : la même sonde, réglée sur le témoin. Chacune contient deux poids, puis le seuil.'''
+corrige = '''
+def taux(p, test):
+    n = 0
+    for h, y in test:
+        s = p[2] + p[0]*h[0]
+        s = s + p[1]*h[1]
+        if int(s > 0) == y:
+            n = n + 1
+    return 100 * n / len(test)
+
+def selec(p, vrai, q, temoin):
+    a = taux(p, vrai)
+    return a - taux(q, temoin)
+'''
+depart = '''
+def taux(p, test):
+    n = 0
+    for h, y in test:
+        s = p[2] + p[0]*h[0]
+        s = s + p[1]*h[1]
+        if int(s > 0) == y:
+            n = n + 1
+    return 100 * n / len(test)
+
+def selec(p, vrai, q, temoin):
+    a = taux(p, vrai)
+    return ___
+'''
+indices = [
+  '''Chaque sonde se note sur la tâche qu'elle a apprise.''',
+]
+solution = '''Même forme de sonde, deux réglages, deux notes de test. Noter p sur le témoin ne dirait rien de sa mémoire : elle n'a jamais appris ces étiquettes.'''
+
+[[question.test]]
+appel = '''selec((2, 0, 0), [((2, 1), 1), ((2, -1), 1), ((-2, 1), 0), ((-2, -1), 0)], (0, 0, 0), [((2, 1), 1), ((2, -1), 0), ((-2, 1), 0), ((-2, -1), 1)])'''
+attendu = '''50.0'''
+message = '''Au témoin, la sonde q répond non partout.'''
+
+[[question.test]]
+appel = '''selec((2, 0, 0), [((2, 1), 1), ((2, -1), 1), ((-2, 1), 0), ((-2, -1), 0)], (1, 1, -1), [((2, 1), 1), ((2, -1), 0), ((-2, 1), 0), ((-2, -1), 1)])'''
+attendu = '''25.0'''
+message = '''Cette sonde q a retenu trois mots sur quatre.'''
+
+[[question.test]]
+appel = '''selec((2, 0, 0), [((1, 3), 1), ((-1, 2), 1)], (-1, 0, 0), [((1, 3), 0), ((-1, 2), 1)])'''
+cache = true
+attendu = '''-50.0'''
+message = '''Et si le témoin fait mieux que la vraie tâche ?'''
+
+[[question.piege]]
+programme = '''
+def taux(p, test):
+    n = 0
+    for h, y in test:
+        s = p[2] + p[0]*h[0]
+        s = s + p[1]*h[1]
+        if int(s > 0) == y:
+            n = n + 1
+    return 100 * n / len(test)
+
+def selec(p, vrai, q, temoin):
+    a = taux(p, vrai)
+    return a
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que réussit la sonde quand il faut seulement retenir ?'''
+
+[[question.piege]]
+programme = '''
+def taux(p, test):
+    n = 0
+    for h, y in test:
+        s = p[2] + p[0]*h[0]
+        s = s + p[1]*h[1]
+        if int(s > 0) == y:
+            n = n + 1
+    return 100 * n / len(test)
+
+def selec(p, vrai, q, temoin):
+    a = taux(p, vrai)
+    return a - taux(p, temoin)
+'''
+erreur = 'notion:confusion'
+retour = '''Laquelle des deux sondes a appris les étiquettes du témoin ?'''
+
+[[question]]
+id = 'IA-506.C3.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:sondes']
+enonce = '''« Vraie tâche : **94 %**. Témoin : **50 %**. Les deux ont deux étiquettes aussi fréquentes. Sélectivité de 44 points : notre sonde n'a presque pas de mémoire. » En lisant l'annexe, tu vois qu'**aucun mot du test** n'apparaît dans l'entraînement. Que réponds-tu ?'''
+indices = [
+  '''Quelle note aurait eue une énorme sonde, à ce témoin ?''',
+]
+solution = '''Le témoin est au hasard pour toute sonde : il ne mesure plus la mémoire. Réussir sur des mots neufs est bon signe, mais c'est la vraie tâche qui le dit.'''
+
+[[question.choix]]
+texte = '''Ce témoin serait à 50 % même avec une sonde énorme'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est convaincant : 44 points d'écart, c'est plus que les sondes publiées sur ELMo'''
+erreur = 'logique:cause'
+retour = '''Que mesure ce témoin, si les mots du test sont tous nouveaux ?'''
+
+[[question.choix]]
+texte = '''C'est la vraie tâche qui est ratée : sur des mots nouveaux, 94 % ne peut venir que de la mémoire de la sonde'''
+erreur = 'logique:forme'
+retour = '''Peut-on réciter la réponse d'un mot que l'on n'a pas vu ?'''
+
+[[question]]
+id = 'IA-506.C3.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:sondes']
+enonce = '''La sortie du modèle vaut **$<<a>>$ × premier − $<<b>>$ × second**. Une sonde lit la direction $w = (<<c>>, x)$. Pour quelle valeur de $x$ la sortie est-elle **aveugle** à cette direction ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<c>>/<<b>>' }
+indices = [
+  '''Un pas le long de $w$ doit changer la sortie de zéro.''',
+]
+solution = '''Il faut $<<g>> - <<b>>x = 0$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Le second poids de la sortie est-il déjà négatif ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Par quoi divises-tu pour isoler $x$ ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '3', g = '12', r = '6', w1 = '-6', w2 = '1.5' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', c = '4', g = '20', r = '10', w1 = '-10', w2 = '1.6' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '5', c = '10', g = '80', r = '16', w1 = '-16', w2 = '6.25' }
+
+[[question]]
+id = 'IA-506.C3.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:sondes']
+enonce = '''La couche vaut $h$ = (âge, revenu), et les deux montent souvent ensemble. Une sonde réglée pour lire l'**âge** a pris les poids $w = (1, 1)$. La sortie du modèle a les poids $v = (0, 1)$. On avance d'un pas dans la direction $w$ : la sortie change de **1**. « Le modèle se sert donc de l'âge. » Que réponds-tu ?'''
+indices = [
+  '''Change l'âge seul, puis le revenu seul.''',
+]
+solution = '''Changer l'âge seul : $1 \times 0 = 0$. Changer le revenu seul : $1 \times 1 = 1$. La direction de la sonde mêle les deux, et tout l'effet vient du revenu.'''
+
+[[question.choix]]
+texte = '''Non : la sortie ne lit que le revenu'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : on a poussé la direction de l'âge et la sortie a suivi, ce qui prouve que l'âge entre dans le calcul'''
+erreur = 'logique:cause'
+retour = '''De combien change la sortie si l'on augmente l'âge sans toucher au revenu ?'''
+
+[[question.choix]]
+texte = '''Non : une sonde qui mêle deux nombres ne peut pas retrouver l'âge, donc sa note est fausse'''
+erreur = 'logique:forme'
+retour = '''Si l'âge et le revenu montent ensemble, leur somme renseigne-t-elle sur l'âge ?'''
+
+[[question]]
+id = 'IA-506.C3.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-506:sondes']
+enonce = '''De combien la **sortie** baisse-t-elle quand on efface la direction w ? La sortie est la somme pondérée de h avec les poids v.'''
+corrige = '''
+def baisse(h, w, v):
+    a = h[0]*w[0] + h[1]*w[1]
+    m = w[0]**2 + w[1]**2
+    c = v[0]*w[0] + v[1]*w[1]
+    return a / m * c
+'''
+depart = '''
+def baisse(h, w, v):
+    a = h[0]*w[0] + h[1]*w[1]
+    m = w[0]**2 + w[1]**2
+    c = v[0]*w[0] + v[1]*w[1]
+    return ___
+'''
+indices = [
+  '''Le nombre de retraits, fois l'effet d'un retrait.''',
+]
+solution = '''Même couche et même sonde dans les deux premiers essais. Seule la suite du modèle change, et l'effet devient nul.'''
+
+[[question.test]]
+appel = '''baisse((6, 2), (1, 1), (3, 1))'''
+attendu = '''16.0'''
+message = '''La sortie lit presque la même direction.'''
+
+[[question.test]]
+appel = '''baisse((6, 2), (1, 1), (1, -1))'''
+attendu = '''0.0'''
+message = '''La sortie est perpendiculaire à w.'''
+
+[[question.test]]
+appel = '''baisse((4, 2), (2, 0), (3, 5))'''
+cache = true
+attendu = '''12.0'''
+message = '''Et si w n'est pas de longueur 1 ?'''
+
+[[question.piege]]
+programme = '''
+def baisse(h, w, v):
+    a = h[0]*w[0] + h[1]*w[1]
+    m = w[0]**2 + w[1]**2
+    c = v[0]*w[0] + v[1]*w[1]
+    return a / m
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien vaut chaque retrait de w, du point de vue de la sortie ?'''
+
+[[question.piege]]
+programme = '''
+def baisse(h, w, v):
+    a = h[0]*w[0] + h[1]*w[1]
+    m = w[0]**2 + w[1]**2
+    c = v[0]*w[0] + v[1]*w[1]
+    return a * c
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois retires-tu w, exactement ?'''
+
+[[question]]
+id = 'IA-506.C3.E08'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:sondes']
+enonce = '''Un modèle réussit à **$<<a>>$ %**. Si on efface la direction de la sonde : **$<<b>>$ %**. Si on efface à la place une direction **au hasard** : **$<<c>>$ %**. Combien de points de perte sont **propres** à la direction de la sonde ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>-<<b>>' }
+indices = [
+  '''Combien perd-on en abîmant la couche n'importe où ?''',
+]
+solution = '''Perte avec la sonde : $<<g>>$. Perte au hasard : $<<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une partie de cette perte arriverait-elle avec n'importe quelle direction ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la perte au hasard. Et ce que la sonde ajoute ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '70', c = '86', g = '20', m = '4', r = '16', w1 = '20', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '88', b = '60', c = '85', g = '28', m = '3', r = '25', w1 = '28', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '95', b = '65', c = '83', g = '30', m = '12', r = '18', w1 = '30', w2 = '12' }

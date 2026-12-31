@@ -1,0 +1,366 @@
+
+
+[[question]]
+id = 'IA-601.C2.E01'
+type = 'probleme'
+niveau = 3
+competences = ['IA-601:reproduire']
+enonce = '''Extrait inventé. « Le modèle est entraîné sur le corpus C, version 2, sans filtrage, pendant **10 passages**, par lots de **32**, avec les graines **1 à 5**. L'exactitude est lue au dernier passage, sur le test officiel. Commande et versions des outils : annexe A. » Légende : « Moyenne ; bande : un écart-type ; courbe non lissée. »'''
+indices = [
+  '''Passe les six points un par un : données, entraînement, hasard, mesure, dessin, outils.''',
+]
+solution = '''Cet extrait est bien plus précis que la plupart des phrases vagues, et un seul réglage absent suffit à bloquer la copie.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quel réglage d'**entraînement** est absent ?'''
+solution = '''Les passages et les lots sont donnés. Rien ne dit de combien on corrige les poids à chaque pas.'''
+
+[[question.partie.choix]]
+texte = '''Le taux d'apprentissage'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le moment où l'entraînement s'arrête'''
+erreur = 'enonce:mal_lu'
+retour = '''Que fixent les 10 passages ?'''
+
+[[question.partie.choix]]
+texte = '''Le nombre d'exemples par lot'''
+erreur = 'enonce:mal_lu'
+retour = '''À quoi correspond le 32 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''L'annexe ne le donne pas non plus. Tu hésites entre **4 valeurs**. Tu veux tester chacune avec toutes les graines des auteurs. Combien d'essais ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$4 \times 5$ : les graines 1 à 5, pour chaque valeur.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'calcul:operation'
+retour = '''Pour une seule valeur, combien d'essais lances-tu ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de graines les auteurs ont-ils utilisées ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Une des quatre valeurs retombe **pile** sur la figure. Qu'écris-tu ?'''
+solution = '''Tu as choisi la valeur grâce au résultat. C'est une piste à confirmer auprès des auteurs, pas une preuve.'''
+
+[[question.partie.choix]]
+texte = '''Les quatre résultats, et comment j'ai choisi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Que la figure est refaite, avec la valeur que les auteurs ont forcément utilisée'''
+erreur = 'logique:forme'
+retour = '''Une autre erreur pourrait-elle être compensée par cette valeur ?'''
+
+[[question.partie.choix]]
+texte = '''Cette valeur seule, car les trois autres essais n'apprennent rien au lecteur'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le lecteur saura-t-il que tu as essayé quatre fois ?'''
+
+[[question]]
+id = 'IA-601.C2.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-601:reproduire']
+enonce = '''La figure montre une courbe **lissée** : chaque valeur affichée garde une part `a` de l'ancienne, et prend le reste dans le nouveau score. Rends la **dernière** valeur affichée.'''
+corrige = '''
+def lisse(y, a):
+    b = 1 - a
+    m = y[0]
+    for v in y[1:]:
+        m = a * m + b * v
+    return round(m, 3)
+'''
+depart = '''
+def lisse(y, a):
+    b = 1 - a
+    m = y[0]
+    for v in y[1:]:
+        m = ___
+    return round(m, 3)
+'''
+indices = [
+  '''Deux parts dont la somme fait 1.''',
+]
+solution = '''Une courbe lissée est en retard : le score vaut 100, elle affiche encore 19. Sans la valeur de `a`, on ne peut pas comparer deux courbes.'''
+
+[[question.test]]
+appel = '''lisse([10, 20], 0.9)'''
+tolerance = '0.001'
+attendu = '''11.0'''
+message = '''On garde 90 % de l'ancienne valeur.'''
+
+[[question.test]]
+appel = '''lisse([10, 20, 20], 0.5)'''
+tolerance = '0.001'
+attendu = '''17.5'''
+message = '''Moitié ancienne, moitié nouvelle.'''
+
+[[question.test]]
+appel = '''lisse([0, 100, 100], 0.9)'''
+tolerance = '0.001'
+cache = true
+attendu = '''19.0'''
+message = '''Et si le score saute d'un coup à 100 ?'''
+
+[[question.piege]]
+programme = '''
+def lisse(y, a):
+    b = 1 - a
+    m = y[0]
+    for v in y[1:]:
+        m = b * m + a * v
+    return round(m, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Quelle part garde-t-on de l'ancienne valeur ?'''
+
+[[question.piege]]
+programme = '''
+def lisse(y, a):
+    b = 1 - a
+    m = y[0]
+    for v in y[1:]:
+        m = m + b * v
+    return round(m, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Si l'on garde toute l'ancienne valeur, que devient une courbe plate ?'''
+
+[[question]]
+id = 'IA-601.C2.E03'
+type = 'nombre'
+niveau = 4
+competences = ['IA-601:reproduire']
+enonce = '''Un essai varie avec un écart-type de **$<<a>>$ points**. Tu compares **ton gain** de A sur B à celui de l'article : quatre moyennes indépendantes, avec le même nombre d'essais. Tu veux une tolérance de **$<<b>>$** (2 fois l'écart-type de l'écart entre les gains). Combien d'essais faut-il **par moyenne** ?'''
+reponse = '<<r>>'
+verif = { calcul = '16*<<a>>**2/<<b>>**2' }
+indices = [
+  '''Pars de la tolérance, et remonte à la variance de l'écart entre les gains.''',
+]
+solution = '''Cette variance doit valoir $<<g>>$. Or elle vaut 4 fois le carré de $<<a>>$, divisé par le nombre d'essais.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de moyennes apportent du bruit : deux, ou quatre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La tolérance, est-ce un écart-type ou deux ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', g = '0.25', r = '64', w1 = '32', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '1', g = '0.25', r = '144', w1 = '72', w2 = '36' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', g = '1', r = '100', w1 = '50', w2 = '25' }
+
+[[question]]
+id = 'IA-601.C2.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:reproduire']
+enonce = '''Article : A **90**, B **84**. Toi : A **83**, B **77**. Tolérance : **2 points** sur un score, donc environ **2,8** sur le gain, qui mêle quatre moyennes indépendantes. L'affirmation de l'article : « A bat B de 6 points. » Que conclus-tu ?'''
+indices = [
+  '''Calcule trois écarts : sur A, sur B, sur le gain.''',
+]
+solution = '''Le gain vaut 6 des deux côtés : écart nul, sous 2,8. Les deux scores perdent 7 points, bien plus que 2 : la cause est sans doute commune, par exemple des données plus difficiles.'''
+
+[[question.choix]]
+texte = '''L'affirmation tient, les niveaux non : je cherche une cause commune'''
+correct = true
+
+[[question.choix]]
+texte = '''Tout est à rejeter : aucun des deux scores ne passe, et un gain calculé sur des scores faux est faux'''
+erreur = 'logique:cause'
+retour = '''Que devient une différence si l'on retire 7 aux deux ?'''
+
+[[question.choix]]
+texte = '''Tout est confirmé : le gain est le même, et l'écart sur les scores n'a pas à figurer dans le rapport'''
+erreur = 'enonce:mal_lu'
+retour = '''Que penserait un lecteur qui trouve 83 à son tour ?'''
+
+[[question]]
+id = 'IA-601.C2.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-601:reproduire']
+enonce = '''Tu transformes leur programme en le tien, une modification à la fois. `ok[i]` vaut 1 si la version `i` retrouve la figure, 0 sinon : on suppose ce verdict sûr. La première marche, la dernière échoue, et rien ne se répare en route. Ce programme cherche la **première version qui échoue**. Corrige-le.'''
+corrige = '''
+def premier(ok):
+    a, b = 0, len(ok) - 1
+    while b - a > 1:
+        m = (a + b) // 2
+        if ok[m]:
+            a = m
+        else:
+            b = m
+    return b
+'''
+depart = '''
+def premier(ok):
+    a, b = 0, len(ok) - 1
+    while b - a > 2:
+        m = (a + b) // 2
+        if ok[m]:
+            a = m
+        else:
+            b = m
+    return b
+'''
+indices = [
+  '''`a` marche, `b` échoue. Quand peut-on s'arrêter ?''',
+]
+solution = '''On s'arrête quand `a` et `b` se touchent. Un seul verdict faux envoie la recherche du mauvais côté, sans retour : si l'écart est proche du bruit, décide chaque `ok[i]` avec plusieurs graines.'''
+
+[[question.test]]
+appel = '''premier([1, 1, 1, 0, 0])'''
+attendu = '''3'''
+message = '''La version 3 est la première à échouer.'''
+
+[[question.test]]
+appel = '''premier([1, 0])'''
+attendu = '''1'''
+message = '''Une seule modification.'''
+
+[[question.test]]
+appel = '''premier([1, 0, 0, 0, 0, 0])'''
+cache = true
+attendu = '''1'''
+message = '''Et si la toute première modification casse tout ?'''
+
+[[question.piege]]
+programme = '''
+def premier(ok):
+    a, b = 0, len(ok) - 1
+    while b - a > 2:
+        m = (a + b) // 2
+        if ok[m]:
+            a = m
+        else:
+            b = m
+    return b
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand il reste une version entre `a` et `b`, sais-tu si elle marche ?'''
+
+[[question.piege]]
+programme = '''
+def premier(ok):
+    a, b = 0, len(ok) - 1
+    while b - a > 1:
+        m = (a + b) // 2
+        if ok[m]:
+            a = m
+        else:
+            b = m
+    return a
+'''
+erreur = 'signe:sens'
+retour = '''À la fin, laquelle des deux échoue : `a` ou `b` ?'''
+
+[[question]]
+id = 'IA-601.C2.E06'
+type = 'nombre'
+niveau = 4
+competences = ['IA-601:reproduire']
+enonce = '''Tu découvres que **$<<a>>$ %** des exemples de test sont **aussi dans l'entraînement**. Le modèle réussit tous ceux-là. Les auteurs affichent **$<<b>>$ %**. Quel est son score sur les exemples vraiment **nouveaux**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Imagine 100 exemples de test. Combien sont nouveaux, et combien de ceux-là sont réussis ?''',
+]
+solution = '''Sur 100 exemples, $<<h>>$ sont nouveaux, et $<<g>>$ de ceux-là sont réussis.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Sur combien d'exemples nouveaux ces réussites sont-elles comptées ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Les exemples en double ont-ils le même taux de réussite que les autres ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '84', g = '64', h = '80', r = '80', w1 = '64', w2 = '67.2' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '73', g = '63', h = '90', r = '70', w1 = '63', w2 = '65.7' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '79', g = '39', h = '60', r = '65', w1 = '39', w2 = '47.4' }
+
+[[question]]
+id = 'IA-601.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:reproduire']
+enonce = '''Tu choisis **$<<n>>$ articles** à refaire. **$<<a>>$** n'ont pas pu être essayés : données fermées. Tu comptes **$<<b>>$ réussites**. De combien de **points** le taux de réussite monte-t-il si tu oublies les articles non essayés ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux taux, avec deux totaux différents.''',
+]
+solution = '''Sur tous les articles : $<<g>>$ %. Sur les seuls articles essayés : $<<h>>$ %. Un rapport honnête donne les deux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nouveau taux. Et la hausse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le taux sur tous les articles. Et l'autre ?'''
+
+[[question.jeu]]
+valeurs = { n = '80', a = '30', b = '20', g = '25', h = '40', r = '15', w1 = '40', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { n = '60', a = '12', b = '24', g = '40', h = '50', r = '10', w1 = '50', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { n = '100', a = '60', b = '20', g = '20', h = '50', r = '30', w1 = '50', w2 = '20' }
+
+[[question]]
+id = 'IA-601.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:reproduire']
+enonce = '''Un article contient **8 affirmations**. Tu en confirmes **7**. La seule qui tombe est celle du **titre**. Ta règle, écrite avant : au moins 75 %. Qu'écris-tu ?'''
+indices = [
+  '''La règle compte chaque affirmation pour un. Se valent-elles ?''',
+]
+solution = '''87,5 % passent, et la règle a manqué l'essentiel. La prochaine fois, écris avant de commencer quelle affirmation doit tenir.'''
+
+[[question.choix]]
+texte = '''Règle franchie, mais l'affirmation centrale tombe : je le dis en premier'''
+correct = true
+
+[[question.choix]]
+texte = '''« Refait » : la règle était fixée avant les essais, et la commenter maintenant reviendrait à tricher'''
+erreur = 'logique:forme'
+retour = '''Signaler une limite de la règle, est-ce changer le résultat ?'''
+
+[[question.choix]]
+texte = '''« Échec » : je remonte le seuil à 100 %, puisque 75 % laisse passer un article comme celui-ci'''
+erreur = 'methode:etape_oubliee'
+retour = '''À quel moment as-tu le droit de choisir le seuil ?'''

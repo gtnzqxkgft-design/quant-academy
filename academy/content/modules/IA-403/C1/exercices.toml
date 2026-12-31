@@ -1,0 +1,291 @@
+
+
+[[question]]
+id = 'IA-403.C1.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Un modèle « cahier » reverra demain des cas déjà appris : ils forment une part $<<a>>$ des demandes, et il n'y fait aucune faute. Sur les autres, il se trompe avec une chance de $<<b>>$. Quelle est son erreur vraie ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle part des demandes est vraiment nouvelle ?''',
+]
+solution = '''Part nouvelle : $<<g>>$. On la multiplie par $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Sur quelle part se trompe-t-il : la connue, ou la nouvelle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les demandes qu'il connaît déjà ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.4', b = '0.5', g = '0.6', r = '0.3', w1 = '0.2', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', b = '0.2', g = '0.3', r = '0.06', w1 = '0.14', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { a = '0.25', b = '0.6', g = '0.75', r = '0.45', w1 = '0.15', w2 = '0.6' }
+
+[[question]]
+id = 'IA-403.C1.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Modèle A : **0 %** de fautes à l'entraînement, **20 %** sur 2 000 cas nouveaux. Modèle B : **9 %**, puis **11 %** sur les mêmes 2 000 cas. Une faute coûte autant avec l'un qu'avec l'autre. Lequel mets-tu en service ?'''
+indices = [
+  '''Quel nombre ressemble à ce qui arrivera demain ?''',
+]
+solution = '''Neuf points d'écart sur 2 000 cas : le tremblement, d'environ un point, ne l'explique pas.'''
+
+[[question.choix]]
+texte = '''B : il se trompe moins sur les cas nouveaux'''
+correct = true
+
+[[question.choix]]
+texte = '''A : il a prouvé qu'il peut atteindre zéro faute, il lui manque seulement un peu d'habitude'''
+erreur = 'logique:cause'
+retour = '''Que faudrait-il à A pour refaire zéro faute demain ?'''
+
+[[question.choix]]
+texte = '''B : plus un modèle se trompe à l'entraînement, mieux il fera ensuite'''
+erreur = 'logique:cause'
+retour = '''Un modèle à 50 % à l'entraînement serait-il encore meilleur ?'''
+
+[[question]]
+id = 'IA-403.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Un modèle fixé a une erreur vraie de $<<p>>$. Quelle chance a-t-il de faire **zéro faute** sur $<<n>>$ nouveaux cas indépendants ? Au millième.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Il doit réussir le premier, et le deuxième, et…''',
+]
+solution = '''$<<g>>$, multiplié par lui-même $<<n>>$ fois. Zéro faute mesurée n'est pas zéro erreur vraie.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance de zéro faute, ou d'au moins une ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance de réussir un cas. Et tous à la suite ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.1', n = '10', g = '0.9', r = '0.349', w1 = '0.651', w2 = '0.9' }
+
+[[question.jeu]]
+valeurs = { p = '0.05', n = '40', g = '0.95', r = '0.129', w1 = '0.871', w2 = '0.95' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', n = '10', g = '0.8', r = '0.107', w1 = '0.893', w2 = '0.8' }
+
+[[question]]
+id = 'IA-403.C1.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:ecart_generalisation']
+enonce = '''De tête. Une erreur vraie de **10 %**, un test de **2 500** cas. De combien de **points de pourcentage** la mesure tremble-t-elle (un écart type) ?'''
+reponse = '0.6'
+verif = { calcul = '0.6' }
+indices = [
+  '''$\sqrt{0{,}1 \times 0{,}9}$ tombe juste, et $\sqrt{2\,500}$ aussi.''',
+]
+solution = '''$0{,}3 / 50 = 0{,}006$, soit 0,6 point. Entre 10,2 % et 9,9 %, on ne tranche pas.'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'notion:confusion'
+retour = '''C'est un nombre de fautes. Et en part des 2 500 cas ?'''
+
+[[question.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le tremblement d'un seul cas. Et la moyenne de 2 500 ?'''
+
+[[question]]
+id = 'IA-403.C1.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Seule une erreur **trop haute** t'inquiète. D'un seul côté, le risque est au plus $e^{-2n\varepsilon^2}$. Complète le **plafond** de l'erreur vraie. `f` : les fautes. `n` : les cas. `d` : le risque accepté.'''
+corrige = '''
+import math
+
+def plafond(f, n, d):
+    m = f / n
+    a = math.log(1 / d)
+    w = math.sqrt(a / (2 * n))
+    h = min(1, m + w)
+    return round(h, 3)
+'''
+depart = '''
+import math
+
+def plafond(f, n, d):
+    m = f / n
+    a = ___
+    w = math.sqrt(a / (2 * n))
+    h = min(1, m + w)
+    return round(h, 3)
+'''
+indices = [
+  '''Pose $e^{-a} = d$.''',
+]
+solution = '''Zéro faute sur 100 cas laisse encore un plafond de 12 %.'''
+
+[[question.test]]
+appel = '''plafond(50, 500, 0.05)'''
+tolerance = '0.001'
+attendu = '''0.155'''
+message = '''50 fautes sur 500.'''
+
+[[question.test]]
+appel = '''plafond(0, 100, 0.05)'''
+tolerance = '0.001'
+attendu = '''0.122'''
+message = '''Zéro faute sur 100.'''
+
+[[question.test]]
+appel = '''plafond(20, 400, 0.01)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.126'''
+message = '''Et si tu acceptes moins de risque ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def plafond(f, n, d):
+    m = f / n
+    a = math.log(2 / d)
+    w = math.sqrt(a / (2 * n))
+    h = min(1, m + w)
+    return round(h, 3)
+'''
+erreur = 'notion:confusion'
+retour = '''Combien de côtés surveilles-tu ici ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def plafond(f, n, d):
+    m = f / n
+    a = 1 / d
+    w = math.sqrt(a / (2 * n))
+    h = min(1, m + w)
+    return round(h, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Dans $e^{a} = 1/d$, comment isoles-tu $a$ ?'''
+
+[[question]]
+id = 'IA-403.C1.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Au risque de 5 %, la marge vaut environ $1{,}36 / \sqrt{n}$. Sur $<<n>>$ nouveaux cas, un modèle fixé a une erreur mesurée de $<<b>>$. Quel plafond annonces-tu pour son erreur vraie ?'''
+reponse = '<<r>>'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La marge d'abord.''',
+]
+solution = '''La marge vaut $<<g>>$. On l'ajoute à la mesure.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par $n$, ou par sa racine ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la marge. Autour de quel nombre se place-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { n = '400', b = '0.1', g = '0.068', r = '0.168', w1 = '0.1034', w2 = '0.068' }
+
+[[question.jeu]]
+valeurs = { n = '1600', b = '0.07', g = '0.034', r = '0.104', w1 = '0.0709', w2 = '0.034' }
+
+[[question.jeu]]
+valeurs = { n = '100', b = '0.2', g = '0.136', r = '0.336', w1 = '0.2136', w2 = '0.136' }
+
+[[question]]
+id = 'IA-403.C1.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-403:ecart_generalisation']
+enonce = '''$<<m>>$ modèles répondent à pile ou face, indépendamment, à un test de $<<n>>$ questions par oui ou non. Quelle est la chance qu'**au moins un** ait tout juste ? Au millième.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.001'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule d'abord la chance que tous échouent.''',
+]
+solution = '''Tous échouent avec une chance de $<<g>>$. On prend le reste.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance qu'un modèle réussisse, ou que tous échouent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance d'un modèle fixé d'avance. Et du meilleur de tous ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'calcul:operation'
+retour = '''Avec deux fois plus de modèles, ton calcul resterait-il une chance ?'''
+
+[[question.jeu]]
+valeurs = { m = '8', n = '3', g = '0.344', r = '0.656', w1 = '0.344', w2 = '0.125', w3 = '1' }
+
+[[question.jeu]]
+valeurs = { m = '10', n = '4', g = '0.524', r = '0.476', w1 = '0.524', w2 = '0.0625', w3 = '0.625' }
+
+[[question.jeu]]
+valeurs = { m = '50', n = '5', g = '0.204', r = '0.796', w1 = '0.204', w2 = '0.03125', w3 = '1.5625' }
+
+[[question]]
+id = 'IA-403.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:ecart_generalisation']
+enonce = '''Un test compte **500 photos** : **50 patients**, 10 photos presque identiques chacun. On annonce une marge calculée avec $n = 500$. Que réponds-tu ?'''
+indices = [
+  '''Si le modèle se trompe sur la première photo d'un patient, que fera-t-il sur les neuf autres ?''',
+]
+solution = '''Si les dix photos donnent la même réponse, on n'a que 50 réponses indépendantes. La marge est alors environ trois fois plus large.'''
+
+[[question.choix]]
+texte = '''Je la recalcule en comptant les 50 patients'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est juste : l'inégalité compte des cas, et une photo est un cas, d'où qu'elle vienne'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle condition relie les cas entre eux ?'''
+
+[[question.choix]]
+texte = '''Je garde $n = 500$, et je divise l'erreur mesurée par 10'''
+erreur = 'calcul:operation'
+retour = '''Est-ce la mesure qui est fausse, ou la confiance qu'on lui donne ?'''

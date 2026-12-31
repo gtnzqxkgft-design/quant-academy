@@ -1,0 +1,292 @@
+
+
+[[question]]
+id = 'IA-507.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:operateurs']
+enonce = '''Pour préparer un remplaçant, on lance le calcul lent **$<<n>>$ fois**, à **$<<b>>$ minutes** l'un, puis on entraîne pendant **$<<h>>$ heures**. Le remplaçant répond en **$<<c>>$ minute**. Au bout de combien d'usages tout ce temps est-il regagné ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>*<<b>>+60*<<h>>)/(<<b>>-<<c>>)' }
+indices = [
+  '''La préparation a deux morceaux.''',
+]
+solution = '''La préparation dure $<<g>>$ minutes, et chaque usage en rend $<<m>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''D'où viennent les exemples, et combien ont-ils coûté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les exemples sont calculés. Que reste-t-il à faire avant la première réponse ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', b = '6', h = '10', c = '1', g = '1800', m = '5', r = '360', w1 = '120', w2 = '240' }
+
+[[question.jeu]]
+valeurs = { n = '300', b = '5', h = '5', c = '1', g = '1800', m = '4', r = '450', w1 = '75', w2 = '375' }
+
+[[question.jeu]]
+valeurs = { n = '100', b = '11', h = '15', c = '1', g = '2000', m = '10', r = '200', w1 = '90', w2 = '110' }
+
+[[question]]
+id = 'IA-507.C4.E02'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:operateurs']
+enonce = '''Un remplaçant inventé fait **4 %** d'erreur avec **500** exemples, **2 %** avec **2 000**, **1 %** avec **8 000**. Si la tendance continue, combien d'exemples pour **0,5 %** ?'''
+reponse = '32000'
+verif = { calcul = '32000' }
+indices = [
+  '''Par combien les exemples sont-ils multipliés quand l'erreur est divisée par deux ?''',
+]
+solution = '''À chaque moitié d'erreur, quatre fois plus d'exemples : la précision augmente la préparation, donc le seuil.'''
+
+[[question.piege]]
+reponse = '16000'
+erreur = 'calcul:operation'
+retour = '''De 4 % à 2 %, les exemples ont-ils seulement doublé ?'''
+
+[[question.piege]]
+reponse = '14000'
+erreur = 'calcul:operation'
+retour = '''L'écart entre 500 et 2 000 est-il le même qu'entre 2 000 et 8 000 ?'''
+
+[[question]]
+id = 'IA-507.C4.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-507:operateurs']
+enonce = '''Un opérateur multiplie chaque onde par un poids. Retrouve le **poids de l'onde k** à partir d'un seul exemple : `u` est le départ sur la grille, `v` la solution. Pour mesurer une onde dans un signal, on multiplie le signal par cette onde, point par point, et on additionne.'''
+corrige = '''
+import math
+
+def poids(u, v, k):
+    n = len(u)
+    c = 2 * math.pi * k / n
+    a = b = 0
+    for i in range(n):
+        s = math.sin(c * i)
+        a += u[i] * s
+        b += v[i] * s
+    return round(b / a, 3)
+'''
+depart = '''
+import math
+
+def poids(u, v, k):
+    n = len(u)
+    c = 2 * math.pi * k / n
+    a = b = 0
+    for i in range(n):
+        s = math.sin(c * i)
+        a += u[i] * s
+        b += v[i] * s
+    return round(___, 3)
+'''
+indices = [
+  '''`a` mesure l'onde dans le départ, `b` la même onde dans la solution.''',
+]
+solution = '''Un exemple qui contient l'onde fixe son poids. Si `a` vaut 0, l'onde est absente du départ, et cet exemple ne t'apprend rien sur elle.'''
+
+[[question.test]]
+appel = '''poids([0, 2, 0, -2], [0, 1, 0, -1], 1)'''
+tolerance = '0.001'
+attendu = '''0.5'''
+message = '''Une onde seule.'''
+
+[[question.test]]
+appel = '''poids([1, 3, 1, -1], [1, 1.5, 1, 0.5], 1)'''
+tolerance = '0.001'
+attendu = '''0.25'''
+message = '''La même onde, posée sur un niveau constant.'''
+
+[[question.test]]
+appel = '''poids([0, 6, 0, -4, 0, 4, 0, -6], [0, 3, 0, -1, 0, 0, 0, 0], 2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.2'''
+message = '''Et pour une onde deux fois plus rapide ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def poids(u, v, k):
+    n = len(u)
+    c = 2 * math.pi * k / n
+    a = b = 0
+    for i in range(n):
+        s = math.sin(c * i)
+        a += u[i] * s
+        b += v[i] * s
+    return round(a / b, 3)
+'''
+erreur = 'fraction:inverse'
+retour = '''Si la solution est plus faible que le départ, le poids dépasse-t-il 1 ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def poids(u, v, k):
+    n = len(u)
+    c = 2 * math.pi / n
+    a = b = 0
+    for i in range(n):
+        s = math.sin(c * i)
+        a += u[i] * s
+        b += v[i] * s
+    return round(b / a, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Ton onde change-t-elle quand k passe de 1 à 2 ?'''
+
+[[question]]
+id = 'IA-507.C4.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:operateurs']
+enonce = '''Une barre a deux cases, et les effets s'additionnent. Tes trois exemples ont tous **la même chaleur des deux côtés** : (10 ; 10), (20 ; 20), (30 ; 30). Le remplaçant y est exact. Tu lui demandes **(40 ; 0)**. Que vaut sa réponse ?'''
+indices = [
+  '''Écris les trois équations. Combien sont vraiment différentes ?''',
+]
+solution = '''Les trois disent la même chose : la somme $a + b$ des deux coefficients. Une infinité de couples convient.'''
+
+[[question.choix]]
+texte = '''Elle est arbitraire : rien ne sépare l'effet des deux cases'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est fiable : trois exemples pour deux nombres à trouver, il en reste même un pour vérifier'''
+erreur = 'logique:cause'
+retour = '''Le deuxième exemple t'apprend-il quelque chose que le premier ne disait pas ?'''
+
+[[question.choix]]
+texte = '''Elle est à peu près fiable, puisque 40 degrés reste assez proche des 30 degrés déjà vus'''
+erreur = 'logique:cause'
+retour = '''Quel exemple avait une case froide et une case chaude ?'''
+
+[[question]]
+id = 'IA-507.C4.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-507:operateurs']
+enonce = '''En chaque point, la vraie loi transforme u en **$u - u^3$**. Un remplaçant **linéaire** multiplie u par un poids w. Il a appris w sur un seul exemple, **u = $<<a>>$**, où il est exact. Quel est son écart (sa réponse moins la vraie valeur) en **u = $<<c>>$** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le poids d'abord : par combien la vraie loi multiplie-t-elle l'exemple ?''',
+]
+solution = '''Le poids vaut $1 - u^2$ pris sur l'exemple, soit $<<w>>$. Le remplaçant répond $<<g>>$, la vraie loi donne $<<h>>$. L'écart grandit comme le cube de u.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la réponse du remplaçant. Et la vraie valeur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le poids appris est-il exactement 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', c = '2', w = '0.75', g = '1.5', h = '-6', r = '7.5', w1 = '1.5', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', c = '3', w = '0.75', g = '2.25', h = '-24', r = '26.25', w1 = '2.25', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { a = '0.4', c = '2', w = '0.84', g = '1.68', h = '-6', r = '7.68', w1 = '1.68', w2 = '8' }
+
+[[question]]
+id = 'IA-507.C4.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:operateurs']
+enonce = '''On enchaîne un remplaçant. À chaque pas, l'erreur déjà là est multipliée par **$<<q>>$**, puis il s'en ajoute **$<<p>>$**. Vers quelle valeur l'erreur se stabilise-t-elle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Une fois stable, l'erreur est la même avant et après le pas.''',
+]
+solution = '''On résout $e = <<q>> e + <<p>>$, donc $<<g>> e = <<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'erreur ajoutée à un pas. Celle des pas d'avant disparaît-elle entièrement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Avec cette valeur, l'erreur est-elle la même avant et après un pas ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', q = '0.6', g = '0.4', r = '0.5', w1 = '0.2', w2 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { p = '0.3', q = '0.9', g = '0.1', r = '3', w1 = '0.3', w2 = '0.333333' }
+
+[[question.jeu]]
+valeurs = { p = '0.6', q = '0.7', g = '0.3', r = '2', w1 = '0.6', w2 = '0.857143' }
+
+[[question]]
+id = 'IA-507.C4.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-507:operateurs']
+enonce = '''Une annonce se compare à un calcul classique de **$<<s>>$ s**. Bien réglé, il prend **$<<k>>$ fois moins** de temps. Le remplaçant répond presque aussitôt, après **$<<h>>$ heures** de préparation. Ton étude compte **$<<n>>$ calculs**. Préparation comprise, combien de fois va-t-elle plus vite avec lui ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Compare deux durées totales, dans la même unité.''',
+]
+solution = '''Calcul réglé : $<<g>>$ s en tout. Remplaçant : $<<m>>$ s de préparation.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quel calcul classique lancerais-tu vraiment ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Combien de secondes dans une heure ?'''
+
+[[question.jeu]]
+valeurs = { n = '36000', s = '20', k = '10', h = '5', g = '72000', m = '18000', r = '4', w1 = '40', w2 = '240' }
+
+[[question.jeu]]
+valeurs = { n = '27000', s = '40', k = '8', h = '15', g = '135000', m = '54000', r = '2.5', w1 = '20', w2 = '150' }
+
+[[question.jeu]]
+valeurs = { n = '90000', s = '12', k = '4', h = '5', g = '270000', m = '18000', r = '15', w1 = '60', w2 = '900' }
+
+[[question]]
+id = 'IA-507.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:operateurs']
+enonce = '''Les **éléments finis** sont une méthode classique, qui découpe le problème en petits morceaux. « Une fois entraîné, un réseau informé par la physique répond parfois plus vite qu'eux. C'est donc lui qu'il faut choisir. » Que réponds-tu ?'''
+indices = [
+  '''Quelles dépenses la phrase laisse-t-elle de côté ?''',
+]
+solution = '''Un bilan de 2024 donne l'avantage aux éléments finis, en temps de résolution et en précision, sur les cas étudiés.'''
+
+[[question.choix]]
+texte = '''Il faut aussi compter l'entraînement, la précision et les usages'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : l'utilisateur ne voit que le temps de réponse, c'est donc le seul qu'il faut comparer'''
+erreur = 'methode:etape_oubliee'
+retour = '''Si le départ change et qu'il faut réentraîner, que voit l'utilisateur ?'''
+
+[[question.choix]]
+texte = '''Non : une comparaison de 2024 suffit à écarter tous les réseaux, quel que soit le nombre d'usages prévu'''
+erreur = 'logique:forme'
+retour = '''Sur quels problèmes cette comparaison a-t-elle été faite ?'''

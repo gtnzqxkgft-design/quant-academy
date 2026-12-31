@@ -1,0 +1,342 @@
+
+
+[[question]]
+id = 'IA-505.C1.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preferences_humaines']
+enonce = '''Dans chaque paire, une réponse plaît davantage. Chaque juge la choisit avec une chance de **$<<q>>$ %**, sans regarder l'autre juge. Quelle part d'accord entre deux juges, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<q>>*<<q>>+(100-<<q>>)*(100-<<q>>))/100' }
+indices = [
+  '''Ils peuvent aussi choisir ensemble l'autre réponse.''',
+]
+solution = '''Ensemble sur la préférée : $<<g>>$ %. Ensemble sur l'autre : $<<h>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et quand les deux choisissent la moins aimée ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''As-tu retiré deux fois des paires où les deux juges s'écartent ensemble ?'''
+
+[[question.jeu]]
+valeurs = { q = '60', g = '36', h = '16', r = '52', w1 = '36', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { q = '80', g = '64', h = '4', r = '68', w1 = '64', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { q = '75', g = '56.25', h = '6.25', r = '62.5', w1 = '56.25', w2 = '50' }
+
+[[question]]
+id = 'IA-505.C1.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-505:preferences_humaines']
+enonce = '''Le chemin inverse. Deux juges s'accordent sur une part `acc`, au moins 0,5. Chacun choisit la réponse la plus aimée avec la même chance `q`, au moins 0,5. Retrouve `q`, sachant que $acc = \frac{1 + (2q-1)^2}{2}$.'''
+corrige = '''
+import math
+
+def fiable(acc):
+    e = math.sqrt(2*acc - 1)
+    q = (1 + e) / 2
+    return round(q, 3)
+'''
+depart = '''
+import math
+
+def fiable(acc):
+    e = math.sqrt(___)
+    q = (1 + e) / 2
+    return round(q, 3)
+'''
+indices = [
+  '''Isole d'abord le carré.''',
+]
+solution = '''Avec 72,6 % d'accord, `q` vaut environ 0,836, si toutes les paires sont aussi difficiles les unes que les autres.'''
+
+[[question.test]]
+appel = '''fiable(0.68)'''
+tolerance = '0.001'
+attendu = '''0.8'''
+message = '''68 % d'accord.'''
+
+[[question.test]]
+appel = '''fiable(0.5)'''
+tolerance = '0.001'
+attendu = '''0.5'''
+message = '''Le niveau d'une pièce.'''
+
+[[question.test]]
+appel = '''fiable(0.726)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.836'''
+message = '''Et avec le taux d'InstructGPT ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def fiable(acc):
+    e = math.sqrt(acc)
+    q = (1 + e) / 2
+    return round(q, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Dans la formule, que faut-il défaire avant de prendre la racine ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def fiable(acc):
+    e = math.sqrt(2*acc - 1)
+    q = e
+    return round(q, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''`e` vaut-il `q`, ou deux fois `q` moins un ?'''
+
+[[question]]
+id = 'IA-505.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preferences_humaines']
+enonce = '''Chaque juge rejette **$<<q>>$ %** des réponses. Ils sont en **désaccord** sur **$<<d>>$ %** d'entre elles. Combien vaut le kappa ?'''
+reponse = '<<r>>'
+verif = { calcul = '1-50*<<d>>/(<<q>>*(100-<<q>>))' }
+indices = [
+  '''Combien de désaccords attendrait-on par hasard ? L'un rejette et l'autre accepte, ou l'inverse.''',
+]
+solution = '''Désaccords attendus : $<<g>>$ %. Le kappa vaut 1 moins le rapport des désaccords observés aux attendus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''Le hasard donne-t-il ici un accord sur deux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'accord brut. Et le hasard ?'''
+
+[[question.jeu]]
+valeurs = { q = '10', d = '9', g = '18', r = '0.5', w1 = '0.82', w2 = '0.91' }
+
+[[question.jeu]]
+valeurs = { q = '20', d = '8', g = '32', r = '0.75', w1 = '0.84', w2 = '0.92' }
+
+[[question.jeu]]
+valeurs = { q = '20', d = '40', g = '32', r = '-0.25', w1 = '0.2', w2 = '0.6' }
+
+[[question]]
+id = 'IA-505.C1.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preferences_humaines']
+enonce = '''Les mêmes juges, la même consigne. On ajoute au lot **cinquante réponses franchement mauvaises**. Le kappa passe de **0,1** à **0,6**. Que conclus-tu ?'''
+indices = [
+  '''Qu'est-ce qui a changé entre les deux mesures ?''',
+]
+solution = '''On ne compare deux kappas que sur des lots semblables.'''
+
+[[question.choix]]
+texte = '''Le lot a changé, pas la qualité des juges'''
+correct = true
+
+[[question.choix]]
+texte = '''Les juges ont progressé : un kappa six fois plus grand ne peut pas venir du seul choix des réponses'''
+erreur = 'logique:cause'
+retour = '''Qu'ont appris les juges entre les deux mesures ?'''
+
+[[question.choix]]
+texte = '''Le premier kappa contenait une erreur de calcul, car une mesure corrigée du hasard ne dépend pas du lot'''
+erreur = 'notion:confusion'
+retour = '''De quoi dépend l'accord attendu par hasard ?'''
+
+[[question]]
+id = 'IA-505.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preferences_humaines']
+enonce = '''A gagne **$<<g>>$ duels** et en perd **$<<p>>$**. Pour éviter une force infinie, on ajoute **une victoire et une défaite fictives**. Quel est le rapport de la force de A à celle de B ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<g>>+1)/(<<p>>+1)' }
+indices = [
+  '''Corrige les deux comptes, puis divise.''',
+]
+solution = '''$<<m>>$ victoires pour $<<n>>$ défaites.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu ajouté aussi la victoire fictive ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:confusion'
+retour = '''C'est une chance de gagner. Et le rapport des forces ?'''
+
+[[question.jeu]]
+valeurs = { g = '11', p = '0', m = '12', n = '1', r = '12', w1 = '11', w2 = '0.9230769231' }
+
+[[question.jeu]]
+valeurs = { g = '8', p = '1', m = '9', n = '2', r = '4.5', w1 = '4', w2 = '0.8181818182' }
+
+[[question.jeu]]
+valeurs = { g = '13', p = '3', m = '14', n = '4', r = '3.5', w1 = '3.25', w2 = '0.7777777778' }
+
+[[question]]
+id = 'IA-505.C1.E06'
+type = 'code'
+niveau = 4
+competences = ['IA-505:preferences_humaines']
+enonce = '''Cherche l'écart de score **le plus vraisemblable** en essayant tous les écarts de -3 à 3, de 0,1 en 0,1. `v` est le logarithme de la chance de voir `g` victoires et `p` défaites. Ajoute la part des défaites.'''
+corrige = '''
+import math
+
+def meilleur(g, p):
+    but, top = None, -1e9
+    for k in range(-30, 31):
+        d = k / 10
+        c = 1/(1+math.exp(-d))
+        v = g*math.log(c)
+        v += p*math.log(1-c)
+        if v > top:
+            but, top = d, v
+    return but
+'''
+depart = '''
+import math
+
+def meilleur(g, p):
+    but, top = None, -1e9
+    for k in range(-30, 31):
+        d = k / 10
+        c = 1/(1+math.exp(-d))
+        v = g*math.log(c)
+        v += ___
+        if v > top:
+            but, top = d, v
+    return but
+'''
+indices = [
+  '''Une défaite a une chance `1-c`.''',
+]
+solution = '''Pour 30 contre 10, on trouve 1,1, proche de ln(3). Sans défaite, la recherche bute sur son bord : le vrai maximum n'existe pas.'''
+
+[[question.test]]
+appel = '''meilleur(30, 10)'''
+attendu = '''1.1'''
+message = '''30 victoires, 10 défaites.'''
+
+[[question.test]]
+appel = '''meilleur(10, 20)'''
+attendu = '''-0.7'''
+message = '''A perd plus souvent.'''
+
+[[question.test]]
+appel = '''meilleur(5, 0)'''
+cache = true
+attendu = '''3.0'''
+message = '''Et sans aucune défaite ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def meilleur(g, p):
+    but, top = None, -1e9
+    for k in range(-30, 31):
+        d = k / 10
+        c = 1/(1+math.exp(-d))
+        v = g*math.log(c)
+        v += p*math.log(c)
+        if v > top:
+            but, top = d, v
+    return but
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelle est la chance d'une défaite, si `c` est celle d'une victoire ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def meilleur(g, p):
+    but, top = None, -1e9
+    for k in range(-30, 31):
+        d = k / 10
+        c = 1/(1+math.exp(d))
+        v = g*math.log(c)
+        v += p*math.log(1-c)
+        if v > top:
+            but, top = d, v
+    return but
+'''
+erreur = 'signe:sens'
+retour = '''Quand `d` monte, la chance `c` doit-elle monter ou descendre ?'''
+
+[[question]]
+id = 'IA-505.C1.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-505:preferences_humaines']
+enonce = '''Un panel compte **$<<s>>$ % d'experts**, le reste est débutant. A obtient **$<<m>>$ %** des voix au total, et **$<<a>>$ %** chez les experts. Quelle part des **débutants** préfère A, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(100*<<m>>-<<s>>*<<a>>)/(100-<<s>>)' }
+indices = [
+  '''Combien de points du total viennent des experts ?''',
+]
+solution = '''Les experts apportent $<<g>>$ points. Il en reste $<<h>>$, à rapporter à la part des débutants, $<<n>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux groupes ont-ils la même taille ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Ce sont des points du total. Quelle part du seul groupe des débutants ?'''
+
+[[question.jeu]]
+valeurs = { s = '80', m = '74', a = '80', g = '64', h = '10', n = '20', r = '50', w1 = '68', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { s = '60', m = '66', a = '90', g = '54', h = '12', n = '40', r = '30', w1 = '42', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { s = '75', m = '65', a = '80', g = '60', h = '5', n = '25', r = '20', w1 = '50', w2 = '5' }
+
+[[question]]
+id = 'IA-505.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preferences_humaines']
+enonce = '''Une équipe retire du test **toutes les paires où les juges sont en désaccord**. Son modèle devine alors 90 % des choix, contre 71 % avant. « Il est bien meilleur. » Que réponds-tu ?'''
+indices = [
+  '''Quelles paires ont disparu ?''',
+]
+solution = '''Le modèle est le même. On annonce les deux chiffres, et la part de paires retirées.'''
+
+[[question.choix]]
+texte = '''Le test est devenu plus facile'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : les paires retirées n'avaient pas de bonne réponse, et ne disaient donc rien du modèle'''
+erreur = 'logique:cause'
+retour = '''Que doit faire le modèle devant une question qui divise les gens ?'''
+
+[[question.choix]]
+texte = '''Le modèle a appris à éviter les paires difficiles, ce qui est un progrès réel pour l'utilisateur'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui a retiré les paires : le modèle, ou l'équipe ?'''

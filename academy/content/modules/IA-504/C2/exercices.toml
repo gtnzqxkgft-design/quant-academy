@@ -1,0 +1,296 @@
+
+
+[[question]]
+id = 'IA-504.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:parallelisme']
+enonce = '''Une part **fixe** de **$<<a>>$ h**, puis **$<<b>>$ h** de calcul par jeu de données. Avec **$<<n>>$ cartes**, tu traites **$<<n>>$ jeux** au lieu d'un, un par carte. La part fixe ne grandit pas. Combien de fois plus vite qu'une carte seule sur ces **mêmes $<<n>>$ jeux** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>+<<b>>*<<n>>)/(<<a>>+<<b>>)' }
+indices = [
+  '''Combien d'heures mettrait une carte seule sur tous les jeux ?''',
+]
+solution = '''Seule : $<<g>>$ h. À plusieurs : $<<h>>$ h. Le plafond de tout à l'heure supposait un travail de taille fixe. Ici, le travail grandit avec les cartes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La part fixe a-t-elle été partagée, elle aussi ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu gardé un seul jeu de données, ou pris tous les jeux ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '90', n = '8', g = '730', h = '100', r = '7.3', w1 = '8', w2 = '4.706' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '80', n = '4', g = '340', h = '100', r = '3.4', w1 = '4', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '45', n = '10', g = '455', h = '50', r = '9.1', w1 = '10', w2 = '5.263' }
+
+[[question]]
+id = 'IA-504.C2.E02'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:parallelisme']
+enonce = '''Avec **8 cartes**, un calcul va **4 fois** plus vite qu'avec une. On suppose une part fixe, un reste qui se partage bien, et aucun autre coût. Quelle accélération ne pourras-tu **jamais dépasser** ?'''
+reponse = '7'
+verif = { calcul = '7' }
+indices = [
+  '''Prends 1 pour la durée sur une carte. Écris la durée sur huit, avec la part fixe $s$.''',
+]
+solution = '''$s + (1 - s)/8 = 1/4$, donc $7s/8 = 1/8$ et $s = 1/7$. Le plafond vaut $1/s$.'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le nombre de cartes. Que se passe-t-il si tu en ajoutes ?'''
+
+[[question.piege]]
+reponse = '32'
+erreur = 'logique:cause'
+retour = '''En ajoutant des cartes, la part fixe diminue-t-elle ?'''
+
+[[question]]
+id = 'IA-504.C2.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-504:parallelisme']
+enonce = '''La phase d'**addition** d'un anneau de n cartes. `g[i][j]` : le morceau j sur la carte i. Au tour 0, la carte i envoie le morceau i à sa voisine. Ensuite, elle envoie le morceau qu'elle **vient de recevoir**. Quel morceau j part au tour t ?'''
+corrige = '''
+def anneau(g):
+    n = len(g)
+    for t in range(n - 1):
+        for i in range(n):
+            j = (i - t) % n
+            v = (i + 1) % n
+            g[v][j] += g[i][j]
+    s = []
+    for j in range(n):
+        s.append(g[j-1][j])
+    return s
+'''
+depart = '''
+def anneau(g):
+    n = len(g)
+    for t in range(n - 1):
+        for i in range(n):
+            j = ___
+            v = (i + 1) % n
+            g[v][j] += g[i][j]
+    s = []
+    for j in range(n):
+        s.append(g[j-1][j])
+    return s
+'''
+indices = [
+  '''Suis la carte 2 : elle envoie le morceau 2, puis celui que la carte 1 lui a donné.''',
+]
+solution = '''Chaque morceau fait le tour en ramassant une valeur par carte. Au dernier tour, le total du morceau j est sur la carte j − 1.'''
+
+[[question.test]]
+appel = '''anneau([[1, 2], [3, 4]])'''
+attendu = '''[4, 6]'''
+message = '''Deux cartes, un seul tour.'''
+
+[[question.test]]
+appel = '''anneau([[1, 2, 3], [4, 5, 6], [7, 8, 9]])'''
+attendu = '''[12, 15, 18]'''
+message = '''Trois cartes, deux tours.'''
+
+[[question.test]]
+appel = '''anneau([[1, 2, 3, 4], [5, 6, 7, 8], [1, 1, 1, 1], [2, 0, 1, 3]])'''
+cache = true
+attendu = '''[9, 9, 12, 16]'''
+message = '''Et avec quatre cartes, donc trois tours ?'''
+
+[[question.piege]]
+programme = '''
+def anneau(g):
+    n = len(g)
+    for t in range(n - 1):
+        for i in range(n):
+            j = i
+            v = (i + 1) % n
+            g[v][j] += g[i][j]
+    s = []
+    for j in range(n):
+        s.append(g[j-1][j])
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Au tour 1, la carte renvoie-t-elle le même morceau qu'au tour 0 ?'''
+
+[[question.piege]]
+programme = '''
+def anneau(g):
+    n = len(g)
+    for t in range(n - 1):
+        for i in range(n):
+            j = (i + t) % n
+            v = (i + 1) % n
+            g[v][j] += g[i][j]
+    s = []
+    for j in range(n):
+        s.append(g[j-1][j])
+    return s
+'''
+erreur = 'signe:sens'
+retour = '''Au tour 0, quel morceau la carte 2 a-t-elle reçu de la carte 1 ?'''
+
+[[question]]
+id = 'IA-504.C2.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:parallelisme']
+enonce = '''Un pas demande **$<<a>>$ s** de calcul, partagé entre $n$ cartes. Puis chaque carte envoie son gradient à **une seule** carte, l'une après l'autre : **$<<b>>$ s par carte**, donc $n$ fois cette durée. Quel nombre de cartes donne le pas **le plus court** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>/<<b>>)**0.5' }
+indices = [
+  '''Un terme baisse avec $n$, l'autre monte. Cherche où ils sont égaux.''',
+]
+solution = '''Le produit des deux termes est constant : leur somme est la plus petite quand ils sont égaux. $n^2 = <<g>>$. Au-delà, chaque carte ajoutée **ralentit** le pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour ce nombre de cartes, compare le calcul et l'échange : sont-ils égaux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Quelle durée obtiens-tu avec ce nombre ? Et avec deux fois moins ?'''
+
+[[question.jeu]]
+valeurs = { a = '32', b = '0.5', g = '64', r = '8', w1 = '64', w2 = '32' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '0.5', g = '100', r = '10', w1 = '100', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '36', b = '0.25', g = '144', r = '12', w1 = '144', w2 = '72' }
+
+[[question]]
+id = 'IA-504.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:parallelisme']
+enonce = '''Un pas dure **$<<a>>$ ms** sur une carte. On coupe chaque matrice entre **8 cartes**. Le modèle a **$<<c>>$ couches**, et les échanges prennent **$<<e>>$ ms par couche**. Combien de fois plus vite ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/(<<a>>/8+<<c>>*<<e>>)' }
+indices = [
+  '''La nouvelle durée : le calcul partagé, plus tous les échanges.''',
+]
+solution = '''Calcul : $<<g>>$ ms. Échanges : $<<h>>$ ms.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le temps passé à échanger ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Combien de couches échangent ?'''
+
+[[question.jeu]]
+valeurs = { a = '800', c = '40', e = '2.5', g = '100', h = '100', r = '4', w1 = '8', w2 = '7.8' }
+
+[[question.jeu]]
+valeurs = { a = '640', c = '20', e = '1', g = '80', h = '20', r = '6.4', w1 = '8', w2 = '7.9' }
+
+[[question.jeu]]
+valeurs = { a = '400', c = '15', e = '2', g = '50', h = '30', r = '5', w1 = '8', w2 = '7.69' }
+
+[[question]]
+id = 'IA-504.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:parallelisme']
+enonce = '''**8 machines** de **8 cartes**. Liens rapides dans une machine, réseau lent entre elles. Le modèle tient sur 8 cartes réunies, pas sur 4. Comment utiliser les 64 cartes ?'''
+indices = [
+  '''Quel découpage échange le plus souvent ?''',
+]
+solution = '''Chaque machine porte une copie, coupée en huit. Les huit copies moyennent leurs gradients une fois par pas.'''
+
+[[question.choix]]
+texte = '''Les matrices dans chaque machine, les exemples entre machines'''
+correct = true
+
+[[question.choix]]
+texte = '''Les exemples dans chaque machine, les matrices entre machines, pour que chaque carte garde une copie entière'''
+erreur = 'methode:notion'
+retour = '''Une copie entière tient-elle sur une carte ?'''
+
+[[question.choix]]
+texte = '''Les matrices sur les 64 cartes à la fois, pour que chacune ait le plus petit morceau possible'''
+erreur = 'methode:etape_oubliee'
+retour = '''Par quel réseau passeraient les échanges de chaque couche ?'''
+
+[[question]]
+id = 'IA-504.C2.E07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-504:parallelisme']
+enonce = '''À la chaîne, une carte passe ses sorties à la suivante. Un petit lot : **$<<b>>$ textes** de **$<<l>>$ jetons** (morceaux de mots). Chaque jeton est une liste de **$<<d>>$ nombres**, à **2 octets** chacun. Combien de Mo (millions d'octets) passent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>*<<l>>*<<d>>*2/10**6' }
+indices = [
+  '''Combien de nombres en tout ?''',
+]
+solution = '''$<<g>>$ millions de nombres, à 2 octets.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''As-tu compté des nombres, ou des octets ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de textes y a-t-il dans le petit lot ?'''
+
+[[question.jeu]]
+valeurs = { b = '8', l = '1000', d = '4000', g = '32', r = '64', w1 = '32', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { b = '4', l = '2000', d = '5000', g = '40', r = '80', w1 = '40', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { b = '16', l = '500', d = '2000', g = '16', r = '32', w1 = '16', w2 = '2' }
+
+[[question]]
+id = 'IA-504.C2.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:parallelisme']
+enonce = '''À l'aller, trois cartes à la chaîne mettent **$<<a>>$ s**, **$<<b>>$ s** et **$<<c>>$ s** par petit lot. **$<<m>>$ petits lots** passent, et les transferts sont négligés. Au bout de combien de secondes le dernier sort-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>+<<c>>+(<<m>>-1)*<<b>>' }
+indices = [
+  '''Le premier traverse tout. Ensuite, qui donne le rythme ?''',
+]
+solution = '''Le premier sort à $<<g>>$ s. Puis un toutes les $<<b>>$ s, le rythme de la carte la plus lente.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Un petit lot attend-il que le précédent soit sorti de toute la chaîne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le temps passé sur les deux autres cartes ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '5', c = '3', m = '11', g = '10', r = '60', w1 = '110', w2 = '55' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '4', c = '2', m = '21', g = '7', r = '87', w1 = '147', w2 = '84' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '6', c = '2', m = '11', g = '11', r = '71', w1 = '121', w2 = '66' }

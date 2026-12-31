@@ -1,0 +1,308 @@
+
+
+[[question]]
+id = 'IA-602.C5.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-602:ecrire_article']
+enonce = '''Ta conclusion a besoin de **$<<a>>$ affirmations**. Chacune a **$<<b>>$ %** de risque d'être fausse. Tu ne sais pas si ces risques sont liés. Quelle chance **minimale**, en %, que toutes soient justes ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '100-<<a>>*<<b>>' }
+indices = [
+  '''Au pire, les erreurs n'arrivent jamais ensemble.''',
+]
+solution = '''Les risques s'ajoutent : $<<g>>$ % au total.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance d'une seule. Et les autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance que tout soit juste, ou le risque ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', g = '10', r = '90', w1 = '98', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '5', g = '30', r = '70', w1 = '95', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '3', g = '24', r = '76', w1 = '97', w2 = '24' }
+
+[[question]]
+id = 'IA-602.C5.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:ecrire_article']
+enonce = '''Le tableau : « base : **70** ; base + module + deux fois plus de données : **75** ». Le texte : « Le gain de 5 points **vient du module**. » Que manque-t-il ?'''
+indices = [
+  '''Combien de choses ont changé entre les deux lignes ?''',
+]
+solution = '''Si cette ligne donne 75, on ne voit aucun apport du module avec ces données doublées, à la marge près. Si elle donne 70, l'affirmation tient mieux. Pour savoir si le module aide seul, il faut aussi la ligne « base + module ».'''
+
+[[question.choix]]
+texte = '''Une ligne « base + données », sans le module'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : le tableau montre la base et la méthode complète, ce qui suffit pour attribuer un gain'''
+erreur = 'logique:cause'
+retour = '''Deux choses ont changé. Laquelle a fait monter le score ?'''
+
+[[question.choix]]
+texte = '''Une troisième ligne, avec encore plus de données et le même module'''
+erreur = 'methode:etape_oubliee'
+retour = '''Cette ligne isole-t-elle le module ?'''
+
+[[question]]
+id = 'IA-602.C5.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-602:ecrire_article']
+enonce = '''Beaucoup de chemins, mais combien de **mesures** ? Rends la liste triée des mesures atteintes depuis un article. Une lettre absente de `cite` est une mesure.'''
+corrige = '''
+def src(cite, a):
+    if a not in cite:
+        return [a]
+    s = set()
+    for b in cite[a]:
+        s.update(src(cite, b))
+    return sorted(s)
+'''
+depart = '''
+def src(cite, a):
+    if a not in cite:
+        return [a]
+    s = set()
+    for b in cite[a]:
+        s.update(___)
+    return sorted(s)
+'''
+indices = [
+  '''Un ensemble (`set`) garde chaque lettre une seule fois.''',
+]
+solution = '''On remonte tous les chemins, et l'ensemble efface les répétitions.'''
+
+[[question.test]]
+appel = '''src({"A":"M","B":"MA"}, "B")'''
+attendu = '''['M']'''
+message = '''Deux chemins, une mesure.'''
+
+[[question.test]]
+appel = '''src({"A":"M","B":"AN"}, "B")'''
+attendu = '''['M', 'N']'''
+message = '''Deux mesures, M et N.'''
+
+[[question.test]]
+appel = '''src({"A":"M","B":"A","C":"AB"}, "C")'''
+cache = true
+attendu = '''['M']'''
+message = '''Et si tout passe par A ?'''
+
+[[question.piege]]
+programme = '''
+def src(cite, a):
+    if a not in cite:
+        return [a]
+    s = set()
+    for b in cite[a]:
+        s.update(b)
+    return sorted(s)
+'''
+erreur = 'notion:confusion'
+retour = '''A est-il une mesure, ou un article qui en cite une ?'''
+
+[[question.piege]]
+programme = '''
+def src(cite, a):
+    if a not in cite:
+        return []
+    s = set()
+    for b in cite[a]:
+        s.update(src(cite, b))
+    return sorted(s)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand tu arrives à une mesure, que dois-tu rapporter ?'''
+
+[[question]]
+id = 'IA-602.C5.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:ecrire_article']
+enonce = '''Une étude dit « gain, **sur 40 phrases seulement** ». À chaque recopie, cette réserve survit avec une chance de **$<<p>>$** (nombre inventé), indépendamment des autres recopies. Après **$<<n>>$ recopies** à la suite, quelle chance qu'elle soit encore là ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Elle doit survivre à chaque recopie.''',
+]
+solution = '''$<<p>>^{<<n>>}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est après une seule recopie. Et les suivantes ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance qu'elle survive, ou qu'elle ait disparu ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '3', r = '0.125', w1 = '0.5', w2 = '0.875' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', n = '2', r = '0.64', w1 = '0.8', w2 = '0.36' }
+
+[[question.jeu]]
+valeurs = { p = '0.6', n = '3', r = '0.216', w1 = '0.6', w2 = '0.784' }
+
+[[question]]
+id = 'IA-602.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:ecrire_article']
+enonce = '''La réussite passe de **$<<a>>$ %** à **$<<b>>$ %**. Par combien le nombre d'**erreurs** est-il divisé ?'''
+reponse = '<<r>>'
+verif = { calcul = '(100-<<a>>)/(100-<<b>>)' }
+indices = [
+  '''Combien d'erreurs sur 100 avant, puis après ?''',
+]
+solution = '''Erreurs : $<<g>>$ %, puis $<<h>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''C'est le gain en points. Et le rapport entre les erreurs ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu comparé les réussites, ou les erreurs ?'''
+
+[[question.jeu]]
+valeurs = { a = '98', b = '99.5', g = '2', h = '0.5', r = '4', w1 = '1.5', w2 = '1.02' }
+
+[[question.jeu]]
+valeurs = { a = '97', b = '99', g = '3', h = '1', r = '3', w1 = '2', w2 = '1.02' }
+
+[[question.jeu]]
+valeurs = { a = '95', b = '97.5', g = '5', h = '2.5', r = '2', w1 = '2.5', w2 = '1.03' }
+
+[[question]]
+id = 'IA-602.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:ecrire_article']
+enonce = '''Une légende dit : « Moyenne des **trois meilleures** graines sur dix, pour la lisibilité. » Les deux méthodes sont traitées ainsi. Que demandes-tu ?'''
+indices = [
+  '''Une méthode très irrégulière a-t-elle de bons meilleurs essais ?''',
+]
+solution = '''Le tri avantage la méthode la plus irrégulière : ses meilleurs essais montent haut, ses pires ne se voient plus.'''
+
+[[question.choix]]
+texte = '''Les dix graines : ce tri favorise la méthode la plus irrégulière'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien de plus : le tri est annoncé en légende, et il s'applique aux deux méthodes de la même façon'''
+erreur = 'logique:cause'
+retour = '''Si une seule des deux est très irrégulière, qui gagne à ce tri ?'''
+
+[[question.choix]]
+texte = '''Les trois plus mauvaises graines, pour rester prudent dans la comparaison'''
+erreur = 'logique:forme'
+retour = '''En quoi un tri dans l'autre sens serait-il plus fidèle ?'''
+
+[[question]]
+id = 'IA-602.C5.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-602:ecrire_article']
+enonce = '''A et B répondent aux mêmes **n** questions. a et b : leurs réponses justes. ma et mb : leurs réponses **non notées**. Rends l'écart A moins B, en points, **au pire** puis **au mieux** pour A.'''
+corrige = '''
+def ecart(a, ma, b, mb, n):
+    bas = a - (b + mb)
+    haut = (a + ma) - b
+    c = 100 / n
+    return c * bas, c * haut
+'''
+depart = '''
+def ecart(a, ma, b, mb, n):
+    bas = ___
+    haut = (a + ma) - b
+    c = 100 / n
+    return c * bas, c * haut
+'''
+indices = [
+  '''Au pire pour A, ses absentes sont fausses. Et celles de B ?''',
+]
+solution = '''Premier nombre positif : A gagne sur ces questions. Second nombre négatif : B gagne. Sinon, zéro est entre les deux ou à un bord, et on ne peut pas affirmer qu'une méthode gagne.'''
+
+[[question.test]]
+appel = '''ecart(150, 10, 130, 0, 200)'''
+attendu = '''(10.0, 15.0)'''
+message = '''B est noté en entier.'''
+
+[[question.test]]
+appel = '''ecart(80, 5, 70, 5, 100)'''
+attendu = '''(5.0, 15.0)'''
+message = '''Des absentes des deux côtés.'''
+
+[[question.test]]
+appel = '''ecart(80, 0, 70, 20, 100)'''
+cache = true
+attendu = '''(-10.0, 10.0)'''
+message = '''Et si B a beaucoup d'absentes ?'''
+
+[[question.piege]]
+programme = '''
+def ecart(a, ma, b, mb, n):
+    bas = a - b
+    haut = (a + ma) - b
+    c = 100 / n
+    return c * bas, c * haut
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Au pire pour A, que valent les absentes de B ?'''
+
+[[question.piege]]
+programme = '''
+def ecart(a, ma, b, mb, n):
+    bas = (a + ma) - (b + mb)
+    haut = (a + ma) - b
+    c = 100 / n
+    return c * bas, c * haut
+'''
+erreur = 'signe:sens'
+retour = '''Au pire pour A, ses propres absentes sont-elles justes ?'''
+
+[[question]]
+id = 'IA-602.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:ecrire_article']
+enonce = '''Douze jeux de questions. Trois sont écartés, car « bruités », **après** avoir vu les résultats. Gain moyen sur neuf : **2 ± 0,8**. Sur douze : **0,5 ± 1**. Qu'écris-tu ?'''
+indices = [
+  '''Que perdrait le lecteur s'il ne voyait que l'un des deux nombres ?''',
+]
+solution = '''Total sur douze : 6 points. Total sur neuf : 18. Les trois écartés perdent donc 4 points en moyenne : le choix porte toute la conclusion.'''
+
+[[question.choix]]
+texte = '''Les deux gains, la raison et le moment du tri ; la conclusion suit les douze'''
+correct = true
+
+[[question.choix]]
+texte = '''Le gain sur neuf jeux, avec la raison technique du tri expliquée en une phrase dans la partie méthode'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le lecteur saura-t-il que le tri a changé la conclusion ?'''
+
+[[question.choix]]
+texte = '''Rien : un tri décidé après coup rend toute l'expérience inutilisable, même sur les douze jeux'''
+erreur = 'logique:forme'
+retour = '''Le résultat sur les douze dépend-il de ce tri ?'''

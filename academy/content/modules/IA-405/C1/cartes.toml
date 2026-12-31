@@ -1,0 +1,1159 @@
+# Parcours en cartes de IA-405.C1. Regret, hasard fixe, borne de confiance, comparaison des règles. Exemples inventés, sauf l'essai de 1985 et l'article de 2002.
+
+[[notion]]
+id = 'IA-405.C1:regret'
+titre = '''Compter ce que l'on a manqué'''
+competence = 'IA-405:bandits'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-405.C1:hasard'
+titre = '''Garder une part de hasard'''
+competence = 'IA-405:bandits'
+questions = ['P2', 'K02', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-405.C1:borne'
+titre = '''Être optimiste avec mesure'''
+competence = 'IA-405:bandits'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-405.C1:juger'
+titre = '''Comparer les règles, voir leurs limites'''
+competence = 'IA-405:bandits'
+questions = ['P4', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-405.C1.P1'
+indices = [
+  '''Combien perd-on à chaque fois que l'on joue B ?''',
+]
+solution = '''$10 \times (0{,}8 - 0{,}5)$.'''
+
+[[point.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est ce que B a rapporté. Et ce que A aurait rapporté ?'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''B n'a-t-il rien rapporté du tout ?'''
+
+[[point]]
+id = 'IA-405.C1.P2'
+indices = [
+  '''Quelle part des tours va au mauvais bras ?''',
+]
+solution = '''$800 \times 0{,}05 \times 0{,}3$.'''
+
+[[point.piege]]
+reponse = '24'
+erreur = 'methode:etape_oubliee'
+retour = '''Un tirage au hasard tombe-t-il à chaque fois sur le mauvais bras ?'''
+
+[[point.piege]]
+reponse = '40'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un nombre de tours. Combien coûte chacun ?'''
+
+[[point]]
+id = 'IA-405.C1.P3'
+indices = [
+  '''La marge d'abord : une division, puis une racine.''',
+]
+solution = '''$0{,}5 + \sqrt{16 / 100}$.'''
+
+[[point.piege]]
+reponse = '0.4'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la marge seule. À quoi s'ajoute-t-elle ?'''
+
+[[point.piege]]
+reponse = '0.66'
+erreur = 'calcul:operation'
+retour = '''As-tu pris la racine ?'''
+
+[[point]]
+id = 'IA-405.C1.P4'
+indices = [
+  '''La chance d'un échec, deux fois de suite.''',
+]
+solution = '''$0{,}1 \times 0{,}1$.'''
+
+[[point.piege]]
+reponse = '0.81'
+erreur = 'signe:sens'
+retour = '''C'est la chance de deux réussites.'''
+
+[[point.piege]]
+reponse = '0.1'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un seul échec. Et le deuxième ?'''
+
+[[question]]
+id = 'IA-405.C1.K01'
+type = 'qcm'
+niveau = 1
+competences = ['IA-405:bandits']
+enonce = '''Place Nord : 3 jours, **2 bons**. Place Sud : 1 jour, **raté**. Il te reste **100 jours**. Quel plan choisis-tu ?'''
+solution = '''Un seul jour ne dit presque rien de Sud. Quelques essais coûtent peu, et leur résultat sert pendant tout le reste.'''
+
+[[question.choix]]
+texte = '''Retester Sud quelques fois, puis trancher'''
+correct = true
+
+[[question.choix]]
+texte = '''Rester à Nord jusqu'au bout, puisque deux bons jours sur trois valent mieux que zéro'''
+erreur = 'logique:cause'
+retour = '''Combien de jours as-tu passés à Sud pour en juger ?'''
+
+[[question.choix]]
+texte = '''Tirer la place au sort chaque matin, jusqu'au centième jour'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que fais-tu de ce que tu apprends en route ?'''
+
+[[question]]
+id = 'IA-405.C1.K02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Deux boutons rapportent 1 ou 0. A réussit son premier essai, B rate le sien. Ensuite, tu prends chaque fois **la meilleure moyenne**. Quand reprends-tu B ?'''
+solution = '''La moyenne de B reste à 0, faute d'essai. Celle de A garde son premier 1 : elle baisse peut-être, mais reste au-dessus de 0.'''
+
+[[question.choix]]
+texte = '''À aucun moment'''
+correct = true
+
+[[question.choix]]
+texte = '''Dès que A enchaîne plusieurs échecs et que sa moyenne descend assez bas'''
+erreur = 'calcul:operation'
+retour = '''Avec une réussite au compteur, la moyenne de A peut-elle atteindre 0 ?'''
+
+[[question.choix]]
+texte = '''Une fois sur deux environ'''
+erreur = 'enonce:mal_lu'
+retour = '''Ta règle contient-elle un tirage au sort ?'''
+
+[[question]]
+id = 'IA-405.C1.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Un **bras** est un choix possible. A rapporte en moyenne **$<<a>>$ €** par tour, B **$<<b>>$ €**. Tu as joué A **$<<n>>$ fois** et B **$<<m>>$ fois**. Le **regret** : ce que le meilleur bras aurait rapporté en moyenne à chaque tour, moins ce que tes bras rapportent en moyenne. Combien ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que perd-on en jouant A ? Et en jouant B ?''',
+]
+solution = '''Jouer A ne coûte rien. Chaque tour sur B coûte $<<g>>$ €.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Quels tours coûtent quelque chose : ceux du meilleur bras, ou les autres ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''B n'a-t-il rien rapporté pendant ces tours ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.7', b = '0.4', n = '60', m = '20', g = '0.3', r = '6', w1 = '18', w2 = '14' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '0.4', n = '30', m = '50', g = '0.5', r = '25', w1 = '15', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.5', n = '70', m = '40', g = '0.1', r = '4', w1 = '7', w2 = '24' }
+
+[[question]]
+id = 'IA-405.C1.K04'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''A rapporte **0,7 €** en moyenne, B **0,4 €**. Tu joues B, et par chance tu gagnes **1 €**. Quel est le regret de ce tour ?'''
+solution = '''Le regret juge le choix, pas la chance. Il compare des moyennes.'''
+
+[[question.choix]]
+texte = '''0,3 €, l'écart des deux moyennes'''
+correct = true
+
+[[question.choix]]
+texte = '''−0,3 €, car j'ai reçu 1 € alors que A ne rapporte que 0,7 € en moyenne'''
+erreur = 'notion:confusion'
+retour = '''Compare-t-on ce que tu as reçu, ou ce que ton choix valait ?'''
+
+[[question.choix]]
+texte = '''0 €, puisque j'ai gagné'''
+erreur = 'logique:cause'
+retour = '''Un coup de chance rend-il B meilleur que A ?'''
+
+[[question]]
+id = 'IA-405.C1.K05'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Tu as noté toutes tes recettes pendant un an. Peux-tu calculer ton **regret exact** ?'''
+solution = '''Tu n'as que des moyennes observées. Le regret sert à juger une règle, sur le papier ou dans une simulation où l'on a choisi les vraies moyennes.'''
+
+[[question.choix]]
+texte = '''Non : il me manque les vraies moyennes des places'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : je prends la meilleure moyenne de mon carnet, et je retire ma recette de chaque jour'''
+erreur = 'notion:confusion'
+retour = '''La moyenne de ton carnet est-elle celle de la place, ou celle de tes essais ?'''
+
+[[question.choix]]
+texte = '''Oui, à condition d'avoir essayé chaque place au moins une fois'''
+erreur = 'logique:cause'
+retour = '''Après un seul essai, connais-tu la moyenne d'une place ?'''
+
+[[question]]
+id = 'IA-405.C1.K06'
+type = 'code'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Calcule le **regret** d'une suite de choix. `moy` : la vraie moyenne de chaque bras. `choix` : les numéros des bras joués, à partir de 0.'''
+corrige = '''
+def regret(moy, choix):
+    top = max(moy)
+    total = 0
+    for c in choix:
+        total += top - moy[c]
+    return round(total, 3)
+'''
+depart = '''
+def regret(moy, choix):
+    top = max(moy)
+    total = 0
+    for c in choix:
+        total += ___
+    return round(total, 3)
+'''
+indices = [
+  '''Un tour sur le meilleur bras doit ajouter 0.''',
+]
+solution = '''Chaque tour ajoute l'écart entre le meilleur bras et le bras joué. Le programme reçoit les vraies moyennes : dans la vie, personne ne te les donne.'''
+
+[[question.test]]
+appel = '''regret([0.7, 0.4], [0, 1, 1])'''
+tolerance = '0.001'
+attendu = '''0.6'''
+message = '''Un bon choix, deux mauvais.'''
+
+[[question.test]]
+appel = '''regret([0.7, 0.4], [0, 0])'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''Le meilleur bras, deux fois.'''
+
+[[question.test]]
+appel = '''regret([0.2, 0.5, 0.4], [0, 0, 2])'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.7'''
+message = '''Et si le meilleur bras n'est pas le premier ?'''
+
+[[question.piege]]
+programme = '''
+def regret(moy, choix):
+    top = max(moy)
+    total = 0
+    for c in choix:
+        total += moy[c]
+    return round(total, 3)
+'''
+erreur = 'notion:confusion'
+retour = '''Si tu joues deux fois le meilleur bras, que doit valoir `total` ?'''
+
+[[question.piege]]
+programme = '''
+def regret(moy, choix):
+    top = max(moy)
+    total = 0
+    for c in choix:
+        total += top
+    return round(total, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que retires-tu à `top` pour tenir compte du bras joué ?'''
+
+[[question.piege]]
+programme = '''
+def regret(moy, choix):
+    top = max(moy)
+    total = 0
+    for c in choix:
+        total += moy[c] - top
+    return round(total, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Un regret peut-il être négatif ?'''
+
+[[question]]
+id = 'IA-405.C1.K07'
+type = 'probleme'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Trois messages. Part de gens qui cliquent : **0,10**, **0,08** et **0,03**. Sur 1 000 envois : **500** du premier, **300** du deuxième, **200** du troisième.'''
+solution = '''On prend l'écart de chaque message au meilleur, puis on multiplie par ses envois.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de clics perd-on, en moyenne, à **chaque envoi du troisième** ?'''
+reponse = '0.07'
+verif = { calcul = '0.07' }
+solution = '''$0{,}10 - 0{,}03$.'''
+
+[[question.partie.piege]]
+reponse = '0.05'
+erreur = 'enonce:mal_lu'
+retour = '''Compares-tu au meilleur message, ou au deuxième ?'''
+
+[[question.partie.piege]]
+reponse = '0.03'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est ce qu'il rapporte. Et ce qu'il fait perdre ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel est le **regret total**, en clics ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''$300 \times 0{,}02 + 200 \times 0{,}07 = 6 + 14$.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les envois du deuxième message ?'''
+
+[[question.partie.piege]]
+reponse = '80'
+erreur = 'signe:sens'
+retour = '''Est-ce ce que tu as obtenu, ou ce que tu as manqué ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On double les envois en gardant **les mêmes parts**. Le regret…'''
+solution = '''Des parts fixes donnent un regret qui grandit en ligne droite.'''
+
+[[question.partie.choix]]
+texte = '''Double aussi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Reste le même, puisque les parts entre les trois messages n'ont pas bougé'''
+erreur = 'logique:cause'
+retour = '''Combien d'envois du troisième message fais-tu maintenant ?'''
+
+[[question.partie.choix]]
+texte = '''Baisse, car on connaît mieux les messages'''
+erreur = 'logique:cause'
+retour = '''As-tu changé ta façon d'envoyer ?'''
+
+[[question]]
+id = 'IA-405.C1.K08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« Sur une partie, la règle 1 a encaissé **52 €** et la règle 2 **47 €**. La règle 1 a donc le **plus petit regret**. » Que réponds-tu ?'''
+solution = '''Les gains reçus mélangent le choix et la chance. On compare les regrets sur beaucoup de parties simulées.'''
+
+[[question.choix]]
+texte = '''On ne sait pas encore : une seule partie contient trop de chance'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : le regret est ce qui manque à la recette, donc la plus grosse recette a le plus petit regret'''
+erreur = 'notion:confusion'
+retour = '''La recette d'un soir est-elle la valeur moyenne des choix ?'''
+
+[[question.choix]]
+texte = '''Non : c'est la règle 2, car elle a sûrement exploré davantage'''
+erreur = 'logique:forme'
+retour = '''Qu'est-ce qui te montre qu'elle a plus exploré ?'''
+
+[[question]]
+id = 'IA-405.C1.K09'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Tu sais déjà que A est meilleur que B. Tu gardes pourtant **10 %** de tours tirés au hasard entre A et B. Quelle part des tours va à **B**, en % ?'''
+reponse = '5'
+unite = '%'
+verif = { calcul = '5' }
+indices = [
+  '''Sur qui tombe le tirage ?''',
+]
+solution = '''Le tirage tombe sur A une fois sur deux.'''
+
+[[question.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Le tirage ne peut-il pas tomber sur A ?'''
+
+[[question.piege]]
+reponse = '50'
+erreur = 'enonce:mal_lu'
+retour = '''Tires-tu au hasard à chaque tour ?'''
+
+[[question]]
+id = 'IA-405.C1.K10'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Deux bras, dont le meilleur est **déjà connu**. Leur écart de gain moyen : **$<<d>>$**. Tu gardes une part de hasard de **$<<p>>$**, sans jamais la baisser. Quel regret après **$<<n>>$ tours**, en moyenne ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de tours sur le mauvais bras ?''',
+]
+solution = '''Le mauvais bras est joué $<<g>>$ fois en moyenne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un tirage au hasard tombe-t-il à chaque fois sur le mauvais bras ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un nombre de tours. Combien coûte chacun ?'''
+
+[[question.jeu]]
+valeurs = { n = '2000', p = '0.1', d = '0.3', g = '100', r = '30', w1 = '60', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { n = '500', p = '0.2', d = '0.4', g = '50', r = '20', w1 = '40', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { n = '1000', p = '0.1', d = '0.2', g = '50', r = '10', w1 = '20', w2 = '50' }
+
+[[question]]
+id = 'IA-405.C1.K11'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Après une phase d'essais, le regret vaut déjà **20**. Ensuite, le hasard fixe ajoute **0,01** par tour. Combien de tours après cette phase le regret atteint-il **50** ?'''
+reponse = '3000'
+verif = { calcul = '3000' }
+indices = [
+  '''Combien reste-t-il à ajouter ?''',
+]
+solution = '''$(50 - 20) / 0{,}01$.'''
+
+[[question.piege]]
+reponse = '5000'
+erreur = 'methode:etape_oubliee'
+retour = '''Le regret part-il de zéro ?'''
+
+[[question.piege]]
+reponse = '7000'
+erreur = 'signe:sens'
+retour = '''Les 20 du départ sont-ils déjà comptés, ou encore à atteindre ?'''
+
+[[question]]
+id = 'IA-405.C1.K12'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Réussite réelle : A **0,6**, B **0,8**. Chaque réussite rapporte 1. Tu essaies chaque bras **une fois**, puis tu suis la meilleure moyenne, **sans hasard**.'''
+solution = '''Une règle qui n'essaie plus peut se tromper pour toujours.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle est la chance que A réussisse **et** que B rate au départ ? Les essais sont indépendants.'''
+reponse = '0.12'
+forme = 'probabilite'
+verif = { calcul = '0.12' }
+solution = '''$0{,}6 \times 0{,}2$. Tu restes alors sur A.'''
+
+[[question.partie.piege]]
+reponse = '0.48'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la chance que B rate, ou qu'il réussisse ?'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'échec de B. Et la réussite de A ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Dans ce cas, quel regret sur les **1 000 tours suivants** ?'''
+reponse = '200'
+verif = { calcul = '200' }
+solution = '''$1\,000 \times (0{,}8 - 0{,}6)$.'''
+
+[[question.partie.piege]]
+reponse = '600'
+erreur = 'notion:confusion'
+retour = '''C'est ce que A rapporte. Que rapporterait B ?'''
+
+[[question.partie.piege]]
+reponse = '800'
+erreur = 'methode:etape_oubliee'
+retour = '''A ne rapporte-t-il rien pendant ce temps ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien ce seul cas ajoute-t-il au **regret moyen**, sur tous les départs possibles ?'''
+reponse = '24'
+verif = { calcul = '24' }
+solution = '''$0{,}12 \times 200$. Et ce coût grandit en ligne droite avec le nombre de tours.'''
+
+[[question.partie.piege]]
+reponse = '200'
+erreur = 'methode:etape_oubliee'
+retour = '''Ce cas arrive-t-il à chaque fois ?'''
+
+[[question.partie.piege]]
+reponse = '176'
+erreur = 'signe:sens'
+retour = '''As-tu pris la chance de ce cas, ou celle de tous les autres ?'''
+
+[[question]]
+id = 'IA-405.C1.K13'
+type = 'code'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Mets une **moyenne** à jour à chaque gain, sans garder la liste. Avant chaque tour, `m` est la moyenne des gains déjà vus.'''
+corrige = '''
+def moyenne(gains):
+    m, n = 0, 0
+    for g in gains:
+        n += 1
+        m += (g - m) / n
+    return round(m, 3)
+'''
+depart = '''
+def moyenne(gains):
+    m, n = 0, 0
+    for g in gains:
+        n += 1
+        m += ___
+    return round(m, 3)
+'''
+indices = [
+  '''L'écart entre le gain et la moyenne, réparti sur les n essais.''',
+]
+solution = '''Le premier essai compte entièrement, le centième pour un centième. Un bras très joué a donc une moyenne qui ne bouge presque plus.'''
+
+[[question.test]]
+appel = '''moyenne([1, 0, 1])'''
+tolerance = '0.001'
+attendu = '''0.667'''
+message = '''Deux réussites sur trois.'''
+
+[[question.test]]
+appel = '''moyenne([4, 2])'''
+tolerance = '0.001'
+attendu = '''3.0'''
+message = '''Deux gains différents.'''
+
+[[question.test]]
+appel = '''moyenne([2, 0, 0, 6])'''
+tolerance = '0.001'
+cache = true
+attendu = '''2.0'''
+message = '''Et si un gros gain arrive à la fin ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(gains):
+    m, n = 0, 0
+    for g in gains:
+        n += 1
+        m += g / n
+    return round(m, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Après 4 puis 2, une moyenne peut-elle dépasser 4 ?'''
+
+[[question.piege]]
+programme = '''
+def moyenne(gains):
+    m, n = 0, 0
+    for g in gains:
+        n += 1
+        m += g - m
+    return round(m, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Après le deuxième gain, que reste-t-il du premier dans `m` ?'''
+
+[[question]]
+id = 'IA-405.C1.K14'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« Avec 10 % de hasard, on finit par bien connaître tous les bras. Le regret **cesse** donc de grandir. » Que réponds-tu ?'''
+solution = '''Savoir ne suffit pas : la règle continue de tirer au sort.'''
+
+[[question.choix]]
+texte = '''Non : on sait, mais on paie encore des essais inutiles'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : une fois le meilleur bras repéré, la règle le joue à tous les tours qui suivent'''
+erreur = 'enonce:mal_lu'
+retour = '''Que fait la règle pendant les 10 % de tours au hasard ?'''
+
+[[question.choix]]
+texte = '''Non : avec du hasard, on ne peut pas repérer le meilleur bras'''
+erreur = 'logique:cause'
+retour = '''Après des milliers d'essais de chaque bras, les moyennes sont-elles encore floues ?'''
+
+[[question]]
+id = 'IA-405.C1.K15'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''A : moyenne **0,6** sur **100 essais**. B : moyenne **0,5** sur **4 essais**. Tu donnes à chacun **la plus haute valeur encore plausible**. Lequel passe devant ?'''
+solution = '''Quatre essais laissent une grande marge. Cent essais en laissent une petite.'''
+
+[[question.choix]]
+texte = '''B, car on le connaît encore très mal'''
+correct = true
+
+[[question.choix]]
+texte = '''A, car sa moyenne est plus haute et repose sur vingt-cinq fois plus d'essais'''
+erreur = 'enonce:mal_lu'
+retour = '''Compare-t-on les moyennes, ou ce qu'elles pourraient encore valoir ?'''
+
+[[question.choix]]
+texte = '''Aucun des deux : leurs moyennes sont trop proches'''
+erreur = 'methode:etape_oubliee'
+retour = '''La marge est-elle la même pour 4 et pour 100 essais ?'''
+
+[[question]]
+id = 'IA-405.C1.K16'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Les gains sont **entre 0 et 1**. L'**indice** d'un bras est sa moyenne plus une marge : $\sqrt{2 \ln t / n}$. Ici, $n$ est son nombre d'essais et $t$ le nombre total de tours. Moyenne **$<<m>>$**, $n = <<n>>$, $\ln t = <<l>>$. Quel indice ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule d'abord ce qui est sous la racine.''',
+]
+solution = '''Sous la racine : $<<g>>$. On prend la racine, puis on ajoute la moyenne. Si les gains allaient de 0 à $M$, il faudrait multiplier la marge par $M$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la marge seule. À quoi s'ajoute-t-elle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''As-tu pris la racine ?'''
+
+[[question.jeu]]
+valeurs = { m = '0.4', l = '4.5', n = '36', g = '0.25', r = '0.9', w1 = '0.5', w2 = '0.65' }
+
+[[question.jeu]]
+valeurs = { m = '0.6', l = '8', n = '400', g = '0.04', r = '0.8', w1 = '0.2', w2 = '0.64' }
+
+[[question.jeu]]
+valeurs = { m = '0.3', l = '6', n = '75', g = '0.16', r = '0.7', w1 = '0.4', w2 = '0.46' }
+
+[[question]]
+id = 'IA-405.C1.K17'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Un bras n'est **plus joué** depuis longtemps. Que devient sa marge $\sqrt{2 \ln t / n}$ ?'''
+solution = '''$n$ reste fixe, $\ln t$ monte. Un jour, son indice repasse devant, et il a droit à un nouvel essai.'''
+
+[[question.choix]]
+texte = '''Elle remonte lentement'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle reste figée, puisqu'aucun nouvel essai ne change ce que l'on sait de lui'''
+erreur = 'methode:etape_oubliee'
+retour = '''Dans la formule, qu'est-ce qui bouge à chaque tour, même sans le jouer ?'''
+
+[[question.choix]]
+texte = '''Elle baisse, car le temps passe'''
+erreur = 'signe:sens'
+retour = '''Le temps $t$ est-il en haut ou en bas de la fraction ?'''
+
+[[question]]
+id = 'IA-405.C1.K18'
+type = 'ordre'
+niveau = 2
+competences = ['IA-405:bandits']
+enonce = '''Jouer avec une **borne de confiance**. Les gains sont déjà ramenés entre 0 et 1. Remets les gestes dans l'ordre.'''
+elements = [
+  '''Essayer chaque bras une fois''',
+  '''Calculer la moyenne de chaque bras''',
+  '''Ajouter à chaque moyenne sa marge''',
+  '''Jouer le bras au plus haut total''',
+  '''Noter le gain, puis refaire les calculs''',
+]
+indices = [
+  '''Peut-on calculer une moyenne sans aucun essai ?''',
+]
+solution = '''Le premier geste évite de diviser par zéro. Les quatre autres se répètent à chaque tour.'''
+
+[[question]]
+id = 'IA-405.C1.K19'
+type = 'code'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Écris l'**indice** d'un bras, pour des gains entre 0 et 1. `somme` : ses gains. `n` : ses essais. `t` : le nombre total de tours. En Python, `math.log` est le logarithme $\ln$.'''
+corrige = '''
+import math
+
+def indice(somme, n, t):
+    moy = somme / n
+    v = 2 * math.log(t) / n
+    b = math.sqrt(v)
+    return round(moy + b, 3)
+'''
+depart = '''
+import math
+
+def indice(somme, n, t):
+    moy = somme / n
+    v = ___
+    b = math.sqrt(v)
+    return round(moy + b, 3)
+'''
+indices = [
+  '''Le temps en haut, les essais en bas.''',
+]
+solution = '''Même moyenne, 0,5 : l'indice vaut environ 0,87 après 100 essais, et 1,68 après 10. L'écart vient du doute.'''
+
+[[question.test]]
+appel = '''indice(50, 100, 1000)'''
+tolerance = '0.001'
+attendu = '''0.872'''
+message = '''Un bras bien connu.'''
+
+[[question.test]]
+appel = '''indice(5, 10, 1000)'''
+tolerance = '0.001'
+attendu = '''1.675'''
+message = '''La même moyenne, dix fois moins d'essais.'''
+
+[[question.test]]
+appel = '''indice(5, 10, 1000000)'''
+tolerance = '0.001'
+cache = true
+attendu = '''2.162'''
+message = '''Et si le temps passe sans le jouer ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def indice(somme, n, t):
+    moy = somme / n
+    v = 2 * math.log(t)
+    b = math.sqrt(v)
+    return round(moy + b, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un bras joué 100 fois et un bras joué 10 fois ont-ils la même marge dans ton programme ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def indice(somme, n, t):
+    moy = somme / n
+    v = 2 * math.log(n) / t
+    b = math.sqrt(v)
+    return round(moy + b, 3)
+'''
+erreur = 'fraction:inverse'
+retour = '''Quand `t` grandit seul, que doit faire la marge ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def indice(somme, n, t):
+    moy = somme / n
+    v = 2 * math.log(t) / n
+    b = math.sqrt(v)
+    return round(moy - b, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Cherches-tu la valeur haute plausible, ou la valeur basse ?'''
+
+[[question]]
+id = 'IA-405.C1.K20'
+type = 'probleme'
+niveau = 4
+competences = ['IA-405:bandits']
+enonce = '''**D'où vient la marge ?** On admet l'inégalité de Hoeffding. Gains entre 0 et 1, $n$ essais indépendants : la chance que la vraie moyenne dépasse la moyenne observée d'au moins $b$ est au plus $e^{-2nb^2}$. On veut que ce plafond vaille $1/t^4$, soit $e^{-4 \ln t}$.'''
+solution = '''On choisit le risque accepté, puis on en déduit la marge.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle égalité obtient-on entre les exposants ?'''
+solution = '''Les deux signes moins disparaissent ensemble.'''
+
+[[question.partie.choix]]
+texte = '''$2nb^2 = 4 \ln t$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$-2nb^2 = 4 \ln t$'''
+erreur = 'signe:sens'
+retour = '''Les deux exposants ont-ils le même signe ?'''
+
+[[question.partie.choix]]
+texte = '''$2nb^2 = t^4$'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'exposant qui donne $1/t^4$ contient-il un logarithme ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que vaut alors $b^2$ ?'''
+solution = '''On divise les deux côtés par $2n$.'''
+
+[[question.partie.choix]]
+texte = '''$\frac{2 \ln t}{n}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\sqrt{\frac{2 \ln t}{n}}$'''
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce $b$, ou son carré ?'''
+
+[[question.partie.choix]]
+texte = '''$\frac{2n}{\ln t}$'''
+erreur = 'fraction:inverse'
+retour = '''Avec plus d'essais, la marge doit-elle grandir ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Avec $\ln t = 8$ et $n = 25$, combien vaut la marge $b$ ?'''
+reponse = '0.8'
+verif = { calcul = '0.8' }
+solution = '''$\sqrt{16 / 25}$.'''
+
+[[question.partie.piege]]
+reponse = '0.64'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est $b^2$. Et $b$ ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le nombre d'essais ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''On garde $\ln t = 8$. Combien d'essais **en tout** pour une marge **deux fois plus petite** ?'''
+reponse = '100'
+verif = { calcul = '100' }
+solution = '''$16 / 0{,}4^2$. Quatre fois plus d'essais pour deux fois moins de doute.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'calcul:operation'
+retour = '''$n$ est sous une racine. Doubler $n$ divise-t-il la marge par deux ?'''
+
+[[question.partie.piege]]
+reponse = '12.5'
+erreur = 'signe:sens'
+retour = '''Faut-il plus d'essais, ou moins, pour réduire le doute ?'''
+
+[[question]]
+id = 'IA-405.C1.K21'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« La borne de confiance vient de choisir **B**. B est donc le **meilleur** bras. » Que réponds-tu ?'''
+solution = '''Un indice élevé a deux causes : une bonne moyenne, ou peu d'essais. Regarde les deux morceaux.'''
+
+[[question.choix]]
+texte = '''Peut-être pas : B est peut-être seulement mal connu'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : l'indice contient la moyenne, donc le plus grand indice désigne la plus grande moyenne'''
+erreur = 'logique:forme'
+retour = '''Que contient l'indice, en plus de la moyenne ?'''
+
+[[question.choix]]
+texte = '''Non : cette règle choisit exprès les mauvais bras pour les éliminer'''
+erreur = 'notion:confusion'
+retour = '''Un bras mauvais et bien connu a-t-il un grand indice ?'''
+
+[[question]]
+id = 'IA-405.C1.K22'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''1985, un essai sur des nouveau-nés en détresse respiratoire. Le tirage favorise le soin qui réussit. **Onze** bébés reçoivent l'ECMO (le sang est oxygéné hors du corps) et survivent. **Un seul** reçoit le soin habituel, et meurt. Que sais-tu du taux de survie avec le **soin habituel** ?'''
+solution = '''Le tirage a protégé des bébés s'il avait raison. En échange, il n'a presque rien appris de l'autre soin.'''
+
+[[question.choix]]
+texte = '''Presque rien : un seul cas'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est nul, puisque le seul bébé qui l'a reçu est mort'''
+erreur = 'logique:cause'
+retour = '''Un soin qui sauve un bébé sur deux peut-il échouer la première fois ?'''
+
+[[question.choix]]
+texte = '''Il est d'environ la moitié, comme pour tout soin que l'on connaît mal'''
+erreur = 'logique:forme'
+retour = '''Ne pas savoir, est-ce la même chose que savoir que c'est 50 % ?'''
+
+[[question]]
+id = 'IA-405.C1.K23'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Exemple inventé. Un bras réussit vraiment avec une chance de **$<<s>>$**. Quelle est la chance que ses **$<<m>>$ premiers essais** ratent tous ? Ils sont indépendants.'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La chance d'un échec d'abord.''',
+]
+solution = '''Un échec a une chance de $<<g>>$. On la multiplie par elle-même, une fois par essai.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance que tout rate, ou que tout réussisse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un seul échec. Et les suivants ?'''
+
+[[question.jeu]]
+valeurs = { s = '0.6', m = '2', g = '0.4', r = '0.16', w1 = '0.36', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { s = '0.7', m = '2', g = '0.3', r = '0.09', w1 = '0.49', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { s = '0.6', m = '3', g = '0.4', r = '0.064', w1 = '0.216', w2 = '0.4' }
+
+[[question]]
+id = 'IA-405.C1.K24'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''**De tête.** Gains entre 0 et 1, moyennes fixes. Un bras moins bon, d'écart $\Delta$ avec le meilleur, ajoute au regret d'UCB1 au plus $8 \ln n / \Delta$ après $n$ tours, plus une constante que l'on néglige. On passe de **1 000** à **1 000 000** de tours. Par combien ce plafond est-il multiplié ?'''
+reponse = '2'
+verif = { calcul = '2' }
+indices = [
+  '''Écris un million avec une puissance de mille.''',
+]
+solution = '''$\ln(1\,000^2) = 2 \ln(1\,000)$, et $\Delta$ ne change pas. Avec un regret en ligne droite, ce serait mille fois plus.'''
+
+[[question.piege]]
+reponse = '1000'
+erreur = 'notion:confusion'
+retour = '''Est-ce $n$ que l'on compare, ou son logarithme ?'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'calcul:operation'
+retour = '''Compares-tu les logarithmes par une division, ou les zéros par une soustraction ?'''
+
+[[question]]
+id = 'IA-405.C1.K25'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''Quelle façon de faire convient le mieux, **parmi ces trois** ?'''
+solution = '''La bonne dose d'essais dépend du temps qui reste et de la stabilité des bras.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Les goûts des clients **changent chaque saison**. Tu joueras longtemps.'''
+solution = '''Un vieux bras abandonné peut redevenir bon. Il faut continuer d'aller voir.'''
+
+[[question.partie.choix]]
+texte = '''Une part fixe d'essais'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une borne sur tout le passé'''
+erreur = 'logique:cause'
+retour = '''Que valent des essais faits il y a trois saisons ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun essai'''
+erreur = 'logique:cause'
+retour = '''Comment verrais-tu que le meilleur bras a changé ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Les moyennes sont **stables**. Il reste un **million** de tours.'''
+solution = '''Le regret logarithmique prend tout son intérêt sur un temps long.'''
+
+[[question.partie.choix]]
+texte = '''Une borne sur tout le passé'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une part fixe d'essais'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien coûtent ces essais sur un million de tours ?'''
+
+[[question.partie.choix]]
+texte = '''Aucun essai'''
+erreur = 'logique:cause'
+retour = '''Que coûte une erreur de départ gardée un million de tours ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Il ne reste **qu'un seul** tour, et tu connais un peu chaque bras.'''
+solution = '''Une information sans usage futur ne vaut rien ici : on encaisse.'''
+
+[[question.partie.choix]]
+texte = '''Aucun essai'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une part fixe d'essais'''
+erreur = 'logique:cause'
+retour = '''À quel tour te servira ce que tu apprends ?'''
+
+[[question.partie.choix]]
+texte = '''Une borne sur tout le passé'''
+erreur = 'logique:cause'
+retour = '''À quoi sert d'être optimiste sur un bras que tu ne rejoueras pas ?'''
+
+[[question]]
+id = 'IA-405.C1.K26'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:bandits']
+enonce = '''« Un article de 2002 démontre un regret logarithmique pour la borne UCB1, et linéaire pour un hasard constant. La borne bat donc **tout** réglage du hasard, **à tout moment**. » Que réponds-tu ?'''
+solution = '''Le résultat sur UCB1 vaut pour tout nombre de tours, mais c'est un plafond. Le résultat linéaire ne vise que le hasard constant. Dans les essais du même article, un hasard décroissant bien réglé fait à peu près aussi bien qu'une variante réglée de la borne.'''
+
+[[question.choix]]
+texte = '''C'est trop dire : ce plafond peut être trop haut pour départager les règles sur une partie courte'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : un théorème est démontré une fois pour toutes, il classe donc les deux règles à chaque tour et pour tous les réglages'''
+erreur = 'logique:forme'
+retour = '''Un plafond sur le regret d'une règle dit-il combien l'autre règle va perdre ?'''
+
+[[question.choix]]
+texte = '''C'est faux : une preuve sur le papier n'apprend rien sur le comportement d'une règle'''
+erreur = 'logique:forme'
+retour = '''Savoir qu'une courbe est droite et l'autre non, est-ce ne rien savoir ?'''
+
+[[question]]
+id = 'IA-405.C1.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« Votre règle a un regret de **40** après 1 000 tours. Est-ce bon ? »'''
+solution = '''Un regret seul ne se juge pas. Il lui faut un repère et une pente.'''
+
+[[question.choix]]
+texte = '''« Cela dépend : quel est l'écart entre les bras, et le regret ralentit-il ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui : 40 sur 1 000 tours, cela fait 4 % de perte, ce qui est faible pour n'importe quel problème. »'''
+erreur = 'logique:cause'
+retour = '''Si l'écart entre les bras est de 0,04, quel est le pire regret possible ?'''
+
+[[question.choix]]
+texte = '''« Non : une bonne règle arrive à un regret nul une fois qu'elle a appris. »'''
+erreur = 'notion:confusion'
+retour = '''Les erreurs du début s'effacent-elles du total ?'''
+
+[[question]]
+id = 'IA-405.C1.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« Pourquoi ne pas jouer simplement le bras qui a **la meilleure moyenne** ? »'''
+solution = '''Cite le mécanisme : un bras écarté ne reçoit plus d'essai, donc sa moyenne ne se corrige plus.'''
+
+[[question.choix]]
+texte = '''« Un mauvais départ peut écarter le meilleur bras, sans retour. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Parce qu'une moyenne ne veut rien dire tant que l'on n'a pas dépassé mille essais par bras. »'''
+erreur = 'logique:forme'
+retour = '''D'où viendrait ce seuil de mille ?'''
+
+[[question.choix]]
+texte = '''« Parce qu'il faut donner la même part de tours à chaque bras. »'''
+erreur = 'notion:confusion'
+retour = '''Quel serait le regret avec des parts égales jusqu'au bout ?'''
+
+[[question]]
+id = 'IA-405.C1.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:bandits']
+enonce = '''« Une règle à **borne de confiance optimiste**, en une phrase ? »'''
+solution = '''Optimiste : on compare les valeurs hautes. Avec mesure : la marge se réduit à chaque essai.'''
+
+[[question.choix]]
+texte = '''« Je joue le bras dont la valeur haute encore plausible est la plus grande. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je joue le bras dont la valeur basse encore plausible est la plus grande, pour limiter les risques. »'''
+erreur = 'signe:sens'
+retour = '''Un bras mal connu serait-il encore essayé avec cette règle ?'''
+
+[[question.choix]]
+texte = '''« Je joue le bras le moins essayé, jusqu'à ce que tous soient à égalité. »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient la moyenne des gains dans cette règle ?'''
+
+[[question]]
+id = 'IA-405.C1.K30'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:bandits']
+enonce = '''« L'outil a envoyé **95 %** des visiteurs vers B. B est donc **nettement** meilleur que A. »'''
+solution = '''La part de visiteurs dit ce que la règle a fait. Elle ne mesure pas l'écart entre les bras.'''
+
+[[question.choix]]
+texte = '''« Pas sûr. Combien d'essais A a-t-il eus, et avec quel écart ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui : un outil qui apprend n'enverrait pas 95 % des visiteurs vers B sans un grand écart entre les deux. »'''
+erreur = 'logique:cause'
+retour = '''Avec un petit écart et beaucoup de temps, où la règle finit-elle par envoyer les gens ?'''
+
+[[question.choix]]
+texte = '''« Non : si l'outil envoie autant vers B, c'est qu'il a cessé de fonctionner. »'''
+erreur = 'logique:forme'
+retour = '''Une règle qui marche doit-elle garder un partage égal ?'''

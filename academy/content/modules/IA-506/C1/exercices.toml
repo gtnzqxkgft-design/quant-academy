@@ -1,0 +1,284 @@
+
+
+[[question]]
+id = 'IA-506.C1.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Ana seule rapporte **$<<a>>$**. Bob seul : **$<<b>>$**. Ensemble : **$<<c>>$**. Quel est l'écart entre ce qu'ils rapportent **ensemble** et la **somme** de ce qu'ils rapportent seuls ? (Négatif si ensemble ils rapportent moins.)'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>-<<a>>-<<b>>' }
+indices = [
+  '''La somme des deux d'abord.''',
+]
+solution = '''Seuls, ils font $<<g>>$ en tout. Un écart positif : ils se complètent. Négatif : ils font en partie le même travail, ou ils se gênent ; le nombre seul ne le dit pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as retiré ce que fait Ana. Et Bob ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as retiré ce que fait Bob. Et Ana ?'''
+
+[[question.jeu]]
+valeurs = { a = '15', b = '25', c = '70', g = '40', r = '30', w1 = '55', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '8', c = '55', g = '20', r = '35', w1 = '43', w2 = '47' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '35', c = '60', g = '75', r = '-15', w1 = '20', w2 = '25' }
+
+[[question]]
+id = 'IA-506.C1.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Chloé seule rapporte **10**. Ana et Bob rapportent **100** à deux, et **80** quand Chloé les rejoint. Faut-il se passer d'elle ?'''
+indices = [
+  '''Dans combien d'équipes l'as-tu vue travailler ?''',
+]
+solution = '''Un apport peut être négatif. Il vaut pour l'équipe où on l'a mesuré.'''
+
+[[question.choix]]
+texte = '''Dans cette équipe, oui. Ailleurs, il faut mesurer'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, partout : son apport est négatif, et un apport mesuré vaut pour toutes les équipes'''
+erreur = 'logique:forme'
+retour = '''Quel est son apport quand elle est seule ?'''
+
+[[question.choix]]
+texte = '''Non : seule, elle rapporte 10, donc elle ajoute au moins 10 à chaque équipe qu'elle rejoint'''
+erreur = 'logique:forme'
+retour = '''Combien fait 80 moins 100 ?'''
+
+[[question]]
+id = 'IA-506.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Ana a le seul gant **gauche**. Bob et Chloé ont chacun un gant **droit**. Une paire se vend **$<<g>>$ €**, un gant seul ne vaut rien. Quelle est la part d'Ana ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { calcul = '2*<<g>>/3' }
+indices = [
+  '''Dans combien d'ordres sur six trouve-t-elle déjà un gant droit ?''',
+]
+solution = '''Elle arrive la première dans deux ordres, et n'apporte rien. Dans les quatre autres, elle apporte toute la vente.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Bob et Chloé peuvent-ils se remplacer ? Et Ana ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que rapporte Ana quand elle arrive la première ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'logique:cause'
+retour = '''Les trois ont-ils des gants aussi rares ?'''
+
+[[question.jeu]]
+valeurs = { g = '60', r = '40', w1 = '30', w2 = '60', w3 = '20' }
+
+[[question.jeu]]
+valeurs = { g = '90', r = '60', w1 = '45', w2 = '90', w3 = '30' }
+
+[[question.jeu]]
+valeurs = { g = '120', r = '80', w1 = '60', w2 = '120', w3 = '40' }
+
+[[question]]
+id = 'IA-506.C1.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Il y a `n` joueurs. Quelle **part des ordres** place exactement un groupe précis de `k` joueurs avant toi, et les autres après ? `factorial(4)` vaut 4 × 3 × 2 × 1.'''
+corrige = '''
+from math import factorial
+
+def poids(k, n):
+    a = factorial(k)
+    b = factorial(n - 1 - k)
+    c = factorial(n)
+    return a * b / c
+'''
+depart = '''
+from math import factorial
+
+def poids(k, n):
+    a = factorial(k)
+    b = ___
+    c = factorial(n)
+    return a * b / c
+'''
+indices = [
+  '''Les k d'avant se rangent entre eux. Ceux d'après aussi.''',
+]
+solution = '''Avec ce poids, on parcourt les équipes au lieu des ordres. À dix variables : 1 024 équipes, contre plus de trois millions d'ordres.'''
+
+[[question.test]]
+appel = '''poids(0, 3)'''
+tolerance = '0.001'
+attendu = '''0.333333'''
+message = '''Tu arrives le premier des trois.'''
+
+[[question.test]]
+appel = '''poids(1, 3)'''
+tolerance = '0.001'
+attendu = '''0.166667'''
+message = '''Une seule personne précise avant toi.'''
+
+[[question.test]]
+appel = '''poids(2, 4)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.083333'''
+message = '''Et à quatre, avec deux avant toi ?'''
+
+[[question.piege]]
+programme = '''
+from math import factorial
+
+def poids(k, n):
+    a = factorial(k)
+    b = factorial(n - k)
+    c = factorial(n)
+    return a * b / c
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Avec `n = 3` et `k = 0`, combien de personnes arrivent après toi ?'''
+
+[[question.piege]]
+programme = '''
+from math import factorial
+
+def poids(k, n):
+    a = factorial(k)
+    b = factorial(n - 1 - k)
+    c = factorial(n)
+    return a / c
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Ceux qui arrivent après toi peuvent-ils changer de place entre eux ?'''
+
+[[question]]
+id = 'IA-506.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Une note vaut $x \times y$. Client de référence : $x = 1$ et $y = 1$. Ton client : $x = <<a>>$ et $y = <<b>>$. Une donnée cachée prend la valeur de la référence. Quelle est la part de $x$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-1)*(1+<<b>>)/2' }
+indices = [
+  '''Deux ordres : $y$ encore caché, puis $y$ déjà connu.''',
+]
+solution = '''$y$ caché : apport de $<<g>>$. $y$ connu : apport de $<<h>>$. Puis la moyenne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'apport quand $y$ est caché. Et quand il est connu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'apport quand $y$ est connu. Et quand il est caché ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', g = '4', h = '12', r = '8', w1 = '4', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '4', g = '6', h = '24', r = '15', w1 = '6', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '9', g = '2', h = '18', r = '10', w1 = '2', w2 = '18' }
+
+[[question]]
+id = 'IA-506.C1.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Un prêt est refusé. La part du revenu est de **−20**, la plus basse de toutes. Le conseiller dit : « Gagnez plus, et vous serez accepté. » Que réponds-tu ?'''
+indices = [
+  '''La part compare ce client à qui ?''',
+]
+solution = '''Une part explique un écart à une référence. Elle ne prédit pas l'effet d'un changement.'''
+
+[[question.choix]]
+texte = '''Il faut l'essayer : donner au modèle un revenu plus haut, et lire sa réponse'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : puisque le revenu coûte 20 points, un revenu un peu plus haut suffira à rendre ces 20 points'''
+erreur = 'logique:cause'
+retour = '''Un petit changement efface-t-il tout l'écart à la référence ?'''
+
+[[question.choix]]
+texte = '''Non : une part négative veut dire que ce modèle préfère les petits revenus'''
+erreur = 'signe:sens'
+retour = '''Le revenu de ce client est-il au-dessus, ou au-dessous de la référence ?'''
+
+[[question]]
+id = 'IA-506.C1.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Un modèle ne lit que $x$. L'écart à partager vaut **$<<g>>$**. On ajoute **$<<n>>$ copies exactes** de $x$, qu'il ne lit pas. On remplit chaque donnée cachée **d'après** celles que l'on connaît. Quelle est la part de $x$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<g>>/(<<n>>+1)' }
+indices = [
+  '''Qui apporte tout l'écart, dans un ordre donné ?''',
+]
+solution = '''Le premier arrivé apporte tout, les autres rien. Les $<<h>>$ variables ont la même chance d'être premières.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté $x$ avec ses copies ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'logique:cause'
+retour = '''Quand une copie arrive avant $x$, que reste-t-il à découvrir ?'''
+
+[[question.jeu]]
+valeurs = { g = '60', n = '2', h = '3', r = '20', w1 = '30', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { g = '120', n = '3', h = '4', r = '30', w1 = '40', w2 = '120' }
+
+[[question.jeu]]
+valeurs = { g = '90', n = '5', h = '6', r = '15', w1 = '18', w2 = '90' }
+
+[[question]]
+id = 'IA-506.C1.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:valeurs_shapley']
+enonce = '''Un auditeur demande : « Le modèle **lit**-il l'âge ? » L'âge est lié à d'autres variables. Pour lui répondre avec des parts, comment remplir les données cachées ?'''
+indices = [
+  '''Avec quel remplissage une variable non lue reçoit-elle zéro ?''',
+]
+solution = '''Une part non nulle signale alors une lecture. L'inverse est moins sûr : deux effets contraires peuvent s'annuler. Le mieux reste de changer l'âge seul et de lire la réponse.'''
+
+[[question.choix]]
+texte = '''Sans regarder les variables connues : une variable non lue reçoit alors zéro'''
+correct = true
+
+[[question.choix]]
+texte = '''D'après les variables connues : les cas sont plus réalistes, donc les parts disent mieux ce que lit le modèle'''
+erreur = 'logique:cause'
+retour = '''Quelle part recevait une copie que le modèle ne lisait pas ?'''
+
+[[question.choix]]
+texte = '''Peu importe : les deux remplissages donnent les mêmes parts dès que le modèle est bien entraîné'''
+erreur = 'logique:forme'
+retour = '''L'écart entre les deux vient-il du modèle, ou du lien entre les variables ?'''

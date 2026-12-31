@@ -1,0 +1,332 @@
+
+
+[[question]]
+id = 'IA-507.C1.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Loi : $y' = 3 - y$. Courbe proposée : $y = <<a>>\,t$. Combien vaut son résidu en $t = <<b>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Mets tout à gauche avant de calculer.''',
+]
+solution = '''Le résidu est $y' + y - 3$. Pente : $<<a>>$. Hauteur : $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passée la pente de la courbe ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le 3 de la loi ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '0.7', g = '1.4', r = '0.4', w1 = '-1.6', w2 = '3.4' }
+
+[[question.jeu]]
+valeurs = { a = '1.5', b = '0.8', g = '1.2', r = '-0.3', w1 = '-1.8', w2 = '2.7' }
+
+[[question.jeu]]
+valeurs = { a = '2.5', b = '0.4', g = '1', r = '0.5', w1 = '-2', w2 = '3.5' }
+
+[[question]]
+id = 'IA-507.C1.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Calcule le résidu de $y' = -k\,y$ pour **n'importe quelle** fonction `f`, sans la dériver à la main. Il manque la pente, prise entre deux points très proches.'''
+corrige = '''
+def residu(f, k, t):
+    h = 0.001
+    haut = f(t + h)
+    bas = f(t - h)
+    d = (haut - bas) / (2 * h)
+    return d + k * f(t)
+'''
+depart = '''
+def residu(f, k, t):
+    h = 0.001
+    haut = f(t + h)
+    bas = f(t - h)
+    d = ___
+    return d + k * f(t)
+'''
+indices = [
+  '''Une différence de hauteurs, divisée par une différence d'instants.''',
+]
+solution = '''Les deux instants sont séparés de `2 * h`. Les réseaux dérivent sans cette approximation, par rétropropagation.'''
+
+[[question.test]]
+appel = '''residu(lambda t: 1 - t, 1, 2)'''
+tolerance = '0.001'
+attendu = '''-2.0'''
+message = '''Une droite.'''
+
+[[question.test]]
+appel = '''residu(lambda t: t * t, 3, 1)'''
+tolerance = '0.001'
+attendu = '''5.0'''
+message = '''Un carré, avec k = 3.'''
+
+[[question.test]]
+appel = '''residu(lambda t: 4, 2, 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''8.0'''
+message = '''Et une constante ?'''
+
+[[question.piege]]
+programme = '''
+def residu(f, k, t):
+    h = 0.001
+    haut = f(t + h)
+    bas = f(t - h)
+    d = (haut - bas) / h
+    return d + k * f(t)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle distance sépare `t - h` de `t + h` ?'''
+
+[[question.piege]]
+programme = '''
+def residu(f, k, t):
+    h = 0.001
+    haut = f(t + h)
+    bas = f(t - h)
+    d = (haut - bas) / (2 * h)
+    return d + f(t)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Si k vaut 3, que demande la loi à la pente ?'''
+
+[[question]]
+id = 'IA-507.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Modèle : $y = 1 + a\,t$. Loi : $y' = -y$. Un **seul** instant de contrôle : $t = <<b>>$. On choisit $a$ pour y annuler le résidu. Que prédit le modèle **à cet instant** ?'''
+reponse = '<<r>>'
+verif = { calcul = '1/(1+<<b>>)' }
+indices = [
+  '''Écris le résidu, trouve $a$, puis reviens à $y$.''',
+]
+solution = '''$1 + <<g>>\,a = 0$, puis $y = 1 + <<b>>\,a$. C'est un pas du schéma d'Euler implicite, celui qui prend la pente à l'arrivée.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''La pente $-1$ annule le résidu en 0. Et à l'instant de contrôle ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la pente. Quelle est la hauteur ?'''
+
+[[question.jeu]]
+valeurs = { b = '3', g = '4', r = '0.25', w1 = '-2', w2 = '-0.25' }
+
+[[question.jeu]]
+valeurs = { b = '4', g = '5', r = '0.2', w1 = '-3', w2 = '-0.2' }
+
+[[question.jeu]]
+valeurs = { b = '0.25', g = '1.25', r = '0.8', w1 = '0.75', w2 = '-0.8' }
+
+[[question]]
+id = 'IA-507.C1.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:equation_dans_perte']
+enonce = '''On laisse le réseau régler aussi la constante $k$ de $y' = -k\,y$. La perte contient la loi et le départ $y(0) = 1$, **sans aucune mesure**. Que vaudra $k$ ?'''
+indices = [
+  '''Essaie deux valeurs de $k$. Quelle est la plus petite perte possible pour chacune ?''',
+]
+solution = '''Chaque courbe $e^{-kt}$ annule la perte. Une mesure exacte, à un instant après le départ, suffit à choisir.'''
+
+[[question.choix]]
+texte = '''Rien de sûr : chaque $k$ a une courbe de perte nulle'''
+correct = true
+
+[[question.choix]]
+texte = '''Sa vraie valeur, car la loi et le départ suffisent à fixer une seule courbe'''
+erreur = 'logique:cause'
+retour = '''Avec $k = 5$, existe-t-il une courbe sans aucun résidu ?'''
+
+[[question.choix]]
+texte = '''Zéro, car une courbe plate est la seule qui annule à la fois la loi et le départ'''
+erreur = 'logique:forme'
+retour = '''Avec $k = 2$, que vaut la perte de $e^{-2t}$ ?'''
+
+[[question]]
+id = 'IA-507.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Un modèle constant $c$. Perte : $c^2 + w\,(c - 1)^2$, où $w$ est le poids du **départ**. Quel $w$ faut-il pour que le minimum tombe sur $c = <<a>>$ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris la dérivée, puis cherche $w$ au lieu de $c$.''',
+]
+solution = '''$c = w\,(1 - c)$, donc $<<a>> = <<g>>\,w$. La loi, elle, est alors très mal respectée.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Que reste-t-il du côté sans $w$ : 1, ou $c$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Pour s'approcher de 1, le départ doit-il peser plus ou moins que la loi ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.8', g = '0.2', r = '4', w1 = '5', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '0.95', g = '0.05', r = '19', w1 = '20', w2 = '0.0526315789' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', g = '0.1', r = '9', w1 = '10', w2 = '0.1111111111' }
+
+[[question]]
+id = 'IA-507.C1.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Loi : $y' = -y$. Départ voulu : 1. Fin d'entraînement : terme de la loi **0,000001**, terme du départ **0,98**. Le réseau part trop bas. À quoi ressemble sa courbe ?'''
+indices = [
+  '''D'où part-elle ? Et que fait ensuite une courbe qui suit la loi ?''',
+]
+solution = '''$(c - 1)^2 = 0{,}98$ donne un départ proche de 0,01. La loi est suivie, à partir du mauvais endroit.'''
+
+[[question.choix]]
+texte = '''Elle est presque nulle partout'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle est presque juste partout, sauf un petit défaut au départ qui se corrige ensuite'''
+erreur = 'logique:cause'
+retour = '''Une courbe qui suit la loi depuis 0,01 peut-elle remonter vers la vraie ?'''
+
+[[question.choix]]
+texte = '''Elle oscille autour de la vraie courbe, et ses écarts se compensent en moyenne'''
+erreur = 'notion:confusion'
+retour = '''Une courbe qui oscille aurait-elle un résidu aussi petit ?'''
+
+[[question]]
+id = 'IA-507.C1.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Euler sur $y' = -y$, de $t = 0$ à $t = 1$, en `n` pas égaux. Trouve le **plus petit** `n` dont l'erreur ne dépasse pas `tol`.'''
+corrige = '''
+import math
+
+def nb_pas(tol):
+    n = 1
+    v = math.exp(-1)
+    y = 0
+    while v - y > tol:
+        n = n + 1
+        y = (1 - 1 / n) ** n
+    return n
+'''
+depart = '''
+import math
+
+def nb_pas(tol):
+    n = 1
+    v = math.exp(-1)
+    y = 0
+    while v - y > tol:
+        n = n + 1
+        y = ___
+    return n
+'''
+indices = [
+  '''Un pas dure `1 / n`. Que fait-il à la hauteur ?''',
+]
+solution = '''Dix fois plus de précision demande environ dix fois plus de pas. L'effort est prévisible : c'est une force du calcul classique.'''
+
+[[question.test]]
+appel = '''nb_pas(0.1)'''
+attendu = '''3'''
+message = '''Une erreur de 0,1 permise.'''
+
+[[question.test]]
+appel = '''nb_pas(0.01)'''
+attendu = '''19'''
+message = '''Dix fois plus exigeant.'''
+
+[[question.test]]
+appel = '''nb_pas(0.001)'''
+cache = true
+attendu = '''185'''
+message = '''Et encore dix fois plus ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def nb_pas(tol):
+    n = 1
+    v = math.exp(-1)
+    y = 0
+    while v - y > tol:
+        n = n + 1
+        y = 1 - 1 / n
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avec n pas, combien de fois multiplies-tu la hauteur ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def nb_pas(tol):
+    n = 1
+    v = math.exp(-1)
+    y = 0
+    while v - y > tol:
+        n = n + 1
+        y = (1 - 1 / n) ** n
+    return n - 1
+'''
+erreur = 'logique:cause'
+retour = '''Quand la boucle s'arrête, quel nombre de pas vient d'être essayé ?'''
+
+[[question]]
+id = 'IA-507.C1.E08'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:equation_dans_perte']
+enonce = '''Loi rapide : $y' = -<<a>>\,y$, départ 1. Euler, avec un pas de $<<b>>$. Que donne-t-il après **trois pas** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le facteur d'un pas d'abord, avec son signe.''',
+]
+solution = '''Chaque pas multiplie par $<<g>>$. La vraie courbe, elle, est déjà presque nulle. Le pas est trop grand.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'effet d'un pas. Et trois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Un nombre négatif au cube est-il positif ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '0.1', g = '-3', r = '-27', w1 = '-3', w2 = '27' }
+
+[[question.jeu]]
+valeurs = { a = '30', b = '0.1', g = '-2', r = '-8', w1 = '-2', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { a = '60', b = '0.1', g = '-5', r = '-125', w1 = '-5', w2 = '125' }

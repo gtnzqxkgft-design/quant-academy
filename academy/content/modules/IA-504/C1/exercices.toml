@@ -1,0 +1,313 @@
+
+
+[[question]]
+id = 'IA-504.C1.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-504:goulot_memoire']
+enonce = '''Un modèle a **$<<a>>$ milliards** de poids, de **$<<b>>$ octets** chacun. Tous sont lus à chaque jeton. La mémoire lit **$<<d>>$ Go/s**. Pour une personne seule, combien de jetons par seconde, au mieux ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>/(<<a>>*<<b>>)' }
+indices = [
+  '''Combien de Go pour un jeton ?''',
+]
+solution = '''Un jeton demande $<<g>>$ Go.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien pèse chaque poids ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''N'est-ce pas la durée d'un jeton, en ms ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', d = '400', g = '10', r = '40', w1 = '80', w2 = '25' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '2', d = '500', g = '20', r = '25', w1 = '50', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', d = '600', g = '12', r = '50', w1 = '200', w2 = '20' }
+
+[[question]]
+id = 'IA-504.C1.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:goulot_memoire']
+enonce = '''Lecture et calcul se recouvrent. Pour voir, tu rends les calculateurs **deux fois plus lents**. La durée totale **ne change pas**. Que sais-tu du calcul, avant ce ralentissement ?'''
+indices = [
+  '''Ralenti, le calcul reste caché derrière la lecture. Combien durait-il donc, au plus ?''',
+]
+solution = '''Doublé, il tient encore dans la durée totale. Ralentir exprès une partie est un bon test.'''
+
+[[question.choix]]
+texte = '''Il durait au plus la moitié du total'''
+correct = true
+
+[[question.choix]]
+texte = '''Il ne durait presque rien, et l'on peut donc enlever la plupart des calculateurs'''
+erreur = 'logique:forme'
+retour = '''Avec un calcul de 9 ms et une lecture de 20 ms, que verrais-tu ?'''
+
+[[question.choix]]
+texte = '''Il durait autant que la lecture'''
+erreur = 'calcul:operation'
+retour = '''Doublé, serait-il encore caché ?'''
+
+[[question]]
+id = 'IA-504.C1.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:goulot_memoire']
+enonce = '''Un tableau de **$<<n>> \times <<n>>$** poids multiplie un lot de **$<<b>>$ listes** de $<<n>>$ nombres. Tout nombre pèse 2 octets. On compte le tableau, lu une fois, les listes lues et les listes écrites. Combien d'opérations par octet (une multiplication et une addition par poids et par liste) ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''$2bn^2$ opérations. Et les octets ?''',
+]
+solution = '''$\dfrac{bn}{n + 2b}$ : $<<g>>$ sur $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les listes, passent-elles par la mémoire ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les listes de sortie sont-elles comptées ?'''
+
+[[question.jeu]]
+valeurs = { n = '600', b = '100', g = '60000', h = '800', r = '75', w1 = '100', w2 = '85.714286' }
+
+[[question.jeu]]
+valeurs = { n = '300', b = '75', g = '22500', h = '450', r = '50', w1 = '75', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { n = '400', b = '50', g = '20000', h = '500', r = '40', w1 = '50', w2 = '44.444444' }
+
+[[question]]
+id = 'IA-504.C1.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-504:goulot_memoire']
+enonce = '''Le **plus petit lot** qui atteint le seuil, avec l'intensité $bn / (n + 2b)$. La fonction rend `0` si aucun lot ne suffit.'''
+corrige = '''
+def lot_min(n, seuil):
+    if seuil >= n / 2:
+        return 0
+    b = 1
+    while b*n/(n+2*b) < seuil:
+        b = b + 1
+    return b
+'''
+depart = '''
+def lot_min(n, seuil):
+    if seuil >= n / 2:
+        return 0
+    b = 1
+    while ___ < seuil:
+        b = b + 1
+    return b
+'''
+indices = [
+  '''Que compares-tu au seuil, à chaque tour ?''',
+]
+solution = '''Pour un tableau de 100, un seuil de 20 demande un lot de 34, et non de 20.'''
+
+[[question.test]]
+appel = '''lot_min(100, 20)'''
+attendu = '''34'''
+message = '''Un petit tableau.'''
+
+[[question.test]]
+appel = '''lot_min(1000, 50)'''
+attendu = '''56'''
+message = '''Un tableau plus grand.'''
+
+[[question.test]]
+appel = '''lot_min(60, 40)'''
+cache = true
+attendu = '''0'''
+message = '''Et si le seuil est hors d'atteinte ?'''
+
+[[question.piege]]
+programme = '''
+def lot_min(n, seuil):
+    if seuil >= n / 2:
+        return 0
+    b = 1
+    while b < seuil:
+        b = b + 1
+    return b
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''L'intensité est-elle égale au lot, même quand les listes pèsent lourd ?'''
+
+[[question.piege]]
+programme = '''
+def lot_min(n, seuil):
+    if seuil >= n / 2:
+        return 0
+    b = 1
+    while b*n/(n+b) < seuil:
+        b = b + 1
+    return b
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''On lit les listes. Et celles qu'on écrit ?'''
+
+[[question]]
+id = 'IA-504.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:goulot_memoire']
+enonce = '''Un programme fait **$<<a>>$ Gop** à **$<<c>>$ Gop/s**, **puis** **$<<b>>$ Gop** à **$<<d>>$ Gop/s**, car la mémoire le freine. Quel est son débit **moyen**, en Gop/s ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>+<<b>>)/(<<a>>/<<c>>+<<b>>/<<d>>)' }
+indices = [
+  '''Toutes les opérations, sur toute la durée.''',
+]
+solution = '''La durée totale : $<<g>>$ s, pour $<<h>>$ Gop. La partie lente pèse lourd, même avec peu d'opérations.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Passe-t-on autant de temps à chaque vitesse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la durée totale. Et le débit ?'''
+
+[[question.jeu]]
+valeurs = { a = '2000', b = '400', c = '2000', d = '200', g = '3', h = '2400', r = '800', w1 = '1100', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '3000', b = '900', c = '1500', d = '225', g = '6', h = '3900', r = '650', w1 = '862.5', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '4000', b = '1500', c = '4000', d = '500', g = '4', h = '5500', r = '1375', w1 = '2250', w2 = '4' }
+
+[[question]]
+id = 'IA-504.C1.E06'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:goulot_memoire']
+enonce = '''Machine M : pic de **8 000 Gop/s**, mémoire à **200 Go/s**. Machine N : pic de **3 000 Gop/s**, mémoire à **600 Go/s**. À partir de quelle intensité M passe-t-elle **devant** N ?'''
+reponse = '15'
+verif = { calcul = '15' }
+indices = [
+  '''N plafonne tôt. À quelle hauteur ? Quand M atteint-elle cette hauteur ?''',
+]
+solution = '''N plafonne à 3 000 dès l'intensité 5. M y arrive à $3\,000 / 200$. En dessous, la machine au plus petit pic gagne.'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'notion:confusion'
+retour = '''C'est le seuil de M. N'a-t-elle pas dépassé N avant ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'notion:confusion'
+retour = '''C'est le seuil de N. Que vaut M à cet endroit ?'''
+
+[[question]]
+id = 'IA-504.C1.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-504:goulot_memoire']
+enonce = '''Combien de fois **plus vite** après un changement ? La mémoire accélère `fm` fois, les calculateurs `fc` fois. Lance ce programme, puis corrige-le.'''
+corrige = '''
+def gain(lire, calc, fm, fc):
+    avant = max(lire, calc)
+    l2 = lire / fm
+    c2 = calc / fc
+    apres = max(l2, c2)
+    g = avant / apres
+    return round(g, 2)
+'''
+depart = '''
+def gain(lire, calc, fm, fc):
+    avant = max(lire, calc)
+    l2 = lire / fm
+    c2 = calc / fc
+    apres = l2
+    g = avant / apres
+    return round(g, 2)
+'''
+indices = [
+  '''Après le changement, ce qui limite peut changer aussi.''',
+]
+solution = '''Une mémoire 10 fois plus rapide donne 4, pas 10. Le calcul est devenu la limite.'''
+
+[[question.test]]
+appel = '''gain(20, 5, 2, 1)'''
+tolerance = '0.01'
+attendu = '''2.0'''
+message = '''La mémoire double.'''
+
+[[question.test]]
+appel = '''gain(20, 5, 10, 1)'''
+tolerance = '0.01'
+attendu = '''4.0'''
+message = '''La mémoire va 10 fois plus vite.'''
+
+[[question.test]]
+appel = '''gain(20, 5, 1, 10)'''
+tolerance = '0.01'
+cache = true
+attendu = '''1.0'''
+message = '''Et si l'on accélère le calcul ?'''
+
+[[question.piege]]
+programme = '''
+def gain(lire, calc, fm, fc):
+    avant = max(lire, calc)
+    l2 = lire / fm
+    c2 = calc / fc
+    apres = l2
+    g = avant / apres
+    return round(g, 2)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand la lecture tombe à 2 ms, qui finit en dernier ?'''
+
+[[question.piege]]
+programme = '''
+def gain(lire, calc, fm, fc):
+    avant = max(lire, calc)
+    l2 = lire / fm
+    c2 = calc / fc
+    apres = l2 + c2
+    g = avant / apres
+    return round(g, 2)
+'''
+erreur = 'calcul:operation'
+retour = '''Après le changement, les deux se suivent-ils, ou se recouvrent-ils ?'''
+
+[[question]]
+id = 'IA-504.C1.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:goulot_memoire']
+enonce = '''Lire les poids prend **16 ms** par pas. Calculer prend **2 ms par personne**. Les deux se recouvrent. Chaque personne veut au moins **25 jetons par seconde**, à raison d'un jeton par pas. Quel est le **plus grand lot** possible ?'''
+reponse = '20'
+verif = { calcul = '20' }
+indices = [
+  '''Combien de ms peut durer un pas, au plus ?''',
+]
+solution = '''$1\,000 / 25 = 40$ ms par pas, puis $40 / 2$. La lecture tient aussi dans ces 40 ms.'''
+
+[[question.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le lot où calcul et lecture sont égaux. Le client permet-il plus ?'''
+
+[[question.piege]]
+reponse = '40'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la durée permise, en ms. Combien de calculs y tiennent ?'''

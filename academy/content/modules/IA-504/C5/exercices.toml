@@ -1,0 +1,265 @@
+
+
+[[question]]
+id = 'IA-504.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Le petit propose **3 jetons**. Chacun passe avec une chance de **$<<a>>$**, si les précédents sont passés. Quelle chance qu'**exactement un** soit accepté ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que doit-il arriver au premier ? Et au deuxième ?''',
+]
+solution = '''Le premier passe, le deuxième est refusé avec une chance de $<<g>>$. Le troisième n'a plus d'importance.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''Le sort du troisième change-t-il le résultat, après un refus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:confusion'
+retour = '''Le jeton accepté peut-il être le deuxième, si le premier est refusé ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.6', g = '0.4', r = '0.24', w1 = '0.096', w2 = '0.288' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', g = '0.3', r = '0.21', w1 = '0.063', w2 = '0.189' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', g = '0.1', r = '0.09', w1 = '0.009', w2 = '0.027' }
+
+[[question]]
+id = 'IA-504.C5.E02'
+type = 'nombre'
+niveau = 2
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Le petit propose **3 jetons** par tour. Chacun passe une fois sur deux, si les précédents sont passés. Combien de **passages du grand** pour écrire **300 jetons**, en moyenne ?'''
+reponse = '160'
+verif = { calcul = '160' }
+indices = [
+  '''Combien de jetons un tour écrit-il ?''',
+]
+solution = '''Un tour écrit $1 + 0{,}5 + 0{,}25 + 0{,}125 = 1{,}875$ jeton. Et $300 / 1{,}875 = 160$.'''
+
+[[question.piege]]
+reponse = '75'
+erreur = 'methode:etape_oubliee'
+retour = '''Toutes les propositions passent-elles à chaque tour ?'''
+
+[[question.piege]]
+reponse = '120'
+erreur = 'methode:etape_oubliee'
+retour = '''La troisième proposition a-t-elle vraiment une chance sur deux d'être gardée ?'''
+
+[[question]]
+id = 'IA-504.C5.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Après un refus, on tire selon **ce qui manque** : pour chaque jeton, ce que le grand `p` donne en plus du petit `q`, et zéro sinon. Écris la chance que le jeton numéro `i` serve de remplaçant.'''
+corrige = '''
+def remplace(p, q, i):
+    s = 0
+    for a, b in zip(p, q):
+        s = s + max(a - b, 0)
+    m = max(p[i] - q[i], 0)
+    return round(m / s, 3)
+'''
+depart = '''
+def remplace(p, q, i):
+    s = 0
+    for a, b in zip(p, q):
+        s = s + max(a - b, 0)
+    m = ___
+    return round(m / s, 3)
+'''
+indices = [
+  '''La boucle additionne ce qui manque pour tous les jetons. Que manque-t-il au jeton `i` ?''',
+]
+solution = '''On divise ce qui manque au jeton `i` par tout ce qui manque. Un jeton proposé trop souvent a une chance nulle.'''
+
+[[question.test]]
+appel = '''remplace([0.6, 0.4], [0.9, 0.1], 1)'''
+tolerance = '0.001'
+attendu = '''1.0'''
+message = '''B manque, A est en trop.'''
+
+[[question.test]]
+appel = '''remplace([0.5, 0.3, 0.2], [0.2, 0.2, 0.6], 0)'''
+tolerance = '0.001'
+attendu = '''0.75'''
+message = '''Deux jetons manquent.'''
+
+[[question.test]]
+appel = '''remplace([0.5, 0.3, 0.2], [0.2, 0.2, 0.6], 2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.0'''
+message = '''Et un jeton proposé trop souvent ?'''
+
+[[question.piege]]
+programme = '''
+def remplace(p, q, i):
+    s = 0
+    for a, b in zip(p, q):
+        s = s + max(a - b, 0)
+    m = p[i]
+    return round(m / s, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle part ce jeton a-t-il déjà reçue par les acceptations ?'''
+
+[[question.piege]]
+programme = '''
+def remplace(p, q, i):
+    s = 0
+    for a, b in zip(p, q):
+        s = s + max(a - b, 0)
+    m = abs(p[i] - q[i])
+    return round(m / s, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Un jeton proposé trop souvent doit-il servir de remplaçant ?'''
+
+[[question]]
+id = 'IA-504.C5.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Pour accepter plus souvent, un ingénieur accepte tout jeton auquel le grand donne **au moins la moitié** de la chance du petit. La vitesse monte. Que lui dis-tu ?'''
+indices = [
+  '''Un jeton proposé deux fois trop souvent : que devient-il ?''',
+]
+solution = '''Un tel jeton passe désormais à tous les coups. Il sort donc trop souvent. Ce choix peut se défendre, mais il se mesure.'''
+
+[[question.choix]]
+texte = '''Le texte ne suit plus la loi du grand : il faut mesurer ce que l'on perd'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien à redire : le grand relit encore chaque jeton, donc le texte garde la même loi qu'avant'''
+erreur = 'logique:cause'
+retour = '''Un jeton proposé deux fois trop souvent sort-il encore à la bonne fréquence ?'''
+
+[[question.choix]]
+texte = '''La vitesse mesurée est fausse, car accepter plus de jetons rallonge chaque passage du grand'''
+erreur = 'logique:cause'
+retour = '''Le grand relit-il plus de places, ou les mêmes ?'''
+
+[[question]]
+id = 'IA-504.C5.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Une proposition du petit : **$<<a>>$ ms**. Un passage du grand : **$<<b>>$ ms**. Un tour compte **$<<m>>$ propositions** et écrit **$<<n>>$ jetons** en moyenne. Par combien la vitesse est-elle multipliée, face au grand seul ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de temps mettrait le grand seul pour écrire autant de jetons ?''',
+]
+solution = '''Le grand seul mettrait $<<h>>$ ms. Le tour en met $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le tour dure-t-il autant qu'un passage du grand ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Si l'on va plus vite, le résultat est-il plus petit que 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '32', m = '4', n = '3', g = '48', h = '96', r = '2', w1 = '3', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '50', m = '6', n = '4', g = '80', h = '200', r = '2.5', w1 = '4', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '30', m = '5', n = '4', g = '40', h = '120', r = '3', w1 = '4', w2 = '0.333' }
+
+[[question]]
+id = 'IA-504.C5.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Le grand : **40 ms** par passage. Le petit : **10 ms** par proposition, **4 propositions** par tour. Quel gain de vitesse si **tout passe** à chaque tour ?'''
+reponse = '2.5'
+verif = { calcul = '2.5' }
+indices = [
+  '''Combien de jetons par tour, et en combien de temps ?''',
+]
+solution = '''5 jetons en 80 ms, contre 200 ms pour le grand seul. Aucun petit modèle à ce prix ne fera mieux avec 4 propositions.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de temps le petit a-t-il ajouté au tour ?'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Quand tout passe, le grand n'écrit-il rien de plus ?'''
+
+[[question]]
+id = 'IA-504.C5.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Serveur **chargé**. Un passage du grand dure **$<<b>>$ ms**, et chaque proposition à relire y ajoute **$<<d>>$ ms**. Le petit met **$<<a>>$ ms** par proposition. Quel taux d'acceptation faut-il dépasser pour gagner, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien coûte une proposition en tout, écrite et relue ?''',
+]
+solution = '''Une proposition coûte $<<g>>$ ms en tout. On compare à $<<b>>$ ms.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Relire une proposition est-il gratuit ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qui a écrit la proposition, et en combien de temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', d = '6', b = '40', g = '10', r = '25', w1 = '10', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '3', d = '9', b = '60', g = '12', r = '20', w1 = '5', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '5', d = '10', b = '50', g = '15', r = '30', w1 = '10', w2 = '20' }
+
+[[question]]
+id = 'IA-504.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:decodage_speculatif']
+enonce = '''Sur ton service, le taux d'acceptation vaut **60 %** en moyenne : **90 %** sur du code, **10 %** sur des poèmes. Il faut dépasser **20 %** pour gagner. Que fais-tu ?'''
+indices = [
+  '''La moyenne décrit-elle un seul de tes textes ?''',
+]
+solution = '''La moyenne cache des poèmes ralentis. Le taux des derniers tours suffit pour décider pendant l'écriture.'''
+
+[[question.choix]]
+texte = '''Je suis le taux au fil du texte, et je coupe l'astuce quand il reste trop bas'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde l'astuce partout, car la moyenne est trois fois plus haute que le taux nécessaire'''
+erreur = 'logique:cause'
+retour = '''Que vit la personne qui demande un poème ?'''
+
+[[question.choix]]
+texte = '''Je retire l'astuce partout, car une méthode qui ralentit certains textes n'est pas fiable'''
+erreur = 'logique:forme'
+retour = '''Que perdent alors ceux qui demandent du code ?'''

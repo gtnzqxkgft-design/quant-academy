@@ -1,0 +1,347 @@
+
+
+[[question]]
+id = 'IA-602.C2.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:etat_art']
+enonce = '''Une revue contient **$<<n>>$ recherches**. Chacune a **$<<p>>$** de chance de pouvoir être refaite, indépendamment des autres. Quelle est la chance que **toute** la revue puisse l'être ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Il faut que la première puisse l'être, et la deuxième, et les suivantes.''',
+]
+solution = '''$<<p>>$ multiplié par lui-même, $<<n>>$ fois en tout. Exiger toutes les recherches à la fois est sévère : les 100 revues de l'étude en comptaient plus de quatre chacune en moyenne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance que toutes réussissent, ou qu'une au moins échoue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Une chance peut-elle dépasser 1 ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', n = '4', r = '0.0625', w1 = '0.9375', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', n = '3', r = '0.512', w1 = '0.488', w2 = '2.4' }
+
+[[question.jeu]]
+valeurs = { p = '0.6', n = '4', r = '0.1296', w1 = '0.8704', w2 = '2.4' }
+
+[[question]]
+id = 'IA-602.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:etat_art']
+enonce = '''« Notre moteur comprend le sens des questions. Sa liste **change à chaque lancement**, mais elle est meilleure. Inutile de tenir un journal. » Que réponds-tu ?'''
+indices = [
+  '''Que pourra vérifier ton lecteur ?''',
+]
+solution = '''L'outil peut servir à trouver. La liste archivée sert à vérifier. L'un ne remplace pas l'autre.'''
+
+[[question.choix]]
+texte = '''Je l'utilise, et j'archive chaque liste avec la question posée et la date'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : si la liste est meilleure, la possibilité de la refaire devient un détail de présentation, que l'on peut laisser de côté'''
+erreur = 'logique:cause'
+retour = '''Comment sais-tu qu'elle est meilleure, sans liste à comparer ?'''
+
+[[question.choix]]
+texte = '''Je refuse l'outil : ce qui change d'un lancement à l'autre ne peut apporter aucun article utile à une recherche sérieuse'''
+erreur = 'logique:forme'
+retour = '''Un article trouvé par chance est-il moins utile une fois lu ?'''
+
+[[question]]
+id = 'IA-602.C2.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-602:etat_art']
+enonce = '''Rends deux nombres : le **rappel** (part des utiles qui sont trouvés), puis la **précision** (part des trouvés qui sont utiles).'''
+corrige = '''
+def bilan(trouve, utile):
+    bons = len(trouve & utile)
+    rap = bons / len(utile)
+    pre = bons / len(trouve)
+    return rap, pre
+'''
+depart = '''
+def bilan(trouve, utile):
+    bons = len(trouve & utile)
+    rap = ___
+    pre = bons / len(trouve)
+    return rap, pre
+'''
+indices = [
+  '''Le même nombre en haut, deux nombres différents en bas.''',
+]
+solution = '''Dans la vraie vie, `utile` est inconnu. Pour estimer le rappel, on le remplace par des articles témoins, choisis sans la requête et pas seulement parmi les plus connus.'''
+
+[[question.test]]
+appel = '''bilan({1, 2, 3, 4}, {1, 2})'''
+attendu = '''(1.0, 0.5)'''
+message = '''Tout l'utile est là, avec du bruit.'''
+
+[[question.test]]
+appel = '''bilan({1, 2}, {1, 2, 3, 4})'''
+attendu = '''(0.5, 1.0)'''
+message = '''Rien à jeter, mais il en manque.'''
+
+[[question.test]]
+appel = '''bilan({1, 2, 3, 4, 5}, {5, 6})'''
+cache = true
+attendu = '''(0.5, 0.2)'''
+message = '''Et si un seul article est bon ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(trouve, utile):
+    bons = len(trouve & utile)
+    rap = bons / len(trouve)
+    pre = bons / len(trouve)
+    return rap, pre
+'''
+erreur = 'notion:confusion'
+retour = '''Le rappel est une part de quel ensemble ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(trouve, utile):
+    bons = len(trouve)
+    rap = bons / len(utile)
+    pre = bons / len(trouve)
+    return rap, pre
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Tous les articles trouvés sont-ils utiles ?'''
+
+[[question]]
+id = 'IA-602.C2.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:etat_art']
+enonce = '''Requête étroite : **$<<a>>$** résultats, **$<<b>>$** utiles. Requête large, qui contient la première : **$<<c>>$** résultats, **$<<d>>$** utiles. En passant à la large, combien de résumés lis-tu **pour chaque article utile en plus** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>-<<a>>)/(<<d>>-<<b>>)' }
+indices = [
+  '''Combien de résumés en plus ? Et combien d'utiles en plus ?''',
+]
+solution = '''$<<g>>$ résumés de plus, pour $<<h>>$ articles utiles de plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la moyenne de toute la liste. Et le supplément seul ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le coût dans la requête étroite. Et le supplément ?'''
+
+[[question.jeu]]
+valeurs = { a = '100', b = '20', c = '600', d = '30', g = '500', h = '10', r = '50', w1 = '20', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '150', b = '25', c = '750', d = '40', g = '600', h = '15', r = '40', w1 = '18.75', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '30', c = '920', d = '42', g = '720', h = '12', r = '60', w1 = '21.9047619048', w2 = '6.6666666667' }
+
+[[question]]
+id = 'IA-602.C2.E05'
+type = 'code'
+niveau = 3
+competences = ['IA-602:etat_art']
+enonce = '''Remonte une chaîne de citations **jusqu'à la mesure**. `cite[a]` est la source de `a`, ou `None` si `a` a mesuré lui-même. Rends la mesure et le nombre de pas.'''
+corrige = '''
+def source(cite, a):
+    pas = 0
+    while cite[a] is not None:
+        a = cite[a]
+        pas = pas + 1
+    return a, pas
+'''
+depart = '''
+def source(cite, a):
+    pas = 0
+    while cite[a] is not None:
+        ___
+        pas = pas + 1
+    return a, pas
+'''
+indices = [
+  '''À chaque tour, tu te déplaces d'un article vers sa source.''',
+]
+solution = '''Plus il y a de pas, plus une nuance a pu se perdre en route. On cite la mesure, après l'avoir lue.'''
+
+[[question.test]]
+appel = '''source({"D": "C", "C": None}, "D")'''
+attendu = '''('C', 1)'''
+message = '''Une seule citation à remonter.'''
+
+[[question.test]]
+appel = '''source({1: 2, 2: 3, 3: None}, 1)'''
+attendu = '''(3, 2)'''
+message = '''Deux citations à remonter.'''
+
+[[question.test]]
+appel = '''source({7: None}, 7)'''
+cache = true
+attendu = '''(7, 0)'''
+message = '''Et si l'article a mesuré lui-même ?'''
+
+[[question.piege]]
+programme = '''
+def source(cite, a):
+    pas = 1
+    while cite[a] is not None:
+        a = cite[a]
+        pas = pas + 1
+    return a, pas
+'''
+erreur = 'calcul:operation'
+retour = '''Avant de bouger, combien de citations as-tu remontées ?'''
+
+[[question.piege]]
+programme = '''
+def source(cite, a):
+    pas = 0
+    if cite[a] is not None:
+        a = cite[a]
+        pas = pas + 1
+    return a, pas
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que se passe-t-il si ta source cite, elle aussi, quelqu'un d'autre ?'''
+
+[[question]]
+id = 'IA-602.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:etat_art']
+enonce = '''Un collègue garde **les 20 articles les plus cités**. Tous sont favorables à l'idée. « Le domaine est d'accord. » Que fais-tu ?'''
+indices = [
+  '''Comment ces vingt-là ont-ils été choisis ?''',
+]
+solution = '''Si les favorables sont davantage cités, le tri par citations les fait monter. Il faut regarder ailleurs que dans ce tri.'''
+
+[[question.choix]]
+texte = '''Je lis aussi des articles tirés au hasard parmi les peu cités'''
+correct = true
+
+[[question.choix]]
+texte = '''J'accepte : avec vingt articles sur vingt du même avis, le hasard seul est une explication très peu crédible'''
+erreur = 'logique:cause'
+retour = '''Ces vingt articles ont-ils été tirés au hasard ?'''
+
+[[question.choix]]
+texte = '''Je prends plutôt les 200 articles les plus cités, car un échantillon dix fois plus grand corrige ce défaut'''
+erreur = 'logique:cause'
+retour = '''Agrandir la liste change-t-il la façon de choisir ?'''
+
+[[question]]
+id = 'IA-602.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-602:etat_art']
+enonce = '''Deux articles mesurent le même gain, avec des essais semblables. L'un : **$<<n>>$ essais**, gain moyen **$<<a>>$**. L'autre : **$<<m>>$ essais**, gain moyen **$<<b>>$**. Quel est le gain moyen **sur tous les essais réunis** ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>*<<a>>+<<m>>*<<b>>)/(<<n>>+<<m>>)' }
+indices = [
+  '''Refais la somme des gains de chaque article.''',
+]
+solution = '''On compte chaque essai une fois, sur $<<g>>$ essais.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les deux articles ont-ils fait autant d'essais ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quel gain va avec quel nombre d'essais ?'''
+
+[[question.jeu]]
+valeurs = { n = '100', a = '6', m = '300', b = '2', g = '400', r = '3', w1 = '4', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { n = '200', a = '5', m = '800', b = '1', g = '1000', r = '1.8', w1 = '3', w2 = '4.2' }
+
+[[question.jeu]]
+valeurs = { n = '50', a = '8', m = '150', b = '4', g = '200', r = '5', w1 = '6', w2 = '7' }
+
+[[question]]
+id = 'IA-602.C2.E08'
+type = 'probleme'
+niveau = 4
+competences = ['IA-602:etat_art']
+enonce = '''**Remplis une carte** sur une feuille : deux lignes (méthodes A et B), deux colonnes (textes courts, textes longs). Les fiches, inventées, donnent le gain, sa marge et le nombre d'essais. **Ava** : A, courts, +3 ± 1, 100 essais. **Bilal** : A, courts, +5 ± 1, 300 essais. **Chloé** : A, courts, +5, cite Bilal sans mesurer. **David** : A, longs, +4 ± 1, 200 essais. **Emma** : A, longs, −2 ± 1, 200 essais. **Farid** : B, courts, +1 ± 2, 50 essais.'''
+indices = [
+  '''Une ligne par mesure dans chaque case, pas une ligne par article.''',
+]
+solution = '''La case « A, courts » est assez claire, « B, courts » est floue, « A, longs » est disputée, « B, longs » est vide.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Dans la case « A, courts », quel est le gain moyen **sur tous les essais mesurés** ?'''
+reponse = '4.5'
+verif = { calcul = '4.5' }
+solution = '''$(100 \times 3 + 300 \times 5) / 400$. Chloé n'ajoute aucun essai.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Ava et Bilal ont-ils fait autant d'essais ?'''
+
+[[question.partie.piege]]
+reponse = '3.5'
+erreur = 'enonce:mal_lu'
+retour = '''Quel gain va avec 300 essais ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Que notes-tu dans la case « **A, longs** » ?'''
+solution = '''De +3 à +5 d'un côté, de −3 à −1 de l'autre : les marges ne se touchent pas.'''
+
+[[question.partie.choix]]
+texte = '''Les deux gains et leurs marges : la réponse est disputée'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un gain moyen de +1, puisque David et Emma ont fait autant d'essais l'un que l'autre'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le désaccord dans cette moyenne ?'''
+
+[[question.partie.choix]]
+texte = '''Le gain de David seulement, car il va dans le même sens que ceux de la case voisine'''
+erreur = 'logique:cause'
+retour = '''Choisis-tu une mesure parce qu'elle est bonne, ou parce qu'elle s'accorde ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Tu as **un mois** et un ordinateur portable. Un essai sur « A, longs » prend deux semaines. Un essai sur « B, longs » demande deux cents machines. Quelle lacune choisis-tu, et pourquoi ?'''
+solution = '''Une lacune se justifie : la réponse compte, elle manque, et tu peux l'obtenir. Un désaccord vaut souvent mieux qu'un vide.'''
+
+[[question.partie.choix]]
+texte = '''« A, longs » : la réponse est disputée, et un essai à ma portée peut éclairer le désaccord'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''« B, longs » : c'est la seule case vide de la carte, donc la seule où mon travail apporterait du nouveau'''
+erreur = 'enonce:mal_lu'
+retour = '''De quels moyens disposes-tu ?'''
+
+[[question.partie.choix]]
+texte = '''« A, courts » : c'est la case la plus remplie, donc celle où mon résultat aura le plus de chances d'être confirmé'''
+erreur = 'logique:cause'
+retour = '''Quelle décision un essai de plus y changerait-il ?'''

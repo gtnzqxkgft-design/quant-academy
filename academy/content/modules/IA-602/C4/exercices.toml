@@ -1,0 +1,335 @@
+
+
+[[question]]
+id = 'IA-602.C4.E01'
+type = 'code'
+niveau = 3
+competences = ['IA-602:carnet_recherche']
+enonce = '''Écris la **ligne complète** d'un essai, même s'il plante. `fiche` contient ce que l'on sait du lancement : code, bibliothèques, données, graine, durée. Le score est `bons / n`. Si le calcul plante, le score vaut `None` (« pas de valeur ») et l'état `"panne"`.'''
+corrige = '''
+def noter(fiche, bons, n):
+    lg = dict(fiche)
+    try:
+        lg["score"] = bons / n
+        lg["etat"] = "fini"
+    except ZeroDivisionError:
+        lg["score"] = None
+        lg["etat"] = "panne"
+    return lg
+'''
+depart = '''
+def noter(fiche, bons, n):
+    lg = dict(fiche)
+    try:
+        lg["score"] = bons / n
+        lg["etat"] = "fini"
+    except ZeroDivisionError:
+        ___
+        lg["etat"] = "panne"
+    return lg
+'''
+indices = [
+  '''Quelle valeur Python utilise-t-on pour dire « rien », sans écrire un nombre ?''',
+]
+solution = '''`try` tente le calcul, et `except` prend la suite s'il plante. Les deux chemins rendent une ligne avec les mêmes cases : l'échec et sa durée restent visibles.'''
+
+[[question.test]]
+appel = '''noter({"code": "a1f", "libs": "v3", "donnees": "9c2", "graine": 7, "duree": 40}, 30, 40)'''
+attendu = '''{'code': 'a1f', 'libs': 'v3', 'donnees': '9c2', 'graine': 7, 'duree': 40, 'score': 0.75, 'etat': 'fini'}'''
+message = '''Un essai qui va au bout.'''
+
+[[question.test]]
+appel = '''noter({"code": "a1f", "libs": "v3", "donnees": "9c2", "graine": 8, "duree": 12}, 0, 0)'''
+attendu = '''{'code': 'a1f', 'libs': 'v3', 'donnees': '9c2', 'graine': 8, 'duree': 12, 'score': None, 'etat': 'panne'}'''
+message = '''Un essai qui plante : aucune réponse à noter.'''
+
+[[question.test]]
+appel = '''noter({"code": "b20", "libs": "v4", "donnees": "9c2", "graine": 7, "duree": 5}, 3, 0)'''
+cache = true
+attendu = '''{'code': 'b20', 'libs': 'v4', 'donnees': '9c2', 'graine': 7, 'duree': 5, 'score': None, 'etat': 'panne'}'''
+message = '''Et si une autre version plante ?'''
+
+[[question.piege]]
+programme = '''
+def noter(fiche, bons, n):
+    lg = dict(fiche)
+    try:
+        lg["score"] = bons / n
+        lg["etat"] = "fini"
+    except ZeroDivisionError:
+        lg["score"] = 0
+        lg["etat"] = "panne"
+    return lg
+'''
+erreur = 'notion:confusion'
+retour = '''Un score de zéro veut-il dire que l'essai a planté ?'''
+
+[[question.piege]]
+programme = '''
+def noter(fiche, bons, n):
+    lg = {}
+    try:
+        lg["score"] = bons / n
+        lg["etat"] = "fini"
+    except ZeroDivisionError:
+        lg["score"] = None
+        lg["etat"] = "panne"
+    return lg
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Dans ta ligne, où lit-on la version du code et la graine ?'''
+
+[[question]]
+id = 'IA-602.C4.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Un carnet a **cinq colonnes** : version du code, empreinte des données, réglages, graine, score. Deux lignes sont égales partout, sauf au score : **81,2** et **79,6**. Que fais-tu **d'abord** ?'''
+indices = [
+  '''Les cases notées sont égales. Où peut se cacher la différence ?''',
+]
+solution = '''Ce carnet-là n'a de case ni pour la machine, ni pour les versions des bibliothèques. L'une des deux a pu changer. On les ajoute, puis on relance.'''
+
+[[question.choix]]
+texte = '''Je cherche ce que ce carnet ne note pas'''
+correct = true
+
+[[question.choix]]
+texte = '''J'annonce la moyenne, 80,4, comme on le fait pour deux graines différentes d'un même programme'''
+erreur = 'notion:confusion'
+retour = '''L'écart vient-il ici d'un changement de graine ?'''
+
+[[question.choix]]
+texte = '''Je garde la ligne la plus récente, car elle profite de la version la mieux corrigée du code'''
+erreur = 'enonce:mal_lu'
+retour = '''Que disent les deux lignes sur la version du code ?'''
+
+[[question]]
+id = 'IA-602.C4.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Quatre scores `s` d'un même programme. On les partage en deux groupes de deux, des **trois façons** possibles. Quelle **part** des partages donne un écart entre les moyennes d'au moins `seuil` ?'''
+corrige = '''
+def part(s, seuil):
+    n = 0
+    for i in [1, 2, 3]:
+        a = s[0] + s[i]
+        b = sum(s) - a
+        e = abs(a - b) / 2
+        if e >= seuil:
+            n = n + 1
+    return n / 3
+'''
+depart = '''
+def part(s, seuil):
+    n = 0
+    for i in [1, 2, 3]:
+        a = s[0] + s[i]
+        b = sum(s) - a
+        e = ___
+        if e >= seuil:
+            n = n + 1
+    return n / 3
+'''
+indices = [
+  '''`a` et `b` sont des sommes. Un écart n'a pas de signe.''',
+]
+solution = '''On mélange les étiquettes et on regarde ce que le hasard sait faire seul. Si l'écart observé sort souvent, il ne prouve rien.'''
+
+[[question.test]]
+appel = '''part([42, 48, 76, 84], 30)'''
+tolerance = '0.001'
+attendu = '''0.333333'''
+message = '''Deux petits scores, deux grands.'''
+
+[[question.test]]
+appel = '''part([10, 20, 40, 60], 10)'''
+tolerance = '0.001'
+attendu = '''0.666667'''
+message = '''Des scores plus étalés.'''
+
+[[question.test]]
+appel = '''part([50, 50, 50, 50], 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.0'''
+message = '''Et si les quatre scores sont égaux ?'''
+
+[[question.piege]]
+programme = '''
+def part(s, seuil):
+    n = 0
+    for i in [1, 2, 3]:
+        a = s[0] + s[i]
+        b = sum(s) - a
+        e = abs(a - b)
+        if e >= seuil:
+            n = n + 1
+    return n / 3
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''`a` et `b` sont-ils des moyennes, ou des sommes de deux scores ?'''
+
+[[question.piege]]
+programme = '''
+def part(s, seuil):
+    n = 0
+    for i in [1, 2, 3]:
+        a = s[0] + s[i]
+        b = sum(s) - a
+        e = (a - b) / 2
+        if e >= seuil:
+            n = n + 1
+    return n / 3
+'''
+erreur = 'signe:sens'
+retour = '''Que devient ton écart quand le premier groupe est le plus faible ?'''
+
+[[question]]
+id = 'IA-602.C4.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Tu fais **$<<a>>$ comparaisons** indépendantes. Aucune ne cache de vrai effet, et le test se trompe **1 fois sur 20** dans ce cas. Quelle est la chance de voir **au moins une** fausse découverte ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+tolerance = '0.01'
+verif = { calcul = '1-0.95**<<a>>' }
+indices = [
+  '''Calcule d'abord la chance de n'en voir aucune.''',
+]
+solution = '''Aucune : $0{,}95^{<<a>>}$. On retire ce nombre de 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Avec 30 comparaisons, que donnerait ta méthode ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance d'en voir une, ou aucune ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', r = '0.4012630608', w1 = '0.5', w2 = '0.5987369392' }
+
+[[question.jeu]]
+valeurs = { a = '20', r = '0.6415140776', w1 = '1', w2 = '0.3584859224' }
+
+[[question.jeu]]
+valeurs = { a = '5', r = '0.2262190625', w1 = '0.25', w2 = '0.7737809375' }
+
+[[question]]
+id = 'IA-602.C4.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Une empreinte courte a **$<<b>>$ valeurs** possibles, toutes aussi probables. Tu as **$<<a>>$ fichiers** différents. En moyenne, combien de **paires** de fichiers portent la même empreinte ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*(<<a>>-1)/2/<<b>>' }
+indices = [
+  '''Combien de paires en tout ? Et la chance qu'une paire tombe d'accord ?''',
+]
+solution = '''$<<g>>$ paires, et chacune a une chance sur $<<b>>$. Voilà pourquoi les vraies empreintes ont un nombre immense de valeurs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu des fichiers, ou des paires de fichiers ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier avec le deuxième, le deuxième avec le premier : combien de paires ?'''
+
+[[question.jeu]]
+valeurs = { a = '41', b = '1000', g = '820', r = '0.82', w1 = '0.041', w2 = '1.64' }
+
+[[question.jeu]]
+valeurs = { a = '21', b = '1000', g = '210', r = '0.21', w1 = '0.021', w2 = '0.42' }
+
+[[question.jeu]]
+valeurs = { a = '101', b = '10000', g = '5050', r = '0.505', w1 = '0.0101', w2 = '1.01' }
+
+[[question]]
+id = 'IA-602.C4.E06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-602:carnet_recherche']
+enonce = '''Dans un fichier Jupyter, un numéro à côté de chaque cellule donne son **ordre de lancement**. De haut en bas, tu lis : **1, 2, 9, 4**. Qu'est-ce que cela t'apprend ?'''
+indices = [
+  '''Dans quel ordre ces numéros ont-ils été donnés ?''',
+]
+solution = '''La cellule 4 a affiché son résultat avec un état ancien. On vide la mémoire, puis on relance tout de haut en bas.'''
+
+[[question.choix]]
+texte = '''La troisième cellule a été relancée après la quatrième'''
+correct = true
+
+[[question.choix]]
+texte = '''Cinq cellules ont été effacées entre la deuxième et la troisième, et le fichier est donc incomplet'''
+erreur = 'logique:cause'
+retour = '''Relancer plusieurs fois une même cellule fait-il monter le numéro ?'''
+
+[[question.choix]]
+texte = '''La troisième cellule est la plus longue à calculer, c'est pourquoi elle porte le plus grand numéro'''
+erreur = 'notion:confusion'
+retour = '''Le numéro mesure-t-il une durée, ou un rang ?'''
+
+[[question]]
+id = 'IA-602.C4.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Un essai demande **$<<a>>$ heures** de calcul. On le sauvegarde toutes les **$<<b>>$ heures**, la fin comprise, et chaque sauvegarde prend **$<<c>>$ minutes**. **Une** panne survient à un moment quelconque du calcul, et l'on repart de la dernière sauvegarde. Combien de **minutes** perd-on en moyenne, sauvegardes comprises ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/<<b>>*<<c>>+30*<<b>>' }
+indices = [
+  '''En moyenne, à quel endroit de l'intervalle la panne tombe-t-elle ?''',
+]
+solution = '''Sauvegardes : $<<g>>$ minutes. Travail à refaire : la moitié d'un intervalle, soit $<<h>>$ minutes.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le travail effacé par la panne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La panne tombe-t-elle à chaque fois juste avant une sauvegarde ?'''
+
+[[question.jeu]]
+valeurs = { a = '24', b = '4', c = '5', g = '30', h = '120', r = '150', w1 = '30', w2 = '270' }
+
+[[question.jeu]]
+valeurs = { a = '48', b = '3', c = '5', g = '80', h = '90', r = '170', w1 = '80', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '2', c = '3', g = '30', h = '60', r = '90', w1 = '30', w2 = '150' }
+
+[[question]]
+id = 'IA-602.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-602:carnet_recherche']
+enonce = '''Tu as **120 heures** pour savoir si B bat A. Tes premiers essais montrent deux choses : les courbes sont **plates dès 4 heures**, et les scores **varient beaucoup** d'une graine à l'autre. Quel plan choisis-tu ?'''
+indices = [
+  '''Les trois plans coûtent 120 heures. Lequel s'attaque à ce qui gêne la réponse ?''',
+]
+solution = '''Prolonger une courbe plate n'apprend presque rien. Ce qui brouille la réponse, c'est la graine.'''
+
+[[question.choix]]
+texte = '''2 méthodes, 15 graines, 4 heures par essai'''
+correct = true
+
+[[question.choix]]
+texte = '''2 méthodes, 1 graine, 60 heures par essai, pour laisser à chacune le temps de montrer tout ce qu'elle vaut'''
+erreur = 'enonce:mal_lu'
+retour = '''Que se passe-t-il sur les courbes après 4 heures ?'''
+
+[[question.choix]]
+texte = '''2 méthodes, 5 réglages, 3 graines, 4 heures par essai, pour présenter un tableau plus complet'''
+erreur = 'logique:cause'
+retour = '''Avec trois graines par case, l'écart sortira-t-il du bruit ?'''

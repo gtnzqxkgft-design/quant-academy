@@ -1,0 +1,345 @@
+
+
+[[question]]
+id = 'IA-506.C2.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-506:explication_fragile']
+enonce = '''Deux neurones : $h_1 = x - 2$ et $h_2 = x - 5$, chacun mis à 0 s'il est négatif. Le score vaut $<<a>>h_1 + <<b>>h_2$. Quelle est la **pente** du score en $x = <<x>>$ ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>' }
+indices = [
+  '''Lesquels sont allumés à cet endroit ?''',
+]
+solution = '''$x$ dépasse 2 et 5 : les deux chemins comptent. Entre 2 et 5, la pente ne serait que de $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le second neurone est-il éteint, ici ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:confusion'
+retour = '''As-tu calculé le score, ou sa pente ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', x = '6', r = '7', w1 = '3', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '7', x = '8', r = '9', w1 = '2', w2 = '33' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '5', x = '7', r = '11', w1 = '6', w2 = '40' }
+
+[[question]]
+id = 'IA-506.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:explication_fragile']
+enonce = '''Deux photos presque identiques. Un réseau à neurones allumés ou éteints donne **le même score**, à très peu près. Les **cartes de pentes** sont pourtant très différentes. Comment l'expliques-tu ?'''
+indices = [
+  '''Que se passe-t-il quand un neurone est tout près de zéro ?''',
+]
+solution = '''Le score d'un tel réseau est continu, mais sa pente saute à chaque pli. On peut faire la moyenne des cartes de plusieurs images voisines.'''
+
+[[question.choix]]
+texte = '''Des neurones proches de zéro ont basculé : la pente saute, pas le score'''
+correct = true
+
+[[question.choix]]
+texte = '''Le calcul est faux : si deux scores sont presque égaux, leurs pentes doivent l'être aussi'''
+erreur = 'logique:forme'
+retour = '''Deux routes à la même altitude montent-elles pareil ?'''
+
+[[question.choix]]
+texte = '''Le réseau a changé ses poids entre les deux photos, pour s'adapter à la seconde'''
+erreur = 'logique:cause'
+retour = '''Apprend-il encore quand on l'interroge ?'''
+
+[[question]]
+id = 'IA-506.C2.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-506:explication_fragile']
+enonce = '''Le test, **couche par couche**. `M` est le modèle : couche basse, puis couche haute. `neuf` contient des poids déjà tirés au hasard. `carte` donne la part du premier pixel, en jetant les signaux négatifs du haut. Détruis `k` couches **en partant de la sortie**.'''
+corrige = '''
+M = [[(5, 1), (5, 0)], [2, 1]]
+def carte(m):
+    ((a, b), (c, d)), h = m
+    s = max(h[0], 0)
+    t = max(h[1], 0)
+    p = s*a + t*c
+    return p / (p + s*b + t*d)
+
+def essai(neuf, k):
+    n = M[:2-k] + neuf[2-k:]
+    e = carte(M) - carte(n)
+    return round(1-abs(e), 3)
+'''
+depart = '''
+M = [[(5, 1), (5, 0)], [2, 1]]
+def carte(m):
+    ((a, b), (c, d)), h = m
+    s = max(h[0], 0)
+    t = max(h[1], 0)
+    p = s*a + t*c
+    return p / (p + s*b + t*d)
+
+def essai(neuf, k):
+    n = ___
+    e = carte(M) - carte(n)
+    return round(1-abs(e), 3)
+'''
+indices = [
+  '''Avec `k = 1`, on garde la première case de `M` et la dernière de `neuf`.''',
+]
+solution = '''Avec deux pixels, le recouvrement vaut 1 moins l'écart des parts. Couche haute détruite : 0,951, la carte tient. Couche basse détruite aussi : 0,318, elle cède. La leçon refait ce test avec de vrais tirages, le contrôle des réponses et un témoin.'''
+
+[[question.test]]
+appel = '''essai([[(1, 4), (0, 3)], [1, -1]], 1)'''
+tolerance = '0.001'
+attendu = '''0.951'''
+message = '''Seule la couche haute est détruite.'''
+
+[[question.test]]
+appel = '''essai([[(1, 4), (0, 3)], [1, -1]], 2)'''
+tolerance = '0.001'
+attendu = '''0.318'''
+message = '''Les deux couches sont détruites.'''
+
+[[question.test]]
+appel = '''essai([[(2, 6), (1, 3)], [-1, 2]], 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.882'''
+message = '''Un autre tirage, la couche haute seule.'''
+
+[[question.piege]]
+programme = '''
+M = [[(5, 1), (5, 0)], [2, 1]]
+def carte(m):
+    ((a, b), (c, d)), h = m
+    s = max(h[0], 0)
+    t = max(h[1], 0)
+    p = s*a + t*c
+    return p / (p + s*b + t*d)
+
+def essai(neuf, k):
+    n = neuf[:k] + M[k:]
+    e = carte(M) - carte(n)
+    return round(1-abs(e), 3)
+'''
+erreur = 'signe:sens'
+retour = '''Quelle couche ton programme détruit-il en premier ?'''
+
+[[question.piege]]
+programme = '''
+M = [[(5, 1), (5, 0)], [2, 1]]
+def carte(m):
+    ((a, b), (c, d)), h = m
+    s = max(h[0], 0)
+    t = max(h[1], 0)
+    p = s*a + t*c
+    return p / (p + s*b + t*d)
+
+def essai(neuf, k):
+    n = M
+    e = carte(M) - carte(n)
+    return round(1-abs(e), 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quels poids ont changé dans ton réseau `n` ?'''
+
+[[question]]
+id = 'IA-506.C2.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:explication_fragile']
+enonce = '''Une image de $<<n>>$ pixels. Chaque carte garde ses $<<k>>$ pixels les plus clairs. Après destruction du modèle, $<<c>>$ sont encore **communs**. Combien de fois plus que ce que donnerait **le hasard seul** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>*<<n>>/(<<k>>*<<k>>)' }
+indices = [
+  '''Combien de pixels communs attend-on de deux cartes sans lien ?''',
+]
+solution = '''Le hasard en donne $<<g>>$ en moyenne.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''À quoi compares-tu : au nombre gardé, ou au hasard ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''« Combien de fois plus » : une différence, ou un rapport ?'''
+
+[[question.jeu]]
+valeurs = { n = '1000', k = '100', c = '30', g = '10', r = '3', w1 = '0.3', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { n = '400', k = '40', c = '20', g = '4', r = '5', w1 = '0.5', w2 = '16' }
+
+[[question.jeu]]
+valeurs = { n = '500', k = '50', c = '35', g = '5', r = '7', w1 = '0.7', w2 = '30' }
+
+[[question]]
+id = 'IA-506.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:explication_fragile']
+enonce = '''Une droite ajustée annonce la hausse $<<a>>x + <<b>>y$. On la teste sur deux voisins **neufs**. En $(2 ; 1)$, le modèle donne $<<u>>$. En $(1 ; 2)$, il donne $<<v>>$. Quelle est la **moyenne des erreurs au carré** ?'''
+reponse = '<<r>>'
+verif = { calcul = '((<<u>>-2*<<a>>-<<b>>)**2+(<<v>>-<<a>>-2*<<b>>)**2)/2' }
+indices = [
+  '''Ce que la droite annonce d'abord, pour chaque voisin.''',
+]
+solution = '''La droite annonce $<<g>>$ et $<<d>>$. On met chaque écart au carré, puis on fait la moyenne. Pour juger ce nombre, on le compare à l'erreur d'une droite plate, qui annonce « rien ne change ».'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis les erreurs au carré ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la somme. Et la moyenne ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', u = '15', v = '15', g = '13', d = '11', r = '10', w1 = '3', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '4', u = '9', v = '13', g = '8', d = '10', r = '5', w1 = '2', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '1', u = '11', v = '12', g = '9', d = '6', r = '20', w1 = '4', w2 = '40' }
+
+[[question]]
+id = 'IA-506.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:explication_fragile']
+enonce = '''Pour expliquer un dossier, un outil change chaque colonne **séparément**, au hasard. Il fabrique des clients de **20 ans** avec **30 ans d'ancienneté**. Quel est le risque principal ?'''
+indices = [
+  '''Où le modèle a-t-il appris ? Où l'interroge-t-on ?''',
+]
+solution = '''Quand deux colonnes sont liées, on les change ensemble, ou l'on pioche de vrais clients voisins.'''
+
+[[question.choix]]
+texte = '''Expliquer ce que le modèle répond là où il n'a rien appris'''
+correct = true
+
+[[question.choix]]
+texte = '''Aucun : le modèle sait calculer un score pour n'importe quels nombres, donc l'explication reste valable'''
+erreur = 'logique:cause'
+retour = '''Savoir calculer, est-ce avoir appris ?'''
+
+[[question.choix]]
+texte = '''Ralentir l'outil : les clients impossibles demandent beaucoup plus de calcul que les autres'''
+erreur = 'logique:cause'
+retour = '''Le calcul dépend-il du sens des nombres ?'''
+
+[[question]]
+id = 'IA-506.C2.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-506:explication_fragile']
+enonce = '''Deux explications prétendent dire **quelle entrée, mise à zéro, ferait le plus baisser le score**. On donne le cas `v` et les parts `p` de l'une. Le programme efface l'entrée qu'elle met en tête, et rend la baisse. Complète le choix de cette entrée.'''
+corrige = '''
+def f(v):
+    s = 4*v[0] + 3*v[1]
+    return min(s, 10) + v[2]
+
+def baisse(v, p):
+    i = p.index(max(p))
+    w = list(v)
+    w[i] = 0
+    return f(v) - f(w)
+'''
+depart = '''
+def f(v):
+    s = 4*v[0] + 3*v[1]
+    return min(s, 10) + v[2]
+
+def baisse(v, p):
+    i = ___
+    w = list(v)
+    w[i] = 0
+    return f(v) - f(w)
+'''
+indices = [
+  '''`p.index(…)` donne la place d'une valeur dans la liste `p`.''',
+]
+solution = '''Sur `[3, 2, 1]`, la première fait perdre 1 point, la seconde 4 : la seconde répond mieux à cette question-là. Une carte de pentes en pose une autre. Elle se vérifie par un petit changement, et ce programme ne peut pas la condamner.'''
+
+[[question.test]]
+appel = '''baisse([1, 2, 5], [4, 6, 5])'''
+attendu = '''6'''
+message = '''L'explication met la deuxième en tête.'''
+
+[[question.test]]
+appel = '''baisse([3, 2, 1], [0.1, 0.2, 0.7])'''
+attendu = '''1'''
+message = '''Une explication qui accuse la troisième.'''
+
+[[question.test]]
+appel = '''baisse([3, 2, 1], [0.6, 0.3, 0.1])'''
+cache = true
+attendu = '''4'''
+message = '''Le même cas, vu par l'autre explication.'''
+
+[[question.piege]]
+programme = '''
+def f(v):
+    s = 4*v[0] + 3*v[1]
+    return min(s, 10) + v[2]
+
+def baisse(v, p):
+    i = v.index(max(v))
+    w = list(v)
+    w[i] = 0
+    return f(v) - f(w)
+'''
+erreur = 'notion:confusion'
+retour = '''Cherches-tu la plus grande entrée, ou la plus grande part ?'''
+
+[[question.piege]]
+programme = '''
+def f(v):
+    s = 4*v[0] + 3*v[1]
+    return min(s, 10) + v[2]
+
+def baisse(v, p):
+    i = p.index(min(p))
+    w = list(v)
+    w[i] = 0
+    return f(v) - f(w)
+'''
+erreur = 'signe:sens'
+retour = '''Quelle entrée l'explication juge-t-elle la plus importante ?'''
+
+[[question]]
+id = 'IA-506.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:explication_fragile']
+enonce = '''On cache en **gris** les pixels qu'une carte juge importants. Le score s'effondre. « La carte dit vrai. » Quel **témoin** ajoutes-tu ?'''
+indices = [
+  '''Qu'est-ce qui a changé, à part l'information perdue ?''',
+]
+solution = '''Une image trouée est étrange pour le réseau. On compare les deux baisses, puis on recommence avec une autre référence que le gris.'''
+
+[[question.choix]]
+texte = '''Cacher autant de pixels, choisis au hasard'''
+correct = true
+
+[[question.choix]]
+texte = '''Cacher les mêmes pixels une seconde fois, pour vérifier que le score baisse encore d'autant'''
+erreur = 'logique:cause'
+retour = '''Qu'apprend-on en refaisant le même calcul ?'''
+
+[[question.choix]]
+texte = '''Aucun : si le score s'effondre, c'est bien que ces pixels portaient l'information utile'''
+erreur = 'logique:cause'
+retour = '''Et si n'importe quels trous le faisaient s'effondrer ?'''

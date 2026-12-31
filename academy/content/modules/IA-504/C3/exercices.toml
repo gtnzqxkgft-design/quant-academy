@@ -1,0 +1,299 @@
+
+
+[[question]]
+id = 'IA-504.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cache_attention']
+enonce = '''Une question de **$<<a>>$ jetons**, une réponse de **$<<b>>$ jetons**. Combien de jetons le cache **évite-t-il** de traiter ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*<<b>> + <<b>>*(<<b>>-1)/2 - (<<a>>+<<b>>-1)' }
+indices = [
+  '''Compte sans cache, puis avec, puis soustrais.''',
+]
+solution = '''Sans cache : $<<g>>$. Avec : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le travail sans cache. Que reste-t-il à faire avec ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce le travail évité, ou le travail restant ?'''
+
+[[question.jeu]]
+valeurs = { a = '50', b = '3', g = '153', h = '52', r = '101', w1 = '153', w2 = '52' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', g = '110', h = '24', r = '86', w1 = '110', w2 = '24' }
+
+[[question.jeu]]
+valeurs = { a = '200', b = '4', g = '806', h = '203', r = '603', w1 = '806', w2 = '203' }
+
+[[question]]
+id = 'IA-504.C3.E02'
+type = 'code'
+niveau = 3
+competences = ['IA-504:cache_attention']
+enonce = '''Un jeton lit le cache. Sa requête `q` est comparée à chaque clé, ce qui donne une **force** : l'exponentielle du produit. Chaque valeur compte selon la **part** de sa force dans le total. Complète la moyenne.'''
+corrige = '''
+import math
+
+def lire(q, cles, vals):
+    f = [math.exp(q * c)
+         for c in cles]
+    s = sum(f)
+    t = 0
+    for a, v in zip(f, vals):
+        t = t + a / s * v
+    return round(t, 3)
+'''
+depart = '''
+import math
+
+def lire(q, cles, vals):
+    f = [math.exp(q * c)
+         for c in cles]
+    s = sum(f)
+    t = 0
+    for a, v in zip(f, vals):
+        t = t + ___
+    return round(t, 3)
+'''
+indices = [
+  '''La part d'une clé, c'est sa force divisée par la somme des forces.''',
+]
+solution = '''La boucle passe sur toutes les clés gardées : voilà le travail que le cache n'enlève pas.'''
+
+[[question.test]]
+appel = '''lire(0, [1, 2], [10, 20])'''
+tolerance = '0.001'
+attendu = '''15.0'''
+message = '''Une requête nulle : les forces sont égales.'''
+
+[[question.test]]
+appel = '''lire(1, [0, 2], [10, 20])'''
+tolerance = '0.001'
+attendu = '''18.808'''
+message = '''La deuxième clé répond mieux.'''
+
+[[question.test]]
+appel = '''lire(2, [1, 0, 1], [6, 3, 1])'''
+tolerance = '0.001'
+cache = true
+attendu = '''3.468'''
+message = '''Et avec trois jetons gardés ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def lire(q, cles, vals):
+    f = [math.exp(q * c)
+         for c in cles]
+    s = sum(f)
+    t = 0
+    for a, v in zip(f, vals):
+        t = t + a * v
+    return round(t, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La moyenne de 10 et de 20 peut-elle dépasser 20 ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def lire(q, cles, vals):
+    f = [math.exp(q * c)
+         for c in cles]
+    s = sum(f)
+    t = 0
+    for a, v in zip(f, vals):
+        t = t + a / s
+    return round(t, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Si toutes les valeurs doublent, ton résultat bouge-t-il ?'''
+
+[[question]]
+id = 'IA-504.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cache_attention']
+enonce = '''Une conversation prend **$<<b>>$ Go** de cache. On modifie le modèle : les têtes d'attention, qui avaient chacune leur clé et leur valeur, les **partagent par groupes de $<<c>>$**. Il y a **$<<d>>$ Go** libres. Combien de conversations **de plus** peut-on loger ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<d>>*<<c>>/<<b>> - <<d>>/<<b>>' }
+indices = [
+  '''Par combien la taille du cache est-elle divisée ?''',
+]
+solution = '''Avant : $<<g>>$ conversations. Après : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le nombre après. Combien en logeait-on déjà ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le nombre avant le changement. Que devient-il ?'''
+
+[[question.jeu]]
+valeurs = { b = '2', c = '4', d = '20', g = '10', h = '40', r = '30', w1 = '40', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { b = '4', c = '8', d = '40', g = '10', h = '80', r = '70', w1 = '80', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { b = '3', c = '3', d = '36', g = '12', h = '36', r = '24', w1 = '36', w2 = '12' }
+
+[[question]]
+id = 'IA-504.C3.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:cache_attention']
+enonce = '''Une machine de **48 Go**. Les poids : **28 Go**. Le cache : **0,2 Go par millier de jetons**. On veut dix conversations de **12 000 jetons** ensemble. Est-ce que cela tient ?'''
+indices = [
+  '''Le cache des dix, puis la place libre.''',
+]
+solution = '''Le cache demande $10 \times 12 \times 0{,}2 = 24$ Go. Il n'en reste que 20.'''
+
+[[question.choix]]
+texte = '''Non : il manque 4 Go'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : le cache des dix demande 24 Go, et une machine de 48 Go en offre deux fois plus'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que contient déjà la machine ?'''
+
+[[question.choix]]
+texte = '''Non : il manque 24 Go, soit tout le cache'''
+erreur = 'calcul:operation'
+retour = '''Une fois les poids chargés, n'y a-t-il plus aucune place ?'''
+
+[[question]]
+id = 'IA-504.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:cache_attention']
+enonce = '''Les poids font **$<<a>>$ Go**, le cache **0,2 Go par millier de jetons**. La mémoire débite **$<<c>>$ Go par seconde**. On veut au plus **$<<d>>$ ms** par jeton écrit, en ne comptant que la lecture de la mémoire. Combien de **milliers de jetons** le cache peut-il contenir ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>*<<d>>/1000 - <<a>>)*5' }
+indices = [
+  '''Combien de Go peut-on lire dans le temps permis ?''',
+]
+solution = '''On peut lire $<<g>>$ Go. Moins les poids, il reste $<<h>>$ Go de cache.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que faut-il lire à chaque jeton, avant même le cache ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:conversion'
+retour = '''Est-ce un nombre de Go, ou de milliers de jetons ?'''
+
+[[question.jeu]]
+valeurs = { a = '14', c = '1000', d = '20', g = '20', h = '6', r = '30', w1 = '100', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '10', c = '800', d = '25', g = '20', h = '10', r = '50', w1 = '100', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '12', c = '600', d = '40', g = '24', h = '12', r = '60', w1 = '120', w2 = '12' }
+
+[[question]]
+id = 'IA-504.C3.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cache_attention']
+enonce = '''**$<<b>>$ conversations** avancent ensemble. À chaque pas, les poids, **$<<a>>$ Go**, sont lus **une seule fois** pour toutes. Le cache de chacune, **$<<c>>$ Go**, est lu aussi. Débit : **$<<d>>$ Go par seconde**. Combien de **ms** dure un pas ?'''
+reponse = '<<r>>'
+unite = 'ms'
+verif = { calcul = '(<<a>> + <<b>>*<<c>>)/<<d>>*1000' }
+indices = [
+  '''Qu'est-ce qui se partage, et qu'est-ce qui ne se partage pas ?''',
+]
+solution = '''Les caches font $<<g>>$ Go. On ajoute les poids une fois, puis on divise par le débit.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Combien de caches as-tu lus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois as-tu lu les poids ?'''
+
+[[question.jeu]]
+valeurs = { a = '14', b = '8', c = '2', d = '1000', g = '16', r = '30', w1 = '16', w2 = '128' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '10', c = '3', d = '1000', g = '30', r = '50', w1 = '23', w2 = '230' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '12', c = '2', d = '600', g = '24', r = '60', w1 = '23.3333333333', w2 = '280' }
+
+[[question]]
+id = 'IA-504.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:cache_attention']
+enonce = '''Un cache pèse **$<<a>>$ Go**, tout en 16 bits. On garde **$<<b>>$ %** des nombres à 16 bits, et l'on passe les autres à **8 bits**. Combien de **Go** pèse-t-il ensuite ?'''
+reponse = '<<r>>'
+unite = 'Go'
+verif = { calcul = '<<a>>*(100+<<b>>)/200' }
+indices = [
+  '''Deux morceaux : ceux qui maigrissent, ceux qui ne bougent pas.''',
+]
+solution = '''À 8 bits : $<<g>>$ Go. Restés à 16 bits : $<<h>>$ Go.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tous les nombres sont-ils passés à 8 bits ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où as-tu mis ceux qui restent à 16 bits ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', b = '10', g = '18', h = '4', r = '22', w1 = '20', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', g = '9.5', h = '1', r = '10.5', w1 = '10', w2 = '9.5' }
+
+[[question.jeu]]
+valeurs = { a = '60', b = '20', g = '24', h = '12', r = '36', w1 = '30', w2 = '24' }
+
+[[question]]
+id = 'IA-504.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:cache_attention']
+enonce = '''Chaque demande contient trois morceaux : la **consigne** (la même pour tous), le **document** (un par client), la **question** (nouvelle à chaque fois). Un client pose plusieurs questions sur son document. Quel ordre permet le **plus de partage** ?'''
+indices = [
+  '''Quel morceau change le moins souvent ?''',
+]
+solution = '''Tous partagent la consigne. Les questions d'un même client partagent aussi son document.'''
+
+[[question.choix]]
+texte = '''Consigne, document, question'''
+correct = true
+
+[[question.choix]]
+texte = '''Document, consigne, question : le document est souvent le plus long, il faut donc le mettre en tête'''
+erreur = 'logique:cause'
+retour = '''Deux clients différents partageraient-ils encore la consigne ?'''
+
+[[question.choix]]
+texte = '''Question, document, consigne'''
+erreur = 'signe:sens'
+retour = '''Dès quel jeton deux demandes seraient-elles différentes ?'''

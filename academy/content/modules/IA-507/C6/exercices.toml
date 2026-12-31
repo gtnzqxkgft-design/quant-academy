@@ -1,0 +1,282 @@
+
+
+[[question]]
+id = 'IA-507.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:confiance_scientifique']
+enonce = '''De tête. Une erreur de prévision **double chaque jour**. On mesure le départ **1 000 fois mieux**. Combien de jours de prévision gagne-t-on, au jour près ?'''
+reponse = '10'
+unite = 'jours'
+tolerance = '0.1'
+verif = { calcul = '10' }
+indices = [
+  '''Combien de doublements pour passer de 1 à 1 000 ?''',
+]
+solution = '''$2^{10} = 1\,024$. Un effort de 1 000 pour dix jours : voilà ce que coûte le chaos.'''
+
+[[question.piege]]
+reponse = '500'
+erreur = 'calcul:operation'
+retour = '''Combien de fois faut-il doubler 1 pour dépasser 1 000 ?'''
+
+[[question.piege]]
+reponse = '1000'
+erreur = 'logique:cause'
+retour = '''Une erreur mille fois plus petite met-elle mille fois plus de temps à grossir ?'''
+
+[[question]]
+id = 'IA-507.C6.E02'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:confiance_scientifique']
+enonce = '''L'erreur du modèle a une variance de **$<<a>>$**. En répétant les essais, tu trouves un bruit de variance **$<<b>>$**. Quelle part de l'erreur, en %, un meilleur modèle pourrait-il **encore retirer** ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<a>>-<<b>>)/<<a>>*100' }
+indices = [
+  '''Le bruit restera. Que reste-t-il d'autre ?''',
+]
+solution = '''Il reste $<<g>>$ sur $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Est-ce la part à retirer, ou celle qui restera ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est une variance. Et la part du total ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '5', g = '15', r = '75', w1 = '25', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '20', g = '30', r = '60', w1 = '40', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '22', g = '18', r = '45', w1 = '55', w2 = '18' }
+
+[[question]]
+id = 'IA-507.C6.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-507:confiance_scientifique']
+enonce = '''Où faire la **prochaine mesure** ? Deux réseaux ont répondu aux mêmes points : a et b sont leurs listes de réponses. Rends le numéro du point où ils se contredisent le plus (on compte à partir de 0).'''
+corrige = '''
+def choix(a, b):
+    k = 0
+    d = 0
+    for i in range(len(a)):
+        e = abs(a[i] - b[i])
+        if e > d:
+            k = i
+            d = e
+    return k
+'''
+depart = '''
+def choix(a, b):
+    k = 0
+    d = 0
+    for i in range(len(a)):
+        e = ___
+        if e > d:
+            k = i
+            d = e
+    return k
+'''
+indices = [
+  '''Un désaccord n'a pas de sens : seule sa taille compte.''',
+]
+solution = '''On mesure là où l'on apprend le plus. Si les réseaux partagent une erreur, ce choix ne la trouvera pas.'''
+
+[[question.test]]
+appel = '''choix([1, 5, 9], [1, 8, 10])'''
+attendu = '''1'''
+message = '''Trois points.'''
+
+[[question.test]]
+appel = '''choix([8, 2], [3, 2])'''
+attendu = '''0'''
+message = '''Deux points.'''
+
+[[question.test]]
+appel = '''choix([0, 0, 6], [1, 1, 0])'''
+cache = true
+attendu = '''2'''
+message = '''Et si le désaccord est à la fin ?'''
+
+[[question.piege]]
+programme = '''
+def choix(a, b):
+    k = 0
+    d = 0
+    for i in range(len(a)):
+        e = a[i] - b[i]
+        if e > d:
+            k = i
+            d = e
+    return k
+'''
+erreur = 'signe:sens'
+retour = '''Que vaut l'écart quand le second réseau répond plus haut ?'''
+
+[[question.piege]]
+programme = '''
+def choix(a, b):
+    k = 0
+    d = 0
+    for i in range(len(a)):
+        e = abs(a[i] - b[i])
+        if e > d:
+            k = e
+            d = e
+    return k
+'''
+erreur = 'notion:confusion'
+retour = '''Rends-tu le numéro du point, ou la taille de l'écart ?'''
+
+[[question]]
+id = 'IA-507.C6.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:confiance_scientifique']
+enonce = '''L'erreur de chaque réseau a deux morceaux indépendants. Un défaut **commun à tous**, de variance **$<<a>>$**. Un défaut **propre** à chacun, indépendant des autres, de variance **$<<b>>$**. On fait la moyenne de **$<<n>>$ réseaux**. Quelle est la variance de son erreur ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>/<<n>>' }
+indices = [
+  '''Quel morceau la moyenne réduit-elle ?''',
+]
+solution = '''Le défaut propre tombe à $<<g>>$. Le défaut commun reste entier.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Un défaut commun à tous se compense-t-il dans la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le défaut commun ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '12', n = '4', g = '3', r = '5', w1 = '3.5', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '20', n = '5', g = '4', r = '7', w1 = '4.6', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '18', n = '3', g = '6', r = '10', w1 = '7.3333333333', w2 = '6' }
+
+[[question]]
+id = 'IA-507.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:confiance_scientifique']
+enonce = '''Dans les données apprises, la seconde grandeur vaut environ **deux fois** la première, avec un écart-type de **$<<s>>$** autour de cette règle. On interroge le modèle au couple (**$<<a>>$** ; **$<<b>>$**). À combien d'**écarts-types** de la règle est-il ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<b>>-2*<<a>>)/<<s>>' }
+indices = [
+  '''Quelle valeur la règle attend-elle pour la seconde ?''',
+]
+solution = '''La règle attend $<<g>>$. L'écart est divisé par $<<s>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart brut. Combien d'écarts-types contient-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Compares-tu à la première grandeur, ou à son double ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'attendait la règle ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '26', s = '2', g = '20', r = '3', w1 = '6', w2 = '8', w3 = '13' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '46', s = '4', g = '40', r = '1.5', w1 = '6', w2 = '6.5', w3 = '11.5' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '48', s = '4', g = '30', r = '4.5', w1 = '18', w2 = '8.25', w3 = '12' }
+
+[[question]]
+id = 'IA-507.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:confiance_scientifique']
+enonce = '''Un remplaçant de simulation fait **1 % d'erreur** entre 200 et 600 degrés, où il a appris, et **40 %** à 900 degrés. L'usine travaille surtout entre 300 et 500, et parfois à 900. Que livres-tu ?'''
+indices = [
+  '''Que fait-on des rares cas à 900 ?''',
+]
+solution = '''On utilise le modèle là où il est vérifié, et l'on écrit où il s'arrête.'''
+
+[[question.choix]]
+texte = '''Le modèle avec ses limites écrites, et la simulation au-delà de 600'''
+correct = true
+
+[[question.choix]]
+texte = '''Le modèle seul, car les cas à 900 degrés sont rares et l'erreur moyenne reste donc très faible'''
+erreur = 'logique:cause'
+retour = '''Que coûte une erreur de 40 % le jour où elle arrive ?'''
+
+[[question.choix]]
+texte = '''Rien du tout, car un modèle qui se trompe à 900 degrés n'est fiable à aucune température'''
+erreur = 'logique:forme'
+retour = '''Que montrent les essais entre 200 et 600 ?'''
+
+[[question]]
+id = 'IA-507.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:confiance_scientifique']
+enonce = '''**300 essais** neufs et indépendants, **aucun échec**. Supposons que le vrai risque d'échec soit de **1 %** par essai. Quelle était la chance de n'en voir aucun ? Arrondis au millième.'''
+reponse = '0.049'
+forme = 'probabilite'
+tolerance = '0.001'
+verif = { calcul = '0.049' }
+indices = [
+  '''Chaque essai doit réussir, 300 fois de suite.''',
+]
+solution = '''$0{,}99^{300} \approx 0{,}049$. C'est peu, mais pas impossible : zéro échec vu n'est pas un risque nul.'''
+
+[[question.piege]]
+reponse = '0.951'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance de n'en voir aucun, ou d'en voir au moins un ?'''
+
+[[question.piege]]
+reponse = '0.99'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance pour un essai. Et pour 300 à la suite ?'''
+
+[[question]]
+id = 'IA-507.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:confiance_scientifique']
+enonce = '''Une étude de 2024 a relu **76 articles** qui disent battre une méthode classique sur des équations de fluides. Dans **60 cas**, la référence était trop faible. « Ces méthodes ne servent donc à rien en physique. » Que réponds-tu ?'''
+indices = [
+  '''Une mauvaise comparaison prouve-t-elle le contraire de ce qu'elle annonce ?''',
+]
+solution = '''Une preuve qui tombe laisse la question ouverte. Et l'étude porte sur les fluides, pas sur toute la physique.'''
+
+[[question.choix]]
+texte = '''Ces 60 comparaisons sont à refaire : elles ne prouvent ni la réussite, ni l'échec'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : une méthode mal comparée dans 60 cas sur 76 est une méthode qui perd dans 60 cas sur 76'''
+erreur = 'logique:forme'
+retour = '''L'étude dit-elle qui gagne avec une bonne référence ?'''
+
+[[question.choix]]
+texte = '''Non : il reste 16 articles sans ce défaut, et cela suffit à établir que ces méthodes gagnent en physique'''
+erreur = 'logique:cause'
+retour = '''Seize articles sur les fluides parlent-ils de toute la physique ?'''

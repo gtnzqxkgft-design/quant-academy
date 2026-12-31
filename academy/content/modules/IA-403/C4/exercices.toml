@@ -1,0 +1,363 @@
+
+
+[[question]]
+id = 'IA-403.C4.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-403:complexite_rademacher']
+enonce = '''Sur **$<<n>>$** étiquettes, un modèle a un score de **$<<a>>$**. Combien d'**erreurs** a-t-il faites ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque erreur retire un accord et ajoute un désaccord.''',
+]
+solution = '''Il manque $<<g>>$ au total le plus haut possible. Chaque erreur coûte 2.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien le total baisse-t-il à chaque erreur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce le nombre d'erreurs, ou d'accords ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.4', n = '50', g = '30', r = '15', w1 = '30', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', n = '200', g = '60', r = '30', w1 = '60', w2 = '170' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', n = '60', g = '48', r = '24', w1 = '48', w2 = '36' }
+
+[[question]]
+id = 'IA-403.C4.E02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-403:complexite_rademacher']
+enonce = '''Quatre points, **un** tirage au hasard : le meilleur score de la famille vaut **1**. Peut-on écrire que sa complexité vaut 1 ?'''
+indices = [
+  '''Et si la pièce était tombée autrement ?''',
+]
+solution = '''« Tout + » et « tout − » obtient 1 sur + + + +, et 0 sur + + − −.'''
+
+[[question.choix]]
+texte = '''Non : un autre tirage peut donner beaucoup moins'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : chaque point a reçu sa propre étiquette au hasard, un seul passage suffit donc'''
+erreur = 'methode:etape_oubliee'
+retour = '''Sur quoi fait-on la moyenne ?'''
+
+[[question.choix]]
+texte = '''Non : il fallait mesurer ce score avec les vraies étiquettes des quatre points'''
+erreur = 'enonce:mal_lu'
+retour = '''Que cherche-t-on à mesurer : la règle, ou la souplesse ?'''
+
+[[question]]
+id = 'IA-403.C4.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-403:complexite_rademacher']
+enonce = '''La complexité de **« tout + » et « tout − »** sur `n` points. `k` : le nombre de − dans le tirage. `math.comb(n, k)` compte les tirages qui en ont `k`.'''
+corrige = '''
+import math
+
+def hasard(n):
+    total = 0
+    for k in range(n + 1):
+        c = math.comb(n, k)
+        ecart = abs(n - 2 * k)
+        total += c * ecart
+    return total / (2**n * n)
+'''
+depart = '''
+import math
+
+def hasard(n):
+    total = 0
+    for k in range(n + 1):
+        c = math.comb(n, k)
+        ecart = ___
+        total += c * ecart
+    return total / (2**n * n)
+'''
+indices = [
+  '''S'il y a `k` signes −, combien de signes + ? Et leur différence ?''',
+]
+solution = '''On range les tirages par nombre de −, au lieu de les lister. Cent points deviennent faciles, alors qu'il y a $2^{100}$ tirages.'''
+
+[[question.test]]
+appel = '''hasard(2)'''
+attendu = '''0.5'''
+message = '''Deux points.'''
+
+[[question.test]]
+appel = '''hasard(4)'''
+attendu = '''0.375'''
+message = '''Le calcul fait à la main.'''
+
+[[question.test]]
+appel = '''hasard(100)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.079589'''
+message = '''Et avec cent points ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def hasard(n):
+    total = 0
+    for k in range(n + 1):
+        c = math.comb(n, k)
+        ecart = n - 2 * k
+        total += c * ecart
+    return total / (2**n * n)
+'''
+erreur = 'signe:sens'
+retour = '''Quand les − dominent, quel modèle choisit-on ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def hasard(n):
+    total = 0
+    for k in range(n + 1):
+        c = math.comb(n, k)
+        ecart = abs(n - 2 * k)
+        total += c * ecart
+    return total / (2**n)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé aussi par le nombre de points ?'''
+
+[[question]]
+id = 'IA-403.C4.E04'
+type = 'probleme'
+niveau = 4
+competences = ['IA-403:complexite_rademacher']
+enonce = '''**Trois** points séparés sur une droite. La famille : les **seuils**, − à gauche et + à droite. Calcule sa complexité.'''
+indices = [
+  '''Fais la liste des étiquetages, puis celle des huit tirages.''',
+]
+solution = '''Elle dépasse celle trouvée avec quatre points séparés : moins de points, plus facile à réciter.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien d'étiquetages les seuils produisent-ils ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''− − −, − − +, − + + et + + +.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'notion:confusion'
+retour = '''Un seuil peut-il produire + − + ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les seuils placés entre deux points ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pour chacun des **autres** tirages, que vaut le meilleur total ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''Un seul désaccord : $2 - 1$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Deux accords, oui. Et le désaccord ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'calcul:operation'
+retour = '''Avec trois points, un total peut-il être pair ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la complexité ?'''
+reponse = '0.6666666667'
+tolerance = '0.001'
+verif = { calcul = '2/3' }
+solution = '''Quatre tirages à 3 et quatre à 1 : la somme vaut 16. Puis $16 / 8 / 3$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par le nombre de points ?'''
+
+[[question.partie.piege]]
+reponse = '0.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Les tirages avec un désaccord comptent-ils pour rien ?'''
+
+[[question]]
+id = 'IA-403.C4.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:complexite_rademacher']
+enonce = '''La famille : $f(x) = a\,x$, avec $a$ entre $-1$ et $1$. Deux points : **$<<a>>$** et **$<<b>>$**. Le majorant est la racine de la somme des carrés, divisée par 2. De combien **dépasse-t-il** la complexité exacte ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<c>>-<<b>>)/2' }
+indices = [
+  '''Pour la valeur exacte, liste les quatre tirages.''',
+]
+solution = '''Le majorant vaut $<<g>>$. La valeur exacte vaut $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le majorant. Et la valeur exacte ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la valeur exacte. Et l'écart ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '5', g = '2.5', h = '2', r = '0.5', w1 = '2.5', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '20', c = '25', g = '12.5', h = '10', r = '2.5', w1 = '12.5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '12', c = '15', g = '7.5', h = '6', r = '1.5', w1 = '7.5', w2 = '6' }
+
+[[question]]
+id = 'IA-403.C4.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:complexite_rademacher']
+enonce = '''Zhu, Rogers et Gibson mesurent cette complexité chez des humains, sans leur dire que les étiquettes sont au hasard. Selon une présentation de l'étude, avec 40 exemples, environ la moitié des participants **soupçonnent le hasard**. Que crains-tu pour la mesure ?'''
+indices = [
+  '''La définition demande le meilleur score possible.''',
+]
+solution = '''La mesure suppose que chacun fait de son mieux. Ce chiffre vient d'une source secondaire : il est à vérifier dans l'article.'''
+
+[[question.choix]]
+texte = '''Qu'elle soit trop basse : qui soupçonne le hasard peut cesser de chercher'''
+correct = true
+
+[[question.choix]]
+texte = '''Qu'elle soit trop haute : qui soupçonne le hasard devine mieux les étiquettes suivantes'''
+erreur = 'logique:cause'
+retour = '''Soupçonner une pièce aide-t-il à la prévoir ?'''
+
+[[question.choix]]
+texte = '''Rien : les étiquettes restent tirées au hasard, donc l'attention des participants ne compte pas'''
+erreur = 'methode:etape_oubliee'
+retour = '''Qui doit chercher le meilleur score, ici ?'''
+
+[[question]]
+id = 'IA-403.C4.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-403:complexite_rademacher']
+enonce = '''Le **plafond** de l'erreur vraie, avec une confiance de $1 - d$. La marge vaut $3\sqrt{\ln(2/d) / (2n)}$. Un plafond au-dessus de 1 est ramené à 1.'''
+corrige = '''
+import math
+
+def borne(err, rad, n, d):
+    a = math.log(2 / d)
+    m = 3 * math.sqrt(a/(2*n))
+    return min(1, err + rad + m)
+'''
+depart = '''
+import math
+
+def borne(err, rad, n, d):
+    a = math.log(2 / d)
+    m = 3 * math.sqrt(a/(2*n))
+    return ___
+'''
+indices = [
+  '''Trois termes, puis un maximum à ne pas dépasser.''',
+]
+solution = '''Avec mille exemples, la marge seule vaut déjà près de 0,13. La garantie est prudente.'''
+
+[[question.test]]
+appel = '''borne(0.1, 0.05, 10000, 0.05)'''
+tolerance = '0.001'
+attendu = '''0.190743'''
+message = '''Famille simple, beaucoup d'exemples.'''
+
+[[question.test]]
+appel = '''borne(0, 0.2, 1000, 0.05)'''
+tolerance = '0.001'
+attendu = '''0.328841'''
+message = '''Zéro faute, mille exemples.'''
+
+[[question.test]]
+appel = '''borne(0, 1, 1000, 0.05)'''
+tolerance = '0.001'
+cache = true
+attendu = '''1'''
+message = '''Et si la famille récite tout ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def borne(err, rad, n, d):
+    a = math.log(2 / d)
+    m = 3 * math.sqrt(a/n)
+    return min(1, err + rad + m)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien vaut le bas de la fraction, pour mille exemples ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def borne(err, rad, n, d):
+    a = math.log(2 / d)
+    m = 3 * math.sqrt(a/(2*n))
+    return err + rad + m
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une part de fautes peut-elle dépasser 1 ?'''
+
+[[question]]
+id = 'IA-403.C4.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-403:complexite_rademacher']
+enonce = '''La complexité d'une famille vaut **$<<a>> / \sqrt{n}$**. Combien d'exemples faut-il pour qu'elle descende à **$<<b>>$** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle valeur doit avoir la racine ?''',
+]
+solution = '''La racine de $n$ doit valoir $<<g>>$. On met au carré.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la racine de $n$. Et $n$ ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu mis aussi le haut de la fraction au carré ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '0.05', g = '40', r = '1600', w1 = '40', w2 = '800' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '0.1', g = '30', r = '900', w1 = '30', w2 = '300' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '0.05', g = '80', r = '6400', w1 = '80', w2 = '1600' }

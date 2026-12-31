@@ -1,0 +1,353 @@
+
+
+[[question]]
+id = 'IA-506.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:intervention']
+enonce = '''On a **h = $<<a>>$ x** et **sortie = $<<b>>$ x + $<<c>>$ h**. Tu **observes** seulement, sans rien remplacer. Dans tes données, quand h monte de 1, de combien la sortie monte-t-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<b>>/<<a>> + <<c>>' }
+indices = [
+  '''Si h est monté de 1, de combien x est-il monté ?''',
+]
+solution = '''x est monté de $<<g>>$, et il agit aussi sur la sortie. Si tu changeais h seul, tu ne verrais que $<<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''C'est ce que donne un remplacement. Et x, en observant, est-il resté immobile ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Quand h monte de 1, x monte-t-il de 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '8', c = '3', g = '0.5', r = '7', w1 = '3', w2 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '1', g = '0.25', r = '1.5', w1 = '1', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '10', c = '4', g = '0.2', r = '6', w1 = '4', w2 = '14' }
+
+[[question]]
+id = 'IA-506.C5.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''Ici h vaut 2 fois x, et la sortie vaut b·x + c·h. `pentes` rend la hausse de sortie par unité de h, d'abord en **observant** (x passe de 1 à 2), puis en **changeant h seul**. Complète la seconde mesure, à partir de x = 1.'''
+corrige = '''
+def sortie(b, c, x, h):
+    return b * x + c * h
+
+def pentes(b, c):
+    s = sortie(b, c, 1, 2)
+    t = sortie(b, c, 2, 4)
+    vu = (t - s) / 2
+    u = sortie(b, c, 1, 3)
+    return vu, u - s
+'''
+depart = '''
+def sortie(b, c, x, h):
+    return b * x + c * h
+
+def pentes(b, c):
+    s = sortie(b, c, 1, 2)
+    t = sortie(b, c, 2, 4)
+    vu = (t - s) / 2
+    u = ___
+    return vu, u - s
+'''
+indices = [
+  '''x ne bouge pas. h gagne une unité.''',
+]
+solution = '''Au premier essai, l'observation donne 3 et l'intervention donne 0 : un reflet, en deux nombres.'''
+
+[[question.test]]
+appel = '''pentes(6, 0)'''
+tolerance = '0.001'
+attendu = '''(3.0, 0)'''
+message = '''La sortie n'écoute pas h.'''
+
+[[question.test]]
+appel = '''pentes(4, 1)'''
+tolerance = '0.001'
+attendu = '''(3.0, 1)'''
+message = '''Elle écoute un peu h.'''
+
+[[question.test]]
+appel = '''pentes(0, 5)'''
+tolerance = '0.001'
+cache = true
+attendu = '''(5.0, 5)'''
+message = '''Et si elle n'écoute que h ?'''
+
+[[question.piege]]
+programme = '''
+def sortie(b, c, x, h):
+    return b * x + c * h
+
+def pentes(b, c):
+    s = sortie(b, c, 1, 2)
+    t = sortie(b, c, 2, 4)
+    vu = (t - s) / 2
+    u = sortie(b, c, 2, 3)
+    return vu, u - s
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Que vaut x dans ton essai, et que valait-il avant ?'''
+
+[[question.piege]]
+programme = '''
+def sortie(b, c, x, h):
+    return b * x + c * h
+
+def pentes(b, c):
+    s = sortie(b, c, 1, 2)
+    t = sortie(b, c, 2, 4)
+    vu = (t - s) / 2
+    u = sortie(b, c, 1, 4)
+    return vu, u - s
+'''
+erreur = 'unite:conversion'
+retour = '''De combien h a-t-il monté dans ton essai ?'''
+
+[[question]]
+id = 'IA-506.C5.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:intervention']
+enonce = '''Passage normal : chance **$<<a>>$**. Passage abîmé : **$<<b>>$**. Remettre une activation répare **$<<p>>$ %** de la chute. Quelle **chance** lit-on alors ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de chance a-t-on regagné, et à partir d'où ?''',
+]
+solution = '''La chute vaut $<<g>>$. On en regagne $<<h>>$, en partant de $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le pourcentage porte-t-il sur la chance normale, ou sur la chute ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est ce que l'on regagne. À partir de quel niveau ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '0.1', p = '75', g = '0.8', h = '0.6', r = '0.7', w1 = '0.675', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.2', p = '50', g = '0.6', h = '0.3', r = '0.5', w1 = '0.4', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.2', p = '25', g = '0.4', h = '0.1', r = '0.3', w1 = '0.15', w2 = '0.1' }
+
+[[question]]
+id = 'IA-506.C5.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''`gain` doit rendre ce que la sortie regagne quand on remet l'activation `i` du passage normal `n` dans le passage abîmé `a`. Les poids sont dans `w`. Le programme tourne, mais rend zéro. **Corrige-le.**'''
+corrige = '''
+def sortie(h, w):
+    s = 0
+    for i in range(len(h)):
+        s = s + h[i] * w[i]
+    return s
+
+def gain(n, a, w, i):
+    h = list(a)
+    h[i] = n[i]
+    b = sortie(a, w)
+    c = sortie(h, w)
+    return c - b
+'''
+depart = '''
+def sortie(h, w):
+    s = 0
+    for i in range(len(h)):
+        s = s + h[i] * w[i]
+    return s
+
+def gain(n, a, w, i):
+    h = a
+    h[i] = n[i]
+    b = sortie(a, w)
+    c = sortie(h, w)
+    return c - b
+'''
+indices = [
+  '''Que contient `a` après la ligne `h[i] = n[i]` ?''',
+]
+solution = '''`h = a` donne deux noms à la même liste : on modifiait aussi le passage abîmé. `list(a)` en fait une copie. Cette erreur donne de faux « effets nuls ».'''
+
+[[question.test]]
+appel = '''gain([5, 1], [2, 0], [3, 4], 0)'''
+attendu = '''9'''
+message = '''On remet la première.'''
+
+[[question.test]]
+appel = '''gain([5, 1], [2, 0], [3, 4], 1)'''
+attendu = '''4'''
+message = '''On remet la seconde.'''
+
+[[question.test]]
+appel = '''gain([1, 1, 1], [0, 0, 0], [2, 5, 1], 1)'''
+cache = true
+attendu = '''5'''
+message = '''Et avec trois activations ?'''
+
+[[question.piege]]
+programme = '''
+def sortie(h, w):
+    s = 0
+    for i in range(len(h)):
+        s = s + h[i] * w[i]
+    return s
+
+def gain(n, a, w, i):
+    h = a
+    h[i] = n[i]
+    b = sortie(a, w)
+    c = sortie(h, w)
+    return c - b
+'''
+erreur = 'notion:confusion'
+retour = '''Après `h = a`, combien de listes y a-t-il en mémoire ?'''
+
+[[question.piege]]
+programme = '''
+def sortie(h, w):
+    s = 0
+    for i in range(len(h)):
+        s = s + h[i] * w[i]
+    return s
+
+def gain(n, a, w, i):
+    h = list(n)
+    h[i] = n[i]
+    b = sortie(a, w)
+    c = sortie(h, w)
+    return c - b
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Dans ta liste `h`, combien d'activations viennent du passage normal ?'''
+
+[[question]]
+id = 'IA-506.C5.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''Un neurone ne garde que le positif : h = **$<<a>>$ x − $<<b>>$** si ce nombre est positif, et h = 0 sinon. La sortie vaut **$<<c>>$ h**. x passe de **0** à **$<<d>>$**. De combien la **sortie** monte-t-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<c>>*(<<a>>*<<d>>-<<b>>)' }
+indices = [
+  '''Que vaut h au départ, et que vaut-il à l'arrivée ?''',
+]
+solution = '''Au départ, h vaut 0. À l'arrivée, il vaut $<<g>>$. La sortie reçoit $<<c>>$ fois cela. Le produit des poids annonce trop : une partie du chemin de x se fait sous le seuil, sans effet.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:forme'
+retour = '''Tu as multiplié les poids. h a-t-il monté dès le départ de x ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la hausse de h. Et celle de la sortie ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', c = '5', d = '4', g = '5', r = '25', w1 = '40', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '4', c = '2', d = '5', g = '11', r = '22', w1 = '30', w2 = '11' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '6', c = '3', d = '3', g = '6', r = '18', w1 = '36', w2 = '6' }
+
+[[question]]
+id = 'IA-506.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''Un article inventé garde 12 fils et neutralise le reste. Le modèle réussit encore **95 %** des phrases « La tour … se trouve à … ». Il annonce : « Voici le circuit de la **géographie**. » Que réponds-tu ?'''
+indices = [
+  '''Sur quoi a-t-on essayé ces douze fils ?''',
+]
+solution = '''Le titre dépasse l'essai. On demande des fleuves, des capitales, d'autres tournures.'''
+
+[[question.choix]]
+texte = '''C'est un circuit pour ces phrases-là : essayons d'autres questions de lieu'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : à 95 %, ce qui manque est du bruit, et réussir une tâche de lieu montre la compétence entière'''
+erreur = 'logique:forme'
+retour = '''Une seule tournure représente-t-elle toutes les questions ?'''
+
+[[question.choix]]
+texte = '''Non : douze fils sont trop peu nombreux pour porter une connaissance'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui fixe ce minimum ?'''
+
+[[question]]
+id = 'IA-506.C5.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''Sortie **= $<<a>>$ × $h_1$ + $h_2$**. D'habitude, $h_1$ vaut **$<<b>>$** et $h_2$ vaut 0. Mais $h_2$ **compense** : il monte de **$<<c>>$** pour chaque unité que $h_1$ perd. On met $h_1$ à 0. De combien la sortie **baisse**-t-elle ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<c>>)*<<b>>' }
+indices = [
+  '''Une perte d'un côté, un gain de l'autre.''',
+]
+solution = '''On perd $<<g>>$ par $h_1$, on regagne $<<h>>$ par $h_2$. L'essai sous-estime donc le rôle de $h_1$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la perte par $h_1$. Que fait $h_2$ pendant ce temps ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est ce que $h_2$ rattrape. Et la baisse finale ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '4', c = '3', g = '20', h = '12', r = '8', w1 = '20', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { a = '7', b = '3', c = '2', g = '21', h = '6', r = '15', w1 = '21', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '9', b = '2', c = '4', g = '18', h = '8', r = '10', w1 = '18', w2 = '8' }
+
+[[question]]
+id = 'IA-506.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:intervention']
+enonce = '''« Le remplacement désigne la **couche 6**. Pour corriger un fait, c'est donc la couche 6 qu'il faut **modifier**. » Que proposes-tu ?'''
+indices = [
+  '''Une activation remise, un poids modifié : est-ce le même geste ?''',
+]
+solution = '''Le remplacement change une activation, le temps d'un passage. La correction change des poids, pour toutes les phrases. L'un ne garantit pas l'autre.'''
+
+[[question.choix]]
+texte = '''Modifier aussi d'autres couches, et comparer les résultats'''
+correct = true
+
+[[question.choix]]
+texte = '''Modifier la couche 6 sans autre essai : l'intervention a établi la cause, et une panne se répare à cet endroit'''
+erreur = 'logique:cause'
+retour = '''L'essai portait-il sur les poids de la couche, ou sur son activation ?'''
+
+[[question.choix]]
+texte = '''Tout réentraîner, car on ne peut pas modifier une couche seule'''
+erreur = 'notion:confusion'
+retour = '''Que font les chercheurs avec la Space Needle ?'''

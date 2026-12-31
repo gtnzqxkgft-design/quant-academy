@@ -1,0 +1,337 @@
+
+
+[[question]]
+id = 'IA-507.C2.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:symetries']
+enonce = '''Un modèle **équivariant** prédit la force sur un atome : $<<a>>$ vers la droite, $<<b>>$ vers le haut (un nombre négatif va dans l'autre sens). On tourne la molécule d'un quart de tour **vers la gauche**. De combien **change** la composante vers la droite ? (La nouvelle, moins l'ancienne.)'''
+reponse = '<<r>>'
+verif = { calcul = '-<<b>>-<<a>>' }
+indices = [
+  '''Où pointe, après ce quart de tour, une flèche qui visait le haut ?''',
+]
+solution = '''Ce qui visait la droite vise le haut, et ce qui visait le haut vise la gauche. La force devient ($<<g>>$ ; $<<a>>$). Le changement vaut $<<g>> - <<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Une flèche vers le haut, tournée vers la gauche, vise quel côté ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la nouvelle composante. Et l'ancienne ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', g = '-2', r = '-5', w1 = '-1', w2 = '-2' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '-1', g = '1', r = '-4', w1 = '-6', w2 = '1' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '7', g = '-7', r = '-11', w1 = '3', w2 = '-7' }
+
+[[question]]
+id = 'IA-507.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:symetries']
+enonce = '''Un réseau : une couche équivariante, puis une couche **dense quelconque**, puis la moyenne de toutes les cases. L'ensemble est-il invariant par décalage ?'''
+indices = [
+  '''Suis une image décalée à travers chaque étape.''',
+]
+solution = '''La couche dense traite chaque place à sa façon : après elle, l'image décalée ne donne plus une sortie décalée.'''
+
+[[question.choix]]
+texte = '''Rien ne le garantit : la couche dense peut casser la chaîne'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la moyenne finale efface toutes les différences de place créées par les couches d'avant'''
+erreur = 'logique:cause'
+retour = '''Si les valeurs elles-mêmes ont changé, que fait leur moyenne ?'''
+
+[[question.choix]]
+texte = '''Oui, à condition que la première couche soit équivariante, car elle fixe la règle pour la suite'''
+erreur = 'logique:forme'
+retour = '''Que fait la deuxième couche d'une entrée décalée ?'''
+
+[[question]]
+id = 'IA-507.C2.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-507:symetries']
+enonce = '''`W[i][j]` est le poids de la case `j` vers la case `i`. Pour rendre la couche équivariante en boucle, on remplace les poids de même **distance** `d` par leur **moyenne**. Complète `j`.'''
+corrige = '''
+def motif(W):
+    n = len(W)
+    m = []
+    for d in range(n):
+        s = 0
+        for i in range(n):
+            j = (i + d) % n
+            s = s + W[i][j]
+        m.append(s / n)
+    return m
+'''
+depart = '''
+def motif(W):
+    n = len(W)
+    m = []
+    for d in range(n):
+        s = 0
+        for i in range(n):
+            j = ___
+            s = s + W[i][j]
+        m.append(s / n)
+    return m
+'''
+indices = [
+  '''`j` se trouve `d` cases après `i`, et la ligne est une boucle.''',
+]
+solution = '''Neuf poids deviennent trois. Une couche déjà équivariante ressort intacte : la moyenne ne change que ce qui dépendait de la place.'''
+
+[[question.test]]
+appel = '''motif([[1, 2], [4, 3]])'''
+attendu = '''[2.0, 3.0]'''
+message = '''Quatre poids sans règle.'''
+
+[[question.test]]
+appel = '''motif([[5, 1], [1, 5]])'''
+attendu = '''[5.0, 1.0]'''
+message = '''Une couche déjà équivariante.'''
+
+[[question.test]]
+appel = '''motif([[1, 2, 3], [6, 4, 5], [8, 9, 7]])'''
+cache = true
+attendu = '''[4.0, 5.0, 6.0]'''
+message = '''Et avec trois cases ?'''
+
+[[question.piege]]
+programme = '''
+def motif(W):
+    n = len(W)
+    m = []
+    for d in range(n):
+        s = 0
+        for i in range(n):
+            j = d
+            s = s + W[i][j]
+        m.append(s / n)
+    return m
+'''
+erreur = 'notion:confusion'
+retour = '''Quand `i` avance, la case `j` doit-elle rester sur place ?'''
+
+[[question.piege]]
+programme = '''
+def motif(W):
+    n = len(W)
+    m = []
+    for d in range(n):
+        s = 0
+        for i in range(n):
+            j = (i + d) % n
+            s = s + W[i][j]
+        m.append(s)
+    return m
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La deuxième couche était déjà équivariante. Ses poids devaient-ils changer ?'''
+
+[[question]]
+id = 'IA-507.C2.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-507:symetries']
+enonce = '''Une couche partagée reçoit une image en $<<c>>$ couleurs. Elle a $<<m>>$ motifs de taille $<<k>> \times <<k>>$. Chaque motif a ses poids pour chaque couleur, plus **une constante** à ajouter. Combien de paramètres ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>*(<<c>>*<<k>>*<<k>>+1)' }
+indices = [
+  '''Compte un seul motif, jusqu'au bout.''',
+]
+solution = '''Un motif a $<<g>>$ paramètres, et il y en a $<<m>>$. La taille de l'image n'intervient pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la constante de chaque motif ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le motif lit-il une seule couleur ?'''
+
+[[question.jeu]]
+valeurs = { m = '10', c = '3', k = '5', g = '76', r = '760', w1 = '750', w2 = '260' }
+
+[[question.jeu]]
+valeurs = { m = '8', c = '3', k = '3', g = '28', r = '224', w1 = '216', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { m = '20', c = '2', k = '3', g = '19', r = '380', w1 = '360', w2 = '200' }
+
+[[question]]
+id = 'IA-507.C2.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-507:symetries']
+enonce = '''Les images 2 × 2 en noir et blanc sont au nombre de **16**. Un modèle invariant par quart de tour ne peut pas séparer deux images qui se déduisent l'une de l'autre en tournant. Combien de réponses différentes peut-il donner **au plus** ?'''
+reponse = '6'
+verif = { calcul = '6' }
+indices = [
+  '''Range les images par nombre de cases noires.''',
+]
+solution = '''Zéro noire, une, deux côte à côte, deux en diagonale, trois, quatre. L'image toute blanche n'a qu'un seul sens : on ne peut donc pas diviser 16 par 4.'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'logique:cause'
+retour = '''Une image toute noire donne-t-elle quatre images différentes ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Avec deux cases noires, n'y a-t-il qu'une seule disposition ?'''
+
+[[question]]
+id = 'IA-507.C2.E06'
+type = 'code'
+niveau = 3
+competences = ['IA-507:symetries']
+enonce = '''Tourne une image carrée d'un quart de tour **dans le sens des aiguilles**. `g[i][j]` : ligne `i`, colonne `j`. Complète la case d'où vient la valeur.'''
+corrige = '''
+def tourne(g):
+    n = len(g)
+    r = []
+    for i in range(n):
+        lig = []
+        for j in range(n):
+            v = g[n-1-j][i]
+            lig.append(v)
+        r.append(lig)
+    return r
+'''
+depart = '''
+def tourne(g):
+    n = len(g)
+    r = []
+    for i in range(n):
+        lig = []
+        for j in range(n):
+            v = ___
+            lig.append(v)
+        r.append(lig)
+    return r
+'''
+indices = [
+  '''La première ligne du résultat est la première colonne, lue de bas en haut.''',
+]
+solution = '''Applique la fonction quatre fois : tu retrouves l'image de départ. C'est ce retour qui rend la moyenne des quatre sens invariante.'''
+
+[[question.test]]
+appel = '''tourne([[1, 2], [3, 4]])'''
+attendu = '''[[3, 1], [4, 2]]'''
+message = '''Quatre cases différentes.'''
+
+[[question.test]]
+appel = '''tourne([[0, 1], [0, 0]])'''
+attendu = '''[[0, 0], [0, 1]]'''
+message = '''Un point en haut à droite.'''
+
+[[question.test]]
+appel = '''tourne([[1, 2, 3], [4, 5, 6], [7, 8, 9]])'''
+cache = true
+attendu = '''[[7, 4, 1], [8, 5, 2], [9, 6, 3]]'''
+message = '''Et en 3 × 3 ?'''
+
+[[question.piege]]
+programme = '''
+def tourne(g):
+    n = len(g)
+    r = []
+    for i in range(n):
+        lig = []
+        for j in range(n):
+            v = g[j][i]
+            lig.append(v)
+        r.append(lig)
+    return r
+'''
+erreur = 'notion:confusion'
+retour = '''As-tu tourné l'image, ou l'as-tu vue dans un miroir ?'''
+
+[[question.piege]]
+programme = '''
+def tourne(g):
+    n = len(g)
+    r = []
+    for i in range(n):
+        lig = []
+        for j in range(n):
+            v = g[j][n-1-i]
+            lig.append(v)
+        r.append(lig)
+    return r
+'''
+erreur = 'signe:sens'
+retour = '''Un point en haut à droite doit-il aller en bas à droite, ou en haut à gauche ?'''
+
+[[question]]
+id = 'IA-507.C2.E07'
+type = 'nombre'
+niveau = 2
+competences = ['IA-507:symetries']
+enonce = '''Avec une symétrie, l'erreur passe de $<<a>>$ % à $<<b>>$ %. De quelle **part** de l'erreur de départ a-t-elle baissé, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La baisse, rapportée au départ.''',
+]
+solution = '''Une baisse de $<<g>>$ point(s), sur $<<a>>$ au départ.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:pourcentage'
+retour = '''Ce sont des points. Quelle part du départ représentent-ils ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce la part qui disparaît, ou celle qui reste ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '3', g = '1', r = '25', w1 = '1', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '3', g = '2', r = '40', w1 = '2', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '6.8', g = '1.2', r = '15', w1 = '1.2', w2 = '85' }
+
+[[question]]
+id = 'IA-507.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-507:symetries']
+enonce = '''Un réseau prédit la chute de grains de sable, filmés **de côté**. Un collègue veut le rendre équivariant aux quarts de tour : « les lois de la physique n'ont pas de direction ». Que réponds-tu ?'''
+indices = [
+  '''Tourne le film d'un quart de tour. Que verrais-tu ?''',
+]
+solution = '''Les lois n'ont pas de direction préférée, mais la scène en a une : la Terre est en bas. Le miroir, lui, laisse la pesanteur à sa place.'''
+
+[[question.choix]]
+texte = '''La pesanteur donne un sens à la scène : j'accepte le miroir gauche-droite, pas le quart de tour'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : puisque les lois sont les mêmes dans toutes les directions, le film tourné montre une chute tout aussi possible'''
+erreur = 'logique:cause'
+retour = '''Sur le film tourné, de quel côté tombent les grains ?'''
+
+[[question.choix]]
+texte = '''Non : une scène réelle est trop compliquée pour avoir une symétrie, il vaut mieux laisser le réseau tout apprendre des films'''
+erreur = 'logique:forme'
+retour = '''Et si tu regardes la scène dans un miroir ?'''

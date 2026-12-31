@@ -1,0 +1,295 @@
+
+
+[[question]]
+id = 'IA-505.C3.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Au départ, le modèle choisissait entre **$<<m>>$ réponses**, toutes aussi probables. Après l'entraînement, il écrit la **même** à chaque fois. Quel est l'éloignement, en **doublements** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>' }
+indices = [
+  '''Une seule réponse compte encore. Quelle est sa chance, avant et après ?''',
+]
+solution = '''Sa chance est multipliée par $<<m>>$, soit $<<n>>$ doublements, avec un poids de 1.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le facteur. Combien de fois as-tu doublé ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Avec quelle chance pèses-tu : celle d'avant, ou celle d'après ?'''
+
+[[question.jeu]]
+valeurs = { n = '7', m = '128', r = '7', w1 = '128', w2 = '0.054688' }
+
+[[question.jeu]]
+valeurs = { n = '8', m = '256', r = '8', w1 = '256', w2 = '0.03125' }
+
+[[question.jeu]]
+valeurs = { n = '9', m = '512', r = '9', w1 = '512', w2 = '0.017578' }
+
+[[question]]
+id = 'IA-505.C3.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Une réponse compte **200 morceaux** de mots. Chaque morceau devient **1 % plus probable**. De tête : par combien la chance de la réponse **entière** est-elle multipliée ?'''
+indices = [
+  '''Une hausse de 1 % répétée 70 fois fait à peu près un doublement.''',
+]
+solution = '''200 hausses font presque trois doublements : $1{,}01^{200} \approx 7{,}3$. De petits écarts s'accumulent dans un long texte.'''
+
+[[question.choix]]
+texte = '''Environ 7 fois'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ 3 fois : 200 hausses de 1 % font 200 % de plus'''
+erreur = 'calcul:operation'
+retour = '''Les hausses s'ajoutent-elles, ou se multiplient-elles ?'''
+
+[[question.choix]]
+texte = '''Environ 1,01 fois : chaque morceau n'a gagné que 1 %'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de morceaux faut-il écrire à la suite ?'''
+
+[[question]]
+id = 'IA-505.C3.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Version A : note **$<<a>>$**, éloignement **$<<c>>$**. Version B : note **$<<b>>$**, éloignement **$<<d>>$**. Pour quel **coefficient de pénalité** les deux se valent-elles ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Ce que A gagne en note, ce qu'elle coûte en éloignement.''',
+]
+solution = '''A gagne $<<g>>$ de note, pour $<<h>>$ d'éloignement en plus. Au-dessus de ce coefficient, B passe devant.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'écart de note. Pour combien d'éloignement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Cherches-tu des points par unité d'éloignement, ou l'inverse ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', c = '8', b = '7', d = '3', g = '2', h = '5', r = '0.4', w1 = '2', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { a = '10', c = '12', b = '7', d = '2', g = '3', h = '10', r = '0.3', w1 = '3', w2 = '3.333333' }
+
+[[question.jeu]]
+valeurs = { a = '8', c = '9', b = '6', d = '1', g = '2', h = '8', r = '0.25', w1 = '2', w2 = '4' }
+
+[[question]]
+id = 'IA-505.C3.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Deux réponses. A vaut `n` points de plus que B. Au départ, A est écrite avec une chance `p`. Le programme essaie toutes les parts de 1 % à 99 % et rend **la meilleure part de A**, sous un coefficient `b`. Corrige-le.'''
+corrige = '''
+from math import log
+
+def part(n, b, p):
+    top, ou = -999, 0
+    for i in range(1, 100):
+        q, s = i/100, 1-i/100
+        d = q * log(q/p)
+        d += s * log(s/(1-p))
+        net = n * q - b * d
+        if net > top:
+            top, ou = net, i
+    return ou
+'''
+depart = '''
+from math import log
+
+def part(n, b, p):
+    top, ou = -999, 0
+    for i in range(1, 100):
+        q, s = i/100, 1-i/100
+        d = q * log(q/p)
+        d += s * log(s/(1-p))
+        net = n * q
+        if net > top:
+            top, ou = net, i
+    return ou
+'''
+indices = [
+  '''`d` est déjà calculé. Où sert-il ?''',
+]
+solution = '''Sans pénalité, A prend toute la place. Avec elle, B garde une part : le modèle préfère A sans oublier B.'''
+
+[[question.test]]
+appel = '''part(0, 1, 0.3)'''
+attendu = '''30'''
+message = '''Aucune des deux n'est mieux notée : pourquoi quitter le départ ?'''
+
+[[question.test]]
+appel = '''part(1, 1, 0.5)'''
+attendu = '''73'''
+message = '''A vaut un point de plus.'''
+
+[[question.test]]
+appel = '''part(1, 0.5, 0.5)'''
+cache = true
+attendu = '''88'''
+message = '''Et si la pénalité est deux fois plus faible ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def part(n, b, p):
+    top, ou = -999, 0
+    for i in range(1, 100):
+        q, s = i/100, 1-i/100
+        d = q * log(q/p)
+        d += s * log(s/(1-p))
+        net = n * q
+        if net > top:
+            top, ou = net, i
+    return ou
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que coûte une part de 99 %, dans ton calcul ?'''
+
+[[question.piege]]
+programme = '''
+from math import log
+
+def part(n, b, p):
+    top, ou = -999, 0
+    for i in range(1, 100):
+        q, s = i/100, 1-i/100
+        d = q * log(q/p)
+        d += s * log(s/(1-p))
+        net = n * q + b * d
+        if net > top:
+            top, ou = net, i
+    return ou
+'''
+erreur = 'signe:sens'
+retour = '''Ton programme préfère-t-il rester, ou partir loin ?'''
+
+[[question]]
+id = 'IA-505.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Marge de **20 %**. Une bonne réponse a un avantage de **$<<v>>$**, une mauvaise un avantage de **$-<<w>>$**. La chance de chacune a été multipliée par **$<<y>>$**. Pour chacune, on garde le **plus petit** des deux gains, avec et sans plafond. Quel est le gain **total** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Traite les deux réponses séparément.''',
+]
+solution = '''La bonne compte $<<g>>$. La mauvaise retire $<<h>>$, sans plafond.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Pour un gain négatif, lequel des deux est le plus petit ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La bonne réponse a-t-elle droit à tout son rapport ?'''
+
+[[question.jeu]]
+valeurs = { v = '10', w = '2', y = '1.5', g = '12', h = '3', r = '9', w1 = '9.6', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { v = '5', w = '2', y = '1.4', g = '6', h = '2.8', r = '3.2', w1 = '3.6', w2 = '4.2' }
+
+[[question.jeu]]
+valeurs = { v = '10', w = '4', y = '1.3', g = '12', h = '5.2', r = '6.8', w1 = '7.2', w2 = '7.8' }
+
+[[question]]
+id = 'IA-505.C3.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:optimisation_prudente']
+enonce = '''À la fin de chaque tour, **60 %** des réponses ont dépassé la marge de 20 %, et la note fait des bonds d'un tour à l'autre. Que changes-tu **en premier** ?'''
+indices = [
+  '''Le modèle bouge-t-il trop, ou trop peu, sur un même lot de réponses ?''',
+]
+solution = '''Le plafond coupe le gain, il n'interdit pas le mouvement : corriger une réponse en déplace d'autres.'''
+
+[[question.choix]]
+texte = '''Je fais moins de corrections par lot'''
+correct = true
+
+[[question.choix]]
+texte = '''Je monte le plafond à 60 %, pour que ces réponses rentrent de nouveau dans la marge'''
+erreur = 'signe:sens'
+retour = '''Le modèle bougerait-il moins, ou plus ?'''
+
+[[question.choix]]
+texte = '''Je fais plus de corrections sur chaque lot, pour laisser à la note le temps de se calmer'''
+erreur = 'signe:sens'
+retour = '''Que devient l'écart avec le modèle qui a écrit ce lot ?'''
+
+[[question]]
+id = 'IA-505.C3.E07'
+type = 'nombre'
+niveau = 4
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Exemple inventé, avec $x$ la racine de l'éloignement. La vraie qualité gagne **$<<a>>x - <<b>>x^2$**. À partir de quel **éloignement** redescend-elle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris-la sous la forme : un sommet, moins un carré.''',
+]
+solution = '''Le sommet est à $x = <<g>>$. L'éloignement est le carré de $x$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la racine. Et l'éloignement ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''En ce point, la vraie qualité est-elle au sommet, ou revenue à zéro ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '2', g = '5', r = '25', w1 = '5', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '0.5', g = '6', r = '36', w1 = '6', w2 = '144' }
+
+[[question.jeu]]
+valeurs = { a = '14', b = '1', g = '7', r = '49', w1 = '7', w2 = '196' }
+
+[[question]]
+id = 'IA-505.C3.E08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:optimisation_prudente']
+enonce = '''Le bateau tourne dans le lagon et prend feu. Tu peux changer **une** chose dans sa récompense. Laquelle vise le vrai but, finir la course ?'''
+indices = [
+  '''Pour chaque règle, demande-toi si tourner en rond paie encore.''',
+]
+solution = '''On récompense ce que l'on veut. Reste à vérifier la nouvelle règle : elle aussi peut avoir un trou.'''
+
+[[question.choix]]
+texte = '''Payer l'avancée vers l'arrivée, et plus les cibles'''
+correct = true
+
+[[question.choix]]
+texte = '''Retirer des points quand le bateau prend feu, et garder tout le reste comme avant'''
+erreur = 'logique:cause'
+retour = '''Tourner sans prendre feu paierait-il encore ?'''
+
+[[question.choix]]
+texte = '''Donner plus de points à chaque cible, pour qu'il ait envie de jouer mieux'''
+erreur = 'signe:sens'
+retour = '''Où se trouvent ces cibles ?'''

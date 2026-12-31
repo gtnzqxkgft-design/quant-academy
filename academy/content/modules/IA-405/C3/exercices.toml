@@ -1,0 +1,276 @@
+
+
+[[question]]
+id = 'IA-405.C3.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:apprentissage_q']
+enonce = '''Tu prévoyais **$<<b>>$ minutes** au départ. Après **$<<a>>$ minutes**, un panneau annonce encore **$<<c>>$ minutes**. Tu corriges la prévision du départ avec un pas de **$<<p>>$**, sans actualisation. Que vaut-elle ?'''
+reponse = '<<r>>'
+unite = 'min'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La cible compte aussi le temps déjà passé.''',
+]
+solution = '''La cible vaut $<<h>>$ minutes. On fait une part $<<p>>$ du chemin depuis $<<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la cible. Que fait le pas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les minutes déjà passées ?'''
+
+[[question.jeu]]
+valeurs = { b = '30', a = '15', c = '35', p = '0.2', h = '50', r = '34', w1 = '50', w2 = '31' }
+
+[[question.jeu]]
+valeurs = { b = '40', a = '12', c = '48', p = '0.25', h = '60', r = '45', w1 = '60', w2 = '42' }
+
+[[question.jeu]]
+valeurs = { b = '50', a = '20', c = '20', p = '0.4', h = '40', r = '46', w1 = '40', w2 = '38' }
+
+[[question]]
+id = 'IA-405.C3.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:apprentissage_q']
+enonce = '''Le journal d'un programme indique, pour une case : **mille** corrections, pas **0,1**, surprise moyenne **+2**. La case valait 5 au début. Elle vaut **5** à la fin. Que conclus-tu ?'''
+indices = [
+  '''Additionne toutes les corrections annoncées.''',
+]
+solution = '''$1\,000 \times 0{,}1 \times 2 = 200$. La case devrait valoir 205.'''
+
+[[question.choix]]
+texte = '''Les corrections ne sont pas écrites dans la table'''
+correct = true
+
+[[question.choix]]
+texte = '''La case a convergé, puisqu'elle n'a pas bougé pendant mille passages'''
+erreur = 'logique:cause'
+retour = '''Que vaut la surprise moyenne d'une case qui a convergé ?'''
+
+[[question.choix]]
+texte = '''Le pas est trop petit pour que l'effet se voie après mille passages'''
+erreur = 'calcul:operation'
+retour = '''Combien font mille corrections de 0,2 ?'''
+
+[[question]]
+id = 'IA-405.C3.E03'
+type = 'code'
+niveau = 4
+competences = ['IA-405:apprentissage_q']
+enonce = '''Rejoue un **journal** : chaque ligne donne l'endroit, l'action, le gain, l'arrivée. L'endroit 2 est la sortie. Facteur et pas : 0,5. Complète la surprise.'''
+corrige = '''
+def joue(journal):
+    Q = [[0,0], [0,0], [0,0]]
+    for s, a, x, t in journal:
+        m = x + max(Q[t]) / 2
+        e = m - Q[s][a]
+        Q[s][a] += e / 2
+    return Q[0], Q[1]
+'''
+depart = '''
+def joue(journal):
+    Q = [[0,0], [0,0], [0,0]]
+    for s, a, x, t in journal:
+        m = x + max(Q[t]) / 2
+        e = ___
+        Q[s][a] += e / 2
+    return Q[0], Q[1]
+'''
+indices = [
+  '''La cible, moins ce que la case contient déjà.''',
+]
+solution = '''L'ordre du journal compte : une case n'apprend que ce que la suivante sait déjà.'''
+
+[[question.test]]
+appel = '''joue([(1,0,8,2), (0,1,0,1)])'''
+attendu = '''([0, 1.0], [4.0, 0])'''
+message = '''B d'abord, puis A.'''
+
+[[question.test]]
+appel = '''joue([(1,0,8,2), (1,0,8,2)])'''
+attendu = '''([0, 0], [6.0, 0])'''
+message = '''Deux fois la même case.'''
+
+[[question.test]]
+appel = '''joue([(0,0,0,1), (1,1,8,2), (0,0,0,1)])'''
+cache = true
+attendu = '''([1.0, 0], [0, 4.0])'''
+message = '''Et si A passe avant et après B ?'''
+
+[[question.piege]]
+programme = '''
+def joue(journal):
+    Q = [[0,0], [0,0], [0,0]]
+    for s, a, x, t in journal:
+        m = x + max(Q[t]) / 2
+        e = m - Q[s][a]
+        Q[s][a] = e / 2
+    return Q[0], Q[1]
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Au deuxième passage, que devient l'ancienne valeur de la case ?'''
+
+[[question.piege]]
+programme = '''
+def joue(journal):
+    Q = [[0,0], [0,0], [0,0]]
+    for s, a, x, t in journal:
+        m = x + Q[t][a] / 2
+        e = m - Q[s][a]
+        Q[s][a] += e / 2
+    return Q[0], Q[1]
+'''
+erreur = 'notion:confusion'
+retour = '''À l'arrivée, quelle action choisirait le robot ?'''
+
+[[question]]
+id = 'IA-405.C3.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-405:apprentissage_q']
+enonce = '''Avancer de A mène en B, sans gain. Avancer de B fait sortir, avec un gain de **$<<a>>$**. Facteur **$<<g>>$**, pas **$<<p>>$**, table à zéro. Après **deux trajets** complets, A puis B, que vaut avancer depuis A ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que valait B à la fin du premier trajet ?''',
+]
+solution = '''Après le premier trajet, B vaut $<<h>>$ et A vaut encore 0. Au deuxième, la cible de A est $<<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la cible de A. Et le pas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est la valeur après une infinité de trajets. Et après deux ?'''
+
+[[question.jeu]]
+valeurs = { a = '40', g = '0.5', p = '0.5', h = '20', c = '10', r = '5', w1 = '10', w2 = '20' }
+
+[[question.jeu]]
+valeurs = { a = '100', g = '0.9', p = '0.2', h = '20', c = '18', r = '3.6', w1 = '18', w2 = '90' }
+
+[[question.jeu]]
+valeurs = { a = '50', g = '0.8', p = '0.5', h = '25', c = '20', r = '10', w1 = '20', w2 = '40' }
+
+[[question]]
+id = 'IA-405.C3.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-405:apprentissage_q']
+enonce = '''Une action termine la partie. Ses gains alternent : 0, **$<<m>>$**, 0, **$<<m>>$**… Le pas reste à **$<<p>>$**. À la longue, la case saute entre deux valeurs. Quel **écart** entre elles ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Écris la valeur basse avec la haute, puis la haute avec la basse.''',
+]
+solution = '''Basse = (1 − pas) × haute. Haute = (1 − pas) × basse + pas × gain. On trouve $<<h>>$ pour la haute et $<<b>>$ pour la basse.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est le premier saut, depuis 0. Et une fois la case installée plus haut ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la valeur haute. Et la basse ?'''
+
+[[question.jeu]]
+valeurs = { m = '9', p = '0.5', h = '6', b = '3', r = '3', w1 = '4.5', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { m = '18', p = '0.2', h = '10', b = '8', r = '2', w1 = '3.6', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { m = '16', p = '0.4', h = '10', b = '6', r = '4', w1 = '6.4', w2 = '10' }
+
+[[question]]
+id = 'IA-405.C3.E06'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:apprentissage_q']
+enonce = '''Les durées des rues **dérivent** lentement, mois après mois. Ton pas vaut 1/n depuis deux ans. Que changes-tu ?'''
+indices = [
+  '''Combien pèse un nouveau trajet dans une moyenne de deux ans ?''',
+]
+solution = '''La convergence supposait un monde fixe. Ici, on accepte un peu de tremblement pour rester à jour.'''
+
+[[question.choix]]
+texte = '''Je prends un petit pas constant'''
+correct = true
+
+[[question.choix]]
+texte = '''Je garde 1/n et j'attends, puisque la convergence est démontrée pour ce pas'''
+erreur = 'logique:cause'
+retour = '''Le monde de cette preuve change-t-il ?'''
+
+[[question.choix]]
+texte = '''Je prends un pas de 1, pour que la table suive aussitôt chaque changement'''
+erreur = 'notion:confusion'
+retour = '''Que ferait un seul trajet malchanceux avec un pas de 1 ?'''
+
+[[question]]
+id = 'IA-405.C3.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:apprentissage_q']
+enonce = '''Pour sortir, il faut **$<<n>>$ bonnes actions** de suite. À chaque fois, il y en a **$<<m>>$** possibles, une seule bonne. Une erreur renvoie au départ. Au hasard pur, combien de départs faut-il **en moyenne** pour réussir une fois ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>**<<n>>' }
+indices = [
+  '''La chance de réussir un départ, puis son inverse.''',
+]
+solution = '''La chance vaut 1 sur $<<m>>^{<<n>>}$. En moyenne, il faut autant de départs.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Deux réussites de suite : ajoute-t-on les chances, ou les multiplie-t-on ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Combien de choix à chaque étape, et combien d'étapes ?'''
+
+[[question.jeu]]
+valeurs = { m = '2', n = '6', r = '64', w1 = '12', w2 = '36' }
+
+[[question.jeu]]
+valeurs = { m = '3', n = '4', r = '81', w1 = '12', w2 = '64' }
+
+[[question.jeu]]
+valeurs = { m = '10', n = '3', r = '1000', w1 = '30', w2 = '59049' }
+
+[[question]]
+id = 'IA-405.C3.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:apprentissage_q']
+enonce = '''Un article inventé affirme : « L'apprentissage Q trouve les bonnes valeurs, **quelle que soit** la conduite suivie pendant les essais. » Que réponds-tu ?'''
+indices = [
+  '''Pense à un robot qui ne prend qu'un seul couloir.''',
+]
+solution = '''La conduite peut être mauvaise. Elle ne peut pas laisser des cases de côté.'''
+
+[[question.choix]]
+texte = '''Il manque une condition : chaque action doit être réessayée partout, sans fin'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est exact : le maximum de la cible corrige aussi les actions que la conduite laisse de côté'''
+erreur = 'logique:cause'
+retour = '''Quelle case change quand une action n'est pas faite ?'''
+
+[[question.choix]]
+texte = '''C'est inexact : la conduite suivie doit déjà être la meilleure, sinon la table apprend ses erreurs'''
+erreur = 'notion:confusion'
+retour = '''La cible prend-elle l'action faite ensuite, ou la meilleure ?'''

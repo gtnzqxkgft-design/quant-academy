@@ -1,0 +1,326 @@
+
+
+[[question]]
+id = 'IA-601.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:relecture']
+enonce = '''Des taux sont publiés avec **une décimale**. Un test a **$<<n>>$ questions**, et l'article donne la moyenne de plusieurs essais. À partir de combien d'**essais** le poids d'une réponse descend-il à **0,1 point** ?'''
+reponse = '<<r>>'
+verif = { calcul = '1000/<<n>>' }
+indices = [
+  '''Combien de réponses en tout faut-il pour qu'une seule pèse 0,1 point ?''',
+]
+solution = '''Il faut 1 000 réponses en tout, à raison de $<<n>>$ par essai. Le contrôle du compte entier ne détecte alors plus rien.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Avec 100 réponses en tout, combien pèse chacune ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un nombre de réponses. Et d'essais ?'''
+
+[[question.jeu]]
+valeurs = { n = '40', r = '25', w1 = '2.5', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { n = '50', r = '20', w1 = '2', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { n = '125', r = '8', w1 = '0.8', w2 = '1000' }
+
+[[question]]
+id = 'IA-601.C6.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-601:relecture']
+enonce = '''Un article donne un taux `t`, sans dire sur combien de questions. Trouve le **plus petit** nombre de questions qui rend ce taux possible, à une décimale.'''
+corrige = '''
+def taille(t):
+    n = 1
+    while True:
+        k = round(t * n / 100)
+        v = 100 * k / n
+        if abs(v - t) < 0.051:
+            return n
+        n = n + 1
+'''
+depart = '''
+def taille(t):
+    n = 1
+    while True:
+        k = round(t * n / 100)
+        v = ___
+        if abs(v - t) < 0.051:
+            return n
+        n = n + 1
+'''
+indices = [
+  '''`k` est le compte entier le plus proche. Quel taux donne-t-il ?''',
+]
+solution = '''On augmente `n` jusqu'à ce qu'un compte entier tombe juste. Un résultat de 3 ou 7 invite à demander la taille du test.'''
+
+[[question.test]]
+appel = '''taille(66.7)'''
+attendu = '''3'''
+message = '''Un taux très courant.'''
+
+[[question.test]]
+appel = '''taille(87.5)'''
+attendu = '''8'''
+message = '''Il faut plus de questions.'''
+
+[[question.test]]
+appel = '''taille(14.3)'''
+cache = true
+attendu = '''7'''
+message = '''Une bonne réponse sur sept donne-t-elle ce taux ?'''
+
+[[question.piege]]
+programme = '''
+def taille(t):
+    n = 1
+    while True:
+        k = round(t * n / 100)
+        v = 100 * k / n
+        if abs(v - t) < 0.051:
+            return k
+        n = n + 1
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Rends-tu un nombre de questions, ou de bonnes réponses ?'''
+
+[[question.piege]]
+programme = '''
+def taille(t):
+    n = 1
+    while True:
+        k = round(t * n / 100)
+        v = 100 * k / n
+        if abs(v - t) < 5:
+            return n
+        n = n + 1
+'''
+erreur = 'calcul:operation'
+retour = '''Le taux 83,3 peut-il s'écrire 87,5 ?'''
+
+[[question]]
+id = 'IA-601.C6.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-601:relecture']
+enonce = '''A annonce **$<<p>>$ %**, B **$<<q>>$ %**, sur les mêmes **$<<n>>$ questions**. Au pire, combien de questions fuitées vers A suffisent à **annuler** son avance ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<p>>-<<q>>)*<<n>>/100' }
+indices = [
+  '''Traduis l'avance en nombre de questions.''',
+]
+solution = '''L'avance est de $<<g>>$ points sur $<<n>>$ questions. Chaque fuite en retire une au plus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'unite:conversion'
+retour = '''Ce sont des points. Combien de questions cela fait-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Ce sont les erreurs de A. Que cherche-t-on à annuler ?'''
+
+[[question.jeu]]
+valeurs = { p = '86', q = '83', n = '400', g = '3', r = '12', w1 = '3', w2 = '56' }
+
+[[question.jeu]]
+valeurs = { p = '74', q = '69', n = '600', g = '5', r = '30', w1 = '5', w2 = '156' }
+
+[[question.jeu]]
+valeurs = { p = '91', q = '89', n = '1200', g = '2', r = '24', w1 = '2', w2 = '108' }
+
+[[question]]
+id = 'IA-601.C6.E04'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:relecture']
+enonce = '''Un article (inventé) affirme : « Notre méthode gagne **6 points en moyenne** sur six jeux. » Les gains : **0, 0, 0, 1, −1, 36**. Quelle remarque majeure écris-tu ?'''
+indices = [
+  '''Refais la moyenne en retirant un jeu à la fois.''',
+]
+solution = '''La moyenne est exacte. C'est la phrase qui trompe : elle laisse croire à un gain partagé.'''
+
+[[question.choix]]
+texte = '''« Sans le sixième jeu, le gain moyen est nul. Qu'a-t-il de particulier ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Six jeux ne suffisent pas : il en faudrait une vingtaine, de tailles et de domaines variés, avant de publier »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que montrent déjà les six nombres que tu as ?'''
+
+[[question.choix]]
+texte = '''« La moyenne annoncée est fausse »'''
+erreur = 'calcul:operation'
+retour = '''Quelle est la somme des six gains ?'''
+
+[[question]]
+id = 'IA-601.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:relecture']
+enonce = '''Deux relecteurs acceptent chacun une part **$<<a>>$** des articles. Leur accord observé est **$<<v>>$**. Quel est leur **accord corrigé** : (observé moins hasard) divisé par (1 moins hasard) ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Calcule d'abord l'accord de deux relecteurs qui tireraient au sort.''',
+]
+solution = '''Le hasard donne $<<h>>$. L'accord le dépasse de $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien restait-il à gagner au-dessus du hasard ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'accord du hasard. Que fais-tu de l'accord observé ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', v = '0.7', h = '0.5', g = '0.2', r = '0.4', w1 = '0.2', w2 = '0.5' }
+
+[[question.jeu]]
+valeurs = { a = '0.7', v = '0.79', h = '0.58', g = '0.21', r = '0.5', w1 = '0.21', w2 = '0.58' }
+
+[[question.jeu]]
+valeurs = { a = '0.8', v = '0.92', h = '0.68', g = '0.24', r = '0.75', w1 = '0.24', w2 = '0.68' }
+
+[[question]]
+id = 'IA-601.C6.E06'
+type = 'nombre'
+niveau = 4
+competences = ['IA-601:relecture']
+enonce = '''**Trois** relecteurs. **$<<a>>$ %** des erreurs sont dans le programme, que **personne n'ouvre**. Ailleurs, chacun rate la moitié des erreurs, indépendamment. Quelle part de **toutes** les erreurs échappe aux trois, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '<<a>>+(100-<<a>>)/8' }
+indices = [
+  '''Sépare les erreurs du programme et les autres.''',
+]
+solution = '''Dans le programme, tout échappe. Ailleurs, il reste $<<g>>$ %.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Trois lecteurs voient-ils mieux un fichier que personne n'ouvre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les erreurs du programme ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', g = '10', r = '30', w1 = '12.5', w2 = '10' }
+
+[[question.jeu]]
+valeurs = { a = '60', g = '5', r = '65', w1 = '12.5', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '36', g = '8', r = '44', w1 = '12.5', w2 = '8' }
+
+[[question]]
+id = 'IA-601.C6.E07'
+type = 'code'
+niveau = 3
+competences = ['IA-601:relecture']
+enonce = '''Avant d'envoyer ta réponse, liste les points **sans lieu de correction**. `points` : les numéros des remarques. `rep` : pour chaque numéro, l'endroit corrigé, ou un texte vide.'''
+corrige = '''
+def oublis(points, rep):
+    liste = []
+    for p in points:
+        lieu = rep.get(p, "")
+        if lieu == "":
+            liste.append(p)
+    return liste
+'''
+depart = '''
+def oublis(points, rep):
+    liste = []
+    for p in points:
+        lieu = rep.get(p, "")
+        if ___:
+            liste.append(p)
+    return liste
+'''
+indices = [
+  '''`rep.get(p, "")` rend un texte vide quand le numéro manque.''',
+]
+solution = '''Un point absent et un point sans lieu sont dans le même cas : le relecteur ne peut rien vérifier.'''
+
+[[question.test]]
+appel = '''oublis([1, 2, 3], {1: "p. 4", 3: "p. 6"})'''
+attendu = '''[2]'''
+message = '''Un point sans réponse.'''
+
+[[question.test]]
+appel = '''oublis([1, 2], {1: "p. 4", 2: "p. 5"})'''
+attendu = '''[]'''
+message = '''Tout est traité.'''
+
+[[question.test]]
+appel = '''oublis([1, 2], {1: "", 2: "p. 5"})'''
+cache = true
+attendu = '''[1]'''
+message = '''Et si la réponse existe, mais sans lieu ?'''
+
+[[question.piege]]
+programme = '''
+def oublis(points, rep):
+    liste = []
+    for p in points:
+        lieu = rep.get(p, "")
+        if len(lieu) > 0:
+            liste.append(p)
+    return liste
+'''
+erreur = 'signe:sens'
+retour = '''Gardes-tu les points traités, ou les oubliés ?'''
+
+[[question.piege]]
+programme = '''
+def oublis(points, rep):
+    liste = []
+    for p in points:
+        lieu = rep.get(p, "")
+        if p not in rep:
+            liste.append(p)
+    return liste
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une réponse qui ne dit pas où regarder compte-t-elle comme traitée ?'''
+
+[[question]]
+id = 'IA-601.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:relecture']
+enonce = '''Un relecteur demande un budget de réglage égal. Tu refais l'essai : ton avance passe de **4 points** à **1 point**, intervalle à 95 % de **−1 à 3**. Qu'écris-tu ?'''
+indices = [
+  '''L'intervalle contient-il zéro ?''',
+]
+solution = '''Le point est accepté, le nouveau nombre est donné, et la conclusion change là où elle était écrite.'''
+
+[[question.choix]]
+texte = '''« Vous aviez raison : 1 point, et zéro reste possible. Résumé corrigé. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« À budget égal, notre avance se confirme : elle vaut 1 point, ce qui reste positif et va dans le sens annoncé. »'''
+erreur = 'enonce:mal_lu'
+retour = '''Quelles valeurs l'intervalle laisse-t-il possibles ?'''
+
+[[question.choix]]
+texte = '''« Nous avons retiré cette comparaison. »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le lecteur saura-t-il ce que ton essai a montré ?'''

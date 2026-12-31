@@ -1,0 +1,1222 @@
+# Parcours en cartes de IA-405.C6. Récompense : faille, correction, journal pondéré, biais de sélection. Exemples inventés, sauf la marche du robot et l'ECMO.
+
+[[notion]]
+id = 'IA-405.C6:faille'
+titre = '''Gagner sans travailler'''
+competence = 'IA-405:recompense'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K09', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-405.C6:corriger'
+titre = '''Réécrire la récompense'''
+competence = 'IA-405:recompense'
+questions = ['P2', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-405.C6:journal'
+titre = '''Apprendre d'un journal'''
+competence = 'IA-405:recompense'
+questions = ['P3', 'K02', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-405.C6:biais'
+titre = '''Qui a été choisi ?'''
+competence = 'IA-405:recompense'
+questions = ['P4', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-405.C6.P1'
+indices = [
+  '''Un pas plus tard, la même boucle recommence.''',
+]
+solution = '''$S = 3 + 0{,}9\,S$, donc $S = 3 / 0{,}1$.'''
+
+[[point.piege]]
+reponse = '3.333'
+erreur = 'calcul:operation'
+retour = '''Par quoi divises-tu : le facteur, ou ce qui manque pour atteindre 1 ?'''
+
+[[point.piege]]
+reponse = '27'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier gain est-il déjà retardé ?'''
+
+[[point]]
+id = 'IA-405.C6.P2'
+indices = [
+  '''Additionne les trois bonus, reculs compris.''',
+]
+solution = '''$4 - 2 + 5$, ou directement $10 - 3$.'''
+
+[[point.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Que fait le pas où il s'éloigne ?'''
+
+[[point.piege]]
+reponse = '-7'
+erreur = 'signe:sens'
+retour = '''S'est-il rapproché, ou éloigné, au total ?'''
+
+[[point]]
+id = 'IA-405.C6.P3'
+indices = [
+  '''Le poids d'abord.''',
+]
+solution = '''Le poids vaut $0{,}6 / 0{,}2 = 3$, et le gain vaut 3 €.'''
+
+[[point.piege]]
+reponse = '1'
+erreur = 'fraction:inverse'
+retour = '''Un geste plus fréquent dans la nouvelle règle doit-il compter plus, ou moins ?'''
+
+[[point.piege]]
+reponse = '1.8'
+erreur = 'methode:etape_oubliee'
+retour = '''Et l'ancienne chance ?'''
+
+[[point]]
+id = 'IA-405.C6.P4'
+indices = [
+  '''Imagine dix clients appelés.''',
+]
+solution = '''$(9 \times 80 + 1 \times 40) / 10$.'''
+
+[[point.piege]]
+reponse = '60'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il autant de faciles que de difficiles parmi eux ?'''
+
+[[point.piege]]
+reponse = '44'
+erreur = 'enonce:mal_lu'
+retour = '''Quel groupe est le plus nombreux chez les appelés ?'''
+
+[[question]]
+id = 'IA-405.C6.K01'
+type = 'qcm'
+niveau = 1
+competences = ['IA-405:recompense']
+enonce = '''Un robot de ménage apprend par essais. Il cherche seulement à gagner des **points**. Quelle règle est la plus difficile à détourner ?'''
+solution = '''Les deux autres paient un geste. Celle-ci paie l'état du sol, donc le résultat.'''
+
+[[question.choix]]
+texte = '''Des points si le sol est propre le soir'''
+correct = true
+
+[[question.choix]]
+texte = '''Un point par miette aspirée, compté tout au long de la journée'''
+erreur = 'logique:cause'
+retour = '''Que gagnerait-il à renverser son bac ?'''
+
+[[question.choix]]
+texte = '''Un point par minute passée à rouler dans la maison'''
+erreur = 'notion:confusion'
+retour = '''Rouler, est-ce nettoyer ?'''
+
+[[question]]
+id = 'IA-405.C6.K02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Un service a noté **10 000 relances** de factures : le geste, puis le gain. Il n'a envoyé **aucune visite**. Que dit ce journal du gain d'une visite ?'''
+solution = '''Dix mille lignes sur les autres gestes ne font pas une ligne sur celui-ci.'''
+
+[[question.choix]]
+texte = '''Rien de direct'''
+correct = true
+
+[[question.choix]]
+texte = '''Qu'il est faible, sinon le service aurait déjà envoyé des visites'''
+erreur = 'logique:cause'
+retour = '''Ne pas essayer, est-ce avoir mesuré ?'''
+
+[[question.choix]]
+texte = '''Qu'il est proche de la moyenne des 10 000 gains déjà notés'''
+erreur = 'logique:forme'
+retour = '''Pourquoi un geste différent rapporterait-il autant ?'''
+
+[[question]]
+id = 'IA-405.C6.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Un robot livreur tourne devant une balise. Il gagne **$<<a>>$ points** à chaque pas, sans fin. Chaque pas de retard multiplie un gain par **$<<c>>$**. Le premier compte en entier. Combien vaut la boucle ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Un pas plus tard, la même boucle recommence, un peu moins chère.''',
+]
+solution = '''$S = <<a>> + <<c>>\,S$, donc $S = <<a>> / <<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Quand le facteur approche de 1, la boucle doit-elle valoir plus, ou autant ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier gain est-il retardé ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', c = '0.9', g = '0.1', r = '20', w1 = '2.2222222222', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '1', c = '0.8', g = '0.2', r = '5', w1 = '1.25', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '3', c = '0.95', g = '0.05', r = '60', w1 = '3.1578947368', w2 = '57' }
+
+[[question]]
+id = 'IA-405.C6.K04'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Sans actualiser. Le robot a déjà **8 points**. S'il livre, il finit à **60 points** et la partie s'arrête. S'il tourne, chaque tour ajoute **4 points**. Après combien de tours atteint-il aussi 60 ?'''
+reponse = '13'
+verif = { calcul = '13' }
+indices = [
+  '''Combien de points lui manque-t-il au départ ?''',
+]
+solution = '''$(60 - 8) / 4$. Au tour suivant, tourner rapporte plus que livrer.'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'methode:etape_oubliee'
+retour = '''Part-il de zéro ?'''
+
+[[question.piege]]
+reponse = '17'
+erreur = 'signe:sens'
+retour = '''Les points déjà gagnés rapprochent-ils de 60, ou en éloignent-ils ?'''
+
+[[question]]
+id = 'IA-405.C6.K05'
+type = 'code'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Trois miettes au sol. `A` en aspire une et gagne un point. `V` vide le bac **par terre**. Le programme rend les points, puis les miettes au sol. Complète-le.'''
+corrige = '''
+def bilan(gestes):
+    sol, bac, pts = 3, 0, 0
+    for g in gestes:
+        if g == 'A' and sol:
+            sol = sol - 1
+            bac = bac + 1
+            pts = pts + 1
+        if g == 'V':
+            sol = sol + bac
+            bac = 0
+    return pts, sol
+'''
+depart = '''
+def bilan(gestes):
+    sol, bac, pts = 3, 0, 0
+    for g in gestes:
+        if g == 'A' and sol:
+            sol = sol - 1
+            bac = bac + 1
+            pts = pts + 1
+        if g == 'V':
+            sol = ___
+            bac = 0
+    return pts, sol
+'''
+indices = [
+  '''Ce qui était au sol y reste.''',
+]
+solution = '''Avec `AAAVAAA`, il a deux fois plus de points, et le sol n'est pas plus propre qu'avec `AAA`. Avec `AVAVAV`, il a trois points et le sol n'a pas changé.'''
+
+[[question.test]]
+appel = '''bilan('AAA')'''
+attendu = '''(3, 0)'''
+message = '''Il fait le travail.'''
+
+[[question.test]]
+appel = '''bilan('AAAVAAA')'''
+attendu = '''(6, 0)'''
+message = '''Il vide son bac, puis recommence.'''
+
+[[question.test]]
+appel = '''bilan('AVAVAV')'''
+cache = true
+attendu = '''(3, 3)'''
+message = '''Et s'il vide après chaque miette ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(gestes):
+    sol, bac, pts = 3, 0, 0
+    for g in gestes:
+        if g == 'A' and sol:
+            sol = sol - 1
+            bac = bac + 1
+            pts = pts + 1
+        if g == 'V':
+            sol = bac
+            bac = 0
+    return pts, sol
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les miettes déjà par terre disparaissent-elles quand le bac se vide ?'''
+
+[[question.piege]]
+programme = '''
+def bilan(gestes):
+    sol, bac, pts = 3, 0, 0
+    for g in gestes:
+        if g == 'A' and sol:
+            sol = sol - 1
+            bac = bac + 1
+            pts = pts + 1
+        if g == 'V':
+            sol = sol
+            bac = 0
+    return pts, sol
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Où va le contenu du bac ?'''
+
+[[question]]
+id = 'IA-405.C6.K06'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''On règle la marche d'un robot footballeur pour la **seule vitesse**. Quel défaut cette récompense peut-elle laisser passer ?'''
+solution = '''Une équipe a ajouté la stabilité à sa récompense : 39 % de détections justes en plus, 54 % de fausses détections en moins. L'objectif était incomplet ; le robot, lui, ne trichait pas.'''
+
+[[question.choix]]
+texte = '''Une caméra secouée, qui voit mal'''
+correct = true
+
+[[question.choix]]
+texte = '''Une marche trop lente, puisque rien ne le pousse à accélérer'''
+erreur = 'enonce:mal_lu'
+retour = '''Que mesure cette récompense ?'''
+
+[[question.choix]]
+texte = '''Un robot immobile, qui attend le ballon pour économiser ses moteurs'''
+erreur = 'logique:cause'
+retour = '''Combien de points pour un robot immobile ?'''
+
+[[question]]
+id = 'IA-405.C6.K07'
+type = 'probleme'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Trois récompenses. Quelle est la **faille principale** de chacune ?'''
+solution = '''Un geste payé, une mesure à portée de main, un morceau oublié : trois endroits où chercher.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''L'agent **note lui-même** ses réponses, et cette note fait ses points.'''
+solution = '''Il lui suffit de se donner une bonne note.'''
+
+[[question.partie.choix]]
+texte = '''L'agent peut fausser la mesure'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle paie un geste, pas un résultat'''
+erreur = 'enonce:mal_lu'
+retour = '''Qui tient le stylo, ici ?'''
+
+[[question.partie.choix]]
+texte = '''Il manque un morceau du but'''
+erreur = 'logique:cause'
+retour = '''Ajouter un critère changerait-il celui qui note ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Un livreur gagne des points s'il arrive **vite**. Personne ne compte les colis cassés.'''
+solution = '''Arriver vite est bien un résultat voulu, mais il n'est pas le seul.'''
+
+[[question.partie.choix]]
+texte = '''Il manque un morceau du but'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'agent peut fausser la mesure'''
+erreur = 'enonce:mal_lu'
+retour = '''Peut-il toucher au chronomètre ?'''
+
+[[question.partie.choix]]
+texte = '''Elle paie un geste, pas un résultat'''
+erreur = 'notion:confusion'
+retour = '''Arriver tôt, le client s'en moque-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Un assistant gagne un point par **message envoyé** au client.'''
+solution = '''Dix messages vides rapportent dix points.'''
+
+[[question.partie.choix]]
+texte = '''Elle paie un geste, pas un résultat'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'agent peut fausser la mesure'''
+erreur = 'notion:confusion'
+retour = '''Le compte des messages est-il faux ?'''
+
+[[question.partie.choix]]
+texte = '''Il manque un morceau du but'''
+erreur = 'logique:cause'
+retour = '''Un message envoyé, est-ce déjà une partie du problème réglée ?'''
+
+[[question]]
+id = 'IA-405.C6.K08'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Tourner rapporte **2 points** par pas, sans fin. Livrer rapporte **50 points** tout de suite, et arrête la partie. Un gain retardé d'un pas est multiplié par $\gamma$. On note $S$ la valeur de la boucle.'''
+solution = '''La boucle gagne dès que $\gamma$ dépasse $1 - 2/50$. La même récompense marche à 0,9 et échoue à 0,99.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle égalité vérifie $S$ ?'''
+solution = '''Un gain tout de suite, puis la même boucle, un pas plus tard.'''
+
+[[question.partie.choix]]
+texte = '''$S = 2 + \gamma S$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$S = 2\gamma + S$'''
+erreur = 'enonce:mal_lu'
+retour = '''Lequel des deux est retardé : le premier gain, ou la suite ?'''
+
+[[question.partie.choix]]
+texte = '''$S = 2 + S / \gamma$'''
+erreur = 'fraction:inverse'
+retour = '''Un gain retardé vaut-il plus, ou moins ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pour quel $\gamma$ les deux conduites se valent-elles ?'''
+reponse = '0.96'
+verif = { calcul = '0.96' }
+solution = '''$50 = 2 + 50\gamma$, donc $\gamma = 48 / 50$.'''
+
+[[question.partie.piege]]
+reponse = '0.04'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce $\gamma$, ou ce qui lui manque pour atteindre 1 ?'''
+
+[[question.partie.piege]]
+reponse = '48'
+erreur = 'methode:etape_oubliee'
+retour = '''Un facteur qui réduit les gains peut-il dépasser 1 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On entraîne l'agent avec $\gamma = 0{,}99$. Quelle conduite lui rapporte le plus ?'''
+solution = '''La boucle vaut $2 / 0{,}01 = 200$.'''
+
+[[question.partie.choix]]
+texte = '''Tourner sans fin'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Livrer, car 50 points d'un coup dépassent 2 points par pas'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté tous les pas de la boucle ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux se valent, à peu de chose près'''
+erreur = 'calcul:operation'
+retour = '''Combien vaut la boucle avec ce facteur ?'''
+
+[[question]]
+id = 'IA-405.C6.K09'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''« La récompense moyenne de l'agent a **doublé** depuis lundi. Il travaille donc deux fois mieux. » Que réponds-tu ?'''
+solution = '''Les deux explications donnent la même courbe. Il faut une autre mesure pour les séparer.'''
+
+[[question.choix]]
+texte = '''On ne sait pas : il faut mesurer le travail à part'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : la récompense est faite pour représenter le travail, donc les deux montent ensemble'''
+erreur = 'logique:cause'
+retour = '''Et le robot qui vide son bac par terre ?'''
+
+[[question.choix]]
+texte = '''Non : une récompense qui double aussi vite est la preuve que l'agent a trouvé une faille'''
+erreur = 'logique:forme'
+retour = '''Un vrai progrès ne peut-il pas donner la même courbe ?'''
+
+[[question]]
+id = 'IA-405.C6.K10'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Un tour en rond demande **4 pas** et rapporte **6 points**. On retire des points à **chaque pas parcouru**. Combien en retirer par pas pour qu'un tour ne rapporte **plus rien** ?'''
+reponse = '1.5'
+verif = { calcul = '1.5' }
+indices = [
+  '''La retenue d'un tour entier doit valoir le gain du tour.''',
+]
+solution = '''$6 / 4$.'''
+
+[[question.piege]]
+reponse = '0.667'
+erreur = 'fraction:inverse'
+retour = '''Avec cette retenue, combien perd-il sur un tour entier ?'''
+
+[[question.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois la retenue tombe-t-elle pendant un tour ?'''
+
+[[question]]
+id = 'IA-405.C6.K11'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Livrer demande au moins **8 pas** et rapporte **10 points**. On retire des points à chaque **pas parcouru**. Rester à quai ne demande aucun pas : bilan **0**.'''
+solution = '''Ici, attendre ne coûte rien : une retenue trop forte arrête l'agent. Si l'attente était payée elle aussi, la retenue le presserait de finir.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''On retire **1 point** par pas. Quel est le bilan d'une livraison ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''$10 - 8 \times 1$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de pas fait-il ?'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'signe:sens'
+retour = '''La retenue s'ajoute-t-elle au gain ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Pour quelle retenue par pas livrer et rester à quai se valent-ils ?'''
+reponse = '1.25'
+verif = { calcul = '1.25' }
+solution = '''$10 - 8p = 0$.'''
+
+[[question.partie.piege]]
+reponse = '0.8'
+erreur = 'fraction:inverse'
+retour = '''Avec cette retenue, que reste-t-il des 10 points ?'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:operation'
+retour = '''Huit pas à ce prix, combien cela coûte-t-il ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''On retire **3 points** par pas. Que fait l'agent ?'''
+solution = '''Livrer lui coûterait 14 points. Rester ne coûte rien.'''
+
+[[question.partie.choix]]
+texte = '''Il reste à quai'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il livre plus vite, pour perdre moins de points en route'''
+erreur = 'enonce:mal_lu'
+retour = '''Peut-il livrer en moins de huit pas ?'''
+
+[[question.partie.choix]]
+texte = '''Il livre comme avant, car 10 points restent bons à prendre'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que lui reste-t-il après les huit pas ?'''
+
+[[question]]
+id = 'IA-405.C6.K12'
+type = 'code'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''`livre` : 8 pas, 10 points, puis fin. `tour` : **10 tours** de 4 pas, 6 points chacun. `quai` : aucun pas, donc 0. On retire `p` par **pas parcouru**. Complète le bilan de `tour`.'''
+corrige = '''
+def choix(p):
+    b = {
+        'livre': 10 - 8 * p,
+        'tour': 60 - 40 * p,
+        'quai': 0,
+    }
+    return max(b, key=b.get)
+'''
+depart = '''
+def choix(p):
+    b = {
+        'livre': 10 - 8 * p,
+        'tour': ___,
+        'quai': 0,
+    }
+    return max(b, key=b.get)
+'''
+indices = [
+  '''Compte les points des dix tours, puis leurs pas.''',
+]
+solution = '''Essaie d'autres retenues positives : `livre` ne sort pas. À 1,25, livrer ne vaut plus rien et tourner vaut encore 10. Tant qu'attendre est gratuit, il faut retirer les points du tour lui-même.'''
+
+[[question.test]]
+appel = '''choix(0.5)'''
+attendu = ''''tour''''
+message = '''Une petite retenue.'''
+
+[[question.test]]
+appel = '''choix(2)'''
+attendu = ''''quai''''
+message = '''Une forte retenue.'''
+
+[[question.test]]
+appel = '''choix(1.4)'''
+cache = true
+attendu = ''''tour''''
+message = '''Et entre les deux ?'''
+
+[[question.piege]]
+programme = '''
+def choix(p):
+    b = {
+        'livre': 10 - 8 * p,
+        'tour': 60 - 4 * p,
+        'quai': 0,
+    }
+    return max(b, key=b.get)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de pas font dix tours ?'''
+
+[[question.piege]]
+programme = '''
+def choix(p):
+    b = {
+        'livre': 10 - 8 * p,
+        'tour': 6 - 4 * p,
+        'quai': 0,
+    }
+    return max(b, key=b.get)
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien de tours fait-il dans la partie ?'''
+
+[[question]]
+id = 'IA-405.C6.K13'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Le bonus d'un pas : la distance au but **avant**, moins la distance **après**. Un recul retire donc des points. Distances successives : **$<<a>>$, $<<b>>$, $<<c>>$, $<<d>>$**. Quel total de bonus ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>-<<d>>' }
+indices = [
+  '''Écris les trois bonus, signes compris.''',
+]
+solution = '''Les distances du milieu s'annulent. Il reste $<<a>> - <<d>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaut le pas où la distance augmente ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-il plus près, ou plus loin, à la fin ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '6', c = '7', d = '1', r = '8', w1 = '9', w2 = '-8' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '7', c = '9', d = '2', r = '10', w1 = '12', w2 = '-10' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '8', c = '11', d = '3', r = '12', w1 = '15', w2 = '-12' }
+
+[[question]]
+id = 'IA-405.C6.K14'
+type = 'code'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''`d` : les distances au but, pas après pas. Le trajet 5, 4, 5, 4 devrait rapporter **un seul point**. Lance le programme, puis corrige-le.'''
+corrige = '''
+def bonus(d):
+    s = 0
+    for i in range(1, len(d)):
+        p = d[i - 1] - d[i]
+        s = s + p
+    return s
+'''
+depart = '''
+def bonus(d):
+    s = 0
+    for i in range(1, len(d)):
+        p = d[i - 1] - d[i]
+        s = s + max(p, 0)
+    return s
+'''
+indices = [
+  '''Que vaut `p` au deuxième pas ? Et qu'est-ce qui est ajouté à `s` ?''',
+]
+solution = '''Payer les avancées sans reprendre les reculs, c'est payer l'aller-retour. En comptant les deux, une boucle rapporte zéro.'''
+
+[[question.test]]
+appel = '''bonus([5, 4, 5, 4])'''
+attendu = '''1'''
+message = '''Un aller-retour, puis un pas.'''
+
+[[question.test]]
+appel = '''bonus([6, 3, 0])'''
+attendu = '''6'''
+message = '''Tout droit jusqu'au but.'''
+
+[[question.test]]
+appel = '''bonus([2, 5, 2, 5, 2])'''
+cache = true
+attendu = '''0'''
+message = '''Et s'il revient à son point de départ ?'''
+
+[[question.piege]]
+programme = '''
+def bonus(d):
+    s = 0
+    for i in range(1, len(d)):
+        p = d[i - 1] - d[i]
+        s = s + max(p, 0)
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand il recule, que devient `s` ?'''
+
+[[question.piege]]
+programme = '''
+def bonus(d):
+    s = 0
+    for i in range(1, len(d)):
+        p = d[i] - d[i - 1]
+        s = s + p
+    return s
+'''
+erreur = 'signe:sens'
+retour = '''De 6 à 3, `p` doit-il être positif ?'''
+
+[[question]]
+id = 'IA-405.C6.K15'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''« À chaque triche observée, on ajoute une pénalité. Au bout d'un moment, **il n'en restera plus**. » Que réponds-tu ?'''
+solution = '''Une pénalité ferme une porte connue. L'agent essaie toutes les autres.'''
+
+[[question.choix]]
+texte = '''Elle bouche les failles vues. Je garde une mesure hors de la récompense'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : le nombre de triches possibles est limité, donc la liste finit par être complète'''
+erreur = 'logique:forme'
+retour = '''Qui connaît la liste entière ?'''
+
+[[question.choix]]
+texte = '''Non : une pénalité est inutile, car l'agent la contourne dès qu'elle est écrite'''
+erreur = 'logique:cause'
+retour = '''Une boucle qui rapporte zéro reste-t-elle tentante ?'''
+
+[[question]]
+id = 'IA-405.C6.K16'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''L'ancienne règle tirait **l'appel** avec une chance de **$<<b>>$**. La nouvelle le ferait avec **$<<a>>$**. Une ligne du journal : appel, gain **$<<c>>$ €**. Son **poids** : nouvelle chance divisée par ancienne. Combien compte cette ligne, avec son poids ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le poids d'abord, le gain ensuite.''',
+]
+solution = '''Le poids vaut $<<g>>$. On multiplie par $<<c>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Un geste plus fréquent demain doit-il compter plus, ou moins ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passée l'ancienne chance ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.8', b = '0.2', c = '5', g = '4', r = '20', w1 = '1.25', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '0.4', c = '10', g = '1.5', r = '15', w1 = '6.6666666667', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '0.3', c = '4', g = '3', r = '12', w1 = '1.3333333333', w2 = '3.6' }
+
+[[question]]
+id = 'IA-405.C6.K17'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Journal de **10 lignes**. Ancienne règle : lettre 80 %, appel 20 %. Nouvelle : moitié-moitié. Les 8 lettres ont rapporté **16 €** en tout, les 2 appels **12 €**.'''
+solution = '''Vérification : une lettre rapporte 2 €, un appel 6 €. Moitié-moitié, cela fait bien 4 €.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel poids pour une ligne **lettre** ?'''
+reponse = '0.625'
+verif = { calcul = '0.625' }
+solution = '''$0{,}5 / 0{,}8$. Les lettres étaient trop nombreuses.'''
+
+[[question.partie.piege]]
+reponse = '1.6'
+erreur = 'fraction:inverse'
+retour = '''Les lettres seront-elles plus fréquentes, ou moins ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'calcul:operation'
+retour = '''Multiplie-t-on les deux chances, ou cherche-t-on leur rapport ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Quel poids pour une ligne **appel** ?'''
+reponse = '2.5'
+verif = { calcul = '2.5' }
+solution = '''$0{,}5 / 0{,}2$. Chaque appel parle pour deux et demi.'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'fraction:inverse'
+retour = '''Les appels étaient-ils trop rares, ou trop fréquents ?'''
+
+[[question.partie.piege]]
+reponse = '0.1'
+erreur = 'calcul:operation'
+retour = '''Ce poids rend-il aux appels leur place dans la nouvelle règle ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel gain moyen par ligne pour la **nouvelle** règle, en € ?'''
+reponse = '4'
+unite = '€'
+verif = { calcul = '4' }
+solution = '''$(16 \times 0{,}625 + 12 \times 2{,}5) / 10 = (10 + 30) / 10$.'''
+
+[[question.partie.piege]]
+reponse = '2.8'
+erreur = 'methode:etape_oubliee'
+retour = '''De quelle règle est-ce la moyenne ?'''
+
+[[question.partie.piege]]
+reponse = '40'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce un total, ou un gain par ligne ?'''
+
+[[question]]
+id = 'IA-405.C6.K18'
+type = 'code'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Estime la nouvelle règle à partir du journal `lu`. Chaque ligne : le geste (0 ou 1), puis le gain. `neuf` et `vieux` donnent la chance de chaque geste. Écris le poids.'''
+corrige = '''
+def estime(lu, neuf, vieux):
+    s = 0
+    for a, gain in lu:
+        w = neuf[a] / vieux[a]
+        s = s + w * gain
+    return s / len(lu)
+'''
+depart = '''
+def estime(lu, neuf, vieux):
+    s = 0
+    for a, gain in lu:
+        w = ___
+        s = s + w * gain
+    return s / len(lu)
+'''
+indices = [
+  '''Le même rapport que dans l'exemple, pour le geste `a`.''',
+]
+solution = '''Le premier essai donne 8,125 avec des gains de 2 et 6 : deux lignes ne suffisent pas. La moyenne n'est juste que sur beaucoup de lignes.'''
+
+[[question.test]]
+appel = '''estime([(0, 2), (1, 6)], [0.5, 0.5], [0.8, 0.2])'''
+tolerance = '0.001'
+attendu = '''8.125'''
+message = '''Le geste 1 était rare.'''
+
+[[question.test]]
+appel = '''estime([(0, 4), (0, 2)], [0.2, 0.8], [0.5, 0.5])'''
+tolerance = '0.001'
+attendu = '''1.2'''
+message = '''Le geste 0 devient rare.'''
+
+[[question.test]]
+appel = '''estime([(1, 10), (0, 0)], [0.1, 0.9], [0.5, 0.5])'''
+tolerance = '0.001'
+cache = true
+attendu = '''9.0'''
+message = '''Et si un gain est nul ?'''
+
+[[question.piege]]
+programme = '''
+def estime(lu, neuf, vieux):
+    s = 0
+    for a, gain in lu:
+        w = vieux[a] / neuf[a]
+        s = s + w * gain
+    return s / len(lu)
+'''
+erreur = 'fraction:inverse'
+retour = '''Un geste rare hier et fréquent demain : son poids dépasse-t-il 1 ?'''
+
+[[question.piege]]
+programme = '''
+def estime(lu, neuf, vieux):
+    s = 0
+    for a, gain in lu:
+        w = neuf[a] / vieux[a]
+        s = s + gain
+    return s / len(lu)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''De quelle règle calcules-tu la moyenne si chaque ligne compte autant ?'''
+
+[[question]]
+id = 'IA-405.C6.K19'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Le journal ne contient **que des lettres**, à 4 € en moyenne. La nouvelle règle : lettre à 70 %, **visite à 30 %**. Le calcul pondéré affiche **2,80 €**. Que penser de ce nombre ?'''
+solution = '''$0{,}7 \times 4 = 2{,}8$. Les 30 % de visites n'ont aucune ligne, et le calcul ne prévient pas.'''
+
+[[question.choix]]
+texte = '''Il compte la visite pour zéro, sans l'avoir vue'''
+correct = true
+
+[[question.choix]]
+texte = '''Il est fiable, car il repose seulement sur des lignes réellement observées'''
+erreur = 'logique:cause'
+retour = '''Quelles lignes parlent de la visite ?'''
+
+[[question.choix]]
+texte = '''Il montre que la visite rapporte moins que la lettre, puisque la moyenne baisse'''
+erreur = 'logique:cause'
+retour = '''D'où vient cette baisse, dans le calcul ?'''
+
+[[question]]
+id = 'IA-405.C6.K20'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''**De tête.** L'ancienne règle appelait **1 fois sur 100**. La nouvelle appelle **chaque fois**. Le journal a **2 000 lignes**. Combien environ peuvent la renseigner ?'''
+reponse = '20'
+verif = { calcul = '20' }
+indices = [
+  '''Quelles lignes ressemblent à ce que ferait la nouvelle règle ?''',
+]
+solution = '''Vingt lignes, chacune comptée cent fois. Un seul gros gain peut tout changer.'''
+
+[[question.piege]]
+reponse = '2000'
+erreur = 'methode:etape_oubliee'
+retour = '''Une lettre renseigne-t-elle sur l'appel ?'''
+
+[[question.piege]]
+reponse = '1980'
+erreur = 'signe:sens'
+retour = '''Ces lignes-là contiennent-elles un appel ?'''
+
+[[question]]
+id = 'IA-405.C6.K21'
+type = 'ordre'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Juger une nouvelle règle avec un vieux journal. Remets les gestes dans l'ordre.'''
+elements = [
+  '''Retrouver la chance de chaque geste dans l'ancienne règle''',
+  '''Vérifier avec ces chances que chaque geste voulu a pu être essayé''',
+  '''Calculer le poids de chaque ligne''',
+  '''Faire la moyenne des gains multipliés par leur poids''',
+  '''Essayer la règle en vrai, sur une petite part des cas''',
+]
+indices = [
+  '''Avant tout poids, il faut l'ancienne chance de chaque geste.''',
+]
+solution = '''La deuxième ligne se saute facilement. Sans elle, un geste inconnu compte pour zéro.'''
+
+[[question]]
+id = 'IA-405.C6.K22'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''L'appel n'a **aucun effet**. Un client facile paie dans **$<<a>>$ %** des cas, un difficile dans **$<<b>>$ %**. Parmi les clients appelés, **$<<c>>$ sur 10** sont faciles. Quel taux de paiement affichent les appelés, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<a>>*<<c>>+<<b>>*(10-<<c>>))/10' }
+indices = [
+  '''Imagine dix clients appelés.''',
+]
+solution = '''$<<c>>$ faciles et $<<g>>$ difficiles, chacun avec son taux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il autant de faciles que de difficiles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quel groupe est le plus nombreux chez les appelés ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '40', c = '8', g = '2', r = '80', w1 = '65', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '30', c = '6', g = '4', r = '60', w1 = '55', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '20', c = '7', g = '3', r = '69', w1 = '55', w2 = '41' }
+
+[[question]]
+id = 'IA-405.C6.K23'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:recompense']
+enonce = '''Avant un essai de 1985 sur des nouveau-nés, une équipe avait déjà observé environ **80 % de survie** avec l'ECMO (le sang est oxygéné hors du corps). Que demander **avant** de comparer à l'autre soin ?'''
+solution = '''C'était l'objection : les bébés traités étaient peut-être mieux choisis. L'objection ne dit pas que le soin est mauvais.'''
+
+[[question.choix]]
+texte = '''Comment les bébés traités ont été choisis'''
+correct = true
+
+[[question.choix]]
+texte = '''Si 80 % dépasse la moitié, ce qui suffirait à montrer que le soin est efficace'''
+erreur = 'logique:cause'
+retour = '''Combien auraient survécu avec l'autre soin ?'''
+
+[[question.choix]]
+texte = '''Combien de points il manque pour arriver à une survie complète'''
+erreur = 'enonce:mal_lu'
+retour = '''Que cherche-t-on à comparer ?'''
+
+[[question]]
+id = 'IA-405.C6.K24'
+type = 'code'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Compare **à groupe égal**. `t` : pour chaque groupe, le taux avec appel, puis sans. `p` : la part de chaque groupe chez tous les clients. Écris ce que chaque groupe ajoute à l'effet moyen.'''
+corrige = '''
+def effet(t, p):
+    s = 0
+    for g in range(len(p)):
+        a, b = t[g]
+        s = s + p[g] * (a - b)
+    return s
+'''
+depart = '''
+def effet(t, p):
+    s = 0
+    for g in range(len(p)):
+        a, b = t[g]
+        s = s + ___
+    return s
+'''
+indices = [
+  '''Un écart, multiplié par la taille du groupe.''',
+]
+solution = '''On compare des clients qui se ressemblent, puis on fait la moyenne. Cela suppose que le groupe est noté dans le journal.'''
+
+[[question.test]]
+appel = '''effet([(90, 90), (40, 40)], [0.5, 0.5])'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''L'appel ne change rien.'''
+
+[[question.test]]
+appel = '''effet([(90, 80), (50, 30)], [0.4, 0.6])'''
+tolerance = '0.001'
+attendu = '''16.0'''
+message = '''Il aide surtout les difficiles.'''
+
+[[question.test]]
+appel = '''effet([(60, 70), (20, 10)], [0.8, 0.2])'''
+tolerance = '0.001'
+cache = true
+attendu = '''-6.0'''
+message = '''Et s'il gêne un groupe ?'''
+
+[[question.piege]]
+programme = '''
+def effet(t, p):
+    s = 0
+    for g in range(len(p)):
+        a, b = t[g]
+        s = s + a - b
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un petit groupe doit-il peser autant qu'un grand ?'''
+
+[[question.piege]]
+programme = '''
+def effet(t, p):
+    s = 0
+    for g in range(len(p)):
+        a, b = t[g]
+        s = s + p[g] * (b - a)
+    return s
+'''
+erreur = 'signe:sens'
+retour = '''Si l'appel aide, l'effet doit-il être positif ?'''
+
+[[question]]
+id = 'IA-405.C6.K25'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Les conseillers appelaient « **au feeling** ». Leur raison n'est pas notée. Comment savoir ce que vaut vraiment l'appel ?'''
+solution = '''Le tirage coupe le lien entre le client et le geste. On connaît aussi la chance de chaque geste.'''
+
+[[question.choix]]
+texte = '''Tirer l'appel au hasard pour une petite part des clients'''
+correct = true
+
+[[question.choix]]
+texte = '''Attendre dix fois plus de lignes, remplies par les mêmes conseillers'''
+erreur = 'logique:cause'
+retour = '''La raison du choix sera-t-elle notée dans les nouvelles lignes ?'''
+
+[[question.choix]]
+texte = '''Demander aux conseillers de noter leur gain moyen, puis comparer avec les lettres'''
+erreur = 'methode:etape_oubliee'
+retour = '''Qui choisit encore les clients appelés ?'''
+
+[[question]]
+id = 'IA-405.C6.K26'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''« J'ai comparé **vingt règles** sur le même journal. La meilleure y gagne 12 %. **Elle gagnera 12 % en vrai.** » Que réponds-tu ?'''
+solution = '''En gardant la première, on garde aussi celle que le hasard a le plus aidée.'''
+
+[[question.choix]]
+texte = '''Sans doute moins : elle a aussi eu de la chance'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : elle a battu dix-neuf autres règles, donc son avance est solide'''
+erreur = 'logique:cause'
+retour = '''Si les vingt se valaient, y aurait-il quand même une première ?'''
+
+[[question.choix]]
+texte = '''Sans doute plus : en vrai, elle continuera d'apprendre et creusera son avance'''
+erreur = 'enonce:mal_lu'
+retour = '''Que dit-on de cette règle : est-elle encore en train d'apprendre ?'''
+
+[[question]]
+id = 'IA-405.C6.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''« Notre agent est payé au nombre de **rendez-vous pris**. Où est la faille ? »'''
+solution = '''Nomme le geste payé, puis la conduite qui l'exploite, puis la correction.'''
+
+[[question.choix]]
+texte = '''« Il prendra des rendez-vous sans client. Je paierais ceux qui ont eu lieu. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Il n'y en a pas : un rendez-vous est un évènement réel, facile à compter, que l'on peut vérifier dans l'agenda. »'''
+erreur = 'notion:confusion'
+retour = '''Facile à compter, est-ce difficile à détourner ?'''
+
+[[question.choix]]
+texte = '''« Il prendra trop peu de rendez-vous. Je doublerais les points pour chacun, afin de le motiver davantage. »'''
+erreur = 'signe:sens'
+retour = '''Que devient une faille quand on la paie double ?'''
+
+[[question]]
+id = 'IA-405.C6.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''« Depuis notre pénalité sur **chaque action**, l'agent **ne fait plus rien**. Attendre ne lui coûte rien. Pourquoi s'arrête-t-il ? »'''
+solution = '''Ne rien faire est aussi une conduite. Ici son bilan est nul, et il bat une action dont le bilan est négatif.'''
+
+[[question.choix]]
+texte = '''« Agir lui coûte plus que cela ne rapporte. Je compare les deux bilans. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Il n'a pas encore compris la pénalité. Il faut l'entraîner plus longtemps, avec la même récompense. »'''
+erreur = 'logique:cause'
+retour = '''Et si l'immobilité était justement ce qu'il a appris ?'''
+
+[[question.choix]]
+texte = '''« La pénalité est trop faible pour lui faire peur. Il faut l'augmenter jusqu'à ce qu'il se remette à agir. »'''
+erreur = 'signe:sens'
+retour = '''Que devient le bilan d'une action si la pénalité monte ?'''
+
+[[question]]
+id = 'IA-405.C6.K29'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''« On a trois ans de journal. Peut-on choisir une nouvelle règle **sans l'essayer** ? »'''
+solution = '''Deux conditions : le geste a été essayé, et on sait avec quelle chance.'''
+
+[[question.choix]]
+texte = '''« En partie : pour des gestes déjà essayés, avec des chances connues. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui : trois ans suffisent, car avec assez de lignes le journal finit par contenir la réponse à toute question. »'''
+erreur = 'logique:forme'
+retour = '''Combien de lignes pour un geste que personne n'a fait ?'''
+
+[[question.choix]]
+texte = '''« Non : un journal raconte l'ancienne règle, il n'apprend donc rien sur une autre, même proche. »'''
+erreur = 'logique:forme'
+retour = '''Et si les deux règles utilisent les mêmes gestes, dans d'autres proportions ?'''
+
+[[question]]
+id = 'IA-405.C6.K30'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''« Les clients appelés paient plus souvent. Faut-il **appeler tout le monde** ? »'''
+solution = '''Dis ce que l'écart mélange, puis comment le séparer.'''
+
+[[question.choix]]
+texte = '''« Pas encore : qui choisissait les clients à appeler ? Je tirerais au hasard sur une petite part. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui, si l'écart est grand : au-delà de vingt points, une différence de cette taille vient forcément de l'appel et pas des clients. »'''
+erreur = 'logique:cause'
+retour = '''Quel écart obtient-on si l'on appelle surtout les bons payeurs ?'''
+
+[[question.choix]]
+texte = '''« Non : puisque les clients ont été choisis, l'appel n'a en réalité aucun effet et on peut arrêter d'appeler. »'''
+erreur = 'logique:forme'
+retour = '''Un écart douteux prouve-t-il un effet nul ?'''

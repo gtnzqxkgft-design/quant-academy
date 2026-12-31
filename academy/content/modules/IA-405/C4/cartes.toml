@@ -1,0 +1,1347 @@
+# Parcours en cartes de IA-405.C4. Conduite à un réglage, estimation par essais, référence, blocage. Le robot livreur est inventé ; les robots marcheurs sont réels. À vérifier dans l'article de Kohl et Stone, absent des notes : comment la pente y est estimée (réglages voisins comparés, selon le relecteur).
+
+[[notion]]
+id = 'IA-405.C4:politique'
+titre = '''Une conduite, un réglage'''
+competence = 'IA-405:gradient_politique'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-405.C4:estimer'
+titre = '''Un essai, une correction'''
+competence = 'IA-405:gradient_politique'
+questions = ['P2', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-405.C4:reference'
+titre = '''Comparer à une référence'''
+competence = 'IA-405:gradient_politique'
+questions = ['P3', 'K01', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-405.C4:bloquer'
+titre = '''Quand la conduite se bloque'''
+competence = 'IA-405:gradient_politique'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-405.C4.P1'
+indices = [
+  '''Chaque gain compte selon sa chance.''',
+]
+solution = '''$0{,}75 \times 10 + 0{,}25 \times 2$.'''
+
+[[point.piege]]
+reponse = '7.5'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jours où elle prend B ?'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'calcul:operation'
+retour = '''Les deux rues sortent-elles aussi souvent l'une que l'autre ?'''
+
+[[point]]
+id = 'IA-405.C4.P2'
+indices = [
+  '''Le score de A est ce qui manque à sa chance pour atteindre 1.''',
+]
+solution = '''$20 \times (1 - 0{,}3)$.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'notion:confusion'
+retour = '''As-tu pris la chance de A, ou ce qui lui manque pour atteindre 1 ?'''
+
+[[point.piege]]
+reponse = '-14'
+erreur = 'signe:sens'
+retour = '''Après un gain par A, vers quelle rue pousse-t-on ?'''
+
+[[point]]
+id = 'IA-405.C4.P3'
+indices = [
+  '''L'écart à la référence d'abord, avec son signe.''',
+]
+solution = '''$(34 - 40) \times (-0{,}5)$.'''
+
+[[point.piege]]
+reponse = '-3'
+erreur = 'signe:sens'
+retour = '''Que donne le produit de deux nombres négatifs ?'''
+
+[[point.piege]]
+reponse = '-17'
+erreur = 'methode:etape_oubliee'
+retour = '''À quoi compares-tu les 34 points ?'''
+
+[[point]]
+id = 'IA-405.C4.P4'
+indices = [
+  '''La chance de A, fois la chance de B, fois l'écart.''',
+]
+solution = '''$0{,}9 \times 0{,}1 \times 30$.'''
+
+[[point.piege]]
+reponse = '27'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la chance de B, où est-elle ?'''
+
+[[point.piege]]
+reponse = '30'
+erreur = 'methode:etape_oubliee'
+retour = '''De combien la chance de A peut-elle encore bouger ?'''
+
+[[question]]
+id = 'IA-405.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''Le robot livreur essaie la **rue A**. Il gagne **100 points**. Faut-il qu'il la prenne plus souvent ?'''
+solution = '''Si l'autre rue rapporte 150, ces 100 points sont une mauvaise nouvelle.'''
+
+[[question.choix]]
+texte = '''Cela dépend de ce qu'il gagne d'habitude'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : 100 points, c'est beaucoup, et on renforce ce qui rapporte'''
+erreur = 'logique:cause'
+retour = '''Beaucoup, par rapport à quoi ?'''
+
+[[question.choix]]
+texte = '''Non : tant qu'il n'a fait qu'un seul essai, il n'a strictement rien appris'''
+erreur = 'logique:forme'
+retour = '''Sait-il la même chose qu'avant d'essayer ?'''
+
+[[question]]
+id = 'IA-405.C4.K02'
+type = 'qcm'
+niveau = 1
+competences = ['IA-405:gradient_politique']
+enonce = '''Un bouton règle la marche d'un robot. Tu n'as **aucune formule**. De quel côté le tourner ?'''
+solution = '''Deux essais proches donnent une pente. On suit la montée, et on recommence.'''
+
+[[question.choix]]
+texte = '''J'essaie un peu des deux côtés, et je compare'''
+correct = true
+
+[[question.choix]]
+texte = '''Je le tourne à fond d'un côté, puis je garde ce réglage si le robot avance'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que sais-tu alors de l'autre côté ?'''
+
+[[question.choix]]
+texte = '''Je n'y touche pas avant d'avoir trouvé la formule exacte de la marche'''
+erreur = 'logique:cause'
+retour = '''Faut-il une formule pour voir que le robot va plus vite ?'''
+
+[[question]]
+id = 'IA-405.C4.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''La rue A rapporte **$<<a>>$ points**, la rue B **$<<b>>$**. Le robot prend A avec une chance de **$<<p>>$**, et B le reste du temps. Quel est son **gain moyen** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Chaque gain compte selon sa chance.''',
+]
+solution = '''A apporte $<<g>>$, B apporte $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Que gagne-t-il quand il prend B ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Prend-il les deux rues aussi souvent ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'enonce:mal_lu'
+retour = '''De quelle rue l'énoncé donne-t-il la chance ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.25', a = '8', b = '4', g = '2', h = '3', r = '5', w1 = '2', w2 = '6', w3 = '7' }
+
+[[question.jeu]]
+valeurs = { p = '0.6', a = '10', b = '5', g = '6', h = '2', r = '8', w1 = '6', w2 = '7.5', w3 = '7' }
+
+[[question.jeu]]
+valeurs = { p = '0.8', a = '5', b = '10', g = '4', h = '2', r = '6', w1 = '4', w2 = '7.5', w3 = '9' }
+
+[[question]]
+id = 'IA-405.C4.K04'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **10 points**, B en rapporte **4**. Pour quelle **chance de A** le gain moyen atteint-il **8,5** ?'''
+reponse = '0.75'
+forme = 'probabilite'
+verif = { calcul = '0.75' }
+indices = [
+  '''Sans A, on part de 4. Combien faut-il ajouter ?''',
+]
+solution = '''Il faut monter de 4,5 sur les 6 points d'écart : $4{,}5 / 6$.'''
+
+[[question.piege]]
+reponse = '0.85'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté les 4 points de B ?'''
+
+[[question.piege]]
+reponse = '0.25'
+erreur = 'signe:sens'
+retour = '''Est-ce la chance de A, ou celle de B ?'''
+
+[[question]]
+id = 'IA-405.C4.K05'
+type = 'code'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''Le réglage `t` donne la chance `p` de prendre A. Écris le **gain moyen**.'''
+corrige = '''
+import math
+
+def gain(t, a, b):
+    p = 1 / (1 + math.exp(-t))
+    return p * a + (1 - p) * b
+'''
+depart = '''
+import math
+
+def gain(t, a, b):
+    p = 1 / (1 + math.exp(-t))
+    return ___
+'''
+indices = [
+  '''Le gain de A, fois sa chance, plus celui de B, fois la sienne.''',
+]
+solution = '''Quel que soit `t`, `p` reste entre 0 et 1 : la chance est donc valide pour tout réglage. La taille du pas, elle, demandera de la prudence.'''
+
+[[question.test]]
+appel = '''gain(0, 10, 4)'''
+attendu = '''7.0'''
+message = '''Un réglage nul : une chance sur deux.'''
+
+[[question.test]]
+appel = '''gain(2, 10, 4)'''
+tolerance = '0.001'
+attendu = '''9.284782'''
+message = '''On pousse vers A.'''
+
+[[question.test]]
+appel = '''gain(-1, 3, 9)'''
+tolerance = '0.001'
+cache = true
+attendu = '''7.386351'''
+message = '''Et si l'on pousse vers B ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def gain(t, a, b):
+    p = 1 / (1 + math.exp(-t))
+    return p * b + (1 - p) * a
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Avec `t = 2`, quelle rue sort le plus souvent ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def gain(t, a, b):
+    p = 1 / (1 + math.exp(-t))
+    return (a + b) / 2
+'''
+erreur = 'calcul:operation'
+retour = '''Ton résultat bouge-t-il quand `t` change ?'''
+
+[[question]]
+id = 'IA-405.C4.K06'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **10**, B rapporte **4**. La chance de A vaut $p = 0{,}2$. Quand on monte le réglage, elle grandit avec une pente de $p(1-p)$.'''
+solution = '''La pente du gain moyen vaut $p(1-p)(a-b)$.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien vaut la pente de la **chance** ?'''
+reponse = '0.16'
+verif = { calcul = '0.16' }
+solution = '''$0{,}2 \times 0{,}8$.'''
+
+[[question.partie.piege]]
+reponse = '0.04'
+erreur = 'calcul:operation'
+retour = '''As-tu multiplié p par lui-même ?'''
+
+[[question.partie.piege]]
+reponse = '0.2'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le second facteur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Si la chance de A passait de 0 à 1, de combien monterait le **gain moyen** ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$10 - 4$. On échange un B contre un A.'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'calcul:operation'
+retour = '''Garde-t-on B quand on prend A ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'methode:etape_oubliee'
+retour = '''Que gagnait-on déjà avec B ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est alors la pente du **gain moyen**, quand on monte le réglage ?'''
+reponse = '0.96'
+verif = { calcul = '0.96' }
+solution = '''$0{,}16 \times 6$.'''
+
+[[question.partie.piege]]
+reponse = '6.16'
+erreur = 'calcul:operation'
+retour = '''Deux effets qui s'enchaînent : on ajoute, ou on multiplie ?'''
+
+[[question.partie.piege]]
+reponse = '1.2'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la chance, ou la pente de la chance ?'''
+
+[[question]]
+id = 'IA-405.C4.K07'
+type = 'probleme'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''On **monte** un peu le réglage : A sort plus souvent. Que fait le gain moyen ?'''
+solution = '''Le signe de l'écart entre A et B donne le sens.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''A rapporte **12**, B rapporte **5**.'''
+solution = '''On échange des 5 contre des 12.'''
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'signe:sens'
+retour = '''Laquelle des deux rues sort plus souvent ?'''
+
+[[question.partie.choix]]
+texte = '''Il stagne'''
+erreur = 'logique:cause'
+retour = '''Les deux rues rapportent-elles autant ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''A rapporte **3**, B rapporte **9**.'''
+solution = '''Il faut donc baisser le réglage.'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'signe:sens'
+retour = '''Que perd-on à chaque B remplacé ?'''
+
+[[question.partie.choix]]
+texte = '''Il stagne'''
+erreur = 'logique:cause'
+retour = '''Remplacer un 9 par un 3, est-ce neutre ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''A et B rapportent **7**.'''
+solution = '''La pente est nulle, et toutes les conduites se valent.'''
+
+[[question.partie.choix]]
+texte = '''Il stagne'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il monte'''
+erreur = 'logique:cause'
+retour = '''Que gagne-t-on à changer un 7 pour un 7 ?'''
+
+[[question.partie.choix]]
+texte = '''Il baisse'''
+erreur = 'logique:cause'
+retour = '''Que perd-on à changer un 7 pour un 7 ?'''
+
+[[question]]
+id = 'IA-405.C4.K08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''« Après **trois essais**, A est devant. Fixons sa chance à **1** tout de suite. » Que réponds-tu ?'''
+solution = '''Une conduite sans hasard ne se corrige plus : elle ne voit que ce qu'elle fait.'''
+
+[[question.choix]]
+texte = '''On n'essaiera plus B, et trois essais sont peu'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : plus vite la chance vaut 1, plus vite on gagne, et la suite se corrigera seule'''
+erreur = 'logique:cause'
+retour = '''Avec quels essais de B se corrigerait-elle ?'''
+
+[[question.choix]]
+texte = '''Non : une bonne conduite laisse une chance sur deux à chaque rue jusqu'à la fin'''
+erreur = 'logique:forme'
+retour = '''Et si B est vraiment moins bonne ?'''
+
+[[question]]
+id = 'IA-405.C4.K09'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''« J'ai pris **B**, gagné **4**, et la chance de B a **monté**. Or A vaut mieux. La méthode est donc fausse. » Que réponds-tu ?'''
+solution = '''Pondérées par leurs chances, les poussées valent $p(1-p)a$ vers A et $p(1-p)b$ vers B. Comme $a > b$, la moyenne va vers A, même si un essai par B pousse parfois plus fort.'''
+
+[[question.choix]]
+texte = '''Un essai peut pousser du mauvais côté, la moyenne non'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : une correction faite dans le mauvais sens ne se rattrape plus par la suite'''
+erreur = 'logique:cause'
+retour = '''Que se passera-t-il quand A sortira ?'''
+
+[[question.choix]]
+texte = '''Non : si la chance de B a monté, c'est la preuve que B vaut mieux que A'''
+erreur = 'logique:cause'
+retour = '''Un seul essai a-t-il comparé les deux rues ?'''
+
+[[question]]
+id = 'IA-405.C4.K10'
+type = 'probleme'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''La chance $p$ dépend du réglage. $p'$ est sa pente.'''
+solution = '''La pente d'une chance s'écrit : la chance, fois la pente de son logarithme.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Quelle est la pente de $\ln p$ ?'''
+solution = '''La pente de $\ln x$ est $1/x$, puis on multiplie par la pente de l'intérieur.'''
+
+[[question.partie.choix]]
+texte = '''$p' / p$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$1 / p$'''
+erreur = 'methode:etape_oubliee'
+retour = '''p bouge-t-il lui aussi avec le réglage ?'''
+
+[[question.partie.choix]]
+texte = '''$p' \times \ln p$'''
+erreur = 'calcul:operation'
+retour = '''Quelle est la pente de $\ln x$ ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''On en tire $p'$. Il vaut…'''
+solution = '''On multiplie les deux côtés par $p$.'''
+
+[[question.partie.choix]]
+texte = '''$p \times (\ln p)'$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$(\ln p)' / p$'''
+erreur = 'fraction:inverse'
+retour = '''De quel côté passe le p qui divisait ?'''
+
+[[question.partie.choix]]
+texte = '''$p + (\ln p)'$'''
+erreur = 'calcul:operation'
+retour = '''Quelle opération défait une division ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Pour A, $p' = p(1-p)$. Que vaut $(\ln p)'$, le **score** de A ?'''
+solution = '''On divise par $p$. Pour B, la chance est $1-p$, sa pente $-p(1-p)$, et son score $-p$.'''
+
+[[question.partie.choix]]
+texte = '''$1 - p$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$p(1-p)$'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par p ?'''
+
+[[question.partie.choix]]
+texte = '''$p$'''
+erreur = 'notion:confusion'
+retour = '''Quel facteur reste-t-il après la division par p ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''À quoi sert d'avoir remis $p$ **en facteur** ?'''
+solution = '''Les essais tirent déjà chaque action avec sa chance : il suffit de faire leur moyenne.'''
+
+[[question.partie.choix]]
+texte = '''On obtient une moyenne, que des essais peuvent estimer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un logarithme est plus petit que le nombre de départ, donc le calcul va plus vite'''
+erreur = 'logique:cause'
+retour = '''Cherche-t-on à gagner du temps, ou à se passer de formule ?'''
+
+[[question.partie.choix]]
+texte = '''Le logarithme efface le hasard, donc un seul essai donne la pente exacte'''
+erreur = 'logique:cause'
+retour = '''Deux essais donneraient-ils le même résultat ?'''
+
+[[question]]
+id = 'IA-405.C4.K11'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''Le robot prend A avec une chance de **$<<p>>$**. Cette fois, il tire **B** et gagne **$<<b>>$ points**. Son estimation de la pente est le **gain fois le score** de l'action tirée. Combien ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quel est le score de B ? Il est négatif.''',
+]
+solution = '''Le score de B vaut $-<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'signe:sens'
+retour = '''Un gain par B pousse-t-il vers A ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''De quelle action as-tu pris le score ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', b = '15', r = '-3', w1 = '3', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { p = '0.7', b = '20', r = '-14', w1 = '14', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', b = '5', r = '-2', w1 = '2', w2 = '3' }
+
+[[question]]
+id = 'IA-405.C4.K12'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **10**, B rapporte **5**. La chance de A vaut **0,4**.'''
+solution = '''Le calcul direct, $p(1-p)(a-b)$, donne $0{,}24 \times 5 = 1{,}2$ lui aussi.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Il tire **A**. Quelle estimation ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$10 \times 0{,}6$.'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'notion:confusion'
+retour = '''Est-ce la chance de A, ou ce qui lui manque pour atteindre 1 ?'''
+
+[[question.partie.piege]]
+reponse = '-6'
+erreur = 'signe:sens'
+retour = '''Le score de A est-il négatif ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Il tire **B**. Quelle estimation ?'''
+reponse = '-2'
+verif = { calcul = '-2' }
+solution = '''$5 \times (-0{,}4)$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'signe:sens'
+retour = '''Vers quelle rue pousse un gain obtenu par B ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:mal_lu'
+retour = '''Quel score as-tu utilisé, celui de A ou celui de B ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la **moyenne** des estimations, avec les chances de A et de B ?'''
+reponse = '1.2'
+verif = { calcul = '1.2' }
+solution = '''$0{,}4 \times 6 + 0{,}6 \times (-2)$.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'calcul:operation'
+retour = '''A et B sortent-elles aussi souvent ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu tenu compte des chances ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'qcm'
+enonce = '''Le calcul direct de la pente donne **le même nombre**. Qu'en conclus-tu ?'''
+solution = '''On n'a jamais utilisé la formule du gain, seulement des gains reçus.'''
+
+[[question.partie.choix]]
+texte = '''En moyenne, des essais suffisent pour trouver la pente'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un seul essai donne la pente exacte, il est donc inutile de recommencer'''
+erreur = 'logique:cause'
+retour = '''Les deux essais ont-ils donné le même nombre ?'''
+
+[[question.partie.choix]]
+texte = '''C'est un hasard : avec d'autres gains, les deux calculs seraient différents'''
+erreur = 'logique:cause'
+retour = '''Que donne le même calcul avec des lettres ?'''
+
+[[question]]
+id = 'IA-405.C4.K13'
+type = 'ordre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''Un tour d'**apprentissage**. Remets les gestes dans l'ordre.'''
+elements = [
+  '''Tirer une rue avec la conduite actuelle''',
+  '''Livrer, et noter le gain''',
+  '''Multiplier ce gain par le score de la rue''',
+  '''Bouger le réglage d'un petit pas dans ce sens''',
+  '''Recommencer avec la nouvelle conduite''',
+]
+indices = [
+  '''Que faut-il avoir fait avant de connaître un gain ?''',
+]
+solution = '''Les anciens essais venaient de l'ancienne conduite : on en refait avec la nouvelle.'''
+
+[[question]]
+id = 'IA-405.C4.K14'
+type = 'code'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''L'**estimation** tirée d'un seul essai. `p` est la chance de A.'''
+corrige = '''
+def estime(p, action, gain):
+    if action == 'A':
+        score = 1 - p
+    else:
+        score = -p
+    return gain * score
+'''
+depart = '''
+def estime(p, action, gain):
+    if action == 'A':
+        score = 1 - p
+    else:
+        score = ___
+    return gain * score
+'''
+indices = [
+  '''La chance de B baisse quand le réglage monte.''',
+]
+solution = '''Plus A était probable, plus un gain par B surprend, et plus il pousse.'''
+
+[[question.test]]
+appel = '''estime(0.2, 'A', 10)'''
+tolerance = '0.001'
+attendu = '''8.0'''
+message = '''Il a pris A.'''
+
+[[question.test]]
+appel = '''estime(0.2, 'B', 5)'''
+tolerance = '0.001'
+attendu = '''-1.0'''
+message = '''Il a pris B.'''
+
+[[question.test]]
+appel = '''estime(0.7, 'B', 10)'''
+tolerance = '0.001'
+cache = true
+attendu = '''-7.0'''
+message = '''Et si A était très probable ?'''
+
+[[question.piege]]
+programme = '''
+def estime(p, action, gain):
+    if action == 'A':
+        score = 1 - p
+    else:
+        score = p
+    return gain * score
+'''
+erreur = 'signe:sens'
+retour = '''Après un gain par B, le réglage doit-il monter ?'''
+
+[[question.piege]]
+programme = '''
+def estime(p, action, gain):
+    if action == 'A':
+        score = 1 - p
+    else:
+        score = 1 - p
+    return gain * score
+'''
+erreur = 'notion:confusion'
+retour = '''Les deux actions ont-elles le même score ?'''
+
+[[question]]
+id = 'IA-405.C4.K15'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **104**, B rapporte **100**. On corrige avec gain × score, **sans rien d'autre**. Que fait chaque essai ?'''
+solution = '''Tous les gains sont positifs, donc chaque essai félicite l'action qui vient de sortir.'''
+
+[[question.choix]]
+texte = '''Il pousse vers la rue tirée, A ou B'''
+correct = true
+
+[[question.choix]]
+texte = '''Il pousse vers A à chaque fois, puisque A rapporte un peu plus'''
+erreur = 'signe:sens'
+retour = '''Quel est le signe de 100 fois le score de B ?'''
+
+[[question.choix]]
+texte = '''Il ne pousse presque pas, puisque les deux gains sont très proches'''
+erreur = 'logique:cause'
+retour = '''Un essai voit-il l'écart, ou un gain de 100 ?'''
+
+[[question]]
+id = 'IA-405.C4.K16'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''La chance de A vaut **$<<p>>$**. Le robot tire **B** et gagne **$<<b>>$**. Sa **référence** est **$<<c>>$** : on la retire du gain avant de multiplier par le score. Quelle estimation ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''A-t-il fait mieux ou moins bien que la référence ?''',
+]
+solution = '''L'écart vaut $<<g>>$, le score $-<<p>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'as-tu fait de la référence ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''B a déçu : pousse-t-on encore vers B ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.5', b = '80', c = '86', g = '-6', r = '3', w1 = '-40', w2 = '-3' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', b = '50', c = '60', g = '-10', r = '4', w1 = '-20', w2 = '-4' }
+
+[[question.jeu]]
+valeurs = { p = '0.2', b = '30', c = '55', g = '-25', r = '5', w1 = '-6', w2 = '-5' }
+
+[[question]]
+id = 'IA-405.C4.K17'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''La chance de A vaut **0,3**. On retire **50** à chaque gain. La pente moyenne change-t-elle ?'''
+solution = '''Le score moyen est nul : retirer un nombre fixe ne déplace pas la moyenne.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le score vaut 0,7 si A sort, et −0,3 si B sort. Quel est le **score moyen** ?'''
+reponse = '0'
+verif = { calcul = '0' }
+solution = '''$0{,}3 \times 0{,}7 + 0{,}7 \times (-0{,}3)$.'''
+
+[[question.partie.piege]]
+reponse = '0.42'
+erreur = 'signe:sens'
+retour = '''Le score de B est-il positif ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté chaque score selon sa chance ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''À chaque essai, on retire 50 × score. **En moyenne**, on retire…'''
+solution = '''50 fois le score moyen.'''
+
+[[question.partie.choix]]
+texte = '''Rien'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''50 points'''
+erreur = 'methode:etape_oubliee'
+retour = '''Par quoi les 50 points sont-ils multipliés ?'''
+
+[[question.partie.choix]]
+texte = '''15 points'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté les essais où B sort ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Quelle **condition** a servi dans ce calcul ?'''
+solution = '''C'est elle qui permet de sortir le 50 de la moyenne.'''
+
+[[question.partie.choix]]
+texte = '''La référence est fixée avant de tirer la rue'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''La référence est égale au gain moyen de la conduite actuelle'''
+erreur = 'logique:forme'
+retour = '''A-t-on utilisé la valeur 50 quelque part ?'''
+
+[[question.partie.choix]]
+texte = '''Les deux rues ont exactement la même chance de sortir'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien vaut la chance de A, ici ?'''
+
+[[question]]
+id = 'IA-405.C4.K18'
+type = 'code'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''Le **bruit** : la variance de l'estimation. `x` si A sort, `y` si B sort, `c` est la référence.'''
+corrige = '''
+def bruit(p, a, b, c):
+    x = (a - c) * (1 - p)
+    y = (b - c) * (-p)
+    m = p * x + (1 - p) * y
+    u = p * (x - m) ** 2
+    v = (1 - p) * (y - m) ** 2
+    return u + v
+'''
+depart = '''
+def bruit(p, a, b, c):
+    x = (a - c) * (1 - p)
+    y = ___
+    m = p * x + (1 - p) * y
+    u = p * (x - m) ** 2
+    v = (1 - p) * (y - m) ** 2
+    return u + v
+'''
+indices = [
+  '''L'écart à la référence, fois le score de B.''',
+]
+solution = '''Le bruit passe de 2 601 à 0, pour la même pente moyenne.'''
+
+[[question.test]]
+appel = '''bruit(0.5, 104, 100, 0)'''
+tolerance = '0.001'
+attendu = '''2601.0'''
+message = '''Sans référence.'''
+
+[[question.test]]
+appel = '''bruit(0.5, 104, 100, 102)'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''Avec le gain moyen.'''
+
+[[question.test]]
+appel = '''bruit(0.2, 3, 8, 5)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.16'''
+message = '''Avec une autre conduite.'''
+
+[[question.piege]]
+programme = '''
+def bruit(p, a, b, c):
+    x = (a - c) * (1 - p)
+    y = b * (-p)
+    m = p * x + (1 - p) * y
+    u = p * (x - m) ** 2
+    v = (1 - p) * (y - m) ** 2
+    return u + v
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où est la référence quand B sort ?'''
+
+[[question.piege]]
+programme = '''
+def bruit(p, a, b, c):
+    x = (a - c) * (1 - p)
+    y = (b - c) * p
+    m = p * x + (1 - p) * y
+    u = p * (x - m) ** 2
+    v = (1 - p) * (y - m) ** 2
+    return u + v
+'''
+erreur = 'signe:sens'
+retour = '''Quel est le signe du score de B ?'''
+
+[[question]]
+id = 'IA-405.C4.K19'
+type = 'probleme'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **10**, B ne rapporte **rien**. La chance de A vaut **0,9**. La référence est le gain moyen : **9**.'''
+solution = '''Quand une action est rare, le gain moyen peut être une mauvaise référence. Ici, la meilleure serait 1.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Avec cette référence, quelle estimation si **A** sort ?'''
+reponse = '0.1'
+verif = { calcul = '0.1' }
+solution = '''$(10 - 9) \times 0{,}1$.'''
+
+[[question.partie.piege]]
+reponse = '0.9'
+erreur = 'notion:confusion'
+retour = '''Quel est le score de A, quand sa chance est déjà de 0,9 ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu multiplié par le score ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Et si **B** sort ?'''
+reponse = '8.1'
+verif = { calcul = '8.1' }
+solution = '''$(0 - 9) \times (-0{,}9)$.'''
+
+[[question.partie.piege]]
+reponse = '-8.1'
+erreur = 'signe:sens'
+retour = '''Que donne le produit de deux nombres négatifs ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'methode:etape_oubliee'
+retour = '''Le gain est nul, mais l'écart à la référence ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''**Sans** référence, les deux estimations valaient 1 et 0. Qu'a fait la référence ?'''
+solution = '''L'écart entre les deux estimations passe de 1 à 8. La moyenne reste 0,9.'''
+
+[[question.partie.choix]]
+texte = '''Elle a augmenté le bruit'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Elle a réduit le bruit, puisque l'on a retiré le gain moyen'''
+erreur = 'logique:cause'
+retour = '''Quelles sont les deux valeurs possibles, avant et après ?'''
+
+[[question.partie.choix]]
+texte = '''Elle a changé la pente moyenne, puisque les deux nombres ont bougé'''
+erreur = 'calcul:operation'
+retour = '''Que donne la moyenne, avec les chances 0,9 et 0,1 ?'''
+
+[[question]]
+id = 'IA-405.C4.K20'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''« Quand A sort, je retire le gain moyen **de A**. Quand B sort, celui **de B**. C'est plus précis. » Que réponds-tu ?'''
+solution = '''Chaque action n'est plus comparée qu'à elle-même : on ne sait plus laquelle vaut mieux.'''
+
+[[question.choix]]
+texte = '''La pente moyenne devient nulle : on n'apprend plus'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : chaque rue est comparée à son habitude, et le bruit baisse sans rien perdre'''
+erreur = 'logique:cause'
+retour = '''Si A donne 10 à chaque fois, que reste-t-il après le retrait ?'''
+
+[[question.choix]]
+texte = '''Peu importe : une référence, quelle qu'elle soit, laisse la moyenne inchangée'''
+erreur = 'logique:forme'
+retour = '''Cette référence est-elle connue avant de tirer la rue ?'''
+
+[[question]]
+id = 'IA-405.C4.K21'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''Une équipe avait déjà une bonne marche, réglée à la main. Pour faire **apprendre** ses robots, elle est partie **exprès d'une mauvaise**. Pourquoi ?'''
+solution = '''Suivre la pente mène au sommet le plus proche, qui n'est pas forcément le plus haut.'''
+
+[[question.choix]]
+texte = '''Pour ne pas rester coincée près d'un bon réglage'''
+correct = true
+
+[[question.choix]]
+texte = '''Pour que les robots s'usent moins vite pendant les premières heures d'essais'''
+erreur = 'logique:cause'
+retour = '''Quel lien avec la recherche du meilleur réglage ?'''
+
+[[question.choix]]
+texte = '''Parce qu'une pente ne peut se calculer qu'à partir d'un mauvais réglage'''
+erreur = 'notion:confusion'
+retour = '''Près d'un bon réglage, ne peut-on plus essayer à côté ?'''
+
+[[question]]
+id = 'IA-405.C4.K22'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **$<<d>>$ points de plus** que B. La chance de A vaut **$<<p>>$**. Quelle est la **pente** du gain moyen, quand on monte le réglage ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La pente de la chance, puis l'écart des gains.''',
+]
+solution = '''La pente de la chance vaut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la chance de B ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La chance de A bouge-t-elle autant que le réglage ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.1', d = '40', g = '0.09', r = '3.6', w1 = '4', w2 = '40' }
+
+[[question.jeu]]
+valeurs = { p = '0.5', d = '8', g = '0.25', r = '2', w1 = '4', w2 = '8' }
+
+[[question.jeu]]
+valeurs = { p = '0.9', d = '60', g = '0.09', r = '5.4', w1 = '54', w2 = '60' }
+
+[[question]]
+id = 'IA-405.C4.K23'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''A rapporte **104**, B rapporte **100**. Le réglage vaut 0 : une chance sur deux. **Pas de référence.** Le premier essai tire **B**.'''
+solution = '''Un pas trop grand, un essai malchanceux, et la bonne rue disparaît.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quelle estimation ?'''
+reponse = '-50'
+verif = { calcul = '-50' }
+solution = '''$100 \times (-0{,}5)$.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'signe:sens'
+retour = '''Le score de B est-il positif ?'''
+
+[[question.partie.piege]]
+reponse = '-52'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle rue est sortie ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On bouge le réglage de **0,1 fois** l'estimation. Où arrive-t-il ?'''
+reponse = '-5'
+verif = { calcul = '-5' }
+solution = '''$0 + 0{,}1 \times (-50)$.'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'signe:sens'
+retour = '''De quel côté pousse l'estimation ?'''
+
+[[question.partie.piege]]
+reponse = '-50'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la taille du pas ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''$e^{5}$ vaut environ 148. Estime **de tête** : le robot reprendra A une fois sur…'''
+solution = '''La chance de A vaut $1 / (1 + e^{5})$, soit environ 0,7 %.'''
+
+[[question.partie.choix]]
+texte = '''150 environ'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''5 environ'''
+erreur = 'notion:confusion'
+retour = '''Le réglage est-il une chance ?'''
+
+[[question.partie.choix]]
+texte = '''15 environ'''
+erreur = 'calcul:operation'
+retour = '''Combien vaut $1 + 148$ ?'''
+
+[[question]]
+id = 'IA-405.C4.K24'
+type = 'code'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''Combien de **pas** pour que la chance de A atteigne 0,9 ? `d` : l'avance de A. On suit ici la pente exacte.'''
+corrige = '''
+import math
+
+def nb_pas(t, d):
+    n = 0
+    p = 1 / (1 + math.exp(-t))
+    while p < 0.9:
+        g = p * (1 - p) * d
+        t = t + g
+        p = 1 / (1 + math.exp(-t))
+        n = n + 1
+    return n
+'''
+depart = '''
+import math
+
+def nb_pas(t, d):
+    n = 0
+    p = 1 / (1 + math.exp(-t))
+    while p < 0.9:
+        g = ___
+        t = t + g
+        p = 1 / (1 + math.exp(-t))
+        n = n + 1
+    return n
+'''
+indices = [
+  '''La pente de la chance, fois l'avance de A.''',
+]
+solution = '''Lance `nb_pas(-5, 1)` : on perd l'essentiel des pas au départ, là où la pente est presque nulle.'''
+
+[[question.test]]
+appel = '''nb_pas(0, 1)'''
+attendu = '''13'''
+message = '''On part d'une chance sur deux.'''
+
+[[question.test]]
+appel = '''nb_pas(0, 4)'''
+attendu = '''3'''
+message = '''A a plus d'avance.'''
+
+[[question.test]]
+appel = '''nb_pas(-5, 1)'''
+cache = true
+attendu = '''173'''
+message = '''Et si l'on part presque toujours de B ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def nb_pas(t, d):
+    n = 0
+    p = 1 / (1 + math.exp(-t))
+    while p < 0.9:
+        g = d
+        t = t + g
+        p = 1 / (1 + math.exp(-t))
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La pente est-elle la même partout ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def nb_pas(t, d):
+    n = 0
+    p = 1 / (1 + math.exp(-t))
+    while p < 0.9:
+        g = p * d
+        t = t + g
+        p = 1 / (1 + math.exp(-t))
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient la pente quand p approche de 1 ?'''
+
+[[question]]
+id = 'IA-405.C4.K25'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:gradient_politique']
+enonce = '''La marche **apprise** atteint **291 mm/s**. La marche **réglée à la main** faisait **245 mm/s**. Combien de **%** en plus ?'''
+reponse = '18.7755102041'
+unite = '%'
+tolerance = '0.3'
+verif = { calcul = '(291-245)/245*100' }
+indices = [
+  '''L'écart, comparé au point de départ.''',
+]
+solution = '''46 mm/s de plus, pour 245 au départ.'''
+
+[[question.piege]]
+reponse = '15.8'
+erreur = 'fraction:inverse'
+retour = '''À laquelle des deux vitesses compares-tu l'écart ?'''
+
+[[question.piege]]
+reponse = '46'
+erreur = 'unite:pourcentage'
+retour = '''Ce nombre est-il en % ou en mm/s ?'''
+
+[[question]]
+id = 'IA-405.C4.K26'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''« **291 ± 3** mm/s contre **245** : l'apprentissage bat le réglage à la main, **sur n'importe quel robot**. » Que réponds-tu ?'''
+solution = '''L'écart est net. C'est la généralisation qui n'est pas mesurée.'''
+
+[[question.choix]]
+texte = '''Il a battu ce réglage-là, sur ce robot-là'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : avec 46 mm/s d'écart pour 3 d'incertitude, la conclusion vaut pour les autres robots'''
+erreur = 'logique:cause'
+retour = '''Que mesure le ± 3 : ce robot, ou tous les robots ?'''
+
+[[question.choix]]
+texte = '''Non : avec une incertitude de 3 mm/s, on ne peut pas distinguer les deux vitesses'''
+erreur = 'calcul:operation'
+retour = '''Combien de fois 3 dans l'écart ?'''
+
+[[question]]
+id = 'IA-405.C4.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''« Pourquoi régler la **conduite**, plutôt qu'apprendre la valeur de chaque action ? »'''
+solution = '''Un angle de patte peut prendre une infinité de valeurs : on ne peut pas toutes les ranger dans une table.'''
+
+[[question.choix]]
+texte = '''« Pour une action continue, comme un angle, une table aurait trop de cases. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Parce que régler une conduite ne demande aucun essai, alors qu'une table de valeurs en demande beaucoup. »'''
+erreur = 'notion:confusion'
+retour = '''D'où vient l'estimation de la pente ?'''
+
+[[question.choix]]
+texte = '''« Parce qu'une table de valeurs ne peut contenir que deux actions, et que nous en avons davantage. »'''
+erreur = 'logique:forme'
+retour = '''Qu'est-ce qui empêche d'ajouter une colonne ?'''
+
+[[question]]
+id = 'IA-405.C4.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:gradient_politique']
+enonce = '''« Comment suivre une pente, sans connaître la **formule du gain** ? »'''
+solution = '''Le gain n'est jamais dérivé. Seule la chance l'est, et tu la connais.'''
+
+[[question.choix]]
+texte = '''« Je multiplie chaque gain reçu par le score de l'action, et je fais la moyenne. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je dérive le gain par rapport à l'action, comme je le ferais pour n'importe quelle perte connue. »'''
+erreur = 'enonce:mal_lu'
+retour = '''Peut-on dériver une formule que l'on n'a pas ?'''
+
+[[question.choix]]
+texte = '''« J'essaie chaque action une seule fois, puis je garde pour la suite celle qui a rapporté le plus. »'''
+erreur = 'logique:cause'
+retour = '''Un seul essai suffit-il si les gains varient ?'''
+
+[[question]]
+id = 'IA-405.C4.K29'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''« Un article écrit : **retirer le gain moyen réduit la variance**. Votre avis ? »'''
+solution = '''La moyenne ne bouge pas. La variance, elle, dépend de la conduite et des gains.'''
+
+[[question.choix]]
+texte = '''« Souvent, mais pas pour toute conduite. Je demanderais la mesure. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« C'est exact dans tous les cas, puisque retirer un nombre fixe ne peut pas ajouter de bruit. »'''
+erreur = 'logique:cause'
+retour = '''Par quoi ce nombre fixe est-il ensuite multiplié ?'''
+
+[[question.choix]]
+texte = '''« C'est faux : retirer le gain moyen déplace la pente, et la variance n'a alors plus de sens. »'''
+erreur = 'notion:confusion'
+retour = '''Combien vaut le score moyen ?'''
+
+[[question]]
+id = 'IA-405.C4.K30'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:gradient_politique']
+enonce = '''« L'agent choisit la **mauvaise** action 99 fois sur 100, et n'apprend plus. Que regardez-vous ? »'''
+solution = '''Avec $p = 0{,}01$, la pente de la chance vaut environ 0,01, contre 0,25 au milieu.'''
+
+[[question.choix]]
+texte = '''« La pente : p(1 − p) l'écrase. Je remets du hasard dans la conduite. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Rien : si la pente est presque nulle, c'est que la conduite est arrivée au meilleur réglage possible. »'''
+erreur = 'logique:cause'
+retour = '''Une pente nulle veut-elle dire un sommet ?'''
+
+[[question.choix]]
+texte = '''« La référence : elle change la pente moyenne, et c'est elle qui retient l'agent sur cette action. »'''
+erreur = 'notion:confusion'
+retour = '''Que fait une référence fixe à la pente moyenne ?'''

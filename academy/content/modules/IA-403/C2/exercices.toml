@@ -1,0 +1,310 @@
+
+
+[[question]]
+id = 'IA-403.C2.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-403:taille_echantillon']
+enonce = '''Tu acceptes un risque total de $<<a>>$ %, à partager également entre $<<b>>$ modèles. Quel risque au plus pour **chacun**, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La borne de l'union, lue à l'envers.''',
+]
+solution = '''$<<a>> / <<b>>$. Additionnés, les risques redonnent le total.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Le risque de chacun peut-il dépasser le total ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Partages-tu le risque, ou la confiance ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '40', r = '0.125', w1 = '200', w2 = '2.375' }
+
+[[question.jeu]]
+valeurs = { a = '6', b = '50', r = '0.12', w1 = '300', w2 = '1.88' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '80', r = '0.05', w1 = '320', w2 = '1.2' }
+
+[[question]]
+id = 'IA-403.C2.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:taille_echantillon']
+enonce = '''Un article inventé teste **500** indicateurs. Chacun, même sans valeur, a **1 %** de chance de réussir le test. **Cinq** réussissent. L'article les déclare fiables. Que conclus-tu ?'''
+indices = [
+  '''Combien de réussites attends-tu si aucun ne vaut rien ?''',
+]
+solution = '''$500 \times 1\,\% = 5$. Il faut les tester à nouveau, sur des données neuves.'''
+
+[[question.choix]]
+texte = '''Le hasard en donnerait autant : rien n'est montré'''
+correct = true
+
+[[question.choix]]
+texte = '''Ils sont fiables : à 1 % de risque chacun, on peut être sûr de ces cinq-là à 99 %'''
+erreur = 'logique:cause'
+retour = '''Combien d'indicateurs sans valeur réussiraient quand même ?'''
+
+[[question.choix]]
+texte = '''Ils sont sans valeur : le hasard explique le résultat, donc aucun des cinq n'est bon'''
+erreur = 'logique:forme'
+retour = '''Une explication possible est-elle la seule ?'''
+
+[[question]]
+id = 'IA-403.C2.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-403:taille_echantillon']
+enonce = '''Le problème à l'envers : tu as **n** exemples, **k** modèles et un risque total **d**. Quelle **marge** peux-tu promettre ?'''
+corrige = '''
+import math
+
+def marge(n, k, d):
+    a = math.log(2 * k / d)
+    g = math.sqrt(a / (2 * n))
+    return round(g, 3)
+'''
+depart = '''
+import math
+
+def marge(n, k, d):
+    a = math.log(2 * k / d)
+    g = ___
+    return round(g, 3)
+'''
+indices = [
+  '''Pars de $2n\gamma^2 = \ln(2k/\delta)$ et isole la marge.''',
+]
+solution = '''Avec 100 exemples et 100 modèles, la marge dépasse 20 points : la promesse est bien faible.'''
+
+[[question.test]]
+appel = '''marge(2120, 1000, 0.05)'''
+tolerance = '0.0005'
+attendu = '''0.05'''
+message = '''Mille modèles.'''
+
+[[question.test]]
+appel = '''marge(500, 10, 0.05)'''
+tolerance = '0.0005'
+attendu = '''0.077'''
+message = '''Dix modèles, moins d'exemples.'''
+
+[[question.test]]
+appel = '''marge(100, 100, 0.05)'''
+tolerance = '0.0005'
+cache = true
+attendu = '''0.204'''
+message = '''Et avec cent exemples seulement ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def marge(n, k, d):
+    a = math.log(2 * k / d)
+    g = a / (2 * n)
+    return round(g, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu trouvé la marge, ou son carré ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def marge(n, k, d):
+    a = math.log(2 / d)
+    g = math.sqrt(a / (2 * n))
+    return round(g, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où le nombre de modèles intervient-il ?'''
+
+[[question]]
+id = 'IA-403.C2.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:taille_echantillon']
+enonce = '''Marge **0,05**. Tu veux un risque δ **cent fois plus petit**. On donne $\ln(100) \approx 4{,}605$. Combien d'exemples faut-il **ajouter**, à l'unité près ?'''
+reponse = '921'
+tolerance = '1'
+verif = { calcul = '921' }
+indices = [
+  '''Que devient $\ln(2k/\delta)$ quand δ est divisé par 100 ?''',
+]
+solution = '''Le logarithme augmente de 4,605. On multiplie par $1 / (2 \times 0{,}0025) = 200$.'''
+
+[[question.piege]]
+reponse = '1842'
+erreur = 'methode:etape_oubliee'
+retour = '''Qu'est devenu le 2 du bas ?'''
+
+[[question.piege]]
+reponse = '46'
+erreur = 'calcul:operation'
+retour = '''La marge est-elle au carré dans ton calcul ?'''
+
+[[question]]
+id = 'IA-403.C2.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-403:taille_echantillon']
+enonce = '''Le modèle choisi doit être à $<<a>>$ points au plus du **meilleur**. On donne $\ln(2k/\delta) = <<b>>$. Combien d'exemples suffisent ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Quelle marge γ faut-il sur chaque note ?''',
+]
+solution = '''$2\gamma$ fait $<<a>>$ points, donc $\gamma = <<g>>$. Puis la formule.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''L'écart au meilleur vaut-il une marge, ou deux ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et le 2 du bas de la formule ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', g = '0.05', r = '1200', w1 = '300', w2 = '2400' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '8', g = '0.1', r = '400', w1 = '100', w2 = '800' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', g = '0.02', r = '6250', w1 = '1562.5', w2 = '12500' }
+
+[[question]]
+id = 'IA-403.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:taille_echantillon']
+enonce = '''Le meilleur modèle de ta famille a **30 %** de vraie erreur. Avec énormément d'exemples, tu en as choisi un à **31 %**. C'est trop pour l'usage prévu. Que fais-tu ?'''
+indices = [
+  '''Lequel des deux nombres peut encore baisser beaucoup ?''',
+]
+solution = '''La marge ne coûte plus qu'un point. Les 30 autres viennent de la famille.'''
+
+[[question.choix]]
+texte = '''J'élargis la famille, puis je recalcule n'''
+correct = true
+
+[[question.choix]]
+texte = '''Je récolte dix fois plus d'exemples, pour que la marge continue de baisser'''
+erreur = 'logique:cause'
+retour = '''Combien de points la marge peut-elle encore te rendre ?'''
+
+[[question.choix]]
+texte = '''Je réduis la famille, pour que la promesse de la formule soit plus précise'''
+erreur = 'signe:sens'
+retour = '''Une famille plus petite peut-elle contenir un meilleur modèle ?'''
+
+[[question]]
+id = 'IA-403.C2.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-403:taille_echantillon']
+enonce = '''Combien d'essais ton jeu de données **supporte**-t-il ? Rends le plus grand k parmi 1, 2, 4, 8… dont le risque total reste sous **d**. On suppose que k = 1 convient.'''
+corrige = '''
+import math
+
+def plafond(n, g, d):
+    k = 1
+    b = 2 * math.exp(-2*n*g*g)
+    while 2 * k * b <= d:
+        k = 2 * k
+    return k
+'''
+depart = '''
+import math
+
+def plafond(n, g, d):
+    k = 1
+    b = 2 * math.exp(-2*n*g*g)
+    while ___:
+        k = 2 * k
+    return k
+'''
+indices = [
+  '''Avant de doubler, vérifie que le double convient encore.''',
+]
+solution = '''De 1 000 à 2 000 exemples, on passe de 2 à 512 modèles. Le logarithme, vu de l'autre côté.'''
+
+[[question.test]]
+appel = '''plafond(1000, 0.05, 0.05)'''
+attendu = '''2'''
+message = '''Mille exemples.'''
+
+[[question.test]]
+appel = '''plafond(2000, 0.05, 0.05)'''
+attendu = '''512'''
+message = '''Deux mille exemples.'''
+
+[[question.test]]
+appel = '''plafond(1500, 0.05, 0.05)'''
+cache = true
+attendu = '''32'''
+message = '''Et entre les deux ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def plafond(n, g, d):
+    k = 1
+    b = 2 * math.exp(-2*n*g*g)
+    while k * b <= d:
+        k = 2 * k
+    return k
+'''
+erreur = 'logique:forme'
+retour = '''Testes-tu le k actuel, ou celui que tu vas prendre ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def plafond(n, g, d):
+    k = 1
+    b = 2 * math.exp(-2*n*g*g)
+    while 2 * k * b <= 1 - d:
+        k = 2 * k
+    return k
+'''
+erreur = 'notion:confusion'
+retour = '''`d` est-il un risque, ou une confiance ?'''
+
+[[question]]
+id = 'IA-403.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-403:taille_echantillon']
+enonce = '''Un programme est écrit **après** avoir vu 738 exemples oui-non. Il les récite, et répond au hasard ailleurs. Erreur mesurée : **0 %**. Vraie erreur : **50 %**. Avec k = 1, la formule promettait 5 points d'écart. Qu'est-ce qui ne va pas ?'''
+indices = [
+  '''À quel moment la famille a-t-elle été fixée ?''',
+]
+solution = '''Avec d'autres exemples, on aurait écrit un autre programme. La famille contient tous ces programmes.'''
+
+[[question.choix]]
+texte = '''Il dépend des exemples : k = 1 est faux'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien : c'est l'un des cas malchanceux, que le risque δ de 5 % avait prévus'''
+erreur = 'logique:cause'
+retour = '''Avec d'autres exemples, le même procédé échouerait-il encore ?'''
+
+[[question.choix]]
+texte = '''Il manque des exemples : avec dix fois plus, l'écart d'un tel programme passerait sous 5 points'''
+erreur = 'logique:cause'
+retour = '''Que ferait-il sur un cas absent de sa liste, même très longue ?'''

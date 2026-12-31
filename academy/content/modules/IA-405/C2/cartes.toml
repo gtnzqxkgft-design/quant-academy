@@ -1,0 +1,1220 @@
+# Parcours en cartes de IA-405.C2. Un moteur de bus à garder ou à remplacer : états, actualisation, Bellman, itération. Nombres inventés, sauf ceux de Rust.
+
+[[notion]]
+id = 'IA-405.C2:decrire'
+titre = '''États, actions, gains'''
+competence = 'IA-405:decision_markov'
+questions = ['P1', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-405.C2:actualiser'
+titre = '''Ce que pèse un gain futur'''
+competence = 'IA-405:decision_markov'
+questions = ['P2', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-405.C2:bellman'
+titre = '''L'équation de Bellman'''
+competence = 'IA-405:decision_markov'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-405.C2:iterer'
+titre = '''L'itération sur la valeur'''
+competence = 'IA-405:decision_markov'
+questions = ['P4', 'K01', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-405.C2.P1'
+indices = [
+  '''Deux cas, chacun avec sa chance.''',
+]
+solution = '''$0{,}7 \times 10 + 0{,}3 \times 4 = 7 + 1{,}2$.'''
+
+[[point.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''Et s'il s'est usé, que rapporte-t-il ?'''
+
+[[point.piege]]
+reponse = '5.8'
+erreur = 'enonce:mal_lu'
+retour = '''Les 30 % sont-ils la chance d'être neuf, ou usé ?'''
+
+[[point]]
+id = 'IA-405.C2.P2'
+indices = [
+  '''Appelle V le total. Que vaut la suite, vue d'aujourd'hui ?''',
+]
+solution = '''$V = 6 + 0{,}8\,V$, donc $0{,}2\,V = 6$.'''
+
+[[point.piege]]
+reponse = '7.5'
+erreur = 'calcul:operation'
+retour = '''Quand tu regroupes les V, combien en reste-t-il à gauche ?'''
+
+[[point.piege]]
+reponse = '4.8'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le poids du deuxième mois seul. Et tous les autres ?'''
+
+[[point]]
+id = 'IA-405.C2.P3'
+indices = [
+  '''Le gain du mois, puis la suite actualisée.''',
+]
+solution = '''$8 + 0{,}9 \times 50 = 8 + 45$.'''
+
+[[point.piege]]
+reponse = '58'
+erreur = 'methode:etape_oubliee'
+retour = '''Les 50 arrivent le mois prochain. Pèsent-ils 50 aujourd'hui ?'''
+
+[[point.piege]]
+reponse = '52.2'
+erreur = 'calcul:operation'
+retour = '''Le gain de ce mois-ci doit-il attendre, lui aussi ?'''
+
+[[point]]
+id = 'IA-405.C2.P4'
+indices = [
+  '''La valeur moyenne du mois suivant d'abord.''',
+]
+solution = '''La moyenne de 8 et 2 fait 5. Puis $8 + 0{,}8 \times 5$.'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le facteur 0,8 ?'''
+
+[[point.piege]]
+reponse = '14.4'
+erreur = 'enonce:mal_lu'
+retour = '''Est-on certain que le moteur reste neuf ?'''
+
+[[question]]
+id = 'IA-405.C2.K01'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''Le moteur est **usé**. Le garder rapporte **4** par mois. Le remplacer fait perdre **2** ce mois-ci, puis il est neuf : **10** par mois, avec une chance sur deux de s'user chaque mois. Tu roules pour des années. Que fais-tu ?'''
+solution = '''Neuf, il tient deux mois en moyenne : 20. Puis un mois à −2. Cela fait 18 en trois mois, soit 6 par mois, contre 4.'''
+
+[[question.choix]]
+texte = '''Je le remplace'''
+correct = true
+
+[[question.choix]]
+texte = '''Je le garde : gagner 4 vaut mieux que perdre 2, et ce sera encore vrai le mois prochain'''
+erreur = 'logique:cause'
+retour = '''Que rapporte le mois qui suit chaque choix ?'''
+
+[[question.choix]]
+texte = '''Peu importe : ce que l'on perd en remplaçant, on le regagne exactement ensuite'''
+erreur = 'calcul:operation'
+retour = '''Combien gagne-t-on en trois mois, dans chaque cas ?'''
+
+[[question]]
+id = 'IA-405.C2.K02'
+type = 'qcm'
+niveau = 1
+competences = ['IA-405:decision_markov']
+enonce = '''Ce matin, tu dois décider pour **un** bus : garder ou remplacer son moteur. Que veux-tu savoir **en premier** ?'''
+solution = '''Le passé compte par la trace qu'il laisse dans le moteur d'aujourd'hui.'''
+
+[[question.choix]]
+texte = '''L'usure du moteur aujourd'hui'''
+correct = true
+
+[[question.choix]]
+texte = '''La liste complète de ses trajets, jour après jour, depuis sa mise en service'''
+erreur = 'enonce:mal_lu'
+retour = '''Que t'apprend cette liste, si tu connais déjà l'usure ?'''
+
+[[question.choix]]
+texte = '''Le nombre de moteurs déjà remplacés sur les autres bus du dépôt'''
+erreur = 'logique:cause'
+retour = '''Est-ce que cela change l'avenir de ce moteur-ci ?'''
+
+[[question]]
+id = 'IA-405.C2.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''Un moteur neuf a chaque mois une chance **$<<p>>$** de s'user, quel que soit son passé. Quelle est la chance qu'il soit **encore neuf après 2 mois** ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Il doit survivre au premier mois, puis au second.''',
+]
+solution = '''Chaque mois, il reste neuf avec une chance $<<g>>$. Deux mois de suite : on multiplie.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la chance après un mois. Et le second ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Avec six mois et une chance de 0,2, ta méthode donnerait quoi ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', g = '0.8', r = '0.64', w1 = '0.8', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', g = '0.6', r = '0.36', w1 = '0.6', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', g = '0.9', r = '0.81', w1 = '0.9', w2 = '0.8' }
+
+[[question]]
+id = 'IA-405.C2.K04'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''On décrit chaque bus par son **kilométrage** seul. Or la chance de panne dépend aussi de la **dernière révision**. Quel est le problème ?'''
+solution = '''Un état est bon si, une fois connu, le reste du passé n'apprend plus rien sur la suite.'''
+
+[[question.choix]]
+texte = '''Deux bus au même état n'ont pas le même avenir'''
+correct = true
+
+[[question.choix]]
+texte = '''Il n'y en a pas : le kilométrage est exact, et un état exact suffit toujours à décider'''
+erreur = 'notion:confusion'
+retour = '''Exact et complet, est-ce la même chose ?'''
+
+[[question.choix]]
+texte = '''Il y a trop d'états : il faut retirer le kilométrage et garder seulement la révision'''
+erreur = 'logique:cause'
+retour = '''Le kilométrage seul est-il devenu inutile ?'''
+
+[[question]]
+id = 'IA-405.C2.K05'
+type = 'probleme'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''Harold Zurcher dirige l'entretien des bus de Madison. **Range** chaque élément.'''
+solution = '''L'état se constate, l'action se choisit, le gain se compte.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Le **kilométrage** du moteur.'''
+solution = '''Il le lit au compteur, avant de décider.'''
+
+[[question.partie.choix]]
+texte = '''Un état'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Une action'''
+erreur = 'notion:confusion'
+retour = '''Zurcher choisit-il ce nombre le matin même ?'''
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+erreur = 'notion:confusion'
+retour = '''Est-ce de l'argent qui entre ou qui sort ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''**Remplacer** le moteur.'''
+solution = '''L'autre action est de le garder.'''
+
+[[question.partie.choix]]
+texte = '''Une action'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un état'''
+erreur = 'notion:confusion'
+retour = '''Est-ce une situation, ou une décision ?'''
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+erreur = 'logique:cause'
+retour = '''Est-ce la décision, ou ce qu'elle coûte ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''La **facture** du mois.'''
+solution = '''Un coût est un gain négatif.'''
+
+[[question.partie.choix]]
+texte = '''Un gain'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un état'''
+erreur = 'enonce:mal_lu'
+retour = '''Cette facture décrit-elle le moteur ?'''
+
+[[question.partie.choix]]
+texte = '''Une action'''
+erreur = 'logique:cause'
+retour = '''Est-ce le choix, ou sa conséquence ?'''
+
+[[question]]
+id = 'IA-405.C2.K06'
+type = 'code'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Sans jamais remplacer : neuf, il rapporte **10** par mois ; usé, **4**. `p` est la chance de s'user chaque mois. Complète la **recette moyenne** de `n` mois. `neuf` est la chance d'être encore neuf.'''
+corrige = '''
+def recette(p, n):
+    neuf, s = 1, 0
+    for mois in range(n):
+        use = 1 - neuf
+        s += 10*neuf + 4*use
+        neuf = neuf * (1 - p)
+    return round(s, 3)
+'''
+depart = '''
+def recette(p, n):
+    neuf, s = 1, 0
+    for mois in range(n):
+        use = 1 - neuf
+        s += 10*neuf + 4*use
+        neuf = ___
+    return round(s, 3)
+'''
+indices = [
+  '''Pour rester neuf, il faut l'être déjà, et ne pas s'user ce mois-ci.''',
+]
+solution = '''D'un mois à l'autre, la chance est multipliée par `1 - p`. Seul le présent sert à calculer la suite.'''
+
+[[question.test]]
+appel = '''recette(0.5, 3)'''
+tolerance = '0.001'
+attendu = '''22.5'''
+message = '''Il s'use une fois sur deux.'''
+
+[[question.test]]
+appel = '''recette(0.2, 3)'''
+tolerance = '0.001'
+attendu = '''26.64'''
+message = '''Il s'use moins vite.'''
+
+[[question.test]]
+appel = '''recette(0, 4)'''
+cache = true
+attendu = '''40'''
+message = '''Et s'il ne s'use pas ?'''
+
+[[question.piege]]
+programme = '''
+def recette(p, n):
+    neuf, s = 1, 0
+    for mois in range(n):
+        use = 1 - neuf
+        s += 10*neuf + 4*use
+        neuf = neuf - p
+    return round(s, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Après dix mois, ta chance peut-elle devenir négative ?'''
+
+[[question.piege]]
+programme = '''
+def recette(p, n):
+    neuf, s = 1, 0
+    for mois in range(n):
+        use = 1 - neuf
+        s += 10*neuf + 4*use
+        neuf = neuf * p
+    return round(s, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Si p vaut 0, que devient `neuf` après un mois ?'''
+
+[[question]]
+id = 'IA-405.C2.K07'
+type = 'ordre'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''**Un mois** de la vie du bus. Le gain tombe avant la visite de fin de mois. Remets dans l'ordre.'''
+elements = [
+  '''Lire l'état du moteur''',
+  '''Choisir : garder ou remplacer''',
+  '''Encaisser le gain du mois''',
+  '''Constater le nouvel état à la visite''',
+  '''Recommencer depuis ce nouvel état''',
+]
+indices = [
+  '''On ne choisit pas avant d'avoir regardé.''',
+]
+solution = '''État, action, gain, nouvel état : cette boucle décrit tout le problème.'''
+
+[[question]]
+id = 'IA-405.C2.K08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''« Mettons **toute l'histoire** du bus dans l'état. Rien ne manquera. » Que réponds-tu ?'''
+solution = '''Un bon état garde ce qui sert à prévoir, et jette le reste.'''
+
+[[question.choix]]
+texte = '''Rien ne manque, mais on ne reverra presque jamais deux fois le même état'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : plus un état contient d'informations, plus il devient facile de calculer la bonne décision'''
+erreur = 'logique:cause'
+retour = '''Combien d'histoires différentes faudrait-il traiter ?'''
+
+[[question.choix]]
+texte = '''Non : le passé ne contient aucune information, donc l'état doit être tiré au hasard chaque mois'''
+erreur = 'logique:forme'
+retour = '''D'où vient l'usure d'aujourd'hui ?'''
+
+[[question]]
+id = 'IA-405.C2.K09'
+type = 'qcm'
+niveau = 1
+competences = ['IA-405:decision_markov']
+enonce = '''Un gain promis dans **un an** pèse moins qu'un gain **aujourd'hui**. Quelle raison tient ?'''
+solution = '''On traduit cela par un facteur entre 0 et 1, appliqué une fois par mois d'attente.'''
+
+[[question.choix]]
+texte = '''D'ici là, tout peut s'arrêter, et un gain reçu tôt sert plus tôt'''
+correct = true
+
+[[question.choix]]
+texte = '''Un gain futur est toujours plus petit que ce qui a été promis au départ, par construction'''
+erreur = 'logique:forme'
+retour = '''Le montant promis change-t-il, ou son poids ?'''
+
+[[question.choix]]
+texte = '''On ne sait pas additionner deux gains qui tombent à des dates différentes'''
+erreur = 'notion:confusion'
+retour = '''Que faudrait-il faire à chacun avant de les additionner ?'''
+
+[[question]]
+id = 'IA-405.C2.K10'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''Trois gains : **$<<a>>$** ce mois-ci, **$<<b>>$** dans un mois, **$<<c>>$** dans deux mois. Le **facteur d'actualisation** vaut **$<<d>>$** : chaque mois d'attente multiplie par ce nombre. Que vaut le tout **aujourd'hui** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de mois attend chaque gain ?''',
+]
+solution = '''Le deuxième pèse $<<g>>$, le troisième $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les trois gains arrivent-ils en même temps ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le dernier attend combien de mois ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '20', c = '50', d = '0.5', g = '10', h = '12.5', r = '32.5', w1 = '80', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '10', c = '100', d = '0.9', g = '9', h = '81', r = '95', w1 = '115', w2 = '104' }
+
+[[question.jeu]]
+valeurs = { a = '2', b = '10', c = '100', d = '0.8', g = '8', h = '64', r = '74', w1 = '112', w2 = '90' }
+
+[[question]]
+id = 'IA-405.C2.K11'
+type = 'nombre'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''Le facteur vaut **0,8** par mois. Dans **combien de mois** faut-il recevoir **1 000** pour que cela pèse **512** aujourd'hui ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Avance d'un mois à la fois.''',
+]
+solution = '''$1\,000 \to 800 \to 640 \to 512$.'''
+
+[[question.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Après deux mois, où est la courbe ?'''
+
+[[question.piege]]
+reponse = '2.44'
+erreur = 'calcul:operation'
+retour = '''Perd-on 200 chaque mois, ou 20 % de ce qui reste ?'''
+
+[[question]]
+id = 'IA-405.C2.K12'
+type = 'code'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Calcule la valeur d'aujourd'hui d'une liste de gains, **en partant de la fin**. `v` est la valeur de tout ce qui vient après.'''
+corrige = '''
+def valeur(gains, f):
+    v = 0
+    for g in reversed(gains):
+        v = g + f * v
+    return round(v, 3)
+'''
+depart = '''
+def valeur(gains, f):
+    v = 0
+    for g in reversed(gains):
+        v = ___
+    return round(v, 3)
+'''
+indices = [
+  '''Un gain tout de suite, puis une suite qui commence un mois plus tard.''',
+]
+solution = '''Aucune puissance à écrire : chaque tour de boucle recule d'un mois et applique le facteur à toute la suite.'''
+
+[[question.test]]
+appel = '''valeur([4, 4, 4], 0.5)'''
+attendu = '''7.0'''
+message = '''Trois gains égaux.'''
+
+[[question.test]]
+appel = '''valeur([0, 0, 100], 0.9)'''
+tolerance = '0.001'
+attendu = '''81.0'''
+message = '''Un seul gain, dans deux mois.'''
+
+[[question.test]]
+appel = '''valeur([6, 8], 0)'''
+cache = true
+attendu = '''6'''
+message = '''Et si l'avenir ne compte pas ?'''
+
+[[question.piege]]
+programme = '''
+def valeur(gains, f):
+    v = 0
+    for g in reversed(gains):
+        v = f * (g + v)
+    return round(v, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Le gain du mois en cours doit-il attendre un mois ?'''
+
+[[question.piege]]
+programme = '''
+def valeur(gains, f):
+    v = 0
+    for g in reversed(gains):
+        v = g + v
+    return round(v, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où sert `f` dans ton calcul ?'''
+
+[[question]]
+id = 'IA-405.C2.K13'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Le moteur usé rapporte **4** chaque mois, **sans fin**. Le facteur vaut **0,9**. On appelle **V** le total, vu d'aujourd'hui.'''
+solution = '''Une somme infinie, trouvée en une équation.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Dans un mois, la suite ressemblera **exactement** à celle d'aujourd'hui. Que pèse-t-elle, vue d'aujourd'hui ?'''
+solution = '''Le même total, avec un mois d'attente.'''
+
+[[question.partie.choix]]
+texte = '''0,9 V'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''V − 4, car le premier gain de 4 est déjà passé'''
+erreur = 'calcul:operation'
+retour = '''Vue du mois prochain, combien de gains reste-t-il à recevoir ?'''
+
+[[question.partie.choix]]
+texte = '''V tout court, puisque la suite est identique'''
+erreur = 'methode:etape_oubliee'
+retour = '''Doit-on attendre avant qu'elle commence ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Donc V = 4 + 0,9 V. On rassemble les V à gauche. **Combien de V** reste-t-il ?'''
+reponse = '0.1'
+verif = { calcul = '0.1' }
+solution = '''$1 - 0{,}9$.'''
+
+[[question.partie.piege]]
+reponse = '1.9'
+erreur = 'signe:sens'
+retour = '''Quand un terme change de côté, on l'ajoute ou on le retire ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le 0,9 V de droite ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien vaut **V** ?'''
+reponse = '40'
+verif = { calcul = '40' }
+solution = '''$4 / 0{,}1$. Le facteur 0,9 donne le poids de dix mois pleins.'''
+
+[[question.partie.piege]]
+reponse = '3.6'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le deuxième mois seul. Et les autres ?'''
+
+[[question.partie.piege]]
+reponse = '0.4'
+erreur = 'calcul:operation'
+retour = '''Un dixième de V vaut 4. V est-il plus grand, ou plus petit ?'''
+
+[[question]]
+id = 'IA-405.C2.K14'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Dans son modèle, John Rust retient un facteur de **0,9999 par mois**. Un facteur $\gamma$ donne le poids de $1/(1-\gamma)$ mois pleins. **De tête**, cela fait combien de temps ?'''
+solution = '''$1/0{,}0001 = 10\,000$ mois. Divisé par 12 : un peu plus de 800 ans.'''
+
+[[question.choix]]
+texte = '''Des siècles'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ un an, puisque 0,9999 est presque égal à 1'''
+erreur = 'unite:conversion'
+retour = '''Combien vaut 1 divisé par 0,0001 ?'''
+
+[[question.choix]]
+texte = '''Une dizaine d'années, à peu près la vie d'un bus bien entretenu'''
+erreur = 'enonce:mal_lu'
+retour = '''As-tu fait le calcul, ou choisi ce qui semble raisonnable ?'''
+
+[[question]]
+id = 'IA-405.C2.K15'
+type = 'qcm'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''On te **donne** la valeur de chaque état pour le mois prochain, tout l'avenir compris. Pour évaluer une action **aujourd'hui**, que te faut-il encore ?'''
+solution = '''La valeur d'un état résume déjà toute la suite.'''
+
+[[question.choix]]
+texte = '''Son gain du mois, et l'état où elle mène'''
+correct = true
+
+[[question.choix]]
+texte = '''La liste de tous les avenirs possibles, déroulés mois après mois jusqu'à la fin'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que contient déjà la valeur que l'on te donne ?'''
+
+[[question.choix]]
+texte = '''Son gain du mois, et rien d'autre, puisque l'avenir est déjà compté ailleurs'''
+erreur = 'logique:cause'
+retour = '''Deux actions mènent-elles au même état ?'''
+
+[[question]]
+id = 'IA-405.C2.K16'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Une action rapporte **$<<a>>$**. Ensuite, avec une chance **$<<p>>$**, on arrive dans un état de valeur **$<<b>>$** ; sinon, dans un état de valeur **$<<c>>$**. Facteur **$<<d>>$**. Que **vaut** cette action ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''La valeur moyenne d'arrivée d'abord.''',
+]
+solution = '''En moyenne, l'état d'arrivée vaut $<<g>>$. On l'actualise, puis on ajoute $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''La suite commence-t-elle aujourd'hui ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Arrive-t-on à coup sûr dans le premier état ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', p = '0.5', b = '60', c = '40', d = '0.9', g = '50', r = '55', w1 = '60', w2 = '64' }
+
+[[question.jeu]]
+valeurs = { a = '4', p = '0.8', b = '50', c = '20', d = '0.5', g = '44', r = '26', w1 = '48', w2 = '29' }
+
+[[question.jeu]]
+valeurs = { a = '6', p = '0.7', b = '40', c = '20', d = '0.8', g = '34', r = '33.2', w1 = '40', w2 = '38' }
+
+[[question]]
+id = 'IA-405.C2.K17'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Moteur **usé**. Le mois prochain, un moteur neuf vaudra **60**, un usé **50**. Garder rapporte **4**, il reste usé. Remplacer coûte **2**, il devient neuf. Facteur **0,9**.'''
+solution = '''On évalue chaque action, puis on prend la meilleure.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut **garder** ?'''
+reponse = '49'
+verif = { calcul = '49' }
+solution = '''$4 + 0{,}9 \times 50$.'''
+
+[[question.partie.piege]]
+reponse = '54'
+erreur = 'methode:etape_oubliee'
+retour = '''Les 50 sont-ils disponibles ce mois-ci ?'''
+
+[[question.partie.piege]]
+reponse = '45'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la suite. Et le gain du mois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Que vaut **remplacer** ?'''
+reponse = '52'
+verif = { calcul = '52' }
+solution = '''$-2 + 0{,}9 \times 60$.'''
+
+[[question.partie.piege]]
+reponse = '56'
+erreur = 'signe:sens'
+retour = '''Remplacer, est-ce encaisser 2 ou payer 2 ?'''
+
+[[question.partie.piege]]
+reponse = '43'
+erreur = 'enonce:mal_lu'
+retour = '''Dans quel état est le moteur après un remplacement ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Que vaut l'**état usé** ?'''
+solution = '''C'est la valeur de l'état quand on y décide bien.'''
+
+[[question.partie.choix]]
+texte = '''52, la meilleure des deux'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''50,5, la moyenne des deux actions possibles'''
+erreur = 'notion:confusion'
+retour = '''L'action est-elle tirée au sort ?'''
+
+[[question.partie.choix]]
+texte = '''101, le total des deux actions possibles'''
+erreur = 'notion:confusion'
+retour = '''Peut-on faire les deux le même mois ?'''
+
+[[question]]
+id = 'IA-405.C2.K18'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''« Un modèle qui regarde loin explique mieux les choix de Zurcher qu'un modèle sans avenir. Donc il **résolvait cette équation** dans sa tête. » Que réponds-tu ?'''
+solution = '''Un joueur de billard ne résout pas les équations du choc. Ses coups y ressemblent quand même.'''
+
+[[question.choix]]
+texte = '''Ses choix y ressemblent. Cela ne dit pas comment il les faisait'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : si l'équation retrouve ses choix, c'est qu'il l'utilisait, au moins sans s'en rendre compte'''
+erreur = 'logique:cause'
+retour = '''Deux méthodes différentes peuvent-elles donner les mêmes choix ?'''
+
+[[question.choix]]
+texte = '''Non : comme personne ne calcule cela de tête, le modèle est faux et n'apprend rien sur ses décisions'''
+erreur = 'logique:forme'
+retour = '''Un modèle doit-il décrire la pensée pour décrire les choix ?'''
+
+[[question]]
+id = 'IA-405.C2.K19'
+type = 'code'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''La valeur d'une **action**. `g` : le gain du mois. `suite` : des couples (chance, valeur d'arrivée). `f` : le facteur.'''
+corrige = '''
+def action(g, suite, f):
+    moy = 0
+    for p, v in suite:
+        moy += p * v
+    q = g + f * moy
+    return round(q, 3)
+'''
+depart = '''
+def action(g, suite, f):
+    moy = 0
+    for p, v in suite:
+        moy += p * v
+    q = ___
+    return round(q, 3)
+'''
+indices = [
+  '''Après la boucle, `moy` contient la valeur moyenne du mois prochain.''',
+]
+solution = '''Gain du mois, plus la moyenne actualisée. L'équation de Bellman prend ensuite le maximum sur les actions.'''
+
+[[question.test]]
+appel = '''action(5, [(0.5, 10), (0.5, 30)], 0.9)'''
+tolerance = '0.001'
+attendu = '''23.0'''
+message = '''Deux arrivées possibles.'''
+
+[[question.test]]
+appel = '''action(-2, [(1, 80)], 0.5)'''
+tolerance = '0.001'
+attendu = '''38.0'''
+message = '''Une seule arrivée, et un coût.'''
+
+[[question.test]]
+appel = '''action(7, [(0.2, 50), (0.8, 100)], 0)'''
+cache = true
+attendu = '''7.0'''
+message = '''Et si l'avenir ne compte pas ?'''
+
+[[question.piege]]
+programme = '''
+def action(g, suite, f):
+    moy = 0
+    for p, v in suite:
+        moy += p * v
+    q = f * (g + moy)
+    return round(q, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Le gain `g` tombe-t-il aujourd'hui, ou dans un mois ?'''
+
+[[question.piege]]
+programme = '''
+def action(g, suite, f):
+    moy = 0
+    for p, v in suite:
+        moy += v
+    q = g + f * moy
+    return round(q, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une arrivée rare doit-elle peser autant qu'une arrivée fréquente ?'''
+
+[[question]]
+id = 'IA-405.C2.K20'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Dans l'équation, on prend une **moyenne** sur l'usure, et un **maximum** sur les actions. Pourquoi cette différence ?'''
+solution = '''Mettre un maximum sur l'usure reviendrait à croire que le moteur nous obéit.'''
+
+[[question.choix]]
+texte = '''L'action se choisit, l'usure se subit'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne se calcule plus vite, et on la garde donc pour la partie la plus longue'''
+erreur = 'logique:cause'
+retour = '''Est-ce une question de vitesse, ou de qui décide ?'''
+
+[[question.choix]]
+texte = '''L'usure a deux issues, alors que les actions sont bien plus nombreuses'''
+erreur = 'enonce:mal_lu'
+retour = '''Combien d'actions a-t-on ici ?'''
+
+[[question]]
+id = 'IA-405.C2.K21'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''On part de **zéro** partout. Après le **tour 1**, l'état neuf vaut **$<<a>>$** (son gain du mois) et l'état usé **$<<b>>$**. Neuf, le moteur s'use avec une chance **$<<p>>$**. Facteur **$<<d>>$**. Que vaut l'état **neuf** après le **tour 2** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Son gain du mois, puis la moyenne des valeurs du tour 1.''',
+]
+solution = '''La moyenne du tour 1 vaut $<<g>>$. On l'actualise, puis on ajoute $<<a>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Que se passe-t-il si le moteur s'use ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''À quel moment le facteur intervient-il ?'''
+
+[[question.jeu]]
+valeurs = { a = '20', b = '10', p = '0.5', d = '0.8', g = '15', r = '32', w1 = '36', w2 = '35' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '0', p = '0.2', d = '0.5', g = '8', r = '14', w1 = '15', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { a = '30', b = '10', p = '0.1', d = '0.5', g = '28', r = '44', w1 = '45', w2 = '58' }
+
+[[question]]
+id = 'IA-405.C2.K22'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Neuf : **10**, puis une chance sur deux de s'user. Usé : garder rapporte **4** (il reste usé), remplacer coûte **2** (il devient neuf). Facteur **0,9**. Après le tour 1 : neuf **10**, usé **4**.'''
+solution = '''Le bon choix n'apparaît qu'au tour 3.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''**Tour 2** : que vaut l'état **neuf** ?'''
+reponse = '16.3'
+verif = { calcul = '16.3' }
+solution = '''$10 + 0{,}9 \times 7$.'''
+
+[[question.partie.piege]]
+reponse = '17'
+erreur = 'methode:etape_oubliee'
+retour = '''La moyenne de 7 arrive dans un mois. Combien pèse-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '19'
+erreur = 'enonce:mal_lu'
+retour = '''Est-il certain de rester neuf ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''**Tour 2** : que vaut l'état **usé** ?'''
+reponse = '7.6'
+verif = { calcul = '7.6' }
+solution = '''Garder : $4 + 3{,}6 = 7{,}6$. Remplacer : $-2 + 9 = 7$.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'signe:sens'
+retour = '''As-tu pris la plus grande des deux valeurs ?'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'methode:etape_oubliee'
+retour = '''Le 4 du mois prochain pèse-t-il encore 4 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''**Tour 3**, état usé : quelle action l'emporte ?'''
+solution = '''Garder : $4 + 0{,}9 \times 7{,}6 = 10{,}84$. Remplacer : $-2 + 0{,}9 \times 16{,}3 = 12{,}67$.'''
+
+[[question.partie.choix]]
+texte = '''Remplacer'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Garder, comme au tour précédent'''
+erreur = 'logique:cause'
+retour = '''As-tu refait les deux calculs avec les valeurs du tour 2 ?'''
+
+[[question.partie.choix]]
+texte = '''Aucune : elles sont à égalité'''
+erreur = 'calcul:operation'
+retour = '''Combien vaut 0,9 fois 16,3 ?'''
+
+[[question]]
+id = 'IA-405.C2.K23'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''Au tour 2, la valeur qui a le plus bougé a changé de **6,3**. L'erreur restante est au plus $\gamma/(1-\gamma)$ fois ce changement, avec $\gamma = 0{,}9$. Au tour 3, remplacer mène de **1,83**. Ce choix est-il déjà **sûr** ?'''
+solution = '''L'erreur peut atteindre $9 \times 6{,}3 = 56{,}7$. Chaque action est donc évaluée à $0{,}9 \times 56{,}7 \approx 51$ près. L'une peut être trop haute, l'autre trop basse : il faudrait un écart de plus de 102.'''
+
+[[question.choix]]
+texte = '''Pas encore : l'erreur possible dépasse de loin cet écart'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : remplacer vient de passer devant, et 1,83 est un écart net entre les deux actions'''
+erreur = 'logique:cause'
+retour = '''De combien chaque action peut-elle encore être mal évaluée ?'''
+
+[[question.choix]]
+texte = '''Non, et il ne le sera qu'au moment où les valeurs ne bougeront plus du tout'''
+erreur = 'logique:forme'
+retour = '''Si l'erreur possible devient minuscule devant l'écart, le classement peut-il encore changer ?'''
+
+[[question]]
+id = 'IA-405.C2.K24'
+type = 'code'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Le bus, en entier. La fonction rend la valeur de l'état **usé** après `n` tours. Complète la dernière ligne de la boucle.'''
+corrige = '''
+def tours(n, f):
+    neuf, use = 0, 0
+    for t in range(n):
+        m = (neuf + use) / 2
+        gard = 4 + f * use
+        remp = -2 + f * neuf
+        neuf = 10 + f * m
+        use = max(gard, remp)
+    return round(use, 2)
+'''
+depart = '''
+def tours(n, f):
+    neuf, use = 0, 0
+    for t in range(n):
+        m = (neuf + use) / 2
+        gard = 4 + f * use
+        remp = -2 + f * neuf
+        neuf = 10 + f * m
+        use = ___
+    return round(use, 2)
+'''
+indices = [
+  '''Que vaut un état quand on y décide bien ?''',
+]
+solution = '''`m`, `gard` et `remp` sont calculés avant de toucher à `neuf` : tout le tour utilise les valeurs du tour d'avant.'''
+
+[[question.test]]
+appel = '''tours(2, 0.9)'''
+tolerance = '0.01'
+attendu = '''7.6'''
+message = '''Deux tours.'''
+
+[[question.test]]
+appel = '''tours(3, 0.9)'''
+tolerance = '0.01'
+attendu = '''12.67'''
+message = '''Un tour de plus.'''
+
+[[question.test]]
+appel = '''tours(50, 0)'''
+cache = true
+attendu = '''4'''
+message = '''Et sans avenir ?'''
+
+[[question.piege]]
+programme = '''
+def tours(n, f):
+    neuf, use = 0, 0
+    for t in range(n):
+        m = (neuf + use) / 2
+        gard = 4 + f * use
+        remp = -2 + f * neuf
+        neuf = 10 + f * m
+        use = min(gard, remp)
+    return round(use, 2)
+'''
+erreur = 'signe:sens'
+retour = '''Cherches-tu la meilleure action, ou la pire ?'''
+
+[[question.piege]]
+programme = '''
+def tours(n, f):
+    neuf, use = 0, 0
+    for t in range(n):
+        m = (neuf + use) / 2
+        gard = 4 + f * use
+        remp = -2 + f * neuf
+        neuf = 10 + f * m
+        use = (gard + remp) / 2
+    return round(use, 2)
+'''
+erreur = 'notion:confusion'
+retour = '''L'action est-elle choisie, ou tirée à pile ou face ?'''
+
+[[question]]
+id = 'IA-405.C2.K25'
+type = 'probleme'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''Pourquoi les tours finissent-ils par donner les **vraies** valeurs ? Au départ, chaque valeur est fausse de **10 au plus**. Facteur **0,9**.'''
+solution = '''Chaque tour multiplie la plus grande erreur par 0,9, au plus. Elle tend vers zéro.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''On prend la **moyenne** des valeurs d'arrivée. De combien est-elle fausse ?'''
+solution = '''Une moyenne ne dépasse pas la plus grande des erreurs.'''
+
+[[question.partie.choix]]
+texte = '''De 10 au plus'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''De 20 au plus, car deux erreurs se cumulent'''
+erreur = 'calcul:operation'
+retour = '''Si deux notes sont fausses de 1, leur moyenne l'est de combien ?'''
+
+[[question.partie.choix]]
+texte = '''De 0, car les erreurs se compensent'''
+erreur = 'logique:cause'
+retour = '''Et si les deux erreurs vont dans le même sens ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''On **actualise**, puis on ajoute un gain connu exactement. L'erreur est de combien, au plus ?'''
+reponse = '9'
+verif = { calcul = '9' }
+solution = '''$0{,}9 \times 10$. Le gain exact n'ajoute aucune erreur.'''
+
+[[question.partie.piege]]
+reponse = '10.9'
+erreur = 'calcul:operation'
+retour = '''Le facteur s'ajoute-t-il à l'erreur, ou la multiplie-t-il ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'signe:sens'
+retour = '''Est-ce l'erreur qui reste, ou celle que l'on a perdue ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Chaque action est évaluée à cette erreur près. On garde le **maximum**. Il est faux de…'''
+solution = '''Si chaque nombre bouge de 9 au plus, le plus grand bouge de 9 au plus.'''
+
+[[question.partie.choix]]
+texte = '''9 au plus'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''18 au plus, car on compare deux actions fausses'''
+erreur = 'calcul:operation'
+retour = '''Ajoute 9 aux deux nombres. De combien monte le plus grand ?'''
+
+[[question.partie.choix]]
+texte = '''4,5 au plus, car on garde une action sur deux'''
+erreur = 'logique:cause'
+retour = '''Et si l'action gardée est la plus fausse ?'''
+
+[[question.partie]]
+id = 'd'
+type = 'nombre'
+enonce = '''Et après un **deuxième** tour, l'erreur est de combien, au plus ?'''
+reponse = '8.1'
+verif = { calcul = '8.1' }
+solution = '''$0{,}9 \times 9$.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'calcul:operation'
+retour = '''Retire-t-on 1 à chaque tour, ou un dixième de ce qui reste ?'''
+
+[[question.partie.piege]]
+reponse = '4.5'
+erreur = 'calcul:operation'
+retour = '''D'où vient cette division par deux ?'''
+
+[[question]]
+id = 'IA-405.C2.K26'
+type = 'ordre'
+niveau = 2
+competences = ['IA-405:decision_markov']
+enonce = '''L'**itération sur la valeur**. Remets les étapes dans l'ordre.'''
+elements = [
+  '''Mettre zéro dans tous les états''',
+  '''Dans chaque état, évaluer chaque action''',
+  '''Dans chaque état, garder le maximum''',
+  '''Remplacer d'un coup les anciennes valeurs''',
+  '''Refaire un tour tant que le choix n'est pas sûr''',
+]
+indices = [
+  '''Il faut des valeurs de départ, même fausses.''',
+]
+solution = '''Le départ peut être faux partout : les tours effacent l'erreur.'''
+
+[[question]]
+id = 'IA-405.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''« La **propriété de Markov**, en une phrase ? »'''
+solution = '''Raisonne sur le moteur, puis dis-le : « L'état contient tout ce qui, dans le passé, aide à prévoir la suite. Sinon, je complète l'état. »'''
+
+[[question.choix]]
+texte = '''« Si je connais l'état présent, le reste du passé ne m'aide plus à prévoir la suite. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Le passé n'a aucune influence sur le présent, donc chaque mois est tiré indépendamment du précédent. »'''
+erreur = 'notion:confusion'
+retour = '''L'usure d'aujourd'hui vient-elle de nulle part ?'''
+
+[[question.choix]]
+texte = '''« L'état présent permet de prévoir la suite avec certitude, sans aucune part de hasard. »'''
+erreur = 'notion:confusion'
+retour = '''Sait-on si le moteur s'usera ce mois-ci ?'''
+
+[[question]]
+id = 'IA-405.C2.K28'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''« Pourquoi un facteur **plus petit que 1**, quand le problème n'a pas de fin ? »'''
+solution = '''Pense à 4 par mois sans fin : sans facteur, le total est infini, comme celui de 5 par mois. « Avec un facteur, les totaux sont finis, donc comparables. »'''
+
+[[question.choix]]
+texte = '''« Sans lui, deux conduites peuvent avoir chacune un total infini : on ne les compare plus. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Parce qu'un facteur égal à 1 supprimerait l'avenir du calcul, et qu'on déciderait à courte vue. »'''
+erreur = 'signe:sens'
+retour = '''Quel facteur efface l'avenir : 0 ou 1 ?'''
+
+[[question.choix]]
+texte = '''« Parce que la loi impose un taux d'intérêt, et que le facteur en est la traduction exacte. »'''
+erreur = 'logique:cause'
+retour = '''Ce facteur sert-il seulement quand il y a de l'argent ?'''
+
+[[question]]
+id = 'IA-405.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-405:decision_markov']
+enonce = '''« L'**équation de Bellman**, sans formule ? »'''
+solution = '''Pars d'une seule décision, puis dis : « La valeur d'un état, c'est la meilleure action : son gain, plus la valeur actualisée de l'endroit où elle mène. »'''
+
+[[question.choix]]
+texte = '''« La valeur d'un état : le meilleur choix entre un gain tout de suite et ce qu'il ouvre ensuite. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« La valeur d'un état : la somme de tous les gains déjà encaissés avant d'y arriver, actualisés un par un. »'''
+erreur = 'signe:sens'
+retour = '''Une valeur regarde-t-elle derrière, ou devant ?'''
+
+[[question.choix]]
+texte = '''« La valeur d'un état : le plus grand gain que l'on puisse toucher ce mois-ci, quelle que soit la suite. »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passé le mois prochain ?'''
+
+[[question]]
+id = 'IA-405.C2.K30'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:decision_markov']
+enonce = '''« Votre machine a **dix capteurs**, à **dix niveaux** chacun. Vous itérez sur la valeur ? »'''
+solution = '''Compte d'abord : $10^{10}$ états. Puis dis : « La méthode est juste, le tableau est trop grand. Je réduis l'état, ou j'approche la valeur. »'''
+
+[[question.choix]]
+texte = '''« Pas telle quelle : dix milliards d'états à revoir à chaque tour. Je réduis d'abord l'état. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui : dix capteurs à dix niveaux font cent états, et cent états se traitent en un instant. »'''
+erreur = 'calcul:operation'
+retour = '''Avec deux capteurs, combien de couples de niveaux ?'''
+
+[[question.choix]]
+texte = '''« Non : la méthode ne converge plus dès que le nombre d'états dépasse quelques milliers. »'''
+erreur = 'notion:confusion'
+retour = '''La preuve de convergence parlait-elle du nombre d'états ?'''

@@ -1,0 +1,279 @@
+
+
+[[question]]
+id = 'IA-405.C6.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Une boucle de **deux pas** rapporte **$<<a>>$ points** au premier, rien au second, puis recommence sans fin. Chaque pas de retard multiplie un gain par **$<<c>>$**. Combien vaut-elle au départ ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De combien de pas la boucle suivante est-elle retardée ?''',
+]
+solution = '''Deux pas de retard : $S = <<a>> + <<g>>\,S$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Gagne-t-il des points à chaque pas ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Un gain un pas sur deux, en commençant tout de suite : est-ce exactement la moitié ?'''
+
+[[question.jeu]]
+valeurs = { a = '3', c = '0.5', g = '0.25', r = '4', w1 = '6', w2 = '3' }
+
+[[question.jeu]]
+valeurs = { a = '9', c = '0.8', g = '0.64', r = '25', w1 = '45', w2 = '22.5' }
+
+[[question.jeu]]
+valeurs = { a = '19', c = '0.9', g = '0.81', r = '100', w1 = '190', w2 = '95' }
+
+[[question]]
+id = 'IA-405.C6.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''Un agent gagne 1 point par ticket **fermé**. Un client mécontent rouvre son ticket, et l'agent peut le refermer. Quelle récompense retire l'intérêt de **fermer pour rien** ?'''
+indices = [
+  '''Calcule les points d'un ticket fermé cinq fois, avec chaque règle.''',
+]
+solution = '''Le point attend le résultat, et une réouverture n'en donne pas un deuxième.'''
+
+[[question.choix]]
+texte = '''1 point par ticket resté fermé trente jours, compté une fois'''
+correct = true
+
+[[question.choix]]
+texte = '''2 points par ticket fermé, pour que le travail honnête rapporte lui aussi davantage'''
+erreur = 'signe:sens'
+retour = '''Combien rapporte alors un ticket fermé cinq fois ?'''
+
+[[question.choix]]
+texte = '''1 point par ticket fermé, moins 0,1 point par minute passée à répondre au client'''
+erreur = 'logique:cause'
+retour = '''Combien de minutes demande une fermeture sans réponse ?'''
+
+[[question]]
+id = 'IA-405.C6.E03'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Récompense = **vitesse + $w$ × stabilité**. Marche A : vitesse **$<<a>>$**, stabilité **$<<c>>$**. Marche B : vitesse **$<<b>>$**, stabilité **$<<d>>$**. Nombres inventés. Pour quel $w$ les deux marches se valent-elles ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<b>>)/(<<d>>-<<c>>)' }
+indices = [
+  '''Ce que B perd en vitesse, ce qu'elle gagne en stabilité.''',
+]
+solution = '''B perd $<<g>>$ en vitesse et gagne $<<h>>$ en stabilité. Au-dessus de ce poids, l'agent apprend B.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de points de stabilité séparent les deux marches ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Avec ce poids, les deux totaux sont-ils égaux ?'''
+
+[[question.jeu]]
+valeurs = { a = '30', b = '24', c = '1', d = '5', g = '6', h = '4', r = '1.5', w1 = '6', w2 = '0.6666666667' }
+
+[[question.jeu]]
+valeurs = { a = '40', b = '30', c = '2', d = '6', g = '10', h = '4', r = '2.5', w1 = '10', w2 = '0.4' }
+
+[[question.jeu]]
+valeurs = { a = '28', b = '21', c = '3', d = '5', g = '7', h = '2', r = '3.5', w1 = '7', w2 = '0.2857142857' }
+
+[[question]]
+id = 'IA-405.C6.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''`v` : une valeur donnée à chaque lieu du trajet. `c` : le facteur d'actualisation. Avec `c = 0.5`, l'aller-retour 0, 4, 0 devrait rapporter **0** point de bonus. Lance, puis corrige le bonus `b`.'''
+corrige = '''
+def total(v, c):
+    n = len(v) - 1
+    s = 0
+    for t in range(n):
+        b = c*v[t+1] - v[t]
+        s = s + c**t * b
+    return round(s, 6)
+'''
+depart = '''
+def total(v, c):
+    n = len(v) - 1
+    s = 0
+    for t in range(n):
+        b = v[t+1] - v[t]
+        s = s + c**t * b
+    return round(s, 6)
+'''
+indices = [
+  '''Le gain de l'aller arrive avant la perte du retour. Laquelle des deux est réduite ?''',
+]
+solution = '''Sans le facteur, l'aller rapporte 4 et le retour ne coûte que 2. Avec lui, les valeurs du milieu s'annulent : il reste $c^n \times$ l'arrivée, moins le départ.'''
+
+[[question.test]]
+appel = '''total([0, 4, 0], 0.5)'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''L'aller-retour.'''
+
+[[question.test]]
+appel = '''total([1, 3, 8], 0.5)'''
+tolerance = '0.001'
+attendu = '''1.0'''
+message = '''Il avance à chaque pas.'''
+
+[[question.test]]
+appel = '''total([2, 5, 2, 5, 2], 0.9)'''
+tolerance = '0.001'
+cache = true
+attendu = '''-0.6878'''
+message = '''Et deux allers-retours ?'''
+
+[[question.piege]]
+programme = '''
+def total(v, c):
+    n = len(v) - 1
+    s = 0
+    for t in range(n):
+        b = v[t+1] - v[t]
+        s = s + c**t * b
+    return round(s, 6)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Le lieu d'arrivée est atteint un pas plus tard : que devient sa valeur ?'''
+
+[[question.piege]]
+programme = '''
+def total(v, c):
+    n = len(v) - 1
+    s = 0
+    for t in range(n):
+        b = v[t] - c*v[t+1]
+        s = s + c**t * b
+    return round(s, 6)
+'''
+erreur = 'signe:sens'
+retour = '''Aller vers un lieu de plus grande valeur doit-il rapporter, ou coûter ?'''
+
+[[question]]
+id = 'IA-405.C6.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''Deux lignes d'un journal. Poids **$<<a>>$**, gain **$<<c>>$ €**. Poids **$<<b>>$**, gain **$<<d>>$ €**. On divise la somme des gains pondérés par la **somme des poids**, au lieu du nombre de lignes. Quelle estimation, en € ?'''
+reponse = '<<r>>'
+unite = '€'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Que vaut la somme des poids ?''',
+]
+solution = '''La somme pondérée vaut $<<g>>$, celle des poids $<<h>>$. Le résultat reste entre les deux gains observés.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Par quoi l'énoncé demande-t-il de diviser ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où sont passés les poids ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '2', c = '10', d = '4', g = '13', h = '2.5', r = '5.2', w1 = '6.5', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '4.5', c = '8', d = '2', g = '13', h = '5', r = '2.6', w1 = '6.5', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '9', d = '5', g = '24', h = '4', r = '6', w1 = '12', w2 = '7' }
+
+[[question]]
+id = 'IA-405.C6.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''Un réseau apprend la valeur des gestes **sur un journal seulement**, sans rien essayer. Il donne environ 10 à chaque geste connu, et **50** à un geste absent du journal. Que fais-tu ?'''
+indices = [
+  '''Quelle ligne aurait pu contredire ce 50 ?''',
+]
+solution = '''Choisir le maximum, c'est aussi choisir la plus grosse erreur. Un agent qui essaie se corrigerait. Un journal ne répond pas.'''
+
+[[question.choix]]
+texte = '''Je limite le choix aux gestes assez présents dans le journal'''
+correct = true
+
+[[question.choix]]
+texte = '''Je retiens ce geste : le réseau a vu des milliers de lignes, il sait donc prolonger vers un cas voisin'''
+erreur = 'logique:cause'
+retour = '''Sur quelles lignes ce 50 a-t-il été vérifié ?'''
+
+[[question.choix]]
+texte = '''Je prolonge l'entraînement sur le même journal, jusqu'à ce que l'erreur se corrige'''
+erreur = 'logique:cause'
+retour = '''Que contiendra le journal de plus au prochain passage ?'''
+
+[[question]]
+id = 'IA-405.C6.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-405:recompense']
+enonce = '''L'appel n'a **aucun effet**. Les faciles paient à **$<<a>>$ %**, les difficiles à **$<<b>>$ %**. Faciles : **$<<c>>$ sur 10** chez les appelés, **$<<d>>$ sur 10** chez les autres. Quel écart de taux, en points, le journal affiche-t-il entre appelés et non-appelés ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<a>>-<<b>>)*(<<c>>-<<d>>)/10' }
+indices = [
+  '''Le taux de chaque groupe, puis la différence.''',
+]
+solution = '''Appelés : $<<g>>$ %. Autres : $<<h>>$ %. Un écart sans aucun effet.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Les appelés sont-ils tous faciles ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le taux des appelés. Et celui des autres ?'''
+
+[[question.jeu]]
+valeurs = { a = '90', b = '40', c = '8', d = '2', g = '80', h = '50', r = '30', w1 = '50', w2 = '80' }
+
+[[question.jeu]]
+valeurs = { a = '80', b = '30', c = '7', d = '3', g = '65', h = '45', r = '20', w1 = '50', w2 = '65' }
+
+[[question.jeu]]
+valeurs = { a = '90', b = '20', c = '6', d = '1', g = '62', h = '27', r = '35', w1 = '70', w2 = '62' }
+
+[[question]]
+id = 'IA-405.C6.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-405:recompense']
+enonce = '''Un article inventé affirme : « Notre règle, apprise sur cinq ans de dossiers, bat les conseillers de 18 %, **mesurés sur ces mêmes dossiers**. » Quelle épreuve serait la plus convaincante ?'''
+indices = [
+  '''Deux défauts à écarter : les mêmes dossiers, et le choix des clients.''',
+]
+solution = '''Des cas neufs écartent le par cœur. Le hasard écarte le choix des clients.'''
+
+[[question.choix]]
+texte = '''Des dossiers neufs, répartis au hasard entre la règle et les conseillers'''
+correct = true
+
+[[question.choix]]
+texte = '''Les mêmes dossiers, recalculés par une équipe indépendante qui suit exactement la même méthode'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un calcul refait corrige-t-il les données de départ ?'''
+
+[[question.choix]]
+texte = '''Dix ans de dossiers au lieu de cinq, toujours attribués par les conseillers eux-mêmes'''
+erreur = 'logique:cause'
+retour = '''Qui choisit encore les clients ?'''

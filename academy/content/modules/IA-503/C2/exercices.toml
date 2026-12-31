@@ -1,0 +1,350 @@
+
+
+[[question]]
+id = 'IA-503.C2.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-503:architecture_moderne']
+enonce = '''On normalise par l'échelle le vecteur ($<<a>>$ ; $<<b>>$ ; $<<c>>$ ; $<<d>>$). Que devient sa **dernière** coordonnée ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''L'échelle d'abord : quatre carrés, leur moyenne, la racine.''',
+]
+solution = '''L'échelle vaut $<<g>>$. On divise $<<d>>$ par ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu pris la somme des carrés, ou leur moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'notion:confusion'
+retour = '''As-tu divisé par la moyenne des nombres ? Où sont les carrés ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '4', c = '4', d = '8', g = '5', r = '1.6', w1 = '0.8', w2 = '1.777778' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '3', c = '3', d = '9', g = '5', r = '1.8', w1 = '0.9', w2 = '2.25' }
+
+[[question.jeu]]
+valeurs = { a = '1', b = '5', c = '5', d = '7', g = '5', r = '1.4', w1 = '0.7', w2 = '1.555556' }
+
+[[question]]
+id = 'IA-503.C2.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-503:architecture_moderne']
+enonce = '''Un collègue code l'**importance** d'un mot dans la **longueur** de son vecteur : important, il multiplie tout par 5. Le bloc suivant ne lit que la version **normalisée par l'échelle**. Que voit-il de cette importance ?'''
+indices = [
+  '''Compare la version normalisée de (1 ; 7) et celle de (5 ; 35).''',
+]
+solution = '''Les deux deviennent (0,2 ; 1,4). L'importance devait être codée dans la direction, pas dans la longueur.'''
+
+[[question.choix]]
+texte = '''Rien : les deux versions sont identiques'''
+correct = true
+
+[[question.choix]]
+texte = '''Un vecteur plus long, car la normalisation garde les proportions entre les mots'''
+erreur = 'notion:confusion'
+retour = '''Garde-t-elle les proportions à l'intérieur d'un vecteur, ou entre deux vecteurs ?'''
+
+[[question.choix]]
+texte = '''Une importance réduite, mais encore visible, car on divise par une racine'''
+erreur = 'calcul:operation'
+retour = '''Si le vecteur est multiplié par 5, par combien l'échelle est-elle multipliée ?'''
+
+[[question]]
+id = 'IA-503.C2.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-503:architecture_moderne']
+enonce = '''Tourne **toutes les paires** d'un vecteur de d nombres, au rang m. La première paire tourne de m radians. Pour la paire qui commence à la position i, cet angle est **divisé** par b puissance i/d. Écris l'angle.'''
+corrige = '''
+from math import cos, sin
+
+def tours(v, m, b):
+    d, s = len(v), []
+    for i in range(0, d, 2):
+        t = m / b ** (i / d)
+        x, y = v[i], v[i + 1]
+        p = x*cos(t)-y*sin(t)
+        q = x*sin(t)+y*cos(t)
+        s.append(round(p, 3))
+        s.append(round(q, 3))
+    return s
+'''
+depart = '''
+from math import cos, sin
+
+def tours(v, m, b):
+    d, s = len(v), []
+    for i in range(0, d, 2):
+        t = ___
+        x, y = v[i], v[i + 1]
+        p = x*cos(t)-y*sin(t)
+        q = x*sin(t)+y*cos(t)
+        s.append(round(p, 3))
+        s.append(round(q, 3))
+    return s
+'''
+indices = [
+  '''Pour i = 0, une puissance nulle vaut 1 : l'angle doit être m.''',
+]
+solution = '''Avec b = 100 et quatre nombres, la deuxième paire tourne dix fois moins vite. Au rang 10, elle a tourné autant que la première au rang 1.'''
+
+[[question.test]]
+appel = '''tours([1, 0, 1, 0], 1, 100)'''
+attendu = '''[0.54, 0.841, 0.995, 0.1]'''
+message = '''Deux paires, au rang 1.'''
+
+[[question.test]]
+appel = '''tours([1, 0, 1, 0], 10, 100)'''
+attendu = '''[-0.839, -0.544, 0.54, 0.841]'''
+message = '''Les mêmes, au rang 10.'''
+
+[[question.test]]
+appel = '''tours([0, 2, 3, 0, 0, 1], 5, 1000)'''
+cache = true
+attendu = '''[1.918, 0.567, 2.633, 1.438, -0.05, 0.999]'''
+message = '''Et avec trois paires ?'''
+
+[[question.piege]]
+programme = '''
+from math import cos, sin
+
+def tours(v, m, b):
+    d, s = len(v), []
+    for i in range(0, d, 2):
+        t = m
+        x, y = v[i], v[i + 1]
+        p = x*cos(t)-y*sin(t)
+        q = x*sin(t)+y*cos(t)
+        s.append(round(p, 3))
+        s.append(round(q, 3))
+    return s
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''La deuxième paire tourne-t-elle à la même vitesse que la première ?'''
+
+[[question.piege]]
+programme = '''
+from math import cos, sin
+
+def tours(v, m, b):
+    d, s = len(v), []
+    for i in range(0, d, 2):
+        t = m * b ** (i / d)
+        x, y = v[i], v[i + 1]
+        p = x*cos(t)-y*sin(t)
+        q = x*sin(t)+y*cos(t)
+        s.append(round(p, 3))
+        s.append(round(q, 3))
+    return s
+'''
+erreur = 'signe:sens'
+retour = '''Les paires suivantes tournent-elles plus vite, ou plus lentement ?'''
+
+[[question]]
+id = 'IA-503.C2.E04'
+type = 'code'
+niveau = 4
+competences = ['IA-503:architecture_moderne']
+enonce = '''Le **score** d'une requête u au rang m et d'une clé k au rang n, avec 30° par rang. Un seul angle suffit : on tourne la requête **par rapport à la clé**. Écris cet angle.'''
+corrige = '''
+import math
+
+def score(u, k, m, n):
+    e = 30 * (m - n)
+    t = math.radians(e)
+    c = math.cos(t)
+    s = math.sin(t)
+    x = u[0] * c - u[1] * s
+    y = u[0] * s + u[1] * c
+    z = x * k[0] + y * k[1]
+    return round(z, 3)
+'''
+depart = '''
+import math
+
+def score(u, k, m, n):
+    e = ___
+    t = math.radians(e)
+    c = math.cos(t)
+    s = math.sin(t)
+    x = u[0] * c - u[1] * s
+    y = u[0] * s + u[1] * c
+    z = x * k[0] + y * k[1]
+    return round(z, 3)
+'''
+indices = [
+  '''La requête a tourné de 30 × m, la clé de 30 × n.''',
+]
+solution = '''Les deux premiers essais donnent le même score : seul l'écart entre dans le calcul.'''
+
+[[question.test]]
+appel = '''score((1, 0), (1, 0), 5, 3)'''
+attendu = '''0.5'''
+message = '''Deux rangs d'écart.'''
+
+[[question.test]]
+appel = '''score((1, 0), (1, 0), 106, 104)'''
+attendu = '''0.5'''
+message = '''Cent un mots ajoutés au début.'''
+
+[[question.test]]
+appel = '''score((1, 0), (0, 1), 4, 1)'''
+cache = true
+attendu = '''1.0'''
+message = '''Et si la clé pointe ailleurs ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def score(u, k, m, n):
+    e = 30 * (n - m)
+    t = math.radians(e)
+    c = math.cos(t)
+    s = math.sin(t)
+    x = u[0] * c - u[1] * s
+    y = u[0] * s + u[1] * c
+    z = x * k[0] + y * k[1]
+    return round(z, 3)
+'''
+erreur = 'signe:sens'
+retour = '''La requête a le rang m. Un plus grand m la fait-il tourner vers l'avant ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def score(u, k, m, n):
+    e = 30 * (m + n)
+    t = math.radians(e)
+    c = math.cos(t)
+    s = math.sin(t)
+    x = u[0] * c - u[1] * s
+    y = u[0] * s + u[1] * c
+    z = x * k[0] + y * k[1]
+    return round(z, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Avec 101 mots de plus au début, ton angle change-t-il ?'''
+
+[[question]]
+id = 'IA-503.C2.E05'
+type = 'nombre'
+niveau = 2
+competences = ['IA-503:architecture_moderne']
+enonce = '''Un modèle a une largeur de **$<<a>>$**. Son bloc classique a une largeur cachée **quatre fois plus grande**. On ajoute une porte, à **nombre de poids égal**. Quelle largeur cachée ?'''
+reponse = '<<r>>'
+verif = { calcul = '8*<<a>>/3' }
+indices = [
+  '''Deux matrices avant, trois après.''',
+]
+solution = '''La largeur cachée valait $<<g>>$. On en garde les deux tiers.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Avec cette largeur, combien pèsent les trois matrices ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu gardé un tiers, ou deux tiers ?'''
+
+[[question.jeu]]
+valeurs = { a = '384', g = '1536', r = '1024', w1 = '1536', w2 = '512' }
+
+[[question.jeu]]
+valeurs = { a = '768', g = '3072', r = '2048', w1 = '3072', w2 = '1024' }
+
+[[question.jeu]]
+valeurs = { a = '1536', g = '6144', r = '4096', w1 = '6144', w2 = '2048' }
+
+[[question]]
+id = 'IA-503.C2.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-503:architecture_moderne']
+enonce = '''Exemple inventé. Sans porte, cinq entraînements donnent de **70,6 à 73,4**, moyenne 72. Avec porte et **la même largeur cachée**, un seul entraînement donne **72,9**. L'équipe conclut que la porte aide. Que réponds-tu ?'''
+indices = [
+  '''Cherche tout ce qui a changé, puis regarde le bruit.''',
+]
+solution = '''Il faut réduire la largeur cachée aux deux tiers, puis refaire cinq entraînements avec porte.'''
+
+[[question.choix]]
+texte = '''On ne sait pas : la taille a changé, et 72,9 est dans le bruit'''
+correct = true
+
+[[question.choix]]
+texte = '''Elle a raison : 72,9 dépasse la moyenne des cinq autres, et une moyenne de cinq entraînements est une base solide'''
+erreur = 'logique:cause'
+retour = '''Un entraînement sans porte a-t-il déjà fait mieux que 72,9 ?'''
+
+[[question.choix]]
+texte = '''Elle a tort : comme 73,4 est plus grand que 72,9, ces chiffres prouvent que la porte abîme le modèle'''
+erreur = 'logique:forme'
+retour = '''Comparer le meilleur de cinq à un seul essai, est-ce juste ?'''
+
+[[question]]
+id = 'IA-503.C2.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-503:architecture_moderne']
+enonce = '''Il reste **$<<a>>$ Go** pour les clés et les valeurs (1 Go = 1 milliard d'octets). Le modèle a $<<b>>$ couches, $<<c>>$ groupes, des clés et des valeurs de $<<d>>$ nombres, à 2 octets par nombre. Combien de **milliers** de jetons tiennent ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>*1000000/(4*<<b>>*<<c>>*<<d>>)' }
+indices = [
+  '''Combien d'octets pour un seul jeton, toutes couches comprises ?''',
+]
+solution = '''Un jeton prend $<<g>>$ octets. On divise la mémoire libre par ce nombre, puis par 1 000.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté la clé et la valeur ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de couches gardent ce jeton ?'''
+
+[[question.jeu]]
+valeurs = { a = '8', b = '50', c = '5', d = '80', g = '80000', r = '100', w1 = '200', w2 = '5000' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '25', c = '4', d = '100', g = '40000', r = '250', w1 = '500', w2 = '6250' }
+
+[[question.jeu]]
+valeurs = { a = '12', b = '40', c = '10', d = '125', g = '200000', r = '60', w1 = '120', w2 = '2400' }
+
+[[question]]
+id = 'IA-503.C2.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-503:architecture_moderne']
+enonce = '''Exemple inventé, 8 têtes. Notes de qualité : 8 groupes, **71** ; 4 groupes, **70,9** ; 2 groupes, **70,6** ; 1 groupe, **66**. Il te faut un cache **au moins trois fois plus petit** qu'avec 8 groupes. Que choisis-tu ?'''
+indices = [
+  '''Par combien chaque choix divise-t-il le cache ?''',
+]
+solution = '''4 groupes divisent par 2, 2 groupes par 4, 1 groupe par 8. On prend le choix qui suffit et qui abîme le moins.'''
+
+[[question.choix]]
+texte = '''2 groupes'''
+correct = true
+
+[[question.choix]]
+texte = '''4 groupes, car on ne perd que 0,1 point de qualité'''
+erreur = 'enonce:mal_lu'
+retour = '''Par combien ce choix divise-t-il le cache ?'''
+
+[[question.choix]]
+texte = '''1 groupe, car c'est le cache le plus petit'''
+erreur = 'logique:cause'
+retour = '''Que coûte ce choix, et en avais-tu besoin ?'''

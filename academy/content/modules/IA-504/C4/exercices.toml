@@ -1,0 +1,317 @@
+
+
+[[question]]
+id = 'IA-504.C4.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:lots_continus']
+enonce = '''Un pas dure **$<<a>>$ ms**, plus **$<<b>>$ ms** par demande. Il ne doit pas dépasser **$<<d>>$ ms**. Quel est le plus grand débit permis, en jetons par seconde ?'''
+reponse = '<<r>>'
+verif = { calcul = '1000*(<<d>>-<<a>>)/<<b>>/<<d>>' }
+indices = [
+  '''La taille du lot d'abord, puis le débit.''',
+]
+solution = '''Le lot peut avoir $<<g>>$ demandes, et un pas dure alors $<<d>>$ ms.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la taille du lot. Combien de jetons en une seconde ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la part fixe du pas ?'''
+
+[[question.jeu]]
+valeurs = { a = '10', b = '1', d = '50', g = '40', r = '800', w1 = '40', w2 = '1000' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '2', d = '80', g = '30', r = '375', w1 = '30', w2 = '500' }
+
+[[question.jeu]]
+valeurs = { a = '15', b = '0.5', d = '40', g = '50', r = '1250', w1 = '50', w2 = '2000' }
+
+[[question]]
+id = 'IA-504.C4.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:lots_continus']
+enonce = '''Lot de **100** : 800 jetons par seconde en tout. Lot de **200** : 880. Chaque lecteur doit recevoir au moins **5 jetons par seconde**. Lequel choisis-tu ?'''
+indices = [
+  '''Partage le débit entre les lecteurs.''',
+]
+solution = '''À 100 : 8 jetons par seconde chacun. À 200 : 4,4.'''
+
+[[question.choix]]
+texte = '''Le lot de 100 : à 200, chacun reçoit trop peu'''
+correct = true
+
+[[question.choix]]
+texte = '''Le lot de 200 : le débit total monte, donc chaque lecteur reçoit son texte un peu plus vite qu'avant'''
+erreur = 'calcul:operation'
+retour = '''Entre combien de lecteurs partages-tu les 880 jetons ?'''
+
+[[question.choix]]
+texte = '''Le lot de 200 : 880 est très au-dessus de 5'''
+erreur = 'enonce:mal_lu'
+retour = '''Le 5 vaut-il pour tout le service, ou pour chacun ?'''
+
+[[question]]
+id = 'IA-504.C4.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-504:lots_continus']
+enonce = '''**Lots fixes** : rends le nombre total de pas. On prend les demandes par paquets de `places`, dans l'ordre.'''
+corrige = '''
+def fixe(longs, places):
+    t = 0
+    while longs:
+        lot = longs[:places]
+        t = t + max(lot)
+        longs = longs[places:]
+    return t
+'''
+depart = '''
+def fixe(longs, places):
+    t = 0
+    while longs:
+        lot = longs[:places]
+        t = t + ___
+        longs = longs[places:]
+    return t
+'''
+indices = [
+  '''Quelle demande fait attendre les autres ?''',
+]
+solution = '''Chaque paquet dure autant que sa réponse la plus longue.'''
+
+[[question.test]]
+appel = '''fixe([5, 1, 3, 3], 2)'''
+attendu = '''8'''
+message = '''Deux paquets de deux.'''
+
+[[question.test]]
+appel = '''fixe([4, 4, 4], 3)'''
+attendu = '''4'''
+message = '''Un seul paquet.'''
+
+[[question.test]]
+appel = '''fixe([6, 2, 9], 2)'''
+cache = true
+attendu = '''15'''
+message = '''Et si le dernier paquet n'est pas plein ?'''
+
+[[question.piege]]
+programme = '''
+def fixe(longs, places):
+    t = 0
+    while longs:
+        lot = longs[:places]
+        t = t + sum(lot)
+        longs = longs[places:]
+    return t
+'''
+erreur = 'calcul:operation'
+retour = '''Les demandes d'un lot écrivent-elles l'une après l'autre, ou ensemble ?'''
+
+[[question.piege]]
+programme = '''
+def fixe(longs, places):
+    t = 0
+    while longs:
+        lot = longs[:places]
+        t = t + min(lot)
+        longs = longs[places:]
+    return t
+'''
+erreur = 'signe:sens'
+retour = '''Quand la plus courte a fini, le lot est-il terminé ?'''
+
+[[question]]
+id = 'IA-504.C4.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:lots_continus']
+enonce = '''Lots fixes de **$<<p>>$ demandes**, file pleine. Dans un lot, une réponse fait **$<<a>>$ jetons** en moyenne, et la plus longue **$<<b>>$**. Un pas dure **$<<d>>$ ms**. Combien de jetons par seconde perd-on à cause des places vides ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le débit si toutes les places servaient, puis la part vide.''',
+]
+solution = '''Toutes places remplies, on aurait $<<g>>$ jetons par seconde. La part utile vaut $<<a>> / <<b>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le débit sans aucune place vide. Et la part perdue ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Est-ce ce que l'on perd, ou ce que l'on garde ?'''
+
+[[question.jeu]]
+valeurs = { p = '10', a = '50', b = '200', d = '50', g = '200', r = '150', w1 = '200', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { p = '20', a = '90', b = '300', d = '40', g = '500', r = '350', w1 = '500', w2 = '150' }
+
+[[question.jeu]]
+valeurs = { p = '16', a = '150', b = '250', d = '40', g = '400', r = '160', w1 = '400', w2 = '240' }
+
+[[question]]
+id = 'IA-504.C4.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-504:lots_continus']
+enonce = '''Le **plus grand nombre d'arrivées par seconde** pour un temps passé moyen d'au plus `promis` secondes. Arrivées au hasard, une demande servie à la fois. `s` : durée moyenne. `c` : écart type divisé par la moyenne. À l'usage $u$, l'attente avant le service vaut $\frac{u\,s\,k}{1 - u}$, avec $k = \frac{1 + c^2}{2}$.'''
+corrige = '''
+def maxi(s, promis, c):
+    k = (1 + c * c) / 2
+    w = (promis - s) / s
+    u = w / (k + w)
+    return round(u / s, 3)
+'''
+depart = '''
+def maxi(s, promis, c):
+    k = (1 + c * c) / 2
+    w = (promis - s) / s
+    u = ___
+    return round(u / s, 3)
+'''
+indices = [
+  '''`w` est l'attente permise, comptée en durées de service. Résous $w = u\,k / (1 - u)$.''',
+]
+solution = '''$w - u\,w = u\,k$, donc $u = w / (k + w)$. Pour la même promesse, l'usage permis tombe de 80 % à environ 44 % quand $c$ passe de 1 à 3.'''
+
+[[question.test]]
+appel = '''maxi(2, 10, 1)'''
+tolerance = '0.001'
+attendu = '''0.4'''
+message = '''Des durées sans mémoire.'''
+
+[[question.test]]
+appel = '''maxi(2, 10, 3)'''
+tolerance = '0.001'
+attendu = '''0.222'''
+message = '''Des durées bien plus dispersées.'''
+
+[[question.test]]
+appel = '''maxi(2, 2, 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.0'''
+message = '''Et si l'on promet de ne pas attendre du tout ?'''
+
+[[question.piege]]
+programme = '''
+def maxi(s, promis, c):
+    k = (1 + c * c) / 2
+    w = (promis - s) / s
+    u = k / (k + w)
+    return round(u / s, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Si l'on promet un temps plus long, l'usage permis doit-il monter, ou baisser ?'''
+
+[[question.piege]]
+programme = '''
+def maxi(s, promis, c):
+    k = (1 + c * c) / 2
+    w = (promis - s) / s
+    u = w / (k + w)
+    return round(u, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Un usage de 0,8 avec des demandes de 2 s, combien d'arrivées par seconde ?'''
+
+[[question]]
+id = 'IA-504.C4.E06'
+type = 'nombre'
+niveau = 4
+competences = ['IA-504:lots_continus']
+enonce = '''Un service traite **$<<c>>$ demandes par seconde**. Pendant **$<<m>>$ minutes**, il en arrive **$<<a>>$ par seconde**. Puis il n'en arrive plus que **$<<b>>$ par seconde**. La file était vide au début du pic. Après le pic, combien de secondes pour la vider ?'''
+reponse = '<<r>>'
+unite = 's'
+verif = { calcul = '(<<a>>-<<c>>)*<<m>>*60/(<<c>>-<<b>>)' }
+indices = [
+  '''Combien attendent à la fin du pic ? À quelle vitesse la file baisse-t-elle ensuite ?''',
+]
+solution = '''À la fin du pic, $<<g>>$ demandes attendent. Ensuite, la file perd $<<h>>$ demandes par seconde.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Après le pic, n'arrive-t-il plus personne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la longueur de la file. En combien de temps se vide-t-elle ?'''
+
+[[question.jeu]]
+valeurs = { c = '10', m = '5', a = '12', b = '6', g = '600', h = '4', r = '150', w1 = '60', w2 = '600' }
+
+[[question.jeu]]
+valeurs = { c = '20', m = '4', a = '25', b = '14', g = '1200', h = '6', r = '200', w1 = '60', w2 = '1200' }
+
+[[question.jeu]]
+valeurs = { c = '8', m = '3', a = '11', b = '2', g = '540', h = '6', r = '90', w1 = '67.5', w2 = '540' }
+
+[[question]]
+id = 'IA-504.C4.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-504:lots_continus']
+enonce = '''En réservant **$<<l>>$ jetons** par demande, **$<<n>>$ demandes** remplissent la mémoire. En réalité, une demande garde **$<<a>>$ jetons** en moyenne. On passe aux pages, et on laisse **$<<h>>\,\%$** de la mémoire libre par sécurité. Combien de demandes tiennent, en moyenne ? (On néglige les pages entamées.)'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Combien de jetons la mémoire contient-elle en tout ?''',
+]
+solution = '''Sans marge, il en tiendrait $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la part laissée libre ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une demande occupe-t-elle encore la longueur maximale ?'''
+
+[[question.jeu]]
+valeurs = { n = '20', l = '4000', a = '1000', h = '10', g = '80', r = '72', w1 = '80', w2 = '18' }
+
+[[question.jeu]]
+valeurs = { n = '15', l = '6000', a = '1500', h = '20', g = '60', r = '48', w1 = '60', w2 = '12' }
+
+[[question.jeu]]
+valeurs = { n = '12', l = '5000', a = '2000', h = '10', g = '30', r = '27', w1 = '30', w2 = '10.8' }
+
+[[question]]
+id = 'IA-504.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-504:lots_continus']
+enonce = '''La mémoire manque souvent. Le service met alors des demandes en pause, puis **relit tout leur texte** : 30 % du temps y passe. Une réponse utilise en moyenne le quart de la longueur maximale. Que règles-tu, pour retrouver du débit ?'''
+indices = [
+  '''Quel travail est fait deux fois ?''',
+]
+solution = '''Un lot un peu plus petit, sans relecture, écrit davantage de jetons utiles.'''
+
+[[question.choix]]
+texte = '''Je fais entrer un peu moins de demandes à la fois'''
+correct = true
+
+[[question.choix]]
+texte = '''J'en fais entrer davantage : la file est longue, et un lot plus grand donne un débit plus grand'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il déjà quand la mémoire manque ?'''
+
+[[question.choix]]
+texte = '''Je réserve la longueur maximale pour chaque demande'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quelle part de la mémoire resterait vide ?'''

@@ -1,0 +1,319 @@
+
+
+[[question]]
+id = 'IA-601.C5.E01'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:comparaison_juste']
+enonce = '''A et B sont la même méthode. B a **$<<b>>$ essais**. Combien d'essais faut-il donner à A pour qu'elle gagne avec une chance de **$<<p>>$** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les essais de B sont la part qui reste : combien d'essais en tout ?''',
+]
+solution = '''B garde la part restante, donc il y a $<<g>>$ essais en tout. On retire les $<<b>>$ de B.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce le nombre d'essais de A, ou celui des deux ensemble ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Avec moins d'essais que B, A serait-elle favorite ?'''
+
+[[question.jeu]]
+valeurs = { b = '4', p = '0.8', g = '20', r = '16', w1 = '20', w2 = '3.2' }
+
+[[question.jeu]]
+valeurs = { b = '5', p = '0.9', g = '50', r = '45', w1 = '50', w2 = '4.5' }
+
+[[question.jeu]]
+valeurs = { b = '3', p = '0.75', g = '12', r = '9', w1 = '12', w2 = '2.25' }
+
+[[question]]
+id = 'IA-601.C5.E02'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:comparaison_juste']
+enonce = '''A a eu **30 essais**, B **10**, sur les mêmes données. **B gagne.** Que peux-tu dire ?'''
+indices = [
+  '''Avec deux méthodes identiques, quelle chance B avait-elle de gagner ?''',
+]
+solution = '''$10 / 40 = 0{,}25$. Un résultat qui arrive une fois sur quatre sans aucune différence ne prouve pas grand-chose.'''
+
+[[question.choix]]
+texte = '''C'est un indice pour B, mais faible : deux méthodes identiques le donnent une fois sur quatre'''
+correct = true
+
+[[question.choix]]
+texte = '''B est prouvée meilleure : gagner avec trois fois moins d'essais ne peut pas venir du hasard de la recherche'''
+erreur = 'logique:cause'
+retour = '''Que donne la règle des essais, si les deux méthodes se valent ?'''
+
+[[question.choix]]
+texte = '''Rien du tout : la comparaison est inégale, son résultat ne contient donc aucune information'''
+erreur = 'logique:forme'
+retour = '''Le désavantage était-il du côté de B, ou de A ?'''
+
+[[question]]
+id = 'IA-601.C5.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-601:comparaison_juste']
+enonce = '''Combien d'essais faut-il pour trouver un bon réglage avec une chance d'au moins `but` ? Un essai est bon avec une chance p. `rate` est la chance de les avoir tous ratés.'''
+corrige = '''
+def essais(p, but):
+    n, rate = 0, 1
+    while 1 - rate < but:
+        rate = rate * (1 - p)
+        n = n + 1
+    return n
+'''
+depart = '''
+def essais(p, but):
+    n, rate = 0, 1
+    while 1 - rate < but:
+        rate = ___
+        n = n + 1
+    return n
+'''
+indices = [
+  '''Rater encore une fois : par quoi multiplies-tu ?''',
+]
+solution = '''Pour des réglages bons une fois sur vingt, il faut 59 essais pour atteindre 95 %. Un article qui en donne cinq à la rivale la laisse souvent mal réglée.'''
+
+[[question.test]]
+appel = '''essais(0.5, 0.9)'''
+attendu = '''4'''
+message = '''Un réglage sur deux est bon.'''
+
+[[question.test]]
+appel = '''essais(0.1, 0.5)'''
+attendu = '''7'''
+message = '''Un sur dix.'''
+
+[[question.test]]
+appel = '''essais(0.05, 0.95)'''
+cache = true
+attendu = '''59'''
+message = '''Et s'ils sont plus rares ?'''
+
+[[question.piege]]
+programme = '''
+def essais(p, but):
+    n, rate = 0, 1
+    while 1 - rate < but:
+        rate = rate * p
+        n = n + 1
+    return n
+'''
+erreur = 'signe:sens'
+retour = '''Avec p = 0,1, as-tu multiplié par la chance de rater ?'''
+
+[[question.piege]]
+programme = '''
+def essais(p, but):
+    n, rate = 0, 1
+    while 1 - rate < but:
+        rate = rate - p
+        n = n + 1
+    return n
+'''
+erreur = 'calcul:operation'
+retour = '''Après onze essais à p = 0,1, que vaudrait ta chance de tout rater ?'''
+
+[[question]]
+id = 'IA-601.C5.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:comparaison_juste']
+enonce = '''Le score d'un réglage tombe au hasard entre **$<<a>>$** et **$<<b>>$**, toutes les valeurs à égalité. Que vaut **en moyenne** le meilleur de **$<<n>>$ essais** ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Entre 0 et 1, la moyenne du meilleur vaut $n / (n + 1)$.''',
+]
+solution = '''L'intervalle mesure $<<g>>$. Le meilleur monte en moyenne de $<<h>>$ au-dessus du bas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'logique:cause'
+retour = '''Le meilleur essai atteint-il le haut à chaque fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce la moyenne du meilleur, ou celle d'un essai quelconque ?'''
+
+[[question.jeu]]
+valeurs = { a = '60', b = '90', n = '2', g = '30', h = '20', r = '80', w1 = '90', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { a = '70', b = '80', n = '4', g = '10', h = '8', r = '78', w1 = '80', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { a = '50', b = '90', n = '7', g = '40', h = '35', r = '85', w1 = '90', w2 = '70' }
+
+[[question]]
+id = 'IA-601.C5.E05'
+type = 'code'
+niveau = 4
+competences = ['IA-601:comparaison_juste']
+enonce = '''Des essais dans l'ordre, chacun avec sa durée d et son score s. Rends le **meilleur score** trouvé en h heures. Un essai qui finit pile à la limite compte. On s'arrête au premier qui dépasse.'''
+corrige = '''
+def dans(essais, h):
+    bon = 0
+    for d, s in essais:
+        h = h - d
+        if h < 0:
+            break
+        bon = max(bon, s)
+    return bon
+'''
+depart = '''
+def dans(essais, h):
+    bon = 0
+    for d, s in essais:
+        h = h - d
+        if h < 0:
+            break
+        bon = ___
+    return bon
+'''
+indices = [
+  '''Que gardes-tu entre l'ancien meilleur et le nouveau score ?''',
+]
+solution = '''Lance-le pour chaque méthode avec le même h : c'est un point de la courbe à budget égal, en heures.'''
+
+[[question.test]]
+appel = '''dans([(2, 70), (2, 78), (2, 74)], 6)'''
+attendu = '''78'''
+message = '''Trois essais courts.'''
+
+[[question.test]]
+appel = '''dans([(5, 71), (5, 76)], 10)'''
+attendu = '''76'''
+message = '''Pile à la limite.'''
+
+[[question.test]]
+appel = '''dans([(4, 80), (9, 88), (1, 82)], 10)'''
+cache = true
+attendu = '''80'''
+message = '''Et si un essai est trop long ?'''
+
+[[question.piege]]
+programme = '''
+def dans(essais, h):
+    bon = 0
+    for d, s in essais:
+        h = h - d
+        if h < 0:
+            break
+        bon = s
+    return bon
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Après 78 puis 74, que contient `bon` ?'''
+
+[[question.piege]]
+programme = '''
+def dans(essais, h):
+    bon = 0
+    for d, s in essais:
+        h = h - d
+        if h <= 0:
+            break
+        bon = max(bon, s)
+    return bon
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Quand il reste zéro heure, l'essai a-t-il eu le temps de finir ?'''
+
+[[question]]
+id = 'IA-601.C5.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:comparaison_juste']
+enonce = '''La nouvelle a 6 boutons et reçoit **60 essais**. La rivale a 2 boutons et reçoit **20 essais**. « Dix essais par bouton : c'est juste. » Quelle expérience dit si l'écart vient du **nombre d'essais** ?'''
+indices = [
+  '''Que faut-il changer, et que faut-il garder fixe ?''',
+]
+solution = '''Si la rivale ne monte plus entre 20 et 60 essais, l'argument des auteurs tient. Sinon, il tombe.'''
+
+[[question.choix]]
+texte = '''Relancer la rivale avec 60 essais'''
+correct = true
+
+[[question.choix]]
+texte = '''Relancer la nouvelle avec 120 essais, pour laisser à ses six boutons le temps d'être réglés'''
+erreur = 'signe:sens'
+retour = '''De quel côté manque-t-il des essais ?'''
+
+[[question.choix]]
+texte = '''Relancer les deux avec d'autres graines, sans changer le nombre d'essais'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que vaudrait encore le rapport des nombres d'essais ?'''
+
+[[question]]
+id = 'IA-601.C5.E07'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:comparaison_juste']
+enonce = '''L'article montre **$<<c>>$ jeux** : avance moyenne de la nouvelle, **$<<a>>$ points**. Il en cache **$<<d>>$**, où elle **perd** de **$<<b>>$** en moyenne. Quelle est son avance moyenne sur tous les jeux, en points ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le total des points gagnés, moins le total des points perdus.''',
+]
+solution = '''$<<g>>$ points gagnés, $<<h>>$ perdus. On divise par le nombre total de jeux.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les jeux cachés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il autant de jeux montrés que de jeux cachés ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'signe:sens'
+retour = '''Sur les jeux cachés, gagne-t-elle des points ?'''
+
+[[question.jeu]]
+valeurs = { c = '4', a = '3', d = '6', b = '1', g = '12', h = '6', r = '0.6', w1 = '3', w2 = '1', w3 = '1.8' }
+
+[[question.jeu]]
+valeurs = { c = '2', a = '6', d = '8', b = '1', g = '12', h = '8', r = '0.4', w1 = '6', w2 = '2.5', w3 = '2' }
+
+[[question.jeu]]
+valeurs = { c = '3', a = '5', d = '7', b = '1', g = '15', h = '7', r = '0.8', w1 = '5', w2 = '2', w3 = '2.2' }
+
+[[question]]
+id = 'IA-601.C5.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:comparaison_juste']
+enonce = '''Deux méthodes, **50 essais** chacune. Pour les deux, le réglage a été choisi **sur le jeu de test**. La comparaison est-elle juste ?'''
+indices = [
+  '''Deux questions : le budget, puis la règle de choix.''',
+]
+solution = '''Le gonflement dépend du bruit des scores de test, et du nombre de réglages vraiment en concurrence. Il peut donc différer d'une méthode à l'autre : rien ne garantit que l'écart soit bon.'''
+
+[[question.choix]]
+texte = '''Le budget est égal, mais les deux scores sont gonflés : il faut un jeu neuf'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui : la même faute est faite des deux côtés, elle se compense donc et l'écart publié est exact'''
+erreur = 'logique:cause'
+retour = '''Deux méthodes mesurées avec des bruits différents gagnent-elles autant au jeu du maximum ?'''
+
+[[question.choix]]
+texte = '''Non, et la nouvelle est la perdante, puisque ses réglages ont vu le test'''
+erreur = 'logique:forme'
+retour = '''Et les réglages de la rivale, qu'ont-ils vu ?'''

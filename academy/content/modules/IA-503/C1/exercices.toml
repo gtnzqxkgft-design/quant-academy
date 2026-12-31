@@ -1,0 +1,306 @@
+
+
+[[question]]
+id = 'IA-503.C1.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-503:compter_ressources']
+enonce = '''Modèle inventé : **$<<n>>$ couches**, largeur **$<<d>>$**, vocabulaire de **$<<v>>$ jetons**. Une seule table, pour l'entrée et la sortie. Combien de poids en tout, en **millions** ? (Sans biais, bloc dense de largeur $4d$.)'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Les couches, puis la table.''',
+]
+solution = '''Couches : $<<g>>$ millions. Table : $<<h>>$ millions.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où sont les vecteurs du vocabulaire ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''Chaque couche a-t-elle sa propre table ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', d = '500', v = '20000', g = '30', h = '10', r = '40', w1 = '30', w2 = '130' }
+
+[[question.jeu]]
+valeurs = { n = '6', d = '1000', v = '30000', g = '72', h = '30', r = '102', w1 = '72', w2 = '252' }
+
+[[question.jeu]]
+valeurs = { n = '20', d = '200', v = '10000', g = '9.6', h = '2', r = '11.6', w1 = '9.6', w2 = '49.6' }
+
+[[question]]
+id = 'IA-503.C1.E02'
+type = 'nombre'
+niveau = 3
+competences = ['IA-503:compter_ressources']
+enonce = '''« Les couches contiennent presque tout. » Vérifie sur un très petit modèle inventé : **2 couches**, largeur **100**, vocabulaire de **50 000 jetons**. Quelle part des poids est dans la **table**, en % ?'''
+reponse = '95.4'
+unite = '%'
+tolerance = '0.1'
+verif = { calcul = '95.4' }
+indices = [
+  '''Compte les deux parts, puis le total.''',
+]
+solution = '''Table : 5 millions. Couches : 240 000. Le rapport vaut $V / (12nd)$. Ici, $12nd = 2\,400$, bien moins que 50 000 : la règle $12nd^2$ seule échoue.'''
+
+[[question.piege]]
+reponse = '4.6'
+erreur = 'signe:sens'
+retour = '''De quelle partie as-tu calculé la part ?'''
+
+[[question.piege]]
+reponse = '20.8'
+erreur = 'methode:notion'
+retour = '''As-tu divisé par le total, ou par les couches ?'''
+
+[[question]]
+id = 'IA-503.C1.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-503:compter_ressources']
+enonce = '''Combien de **jetons** par lot tiennent à l'entraînement ? `go` : la carte. `n` : les couches. `d` : la largeur. `b` : les octets par nombre. L'aller garde ici **10 vecteurs** de longueur `d` par couche et par jeton. On néglige la table, et les scores ne sont pas gardés.'''
+corrige = '''
+def jetons(go, n, d, b):
+    p = 12 * n * d * d
+    fixe = 4 * b * p
+    libre = go * 1e9 - fixe
+    un = 10 * n * d * b
+    return int(libre / un)
+'''
+depart = '''
+def jetons(go, n, d, b):
+    p = 12 * n * d * d
+    fixe = 4 * b * p
+    libre = go * 1e9 - fixe
+    un = ___
+    return int(libre / un)
+'''
+indices = [
+  '''Compte les octets gardés pour un seul jeton, dans toutes les couches.''',
+]
+solution = '''Un jeton garde 10 × n × d nombres. Pour 10 couches de largeur 1 000 en 32 bits : 0,4 Mo. On divise par cela ce que les poids laissent libre.'''
+
+[[question.test]]
+appel = '''jetons(8, 10, 1000, 4)'''
+attendu = '''15200'''
+message = '''Une petite carte, en 32 bits.'''
+
+[[question.test]]
+appel = '''jetons(24, 24, 2000, 4)'''
+attendu = '''2900'''
+message = '''Un modèle plus gros.'''
+
+[[question.test]]
+appel = '''jetons(8, 5, 1000, 2)'''
+cache = true
+attendu = '''75200'''
+message = '''Et tout en 16 bits ?'''
+
+[[question.piege]]
+programme = '''
+def jetons(go, n, d, b):
+    p = 12 * n * d * d
+    fixe = 4 * b * p
+    libre = go * 1e9 - fixe
+    un = 10 * d * b
+    return int(libre / un)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de couches gardent leurs résultats ?'''
+
+[[question.piege]]
+programme = '''
+def jetons(go, n, d, b):
+    p = 12 * n * d * d
+    fixe = 4 * b * p
+    libre = go * 1e9 - fixe
+    un = n * d * b
+    return int(libre / un)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de vecteurs chaque couche garde-t-elle par jeton ?'''
+
+[[question]]
+id = 'IA-503.C1.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-503:compter_ressources']
+enonce = '''Service inventé. Carte : **40 Go**. Poids : **12 Go**. Le modèle a **40 couches** et une largeur de **5 000**. Chaque couche garde une clé et une valeur par jeton, à 2 octets par nombre. Combien de conversations **entières** de **10 000 jetons** tiennent en même temps ?'''
+reponse = '3'
+verif = { calcul = '3' }
+indices = [
+  '''Combien de Go pour une conversation ?''',
+]
+solution = '''Une conversation : $2 \times 40 \times 5\,000 \times 2 \times 10\,000$ octets, soit 8 Go. Il reste 28 Go : $28 / 8 = 3{,}5$.'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''La carte est-elle vide avant la première conversation ?'''
+
+[[question.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu gardé les clés et les valeurs ?'''
+
+[[question.piege]]
+reponse = '4'
+erreur = 'calcul:operation'
+retour = '''La dernière conversation tient-elle en entier ?'''
+
+[[question]]
+id = 'IA-503.C1.E05'
+type = 'nombre'
+niveau = 3
+competences = ['IA-503:compter_ressources']
+enonce = '''Couche de largeur **$<<d>>$**. Un jeton en regarde **$<<c>>$**. On part du coût « 2 opérations par poids », avec $12d^2$ poids. **Par combien** ce coût est-il multiplié quand on ajoute les scores, soit $4dT$ opérations ?'''
+reponse = '<<r>>'
+verif = { calcul = '1+<<c>>/(6*<<d>>)' }
+indices = [
+  '''Le nouveau coût, divisé par l'ancien.''',
+]
+solution = '''Poids : $<<g>>$ opérations. Scores : $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Les produits avec les poids ont-ils disparu ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Un poids coûte-t-il une opération, ou deux ?'''
+
+[[question.jeu]]
+valeurs = { d = '100', c = '300', g = '240000', h = '120000', r = '1.5', w1 = '0.5', w2 = '2' }
+
+[[question.jeu]]
+valeurs = { d = '200', c = '2400', g = '960000', h = '1920000', r = '3', w1 = '2', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { d = '500', c = '9000', g = '6000000', h = '18000000', r = '4', w1 = '3', w2 = '7' }
+
+[[question]]
+id = 'IA-503.C1.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-503:compter_ressources']
+enonce = '''Deux modèles inventés. **A** : 12 couches, largeur 4 000. **B** : 48 couches, largeur 2 000. Même contexte, très long. Lequel dépense le plus en **scores** d'attention pour un jeton ?'''
+indices = [
+  '''Compare les poids, puis le produit couches × largeur.''',
+]
+solution = '''Même nombre de poids : $12 \times 4\,000^2 = 48 \times 2\,000^2$. Mais les scores suivent couches × largeur : 48 000 contre 96 000.'''
+
+[[question.choix]]
+texte = '''B : ses scores coûtent deux fois ceux de A'''
+correct = true
+
+[[question.choix]]
+texte = '''A : sa largeur est double, donc chaque comparaison lui demande deux fois plus d'opérations'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de couches refont ces comparaisons ?'''
+
+[[question.choix]]
+texte = '''Aucun : ils ont autant de poids, donc le même coût'''
+erreur = 'methode:notion'
+retour = '''Le coût des scores se lit-il dans le nombre de poids ?'''
+
+[[question]]
+id = 'IA-503.C1.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-503:compter_ressources']
+enonce = '''Combien de **cartes** louer pour finir à temps ? `pfj` : le compte en pétaflops-jours. `jours` : le délai. `part` : la part utile. Une carte annonce un pétaflop par seconde. (`math.ceil` arrondit à l'entier du dessus.)'''
+corrige = '''
+import math
+
+def cartes(pfj, jours, part):
+    besoin = pfj / jours
+    m = besoin / part
+    return math.ceil(m)
+'''
+depart = '''
+import math
+
+def cartes(pfj, jours, part):
+    besoin = pfj / jours
+    m = ___
+    return math.ceil(m)
+'''
+indices = [
+  '''La vitesse nécessaire, puis ce que chaque carte apporte vraiment.''',
+]
+solution = '''On divise par la part utile, et on arrondit au-dessus : une carte de moins ferait manquer le délai.'''
+
+[[question.test]]
+appel = '''cartes(3000, 30, 0.5)'''
+attendu = '''200'''
+message = '''Un mois, à moitié de la vitesse.'''
+
+[[question.test]]
+appel = '''cartes(1000, 30, 0.5)'''
+attendu = '''67'''
+message = '''Le résultat ne tombe pas juste.'''
+
+[[question.test]]
+appel = '''cartes(100, 7, 0.25)'''
+cache = true
+attendu = '''58'''
+message = '''Et avec des cartes qui attendent beaucoup ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def cartes(pfj, jours, part):
+    besoin = pfj / jours
+    m = besoin * part
+    return math.ceil(m)
+'''
+erreur = 'signe:sens'
+retour = '''Si les cartes travaillent moins bien, en faut-il plus, ou moins ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def cartes(pfj, jours, part):
+    besoin = pfj / jours
+    m = besoin / part
+    return math.floor(m)
+'''
+erreur = 'calcul:operation'
+retour = '''Avec une carte de moins que nécessaire, finis-tu à temps ?'''
+
+[[question]]
+id = 'IA-503.C1.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-503:compter_ressources']
+enonce = '''Un essai inventé traite **9 milliards** de jetons en **2 heures**. L'entraînement en demande **2 160 milliards**. Les arrêts prendront **20 % de la durée totale**. Combien de **jours** en tout ?'''
+reponse = '25'
+unite = 'jours'
+verif = { calcul = '25' }
+indices = [
+  '''Le temps de travail occupe quelle part de la durée totale ?''',
+]
+solution = '''Travail : $2\,160 / 9 \times 2 = 480$ heures. C'est 80 % du total : 600 heures.'''
+
+[[question.piege]]
+reponse = '20'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu laissé une place aux arrêts ?'''
+
+[[question.piege]]
+reponse = '24'
+erreur = 'enonce:mal_lu'
+retour = '''Les 20 % portent-ils sur le travail, ou sur la durée totale ?'''
+
+[[question.piege]]
+reponse = '600'
+erreur = 'unite:conversion'
+retour = '''Est-ce un nombre de jours ?'''

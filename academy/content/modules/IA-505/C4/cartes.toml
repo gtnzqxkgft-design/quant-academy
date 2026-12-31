@@ -1,0 +1,1182 @@
+# Parcours en cartes de IA-505.C4. Optimisation directe : la cible sous pénalité, la formule en trois étapes, ses dérives, ses duels.
+
+[[notion]]
+id = 'IA-505.C4:cible'
+titre = '''La cible sous pénalité'''
+competence = 'IA-505:preference_directe'
+questions = ['P1', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'IA-505.C4:etapes'
+titre = '''La formule en trois étapes'''
+competence = 'IA-505:preference_directe'
+questions = ['P2', 'K01', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'IA-505.C4:derives'
+titre = '''Ce que la perte ne voit pas'''
+competence = 'IA-505:preference_directe'
+questions = ['P3', 'K02', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'IA-505.C4:duel'
+titre = '''Comparer les méthodes'''
+competence = 'IA-505:preference_directe'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'IA-505.C4.P1'
+indices = [
+  '''Multiplie chaque chance par son facteur, puis fais la somme.''',
+]
+solution = '''A : $0{,}3 \times 7 = 2{,}1$. B : $0{,}7$. Donc $2{,}1 / 2{,}8$.'''
+
+[[point.piege]]
+reponse = '2.1'
+erreur = 'methode:etape_oubliee'
+retour = '''La somme des chances vaut-elle encore 1 ?'''
+
+[[point.piege]]
+reponse = '0.875'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu tenu compte de la chance de départ de chacune ?'''
+
+[[point]]
+id = 'IA-505.C4.P2'
+indices = [
+  '''Calcule d'abord $16^{0{,}5}$.''',
+]
+solution = '''$16^{0{,}5} = 4$, puis $4 / (4 + 1)$.'''
+
+[[point.piege]]
+reponse = '0.941'
+erreur = 'methode:etape_oubliee'
+retour = '''Où as-tu utilisé $\beta$ ?'''
+
+[[point.piege]]
+reponse = '0.2'
+erreur = 'signe:sens'
+retour = '''Une marge de 16 favorise-t-elle A, ou B ?'''
+
+[[point]]
+id = 'IA-505.C4.P3'
+indices = [
+  '''Combien A et B avaient-elles ensemble, avant puis après ?''',
+]
+solution = '''$0{,}9 - 0{,}55$.'''
+
+[[point.piege]]
+reponse = '0.55'
+erreur = 'enonce:mal_lu'
+retour = '''Est-ce ce que A et B gardent, ou ce qu'elles perdent ?'''
+
+[[point.piege]]
+reponse = '0.25'
+erreur = 'methode:etape_oubliee'
+retour = '''B a perdu cela. Et A ?'''
+
+[[point]]
+id = 'IA-505.C4.P4'
+indices = [
+  '''Une force, sur la somme des deux forces.''',
+]
+solution = '''$2{,}2 / (2{,}2 + 1{,}8)$.'''
+
+[[point.piege]]
+reponse = '0.688'
+erreur = 'enonce:mal_lu'
+retour = '''Qui est l'adversaire de M1 : la référence, ou M2 ?'''
+
+[[point.piege]]
+reponse = '0.45'
+erreur = 'signe:sens'
+retour = '''Lequel des deux modèles est le plus fort ?'''
+
+[[question]]
+id = 'IA-505.C4.K01'
+type = 'qcm'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Tu as **5 000 paires** déjà jugées, et de quoi payer **un seul** entraînement. Tu veux un modèle meilleur, qui n'écrit qu'**une** réponse par question. Que lances-tu ?'''
+solution = '''Un modèle de note seul ne change pas le modèle qui écrit. Il permettrait de trier plusieurs réponses, mais il faudrait alors les écrire toutes, à chaque question. Les réponses rejetées portent la moitié de l'information.'''
+
+[[question.choix]]
+texte = '''L'ajustement direct du modèle sur les paires'''
+correct = true
+
+[[question.choix]]
+texte = '''L'entraînement d'un modèle de note, qui suffira ensuite à améliorer les réponses'''
+erreur = 'methode:etape_oubliee'
+retour = '''Qui modifie le modèle qui écrit, une fois la note apprise ?'''
+
+[[question.choix]]
+texte = '''L'ajustement sur les seules réponses préférées, sans regarder les réponses rejetées'''
+erreur = 'logique:cause'
+retour = '''Que t'apprend une comparaison dont tu caches la moitié ?'''
+
+[[question]]
+id = 'IA-505.C4.K02'
+type = 'qcm'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''On ajuste un modèle sur une paire. La perte **baisse**. La chance d'écrire la réponse **préférée** a-t-elle forcément **monté** ?'''
+solution = '''La perte ne regarde que l'écart entre les deux réponses.'''
+
+[[question.choix]]
+texte = '''Non, elle a pu baisser'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, car la perte ne descend que si la réponse préférée devient plus probable'''
+erreur = 'logique:cause'
+retour = '''Et si l'autre réponse baissait encore plus vite ?'''
+
+[[question.choix]]
+texte = '''Oui, et d'autant que la chance de l'autre réponse a baissé'''
+erreur = 'notion:confusion'
+retour = '''Combien de réponses possibles existe-t-il, en dehors de ces deux-là ?'''
+
+[[question]]
+id = 'IA-505.C4.K03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Deux réponses possibles. A part d'une chance de **$<<p>>$**, B a le reste. La note multiplie A par **$<<m>>$** et B par **$<<n>>$**. On divise ensuite par la somme. Nouvelle chance de A ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Deux produits, puis leur somme.''',
+]
+solution = '''A pèse $<<g>>$, B pèse $<<h>>$. La somme vaut $<<z>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu divisé par la somme des deux poids ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Où est passée la chance de départ ?'''
+
+[[question.jeu]]
+valeurs = { p = '0.2', m = '8', n = '2', g = '1.6', h = '1.6', z = '3.2', r = '0.5', w1 = '1.6', w2 = '0.8' }
+
+[[question.jeu]]
+valeurs = { p = '0.4', m = '9', n = '2', g = '3.6', h = '1.2', z = '4.8', r = '0.75', w1 = '3.6', w2 = '0.818' }
+
+[[question.jeu]]
+valeurs = { p = '0.1', m = '12', n = '2', g = '1.2', h = '1.8', z = '3', r = '0.4', w1 = '1.2', w2 = '0.857' }
+
+[[question]]
+id = 'IA-505.C4.K04'
+type = 'code'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Écris la chance **idéale** de la première réponse. `q` : les chances de départ. `notes` : les notes. `beta` : le prix de l'éloignement.'''
+corrige = '''
+import math
+
+def ideal(q, notes, beta):
+    w = []
+    for p, n in zip(q, notes):
+        f = math.exp(n / beta)
+        w.append(p * f)
+    z = sum(w)
+    return round(w[0] / z, 3)
+'''
+depart = '''
+import math
+
+def ideal(q, notes, beta):
+    w = []
+    for p, n in zip(q, notes):
+        f = math.exp(n / beta)
+        w.append(___)
+    z = sum(w)
+    return round(w[0] / z, 3)
+'''
+indices = [
+  '''Le poids d'une réponse : son départ, multiplié par son facteur.''',
+]
+solution = '''Chaque poids vaut $q_0 \times e^{n/\beta}$. Avec $\beta = 100$, les facteurs sont proches de 1 : on retrouve presque le départ.'''
+
+[[question.test]]
+appel = '''ideal([0.5, 0.5], [1, 0], 1)'''
+tolerance = '0.001'
+attendu = '''0.731'''
+message = '''Deux chances égales au départ.'''
+
+[[question.test]]
+appel = '''ideal([0.2, 0.8], [2, 0], 1)'''
+tolerance = '0.001'
+attendu = '''0.649'''
+message = '''A part de plus bas.'''
+
+[[question.test]]
+appel = '''ideal([0.2, 0.8], [2, 0], 100)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.203'''
+message = '''Et si s'éloigner coûte très cher ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def ideal(q, notes, beta):
+    w = []
+    for p, n in zip(q, notes):
+        f = math.exp(n / beta)
+        w.append(f)
+    z = sum(w)
+    return round(w[0] / z, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient une réponse que le modèle de départ écrivait rarement ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def ideal(q, notes, beta):
+    w = []
+    for p, n in zip(q, notes):
+        f = math.exp(n * beta)
+        w.append(p * f)
+    z = sum(w)
+    return round(w[0] / z, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Avec un prix de 100, le modèle doit-il beaucoup bouger, ou presque pas ?'''
+
+[[question]]
+id = 'IA-505.C4.K05'
+type = 'qcm'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''On cherche le modèle qui a la meilleure note, moins **β fois** son éloignement du départ. β devient **dix fois plus petit**. Ce meilleur modèle…'''
+solution = '''S'éloigner coûte moins cher : on accepte d'aller plus loin pour une meilleure note.'''
+
+[[question.choix]]
+texte = '''S'éloigne davantage du départ'''
+correct = true
+
+[[question.choix]]
+texte = '''Se rapproche du départ, puisque le nombre qui mesure la pénalité est plus petit'''
+erreur = 'signe:sens'
+retour = '''Si un trajet coûte dix fois moins cher, vas-tu moins loin ?'''
+
+[[question.choix]]
+texte = '''Reste au même endroit, puisque les notes des réponses n'ont pas changé'''
+erreur = 'logique:cause'
+retour = '''Que compare-t-on à la note pour décider de bouger ?'''
+
+[[question]]
+id = 'IA-505.C4.K06'
+type = 'probleme'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''A et B ont **0,5** de chance chacune. Notes : A **2**, B **0**. Prix : **β = 2**. Score net = note moyenne − β × éloignement.'''
+solution = '''Tout miser sur A fait moins bien que ne rien changer. Le meilleur choix est entre les deux.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Le modèle ne bouge pas. Son score net ?'''
+reponse = '1'
+verif = { calcul = '1' }
+solution = '''$0{,}5 \times 2 + 0{,}5 \times 0$, sans pénalité.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Écrit-il A à chaque fois ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'notion:confusion'
+retour = '''L'éloignement est nul. La note moyenne l'est-elle aussi ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Il n'écrit plus que A. Son éloignement vaut **0,69**. Son score net ?'''
+reponse = '0.62'
+verif = { calcul = '0.62' }
+solution = '''$2 - 2 \times 0{,}69$.'''
+
+[[question.partie.piege]]
+reponse = '1.31'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien coûte une unité d'éloignement ?'''
+
+[[question.partie.piege]]
+reponse = '3.38'
+erreur = 'signe:sens'
+retour = '''L'éloignement est-il un gain, ou un coût ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Il écrit A avec une chance de **0,73**. Son éloignement vaut **0,11**. Son score net ?'''
+reponse = '1.24'
+verif = { calcul = '1.24' }
+solution = '''$1{,}46 - 0{,}22$.'''
+
+[[question.partie.piege]]
+reponse = '1.35'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu multiplié l'éloignement par son prix ?'''
+
+[[question.partie.piege]]
+reponse = '1.46'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est la note moyenne. Que faut-il encore retirer ?'''
+
+[[question]]
+id = 'IA-505.C4.K07'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''A a **1 point** de note de plus que B, et **β = 0,1**. Le rapport de leurs chances est multiplié par $e^{1/0{,}1}$. De tête, avec $e^3 \approx 20$ : quel ordre de grandeur ?'''
+indices = [
+  '''Écris 10 comme $3 + 3 + 3 + 1$.''',
+]
+solution = '''$20 \times 20 \times 20 \times 2{,}7 \approx 21\,600$. Un seul point de note écrase presque tout le reste.'''
+
+[[question.choix]]
+texte = '''Environ 20 000'''
+correct = true
+
+[[question.choix]]
+texte = '''Environ 10, soit l'écart de note divisé par le prix de l'éloignement'''
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as trouvé l'exposant. Que reste-t-il à calculer ?'''
+
+[[question.choix]]
+texte = '''Environ 400, soit deux facteurs de 20 multipliés entre eux'''
+erreur = 'calcul:operation'
+retour = '''Combien de fois 3 y a-t-il dans 10 ?'''
+
+[[question]]
+id = 'IA-505.C4.K08'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''« Notre modèle de note est bon. Mettons β **presque à zéro**. » Que devient le modèle idéal ?'''
+solution = '''Une note bonne en moyenne se trompe quelque part. Le maximum va chercher cet endroit.'''
+
+[[question.choix]]
+texte = '''Il n'écrit presque plus que la réponse la mieux notée, même si cette note est une erreur'''
+correct = true
+
+[[question.choix]]
+texte = '''Il écrit toutes les bonnes réponses à parts égales, puisque plus rien ne le retient près de son modèle de départ'''
+erreur = 'notion:confusion'
+retour = '''Que devient le rapport entre deux réponses quand leur écart de note est divisé par presque zéro ?'''
+
+[[question.choix]]
+texte = '''Il revient au modèle de départ, car une pénalité presque nulle ne donne plus aucune raison de changer'''
+erreur = 'signe:sens'
+retour = '''La pénalité pousse-t-elle à bouger, ou à rester ?'''
+
+[[question]]
+id = 'IA-505.C4.K09'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Une réponse a **20 places**. À chaque place, **10 000 mots** sont possibles. Le nombre de réponses s'écrit $10^x$. Combien vaut $x$ ?'''
+reponse = '80'
+verif = { calcul = '80' }
+indices = [
+  '''$10\,000 = 10^4$. On le multiplie par lui-même à chaque place.''',
+]
+solution = '''$(10^4)^{20} = 10^{4 \times 20}$.'''
+
+[[question.piege]]
+reponse = '24'
+erreur = 'calcul:operation'
+retour = '''Pour une puissance de puissance, que fait-on des deux exposants ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu as multiplié 10 000 par 20. Avec deux places, combien de réponses y a-t-il ?'''
+
+[[question]]
+id = 'IA-505.C4.K10'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''β = **$<<c>>$**. Le logarithme de la chance de A passe de $-<<a>>$ à $-<<b>>$, celui de B de $-<<d>>$ à $-<<n>>$. Quel **écart de note** entre A et B se cache là ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De combien chaque logarithme a-t-il bougé ?''',
+]
+solution = '''A bouge de $<<g>>$, B de $<<h>>$. On soustrait, puis on multiplie par β.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le logarithme de la marge. Où est β ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Tu compares les arrivées. D'où partait chaque réponse ?'''
+
+[[question.jeu]]
+valeurs = { c = '0.5', a = '12', b = '10', d = '11', n = '15', g = '2', h = '-4', r = '3', w1 = '6', w2 = '2.5' }
+
+[[question.jeu]]
+valeurs = { c = '0.2', a = '20', b = '17', d = '18', n = '20', g = '3', h = '-2', r = '1', w1 = '5', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { c = '0.4', a = '30', b = '26', d = '25', n = '31', g = '4', h = '-6', r = '4', w1 = '10', w2 = '2' }
+
+[[question]]
+id = 'IA-505.C4.K11'
+type = 'probleme'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''La cible : $q(y) = q_0(y)\,e^{n(y)/\beta} / Z$. Ici $q_0$ est le départ, $n$ la note, $Z$ la somme de tous les poids.'''
+solution = '''La note a disparu de la formule. Il ne reste que des chances, avant et après.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''**Isole** la note $n(y)$.'''
+solution = '''On multiplie par $Z$, on divise par $q_0$, on prend le logarithme, puis on multiplie par $\beta$.'''
+
+[[question.partie.choix]]
+texte = '''$\beta \ln\frac{q}{q_0} + \beta \ln Z$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$\beta \ln\frac{q}{q_0} - \beta \ln Z$'''
+erreur = 'signe:sens'
+retour = '''$Z$ divise à droite. De l'autre côté, que fait-il ?'''
+
+[[question.partie.choix]]
+texte = '''$\frac{1}{\beta} \ln\frac{q}{q_0} + \frac{1}{\beta} \ln Z$'''
+erreur = 'fraction:inverse'
+retour = '''Dans l'exposant, $n$ est divisée par $\beta$. Comment la libères-tu ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''**Soustrais** : $n(A) - n(B)$. Que devient $\beta \ln Z$ ?'''
+solution = '''Le même terme apparaît deux fois, avec des signes contraires.'''
+
+[[question.partie.choix]]
+texte = '''Il disparaît'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Il est doublé, car chacune des deux réponses en apporte un'''
+erreur = 'signe:sens'
+retour = '''On additionne les deux notes, ou on les soustrait ?'''
+
+[[question.partie.choix]]
+texte = '''Il reste, car on ne sait pas calculer sa valeur'''
+erreur = 'logique:cause'
+retour = '''Faut-il connaître un nombre pour le retirer à lui-même ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''L'écart de note vaut $\beta \ln M$, où $M$ est la marge. La chance que A gagne : $\frac{1}{1 + e^{-\text{écart}}}$. **Remplace** : que vaut $e^{-\beta \ln M}$ ?'''
+solution = '''$e^{\ln M} = M$, puis on élève à la puissance $-\beta$.'''
+
+[[question.partie.choix]]
+texte = '''$M^{-\beta}$'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''$M^{\beta}$'''
+erreur = 'signe:sens'
+retour = '''Si la marge grandit, la chance de A doit-elle monter ou baisser ?'''
+
+[[question.partie.choix]]
+texte = '''$e^{-\beta M}$'''
+erreur = 'calcul:operation'
+retour = '''Où est passé le logarithme ?'''
+
+[[question]]
+id = 'IA-505.C4.K12'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''β = **0,5**. L'écart de note caché vaut β fois le **logarithme de la marge**. Quel logarithme donne un écart de note de **2** ?'''
+reponse = '4'
+verif = { calcul = '4' }
+indices = [
+  '''Combien de fois 0,5 dans 2 ?''',
+]
+solution = '''$2 / 0{,}5$.'''
+
+[[question.piege]]
+reponse = '1'
+erreur = 'calcul:operation'
+retour = '''Cherches-tu l'écart de note, ou le logarithme qui le produit ?'''
+
+[[question.piege]]
+reponse = '2.5'
+erreur = 'calcul:operation'
+retour = '''Le prix β s'ajoute-t-il, ou multiplie-t-il ?'''
+
+[[question]]
+id = 'IA-505.C4.K13'
+type = 'code'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Écris la **perte** d'une paire. `a` (la préférée) et `b` donnent chacune le logarithme de sa chance, avant puis après.'''
+corrige = '''
+import math
+
+def perte(a, b, beta):
+    va = a[1] - a[0]
+    vb = b[1] - b[0]
+    e = beta * (va - vb)
+    p = 1 / (1 + math.exp(-e))
+    x = -math.log(p)
+    return round(x, 3)
+'''
+depart = '''
+import math
+
+def perte(a, b, beta):
+    va = a[1] - a[0]
+    vb = b[1] - b[0]
+    e = beta * (___)
+    p = 1 / (1 + math.exp(-e))
+    x = -math.log(p)
+    return round(x, 3)
+'''
+indices = [
+  '''Le logarithme de la marge est une différence de variations.''',
+]
+solution = '''`va - vb` est le logarithme de la marge. Au troisième essai, les deux chances baissent, et la perte passe pourtant sous 0,693, sa valeur de départ.'''
+
+[[question.test]]
+appel = '''perte((-12, -12), (-11, -11), 1)'''
+tolerance = '0.001'
+attendu = '''0.693'''
+message = '''Rien n'a bougé.'''
+
+[[question.test]]
+appel = '''perte((-12, -10), (-11, -15), 0.5)'''
+tolerance = '0.001'
+attendu = '''0.049'''
+message = '''A monte, B descend.'''
+
+[[question.test]]
+appel = '''perte((-5, -6), (-5, -7), 1)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.313'''
+message = '''Et si les deux descendent ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def perte(a, b, beta):
+    va = a[1] - a[0]
+    vb = b[1] - b[0]
+    e = beta * (a[1] - b[1])
+    p = 1 / (1 + math.exp(-e))
+    x = -math.log(p)
+    return round(x, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Si rien n'a bougé, l'écart doit-il dépendre du point de départ ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def perte(a, b, beta):
+    va = a[1] - a[0]
+    vb = b[1] - b[0]
+    e = beta * (va)
+    p = 1 / (1 + math.exp(-e))
+    x = -math.log(p)
+    return round(x, 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que se passe-t-il quand B descend plus vite que A ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def perte(a, b, beta):
+    va = a[1] - a[0]
+    vb = b[1] - b[0]
+    e = beta * (va - vb)
+    p = 1 / (1 + math.exp(e))
+    x = -math.log(p)
+    return round(x, 3)
+'''
+erreur = 'signe:sens'
+retour = '''Quand A prend de l'avance, ta perte monte-t-elle ou descend-elle ?'''
+
+[[question]]
+id = 'IA-505.C4.K14'
+type = 'ordre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Refais la formule sans tes notes. Remets les **étapes** dans l'ordre.'''
+elements = [
+  '''Écrire le meilleur modèle sous pénalité''',
+  '''Isoler la note dans cette formule''',
+  '''Soustraire les notes de deux réponses''',
+  '''Mettre cet écart dans la chance de gagner''',
+  '''Prendre moins le logarithme de cette chance''',
+]
+indices = [
+  '''On part du meilleur modèle possible. On finit par ce que l'on fait baisser.''',
+]
+solution = '''Au milieu, la soustraction élimine la somme impossible à calculer.'''
+
+[[question]]
+id = 'IA-505.C4.K15'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''La chance de A passe de **$<<a>>$** à **$<<b>>$**, celle de B de **$<<c>>$** à **$<<d>>$**. Les autres réponses n'ont **jamais été comparées**. Combien de chance ont-elles gagné, ensemble ?'''
+reponse = '<<r>>'
+forme = 'probabilite'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le total des chances vaut 1, avant comme après.''',
+]
+solution = '''A et B avaient $<<h>>$ ensemble. Elles gardent $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'notion:confusion'
+retour = '''C'est la marge entre A et B. Et les autres réponses ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'enonce:mal_lu'
+retour = '''C'est ce que A et B gardent. Qu'ont-elles perdu ?'''
+
+[[question.piege]]
+reponse = '<<w3>>'
+erreur = 'methode:etape_oubliee'
+retour = '''B a perdu cela. Et A ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.3', b = '0.2', c = '0.4', d = '0.05', g = '0.25', h = '0.7', r = '0.45', w1 = '5.333', w2 = '0.25', w3 = '0.35' }
+
+[[question.jeu]]
+valeurs = { a = '0.2', b = '0.1', c = '0.3', d = '0.05', g = '0.15', h = '0.5', r = '0.35', w1 = '3', w2 = '0.15', w3 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '0.25', b = '0.15', c = '0.35', d = '0.05', g = '0.2', h = '0.6', r = '0.4', w1 = '4.2', w2 = '0.2', w3 = '0.3' }
+
+[[question]]
+id = 'IA-505.C4.K16'
+type = 'code'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Un seul réglage, `w` : le goût pour la longueur. Longueurs : A **1**, B **0**, C **2**. Le score vaut `w` fois la longueur. Écris la chance de la réponse `i` (0 pour A, 1 pour B, 2 pour C).'''
+corrige = '''
+import math
+
+def chance(w, i):
+    e = []
+    for x in [1, 0, 2]:
+        f = math.exp(w * x)
+        e.append(f)
+    z = sum(e)
+    return round(e[i] / z, 3)
+'''
+depart = '''
+import math
+
+def chance(w, i):
+    e = []
+    for x in [1, 0, 2]:
+        f = math.exp(___)
+        e.append(f)
+    z = sum(e)
+    return round(e[i] / z, 3)
+'''
+indices = [
+  '''Le score, c'est le réglage multiplié par la longueur.''',
+]
+solution = '''Quand `w` passe de 0 à 1, A passe de 0,333 à 0,245. C, que personne n'a comparée, passe de 0,333 à 0,665.'''
+
+[[question.test]]
+appel = '''chance(0, 0)'''
+tolerance = '0.001'
+attendu = '''0.333'''
+message = '''Aucun goût pour la longueur.'''
+
+[[question.test]]
+appel = '''chance(1, 0)'''
+tolerance = '0.001'
+attendu = '''0.245'''
+message = '''A, quand le goût monte.'''
+
+[[question.test]]
+appel = '''chance(1, 2)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.665'''
+message = '''Et C, que personne n'a comparée ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def chance(w, i):
+    e = []
+    for x in [1, 0, 2]:
+        f = math.exp(w + x)
+        e.append(f)
+    z = sum(e)
+    return round(e[i] / z, 3)
+'''
+erreur = 'calcul:operation'
+retour = '''Avec w = 0, la longueur doit-elle encore compter ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def chance(w, i):
+    e = []
+    for x in [1, 0, 2]:
+        f = math.exp(w * x)
+        e.append(f)
+    z = sum(e)
+    return round(e[i], 3)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une chance peut-elle dépasser 1 ?'''
+
+[[question]]
+id = 'IA-505.C4.K17'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Les juges préfèrent A (longueur 1) à B (longueur 0). On monte le goût pour la longueur. A **dépasse** B, mais A **baisse** aussi. Pourquoi ?'''
+solution = '''Un même réglage sert à toutes les réponses. Pousser A devant B pousse C encore plus.'''
+
+[[question.choix]]
+texte = '''C, plus longue encore, profite davantage du même réglage'''
+correct = true
+
+[[question.choix]]
+texte = '''La perte contient une erreur de signe, car une réponse préférée devrait voir sa chance augmenter'''
+erreur = 'logique:cause'
+retour = '''La perte regarde-t-elle A seule, ou A par rapport à B ?'''
+
+[[question.choix]]
+texte = '''B récupère une partie de la chance de A, car leurs deux chances sont liées par la comparaison'''
+erreur = 'signe:sens'
+retour = '''B monte-t-elle, dans ce cas ?'''
+
+[[question]]
+id = 'IA-505.C4.K18'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preference_directe']
+enonce = '''β = 0,1. La perte passe de **0,69** à **0,24**. Le logarithme de la chance de A passe de $-40$ à $-55$, celui de B de $-42$ à $-70$. Que fais-tu ?'''
+solution = '''A est devenue $e^{15}$ fois plus rare, plus de trois millions de fois. La perte ne le dit pas.'''
+
+[[question.choix]]
+texte = '''Je lis ce qu'il écrit maintenant : la chance est partie vers des réponses que je n'ai pas vues'''
+correct = true
+
+[[question.choix]]
+texte = '''Je continue : la perte a presque été divisée par trois, donc le modèle écrit bien plus souvent la réponse préférée'''
+erreur = 'logique:cause'
+retour = '''Que dit le passage de −40 à −55 ?'''
+
+[[question.choix]]
+texte = '''Je corrige le calcul : si les deux chances baissent en même temps, la perte aurait dû monter elle aussi'''
+erreur = 'notion:confusion'
+retour = '''Laquelle des deux a baissé le plus ?'''
+
+[[question]]
+id = 'IA-505.C4.K19'
+type = 'probleme'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Trois ajustements inventés déçoivent. Quelle est la **première piste** ?'''
+solution = '''Le prix β règle la distance. Les paires règlent la direction.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''Les paires sont propres. Il répond **presque comme au départ**.'''
+solution = '''S'éloigner lui coûte trop.'''
+
+[[question.partie.choix]]
+texte = '''Un prix β trop grand'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un prix β trop petit'''
+erreur = 'signe:sens'
+retour = '''Un petit prix le retiendrait-il ?'''
+
+[[question.partie.choix]]
+texte = '''Des paires où les longues gagnent'''
+erreur = 'enonce:mal_lu'
+retour = '''Ses réponses ont-elles changé de longueur ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''Les paires sont propres. Il **perd son français**.'''
+solution = '''Il est parti trop loin d'un modèle qui savait écrire.'''
+
+[[question.partie.choix]]
+texte = '''Un prix β trop petit'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un prix β trop grand'''
+erreur = 'signe:sens'
+retour = '''Un grand prix le laisserait-il partir aussi loin ?'''
+
+[[question.partie.choix]]
+texte = '''Des paires où les longues gagnent'''
+erreur = 'enonce:mal_lu'
+retour = '''Que dit l'énoncé sur la qualité des paires ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Il écrit bien, reste proche du départ, mais **délaie un peu partout**.'''
+solution = '''Un autre β changerait la distance, pas la direction.'''
+
+[[question.partie.choix]]
+texte = '''Des paires où les longues gagnent'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Un prix β trop petit'''
+erreur = 'logique:cause'
+retour = '''S'est-il beaucoup éloigné ?'''
+
+[[question.partie.choix]]
+texte = '''Un prix β trop grand'''
+erreur = 'logique:cause'
+retour = '''Un prix élevé donne-t-il envie d'allonger ?'''
+
+[[question]]
+id = 'IA-505.C4.K20'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''« Sans modèle de note, il n'y a plus de note à tromper. Le problème de la **suroptimisation** (trop pousser une note imparfaite) disparaît. » Que réponds-tu ?'''
+solution = '''La note existe encore : c'est β fois le logarithme du rapport entre le modèle et son départ.'''
+
+[[question.choix]]
+texte = '''La note est cachée dans le modèle : la pousser trop loin reste possible'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : sans second modèle, les erreurs des juges ne peuvent plus passer dans les réponses'''
+erreur = 'logique:cause'
+retour = '''D'où viennent les paires qui servent à l'ajustement ?'''
+
+[[question.choix]]
+texte = '''D'accord, à condition que la perte descende encore sur les paires d'entraînement'''
+erreur = 'logique:cause'
+retour = '''Que montre une perte mesurée sur les paires déjà apprises ?'''
+
+[[question]]
+id = 'IA-505.C4.K21'
+type = 'nombre'
+niveau = 2
+competences = ['IA-505:preference_directe']
+enonce = '''Un modèle gagne **$<<a>>$ %** de ses duels contre une référence de **force 1**. Sa chance de gagner est sa force, divisée par la somme des deux forces. Quelle est sa force ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>/(100-<<a>>)' }
+indices = [
+  '''Combien de duels gagnés pour un duel perdu ?''',
+]
+solution = '''$<<a>>$ gagnés pour $<<g>>$ perdus.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Tu compares à la moitié. Combien de duels a-t-il perdus ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''Il gagne plus souvent qu'il ne perd. Sa force est-elle plus petite que 1 ?'''
+
+[[question.jeu]]
+valeurs = { a = '60', g = '40', r = '1.5', w1 = '1.2', w2 = '0.667' }
+
+[[question.jeu]]
+valeurs = { a = '80', g = '20', r = '4', w1 = '1.6', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { a = '75', g = '25', r = '3', w1 = '1.5', w2 = '0.333' }
+
+[[question]]
+id = 'IA-505.C4.K22'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''En résumé de textes, l'optimisation directe gagne environ **61 %** des duels contre des résumés de référence. Quel **écart de score** cela fait-il, en logarithme du rapport des forces ?'''
+reponse = '0.45'
+tolerance = '0.01'
+verif = { calcul = '0.45' }
+indices = [
+  '''Le rapport des forces d'abord, puis son logarithme.''',
+]
+solution = '''$\ln(0{,}61 / 0{,}39) = \ln(1{,}56)$.'''
+
+[[question.piege]]
+reponse = '1.56'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le rapport des forces. Quel calcul reste-t-il ?'''
+
+[[question.piege]]
+reponse = '0.11'
+erreur = 'calcul:operation'
+retour = '''Tu as retiré 50 %. Est-ce ainsi que l'on passe d'une chance à un score ?'''
+
+[[question.piege]]
+reponse = '-0.45'
+erreur = 'signe:sens'
+retour = '''Qui gagne le plus souvent ?'''
+
+[[question]]
+id = 'IA-505.C4.K23'
+type = 'probleme'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Contre les **mêmes références** (force 1), l'optimisation directe gagne **61 %** des duels, et l'optimisation de politique proximale, avec modèle de note, **57 %**.'''
+solution = '''L'écart entre les deux méthodes est bien plus mince que l'écart avec la référence.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''La force de la méthode à **57 %** ?'''
+reponse = '1.33'
+tolerance = '0.01'
+verif = { calcul = '1.33' }
+solution = '''$57 / 43$.'''
+
+[[question.partie.piege]]
+reponse = '1.14'
+erreur = 'calcul:operation'
+retour = '''Tu divises par 50. Combien de duels a-t-elle perdus sur 100 ?'''
+
+[[question.partie.piege]]
+reponse = '0.75'
+erreur = 'fraction:inverse'
+retour = '''Elle gagne plus d'une fois sur deux. Sa force est-elle sous 1 ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''La méthode directe a une force de **1,56**. Quelle chance de battre l'autre le calcul **prédit**-il ?'''
+reponse = '0.54'
+forme = 'probabilite'
+tolerance = '0.01'
+verif = { calcul = '0.54' }
+solution = '''$1{,}56 / (1{,}56 + 1{,}33)$.'''
+
+[[question.partie.piege]]
+reponse = '0.61'
+erreur = 'enonce:mal_lu'
+retour = '''C'est contre la référence. Qui est l'adversaire ici ?'''
+
+[[question.partie.piege]]
+reponse = '1.17'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un rapport de forces. Une chance peut-elle dépasser 1 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''Peux-tu écrire « la méthode directe **a gagné** 54 % de ses duels contre l'autre » ?'''
+solution = '''Le calcul suppose qu'une seule force résume chaque méthode. Un duel direct peut le démentir.'''
+
+[[question.partie.choix]]
+texte = '''Non : c'est une prédiction, pas une mesure'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Oui : les deux méthodes ont affronté les mêmes références, donc le duel a déjà eu lieu'''
+erreur = 'logique:cause'
+retour = '''Quelqu'un a-t-il comparé leurs deux résumés, côte à côte ?'''
+
+[[question.partie.choix]]
+texte = '''Oui, si l'on précise que le nombre a été arrondi au point le plus proche'''
+erreur = 'enonce:mal_lu'
+retour = '''Le problème est-il l'arrondi, ou l'origine du nombre ?'''
+
+[[question]]
+id = 'IA-505.C4.K24'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preference_directe']
+enonce = '''Sur un **autre type** de textes, la méthode directe gagne 36 % des duels, l'autre 26 %. « La méthode directe résiste donc mieux **au changement de domaine**. » Que réponds-tu ?'''
+solution = '''Les deux passent aussi sous 50 % : elles perdent contre la référence.'''
+
+[[question.choix]]
+texte = '''Elle a mieux résisté sur ce test : un seul autre type de textes, et un seul juge'''
+correct = true
+
+[[question.choix]]
+texte = '''D'accord : dix points d'écart suffisent, car une méthode meilleure sur deux types de textes le sera aussi sur les suivants'''
+erreur = 'logique:forme'
+retour = '''Combien de nouveaux types de textes ont été essayés ?'''
+
+[[question.choix]]
+texte = '''Pas d'accord : 36 % est sous la moitié, donc la méthode directe est ici la moins bonne des deux méthodes'''
+erreur = 'enonce:mal_lu'
+retour = '''Contre qui se joue ce duel : la référence, ou l'autre méthode ?'''
+
+[[question]]
+id = 'IA-505.C4.K25'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Dans cette étude, le juge des duels est un **modèle de langage**, GPT-4. Que fais-tu avant d'utiliser un tel juge chez toi ?'''
+solution = '''Un juge automatique est un instrument. On le règle sur ce que l'on veut mesurer.'''
+
+[[question.choix]]
+texte = '''Je compare ses choix à ceux de personnes sur un échantillon de duels'''
+correct = true
+
+[[question.choix]]
+texte = '''Je lui fais juger chaque duel deux fois, et je garde le juge s'il se répète'''
+erreur = 'notion:confusion'
+retour = '''Une balance faussée donne-t-elle deux fois le même poids ?'''
+
+[[question.choix]]
+texte = '''J'augmente le nombre de duels, pour que ses préférences se compensent'''
+erreur = 'logique:cause'
+retour = '''Un penchant pour les textes longs s'efface-t-il avec plus de textes ?'''
+
+[[question]]
+id = 'IA-505.C4.K26'
+type = 'nombre'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''Exemple inventé. Avec modèle de note : **quatre** modèles en mémoire. En direct : **deux**, le modèle et sa copie de départ. Chacun a **7 milliards** de nombres de **2 octets**. Combien de Go (milliards d'octets) économises-tu ?'''
+reponse = '28'
+unite = 'Go'
+verif = { calcul = '28' }
+indices = [
+  '''La taille d'un modèle d'abord.''',
+]
+solution = '''Un modèle pèse 14 Go. On en retire deux.'''
+
+[[question.piege]]
+reponse = '14'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est un modèle. Combien en retires-tu ?'''
+
+[[question.piege]]
+reponse = '56'
+erreur = 'enonce:mal_lu'
+retour = '''C'est tout le premier plan. Que garde le second ?'''
+
+[[question]]
+id = 'IA-505.C4.K27'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''« Que se passe-t-il si **β est très petit** ? »'''
+solution = '''Donne le mécanisme, puis le risque.'''
+
+[[question.choix]]
+texte = '''« L'éloignement ne coûte presque rien : il suit la note, erreurs comprises. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« L'entraînement devient plus prudent, car chaque correction est multipliée par un petit nombre, et le modèle idéal reste proche. »'''
+erreur = 'notion:confusion'
+retour = '''Parles-tu de la vitesse des corrections, ou de l'endroit où elles mènent ?'''
+
+[[question.choix]]
+texte = '''« Les notes comptent moins, car c'est β qui leur donne leur poids face au modèle de départ. »'''
+erreur = 'signe:sens'
+retour = '''Dans $n/\beta$, que fait un petit β ?'''
+
+[[question]]
+id = 'IA-505.C4.K28'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preference_directe']
+enonce = '''« L'article dit que votre modèle de langage est **en secret un modèle de note**. Il peut donc noter une réponse seule ? »'''
+solution = '''Le titre est juste pour les écarts. Il manque une constante pour une note absolue.'''
+
+[[question.choix]]
+texte = '''« Il donne l'écart entre deux réponses à une même question. Pour une seule, il manque β ln Z. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui : on prend le logarithme de la chance de cette réponse, et on obtient directement la note que les juges lui auraient donnée. »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et la chance de départ ? Et la somme de tous les poids ?'''
+
+[[question.choix]]
+texte = '''« Non : la note a été éliminée pendant le calcul, donc le modèle ajusté ne contient plus d'information sur les goûts des juges. »'''
+erreur = 'logique:cause'
+retour = '''Qu'est-ce qui a été éliminé : la note, ou la somme Z ?'''
+
+[[question]]
+id = 'IA-505.C4.K29'
+type = 'qcm'
+niveau = 3
+competences = ['IA-505:preference_directe']
+enonce = '''« **Quand** arrêtez-vous l'ajustement direct ? »'''
+solution = '''Une mesure en dehors des paires apprises, et la version gardée est la meilleure, pas la dernière.'''
+
+[[question.choix]]
+texte = '''« Quand la qualité, jugée sur des réponses neuves, cesse de monter. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Quand la perte sur les paires d'entraînement cesse de descendre, car tout est alors appris. »'''
+erreur = 'logique:cause'
+retour = '''La qualité a-t-elle pu baisser avant ce moment ?'''
+
+[[question.choix]]
+texte = '''« Quand la chance de la réponse rejetée est assez proche de zéro sur chaque paire. »'''
+erreur = 'notion:confusion'
+retour = '''Que sais-tu alors des réponses qui ne sont dans aucune paire ?'''
+
+[[question]]
+id = 'IA-505.C4.K30'
+type = 'qcm'
+niveau = 4
+competences = ['IA-505:preference_directe']
+enonce = '''« Dans quel cas **garderiez-vous** un modèle de note ? »'''
+solution = '''Dis le besoin d'abord, puis le coût : un entraînement de plus, et un juge à surveiller.'''
+
+[[question.choix]]
+texte = '''« Quand je veux noter beaucoup de réponses nouvelles, sans payer un juge à chaque fois. »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Quand les paires sont biaisées, car le modèle de note repère et corrige les erreurs des juges pendant qu'il apprend. »'''
+erreur = 'logique:cause'
+retour = '''Sur quoi le modèle de note est-il entraîné ?'''
+
+[[question.choix]]
+texte = '''« Quand la mémoire manque, car un modèle de note remplace la copie du modèle de départ pendant l'ajustement. »'''
+erreur = 'notion:confusion'
+retour = '''La pénalité d'éloignement peut-elle se calculer sans le départ ?'''

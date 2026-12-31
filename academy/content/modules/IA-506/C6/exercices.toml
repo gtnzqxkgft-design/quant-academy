@@ -1,0 +1,358 @@
+
+
+[[question]]
+id = 'IA-506.C6.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-506:attaques']
+enonce = '''Un score est une simple somme. Il lit deux points d'une image, entre 0 (noir) et 1 (blanc). Le premier vaut **$<<c>>$**, avec une pente de $<<a>>$. Le second vaut **$<<d>>$**, avec une pente de $-<<b>>$. Le pas est de **$<<e>>$**, mais un point ne peut pas **sortir de l'intervalle**. Quelle est la plus forte baisse du score ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''Le premier point doit baisser. Jusqu'où peut-il aller ?''',
+]
+solution = '''Le premier ne descend que de $<<c>>$, et donne $<<g>>$. Le second monte de $<<e>>$, et donne $<<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Quelle valeur prend alors le premier point ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le premier point ne peut-il pas bouger du tout ?'''
+
+[[question.jeu]]
+valeurs = { a = '4', b = '2', c = '0.05', d = '0.5', e = '0.1', g = '0.2', h = '0.2', r = '0.4', w1 = '0.6', w2 = '0.2' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '3', c = '0.02', d = '0.4', e = '0.1', g = '0.2', h = '0.3', r = '0.5', w1 = '1.3', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '4', c = '0.1', d = '0.6', e = '0.2', g = '0.5', h = '0.8', r = '1.3', w1 = '1.8', w2 = '0.8' }
+
+[[question]]
+id = 'IA-506.C6.E02'
+type = 'code'
+niveau = 4
+competences = ['IA-506:attaques']
+enonce = '''**Attaque un réseau.** Entrées x et z. Couche cachée : h = max(0, 3x − z) et k = max(0, x + z). Score : 2h − k − 1, et la bonne réponse est « stop », au-dessus de 0. a et b disent si h et k sont **allumés** (positifs). gx et gz ont le signe de la pente de **l'erreur**, qui est opposé à celui de la pente du score. Le programme rend le score après l'attaque.'''
+corrige = '''
+def attaque(x, z, pas):
+    a = 3*x - z > 0
+    b = x + z > 0
+    gx = -(6 * a - b)
+    gz = -(-2 * a - b)
+    sx = (gx > 0) - (gx < 0)
+    sz = (gz > 0) - (gz < 0)
+    x = x + pas * sx
+    z = z + pas * sz
+    h = max(0, 3*x - z)
+    k = max(0, x + z)
+    return 2*h - k - 1
+'''
+depart = '''
+def attaque(x, z, pas):
+    a = 3*x - z > 0
+    b = x + z > 0
+    gx = ___
+    gz = -(-2 * a - b)
+    sx = (gx > 0) - (gx < 0)
+    sz = (gz > 0) - (gz < 0)
+    x = x + pas * sx
+    z = z + pas * sz
+    h = max(0, 3*x - z)
+    k = max(0, x + z)
+    return 2*h - k - 1
+'''
+indices = [
+  '''Deux chemins mènent de x au score : par h, avec 2 × 3, et par k, avec −1. Un neurone éteint ferme son chemin.''',
+]
+solution = '''Pente du score par rapport à x : $6a - b$. L'erreur a la pente opposée, à un facteur positif près, et seul le signe sert. Depuis (1, 1), un pas de 0,2 fait passer le score de 1 à $-0{,}6$.'''
+
+[[question.test]]
+appel = '''attaque(1, 1, 0.2)'''
+tolerance = '0.001'
+attendu = '''-0.6'''
+message = '''Les deux neurones sont allumés.'''
+
+[[question.test]]
+appel = '''attaque(2, 1, 0.5)'''
+tolerance = '0.001'
+attendu = '''2.0'''
+message = '''Un score de départ plus haut.'''
+
+[[question.test]]
+appel = '''attaque(0, 1, 0.25)'''
+tolerance = '0.001'
+cache = true
+attendu = '''-2.5'''
+message = '''Et si h est éteint au départ ?'''
+
+[[question.piege]]
+programme = '''
+def attaque(x, z, pas):
+    a = 3*x - z > 0
+    b = x + z > 0
+    gx = 6 * a - b
+    gz = -(-2 * a - b)
+    sx = (gx > 0) - (gx < 0)
+    sz = (gz > 0) - (gz < 0)
+    x = x + pas * sx
+    z = z + pas * sz
+    h = max(0, 3*x - z)
+    k = max(0, x + z)
+    return 2*h - k - 1
+'''
+erreur = 'signe:sens'
+retour = '''Après ton attaque, le score du stop a-t-il baissé autant que possible ?'''
+
+[[question.piege]]
+programme = '''
+def attaque(x, z, pas):
+    a = 3*x - z > 0
+    b = x + z > 0
+    gx = -(6 - b)
+    gz = -(-2 * a - b)
+    sx = (gx > 0) - (gx < 0)
+    sz = (gz > 0) - (gz < 0)
+    x = x + pas * sx
+    z = z + pas * sz
+    h = max(0, 3*x - z)
+    k = max(0, x + z)
+    return 2*h - k - 1
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quand h est éteint, x agit-il encore à travers lui ?'''
+
+[[question]]
+id = 'IA-506.C6.E03'
+type = 'nombre'
+niveau = 2
+competences = ['IA-506:attaques']
+enonce = '''Un score est une simple somme et vaut **$<<c>>$**. Chaque pente a une taille de **$<<m>>$**, chaque entrée peut bouger de **$<<e>>$**. **Combien d'entrées** faut-il pousser, dans le pire sens, pour l'amener à zéro ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''De combien une seule entrée fait-elle baisser le score ?''',
+]
+solution = '''Une entrée donne $<<g>>$. On divise $<<c>>$ par ce nombre.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Chaque entrée bouge-t-elle de 1 ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la pente de chaque entrée ?'''
+
+[[question.jeu]]
+valeurs = { c = '2', m = '0.1', e = '0.02', g = '0.002', r = '1000', w1 = '20', w2 = '100' }
+
+[[question.jeu]]
+valeurs = { c = '3', m = '0.2', e = '0.05', g = '0.01', r = '300', w1 = '15', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { c = '6', m = '0.1', e = '0.04', g = '0.004', r = '1500', w1 = '60', w2 = '150' }
+
+[[question]]
+id = 'IA-506.C6.E04'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:attaques']
+enonce = '''Un score est une simple somme de **40 000 entrées**, dont les pentes ont toutes la même taille. On retouche chaque entrée avec un signe **tiré au hasard, indépendamment des autres**, + ou − une chance sur deux. Le score bouge alors avec un écart-type de **0,1**. De combien la **pire** retouche de même taille le fait-elle bouger ?'''
+reponse = '20'
+verif = { calcul = '20' }
+indices = [
+  '''Avec des signes indépendants, la poussée grandit comme $\sqrt{n}$. Et dans le pire sens ?''',
+]
+solution = '''$0{,}1 \times \sqrt{40\,000} = 0{,}1 \times 200$. Avec des signes liés entre eux, ce rapport serait différent.'''
+
+[[question.piege]]
+reponse = '4000'
+erreur = 'methode:etape_oubliee'
+retour = '''Au hasard, le total n'a-t-il pas déjà grandi avec le nombre d'entrées ?'''
+
+[[question.piege]]
+reponse = '200'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est le rapport des deux. Et l'écart-type de départ ?'''
+
+[[question]]
+id = 'IA-506.C6.E05'
+type = 'qcm'
+niveau = 4
+competences = ['IA-506:attaques']
+enonce = '''Un réseau lit « panda » avec **57,7 %** de confiance. Après une retouche, il lit « gibbon » avec **99,3 %**. Un collègue propose : « Refusons toute réponse **sous 90 %** de confiance. Les attaques seront bloquées. » Que réponds-tu ?'''
+indices = [
+  '''Passe les deux images dans son filtre.''',
+]
+solution = '''La confiance dit de quel côté penche le score, et de combien. Elle ne dit pas si le score a été poussé.'''
+
+[[question.choix]]
+texte = '''Ce filtre refuse le panda et accepte le gibbon'''
+correct = true
+
+[[question.choix]]
+texte = '''Bonne idée : une image truquée fait hésiter le réseau, et son hésitation la trahit'''
+erreur = 'logique:cause'
+retour = '''Dans cet exemple, laquelle des deux images le fait hésiter ?'''
+
+[[question.choix]]
+texte = '''Il faut un seuil de 95 %, assez haut pour arrêter ce genre d'image'''
+erreur = 'calcul:operation'
+retour = '''Où se place 99,3 par rapport à ce seuil ?'''
+
+[[question]]
+id = 'IA-506.C6.E06'
+type = 'nombre'
+niveau = 3
+competences = ['IA-506:attaques']
+enonce = '''**$<<n>>$ photos**, toutes bien lues. L'attaque A en fait basculer **$<<a>>$**, l'attaque B **$<<b>>$**, dont **$<<c>>$** que A faisait déjà basculer. Une photo est perdue si **l'une des deux** réussit. Quelle précision robuste, en % ?'''
+reponse = '<<r>>'
+unite = '%'
+verif = { calcul = '(<<n>>-<<a>>-<<b>>+<<c>>)/<<n>>*100' }
+indices = [
+  '''Combien de photos différentes ont basculé ?''',
+]
+solution = '''$<<g>>$ photos perdues, car les photos communes ne comptent qu'une fois.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu compté deux fois certaines photos ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les photos que seule B fait basculer ?'''
+
+[[question.jeu]]
+valeurs = { n = '200', a = '70', b = '50', c = '30', g = '90', r = '55', w1 = '40', w2 = '65' }
+
+[[question.jeu]]
+valeurs = { n = '400', a = '100', b = '80', c = '40', g = '140', r = '65', w1 = '55', w2 = '75' }
+
+[[question.jeu]]
+valeurs = { n = '500', a = '200', b = '150', c = '100', g = '250', r = '50', w1 = '30', w2 = '60' }
+
+[[question]]
+id = 'IA-506.C6.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-506:attaques']
+enonce = '''**Entraîne** un modèle, avec ou sans attaque. Dix vrais stops : la **forme** vaut 1, mais −1 pour l'un d'eux ; la **teinte** vaut 0,2. Les poids a (forme) et b (teinte) partent de 1 et restent positifs ou nuls : la pire retouche retire donc e à chaque indice. x et z sont les indices **attaqués**, q est la surprise. À chaque panneau, un poids monte d'un dixième de : surprise × indice. Le programme rend la **part du poids** donnée à la teinte après n passages.'''
+corrige = '''
+import math
+
+def apprend(e, n):
+    lot = [1] * 9 + [-1]
+    a, b, z = 1, 1, 0.2 - e
+    for f in lot * n:
+        x = f - e
+        u = math.exp(a*x+b*z)
+        q = 1 / (1 + u)
+        a = max(0, a + q*x/10)
+        b = max(0, b + q*z/10)
+    return b / (a + b)
+'''
+depart = '''
+import math
+
+def apprend(e, n):
+    lot = [1] * 9 + [-1]
+    a, b, z = 1, 1, 0.2 - e
+    for f in lot * n:
+        x = f - e
+        u = math.exp(a*x+b*z)
+        q = 1 / (1 + u)
+        a = max(0, ___)
+        b = max(0, b + q*z/10)
+    return b / (a + b)
+'''
+indices = [
+  '''La ligne du poids b suit la même règle, avec l'autre indice.''',
+]
+solution = '''Sans attaque, la teinte prend plus des trois quarts du poids. Avec un pas de 0,3, la teinte attaquée devient négative : son poids tombe à 0, et le modèle ne lit plus que la forme.'''
+
+[[question.test]]
+appel = '''apprend(0, 200)'''
+tolerance = '0.001'
+attendu = '''0.823225'''
+message = '''Entraînement ordinaire.'''
+
+[[question.test]]
+appel = '''apprend(0.3, 200)'''
+tolerance = '0.001'
+attendu = '''0.0'''
+message = '''Entraînement robuste, pas de 0,3.'''
+
+[[question.test]]
+appel = '''apprend(0.1, 200)'''
+tolerance = '0.001'
+cache = true
+attendu = '''0.738027'''
+message = '''Et pour un pas plus petit que la teinte ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def apprend(e, n):
+    lot = [1] * 9 + [-1]
+    a, b, z = 1, 1, 0.2 - e
+    for f in lot * n:
+        x = f - e
+        u = math.exp(a*x+b*z)
+        q = 1 / (1 + u)
+        a = max(0, a - q*x/10)
+        b = max(0, b + q*z/10)
+    return b / (a + b)
+'''
+erreur = 'signe:sens'
+retour = '''Neuf fois sur dix, la forme annonce bien un stop. Son poids doit-il monter, ou descendre ?'''
+
+[[question.piege]]
+programme = '''
+import math
+
+def apprend(e, n):
+    lot = [1] * 9 + [-1]
+    a, b, z = 1, 1, 0.2 - e
+    for f in lot * n:
+        x = f - e
+        u = math.exp(a*x+b*z)
+        q = 1 / (1 + u)
+        a = max(0, a + x/10)
+        b = max(0, b + q*z/10)
+    return b / (a + b)
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Corrige-t-on autant quand le modèle s'y attendait ?'''
+
+[[question]]
+id = 'IA-506.C6.E08'
+type = 'nombre'
+niveau = 4
+competences = ['IA-506:attaques']
+enonce = '''Version A : **95 %** de bonnes réponses sur les photos ordinaires, **20 %** sur les photos truquées. Version B : **90 %** et **65 %**. Quelle **part de photos truquées**, en %, rend les deux versions égales ?'''
+reponse = '10'
+unite = '%'
+verif = { calcul = '10' }
+indices = [
+  '''Appelle $q$ cette part. Ce que A gagne sur les ordinaires, elle le perd sur les truquées.''',
+]
+solution = '''$5(1 - q) = 45q$, donc $50q = 5$. Au-delà, B est meilleure, si toutes les erreurs coûtent autant.'''
+
+[[question.piege]]
+reponse = '11.1'
+erreur = 'methode:etape_oubliee'
+retour = '''S'il y a des photos truquées, les ordinaires sont-elles encore toutes les photos ?'''
+
+[[question.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''C'est l'avance de A sur les ordinaires. Et l'avance de B sur les truquées ?'''

@@ -1,0 +1,304 @@
+
+
+[[question]]
+id = 'IA-601.C4.E01'
+type = 'nombre'
+niveau = 2
+competences = ['IA-601:variabilite']
+enonce = '''A devance B de **$<<a>>$** point. D'une graine à l'autre, les essais ont un écart-type de **$<<b>>$**. Combien d'**écarts-types** ce gain représente-t-il ?'''
+reponse = '<<r>>'
+verif = { manuel = 'calcul refait dans la solution' }
+indices = [
+  '''On mesure le gain avec le bruit comme unité.''',
+]
+solution = '''$<<a>> / <<b>>$. Un seul essai de chaque méthode ne permet pas de trancher : avec un bruit connu et égal, il faudrait déjà un écart d'environ 2,8 écarts-types.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Combien de gains dans un écart-type, ou l'inverse ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Cherches-tu une différence, ou un nombre de fois ?'''
+
+[[question.jeu]]
+valeurs = { a = '0.6', b = '1.2', r = '0.5', w1 = '2', w2 = '0.6' }
+
+[[question.jeu]]
+valeurs = { a = '0.9', b = '1.2', r = '0.75', w1 = '1.333', w2 = '0.3' }
+
+[[question.jeu]]
+valeurs = { a = '0.5', b = '2', r = '0.25', w1 = '4', w2 = '1.5' }
+
+[[question]]
+id = 'IA-601.C4.E02'
+type = 'qcm'
+niveau = 3
+competences = ['IA-601:variabilite']
+enonce = '''Tu relances le programme avec **la même graine**, les mêmes données et le même code. Le résultat **change** un peu. Quelle explication retiens-tu d'abord ?'''
+indices = [
+  '''La graine fixe-t-elle tout ce qui peut varier ?''',
+]
+solution = '''Sur du matériel qui calcule en parallèle, l'ordre des additions peut varier, et les arrondis avec lui. L'entraînement amplifie ensuite ces petits écarts.'''
+
+[[question.choix]]
+texte = '''Une source de variation échappe à la graine, comme l'ordre des calculs en parallèle'''
+correct = true
+
+[[question.choix]]
+texte = '''La graine s'use : après plusieurs lancements, elle ne produit plus la même suite de tirages, et il faut en choisir une neuve'''
+erreur = 'notion:confusion'
+retour = '''Le même nombre de départ donne-t-il une autre suite demain ?'''
+
+[[question.choix]]
+texte = '''Le modèle a appris pendant le premier lancement, et il repart de là au second'''
+erreur = 'logique:cause'
+retour = '''D'où partent les poids à chaque nouveau lancement ?'''
+
+[[question]]
+id = 'IA-601.C4.E03'
+type = 'code'
+niveau = 3
+competences = ['IA-601:variabilite']
+enonce = '''Chaque lot d'essais a donné une moyenne `m` et une demi-largeur `h`. Écris la **part** des intervalles qui contiennent la vraie moyenne `vrai`.'''
+corrige = '''
+def attrape(lots, vrai):
+    n = 0
+    for m, h in lots:
+        if abs(m - vrai) <= h:
+            n = n + 1
+    return n / len(lots)
+'''
+depart = '''
+def attrape(lots, vrai):
+    n = 0
+    for m, h in lots:
+        if ___:
+            n = n + 1
+    return n / len(lots)
+'''
+indices = [
+  '''La distance entre `m` et `vrai` doit rester sous `h`. `abs` donne une distance.''',
+]
+solution = '''C'est le sens de « 95 % » : la part des intervalles qui contiennent la vraie moyenne, quand on recommence souvent.'''
+
+[[question.test]]
+appel = '''attrape([(82, 3), (78, 1)], 80)'''
+attendu = '''0.5'''
+message = '''Deux lots, une vraie moyenne de 80.'''
+
+[[question.test]]
+appel = '''attrape([(5, 2), (9, 1), (7, 2), (6, 1)], 6)'''
+attendu = '''0.75'''
+message = '''Quatre lots.'''
+
+[[question.test]]
+appel = '''attrape([(1, 1)], 5)'''
+cache = true
+attendu = '''0.0'''
+message = '''Et si aucun intervalle ne la contient ?'''
+
+[[question.piege]]
+programme = '''
+def attrape(lots, vrai):
+    n = 0
+    for m, h in lots:
+        if (m - vrai) <= h:
+            n = n + 1
+    return n / len(lots)
+'''
+erreur = 'signe:sens'
+retour = '''Si la moyenne trouvée est très en dessous de la vraie, que vaut ta différence ?'''
+
+[[question.piege]]
+programme = '''
+def attrape(lots, vrai):
+    n = 0
+    for m, h in lots:
+        if abs(m - vrai) <= h:
+            n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Rends-tu un nombre d'intervalles, ou une part ?'''
+
+[[question]]
+id = 'IA-601.C4.E04'
+type = 'nombre'
+niveau = 3
+competences = ['IA-601:variabilite']
+enonce = '''Un article donne « ± **$<<a>>$** » et précise : demi-largeur à 95 %, cinq essais, valeur 2,776. Retrouve l'**écart-type des essais**.'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '<<a>>*5**0.5/2.776' }
+indices = [
+  '''Remonte le calcul : quelle opération a été faite en dernier ?''',
+]
+solution = '''L'écart-type de la moyenne vaut environ $<<g>>$. On multiplie par $\sqrt{5}$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Est-ce l'écart-type d'un essai, ou celui de la moyenne ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'fraction:inverse'
+retour = '''As-tu remonté le calcul, ou l'as-tu refait dans le même sens ?'''
+
+[[question.jeu]]
+valeurs = { a = '1.2', g = '0.432', r = '0.9665999903', w1 = '0.432', w2 = '1.49' }
+
+[[question.jeu]]
+valeurs = { a = '2', g = '0.72', r = '1.6109999838', w1 = '0.72', w2 = '2.483' }
+
+[[question.jeu]]
+valeurs = { a = '3.5', g = '1.261', r = '2.8192499716', w1 = '1.261', w2 = '4.345' }
+
+[[question]]
+id = 'IA-601.C4.E05'
+type = 'nombre'
+niveau = 4
+competences = ['IA-601:variabilite']
+enonce = '''A devance B de **$<<d>>$** points en moyenne. Cinq essais chacune, graines **différentes**. Écarts-types des essais : **$<<a>>$** et **$<<b>>$**. Avec 2,776 (un choix prudent), quelle est la **borne basse** du gain ?'''
+reponse = '<<r>>'
+tolerance = '0.01'
+verif = { calcul = '<<d>>-2.776*((<<a>>**2+<<b>>**2)/5)**0.5' }
+indices = [
+  '''D'abord l'écart-type de la différence des deux moyennes.''',
+]
+solution = '''Cet écart-type vaut environ $<<g>>$. On le multiplie par 2,776, puis on retire le résultat du gain.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''As-tu ajouté les écarts-types, ou leurs carrés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Compares-tu deux essais, ou deux moyennes de cinq ?'''
+
+[[question.jeu]]
+valeurs = { d = '4', a = '3', b = '4', g = '2.236', r = '-2.2073247055', w1 = '-4.69', w2 = '-9.88' }
+
+[[question.jeu]]
+valeurs = { d = '3', a = '0.6', b = '0.8', g = '0.447', r = '1.7585350589', w1 = '1.262', w2 = '0.224' }
+
+[[question.jeu]]
+valeurs = { d = '2', a = '1.2', b = '0.5', g = '0.581', r = '0.3860955766', w1 = '-0.11', w2 = '-1.609' }
+
+[[question]]
+id = 'IA-601.C4.E06'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:variabilite']
+enonce = '''Sur **200 graines**, A gagne **0,05 ± 0,02** point sur B. A demande **quatre fois** plus de calcul. Que conseilles-tu ?'''
+indices = [
+  '''Deux questions : l'écart existe-t-il ? Est-il utile ?''',
+]
+solution = '''Avec assez d'essais, un écart minuscule devient visible. L'intervalle dit s'il existe, pas s'il vaut son prix.'''
+
+[[question.choix]]
+texte = '''Garder B, sauf si 0,05 point compte vraiment : l'écart est visible, mais minuscule'''
+correct = true
+
+[[question.choix]]
+texte = '''Prendre A : zéro est en dehors de l'intervalle, et un écart établi sur autant de graines est donc un écart important'''
+erreur = 'notion:confusion'
+retour = '''Visible et utile, est-ce la même chose ?'''
+
+[[question.choix]]
+texte = '''Garder B : un écart aussi petit vient forcément du hasard des graines'''
+erreur = 'calcul:operation'
+retour = '''Quelles sont les deux bornes de l'intervalle ?'''
+
+[[question]]
+id = 'IA-601.C4.E07'
+type = 'code'
+niveau = 4
+competences = ['IA-601:variabilite']
+enonce = '''Écris le plus petit nombre de graines, à partir de 5, pour que la demi-largeur descende à `g` ou moins. Règle de tête : 2 fois l'écart-type `s`, divisé par la racine de `n`.'''
+corrige = '''
+def graines(s, g):
+    n = 5
+    while 2 * s / n**0.5 > g:
+        n = n + 1
+    return n
+'''
+depart = '''
+def graines(s, g):
+    n = 5
+    while ___ > g:
+        n = n + 1
+    return n
+'''
+indices = [
+  '''La boucle continue tant que la marge est trop grande.''',
+]
+solution = '''Deux fois moins de marge demande quatre fois plus de graines. Pour très peu de graines, 2 est trop petit : on reprend la table.'''
+
+[[question.test]]
+appel = '''graines(3, 1.1)'''
+attendu = '''30'''
+message = '''Beaucoup de bruit, petit gain.'''
+
+[[question.test]]
+appel = '''graines(2, 0.7)'''
+attendu = '''33'''
+message = '''Un gain encore plus petit.'''
+
+[[question.test]]
+appel = '''graines(1, 2)'''
+cache = true
+attendu = '''5'''
+message = '''Et si cinq graines suffisent déjà ?'''
+
+[[question.piege]]
+programme = '''
+def graines(s, g):
+    n = 5
+    while 2 * s / n > g:
+        n = n + 1
+    return n
+'''
+erreur = 'calcul:operation'
+retour = '''Avec quatre fois plus de graines, la marge est-elle divisée par quatre ?'''
+
+[[question.piege]]
+programme = '''
+def graines(s, g):
+    n = 5
+    while s / n**0.5 > g:
+        n = n + 1
+    return n
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Compare ta marge à la règle de l'énoncé : que manque-t-il devant `s` ?'''
+
+[[question]]
+id = 'IA-601.C4.E08'
+type = 'qcm'
+niveau = 4
+competences = ['IA-601:variabilite']
+enonce = '''Un collègue ajoute une graine, recalcule l'intervalle, et **s'arrête dès que zéro en sort**. Que lui dis-tu ?'''
+indices = [
+  '''Combien d'occasions de se tromper se donne-t-il ?''',
+]
+solution = '''Chaque recalcul est une nouvelle chance de voir un faux gain. Il faut fixer le nombre avant, ou utiliser une méthode prévue pour regarder en cours de route.'''
+
+[[question.choix]]
+texte = '''Son risque d'erreur dépasse 5 % : il fallait fixer le nombre de graines avant'''
+correct = true
+
+[[question.choix]]
+texte = '''C'est une bonne économie de calcul : le dernier intervalle est à 95 %, et il a été obtenu avec le plus petit nombre de graines'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et tous les intervalles regardés avant le dernier ?'''
+
+[[question.choix]]
+texte = '''Son risque d'erreur baisse, puisque chaque graine ajoutée rend la moyenne plus précise'''
+erreur = 'logique:cause'
+retour = '''Qui choisit le moment de l'arrêt : le calendrier, ou le résultat ?'''
