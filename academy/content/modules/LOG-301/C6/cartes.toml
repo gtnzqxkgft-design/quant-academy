@@ -1,0 +1,997 @@
+# Parcours en cartes de LOG-301.C6. Règles rapides. Tournée fictive, rues en damier, km : dépôt (A 3, B 5, C 12, D 7, E 6), A (B 2, C 9, D 4, E 5), B (C 7, D 6, E 7), C (D 5, E 6), D (E 1). Plus proche voisin 30, un échange 26, deux échanges 24, optimum 24 (120 ordres essayés), borne 21. Camions de 10 t : 5, 4, 4, 3, 2, 2 : règle 3, minimum 2.
+
+[[notion]]
+id = 'LOG-301.C6:regle'
+titre = '''Une règle simple'''
+competence = 'LOG-301:heuristique'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'LOG-301.C6:echange'
+titre = '''Améliorer par échanges'''
+competence = 'LOG-301:heuristique'
+questions = ['P2', 'K02', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'LOG-301.C6:camion'
+titre = '''Remplir des camions'''
+competence = 'LOG-301:heuristique'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'LOG-301.C6:assez'
+titre = '''Assez bon ?'''
+competence = 'LOG-301:heuristique'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'LOG-301.C6.P1'
+indices = [
+  '''Du dépôt à A, de A à B, de B à C, puis le retour.''',
+]
+solution = '''$3 + 2 + 7 + 12$.'''
+
+[[point.piege]]
+reponse = '12'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le retour au dépôt ?'''
+
+[[point.piege]]
+reponse = '20'
+erreur = 'enonce:mal_lu'
+retour = '''Après A, le plus proche se mesure-t-il depuis A, ou depuis le dépôt ?'''
+
+[[point]]
+id = 'LOG-301.C6.P2'
+indices = [
+  '''Ce que l'on retire, moins ce que l'on ajoute.''',
+]
+solution = '''$18 - 14$.'''
+
+[[point.piege]]
+reponse = '18'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les deux nouveaux trajets ?'''
+
+[[point.piege]]
+reponse = '-4'
+erreur = 'signe:sens'
+retour = '''La tournée est-elle plus courte, ou plus longue ?'''
+
+[[point]]
+id = 'LOG-301.C6.P3'
+indices = [
+  '''Divise, puis arrondis vers le haut.''',
+]
+solution = '''$47 \div 20 = 2{,}35$ : deux camions ne suffisent pas.'''
+
+[[point.piege]]
+reponse = '2'
+erreur = 'calcul:operation'
+retour = '''Que fais-tu des sept palettes qui restent ?'''
+
+[[point.piege]]
+reponse = '2.35'
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on louer un tiers de camion ?'''
+
+[[point]]
+id = 'LOG-301.C6.P4'
+indices = [
+  '''L'écart, comparé au plan trouvé.''',
+]
+solution = '''$6 \div 30$.'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Des kilomètres, ou des pour cent ?'''
+
+[[point.piege]]
+reponse = '80'
+erreur = 'enonce:mal_lu'
+retour = '''L'écart, ou le reste ?'''
+
+[[point.piege]]
+reponse = '0.2'
+erreur = 'unite:pourcentage_decimal'
+retour = '''As-tu multiplié par 100 ?'''
+
+[[question]]
+id = 'LOG-301.C6.K01'
+type = 'qcm'
+niveau = 1
+competences = ['LOG-301:heuristique']
+enonce = '''Les camions partent dans **cinq minutes**. Ton programme exact demande **deux heures**. Que fais-tu ?'''
+solution = '''Un plan correct à temps vaut mieux qu'un plan idéal après le départ. Ce soir, on comparera les deux, et l'on saura ce que la hâte nous a coûté.'''
+
+[[question.choix]]
+texte = '''Une règle simple tout de suite, et je mesure ce soir'''
+correct = true
+
+[[question.choix]]
+texte = '''Je fais attendre les camions deux heures, puisque le meilleur plan rattrapera ce retard sur la route'''
+erreur = 'logique:cause'
+retour = '''Que diront les clients de la première heure ?'''
+
+[[question.choix]]
+texte = '''Je tire l'ordre au hasard'''
+erreur = 'logique:cause'
+retour = '''Connais-tu une règle meilleure, et aussi rapide ?'''
+
+[[question]]
+id = 'LOG-301.C6.K02'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:heuristique']
+enonce = '''Sur la carte, la ligne de ta tournée **se croise elle-même**. Qu'est-ce que cela t'apprend ?'''
+solution = '''Défaire le croisement raccourcit le trajet, à vol d'oiseau. Sur de vraies routes, c'est presque aussi sûr. Un simple coup d'œil trouve donc une amélioration.'''
+
+[[question.choix]]
+texte = '''Que je peux la raccourcir'''
+correct = true
+
+[[question.choix]]
+texte = '''Que les clients sont mal placés, et qu'aucune tournée ne pourrait éviter de passer deux fois au même endroit'''
+erreur = 'logique:cause'
+retour = '''Et si tu parcourais un morceau dans l'autre sens ?'''
+
+[[question.choix]]
+texte = '''Rien'''
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu essayé d'échanger les deux trajets qui se croisent ?'''
+
+[[question]]
+id = 'LOG-301.C6.K03'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Cinq arrêts. Distances, en km. **Du dépôt** : A 3, B 5, C 12, D 7, E 6. **De A** : B 2, C 9, D 4, E 5. **De B** : C 7, D 6, E 7. **De C** : D 5, E 6. **De D** : E 1. La règle : aller toujours à l'arrêt **le plus proche** pas encore visité.'''
+solution = '''Dépôt, A, B, D, E, C, dépôt. Les premiers trajets sont courts, les deux derniers sont longs. La règle a laissé C pour la fin, et il faut rentrer de loin.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de km pour atteindre les **deux premiers** arrêts ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''A, puis B.'''
+
+[[question.partie.piege]]
+reponse = '8'
+erreur = 'enonce:mal_lu'
+retour = '''Le second trajet part-il du dépôt ?'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le second ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''De B, à quelle distance est le **suivant** ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''D, à 6 km.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'logique:cause'
+retour = '''Quel est le plus proche de B, parmi ceux qui restent ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:mal_lu'
+retour = '''Peut-on déjà rentrer au dépôt ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la longueur **totale**, retour compris ?'''
+reponse = '30'
+verif = { calcul = '30' }
+solution = '''$3 + 2 + 6 + 1 + 6 + 12$.'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu compté le retour ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu suivi la règle jusqu'au bout ?'''
+
+[[question]]
+id = 'LOG-301.C6.K04'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''« À chaque étape, je vais au **plus proche**. Chaque trajet est le plus court possible, donc **le total aussi**. » Que lui réponds-tu ?'''
+solution = '''Ses premiers choix sont bons, et ils préparent une mauvaise fin : 6 km, puis 12. La meilleure tournée accepte un trajet de 7 km un peu plus tôt, et fait 24 km en tout.'''
+
+[[question.choix]]
+texte = '''« Et les deux derniers trajets ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« C'est logique », une somme de nombres choisis chacun le plus petit possible donne la somme la plus petite'''
+erreur = 'logique:cause'
+retour = '''Les choix du début changent-ils ceux de la fin ?'''
+
+[[question.choix]]
+texte = '''« Va plutôt au plus loin »'''
+erreur = 'signe:sens'
+retour = '''La tournée serait-elle plus courte ?'''
+
+[[question]]
+id = 'LOG-301.C6.K05'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Avec **$<<n>>$ arrêts**, la règle compare $<<n>>$ distances, puis $<<m>>$, et ainsi de suite jusqu'à 1. Combien de **comparaisons** en tout ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<n>>*(<<n>>+1)/2' }
+indices = [
+  '''Additionne le premier et le dernier, puis le deuxième et l'avant-dernier.''',
+]
+solution = '''Chaque paire de termes vaut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le nombre d'arrêts restants diminue-t-il ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''As-tu compté la première étape, depuis le dépôt ?'''
+
+[[question.jeu]]
+valeurs = { n = '10', m = '9', g = '11', r = '55', w1 = '100', w2 = '45' }
+
+[[question.jeu]]
+valeurs = { n = '20', m = '19', g = '21', r = '210', w1 = '400', w2 = '190' }
+
+[[question.jeu]]
+valeurs = { n = '40', m = '39', g = '41', r = '820', w1 = '1600', w2 = '780' }
+
+[[question]]
+id = 'LOG-301.C6.K06'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:heuristique']
+enonce = '''Une **heuristique**, c'est…'''
+solution = '''Rapide, simple, souvent bonne. Le mot vient du grec « trouver ». Il ne dit pas « meilleur » : cela, il faudra le mesurer soi-même.'''
+
+[[question.choix]]
+texte = '''Une règle rapide, sans garantie'''
+correct = true
+
+[[question.choix]]
+texte = '''Une méthode très savante, qui trouve la meilleure réponse à condition de bien régler ses nombreux paramètres'''
+erreur = 'notion:confusion'
+retour = '''La règle du plus proche a-t-elle trouvé la meilleure tournée ?'''
+
+[[question.choix]]
+texte = '''Une erreur de calcul'''
+erreur = 'notion:confusion'
+retour = '''La règle a-t-elle fait une faute d'addition ?'''
+
+[[question]]
+id = 'LOG-301.C6.K07'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''On lance la règle **six fois**, en partant à chaque fois d'un point différent, dépôt compris. On obtient **30, 28, 24, 30, 30 et 30 km**. Que fait-on ?'''
+solution = '''La tournée est une boucle : on peut la commencer au dépôt, quel que soit le point d'où la règle est partie. Le calcul reste immédiat, et l'on fait 24 km au lieu de 30.'''
+
+[[question.choix]]
+texte = '''On garde celle de 24 km'''
+correct = true
+
+[[question.choix]]
+texte = '''On fait la moyenne des six, soit un peu moins de 29 km, et l'on annonce ce nombre au chauffeur'''
+erreur = 'notion:confusion'
+retour = '''Quelle route suivrait-il ?'''
+
+[[question.choix]]
+texte = '''On garde la première, elle part du dépôt'''
+erreur = 'logique:cause'
+retour = '''Une boucle a-t-elle un début obligé ?'''
+
+[[question]]
+id = 'LOG-301.C6.K08'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Sur cent jours, ta règle fait **8 %** de plus que le meilleur, en moyenne. Le pire jour, **40 %** de plus. Que présentes-tu à ton équipe ?'''
+solution = '''La moyenne dit ce que la règle coûte sur l'année. Le pire jour dit quand elle peut te mettre en retard. On regarde ensuite ce que ce jour avait de spécial. Exemple fictif.'''
+
+[[question.choix]]
+texte = '''Les deux nombres'''
+correct = true
+
+[[question.choix]]
+texte = '''La moyenne seulement, car le pire jour est une exception, et une exception ne dit rien de la règle'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il chez les clients, ce jour-là ?'''
+
+[[question.choix]]
+texte = '''Le pire jour seulement'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le coût sur l'année ?'''
+
+[[question]]
+id = 'LOG-301.C6.K09'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Tournée : dépôt, A, B, **D, E, C**, dépôt. On retourne le morceau en gras. Quelle est la **nouvelle** tournée ?'''
+solution = '''Seuls deux trajets changent : celui qui entre dans le morceau, et celui qui en sort. Les autres sont les mêmes, à l'envers. Cet échange s'appelle un **2-opt**.'''
+
+[[question.choix]]
+texte = '''Dépôt, A, B, C, E, D, dépôt'''
+correct = true
+
+[[question.choix]]
+texte = '''Dépôt, A, B, C, D, E, dépôt'''
+erreur = 'methode:etape_oubliee'
+retour = '''Quel est l'ordre inverse de D, E, C ?'''
+
+[[question.choix]]
+texte = '''Dépôt, C, E, D, B, A, dépôt'''
+erreur = 'enonce:mal_lu'
+retour = '''A et B font-ils partie du morceau ?'''
+
+[[question]]
+id = 'LOG-301.C6.K10'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Tournée de 30 km : dépôt, A, B, D, E, C, dépôt. On retourne le morceau D, E, C. On perd les trajets **B–D (6)** et **C–dépôt (12)**. On gagne **B–C (7)** et **D–dépôt (7)**.'''
+solution = '''Deux soustractions, deux additions : inutile de recalculer toute la tournée. C'est ce qui permet d'essayer des milliers d'échanges par seconde.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de km **retire**-t-on ?'''
+reponse = '18'
+verif = { calcul = '18' }
+solution = '''$6 + 12$.'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de trajets disparaissent ?'''
+
+[[question.partie.piege]]
+reponse = '14'
+erreur = 'enonce:mal_lu'
+retour = '''Ceux que l'on retire, ou ceux que l'on ajoute ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de km **ajoute**-t-on ?'''
+reponse = '14'
+verif = { calcul = '14' }
+solution = '''$7 + 7$.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de trajets apparaissent ?'''
+
+[[question.partie.piege]]
+reponse = '18'
+erreur = 'enonce:mal_lu'
+retour = '''Ceux que l'on ajoute, ou ceux que l'on retire ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quelle est la **nouvelle longueur** ?'''
+reponse = '26'
+verif = { calcul = '26' }
+solution = '''$30 - 18 + 14$.'''
+
+[[question.partie.piege]]
+reponse = '34'
+erreur = 'signe:sens'
+retour = '''La tournée s'allonge-t-elle ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'enonce:mal_lu'
+retour = '''Le gain, ou la longueur ?'''
+
+[[question]]
+id = 'LOG-301.C6.K11'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''« J'ai essayé **tous les échanges** possibles, et aucun n'améliore. C'est donc **la meilleure tournée**. » Que lui réponds-tu ?'''
+solution = '''Il est au fond d'une vallée. Peut-être existe-t-il une vallée plus profonde, derrière une colline. On dit qu'il a trouvé un **optimum local**.'''
+
+[[question.choix]]
+texte = '''« La meilleure de son voisinage »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Oui », puisque tu as tout essayé, et que l'on ne peut pas faire mieux que tout essayer'''
+erreur = 'logique:forme'
+retour = '''A-t-il essayé tous les ordres, ou tous les échanges à partir du sien ?'''
+
+[[question.choix]]
+texte = '''« Non, elle est sûrement mauvaise »'''
+erreur = 'logique:forme'
+retour = '''Sait-on quelque chose de sa longueur ?'''
+
+[[question]]
+id = 'LOG-301.C6.K12'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Un échange retire des trajets de **$<<a>>$** et **$<<b>>$ km**. Il en ajoute de **$<<c>>$** et **$<<d>>$ km**. Combien de km **gagne**-t-on ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<a>>+<<b>>-<<c>>-<<d>>' }
+indices = [
+  '''Ce que l'on ne fait plus, moins ce que l'on fait en plus.''',
+]
+solution = '''$<<g>> - <<h>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les deux trajets ajoutés ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'signe:sens'
+retour = '''Un gain, c'est du chemin en moins, ou en plus ?'''
+
+[[question.jeu]]
+valeurs = { a = '9', b = '14', c = '8', d = '10', g = '23', h = '18', r = '5', w1 = '23', w2 = '-5' }
+
+[[question.jeu]]
+valeurs = { a = '11', b = '7', c = '6', d = '9', g = '18', h = '15', r = '3', w1 = '18', w2 = '-3' }
+
+[[question.jeu]]
+valeurs = { a = '20', b = '15', c = '12', d = '16', g = '35', h = '28', r = '7', w1 = '35', w2 = '-7' }
+
+[[question]]
+id = 'LOG-301.C6.K13'
+type = 'code'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Le gain d'un échange, par programme. `t` : la tournée. `d[a][b]` : la distance. On retourne le morceau qui va de la place `i+1` à la place `j`.'''
+corrige = '''
+def gain(t, d, i, j):
+    a, b = t[i], t[i+1]
+    u, v = t[j], t[j+1]
+    av = d[a][b] + d[u][v]
+    ap = d[a][u] + d[b][v]
+    return av - ap
+'''
+depart = '''
+def gain(t, d, i, j):
+    a, b = t[i], t[i+1]
+    u, v = t[j], t[j+1]
+    av = d[a][b] + d[u][v]
+    ap = ___
+    return av - ap
+'''
+indices = [
+  '''Le morceau est retourné : sa fin vient juste après `a`.''',
+]
+solution = '''Une boucle sur tous les couples, et l'on fait l'échange dès que le gain est positif. Quand plus rien n'améliore, on s'arrête. Ce programme de vingt lignes fait souvent un travail étonnant.'''
+
+[[question.test]]
+appel = '''gain([0,2,1,3,0], [[0,3,5,12],[3,0,2,9],[5,2,0,7],[12,9,7,0]], 0, 2)'''
+attendu = '''4'''
+message = '''Dépôt, B, A, C : on retourne B, A.'''
+
+[[question.test]]
+appel = '''gain([0,2,1,3,0], [[0,3,5,12],[3,0,2,9],[5,2,0,7],[12,9,7,0]], 1, 3)'''
+attendu = '''4'''
+message = '''On retourne A, C.'''
+
+[[question.test]]
+appel = '''gain([0,1,2,3,0], [[0,3,5,12],[3,0,2,9],[5,2,0,7],[12,9,7,0]], 0, 2)'''
+cache = true
+attendu = '''-4'''
+message = '''Un échange qui allonge.'''
+
+[[question.piege]]
+programme = '''
+def gain(t, d, i, j):
+    a, b = t[i], t[i+1]
+    u, v = t[j], t[j+1]
+    av = d[a][b] + d[u][v]
+    ap = d[a][v] + d[b][u]
+    return av - ap
+'''
+erreur = 'enonce:mal_lu'
+retour = '''Après le retournement, qui suit `a` : le début, ou la fin du morceau ?'''
+
+[[question.piege]]
+programme = '''
+def gain(t, d, i, j):
+    a, b = t[i], t[i+1]
+    u, v = t[j], t[j+1]
+    av = d[a][b] + d[u][v]
+    ap = d[a][u] + d[u][v]
+    return av - ap
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Et le trajet qui sort du morceau ?'''
+
+[[question]]
+id = 'LOG-301.C6.K14'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''Certaines méthodes acceptent parfois un échange qui **allonge** la tournée. **Pourquoi ?**'''
+solution = '''Pour changer de vallée, il faut d'abord monter. On accepte beaucoup de détours au début, puis de moins en moins. Cette idée vient du métal que l'on refroidit lentement : on parle de **recuit simulé**.'''
+
+[[question.choix]]
+texte = '''Pour sortir d'une impasse, et trouver mieux après'''
+correct = true
+
+[[question.choix]]
+texte = '''Par erreur, car le programme n'a pas assez de temps pour vérifier chaque échange avant de le faire'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il quand aucun échange n'améliore ?'''
+
+[[question.choix]]
+texte = '''Pour visiter plus de clients'''
+erreur = 'enonce:mal_lu'
+retour = '''Le nombre d'arrêts change-t-il ?'''
+
+[[question]]
+id = 'LOG-301.C6.K15'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:heuristique']
+enonce = '''Tu charges des camions. Des colis de toutes les tailles attendent. **Par lesquels commences-tu ?**'''
+solution = '''Les gros ont peu d'endroits où aller, les petits bouchent les trous. C'est la même chose pour une valise, un planning ou une journée de travail.'''
+
+[[question.choix]]
+texte = '''Par les plus gros'''
+correct = true
+
+[[question.choix]]
+texte = '''Par les plus petits, car on en charge davantage, et les camions partent plus vite avec beaucoup de colis'''
+erreur = 'logique:cause'
+retour = '''Où mettras-tu les gros, à la fin ?'''
+
+[[question.choix]]
+texte = '''Dans l'ordre d'arrivée'''
+erreur = 'logique:cause'
+retour = '''Le dernier colis sera-t-il petit ?'''
+
+[[question]]
+id = 'LOG-301.C6.K16'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Des camions de **10 tonnes**. Quatre colis arrivent dans cet ordre : **4, 5, 6 et 5 tonnes**. On met chaque colis dans **le premier camion où il tient**, sinon on en prend un nouveau.'''
+solution = '''Dans l'ordre d'arrivée : 4 et 5, puis 6, puis 5. Du plus gros au plus petit : 6 et 4, puis 5 et 5. Un simple tri fait gagner un camion.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de **camions**, dans l'ordre d'arrivée ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''Le dernier colis n'entre nulle part.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'methode:etape_oubliee'
+retour = '''Où mets-tu le dernier 5 ?'''
+
+[[question.partie.piege]]
+reponse = '4'
+erreur = 'methode:etape_oubliee'
+retour = '''Le 4 et le 5 tiennent-ils ensemble ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien, en commençant par **les plus gros** ?'''
+reponse = '2'
+verif = { calcul = '2' }
+solution = '''6 et 4, 5 et 5.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu trié les colis d'abord ?'''
+
+[[question.partie.piege]]
+reponse = '1'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de tonnes y a-t-il en tout ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Combien de **tonnes** en tout, pour savoir si l'on peut faire mieux ?'''
+reponse = '20'
+verif = { calcul = '20' }
+solution = '''Vingt tonnes remplissent déjà deux camions.'''
+
+[[question.partie.piege]]
+reponse = '15'
+erreur = 'methode:etape_oubliee'
+retour = '''Y a-t-il un seul colis de 5 tonnes ?'''
+
+[[question.partie.piege]]
+reponse = '10'
+erreur = 'enonce:mal_lu'
+retour = '''La capacité, ou le total ?'''
+
+[[question]]
+id = 'LOG-301.C6.K17'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''**$<<s>>$ palettes** à livrer. Un camion en prend **$<<c>>$**. Combien de camions faut-il, **au moins** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<w>>' }
+indices = [
+  '''Divise, puis arrondis vers le haut.''',
+]
+solution = '''$<<v>>$ camions pleins ne suffisent pas.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Que deviennent les palettes qui restent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Le dernier camion est-il déjà compté ?'''
+
+[[question.jeu]]
+valeurs = { s = '73', c = '25', w = '3', v = '2', r = '3', w1 = '2', w2 = '4' }
+
+[[question.jeu]]
+valeurs = { s = '130', c = '40', w = '4', v = '3', r = '4', w1 = '3', w2 = '5' }
+
+[[question.jeu]]
+valeurs = { s = '58', c = '12', w = '5', v = '4', r = '5', w1 = '4', w2 = '6' }
+
+[[question]]
+id = 'LOG-301.C6.K18'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Ta règle remplit **5 camions**. La borne dit qu'il en faut **au moins 5**. Que sais-tu ?'''
+solution = '''La règle touche la borne : c'est prouvé, en une seconde, sans programme exact. Cela arrive souvent avec les camions, car on compte en nombres entiers.'''
+
+[[question.choix]]
+texte = '''On ne peut pas faire mieux'''
+correct = true
+
+[[question.choix]]
+texte = '''Rien, car une règle simple ne peut pas donner le meilleur résultat, sauf dans les exemples de cours'''
+erreur = 'logique:forme'
+retour = '''Peut-on descendre sous la borne ?'''
+
+[[question.choix]]
+texte = '''Il faut un sixième camion, par sécurité'''
+erreur = 'enonce:mal_lu'
+retour = '''Les colis ont-ils tous trouvé une place ?'''
+
+[[question]]
+id = 'LOG-301.C6.K19'
+type = 'ordre'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''La règle s'appelle **premier camion qui convient, du plus gros au plus petit**. Dans quel ordre travaille-t-elle ?'''
+elements = [
+  '''Trier les colis, du plus gros au plus petit.''',
+  '''Prendre le premier colis qui attend.''',
+  '''Essayer les camions, dans l'ordre où on les a ouverts.''',
+  '''S'il ne tient nulle part, ouvrir un camion.''',
+  '''Quand tous sont chargés, comparer à la borne.''',
+]
+indices = [
+  '''Un tri au début, un compte à la fin.''',
+]
+solution = '''Cinq lignes de Python. La dernière étape est celle que l'on oublie : sans la borne, on ne sait pas si l'on a bien fait.'''
+
+[[question]]
+id = 'LOG-301.C6.K20'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''« Nos camions partent remplis à **70 %**. **La règle de chargement est mauvaise.** » Que lui demandes-tu ?'''
+solution = '''Si tous les colis pèsent 7 tonnes, et les camions 10, on ne fera pas mieux que 70 %. La borne « tonnes divisées par capacité » est alors trop basse. Deux colis de plus de 5 tonnes ne voyagent jamais ensemble.'''
+
+[[question.choix]]
+texte = '''« Quelle taille font les colis ? »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Quel logiciel utilisez-vous ? », car un taux de 70 % montre que le programme n'a pas fini son travail'''
+erreur = 'logique:cause'
+retour = '''Avec des colis de 7 tonnes, que ferait le meilleur logiciel ?'''
+
+[[question.choix]]
+texte = '''« Qui charge les camions ? »'''
+erreur = 'logique:cause'
+retour = '''Une autre équipe ferait-elle entrer deux colis de 7 tonnes ?'''
+
+[[question]]
+id = 'LOG-301.C6.K21'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Dans les années 1940, l'économiste **George Stigler** cherche à la main le régime le moins cher. Il trouve **39,93 dollars par an**. Le meilleur possible, calculé plus tard, est de **39,69 dollars**. Qu'en penses-tu ?'''
+solution = '''Vingt-quatre cents d'écart, avec une règle de bon sens et de la patience. Le calcul exact a surtout apporté une certitude. Une bonne règle, bien suivie, n'a pas à rougir.'''
+
+[[question.choix]]
+texte = '''Sa règle était très bonne'''
+correct = true
+
+[[question.choix]]
+texte = '''Il s'est trompé, et ses résultats ne valaient rien tant que personne n'avait fait le vrai calcul'''
+erreur = 'logique:cause'
+retour = '''De combien s'est-il écarté du meilleur ?'''
+
+[[question.choix]]
+texte = '''Il a eu tort de chercher'''
+erreur = 'logique:cause'
+retour = '''Que savait-on avant lui ?'''
+
+[[question]]
+id = 'LOG-301.C6.K22'
+type = 'probleme'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''On cherche une **borne** pour une tournée. Chaque arrêt a deux trajets, un qui arrive et un qui repart. Au mieux, ce sont ses deux plus courts. Sommes des deux plus courts : dépôt 8, A 5, B 7, **C ?**, D 5, E 6. De C : dépôt 12, A 9, B 7, D 5, E 6.'''
+solution = '''Aucune tournée ne fait moins de 21 km. La nôtre en fait 24, et elle est la meilleure : on a essayé les 120 ordres. L'écart restant vient de la borne, pas de la tournée.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Que vaut la somme pour **C** ?'''
+reponse = '11'
+verif = { calcul = '11' }
+solution = '''$5 + 6$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:mal_lu'
+retour = '''Quels sont les deux plus petits, depuis C ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de trajets touchent C ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Chaque trajet touche deux points, donc il est compté deux fois. Quelle est la **borne** ?'''
+reponse = '21'
+verif = { calcul = '21' }
+solution = '''$42 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '42'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de fois as-tu compté chaque trajet ?'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'calcul:operation'
+retour = '''Faut-il diviser par 6, ou par 2 ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Notre tournée fait 24 km. Quel est l'**écart** à la borne, en % de la tournée ?'''
+reponse = '12.5'
+verif = { calcul = '12.5' }
+solution = '''$3 \div 24$.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Des kilomètres, ou des pour cent ?'''
+
+[[question.partie.piege]]
+reponse = '0.125'
+erreur = 'unite:pourcentage_decimal'
+retour = '''As-tu multiplié par 100 ?'''
+
+[[question]]
+id = 'LOG-301.C6.K23'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''Deux plans diffèrent de **1 %**. Les temps de trajet sont connus à **15 %** près. L'un des plans est **simple à suivre**, l'autre change tous les jours. Lequel choisis-tu ?'''
+solution = '''Un pour cent est noyé dans l'erreur des données. Un plan que les chauffeurs connaissent par cœur a une vraie valeur, elle : moins d'oublis, moins d'appels. Écris cette valeur à côté du modèle.'''
+
+[[question.choix]]
+texte = '''Le plus simple à suivre'''
+correct = true
+
+[[question.choix]]
+texte = '''Celui qui est meilleur de 1 %, parce qu'un pour cent chaque jour finit par faire une grosse somme en un an'''
+erreur = 'logique:cause'
+retour = '''Sait-on seulement lequel est le meilleur ?'''
+
+[[question.choix]]
+texte = '''Aucun, il faut de meilleures données d'abord'''
+erreur = 'logique:cause'
+retour = '''Que feront les camions, en attendant ?'''
+
+[[question]]
+id = 'LOG-301.C6.K24'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''Ta règle donne **$<<z>>$**. Aucun plan ne fait moins de **$<<b>>$**. Quel est l'**écart**, en % de ton plan ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<z>>-<<b>>)/<<z>>*100' }
+indices = [
+  '''La différence, comparée au plan.''',
+]
+solution = '''La différence est de $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une différence, ou des pour cent ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'unite:pourcentage_decimal'
+retour = '''As-tu multiplié par 100 ?'''
+
+[[question.jeu]]
+valeurs = { z = '40', b = '38', g = '2', r = '5', w1 = '2', w2 = '0.05' }
+
+[[question.jeu]]
+valeurs = { z = '120', b = '90', g = '30', r = '25', w1 = '30', w2 = '0.25' }
+
+[[question.jeu]]
+valeurs = { z = '200', b = '184', g = '16', r = '8', w1 = '16', w2 = '0.08' }
+
+[[question]]
+id = 'LOG-301.C6.K25'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''« Ma tournée est à **12,5 %** de la borne. Je fais donc **12,5 % de kilomètres en trop**. » Que lui réponds-tu ?'''
+solution = '''La sienne est peut-être la meilleure du monde, comme la nôtre à 24 km. La borne est un endroit que personne n'atteint forcément. Dis plutôt : « au plus 12,5 % ».'''
+
+[[question.choix]]
+texte = '''« En trop par rapport à la borne, pas au meilleur »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Exact », la borne est la tournée idéale, et tout ce qui dépasse est du chemin perdu que l'on peut supprimer'''
+erreur = 'notion:confusion'
+retour = '''La borne est-elle une tournée que l'on peut faire ?'''
+
+[[question.choix]]
+texte = '''« Tu en fais 12,5 % de moins »'''
+erreur = 'signe:sens'
+retour = '''Ton plan est-il au-dessus, ou en dessous de la borne ?'''
+
+[[question]]
+id = 'LOG-301.C6.K26'
+type = 'nombre'
+niveau = 2
+competences = ['LOG-301:heuristique']
+enonce = '''Chaque minute de calcul divise par deux les kilomètres en trop. Il y en a **32** au départ. Après combien de **minutes** atteint-on le trait, 2 km ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''Les premières minutes rapportent beaucoup, les suivantes presque rien. C'est l'allure habituelle de ces méthodes. On décide donc du temps de calcul en regardant la courbe. Exemple fictif.'''
+
+[[question.piege]]
+reponse = '16'
+erreur = 'calcul:operation'
+retour = '''Combien reste-t-il après une minute, puis deux ?'''
+
+[[question.piege]]
+reponse = '15'
+erreur = 'calcul:operation'
+retour = '''Enlève-t-on 2 km par minute, ou la moitié ?'''
+
+[[question]]
+id = 'LOG-301.C6.K27'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:heuristique']
+enonce = '''À l'entretien : « Pourquoi une **règle simple**, quand il existe des logiciels exacts ? »'''
+solution = '''À dire : « Parce qu'elle répond en une seconde, que les équipes la comprennent, et qu'elle marche encore quand le logiciel est en panne. Je garde l'exact pour la mesurer, et pour les décisions qui engagent longtemps. »'''
+
+[[question.choix]]
+texte = '''« Elle est rapide, et l'équipe la comprend »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Les logiciels exacts » se trompent souvent, alors qu'une règle simple donne à coup sûr un bon résultat'''
+erreur = 'logique:cause'
+retour = '''La règle du plus proche a-t-elle une garantie ?'''
+
+[[question.choix]]
+texte = '''« Par habitude »'''
+erreur = 'logique:cause'
+retour = '''Quel avantage peux-tu nommer ?'''
+
+[[question]]
+id = 'LOG-301.C6.K28'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''À l'entretien : « On vous donne la tournée d'un chauffeur. **Comment l'améliorez-vous ?** »'''
+solution = '''À dire : « Je la dessine. Je cherche les croisements, et j'essaie de retourner un morceau. Puis je la montre au chauffeur : il sait peut-être qu'une école bloque la rue à seize heures. Il a parfois déjà la meilleure. »'''
+
+[[question.choix]]
+texte = '''« Je la dessine, et je cherche les croisements »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je repars de zéro » avec un logiciel, car une tournée faite à la main par un chauffeur ne peut pas être bonne'''
+erreur = 'logique:cause'
+retour = '''Que sait-il que le logiciel ignore ?'''
+
+[[question.choix]]
+texte = '''« Je retire un client »'''
+erreur = 'enonce:mal_lu'
+retour = '''Le client a-t-il commandé ?'''
+
+[[question]]
+id = 'LOG-301.C6.K29'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:heuristique']
+enonce = '''À l'entretien : « Nos camions partent à **70 %** pleins. **Que faites-vous ?** »'''
+solution = '''À dire : « Je calcule d'abord le minimum possible, en poids et en volume. Si nous y sommes déjà, le chargement n'y peut rien : il faut parler de la taille des colis, de l'heure de départ, ou d'un camion plus petit. »'''
+
+[[question.choix]]
+texte = '''« Je calcule combien il en faudrait au moins »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je fixe un objectif » de 90 % à toute l'équipe, avec une prime pour ceux qui l'atteignent avant l'été'''
+erreur = 'logique:cause'
+retour = '''Et si 90 % est impossible avec ces colis ?'''
+
+[[question.choix]]
+texte = '''« Je change de transporteur »'''
+erreur = 'logique:cause'
+retour = '''Ses camions rempliraient-ils mieux ?'''
+
+[[question]]
+id = 'LOG-301.C6.K30'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:heuristique']
+enonce = '''À l'entretien : « Votre règle est-elle **bonne** ? Comment le savez-vous ? »'''
+solution = '''À dire : « Je la compare à une borne, chaque jour, sans attendre l'exact. De temps en temps, je lance l'exact sur de petits cas. Et je la compare à ce que l'on faisait avant, car c'est la seule différence que l'entreprise verra. »'''
+
+[[question.choix]]
+texte = '''« Je la compare à une borne, et à l'ancien plan »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Elle est utilisée partout », et une règle que tout le monde utilise a forcément été vérifiée par quelqu'un'''
+erreur = 'logique:forme'
+retour = '''Vérifiée sur vos colis, et vos tournées ?'''
+
+[[question.choix]]
+texte = '''« Elle est simple »'''
+erreur = 'logique:cause'
+retour = '''Simple veut-il dire bon ?'''

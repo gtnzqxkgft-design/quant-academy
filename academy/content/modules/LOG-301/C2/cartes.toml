@@ -1,0 +1,1002 @@
+# Parcours en cartes de LOG-301.C2. Le simplexe : coins, écarts, pas, arrêt, cas particuliers, linprog. Exemple fictif : caisses A (50 €) et B (40 €), poids 2a+b<=12, volume a+2b<=12, places a+b<=7. Meilleur coin (5 ; 2), 330 €. Vérifié avec un vrai solveur.
+
+[[notion]]
+id = 'LOG-301.C2:coins'
+titre = '''Ce qu'est un coin'''
+competence = 'LOG-301:lineaire'
+questions = ['P1', 'K01', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K27', 'E01', 'E02', 'Q01', 'Q02', 'Q03']
+
+[[notion]]
+id = 'LOG-301.C2:marcher'
+titre = '''Passer d'un coin au suivant'''
+competence = 'LOG-301:lineaire'
+questions = ['P2', 'K02', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K28', 'E03', 'E04', 'Q04', 'Q05', 'Q06']
+
+[[notion]]
+id = 'LOG-301.C2:arreter'
+titre = '''Savoir s'arrêter'''
+competence = 'LOG-301:lineaire'
+questions = ['P3', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K29', 'E05', 'E06', 'Q07', 'Q08', 'Q09']
+
+[[notion]]
+id = 'LOG-301.C2:programme'
+titre = '''Confier le calcul'''
+competence = 'LOG-301:lineaire'
+questions = ['P4', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K30', 'E07', 'E08', 'Q10', 'Q11', 'Q12']
+
+[[point]]
+id = 'LOG-301.C2.P1'
+indices = [
+  '''Combien de poids utilisent 4 A et 2 B ?''',
+]
+solution = '''$12 - (8 + 2)$.'''
+
+[[point.piege]]
+reponse = '10'
+erreur = 'enonce:mal_lu'
+retour = '''Ce qui est utilisé, ou ce qui reste ?'''
+
+[[point.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''Une caisse A pèse-t-elle 1, ou 2 ?'''
+
+[[point]]
+id = 'LOG-301.C2.P2'
+indices = [
+  '''Chaque atelier donne une limite. Laquelle arrive en premier ?''',
+]
+solution = '''Machine : 8. Finition : 5.'''
+
+[[point.piege]]
+reponse = '8'
+erreur = 'enonce:mal_lu'
+retour = '''Le plus grand, ou le plus petit ?'''
+
+[[point.piege]]
+reponse = '13'
+erreur = 'calcul:operation'
+retour = '''Faut-il ajouter les deux limites ?'''
+
+[[point]]
+id = 'LOG-301.C2.P3'
+indices = [
+  '''À égalité sur un bord, que vaut le milieu ?''',
+]
+solution = '''Le gain change régulièrement : égal aux deux bouts, il l'est partout.'''
+
+[[point.piege]]
+reponse = '175'
+erreur = 'calcul:operation'
+retour = '''Le milieu, ou la moitié ?'''
+
+[[point.piege]]
+reponse = '700'
+erreur = 'calcul:operation'
+retour = '''Faut-il ajouter les deux coins ?'''
+
+[[point]]
+id = 'LOG-301.C2.P4'
+indices = [
+  '''Tu lui as donné la marge avec un signe moins.''',
+]
+solution = '''Le plus petit de « moins la marge », c'est moins la plus grande marge.'''
+
+[[point.piege]]
+reponse = '-330'
+erreur = 'signe:sens'
+retour = '''La marge peut-elle être négative, ici ?'''
+
+[[point.piege]]
+reponse = '0'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu rechangé le signe ?'''
+
+[[question]]
+id = 'LOG-301.C2.K01'
+type = 'qcm'
+niveau = 1
+competences = ['LOG-301:lineaire']
+enonce = '''Avec deux produits, tu dessines, et tu essaies les coins. Avec **10 produits et 10 limites**, combien de croisements faudrait-il essayer ?'''
+solution = '''$184\,756$ exactement. Avec 50 et 50, le nombre a trente chiffres. Dessiner ne suffit plus, et essayer tous les coins non plus. Il faut une façon de n'en visiter que quelques-uns.'''
+
+[[question.choix]]
+texte = '''Près de 185 000'''
+correct = true
+
+[[question.choix]]
+texte = '''Vingt, un pour chaque produit et un pour chaque limite, ce qui reste très raisonnable même à la main'''
+erreur = 'calcul:operation'
+retour = '''Avec 2 produits et 3 limites, y a-t-il seulement cinq croisements ?'''
+
+[[question.choix]]
+texte = '''Cent'''
+erreur = 'calcul:operation'
+retour = '''Choisir 10 lignes parmi 20 : combien de façons ?'''
+
+[[question]]
+id = 'LOG-301.C2.K02'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''Tu es dans le brouillard, sur une montagne **sans aucun creux**, avec un seul sommet. Tu vois à un mètre. Comment trouves-tu le sommet ?'''
+solution = '''Sans creux, monter ne peut pas te coincer sur une fausse cime. Le jour où tout descend autour de toi, tu y es. La marge d'un modèle linéaire ressemble à cette montagne.'''
+
+[[question.choix]]
+texte = '''Je monte, tant que quelque chose monte'''
+correct = true
+
+[[question.choix]]
+texte = '''J'attends que le brouillard se lève, car sans une vue d'ensemble on ne peut pas être sûr de la direction'''
+erreur = 'methode:etape_oubliee'
+retour = '''S'il n'y a aucun creux, où mène chaque montée ?'''
+
+[[question.choix]]
+texte = '''J'essaie au hasard'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que t'apprend le mètre que tu vois ?'''
+
+[[question]]
+id = 'LOG-301.C2.K03'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Une camionnette charge des caisses **A** et **B**. Poids : $2a + b \le 12$. Volume : $a + 2b \le 12$. Places : $a + b \le 7$. Avec $a \ge 0$ et $b \ge 0$, cela fait **cinq lignes** sur le dessin.'''
+solution = '''Dix croisements, mais cinq seulement sont des coins du domaine. Les autres dépassent une limite. Un coin est un croisement **possible**.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de **croisements**, en prenant deux lignes parmi cinq ?'''
+reponse = '10'
+verif = { calcul = '10' }
+solution = '''$5 \times 4 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '20'
+erreur = 'calcul:operation'
+retour = '''La paire « poids, volume » est-elle différente de « volume, poids » ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Une ligne, ou deux lignes à la fois ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Au croisement de **poids** et de **places**, combien de caisses A ?'''
+reponse = '5'
+verif = { calcul = '5' }
+solution = '''$2a + b = 12$ et $a + b = 7$ : on retire.'''
+
+[[question.partie.piege]]
+reponse = '2'
+erreur = 'enonce:mal_lu'
+retour = '''Des A, ou des B ?'''
+
+[[question.partie.piege]]
+reponse = '6'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu utilisé la limite des places ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''À ce coin, combien reste-t-il de **volume** ?'''
+reponse = '3'
+verif = { calcul = '3' }
+solution = '''$12 - (5 + 4)$.'''
+
+[[question.partie.piege]]
+reponse = '9'
+erreur = 'enonce:mal_lu'
+retour = '''Ce qui est utilisé, ou ce qui reste ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'methode:etape_oubliee'
+retour = '''Une caisse B prend-elle 1, ou 2 de volume ?'''
+
+[[question]]
+id = 'LOG-301.C2.K04'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''« Poids et volume sont pleins ensemble pour **4 A et 4 B**. À 50 et 40 €, cela fait **360 €** : c'est le meilleur coin. » Que lui réponds-tu ?'''
+solution = '''Quatre et quatre font huit, et la camionnette a sept places. Ce croisement existe sur le dessin, mais hors du domaine. On vérifie **toutes** les limites, y compris celles que l'on n'a pas utilisées.'''
+
+[[question.choix]]
+texte = '''« Compte les places »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Bien vu », deux limites sont utilisées jusqu'au bout, et l'on ne peut donc plus rien ajouter dans la camionnette'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de limites y a-t-il en tout ?'''
+
+[[question.choix]]
+texte = '''« Compte le poids »'''
+erreur = 'calcul:operation'
+retour = '''$2 \times 4 + 4$ dépasse-t-il 12 ?'''
+
+[[question]]
+id = 'LOG-301.C2.K05'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Deux produits, et **$<<n>>$ limites**. Avec les deux axes, combien de **croisements** possibles, deux lignes à la fois ?'''
+reponse = '<<r>>'
+verif = { calcul = '(<<n>>+2)*(<<n>>+1)/2' }
+indices = [
+  '''Compte d'abord les lignes, axes compris.''',
+]
+solution = '''Il y a $<<g>>$ lignes. On prend les paires, sans compter deux fois la même.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'calcul:operation'
+retour = '''Chaque paire est-elle comptée deux fois ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les deux axes ?'''
+
+[[question.jeu]]
+valeurs = { n = '4', g = '6', r = '15', w1 = '30', w2 = '6' }
+
+[[question.jeu]]
+valeurs = { n = '6', g = '8', r = '28', w1 = '56', w2 = '15' }
+
+[[question.jeu]]
+valeurs = { n = '8', g = '10', r = '45', w1 = '90', w2 = '28' }
+
+[[question]]
+id = 'LOG-301.C2.K06'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''L'**écart** d'une limite, c'est ce qui reste avant de la toucher. À un plan donné, l'écart de poids vaut **0**. Qu'est-ce que cela veut dire ?'''
+solution = '''Écart nul, limite touchée. Écart positif, il reste de la place. Écart négatif, le plan est interdit. Un seul nombre remplace trois phrases.'''
+
+[[question.choix]]
+texte = '''La limite de poids est atteinte'''
+correct = true
+
+[[question.choix]]
+texte = '''La camionnette est vide, puisque l'écart mesure la différence entre ce que l'on a chargé et rien du tout'''
+erreur = 'notion:confusion'
+retour = '''L'écart compare-t-il à zéro, ou à la limite ?'''
+
+[[question.choix]]
+texte = '''Le plan est interdit'''
+erreur = 'signe:sens'
+retour = '''Douze quintaux pour une limite de douze : est-ce permis ?'''
+
+[[question]]
+id = 'LOG-301.C2.K07'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''Avec **trois produits**, le domaine est un solide à facettes, comme une pierre taillée. Où est le meilleur plan ?'''
+solution = '''À deux produits, un polygone et ses coins. À trois, un solide et ses pointes. À mille, on ne dessine plus rien, mais la règle tient toujours.'''
+
+[[question.choix]]
+texte = '''Sur une pointe'''
+correct = true
+
+[[question.choix]]
+texte = '''Au centre, là où l'on reste loin de toutes les limites et où l'on ne risque donc pas d'en dépasser une'''
+erreur = 'logique:cause'
+retour = '''Au centre, ne peut-on plus rien ajouter ?'''
+
+[[question.choix]]
+texte = '''Au milieu d'une facette'''
+erreur = 'logique:cause'
+retour = '''En glissant sur la facette, le gain reste-t-il le même ?'''
+
+[[question]]
+id = 'LOG-301.C2.K08'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:lineaire']
+enonce = '''Une usine sait faire **1 000 produits**. Elle n'a que **3 ateliers** qui limitent. Au meilleur coin, combien de produits fabrique-t-elle, **au plus** ?'''
+solution = '''Un coin demande autant de zéros que de produits. Trois écarts peuvent être nuls ; les autres zéros sont des produits que l'on ne fait pas. Le modèle propose donc très peu de produits. Si cela te gêne, c'est qu'il manque une limite sur les ventes.'''
+
+[[question.choix]]
+texte = '''Trois'''
+correct = true
+
+[[question.choix]]
+texte = '''Mille, puisqu'elle sait tous les faire et que chacun rapporte quelque chose à l'entreprise'''
+erreur = 'logique:cause'
+retour = '''Combien de nombres doivent être nuls, à un coin ?'''
+
+[[question.choix]]
+texte = '''Un seul'''
+erreur = 'methode:etape_oubliee'
+retour = '''Avec deux ateliers pleins, combien en faisait-on ?'''
+
+[[question]]
+id = 'LOG-301.C2.K09'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''La camionnette est vide. Une A rapporte **50 €**, une B **40 €**. Par laquelle commences-tu ?'''
+solution = '''Les deux font monter le gain, donc les deux conviennent. On prend souvent la plus forte pente, ici A. Ce n'est qu'une habitude : le départ ne change pas l'arrivée.'''
+
+[[question.choix]]
+texte = '''A, mais B marcherait aussi'''
+correct = true
+
+[[question.choix]]
+texte = '''A, et il ne faut surtout pas commencer par B, sinon on ne pourra plus jamais atteindre le meilleur plan'''
+erreur = 'logique:cause'
+retour = '''Sur une montagne sans creux, le départ change-t-il le sommet ?'''
+
+[[question.choix]]
+texte = '''Aucune, il faut un mélange'''
+erreur = 'methode:etape_oubliee'
+retour = '''On part de zéro : que peut-on déjà améliorer ?'''
+
+[[question]]
+id = 'LOG-301.C2.K10'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''On charge des **A seulement**, le plus possible. Poids : $2a \le 12$. Volume : $a \le 12$. Places : $a \le 7$.'''
+solution = '''Le poids arrête tout le monde. On est passé du coin $(0 ; 0)$ au coin $(6 ; 0)$, sans essayer les plans du milieu.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Combien de A le **poids** permet-il ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''$12 \div 2$.'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'methode:etape_oubliee'
+retour = '''Combien pèse une A ?'''
+
+[[question.partie.piege]]
+reponse = '24'
+erreur = 'calcul:operation'
+retour = '''Multiplier, ou diviser ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de A peut-on charger **vraiment** ?'''
+reponse = '6'
+verif = { calcul = '6' }
+solution = '''Le plus petit de 6, 12 et 7.'''
+
+[[question.partie.piege]]
+reponse = '7'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu regardé le poids ?'''
+
+[[question.partie.piege]]
+reponse = '12'
+erreur = 'enonce:mal_lu'
+retour = '''La limite la plus large, ou la plus serrée ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''Quel est alors le **gain**, en euros ?'''
+reponse = '300'
+verif = { calcul = '300' }
+solution = '''$6 \times 50$.'''
+
+[[question.partie.piege]]
+reponse = '350'
+erreur = 'methode:etape_oubliee'
+retour = '''Sept A tiennent-elles dans le poids ?'''
+
+[[question.partie.piege]]
+reponse = '240'
+erreur = 'enonce:mal_lu'
+retour = '''Des A, ou des B ?'''
+
+[[question]]
+id = 'LOG-301.C2.K11'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:lineaire']
+enonce = '''À **6 A**, le poids est plein. « **J'ajoute une B, je gagne 40 €.** » Que lui réponds-tu ?'''
+solution = '''Une B pèse 1, et une A pèse 2. Pour charger une B, il faut retirer une demi-A : $40 - 25 = 15$ €. On gagne encore, mais bien moins. Ce **gain réel** tient compte de ce que l'on doit céder.'''
+
+[[question.choix]]
+texte = '''« Il faut céder une demi-A : tu gagnes 15 € »'''
+correct = true
+
+[[question.choix]]
+texte = '''« D'accord », chaque caisse garde son prix, et l'on peut toujours l'ajouter à ce que l'on gagnait déjà avant'''
+erreur = 'methode:etape_oubliee'
+retour = '''Reste-t-il du poids pour cette B ?'''
+
+[[question.choix]]
+texte = '''« Tu perds 10 € »'''
+erreur = 'calcul:operation'
+retour = '''Faut-il retirer une A entière ?'''
+
+[[question]]
+id = 'LOG-301.C2.K12'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Une pièce prend **$<<a>>$ h** au tour et **$<<b>>$ h** au four. Il reste **$<<s>>$ h** au tour et **$<<t>>$ h** au four. Combien de pièces, **au plus** ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<m>>' }
+indices = [
+  '''Calcule la limite de chaque atelier.''',
+]
+solution = '''Le tour en permet $<<g>>$. Le four en permet $<<h>>$. Le plus sévère décide.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Le plus grand, ou le plus petit ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'calcul:operation'
+retour = '''Une heure de four peut-elle servir au tour ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '1', s = '20', t = '7', m = '7', g = '10', h = '7', r = '7', w1 = '10', w2 = '9' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '5', s = '24', t = '60', m = '6', g = '6', h = '12', r = '6', w1 = '12', w2 = '9.3333333333' }
+
+[[question.jeu]]
+valeurs = { a = '3', b = '2', s = '45', t = '16', m = '8', g = '15', h = '8', r = '8', w1 = '15', w2 = '12.2' }
+
+[[question]]
+id = 'LOG-301.C2.K13'
+type = 'code'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''On augmente une quantité. **De combien** peut-on avancer avant de toucher une limite ? `conso` dit ce qu'une unité prend ou **rend** à chaque écart.'''
+corrige = '''
+def pas(ecarts, conso):
+    t = -1
+    for s, c in zip(ecarts, conso):
+        if c > 0:
+            if t < 0 or s / c < t:
+                t = s / c
+    return t
+'''
+depart = '''
+def pas(ecarts, conso):
+    t = -1
+    for s, c in zip(ecarts, conso):
+        if ___:
+            if t < 0 or s / c < t:
+                t = s / c
+    return t
+'''
+indices = [
+  '''Seules les limites dont on se rapproche peuvent arrêter.''',
+]
+solution = '''Quand la fonction rend −1, rien n'arrête la marche. Le gain est sans limite, et le modèle a oublié quelque chose.'''
+
+[[question.test]]
+appel = '''pas([12, 12, 7], [2, 1, 1])'''
+attendu = '''6.0'''
+message = '''On charge des A, depuis zéro.'''
+
+[[question.test]]
+appel = '''pas([1, 6], [2, -1])'''
+attendu = '''0.5'''
+message = '''Une limite s'éloigne, l'autre approche.'''
+
+[[question.test]]
+appel = '''pas([5, 8], [-1, 0])'''
+cache = true
+attendu = '''-1'''
+message = '''Plus rien ne limite.'''
+
+[[question.piege]]
+programme = '''
+def pas(ecarts, conso):
+    t = -1
+    for s, c in zip(ecarts, conso):
+        if c != 0:
+            if t < 0 or s / c < t:
+                t = s / c
+    return t
+'''
+erreur = 'methode:etape_oubliee'
+retour = '''Une limite qui s'éloigne peut-elle t'arrêter ?'''
+
+[[question.piege]]
+programme = '''
+def pas(ecarts, conso):
+    t = -1
+    for s, c in zip(ecarts, conso):
+        if c < 0:
+            if t < 0 or s / c < t:
+                t = s / c
+    return t
+'''
+erreur = 'signe:sens'
+retour = '''Quelles limites se rapprochent ?'''
+
+[[question]]
+id = 'LOG-301.C2.K14'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''On recommence, en chargeant d'abord des **B**. Le chemin passe par $(0 ; 6)$, puis $(2 ; 5)$. Où finit-il ?'''
+solution = '''240, puis 300, puis 330 €. Trois pas au lieu de deux, et le même sommet. Une seule montagne, plusieurs sentiers.'''
+
+[[question.choix]]
+texte = '''À $(5 ; 2)$ aussi'''
+correct = true
+
+[[question.choix]]
+texte = '''À $(2 ; 5)$, parce que l'on est monté par l'autre côté et que ce coin est le plus haut de ce versant-là'''
+erreur = 'logique:cause'
+retour = '''Depuis $(2 ; 5)$, le coin voisin rapporte-t-il plus ?'''
+
+[[question.choix]]
+texte = '''À $(0 ; 6)$'''
+erreur = 'methode:etape_oubliee'
+retour = '''Peut-on encore monter depuis ce coin ?'''
+
+[[question]]
+id = 'LOG-301.C2.K15'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Au coin $(5 ; 2)$, le gain est de 330 €. Les deux coins **voisins** donnent 300 €. Peut-il y avoir mieux **plus loin** ?'''
+solution = '''Pas de creux, donc pas de second sommet. Regarder les voisins suffit pour être sûr de tous les autres. On n'a pas visité tous les coins, et on a pourtant une preuve.'''
+
+[[question.choix]]
+texte = '''Non, tout descend autour'''
+correct = true
+
+[[question.choix]]
+texte = '''Oui, puisque l'on n'a pas encore visité tous les coins, et que le plus éloigné réserve peut-être une surprise'''
+erreur = 'logique:cause'
+retour = '''Pour y aller en ligne droite, faudrait-il commencer par descendre ?'''
+
+[[question.choix]]
+texte = '''Oui, si l'on ajoute des caisses'''
+erreur = 'methode:etape_oubliee'
+retour = '''Reste-t-il du poids et des places ?'''
+
+[[question]]
+id = 'LOG-301.C2.K16'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Trois réponses inattendues d'un programme. **Que s'est-il passé ?**'''
+solution = '''Un modèle linéaire n'a que quatre issues : un seul meilleur coin, un bord entier, aucun plan possible, ou aucun plafond. Les deux dernières viennent presque toujours d'une erreur d'écriture.'''
+
+[[question.partie]]
+id = 'a'
+type = 'qcm'
+enonce = '''« Deux coins voisins donnent la **même** marge, et c'est la meilleure. »'''
+solution = '''Le gain ne change pas le long du bord.'''
+
+[[question.partie.choix]]
+texte = '''Tout le bord entre eux convient aussi'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le programme s'est trompé, car un problème bien posé n'a qu'une seule réponse et il faut donc relancer le calcul'''
+erreur = 'logique:cause'
+retour = '''Que vaut le gain au milieu du bord ?'''
+
+[[question.partie.choix]]
+texte = '''Il faut prendre la moyenne des marges'''
+erreur = 'calcul:operation'
+retour = '''Quelle est la moyenne de deux nombres égaux ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'qcm'
+enonce = '''« $a \ge 8$, et $a + b \le 7$. »'''
+solution = '''Huit caisses ne tiennent pas dans sept places.'''
+
+[[question.partie.choix]]
+texte = '''Aucun plan n'est possible'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''Le meilleur plan est 8 A, puisque la première limite est écrite avant la seconde et qu'elle passe donc devant'''
+erreur = 'logique:cause'
+retour = '''Combien de places prennent 8 A ?'''
+
+[[question.partie.choix]]
+texte = '''La marge est infinie'''
+erreur = 'notion:confusion'
+retour = '''Existe-t-il seulement un plan ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'qcm'
+enonce = '''« Marge : **sans limite**. »'''
+solution = '''Un produit que rien n'arrête.'''
+
+[[question.partie.choix]]
+texte = '''Il manque une limite dans le modèle'''
+correct = true
+
+[[question.partie.choix]]
+texte = '''L'entreprise a trouvé une activité très rentable, et il faut y mettre tout de suite le plus de monde possible'''
+erreur = 'logique:cause'
+retour = '''Existe-t-il un entrepôt infini ?'''
+
+[[question.partie.choix]]
+texte = '''Les tarifs sont trop élevés'''
+erreur = 'logique:cause'
+retour = '''En divisant tous les tarifs par deux, la marge devient-elle finie ?'''
+
+[[question]]
+id = 'LOG-301.C2.K17'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Sur un bord, l'atelier est plein : une A prend **$<<a>>$ h**, une B **$<<b>>$ h**. A rapporte **$<<p>>$ €**. Combien doit rapporter **B** pour que tout le bord soit aussi bon ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<p>>*<<b>>/<<a>>' }
+indices = [
+  '''Compare ce que rapporte une heure.''',
+]
+solution = '''A rapporte $<<g>>$ € par heure. B doit en rapporter autant.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'fraction:inverse'
+retour = '''Une B prend-elle plus ou moins d'heures qu'une A ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Une A et une B prennent-elles le même temps ?'''
+
+[[question.jeu]]
+valeurs = { a = '2', b = '3', p = '50', g = '25', r = '75', w1 = '33.3333333333', w2 = '50' }
+
+[[question.jeu]]
+valeurs = { a = '4', b = '1', p = '60', g = '15', r = '15', w1 = '240', w2 = '60' }
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', p = '80', g = '16', r = '32', w1 = '200', w2 = '80' }
+
+[[question]]
+id = 'LOG-301.C2.K18'
+type = 'nombre'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''On suit le bord où les **7 places** sont prises : on remplace des B par des A. À **$x$ A**, le gain vaut $280 + 10x$. Pour combien de A atteint-il **le trait**, 320 € ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''Le gain monte tout du long, de $(2 ; 5)$ à $(5 ; 2)$. Une droite n'a pas de sommet au milieu : elle est la plus haute à un bout. Voilà pourquoi on regarde les coins.'''
+
+[[question.piege]]
+reponse = '32'
+erreur = 'methode:etape_oubliee'
+retour = '''As-tu retiré les 280 € de départ ?'''
+
+[[question.piege]]
+reponse = '3'
+erreur = 'enonce:mal_lu'
+retour = '''Des A, ou des B ?'''
+
+[[question]]
+id = 'LOG-301.C2.K19'
+type = 'ordre'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''On démontre que **si aucun voisin n'est meilleur, aucun plan ne l'est**.'''
+elements = [
+  '''On suppose qu'un plan possible $Q$ rapporte plus que notre coin $P$.''',
+  '''Tous les plans du segment de $P$ à $Q$ sont possibles eux aussi.''',
+  '''Le long de ce segment, le gain monte régulièrement, dès le premier pas.''',
+  '''Ce premier pas longe une arête, ou en combine plusieurs : l'une d'elles monte.''',
+  '''Un voisin de $P$ serait donc meilleur, ce qui est faux.''',
+]
+indices = [
+  '''Suppose qu'un plan lointain soit meilleur, et marche vers lui en ligne droite.''',
+]
+solution = '''Tout tient à deux faits : le domaine n'a pas de creux, et le gain est linéaire. Avec des nombres entiers, le premier fait disparaît, et cette preuve avec lui.'''
+
+[[question]]
+id = 'LOG-301.C2.K20'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Un programme de tournées répond : « **gain sans limite** ». « **Prenons le plus grand nombre qu'il affiche.** » Que lui réponds-tu ?'''
+solution = '''Un gain infini n'existe pas. Le programme a trouvé une quantité qui peut grandir sans rien toucher. Regarde laquelle : c'est elle qui n'a pas de limite, et tu sauras quelle phrase écrire.'''
+
+[[question.choix]]
+texte = '''« Cherche la quantité que rien n'arrête »'''
+correct = true
+
+[[question.choix]]
+texte = '''« D'accord », un grand nombre fini vaut mieux que l'infini, et il restera assez proche de la bonne réponse'''
+erreur = 'logique:cause'
+retour = '''Ce nombre correspond-il à de vrais camions ?'''
+
+[[question.choix]]
+texte = '''« Baisse les prix »'''
+erreur = 'logique:cause'
+retour = '''Avec des prix plus bas, quelque chose l'arrêterait-il ?'''
+
+[[question]]
+id = 'LOG-301.C2.K21'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''Presque tous les programmes savent seulement **minimiser**. Tu veux la **plus grande** marge. Que fais-tu ?'''
+solution = '''Le plus petit de $-m$ est l'opposé du plus grand de $m$. On change les signes à l'entrée, on les rechange à la sortie. Oublier la seconde moitié donne une marge de −330 €.'''
+
+[[question.choix]]
+texte = '''Je minimise la marge, avec un signe moins'''
+correct = true
+
+[[question.choix]]
+texte = '''Je minimise la marge, puis je prends le contraire du plan que le programme me donne, produit par produit'''
+erreur = 'signe:sens'
+retour = '''Quel plan donne la plus petite marge ?'''
+
+[[question.choix]]
+texte = '''Je cherche un autre programme'''
+erreur = 'methode:etape_oubliee'
+retour = '''Que devient le plus grand nombre d'une liste, si l'on change tous les signes ?'''
+
+[[question]]
+id = 'LOG-301.C2.K22'
+type = 'probleme'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Le programme attend : **minimiser** $c$, avec des limites écrites **$\le$**. On lui confie la camionnette, avec une demande de plus : **au moins 3 B**.'''
+solution = '''Le modèle tient dans une liste et un tableau. Relis toujours les signes à voix haute : c'est l'endroit où l'on se trompe le plus.'''
+
+[[question.partie]]
+id = 'a'
+type = 'nombre'
+enonce = '''Quel nombre écris-tu pour **A**, dans la liste des coûts ?'''
+reponse = '-50'
+verif = { calcul = '-50' }
+solution = '''On minimise $-50a - 40b$.'''
+
+[[question.partie.piege]]
+reponse = '50'
+erreur = 'signe:sens'
+retour = '''Minimise-t-on la marge, ou son opposé ?'''
+
+[[question.partie.piege]]
+reponse = '-40'
+erreur = 'enonce:mal_lu'
+retour = '''A, ou B ?'''
+
+[[question.partie]]
+id = 'b'
+type = 'nombre'
+enonce = '''Combien de **lignes** dans le tableau des limites, sans compter « positif » ?'''
+reponse = '4'
+verif = { calcul = '4' }
+solution = '''Poids, volume, places, et « au moins 3 B ».'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'methode:etape_oubliee'
+retour = '''Et la nouvelle demande ?'''
+
+[[question.partie.piege]]
+reponse = '5'
+erreur = 'enonce:mal_lu'
+retour = '''As-tu compté « positif » ?'''
+
+[[question.partie]]
+id = 'c'
+type = 'nombre'
+enonce = '''« Au moins 3 B » devient $-b \le$ combien ?'''
+reponse = '-3'
+verif = { calcul = '-3' }
+solution = '''On multiplie les deux côtés par $-1$, et le sens change.'''
+
+[[question.partie.piege]]
+reponse = '3'
+erreur = 'signe:sens'
+retour = '''As-tu changé le signe des deux côtés ?'''
+
+[[question.partie.piege]]
+reponse = '0'
+erreur = 'enonce:mal_lu'
+retour = '''Combien de B au moins ?'''
+
+[[question]]
+id = 'LOG-301.C2.K23'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Le programme rend un **code** : 0, 2 ou 3. Pour `linprog`, 0 veut dire « résolu », 2 « contradictoire », 3 « sans limite ». Quand lis-tu ce code ?'''
+solution = '''En cas d'échec, le programme peut tout de même remplir la case du plan avec des nombres. Un tableur branché derrière les prendrait pour vrais.'''
+
+[[question.choix]]
+texte = '''Avant de regarder le plan'''
+correct = true
+
+[[question.choix]]
+texte = '''Seulement si le plan paraît bizarre, sinon on perd du temps à lire des chiffres qui sont presque toujours à zéro'''
+erreur = 'logique:cause'
+retour = '''Un mauvais plan paraît-il bizarre à chaque fois ?'''
+
+[[question.choix]]
+texte = '''Une fois par an'''
+erreur = 'methode:etape_oubliee'
+retour = '''Les données changent-elles entre deux calculs ?'''
+
+[[question]]
+id = 'LOG-301.C2.K24'
+type = 'nombre'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Le programme propose **$<<a>>$ A** et **$<<b>>$ B**. Limite : $<<p>>a + <<q>>b \le <<h>>$. Quel est l'**écart** de cette limite ?'''
+reponse = '<<r>>'
+verif = { calcul = '<<h>>-<<p>>*<<a>>-<<q>>*<<b>>' }
+indices = [
+  '''Calcule d'abord ce qui est utilisé.''',
+]
+solution = '''Il en faut $<<g>>$.'''
+
+[[question.piege]]
+reponse = '<<w1>>'
+erreur = 'enonce:mal_lu'
+retour = '''Ce qui est utilisé, ou ce qui reste ?'''
+
+[[question.piege]]
+reponse = '<<w2>>'
+erreur = 'methode:etape_oubliee'
+retour = '''Et les B ?'''
+
+[[question.jeu]]
+valeurs = { a = '5', b = '2', p = '1', q = '2', h = '12', g = '9', r = '3', w1 = '9', w2 = '7' }
+
+[[question.jeu]]
+valeurs = { a = '10', b = '6', p = '3', q = '4', h = '60', g = '54', r = '6', w1 = '54', w2 = '30' }
+
+[[question.jeu]]
+valeurs = { a = '8', b = '5', p = '2', q = '6', h = '50', g = '46', r = '4', w1 = '46', w2 = '34' }
+
+[[question]]
+id = 'LOG-301.C2.K25'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Le programme affiche **4,999999999 A**. « **Il ne sait pas compter. Je charge 4 A.** » Que lui réponds-tu ?'''
+solution = '''L'ordinateur calcule avec un nombre fini de chiffres. On arrondit au plus proche, puis on vérifie les limites. Couper les décimales ferait perdre une caisse à chaque ligne, et personne ne verrait pourquoi.'''
+
+[[question.choix]]
+texte = '''« C'est 5, arrondi par la machine »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Très juste », il vaut mieux rester prudent et prendre le nombre entier qui se trouve juste en dessous'''
+erreur = 'calcul:operation'
+retour = '''Quel est l'entier le plus proche ?'''
+
+[[question.choix]]
+texte = '''« Il faut relancer le calcul »'''
+erreur = 'logique:cause'
+retour = '''Obtiendrait-on plus de chiffres ?'''
+
+[[question]]
+id = 'LOG-301.C2.K26'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''Le programme donne un plan. Il ne dit **pas** qu'un autre plan, très différent, rapporte **autant**. Pourquoi est-ce utile à savoir ?'''
+solution = '''À gain égal, on peut choisir le plan que l'équipe préfère, ou celui qui ressemble le plus à la semaine passée. Pour le trouver, on fixe la marge, et l'on minimise les changements.'''
+
+[[question.choix]]
+texte = '''Je peux choisir celui qui arrange l'équipe'''
+correct = true
+
+[[question.choix]]
+texte = '''Il faut alors faire les deux plans à la fois, une semaine sur deux, afin de profiter des deux solutions'''
+erreur = 'logique:cause'
+retour = '''Rapportent-ils plus ensemble ?'''
+
+[[question.choix]]
+texte = '''Cela prouve une erreur'''
+erreur = 'logique:cause'
+retour = '''Deux coins peuvent-ils être à la même hauteur ?'''
+
+[[question]]
+id = 'LOG-301.C2.K27'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''À l'entretien : « Pourquoi le meilleur plan est-il **dans un coin** ? »'''
+solution = '''À dire : « Le gain est une pente régulière. Depuis un point du milieu, un côté monte ou reste plat. J'avance jusqu'à toucher une limite, je la longe, et je finis dans un coin sans avoir jamais perdu. »'''
+
+[[question.choix]]
+texte = '''« Ailleurs, on peut avancer sans perdre »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Parce que les limites sont mauvaises » au milieu, et qu'il faut les éviter en allant se mettre dans un angle'''
+erreur = 'logique:cause'
+retour = '''Au milieu, touche-t-on une limite ?'''
+
+[[question.choix]]
+texte = '''« C'est une convention »'''
+erreur = 'logique:cause'
+retour = '''Que se passe-t-il quand on longe un bord ?'''
+
+[[question]]
+id = 'LOG-301.C2.K28'
+type = 'qcm'
+niveau = 2
+competences = ['LOG-301:lineaire']
+enonce = '''À l'entretien : « Expliquez la méthode du **simplexe** en une phrase. »'''
+solution = '''À dire : « On part d'un coin, on regarde quelles arêtes montent, on en suit une jusqu'au coin suivant, et l'on s'arrête quand aucune ne monte. » Ajoute que les arêtes sont examinées sans dessin, avec les écarts.'''
+
+[[question.choix]]
+texte = '''« De coin en coin, tant que cela monte »'''
+correct = true
+
+[[question.choix]]
+texte = '''« On essaie tous les coins », très vite, grâce à la puissance des ordinateurs d'aujourd'hui, et on garde le meilleur'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de coins, avec 50 produits et 50 limites ?'''
+
+[[question.choix]]
+texte = '''« On coupe le dessin en deux »'''
+erreur = 'notion:confusion'
+retour = '''Regarde-t-on tout le dessin, ou les voisins ?'''
+
+[[question]]
+id = 'LOG-301.C2.K29'
+type = 'qcm'
+niveau = 3
+competences = ['LOG-301:lineaire']
+enonce = '''À l'entretien : « Votre programme répond **sans limite**. Votre première phrase ? »'''
+solution = '''À dire : « Il manque une contrainte. Je regarde quelle quantité grandit : souvent, c'est une vente sans plafond, ou une ligne de stock avec un signe inversé. » Précis, calme, et vrai neuf fois sur dix.'''
+
+[[question.choix]]
+texte = '''« J'ai oublié une limite »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Le marché est porteur », ce qui prouve que la stratégie choisie par l'entreprise depuis le début était la bonne'''
+erreur = 'logique:cause'
+retour = '''Le modèle connaît-il la taille du marché ?'''
+
+[[question.choix]]
+texte = '''« L'ordinateur est trop lent »'''
+erreur = 'notion:confusion'
+retour = '''Un calcul lent répond-il « sans limite » ?'''
+
+[[question]]
+id = 'LOG-301.C2.K30'
+type = 'qcm'
+niveau = 4
+competences = ['LOG-301:lineaire']
+enonce = '''À l'entretien : « Un collègue vous montre le plan d'un logiciel. Comment le **vérifiez-vous**, sans le logiciel ? »'''
+solution = '''À dire : « Je remets le plan dans chaque limite. Je calcule sa marge. Puis j'essaie d'échanger deux produits à la main. Si un échange gagne, le plan n'est pas le meilleur. Vérifier est bien plus facile que trouver. »'''
+
+[[question.choix]]
+texte = '''« Je le remets dans les limites, puis j'essaie un échange »'''
+correct = true
+
+[[question.choix]]
+texte = '''« Je lui demande la version » du logiciel, et je regarde si une mise à jour a été faite depuis le début du mois'''
+erreur = 'logique:cause'
+retour = '''Une version récente corrige-t-elle un modèle faux ?'''
+
+[[question.choix]]
+texte = '''« Je lui fais confiance »'''
+erreur = 'methode:etape_oubliee'
+retour = '''Combien de temps prend une addition ?'''
