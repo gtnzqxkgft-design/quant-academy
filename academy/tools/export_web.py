@@ -48,7 +48,7 @@ from academy.engine import content, rules
 from academy.engine.content import ContentError
 from academy.engine.model import CARD_USAGE, Chapter, Curriculum, Item, Module
 from academy.tools import cards as cards_mod
-from academy.tools import donnees, illustrations, langues, programmes, sheets
+from academy.tools import donnees, illustrations, langues, programmes, salles as salles_mod, sheets
 from academy.tools.web_schema import item_to_json
 
 # Display labels (French). departements.toml keeps its historical English titres; the app shows these.
@@ -713,7 +713,9 @@ def compile_content(curriculum: Curriculum, errors: Sequence[ContentError] = (),
     """Every output file (relative path -> bytes). Raise ExportError when the content or the cards have
     an error."""
     parcours = _parcours(curriculum)
+    salles = salles_mod.lire(Path(curriculum.root))
     problems = [str(error) for error in errors]
+    problems += [f'{salles_mod.SALLES_FILE} : {found}' for found in salles_mod.problemes(curriculum, salles)]
     built: dict[str, cards_mod.ChapterCards] = {}
     for module in curriculum.modules.values():
         for chapter in module.chapitres:
@@ -762,6 +764,7 @@ def compile_content(curriculum: Curriculum, errors: Sequence[ContentError] = (),
         'domains': [{'id': domain, 'label': label} for domain, label in DOMAINS],
         'departments': _departments(curriculum),
         'parcours': parcours,
+        'salles': salles_mod.pour_app(curriculum, salles),
         'quiz_delais_h': list(rules.QUIZ_COOLDOWN_H),
         'modules': [_module_info(curriculum, module, built) for module in curriculum.modules.values()],
     }

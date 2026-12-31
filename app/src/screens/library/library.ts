@@ -3,7 +3,7 @@
 import { chapterShare } from '../../store/derive';
 import { understood } from '../../store/learner';
 import { isClosed, type Work } from '../../store/next';
-import type { ChapterInfo, Domain, Manifest, ModuleInfo } from '../../content/types';
+import type { ChapterInfo, CoursPrevu, Domain, Manifest, ModuleInfo, RayonInfo, SalleInfo } from '../../content/types';
 import type { LangueInfo } from '../../content/langues';
 import { hasLessons } from '../../engine/path';
 
@@ -45,6 +45,36 @@ export function shelves(manifest: Manifest): { id: Domain; label: string; module
   });
 }
 
+// ---------------------------------------------------------------- rooms and shelves
+
+/** A shelf: the courses that can be opened, then the ones that are only planned (a sheet without a written chapter is one). */
+export interface Rangee { rayon: RayonInfo; prets: ModuleInfo[]; attendus: CoursPrevu[] }
+
+export function rangees(manifest: Manifest, salle: SalleInfo): Rangee[] {
+  const ready = new Map(manifest.modules.filter(hasLessons).map((module) => [module.id, module]));
+  return salle.rayons.map((rayon) => ({
+    rayon,
+    prets: rayon.cours.flatMap((one) => (one.module !== undefined && ready.has(one.module) ? [ready.get(one.module)!] : [])),
+    attendus: rayon.cours.filter((one) => one.module === undefined || !ready.has(one.module)),
+  }));
+}
+
+export const sallesDe = (manifest: Manifest, domaine: Domain): SalleInfo[] => (manifest.salles ?? []).filter((salle) => salle.domaine === domaine);
+
+/** A shelf with its room and its neighbours, across the rooms. */
+export function rayonDe(manifest: Manifest, domaine: Domain, id: string): { salle: SalleInfo; rangee: Rangee; avant: RayonInfo | null; apres: RayonInfo | null } | null {
+  const all = sallesDe(manifest, domaine).flatMap((salle) => salle.rayons.map((rayon) => ({ salle, rayon })));
+  const k = all.findIndex(({ rayon }) => rayon.id === id);
+  if (k < 0) return null;
+  const { salle } = all[k]!;
+  return { salle, rangee: rangees(manifest, salle).find(({ rayon }) => rayon.id === id)!, avant: all[k - 1]?.rayon ?? null, apres: all[k + 1]?.rayon ?? null };
+}
+
+/** The shelf a module stands on: the way back from its page. */
+export function rayonDuModule(manifest: Manifest, module: ModuleInfo): RayonInfo | null {
+  return sallesDe(manifest, module.domain).flatMap((salle) => salle.rayons).find((rayon) => rayon.cours.some((one) => one.module === module.id)) ?? null;
+}
+
 /** Modules that build on this one, the written ones first. */
 export function opensTo(manifest: Manifest, id: string): ModuleInfo[] {
   const after = manifest.modules.filter((module) => module.prerequis.includes(id));
@@ -54,7 +84,7 @@ export function opensTo(manifest: Manifest, id: string): ModuleInfo[] {
 // ---------------------------------------------------------------- search
 
 export interface Entry {
-  kind: 'module' | 'chapitre' | 'jour';
+  kind: 'module' | 'chapitre' | 'jour' | 'rayon';
   id: string;
   titre: string;
   sous: string;               // where it is: the module of a chapter, the domain of a module
@@ -77,6 +107,13 @@ export function entriesOf(manifest: Manifest, langue: LangueInfo | null | undefi
     out.push({ ...entry, head: fold(entry.titre), hay: fold([entry.titre, entry.sous, ...entry.notions, ...more].join(' ')) });
   };
   const labels = new Map(manifest.domains.map((domain) => [domain.id, domain.label]));
+  for (const salle of manifest.salles ?? []) {
+    for (const { rayon, prets } of rangees(manifest, salle)) {
+      add({ kind: 'rayon', id: rayon.id, titre: rayon.titre, sous: labels.get(salle.domaine) ?? '', domain: salle.domaine,
+        href: `/cours/matiere/${salle.domaine}/${rayon.id}`, ready: prets.length > 0, notions: [] },
+        rayon.cours.flatMap((one) => [one.titre, one.sujet]));
+    }
+  }
   for (const module of manifest.modules) {
     add({ kind: 'module', id: module.id, titre: module.titre, sous: labels.get(module.domain) ?? '', domain: module.domain,
       href: `/cours/${module.id}`, ready: hasLessons(module), notions: [] }, module.objectifs);
@@ -102,7 +139,7 @@ export function search(entries: readonly Entry[], asked: string, most = 24): Ent
   const score = (entry: Entry): number => {
     if (!words.every((word) => inside(entry.hay, word))) return 0;
     const titled = words.filter((word) => inside(entry.head, word)).length;
-    return 1 + titled * 4 + (entry.head.startsWith(words.join(' ')) ? 3 : 0) + (entry.ready ? 8 : 0) + (entry.kind === 'module' ? 1 : 0);
+    return 1 + titled * 4 + (entry.head.startsWith(words.join(' ')) ? 3 : 0) + (entry.ready ? 8 : 0) + (entry.kind === 'module' ? 1 : entry.kind === 'rayon' ? 2 : 0);
   };
   return entries.map((entry, k) => ({ entry, k, score: score(entry) })).filter((one) => one.score > 0)
     .sort((a, b) => b.score - a.score || a.k - b.k).slice(0, most).map((one) => one.entry);

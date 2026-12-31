@@ -119,7 +119,21 @@ async function run(browser, name) {
   const shown = [];
   for (const href of subjects) {
     await page.goto(BASE + href);
-    await page.locator(`.qa-lib[data-domain="${href.split('/').pop()}"] [data-module]`).first().waitFor();
+    await page.locator(`.qa-lib[data-domain="${href.split('/').pop()}"] :is([data-module], [data-rayon])`).first().waitFor();
+    // A subject with rooms (salles.toml): its courses are on the shelves, one page each.
+    const rayons = await page.locator('.qa-rayons a').evaluateAll((all) => all.map((one) => one.getAttribute('href')));
+    if (rayons.length > 0) {
+      await audit(page, `salles de ${href.split('/').pop()}`);
+      for (const rayon of rayons) {
+        await page.goto(BASE + rayon);
+        await page.locator(`.qa-lib[data-rayon="${rayon.split('/').pop()}"]`).waitFor();
+        shown.push(...await page.locator('.qa-lib [data-module]').evaluateAll((els) => els.map((el) => el.dataset.module)));
+      }
+      await audit(page, 'un rayon');
+      const last = rayons.at(-1).split('/').pop();
+      check(await page.locator('.qa-voisins a').count() === 1 && await page.locator('.qa-modhead img').evaluate((img) => img.complete && img.naturalWidth > 0), `le dernier rayon (${last}) a son image, et un seul voisin`);
+      continue;
+    }
     shown.push(...await page.locator('.qa-lib [data-module]').evaluateAll((els) => els.map((el) => el.dataset.module)));
   }
   const missing = READY.filter((module) => !shown.includes(module.id)).map((module) => module.id);

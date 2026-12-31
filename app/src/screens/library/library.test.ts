@@ -1,12 +1,12 @@
 // The library: what a cover says, the shelves, the search.
 
 import { describe, expect, it } from 'vitest';
-import type { ChapterInfo, Manifest, ModuleInfo } from '../../content/types';
+import type { ChapterInfo, Manifest, ModuleInfo, SalleInfo } from '../../content/types';
 import type { LangueInfo } from '../../content/langues';
 import type { ChapterProgress } from '../../store/derive';
 import { deriveLearner } from '../../store/learner';
 import { workOf } from '../../store/next';
-import { bookOf, entriesOf, fold, foundBy, opensTo, search, shelves } from './library';
+import { bookOf, entriesOf, fold, foundBy, opensTo, rangees, rayonDe, rayonDuModule, sallesDe, search, shelves } from './library';
 
 const chapter = (id: string, titre: string, notions: string[] = [], cards = 10): ChapterInfo => ({
   id, titre, duree_min: 60, n_cards: cards, hand_written: true, edition: 1, has_quiz: true, n_exercices: 4,
@@ -82,5 +82,36 @@ describe('the search', () => {
     expect(ids('a venir')).toEqual([]);
     expect(ids(' ?! ')).toEqual([]);
     expect(entriesOf(MANIFEST, null).some((entry) => entry.kind === 'jour')).toBe(false);
+  });
+});
+
+describe('rooms and shelves', () => {
+  const rayon = (id: string, titre: string, cours: SalleInfo['rayons'][number]['cours']) => ({ id, titre, question: 'q', utile: 'u', cours });
+  const WITH: Manifest = { ...MANIFEST, salles: [
+    { id: 'calcul', domaine: 'maths', titre: 'Calcul', phrase: 'p', rayons: [
+      rayon('algebre', 'Algèbre', [{ niveau: 1, titre: 'Équations', sujet: 'inconnues', module: 'MATH-101' }, { niveau: 2, titre: 'Groupes', sujet: 'symétries' }]),
+      rayon('analyse', 'Analyse', [{ niveau: 1, titre: 'Aires', sujet: 'sous une courbe', module: 'MATH-201' }])] },
+    { id: 'ailleurs', domaine: 'finance', titre: 'Ailleurs', phrase: 'p', rayons: [rayon('comptes', 'Comptes', [{ niveau: 1, titre: 'Bilan', sujet: 'actif', module: 'FIN-102' }])] },
+  ] };
+
+  it('opens what is written, and says the rest is planned, a sheet without a chapter included', () => {
+    const [algebre, analyse] = rangees(WITH, WITH.salles![0]!);
+    expect(algebre!.prets.map((one) => one.id)).toEqual(['MATH-101']);
+    expect(algebre!.attendus.map((one) => one.titre)).toEqual(['Groupes']);
+    expect(analyse!.prets).toEqual([]);
+    expect(analyse!.attendus.map((one) => one.module)).toEqual(['MATH-201']);
+  });
+
+  it('knows the neighbours of a shelf, inside its subject only', () => {
+    expect(rayonDe(WITH, 'maths', 'analyse')).toMatchObject({ salle: { id: 'calcul' }, avant: { id: 'algebre' }, apres: null });
+    expect(rayonDe(WITH, 'maths', 'comptes')).toBeNull();
+    expect(rayonDuModule(WITH, WITH.modules[0]!)?.id).toBe('algebre');
+    expect(rayonDuModule(WITH, WITH.modules[2]!)).toBeNull();
+  });
+
+  it('finds a shelf by a planned course, and does without rooms', () => {
+    expect(search(entriesOf(WITH, null), 'symétries')[0]).toMatchObject({ kind: 'rayon', id: 'algebre', href: '/cours/matiere/maths/algebre', ready: true });
+    expect(sallesDe(MANIFEST, 'maths')).toEqual([]);
+    expect(entriesOf(MANIFEST, null).some((entry) => entry.kind === 'rayon')).toBe(false);
   });
 });

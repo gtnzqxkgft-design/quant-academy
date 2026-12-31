@@ -3,6 +3,7 @@
 // #/cours (the library), #/cours/matiere/:domaine, #/cours/:module, #/travaux and #/travaux/:carte (work done outside the app), #/moi. Languages (docs/quant_academy/LANGUES.md):
 // #/langues (every language), #/langues/:code (its page: the course, or what it will be), #/langues/:code/:jour (a day), #/langues/zh/:jour, #/langues/zh/oreille, #/langues/zh/mots.
 
+import type { Domain } from './content/types';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Router, Switch, useLocation } from 'wouter';
 import { useHashLocation } from 'wouter/use-hash-location';
@@ -34,6 +35,7 @@ const MesMots = lazy(() => import('./screens/langues/MesMots').then((m) => ({ de
 const Library = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Library })));
 const Parcours = lazy(async () => ({ default: (await import('./screens/library/Parcours')).Parcours }));
 const PathPage = lazy(() => import('./screens/library/PathPage').then((m) => ({ default: m.PathPage })));
+const RayonPage = lazy(() => import('./screens/library/Salles').then((m) => ({ default: m.RayonPage })));
 const Shelf = lazy(() => import('./screens/library/Library').then((m) => ({ default: m.Shelf })));
 const Studio = lazy(() => import('./screens/studio/Studio').then((m) => ({ default: m.Studio })));
 const Sky = lazy(() => import('./screens/Sky').then((m) => ({ default: m.Sky })));
@@ -76,6 +78,9 @@ export function App() {
         </Route>
         <Route path="/cours/matiere/:domaine">
           {(params) => <Shell><Suspense fallback={<Pending />}><Shelf key={params.domaine} id={decodeURIComponent(params.domaine)} /></Suspense></Shell>}
+        </Route>
+        <Route path="/cours/matiere/:domaine/:rayon">
+          {(params) => <Shell><Suspense fallback={<Pending />}><RayonPage domaine={decodeURIComponent(params.domaine) as Domain} id={decodeURIComponent(params.rayon)} /></Suspense></Shell>}
         </Route>
         <Route path="/cours/parcours"><Shell><Suspense fallback={<Pending />}><Parcours /></Suspense></Shell></Route>
         <Route path="/cours/parcours/:id">

@@ -29,8 +29,9 @@ def test_catalogue_size_and_departments():
     # 126 of the merged curriculum, 27 of « Diriger », 10 of the banking paths, 7 of the audit of 2026-12-23,
     # 1 for the six projects (QUANT-409), 12 of the path « Intelligence artificielle » (three others were in INFO),
     # 14 of the path « Logistique et supply chain » (five others were in PRO), 14 of the path « Culture générale »,
-    # 10 of the master and research levels of artificial intelligence, 6 of the same levels of mathematics
-    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 + 12 + 14 + 14 + 10 + 6 and len(c.projects) == 24
+    # 10 of the master and research levels of artificial intelligence, 6 of the same levels of mathematics,
+    # 16 for the empty shelves of general culture (PLAN_CULTURE.md)
+    assert len(c.modules) == 126 + 27 + 10 + 7 + 1 + 12 + 14 + 14 + 10 + 6 + 16 and len(c.projects) == 24
     per_department = defaultdict(int)
     for module in c.modules.values():
         per_department[module.departement] += 1
@@ -43,7 +44,7 @@ def test_catalogue_size_and_departments():
     assert c.departments['REC'].numero == 10 and c.departments['REC'].separe
     assert c.departments['IA'].numero == 11 and not c.departments['IA'].separe
     assert c.departments['LOG'].numero == 12 and not c.departments['LOG'].separe
-    assert c.departments['CULT'].numero == 13 and not c.departments['CULT'].separe and per_department['CULT'] == 14
+    assert c.departments['CULT'].numero == 13 and not c.departments['CULT'].separe and per_department['CULT'] == 14 + 16
 
 
 def test_hours_of_the_merged_curriculum():
@@ -437,8 +438,8 @@ def test_path_culture():
     # docs/quant_academy/PROGRAMME_CULTURE.md: think straight first, then history, society, arts, ideas, and an essay to defend
     c = curriculum()
     path = next(path for path in c.parcours if path.id == CULTURE_PATH)
-    assert list(path.modules) == sorted(m for m in c.modules if m.startswith('CULT-')) and len(path.modules) == 14
-    assert sum(len(c.modules[m].chapitres) for m in path.modules) == 80
+    assert list(path.modules) == sorted(m for m in c.modules if m.startswith('CULT-')) and len(path.modules) == 30
+    assert sum(len(c.modules[m].chapitres) for m in path.modules) == 176
     for module in (c.modules[m] for m in path.modules):
         assert module.departement == 'CULT' and module.optionnel and module.projet_titre and module.master_note, module.id
         assert module.niveau == ('fondamental' if module.phase == 1 else 'intermediaire' if module.phase <= 3 else 'avance'), module.id

@@ -17,11 +17,12 @@ import { useLangue } from '../langues/donnees';
 import { NotFound } from '../Soon';
 import { LoadError, useManifest } from '../Today';
 import { BookCover, CourseCard, inkOf, NIVEAUX, WeekCover } from './Cover';
-import { bookOf, entriesOf, foundBy, search, shelves, written, type BookState, type Entry } from './library';
+import { bookOf, entriesOf, foundBy, sallesDe, search, shelves, written, type BookState, type Entry } from './library';
 import { fetchModulePage } from './page';
 import { PathCards } from './PathPage';
 import { Reprises } from './Reprises';
 import { forgetSearch, openedFrom } from './retour';
+import { Salles } from './Salles';
 import { Tiles } from './Tiles';
 import '../../ui/accueil.css';
 
@@ -62,7 +63,7 @@ function Row({ title, count, href, children }: { title: string; count: string; h
   );
 }
 
-const KIND: Record<Entry['kind'], string> = { module: 'Module', chapitre: 'Chapitre', jour: 'Jour de chinois' };
+const KIND: Record<Entry['kind'], string> = { module: 'Module', chapitre: 'Chapitre', jour: 'Jour de chinois', rayon: 'Rayon' };
 
 function Results({ found: all, asked }: { found: Entry[]; asked: string }) {
   const [tout, setTout] = useState(kept.tout);
@@ -188,6 +189,19 @@ export function Shelf({ id }: { id: string }) {
   if (!work || !manifest) return <Waiting />;
   const row = shelves(manifest).find((one) => one.id === id);
   if (!row) return <NotFound />;
+  const salles = sallesDe(manifest, row.id);
+  if (salles.length > 0) {
+    const rayons = salles.reduce((sum, salle) => sum + salle.rayons.length, 0);
+    const prevus = salles.reduce((sum, salle) => sum + salle.rayons.reduce((n, rayon) => n + rayon.cours.length, 0), 0);
+    return (
+      <div className="qa-ordi qa-lib" data-domain={row.id}>
+        <Back href="/cours">Cours</Back>
+        <h1 className="qa-h1 mt-3">{row.label}</h1>
+        <p className="qa-hint mt-2">{plural(salles.length, 'salle')}, {plural(rayons, 'rayon')}. {row.modules.length} cours prêts sur les {prevus} prévus.</p>
+        <Salles manifest={manifest} salles={salles} />
+      </div>
+    );
+  }
   const coming = manifest.departments.filter((one) => one.domain === row.id).sort((a, b) => a.order - b.order)
     .map((one) => ({ ...one, modules: manifest.modules.filter((module) => module.departement === one.id && !hasLessons(module)) })).filter((one) => one.modules.length > 0);
   const levels = (Object.keys(NIVEAUX) as Niveau[]).map((one) => ({ one, n: row.modules.filter((module) => module.niveau === one).length })).filter(({ n }) => n > 0);

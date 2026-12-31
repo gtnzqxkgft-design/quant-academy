@@ -128,6 +128,8 @@ def _accepts(value: Any, option: str) -> bool:
         return isinstance(value, bool)
     if option.endswith('[]'):
         return isinstance(value, list) and all(_accepts(item, option[:-2]) for item in value)
+    if option.isdecimal():                                       # a literal: 1 | 2 | 3
+        return isinstance(value, int) and not isinstance(value, bool) and value == int(option)
     raise AssertionError(f'type inconnu {option}')
 
 

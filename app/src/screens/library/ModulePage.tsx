@@ -17,7 +17,7 @@ import { LoadError } from '../Today';
 import { ModuleList } from '../today/Chapters';
 import { Drawing, inkOf } from './Cover';
 import { Back, useWork, Waiting } from './Library';
-import { bookOf, opensTo } from './library';
+import { bookOf, opensTo, rayonDuModule } from './library';
 import { searchOf } from './retour';
 
 const AFTER = 4;
@@ -57,6 +57,7 @@ export function ModulePage({ id }: { id: string }) {
   const after = opensTo(manifest, id);
   const ready = (one: ModuleInfo) => bookOf(work, one).state !== 'fiche';
   const asked = searchOf(id);
+  const rayon = rayonDuModule(manifest, module);
   const image = couvertureDe(module);
   const [name, more] = module.titre.split(/\s:\s/);
   const goals = module.objectifs.length > 0 && (
@@ -70,7 +71,7 @@ export function ModulePage({ id }: { id: string }) {
   return (
     <div className="qa-page qa-lib qa-lib-module" data-module={module.id} data-state={book.state}>
       {asked !== null ? <Back href="/cours">Résultats pour « {asked} »</Back>
-        : <Back href={`/cours/matiere/${module.domain}`}>{domainLabel(module.domain, manifest.domains)}</Back>}
+        : <Back href={`/cours/matiere/${module.domain}${rayon ? `/${rayon.id}` : ''}`}>{rayon?.titre ?? domainLabel(module.domain, manifest.domains)}</Back>}
       <header className="qa-modhead mt-4" data-dessin={image ? '' : undefined} style={inkOf(module.domain)}>
         {image ? <Dessin src={image} tot /> : (
           <>

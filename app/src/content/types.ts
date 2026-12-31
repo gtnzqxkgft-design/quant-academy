@@ -31,6 +31,7 @@ export interface Manifest {
   generated: string;          // ISO date of the build
   domains: DomainInfo[];
   departments: DepartmentInfo[];
+  salles?: SalleInfo[];       // rooms and shelves of a very large subject (salles.toml); absent from a manifest of 2026
   parcours: ParcoursInfo[];   // learning paths (parcours.toml); [] when the file does not exist
   quiz_delais_h: number[];    // QUIZ_COOLDOWN_H, as ChapterQuiz.delais_h: known without opening a quiz file
   modules: ModuleInfo[];
@@ -45,6 +46,30 @@ export interface ParcoursInfo {
   promesse?: string;          // one sentence, at the top of its page ('' or absent: none)
   acquis?: string[];          // what one can do at the end of it
   modules: string[];          // module ids
+}
+
+/** One room of a subject too large for one page: its shelves, and every course planned on them. */
+export interface SalleInfo {
+  id: string;                 // 'monde'
+  domaine: Domain;
+  titre: string;
+  phrase: string;
+  rayons: RayonInfo[];
+}
+
+export interface RayonInfo {
+  id: string;                 // 'geographie': also the name of its picture (ui/salles)
+  titre: string;
+  question: string;           // the puzzle at its door
+  utile: string;              // what it is good for
+  cours: CoursPrevu[];
+}
+
+export interface CoursPrevu {
+  niveau: 1 | 2 | 3;          // essential, deeper, master
+  titre: string;
+  sujet: string;
+  module?: string;            // module id, once it has a sheet
 }
 
 export interface DomainInfo {

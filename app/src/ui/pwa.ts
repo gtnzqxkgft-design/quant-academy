@@ -3,7 +3,7 @@
 // Update without a message: a new version is downloaded in the background, then takes over as soon as nothing is in progress
 // (« Aujourd'hui », the courses, the notebook, the sky map, without a sheet open nor a field being filled): right after the
 // opening, when the student changes screen, or when the page is hidden. Never in the middle of a lesson, a practice, a quiz,
-// reviews or a program. The new version itself asks the windows whether it may (public/sw-ouverture.js), so that a device
+// reviews or a program. Until then a line says that it is on its way, or ready (ui/Maj.tsx). The new version itself asks the windows whether it may (public/sw-ouverture.js), so that a device
 // where an old version stayed open moves on too. « Moi » shows the version and looks for a newer one on demand.
 //
 // With two windows, the one that updates changes the version for both: the screens the other one has not loaded yet are
@@ -14,13 +14,15 @@
 import { db } from '../store/db';
 import { unsaved } from '../store/unsaved';
 
-const CHECK_EVERY_MS = 30 * 60_000;
+const CHECK_EVERY_MS = 5 * 60_000;            // coming back to the app after this long: it looks for a newer version, and may change to it at once
 const REGISTER_DELAY_MS = 4_000;
 const COURSES_DELAY_MS = 3_000;
 const APP_FIRST_MS = 20_000;                 // the courses let the app install itself first, no longer than this
 const RETRY_S = [30, 120, 300, 900];
 const WRITE_MS = 1_500;
 const TRIES = 8, TRY_MS = 300;
+const CHANGE_MS = 20_000;                    // a new version takes its place in less than this, or the courses go on
+const STUCK_MS = 8_000;
 const OPENING_MS = 45_000;                   // so early, a reload is part of the opening
 const QUIET = /^\/(?:$|carte$|cours(?:\/|$)|carnet(?:\/|$)|langues(?:\/[a-z]+)?$)/;
 const FIELDS = 'textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"])';
@@ -45,10 +47,35 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 const followed = new WeakSet<object>();
 
+// The former worker gives its place only once it has nothing to do, and every request of the page goes through it: while the courses
+// come by the hundreds, it is never idle, and the new version could wait for minutes (measured in e2e/maj.mjs). So the courses
+// pause for the change (src/offline/courses.ts).
+let change: Promise<void> | null = null;
+let changed: () => void = () => undefined;
+
+function startChange(): void {
+  if (change !== null) return;
+  change = new Promise((resolve) => {
+    const late = setTimeout(() => changed(), CHANGE_MS);
+    changed = () => { clearTimeout(late); change = null; resolve(); };
+  });
+}
+
+/** Over at once, unless a new version is taking its place. */
+export const afterChange = (): Promise<void> => change ?? Promise.resolve();
+
 /** Whether this page is of an older version than the one now in place. */
 export const appMoved = (): boolean => moved;
 
-/** Called each time a version of the app is installed, refused, or takes its place. */
+/** What the student is told: nothing; a newer version is being downloaded; it is there, and waits for a quiet moment. */
+export type Avancee = 'rien' | 'arrive' | 'prete';
+export function avancee(): Avancee {
+  if (!possible() || navigator.serviceWorker.controller === null) return 'rien';      // the first version of all replaces nothing
+  if (moved || registration?.waiting) return 'prete';
+  return registration?.installing ? 'arrive' : 'rien';
+}
+
+/** Called each time a version of the app is on its way, is installed, refused, or takes its place. refused, or takes its place. */
 export function onApp(listener: () => void): () => void {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
@@ -101,6 +128,7 @@ function follow(found: ServiceWorkerRegistration): void {
   const worker = found.installing;
   if (worker !== null && !followed.has(worker)) {
     followed.add(worker);
+    tell();
     worker.addEventListener('statechange', () => {
       if (worker.state === 'activated') failures = 0;
       if (worker.state === 'redundant') retry();
@@ -145,9 +173,12 @@ function bringCourses(): void {
 function watch(): void {
   let applying = false;
   let checked = Date.now();
+  let hiddenAt = 0;
+  let opened = 0;                            // when he came to the app: a reload just after is part of the opening
   let first = navigator.serviceWorker.controller === null;      // the first version takes this page over: nothing changes for it
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    changed();
     // The browser lets the former worker finish what it was doing first: by then, the student may have opened a lesson.
     if (applying && quietScreen()) {
       location.reload();
@@ -157,11 +188,14 @@ function watch(): void {
     applying = false;
     first = false;
     tell();
-    if (moved && (performance.now() < OPENING_MS || document.visibilityState === 'hidden')) apply();
+    if (moved && (performance.now() - opened < OPENING_MS || document.visibilityState === 'hidden')) apply();
   });
   // A version that is ready asks every window whether it may take its place (public/sw-ouverture.js).
   navigator.serviceWorker.addEventListener('message', (event) => {
-    if ((event.data as { type?: string } | null)?.type === 'QA_FREE') event.ports[0]?.postMessage(quietScreen());
+    if ((event.data as { type?: string } | null)?.type !== 'QA_FREE') return;
+    const free = quietScreen();
+    if (free) startChange();
+    event.ports[0]?.postMessage(free);
   });
 
   const apply = () => {
@@ -173,6 +207,7 @@ function watch(): void {
     const waiting = registration?.waiting;
     if (!waiting || !navigator.serviceWorker.controller || applying) return;
     applying = true;
+    startChange();
     waiting.postMessage({ type: 'SKIP_WAITING' });
   };
 
@@ -192,9 +227,11 @@ function watch(): void {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now();
       apply();
       return;
     }
+    if (hiddenAt > 0 && Date.now() - hiddenAt > CHECK_EVERY_MS) opened = performance.now();
     if (Date.now() - checked > CHECK_EVERY_MS) {
       checked = Date.now();
       void registration?.update().catch(() => undefined);
@@ -218,13 +255,15 @@ async function reloadOnceWritten(): Promise<void> {
 /** « Moi » asks for the newest version: false when this one is, or when the network does not answer. Reloads the page if not. */
 export async function installNewest(): Promise<boolean> {
   await updateApp();
-  const waiting = registration?.waiting;
-  if (!moved && !waiting) return false;
+  if (!moved && !registration?.waiting) return false;
   await written();
   if (!nothingWaits()) return false;
+  const waiting = registration?.waiting;                           // it may have taken its place while the answer was being written
   if (waiting) {
     navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    startChange();
     waiting.postMessage({ type: 'SKIP_WAITING' });
+    setTimeout(() => location.reload(), STUCK_MS);                 // the opening tries again, with nothing on its way
   } else location.reload();
   return true;
 }

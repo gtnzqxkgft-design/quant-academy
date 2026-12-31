@@ -16,6 +16,7 @@ import { useRaccourcis } from './clavier';
 import { versLeHaut } from './defilement';
 import { useHauteur } from './ecran';
 import { Icon, type IconName } from './icons';
+import { Maj } from './Maj';
 
 const AideClavier = lazy(() => import('./AideClavier').then((m) => ({ default: m.AideClavier })));
 
@@ -162,6 +163,7 @@ export function Shell({ children, focus = false }: { children: ReactNode; focus?
       <FocusSetter.Provider value={setWorking}>
         <main className="qa-main">{children}</main>
       </FocusSetter.Provider>
+      {!hidden && <Maj />}
       <nav className="qa-tabbar" aria-label="Navigation principale" ref={bar}>
         <Tabs due={due} />
       </nav>

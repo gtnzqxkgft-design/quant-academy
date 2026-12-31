@@ -16,7 +16,7 @@ import type { ContentFile, ContentFiles } from '../content/types';
 import { db, getKv, requestPersistence } from '../store/db';
 import { deriveLearner } from '../store/learner';
 import { isFull } from '../store/unsaved';
-import { appMoved, onApp, updateApp } from '../ui/pwa';
+import { afterChange, appMoved, onApp, updateApp } from '../ui/pwa';
 import {
   adoptFormer, canKeep, chapterOf, chaptersOf, clean, complete, engineOf, filesOf, fits, forget, hasEarlier, inTurn, isKept, isSlice, keep, lastList, looksRight,
   nextAppHere, noteList, ownEngine, printOf, readList, room, sizeOf, versions, slicesOf, toolsOf,
@@ -237,6 +237,7 @@ async function download(needs: readonly Need[], list: ContentFiles, spare: boole
         return slice > 0 ? queue.splice(slice, 1)[0] : queue.shift();
       };
       for (let need = following(); need !== undefined; need = following()) {
+        await afterChange();                                       // a new version of the app is taking its place
         if (spare && !agreed) paused ??= waitFor(state.left);
         if (stopped !== null || paused !== null) return;
         const { path, file } = need;

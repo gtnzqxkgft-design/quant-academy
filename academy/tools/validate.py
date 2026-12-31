@@ -58,7 +58,7 @@ from academy.engine.content import ContentError
 from academy.engine.model import (
     CARD_USAGE, Chapter, Curriculum, Item, Lab, Module, Part, Project, is_id, module_of_id,
 )
-from academy.tools import cards, donnees, katex_macros, programmes, sheets
+from academy.tools import cards, donnees, katex_macros, programmes, salles, sheets
 
 Severity = Literal['erreur', 'avertissement']
 
@@ -230,7 +230,8 @@ _CHAPTER_FILES = frozenset({'lecon.md', 'diagnostic.toml', 'exercices.toml', 'qu
 _FIGURES_DIR = 'figures'                    # C<n>/figures/*.svg: static figures of the v2 cards
 _LAB_FILES = ('enonce.md', 'depart.py', 'tests.py', 'corrige.py')
 _LAB_OPTIONAL = frozenset({'donnees.txt'})
-_ROOT_FILES = frozenset({'departements.toml', 'calendrier.toml', 'references.toml', 'erreurs.toml', content.PARCOURS_FILE})
+_ROOT_FILES = frozenset({'departements.toml', 'calendrier.toml', 'references.toml', 'erreurs.toml', content.PARCOURS_FILE,
+                         salles.SALLES_FILE})
 _ROOT_DIRS = frozenset({'modules', 'projets', 'diagnostics', 'data'})
 
 _CHAPTER_DIR_RE = re.compile(r'C[1-9]\Z')
@@ -1073,6 +1074,8 @@ class _Linter:
         matieres = [matiere.get('id') for department in data.get('departement', []) if isinstance(department, dict)
                     for matiere in department.get('matiere', []) if isinstance(matiere, dict)]
         self._duplicates('departements.toml', matieres, 'matière')
+        for found in salles.problemes(self.curriculum, (self.toml(salles.SALLES_FILE) or {}).get('salle', [])):
+            self.add('E012', salles.SALLES_FILE, 1, found)
         calendar = self.toml('calendrier.toml') or {}
         ids = [entry.get('id') for kind in ('cumulatif', 'examen_special', 'jalon')
                for entry in calendar.get(kind, []) if isinstance(entry, dict)]
