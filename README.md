@@ -31,9 +31,9 @@ Mesuré le 31 décembre 2026 :
 
 | | |
 |---|---|
-| Chapitres écrits | 872, dans 154 modules |
-| Cartes de leçon | 32 367 |
-| Questions corrigées par programme | 51 072 |
+| Chapitres écrits | 878, dans 155 modules |
+| Cartes de leçon | 32 583 |
+| Questions corrigées par programme | 51 396 |
 | Tests automatiques | 4 565 en Python, 731 en TypeScript |
 <!-- /chiffres -->
 
