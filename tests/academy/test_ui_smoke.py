@@ -158,15 +158,17 @@ def test_registry_has_the_twelve_screens() -> None:
 
 def test_owned_screens_render_on_the_real_content_tree(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from academy import paths
-    from academy.engine import content
     from academy.store import store
+    from academy.ui import state
 
     data = tmp_path / 'data'
     data.mkdir()
     monkeypatch.setattr(paths, 'DATA_DIR', data)
     monkeypatch.setattr(store, '_load_dotenv', lambda: None)
     monkeypatch.delenv('QA_DATA_DIR', raising=False)
-    curriculum = content.load_curriculum(paths.CONTENT_DIR)
+    # The app's own cached loader, before the clock starts: TIMEOUT bounds the screens, and reading the whole
+    # catalogue takes longer with each new course (40 s for 1 025 chapters).
+    curriculum = state.load_curriculum()
     routes = [{'qa': 'cours'}, {'qa': 'aujourdhui'}, {'qa': 'cursus'}, {'qa': 'professeur'}]
     module = next((m for m in curriculum.modules.values()
                    if any(chapter.lesson is not None for chapter in m.chapitres)), None)
@@ -871,15 +873,17 @@ def test_every_screen_renders_with_a_fixture_store(ui_env: Path) -> None:
 
 def test_my_screens_render_on_the_real_content_tree(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from academy import paths
-    from academy.engine import content
     from academy.store import store
+    from academy.ui import state
 
     data = tmp_path / 'data'
     data.mkdir()
     monkeypatch.setattr(paths, 'DATA_DIR', data)
     monkeypatch.setattr(store, '_load_dotenv', lambda: None)
     monkeypatch.delenv('QA_DATA_DIR', raising=False)
-    curriculum = content.load_curriculum(paths.CONTENT_DIR)
+    # The app's own cached loader, before the clock starts: TIMEOUT bounds the screens, and reading the whole
+    # catalogue takes longer with each new course (40 s for 1 025 chapters).
+    curriculum = state.load_curriculum()
     routes: list[dict[str, str]] = [{'qa': 'lab'}, {'qa': 'projets'}, {'qa': 'tableau'}, {'qa': 'professeur'},
                                     {'qa': 'sauvegarde'}]
     labs = [lab for module in curriculum.modules.values() for chapter in module.chapitres for lab in chapter.labs]
